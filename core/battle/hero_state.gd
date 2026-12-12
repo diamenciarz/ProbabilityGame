@@ -46,6 +46,11 @@ var spoiled: int = 0
 var jams: int = 0
 var volley_bonus_cards: int = 0
 var volley_bonus_damage: int = 0
+## Dread and guards (core rules 6.4, 6.5).
+var staggered: int = 0
+var braced: int = 0
+var parried: int = 0
+var guard_damage_taken: int = 0
 ## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage].
 var card_stats: Dictionary[StringName, Array] = {}
 

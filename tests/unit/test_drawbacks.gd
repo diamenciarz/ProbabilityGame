@@ -321,3 +321,24 @@ func test_codex_card_entries_explain_their_drawbacks() -> void:
 	assert_true(found, "Kick line in the Codex")
 	for kind: int in DrawbackData.Kind.size():
 		assert_ne(CodexIndex.drawback_text(_drawback(kind as DrawbackData.Kind, 2, &"ink")), "", "text for every keyword")
+
+
+func test_preview_shows_damage_guards_would_reflect() -> void:
+	var b: Battle = _battle([BF.strike(&"poke", 2, 3.0, 2), BF.strike(&"smash", 5, 3.0, 2)])
+	var u: Unit = b.heroes()[0]
+	var parrier: Unit = b.spawn_monster(BF.enemy(30), _dir(0))
+	var shelled: Unit = b.spawn_monster(BF.enemy(30), _dir(1))
+	var riposte: GuardData = load("res://data/guards/riposte_unreached.tres") as GuardData
+	b._raise_riposte(parrier, riposte)
+	var barnacle: GuardData = load("res://data/guards/barnacle_3.tres") as GuardData
+	shelled.shell_guard = barnacle
+	shelled.shell = 3
+	var p: AimPreview = b.aim_preview(u, 0, parrier.hex)
+	assert_eq(p.guard_hexes, [parrier.hex] as Array[Vector2i], "Riposte parries the hit")
+	assert_eq(p.reflected_damage, riposte.parry_damage)
+	p = b.aim_preview(u, 0, shelled.hex)
+	assert_eq(p.reflected_damage, barnacle.reflect_damage, "the shell absorbs 2 and reflects")
+	assert_eq(b.aim_preview(u, 1, shelled.hex).reflected_damage, 0, "a 5 breaks the shell")
+	var hp: int = u.hp
+	BF.act(b, BattleCommand.play(0, u.id, &"poke", parrier.id))
+	assert_eq(u.hp, hp - riposte.parry_damage, "the preview matched the parry")

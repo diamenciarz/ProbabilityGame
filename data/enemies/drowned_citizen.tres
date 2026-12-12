@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_u1vem"]
+[ext_resource type="Script" path="res://core/data/guard_data.gd" id="3_gs"]
+[ext_resource type="Resource" path="res://data/guards/riposte_unreached.tres" id="3_g"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_ijcq6"]
 
 [sub_resource type="Resource" id="Resource_n0r6i"]
@@ -16,3 +18,4 @@ display_name = "Drowned Citizen"
 max_hp = 9
 threat = 2
 intent = SubResource("Resource_n0r6i")
+guards = Array[ExtResource("3_gs")]([ExtResource("3_g")])

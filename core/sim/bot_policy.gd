@@ -68,10 +68,8 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 				else:
 					out.append(BattleCommand.move(t, u.id, dest))
 				moved = true
-		if not moved:
-			var ward_face: Face = _face_of(h, Face.Kind.WARD)
-			if ward_face != null:
-				out.append(BattleCommand.tap(t, u.id, ward_face.uid))
+		if not moved and _brace(b, u, out):
+			return
 	elif danger.has(u.hex):
 		var safe: Vector2i = _safe_neighbor(b, u, danger)
 		if safe != u.hex:
@@ -82,10 +80,8 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 			elif h.group(&"move").is_ready():
 				out.append(BattleCommand.step_to(t, u.id, safe))
 				moved = true
-		if not moved:
-			var ward: Face = _face_of(h, Face.Kind.WARD)
-			if ward != null:
-				out.append(BattleCommand.tap(t, u.id, ward.uid))
+		if not moved and _brace(b, u, out):
+			return
 	if moved:
 		return
 	# Revive an adjacent downed ally when not under threat.
@@ -111,12 +107,64 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 			out.append(BattleCommand.step_to(t, u.id, dest))
 
 
+## Ward against what lands before the next Bell (Ward is removed at every
+## Bell, so earlier Ward is wasted). Against a Dread intent the bot braces
+## up to the brace Ward (core rules 6.4): the batch bot plays a Ward card
+## first, every bot taps Ward faces. Returns true if it played a card.
+func _brace(b: Battle, u: Unit, out: Array[BattleCommand]) -> bool:
+	var h: HeroState = u.hero
+	var landing: bool = false
+	var dread: bool = false
+	for it: Intent in b.intents:
+		if not b.hostile(it) or b.tick - it.declared_tick < aim_ticks:
+			continue
+		if b.intent_due_tick(it) - b.tick > b.bell_ticks or not b.intent_hexes(it).has(u.hex):
+			continue
+		landing = true
+		dread = dread or it.data.dread
+	if not landing:
+		return false
+	var want: int = b.rules.brace_ward if dread else 1
+	if u.ward >= want:
+		return false
+	if dread and mode != "asap":
+		for card: CardData in h.hand.playable():
+			if _ward_card(card) and b.can_play(u, card):
+				out.append(BattleCommand.play(b.tick, u.id, card.id, u.id))
+				return true
+	var ward_face: Face = _face_of(h, Face.Kind.WARD)
+	if ward_face != null:
+		out.append(BattleCommand.tap(b.tick, u.id, ward_face.uid))
+	return false
+
+
+func _ward_card(card: CardData) -> bool:
+	if card.target != CardData.Target.SELF:
+		return false
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.WARD and e.on_self:
+			return true
+	return false
+
+
+## Batch play rule 0 (core rules 16.3): never hit a monster in Riposte with a
+## card, and hit a Barnacle shell only with a hit that breaks it or a card
+## that moves the monster. The asap bot ignores guards.
+func _guard_ok(u: Unit, card: CardData, v: Unit) -> bool:
+	if mode == "asap" or v.team == u.team:
+		return true
+	if v.riposte != null:
+		return false
+	if v.shell > 0 and v.shell_guard != null:
+		return _moves(card) or _damage_of(u, card) >= v.shell_guard.break_damage
+	return true
+
+
 ## Hexes about to be hit by monster intents the bot has had time to read, with damage.
 func _danger(b: Battle) -> Dictionary[Vector2i, int]:
 	var out: Dictionary[Vector2i, int] = {}
 	for it: Intent in b.intents:
-		var owner: Unit = b.unit(it.owner_id)
-		if owner == null or owner.team != Unit.Team.MONSTERS:
+		if not b.hostile(it):
 			continue
 		if b.tick - it.declared_tick < aim_ticks:
 			continue
@@ -357,8 +405,7 @@ func _rite_running(u: Unit, card: CardData) -> bool:
 ## True if a live intent covering the hero lands within the batch time.
 func _telegraph_landing(b: Battle, u: Unit) -> bool:
 	for it: Intent in b.intents:
-		var owner: Unit = b.unit(it.owner_id)
-		if owner == null or owner.team != Unit.Team.MONSTERS:
+		if not b.hostile(it):
 			continue
 		if b.intent_due_tick(it) - b.tick > batch_ticks:
 			continue
@@ -409,7 +456,7 @@ func _plans_by_target(b: Battle, u: Unit, card: CardData) -> Array:
 	var t: int = b.tick
 	if card.target == CardData.Target.UNIT:
 		for f: Unit in b.monsters():
-			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes:
+			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f):
 				by_target[f.id] = BattleCommand.play(t, u.id, card.id, f.id, f.hex)
 	var plan: Array = _plan(b, u, card)
 	if plan.is_empty():
@@ -466,7 +513,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 			var reach: int = card.range_hexes
 			var target: Unit = null
 			for f: Unit in foes:
-				if HexCoord.distance_v(u.hex, f.hex) <= reach and (target == null or f.hp < target.hp):
+				if HexCoord.distance_v(u.hex, f.hex) <= reach and _guard_ok(u, card, f) and (target == null or f.hp < target.hp):
 					target = f
 			if target != null:
 				return [dmg * 10 + card.range_hexes, BattleCommand.play(t, u.id, card.id, target.id, target.hex), [target] as Array[Unit]]
@@ -479,6 +526,8 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 				if v.team == u.team and not _monsters_only(card):
 					return []
 				if v.team != u.team:
+					if not _guard_ok(u, card, v):
+						return []
 					hits.append(v)
 			if not hits.is_empty():
 				return [dmg * 10 * hits.size(), BattleCommand.play(t, u.id, card.id), hits]
@@ -491,7 +540,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 				for hx: Vector2i in b.board.line(u.hex, d, card.area):
 					var v: Unit = b.board.unit_at(hx)
 					if v != null:
-						if v.team == u.team:
+						if v.team == u.team or not _guard_ok(u, card, v):
 							ally = true
 						else:
 							hits.append(v)
@@ -608,8 +657,7 @@ func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
 				# Ring early only when no hero stands in a live monster telegraph.
 				var live: bool = false
 				for it: Intent in b.intents:
-					var owner: Unit = b.unit(it.owner_id)
-					if owner == null or owner.team == u.team:
+					if not b.hostile(it):
 						continue
 					live = true
 					for h: Vector2i in b.intent_hexes(it):

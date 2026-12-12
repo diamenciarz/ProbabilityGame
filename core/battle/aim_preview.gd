@@ -39,6 +39,11 @@ var hit_hexes: Array[Vector2i] = []
 ## Hexes of allies the card would hurt (damage, push or pull).
 var friendly_hexes: Array[Vector2i] = []
 var drawbacks: Array[DrawbackCost] = []
+## Hexes of guarded monsters that would hurt the player back: a Riposte that
+## parries the hit, or a Barnacle shell that absorbs all of it (core rules 6.5).
+var guard_hexes: Array[Vector2i] = []
+## Damage those guards would deal the player.
+var reflected_damage: int = 0
 
 
 ## The first drawback cost of `kind`, or null.

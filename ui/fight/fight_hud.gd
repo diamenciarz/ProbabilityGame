@@ -341,7 +341,7 @@ func show_drawbacks(preview: AimPreview) -> void:
 	var lines: Array[AimPreview.DrawbackCost] = []
 	if preview != null:
 		lines = preview.drawbacks
-	var key: String = ""
+	var key: String = str(preview.reflected_damage) if preview != null else ""
 	for c: AimPreview.DrawbackCost in lines:
 		key += "%s|%s;" % [c.text, c.free]
 	if drawback_box.get_meta(&"key", "") == key:
@@ -350,6 +350,12 @@ func show_drawbacks(preview: AimPreview) -> void:
 	for n: Node in drawback_box.get_children():
 		drawback_box.remove_child(n)
 		n.queue_free()
+	if preview != null and preview.reflected_damage > 0:
+		var g: Label = UiKit.label("Guard: you take %d back." % preview.reflected_damage)
+		g.name = "GuardReflect"
+		g.add_theme_color_override(&"font_color", FightPalette.HOSTILE.lightened(0.2))
+		g.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		drawback_box.add_child(g)
 	for c: AimPreview.DrawbackCost in lines:
 		var row: HBoxContainer = UiKit.hbox(8)
 		row.alignment = BoxContainer.ALIGNMENT_CENTER

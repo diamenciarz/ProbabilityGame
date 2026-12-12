@@ -45,7 +45,7 @@ func test_upgrades() -> void:
 	assert_eq(base.base_damage(), 1, "the shared resource is untouched")
 	assert_true(d.upgrade_card(&"shovel", RunDeck.Upgrade.COOLDOWN))
 	assert_eq(d.keepsakes[0].cooldown_seconds, 4.5)
-	assert_true(d.upgrade_card(&"brace", RunDeck.Upgrade.DURATION))
+	assert_true(d.upgrade_card(&"keen_eye", RunDeck.Upgrade.DURATION))
 	assert_false(d.upgrade_card(&"brace", RunDeck.Upgrade.RANGE), "self cards have no range")
 	assert_false(d.upgrade_card(&"jab", RunDeck.Upgrade.LISTED), "no listed upgrade")
 

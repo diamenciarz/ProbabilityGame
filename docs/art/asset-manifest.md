@@ -12,6 +12,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 - **Summons and objects** (`sprites/summons/`) use the hero sprite conventions: same canvas, feet and five animations. For objects that never walk (lamp, gate), `move` is a short shudder.
 - **Move effects** (`vfx/moves/<move_id>.tscn`) play at the hero's start hex when the Move resolves. Variants: `_arrive` at the end hex, `_trail` while moving (emits while `emitting` is true, world coordinates), `_hit` or `_flash` on each unit or hex the Move hits, `_beat` for the Bellringer's on-beat version. Line effects face east (+x): rotate the node to the move direction. Swaps (Substitution, Shepherd's Crook) play the same scene at both hexes.
 - **Dread overlays** (`ui/telegraphs/dread/`) draw ON TOP of the normal aimed or marked hex files, so the anchor colour still shows: a heavier triple band with inward teeth, a cross-hatch fill and a skull badge. Dread never relies on hue alone.
+- **Bosses** use a 512 × 592 canvas with the feet at (256, 380), 84 px below the centre like the small canvas, so the same `offset = Vector2(0, -84)` and `scale = 0.5` work. A boss stands on one hex; its sprite leans over the neighbours. Each phase has its own SpriteFrames (`old_gloam`, `old_gloam_phase2`, `old_gloam_phase3`).
 - **SFX** are 44.1 kHz 16-bit mono WAV. Put the Bell toll, telegraph warning and cooldown cues on a bus that sits above combat noise (guide section 11).
 
 ## Files
@@ -306,6 +307,42 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sprites/enemies/dredger/dredger_down_0.png` | PNG, down frame 0 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
 | `res://assets/sprites/enemies/dredger/dredger_down_1.png` | PNG, down frame 1 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
 | `res://assets/sprites/enemies/dredger/dredger_down_2.png` | PNG, down frame 2 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_frames.tres` | SpriteFrames | 5 animations | feet (128, 232) | `AnimatedSprite2D.sprite_frames` for brinebloat |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_idle_0.png` | PNG, idle frame 0 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_idle_1.png` | PNG, idle frame 1 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_idle_2.png` | PNG, idle frame 2 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_idle_3.png` | PNG, idle frame 3 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_move_0.png` | PNG, move frame 0 | 256 × 296 | feet (128, 232) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_move_1.png` | PNG, move frame 1 | 256 × 296 | feet (128, 232) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_move_2.png` | PNG, move frame 2 | 256 × 296 | feet (128, 232) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_move_3.png` | PNG, move frame 3 | 256 × 296 | feet (128, 232) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_attack_0.png` | PNG, attack frame 0 | 256 × 296 | feet (128, 232) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_attack_1.png` | PNG, attack frame 1 | 256 × 296 | feet (128, 232) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_attack_2.png` | PNG, attack frame 2 | 256 × 296 | feet (128, 232) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_attack_3.png` | PNG, attack frame 3 | 256 × 296 | feet (128, 232) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_hit_0.png` | PNG, hit frame 0 | 256 × 296 | feet (128, 232) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_hit_1.png` | PNG, hit frame 1 | 256 × 296 | feet (128, 232) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_down_0.png` | PNG, down frame 0 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_down_1.png` | PNG, down frame 1 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_down_2.png` | PNG, down frame 2 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_frames.tres` | SpriteFrames | 5 animations | feet (128, 232) | `AnimatedSprite2D.sprite_frames` for toll taker |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_idle_0.png` | PNG, idle frame 0 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_idle_1.png` | PNG, idle frame 1 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_idle_2.png` | PNG, idle frame 2 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_idle_3.png` | PNG, idle frame 3 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_move_0.png` | PNG, move frame 0 | 256 × 296 | feet (128, 232) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_move_1.png` | PNG, move frame 1 | 256 × 296 | feet (128, 232) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_move_2.png` | PNG, move frame 2 | 256 × 296 | feet (128, 232) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_move_3.png` | PNG, move frame 3 | 256 × 296 | feet (128, 232) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_attack_0.png` | PNG, attack frame 0 | 256 × 296 | feet (128, 232) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_attack_1.png` | PNG, attack frame 1 | 256 × 296 | feet (128, 232) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_attack_2.png` | PNG, attack frame 2 | 256 × 296 | feet (128, 232) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_attack_3.png` | PNG, attack frame 3 | 256 × 296 | feet (128, 232) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_hit_0.png` | PNG, hit frame 0 | 256 × 296 | feet (128, 232) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_hit_1.png` | PNG, hit frame 1 | 256 × 296 | feet (128, 232) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_down_0.png` | PNG, down frame 0 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_down_1.png` | PNG, down frame 1 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_down_2.png` | PNG, down frame 2 | 256 × 296 | feet (128, 232) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
 | `res://assets/sprites/summons/lamp/lamp_frames.tres` | SpriteFrames | 5 animations | feet (128, 232) | `AnimatedSprite2D.sprite_frames` for lamp |
 | `res://assets/sprites/summons/lamp/lamp_idle_0.png` | PNG, idle frame 0 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
 | `res://assets/sprites/summons/lamp/lamp_idle_1.png` | PNG, idle frame 1 | 256 × 296 | feet (128, 232) | Default loop (4 fps) |
@@ -460,6 +497,111 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/drawback_kick_landing.svg` | SVG | 256 × 296 | centre | While aiming: the hex a Kick would land you on |
 | `res://assets/ui/hud/drawback_self_hex.svg` | SVG | 256 × 296 | centre | While aiming: hexes where the drawback hurts you (e.g. a Kick path into danger) |
 | `res://assets/ui/hud/drawback_spoil_face.svg` | SVG | 72 × 72 | centre | While aiming: each Tray face a Spoil would discard (sized like `tray_face_frame.svg`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_frames.tres` | SpriteFrames | 5 animations | feet (256, 380) | Old Gloam, phase 1 |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_idle_0.png` | PNG, idle frame 0 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_idle_1.png` | PNG, idle frame 1 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_idle_2.png` | PNG, idle frame 2 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_idle_3.png` | PNG, idle frame 3 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_move_0.png` | PNG, move frame 0 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_move_1.png` | PNG, move frame 1 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_move_2.png` | PNG, move frame 2 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_move_3.png` | PNG, move frame 3 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_attack_0.png` | PNG, attack frame 0 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_attack_1.png` | PNG, attack frame 1 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_attack_2.png` | PNG, attack frame 2 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_attack_3.png` | PNG, attack frame 3 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_hit_0.png` | PNG, hit frame 0 | 512 × 592 | feet (256, 380) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_hit_1.png` | PNG, hit frame 1 | 512 × 592 | feet (256, 380) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_down_0.png` | PNG, down frame 0 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_down_1.png` | PNG, down frame 1 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_down_2.png` | PNG, down frame 2 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_frames.tres` | SpriteFrames | 5 animations | feet (256, 380) | Old Gloam, phase 2 |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_idle_0.png` | PNG, idle frame 0 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_idle_1.png` | PNG, idle frame 1 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_idle_2.png` | PNG, idle frame 2 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_idle_3.png` | PNG, idle frame 3 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_move_0.png` | PNG, move frame 0 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_move_1.png` | PNG, move frame 1 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_move_2.png` | PNG, move frame 2 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_move_3.png` | PNG, move frame 3 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_attack_0.png` | PNG, attack frame 0 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_attack_1.png` | PNG, attack frame 1 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_attack_2.png` | PNG, attack frame 2 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_attack_3.png` | PNG, attack frame 3 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_hit_0.png` | PNG, hit frame 0 | 512 × 592 | feet (256, 380) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_hit_1.png` | PNG, hit frame 1 | 512 × 592 | feet (256, 380) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_down_0.png` | PNG, down frame 0 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_down_1.png` | PNG, down frame 1 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_down_2.png` | PNG, down frame 2 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_frames.tres` | SpriteFrames | 5 animations | feet (256, 380) | Old Gloam, phase 3 |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_idle_0.png` | PNG, idle frame 0 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_idle_1.png` | PNG, idle frame 1 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_idle_2.png` | PNG, idle frame 2 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_idle_3.png` | PNG, idle frame 3 | 512 × 592 | feet (256, 380) | Default loop (4 fps) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_move_0.png` | PNG, move frame 0 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_move_1.png` | PNG, move frame 1 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_move_2.png` | PNG, move frame 2 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_move_3.png` | PNG, move frame 3 | 512 × 592 | feet (256, 380) | Unit moves a hex or slides (8 fps loop) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_attack_0.png` | PNG, attack frame 0 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_attack_1.png` | PNG, attack frame 1 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_attack_2.png` | PNG, attack frame 2 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_attack_3.png` | PNG, attack frame 3 | 512 × 592 | feet (256, 380) | Hero plays an Arts or Calls card / enemy intent resolves (10 fps, once) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_hit_0.png` | PNG, hit frame 0 | 512 × 592 | feet (256, 380) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_hit_1.png` | PNG, hit frame 1 | 512 × 592 | feet (256, 380) | Unit takes damage (10 fps, once; frame 0 is the white flash) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_down_0.png` | PNG, down frame 0 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_down_1.png` | PNG, down frame 1 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_down_2.png` | PNG, down frame 2 | 512 × 592 | feet (256, 380) | Hero downed / enemy dies (6 fps, once; hold the last frame) |
+| `res://assets/ui/telegraphs/old_gloam/boss_footprint.svg` | SVG | 256 × 296 | hex centre (128, 148) | Under Old Gloam: marks the one hex it stands on, since its sprite leans over the neighbours |
+| `res://assets/ui/telegraphs/old_gloam/clapper_swing_fill.svg` | SVG | 1040 × 312 | axial (0, 0), see note | Clapper Swing: fill |
+| `res://assets/ui/telegraphs/old_gloam/clapper_swing_outline.svg` | SVG | 1040 × 312 | axial (0, 0), see note | Clapper Swing (aimed line of 3, push 2): outline, tether and push arrows |
+| `res://assets/ui/telegraphs/old_gloam/toll_ring_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Toll Ring: fill (grows 0 to 1 over the delay) |
+| `res://assets/ui/telegraphs/old_gloam/toll_ring_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Toll Ring (marked ring of 6): outline, with the safe centre's Bone ring |
+| `res://assets/ui/telegraphs/old_gloam/toll_ring_safe_centre.svg` | SVG | 256 × 296 | hex centre (128, 148) | Toll Ring: the safe centre hex on its own (Bone ring, no hatch) |
+| `res://assets/ui/hud/boss_phase_icon_1.svg` | SVG | 48 × 48 | centre | Boss bar: phase 1, Muffled |
+| `res://assets/ui/hud/boss_phase_icon_2.svg` | SVG | 48 × 48 | centre | Boss bar: phase 2, Cracked |
+| `res://assets/ui/hud/boss_phase_icon_3.svg` | SVG | 48 × 48 | centre | Boss bar: phase 3, Last Peal |
+| `res://assets/ui/hud/boss_hp_notch.svg` | SVG | 16 × 48 | centre | Boss bar: notch at each phase threshold (65%, 30%) |
+| `res://assets/ui/icons/offscreen_arrow.svg` | SVG | 64 × 64 | centre, points +x | An intent covering your hero is off screen: arrow at the screen edge (check 8) |
+| `res://assets/vfx/bosses/old_gloam_phase2.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Old Gloam breaks into Cracked (65%): crack ring, bronze shards, verdigris, water rising |
+| `res://assets/vfx/bosses/old_gloam_phase3.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Old Gloam breaks into Last Peal (30%): hauled out of the water, surge and foam |
+| `res://assets/vfx/bosses/old_gloam_death.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Old Gloam dies: gold rings and bubbles as the bell sinks |
+| `res://assets/vfx/bosses/old_gloam_toll_ring.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Toll Ring resolves: sound ring over the 6 hexes |
+| `res://assets/vfx/bosses/old_gloam_clapper.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Clapper Swing or Clapper Snap resolves: bronze arc along +x, rotate to the line |
+| `res://assets/vfx/enemies/brinebloat_burst.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Brinebloat bursts (Proving 2 at spawn, or on death): ferment gas and brine over the adjacent hexes |
+| `res://assets/vfx/enemies/brinebloat_swell.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Brinebloat swells: soft ferment pulse |
+| `res://assets/vfx/enemies/toll_taker_strike.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Toll-Taker's line of 4 resolves: coins and a thrust along +x, rotate to the line |
+| `res://assets/vfx/feel/kill_fodder.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Fodder (threat 1) dies: brine droplets |
+| `res://assets/vfx/feel/kill_standard.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Threat 2+ monster dies: canal-water splash |
+| `res://assets/vfx/feel/kill_elite.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Elite or boss dies: ring of light and water over 3 hexes |
+| `res://assets/vfx/feel/citizen_saved.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Drowned Citizen or Toll-Taker dies: black water runs out and a faint figure walks home |
+| `res://assets/sfx/bosses/old_gloam_clapper_swing.wav` | WAV, 1.00 s | - | - | Clapper Swing declared |
+| `res://assets/sfx/bosses/old_gloam_clapper_snap.wav` | WAV, 0.60 s | - | - | Clapper Snap declared |
+| `res://assets/sfx/bosses/old_gloam_toll_ring.wav` | WAV, 2.00 s | - | - | Toll Ring declared |
+| `res://assets/sfx/bosses/old_gloam_undertoll.wav` | WAV, 2.40 s | - | - | Undertoll (Slow Dread flower) declared |
+| `res://assets/sfx/bosses/old_gloam_phase2.wav` | WAV, 3.00 s | - | - | Break into Cracked: an off-key toll |
+| `res://assets/sfx/bosses/old_gloam_phase3.wav` | WAV, 2.20 s | - | - | Break into Last Peal: water surge and fast tolls |
+| `res://assets/sfx/bosses/old_gloam_death.wav` | WAV, 3.60 s | - | - | Old Gloam dies: one in-tune toll and a rising chord |
+| `res://assets/sfx/enemies/brinebloat_spit.wav` | WAV, 0.40 s | - | - | Brinebloat's adjacent attack |
+| `res://assets/sfx/enemies/brinebloat_swell.wav` | WAV, 0.60 s | - | - | Brinebloat swells |
+| `res://assets/sfx/enemies/brinebloat_burst.wav` | WAV, 0.90 s | - | - | Brinebloat bursts |
+| `res://assets/sfx/enemies/toll_taker_strike.wav` | WAV, 0.80 s | - | - | Toll-Taker's line of 4 resolves |
+| `res://assets/sfx/enemies/toll_taker_coins.wav` | WAV, 0.60 s | - | - | Toll-Taker declares (coins rattle) |
+| `res://assets/sfx/feel/answer_stamp.wav` | WAV, 0.80 s | - | - | Answer: wax-seal stamp and two bright notes |
+| `res://assets/sfx/feel/combo_sting.wav` | WAV, 0.90 s | - | - | Combo pop (pitched by the chain) |
+| `res://assets/sfx/feel/duet.wav` | WAV, 0.90 s | - | - | Duet pop |
+| `res://assets/sfx/feel/turnabout.wav` | WAV, 1.00 s | - | - | Turnabout pop |
+| `res://assets/sfx/feel/doubles.wav` | WAV, 0.70 s | - | - | Doubles pop |
+| `res://assets/sfx/feel/jackpot.wav` | WAV, 1.60 s | - | - | Jackpot pop |
+| `res://assets/sfx/feel/overheat.wav` | WAV, 1.20 s | - | - | Overheat pop |
+| `res://assets/sfx/feel/tide_turned.wav` | WAV, 2.00 s | - | - | Tide turned: one bright city Bell stroke |
+| `res://assets/sfx/feel/drawback_paid.wav` | WAV, 0.30 s | - | - | A drawback is paid |
+| `res://assets/sfx/feel/drawback_free.wav` | WAV, 0.20 s | - | - | A drawback is free this time |
+| `res://assets/sfx/feel/card_reject.wav` | WAV, 0.30 s | - | - | A card press is rejected |
+| `res://assets/sfx/feel/kill_fodder.wav` | WAV, 0.30 s | - | - | Fodder dies |
+| `res://assets/sfx/feel/kill_elite.wav` | WAV, 1.60 s | - | - | Elite or boss dies |
+| `res://assets/sfx/feel/citizen_saved.wav` | WAV, 1.60 s | - | - | A citizen is saved |
+| `res://assets/sfx/feel/room_clear_chord.wav` | WAV, 2.80 s | - | - | Room clear: the city Bell's major chord |
+| `res://assets/sfx/feel/heartbeat.wav` | WAV, 0.80 s | - | - | Your hero is hit below 25% HP |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
@@ -484,10 +626,14 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/telegraphs/marked_single_fill.svg` | SVG | 272 × 312 | centre | Marked intent declared (Marked violet, rune sigil): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/marked_single_outline.svg` | SVG | 272 × 312 | centre | Marked intent declared (Marked violet, rune sigil): outline (full size at once) |
 | `res://assets/ui/telegraphs/order_badge.svg` | SVG | 64 × 64 | centre | Intent order number backplate (number as a Label) |
+| `res://assets/ui/telegraphs/order_link.svg` | SVG | 32 × 32 | centre | Chained intents: small link icon on the later intent's order badge (first-night.md 1.8, check 5) |
 | `res://assets/ui/telegraphs/push_arrow.svg` | SVG | 96 × 64 | centre | Intent pushes: arrow on the pushed edge, rotated to the push direction |
 | `res://assets/ui/telegraphs/summon_hex_fill.svg` | SVG | 256 × 296 | hex centre (128, 148) | Summon intent declared (Signal teal, dotted): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/summon_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | Summon intent declared (Signal teal, dotted): outline (full size at once) |
+| `res://assets/ui/telegraphs/turnabout_hint.svg` | SVG | 64 × 64 | centre | A monster stands in another monster's intent: Brass curling arrow on its hex (check 10) |
 | `res://assets/ui/telegraphs/warning_ring_fill.svg` | SVG | 64 × 64 | centre | Intent countdown ring fill (radial TextureProgressBar) |
+| `res://assets/ui/telegraphs/warning_ring_slow_outer.svg` | SVG | 80 × 80 | centre | Slow intent: second, dashed outer ring around the badge (check 6) |
+| `res://assets/ui/telegraphs/warning_ring_snap.svg` | SVG | 64 × 64 | centre | Snap intent: jagged countdown ring on the badge (check 6) |
 | `res://assets/ui/telegraphs/warning_ring_under.svg` | SVG | 64 × 64 | centre | Intent countdown ring track |
 | `res://assets/tiles/highlight_hover.svg` | SVG | 256 × 296 | hex centre (128, 148) | Pointer or focus over a hex |
 | `res://assets/tiles/highlight_reachable.svg` | SVG | 256 × 296 | hex centre (128, 148) | Hexes reachable by Step or the aimed card |
@@ -516,6 +662,8 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/vfx/damage_number_element.tres` | LabelSettings (Atkinson Hyperlegible Bold, Ink outline) | - | - | Elemental damage: white, set font_color to the element colour |
 | `res://assets/vfx/damage_number_boosted.tres` | LabelSettings (Atkinson Hyperlegible Bold, Ink outline) | - | - | Damage boosted by Exposed or Corroded (Brass, 52 px) |
 | `res://assets/vfx/textures/blade.svg` | SVG particle texture | 24 × 64 | centre | Used by the VFX scenes |
+| `res://assets/vfx/textures/citizen_ghost.svg` | SVG particle texture | 64 × 128 | centre | Used by the VFX scenes |
+| `res://assets/vfx/textures/coin.svg` | SVG particle texture | 24 × 24 | centre | Used by the VFX scenes |
 | `res://assets/vfx/textures/dot_soft.svg` | SVG particle texture | 32 × 32 | centre | Used by the VFX scenes |
 | `res://assets/vfx/textures/droplet.svg` | SVG particle texture | 24 × 32 | centre | Used by the VFX scenes |
 | `res://assets/vfx/textures/hex_glow.svg` | SVG particle texture | 256 × 296 | centre | Used by the VFX scenes |
@@ -548,7 +696,7 @@ Shape origins (pixel position of axial (0, 0) in the 2× file): `line3` (136, 15
 
 ## Preview
 
-`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers.
+`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
 
 ## Fight screen wiring
 
@@ -601,3 +749,22 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | Aiming at a guarded monster | `ui/icons/guard_reflect.svg` beside the reflected damage in Hostile red |
 | Card with a drawback | `ui/hud/drawback_badge.svg` on the frame and `drawback_icon_<keyword>.svg` per drawback |
 | Aiming a card with a drawback | `ui/hud/drawback_self_hex.svg`, `drawback_ally_hex.svg`, `drawback_kick_landing.svg`, `drawback_jam_slot.svg`, `drawback_spoil_face.svg` |
+
+## Game feel and Night 1 wiring
+
+`GameFeel` (`ui/feel/game_feel.gd`) is a node the fight screen creates. It reads every number from `data/feel/game_feel.tres` (`GameFeelTuning`), which holds exactly the values in [The First Night](../campaign/first-night.md) section 1. Sounds go through its five priority layers (voice limits, ducking, the repeat rule); `sound_layers` in the tuning file names the layer of each file, and unnamed files are layer 2 (yours) or 4 (others').
+
+| Trigger (BattleEvent or state) | Files |
+|---|---|
+| `DAMAGE` | hit-stop and shake by amount (section 1.2, 1.3); number styled by `number_style`; `sfx/feel/heartbeat.wav` when your hero is below 25% HP |
+| `COMBO`, `VOLLEY`, `DUET`, `TURNABOUT`, `DOUBLES`, `JACKPOT`, boiler `GAUGE_MAXED` | pops (section 1.5); `sfx/feel/combo_sting.wav`, `duet.wav`, `turnabout.wav`, `doubles.wav`, `jackpot.wav`, `overheat.wav`; `sfx/volley_x2.wav` or `volley_x3.wav` |
+| `ANSWER` | ½ stamp on the slot, `sfx/feel/answer_stamp.wav` |
+| `ENRAGED`, `SLOT_JAMMED`; `COMMAND_REJECTED` | `sfx/feel/drawback_paid.wav`; `sfx/feel/card_reject.wav` |
+| `UNIT_DIED` | by tier: `vfx/feel/kill_fodder.tscn`, `kill_standard.tscn`, `kill_elite.tscn`, or `citizen_saved.tscn` for citizens; `sfx/feel/kill_fodder.wav`, `kill_elite.wav`, `citizen_saved.wav` |
+| `BATTLE_ENDED` win | room-clear steps (section 1.9), `sfx/feel/room_clear_chord.wav` |
+| Old Gloam on the board | `sprites/enemies/old_gloam/<phase>_frames.tres` (swap the SpriteFrames at each phase break), `ui/telegraphs/old_gloam/boss_footprint.svg` under it, `ui/hud/boss_phase_icon_<n>.svg` and `boss_hp_notch.svg` on the boss bar |
+| Old Gloam phase break | `vfx/bosses/old_gloam_phase2.tscn` or `old_gloam_phase3.tscn`, `sfx/bosses/old_gloam_phase2.wav` or `old_gloam_phase3.wav`; `GameFeel.boss_phase_break(id)` (80 ms hit-stop, tier 3 shake) |
+| Toll Ring, Clapper Swing, Clapper Snap, Undertoll | `ui/telegraphs/old_gloam/toll_ring_*` (safe centre drawn with `toll_ring_safe_centre.svg`), `clapper_swing_*` (aimed line of 3), `warning_ring_snap.svg` on the Snap badge, `dread_marked_flower7_*` with `warning_ring_slow_outer.svg` for the Undertoll; `vfx/bosses/old_gloam_toll_ring.tscn`, `old_gloam_clapper.tscn`; `sfx/bosses/old_gloam_*.wav` |
+| Old Gloam dies | `vfx/bosses/old_gloam_death.tscn`, `sfx/bosses/old_gloam_death.wav`; the room clear runs 1.0 s of slow motion first |
+| Brinebloat | `vfx/enemies/brinebloat_swell.tscn` and `sfx/enemies/brinebloat_swell.wav` while it swells, `brinebloat_burst` (VFX and SFX) when it bursts, `sfx/enemies/brinebloat_spit.wav` on its adjacent attack |
+| Toll-Taker | `sfx/enemies/toll_taker_coins.wav` on declare, `vfx/enemies/toll_taker_strike.tscn` and `sfx/enemies/toll_taker_strike.wav` when its line of 4 resolves |

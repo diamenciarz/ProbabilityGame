@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). There is no painted art or music yet.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16). There is no painted art or music yet.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -366,3 +366,30 @@ Placeholder art and sound for the rest of the rules: all ten classes, their Move
 - **Dread and guards:** `res://assets/ui/telegraphs/dread/`, `res://assets/vfx/dread/`, `res://assets/vfx/guards/`, the guard and status icons in `res://assets/ui/icons/`, and their sounds (`dread_warn.wav`, `dread_impact.wav`, `sfx/dread/`, `sfx/guards/`). Section 8 describes how they read.
 - **Drawbacks:** `res://assets/ui/hud/drawback_*.svg`: the card badge, seven keyword icons (Enrage, Jam, Kick, Spoil, Recoil, Exhaust, Corruption) and the aiming tints in section 8.
 - Dread and drawbacks add no new signal colour: they reuse Hostile red, the anchor colours, Bone and Ink, and carry their meaning in pattern and shape, so the colour check in section 4.4 still holds.
+
+## 16. Game feel and the First Night
+
+The game-feel rules are in [The First Night](campaign/first-night.md) section 1; this section says where they live and what art and sound goes with them. Every file is listed in the [asset manifest](art/asset-manifest.md). Preview: `docs/art/mockups/first_night.png`.
+
+- **GameFeel layer:** `ui/feel/game_feel.gd` (`GameFeel`) is a node the fight screen creates. It reads the fight's events and drives hit-stop, screen shake and the camera punch, damage numbers, pops and their chains, card, slot and dice juice, kill and room-clear payoff and the five sound priority layers. Every number is in `data/feel/game_feel.tres` (`GameFeelTuning`), one field per value in sections 1.2 to 1.11; change the tuning file, not the code. The screen-shake slider, flash reduction and reduced motion settings scale or turn off shake, flashes, hit-stop and the pop overshoot.
+- **Night 1 monsters:** `res://assets/sprites/enemies/brinebloat/` (a small round gas sac with Ferment-green blisters; it swells before it bursts) and `res://assets/sprites/enemies/toll_taker/` (a hunched corrupted toll collector holding a brass toll-pole forward, so its line attack reads from the pose). Both use the usual canvas and five animations.
+- **Old Gloam:** `res://assets/sprites/enemies/old_gloam/` has one SpriteFrames per phase, on a 512 × 592 canvas with the feet at (256, 380). The bell stands on one hex in the canal and leans over its neighbours; `ui/telegraphs/old_gloam/boss_footprint.svg` marks the hex it really holds. Phase 1 (Muffled) is dull bronze, phase 2 (Cracked) is verdigris with a crack and barnacles, phase 3 (Last Peal) is hauled higher out of the water with the ringer's eyes open. In `down` the bell sinks. The boss bar uses `ui/hud/boss_phase_icon_<n>.svg` and a `boss_hp_notch.svg` at 65% and 30%.
+- **Boss telegraphs and effects:** the Toll Ring is a marked ring of 6 around a safe centre drawn with a Bone ring and no hatch; the Clapper Swing is an aimed line of 3 with two push chevrons; the Clapper Snap uses the jagged `warning_ring_snap.svg` on its badge; the Undertoll reuses the Dread flower with `warning_ring_slow_outer.svg`. Phase breaks have their own effects and sounds in `vfx/bosses/` and `sfx/bosses/`: a crack, shards and rising water into phase 2, a surge into phase 3, and gold rings and bubbles as it sinks.
+- **Feel effects and sounds:** kill effects by tier in `vfx/feel/` (brine droplets for fodder, a canal splash for standard monsters, a ring of light for elites and bosses, and for a saved citizen black water running out and a faint figure walking home). Stings for each pop, the Answer stamp, drawbacks, rejected presses, kills, the room-clear chord and the low-HP heartbeat are in `sfx/feel/`.
+- **Generators:** `tools/art/gen_sprites.py` (the three monsters, `--only` to redo one), `tools/art/gen_night1.py` (boss and checklist telegraphs, HUD icons, all Night 1 VFX and SFX) and `tools/art/gen_night1_preview.py` (the preview).
+
+### 16.1 Telegraph readability checklist results
+
+Every telegraph file was checked against the 13 points in [The First Night](campaign/first-night.md#18-telegraph-readability-checklist). The art covers points 1 to 6, 8, 10, 11 and 13; points 7, 9 and 12 are sound and layout rules for the fight screen.
+
+| Check | Result |
+|---|---|
+| 1 Shape, 11 Zoom | Every bright outline is at least 7 px at 2× over a 12 px Ink band, so it stays 2 px on screen at 0.6× zoom. Summons use 14 px dots. A test checks the stroke widths of every `*_outline.svg`. |
+| 2 Anchor by pattern, 3 Colour | Aimed hatch and tether, Marked rune, Summon dots, Dread triple band and skull, ally danger double outline. Old Gloam's attacks reuse these anchors and add no new colour. |
+| 4 Damage and push | `push_arrow.svg`; the Clapper Swing outline draws its own push chevrons. |
+| 5 Order | `order_badge.svg` plus `order_link.svg` for a chained intent. |
+| 6 Countdown | `warning_ring_fill.svg` on the badge, `warning_ring_slow_outer.svg` for Slow intents, `warning_ring_snap.svg` for Snap intents, `dread_pulse.tscn` in the last second. |
+| 8 Subtitle | `ui/icons/offscreen_arrow.svg` for an intent on your hero that is off screen. |
+| 10 Enemy-on-enemy hint | `turnabout_hint.svg`, a Brass curling arrow. |
+| 13 No juice on top | `GameFeel` fades its numbers, pops and effects to 60% over live telegraph hexes and moves pops off those hexes, so no badge is hidden. |
+

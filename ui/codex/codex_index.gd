@@ -416,6 +416,8 @@ func _class_entry(c: ClassData) -> CodexEntry:
 		e.rules.append("Walks through canals.")
 	if c.fine_print_range > 0:
 		e.rules.append("Sees planned intents within %d hexes." % c.fine_print_range)
+	if c.resonance_seconds > 0.0:
+		e.rules.append("Resonance: Satchel cooldown drops %s s at every Bell." % _num(c.resonance_seconds))
 	var how: Variant = c.get(&"how_it_plays")
 	if how is String and how != "":
 		e.rules.append("How it plays: " + how)

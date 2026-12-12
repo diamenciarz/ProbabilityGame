@@ -19,6 +19,7 @@ display_name = "Bellringer"
 max_hp = 20
 class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
+resonance_seconds = 1.0
 hand_size = 6
 keepsakes = Array[ExtResource("1_x")]([])
 deck = Array[ExtResource("1_x")]([ExtResource("5_x"), ExtResource("5_x"), ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("10_x")])

@@ -56,12 +56,11 @@ where w is the wave number counting from 1, N the player count, F the Fathom, an
 
 ### 2.2 The district of a wave
 
-Every wave takes place in one **district**: one of the campaign nights the party's host has unlocked (section 7). The district sets the arena (one of that night's fight arenas, chosen at random without repeats inside a Watch), the building defended, and the **home roster** the wave draws from. Each Watch moves through districts in campaign order, so a run that has every night unlocked visits the Tallow Reach, then the Brewery Wharves, and so on, and loops.
+Every wave takes place in one **district**: one of the campaign nights the party's host has unlocked (section 7). The district sets the arena (one of that night's fight arenas, chosen at random without repeats inside a Watch), the building defended, and the **home roster** the wave draws from. Each Watch moves through districts in campaign order, so a run that has every night unlocked visits the Tallow Reach, then the Chancery Cut, and so on, and loops. The Brewery Wharves joins this list once Night 2 is designed.
 
 | District | Home roster |
 |---|---|
 | The Tallow Reach | Spawnling, Brinebloat, Drowned Citizen, Toll-Taker, Lamprey, Choir Singer |
-| The Brewery Wharves | Spawnling, Brinebloat, Drowned Citizen, Drayman, Wort Gulper, Lamprey, Dredger |
 | The Chancery Cut | Spawnling, Drowned Citizen, Witness, Repossessor, Galley Press, Lamprey, Dredger |
 | The Foundry Locks | Spawnling, Toll-Taker, Slag Hauler, Riveter, Kiln Toad, Lamprey, Dredger |
 | The Constant | Spawnling, Drowned Citizen, Hush Acolyte, Leviathan Tendril, Choir Singer, Galley Press |
@@ -75,8 +74,8 @@ Every monster carries one **role** in its data (stored in `EnemyData.keywords`).
 | Role | What it does on the board | Monsters |
 |---|---|---|
 | **Fodder** | Small, fast, many: fills space, feeds bursts and drownings | Spawnling, Brinebloat |
-| **Line** | Aimed lines that cross the board: the main Turnabout source | Drowned Citizen, Toll-Taker, Lamprey, Drayman, Witness pair |
-| **Mover** | Moves units, its own or others: pulls, charges, radial pushes, sweeps | Wort Gulper, Slag Hauler, Kiln Toad, Leviathan Tendril |
+| **Line** | Aimed lines that cross the board: the main Turnabout source | Drowned Citizen, Toll-Taker, Lamprey, Witness pair |
+| **Mover** | Moves units, its own or others: pulls, charges, radial pushes, sweeps | Slag Hauler, Kiln Toad, Leviathan Tendril |
 | **Artillery** | Marked or long Slow attacks from range | Choir Singer, Galley Press |
 | **Dread** | Has a Dread intent | Dredger, Bell-Jar Abbess (elite) |
 | **Support** | Changes other monsters or the board without hurting heroes directly | Riveter, Hush Acolyte |
@@ -100,7 +99,7 @@ The generator builds each wave in this order, with the host's seeded RNG:
 | Raider | only in arenas with an objective building; at most 1 per hero | buildings need a fair chance |
 | Distinct types | at most 5 monster types per wave, and at most 2 types the profile has met fewer than 3 times | a wave a player can learn in one look |
 | Pairs | Witnesses always come as a pair (4 threat) | their intent needs both |
-| Canal | Canal-bound monsters (Wort Gulper, Leviathan Tendril) only in arenas with canal hexes next to streets | melee parties must reach them |
+| Canal | Canal-bound monsters (Leviathan Tendril) only in arenas with canal hexes next to streets | melee parties must reach them |
 
 4. **Round off.** Spend what is left on Fodder. Threat that cannot be spent rounds up to one Spawnling.
 5. **Check the attention cap.** The cap is enforced at runtime (a monster that would break it waits a Bell), but the generator rerolls a mix whose Line, Artillery and Dread threat together exceed 60% of the budget, because such a mix would mostly wait.
@@ -109,7 +108,7 @@ The generator builds each wave in this order, with the host's seeded RNG:
 
 Every 5th wave is a **Bell wave**: one campaign boss on its own arena, with its phases, adds and scaling exactly as in the campaign (boss HP × (0.5 + 0.5N), the add list repeated once per player, at most 4 + 2N adds alive).
 
-- **Rotation:** Old Gloam, Mother Barm, the Auditor, the Unrung, the Precentor, in campaign order, using only bosses the host has unlocked. When the rotation loops, each boss returns **Deeper**: +15% boss HP and +10% add threat per loop.
+- **Rotation:** Old Gloam, the Auditor, the Unrung, the Precentor, in campaign order, using only bosses the host has unlocked. When the rotation loops, each boss returns **Deeper**: +15% boss HP and +10% add threat per loop.
 - **Bell-wave objective:** the boss's own building rules apply. The finale's Critical building (the Constant) stays critical: losing it loses the wave.
 - A Bell wave is never also an elite wave.
 

@@ -21,7 +21,7 @@ Someone is teaching the city's lesser bells to ring on the Leviathan's beat inst
 | Night | District | Turned bell | Boss | The Choir's plan, as the party learns it |
 |---|---|---|---|---|
 | 1 | The Tallow Reach | The sunken first bell | Old Gloam, the Sunken Bell | A drowned bell rings back at something upriver |
-| 2 | The Brewery Wharves | The brewery's shift bell, inside the Great Vat | Mother Barm, the Vat Bell | A score is found: "Counter-Peal for Five Bells", signed P. |
+| 2 | The Brewery Wharves | To be designed after Stan's playtest | To be designed | Must reveal the Quiet Choir and point to the Chancery Cut |
 | 3 | The Chancery Cut | The Exchange's Closing Bell | The Auditor | The Choir has sold the city's debts to the deep and bought the Bell Foundry |
 | 4 | The Foundry Locks | A new bell, cast in canal water | The Unrung | The Unrung was cast to drown out the Constant; its one toll makes the Constant falter |
 | 5 | The Constant | The great Bell itself | The Precentor, and the Hand of the Leviathan | The finale |
@@ -30,7 +30,7 @@ Tone stays as the vision sets it: funny on the surface (a bailiff repossessing a
 
 ### 1.2 What a night looks like
 
-From Night 2 the district map **branches**. Every route is 3 fights and the boss, with a Workshop after the second fight and, on Nights 2 to 4, an optional **Detour**: a fourth, harder fight with a better reward and a second Workshop after it.
+From Night 2 the district map **branches**. Every route is 3 fights and the boss, with a Workshop after the second fight and, on Nights 3 and 4, an optional **Detour**: a fourth, harder fight with a better reward and a second Workshop after it.
 
 ```mermaid
 flowchart LR
@@ -58,12 +58,12 @@ Each node's threat is a share of the standard budget (core rules section 11), so
 | Night | Fight 1 | Fights 2a, 2b | Fights 3a, 3b | Detour | Boss HP (1 player) | Boss adds (% of the 1-player threat) |
 |---|---|---|---|---|---|---|
 | 1 | 50% | 75% | 100% | none | 90 | 50 |
-| 2 | 90% | 100% | 110% | 125% | 110 | 50 |
+| 2 | to be designed | | | | | |
 | 3 | 95% | 105% | 115% | 130% | 120 | 50 |
 | 4 | 100% | 110% | 120% | 135% | 130 | 55 |
 | 5 | 105% | 115% | 125% | none | 150 | 60 |
 
-- **Fathom.** From Night 2 the party chooses Fathom before each night (Night 1 is always Fathom 0). The lobby suggests one from the party's average Renown. At Fathom 1 and above the Leviathan Surge (core rules section 12.1) runs in every fight; Night 2 introduces it in the story.
+- **Fathom.** After Night 1 the party chooses Fathom before each night (Night 1 is always Fathom 0). The lobby suggests one from the party's average Renown. At Fathom 1 and above the Leviathan Surge (core rules section 12.1) runs in every fight (section 3.4 has its first appearance).
 - **Bosses** follow the rules already used for Old Gloam (First Night section 3.5): boss HP × (0.5 + 0.5N) and × Fathom; the adds are the 1-player list, built from the boss's add share of the 1-player threat after Fathom, repeated once per player; at most **4 + 2N** adds alive at once, the rest queued.
 - **Elites** follow `elites_by_players` (core rules section 11). A node marked "Abbess" has one Bell-Jar Abbess at every party size, replacing 6 threat of its mix, and adds the usual elites on top at 3 or more players.
 - **Readability caps** apply in every fight: the attention cap (at most 2 new intents covering a hero per Bell and 3 live, 4 live from Fathom 3) and at most one Dread intent on a hero at a time (core rules section 6.4). A monster that would break a cap waits one Bell before declaring. At Fathom 0 to 2 a tide has at most one Dread source per hero; extra Dredgers use their Rake.
@@ -84,135 +84,13 @@ Buildings never shoot back and have no telegraphs. A building is a target to pro
 
 ## 2. Night 2: the Brewery Wharves
 
-**Teaches:** Dread as something to read and answer (Dredger, Bell-Jar Abbess, Leviathan Surge), cover (an attack that stops at the first thing it hits), and pulls. **New enemies:** Drayman, Wort Gulper. **Returning for the first time in the campaign:** Dredger, Bell-Jar Abbess.
-
-### 2.1 Story intro
-
-| Panel | Picture | Caption |
-|---|---|---|
-| 1 | Upriver at dusk: brewery chimneys, barges of barrels, a long timber wharf with cranes | "The Brewery Wharves make half the beer in Lockhaven and all of the smell." |
-| 2 | The brewery's shift bell on its gantry, its rope hanging into the Great Vat below | "The shift bell has been ringing all day. Nobody is pulling the rope." |
-| 3 | A drayman at a loading bay, black water at his collar, rolling a barrel at nobody | "The draymen still load the barges. They just don't stop." |
-| 4 | The canal heaving, a dark shape far below the barges, a bell-jar on a convent roof glowing | "Below it all, something very large turns over in its sleep." |
-
-### 2.2 The district map
-
-```mermaid
-flowchart LR
-  M[1. Malt Quay] --> C[2a. Cooperage Yard]
-  M --> H[2b. Hop Lofts]
-  C --> W[Workshop: the Cooper's Bench]
-  H --> W
-  W --> BL[3a. Bottling Line]
-  W --> TR[3b. Tun Room]
-  BL --> X{Detour}
-  TR --> X
-  X --> AC[Detour: Abbey Cellars] --> W2[Workshop: the Abbey Kitchen] --> V[Boss: the Great Vat]
-  X --> V
-```
-
-| Node | Arena | Building | Threat | Objective | Tag | Monsters at 1 player, Fathom 0 |
-|---|---|---|---|---|---|---|
-| 1. Malt Quay | `malt_quay` (small, one canal edge, 2 Wellsprings) | the Malt House | 90% (21) | Defend | none | 6 Spawnlings, 2 Brinebloats, 2 Drowned Citizens, 1 Lamprey, 1 Dredger |
-| 2a. Cooperage Yard | `cooperage_yard` (medium, stacked barrels as walls, one canal) | the Cooperage | 100% (23) | Defend | Relic+ | 2 Draymen★, 2 Toll-Takers, 6 Spawnlings, 1 Lamprey, 2 Brinebloats, 1 Drowned Citizen |
-| 2b. Hop Lofts | `hop_lofts` (medium, two canals with footbridges) | the Hop Store | 100% (23) | Defend | Cards+ | 3 Wort Gulpers★, 1 Dredger, 4 Brinebloats, 4 Spawnlings, 1 Choir Singer, 1 Drowned Citizen |
-| Workshop | none | none | none | none | none | Remove or upgrade one card |
-| 3a. Bottling Line | `bottling_line` (medium, a long hall with a conveyor lane) | the Bottling Hall | 110% (25) | Defend | Dice+ | Abbess, 1 Drayman, 2 Wort Gulpers, 6 Spawnlings, 2 Brinebloats, 2 Drowned Citizens |
-| 3b. Tun Room | `tun_room` (medium, four tuns as building hexes around a canal sump) | the Tuns (4 hexes) | 110% (25) | Hold | Renown+ | 2 Draymen, 1 Dredger, 2 Wort Gulpers, 2 Toll-Takers, 4 Spawnlings, 3 Brinebloats |
-| Detour: Abbey Cellars | `abbey_cellars` (medium, vaulted, narrow lanes) | the Abbey | 125% (29) | Defend | Relic+ | Abbess, 2 Draymen, 2 Wort Gulpers, 1 Lamprey, 2 Drowned Citizens, 6 Spawnlings |
-| Boss: the Great Vat | `great_vat` (medium, a 10-hex oval vat two hexes wide; every vat hex is next to the gangway) | the Brewhouse | boss + 50% adds | Defend | none | Mother Barm and adds (section 2.5) |
-
-- New monsters are met one per node (★), and the first fight of the night has exactly one Dread source, the Dredger, so Dread is read alone before it is mixed.
-- The Tun Room's tuns sit in the lines Draymen like to roll along. A barrel stopped by a tun damages it, which is the night's building lesson: stand in front, or turn the Drayman.
-- Draymen and Wort Gulpers both stop at the first thing they hit, so in Night 2 a body (a monster, a summon, a lamp, a wheel or a cauldron) is cover.
-
-### 2.3 New enemies
-
-| Monster | Family | HP | Threat | Move | Intent | Guard | Data |
-|---|---|---|---|---|---|---|---|
-| **Drayman** (`drayman`) | Corrupted citizen | 12 | 3 | 1 | **Barrel Roll**: Standard, aimed line of up to 5, stops at the first unit or building, 5 damage, push 2 along the line | none | `first_unit_only` |
-| **Wort Gulper** (`wort_gulper`) | Canal-born, canal-bound | 10 | 2 | 2 | **Sour Tongue**: Standard, aimed line of 3 from the canal, first unit only, 2 damage, pull 2 towards the Gulper, 1 Proving | none | `first_unit_only`, `effects`: PULL 2, APPLY_STATUS Proving 1 |
-
-**Drayman.** *Thirty years rolling casks down the wharf ramps. The canal got into the beer, and then into him.* A broad man in a leather apron behind a barrel he never lets go of. His telegraph draws the whole line in orange, but only the first hex that holds something is filled solid: that is where the barrel stops. The rest of the line is drawn as a faint dotted trail, so the player sees both the reach and the stop.
-
-- **Opening (Into the Breach).** Put any body between yourself and him: a Spawnling standing in the line takes the 5 and is pushed 2 into whatever is behind it (Bump). Rotate him (Blot, Amend the Clause) and the barrel bowls along his friends. Push him one hex sideways and his line now starts at a monster.
-- **Friendly fire.** A hero standing in front of an ally shields them, but is pushed 2 back into them for a Bump. The aiming preview of a Drayman's line shows the push arrow and the Bump.
-- **Answer.** Kill him, rotate him, push him, or put something in front.
-
-**Wort Gulper.** *A pale, bloated eel that lives in the sumps under the vats and drinks what drips.* It lies in the canal with only its mouth above water. Its tongue line is drawn like the Drayman's (first hex solid), with a pull arrow pointing back to its mouth.
-
-- **Opening.** A pulled monster lands next to the canal with a fresh Proving stack: it becomes a small bomb at the water's edge, which a party can pop on the Gulper itself. A Gulper can also pull a monster out of a hero's path or into another monster's telegraph.
-- **Friendly fire.** A pulled hero lands next to the canal, often inside another monster's area; the preview draws where they will land.
-- **Answer.** Kill it, stand behind a body, or Lull it. It cannot leave the canal, and every canal hex in Night 2 arenas is next to a street, so melee heroes always reach it.
-
-**Returning monsters.** The Dredger (Undertow, a Slow Dread flower) and the Bell-Jar Abbess (Slow Dread flower, Snap, Riposte after the Snap) are used as written in core rules section 9.1. Night 2 is where players meet them first, so each gets a one-time edge hint (section 2.7).
-
-### 2.4 The Leviathan Surge in the story
-
-At Fathom 1 or higher, the Surge (core rules section 12.1) starts in Night 2. The first time it is declared in a profile's campaign, the camera does not move, but the canal under the whole arena darkens for the Bell and a long low note plays under the Dread drum. The Codex entry reads: *"The Leviathan breathes out. The whole canal comes up to meet you."* Surge hexes follow the normal Dread rules, including at most one Dread on a hero at a time.
-
-### 2.5 Boss: Mother Barm, the Vat Bell
-
-*The brewery's shift bell fell into the Great Vat in the flood of '62 and was left there to season the beer. Something has been growing on it, the way yeast grows on everything. Tonight it is ringing the shift change for a different crew.*
-
-Mother Barm is a towering head of grey-gold foam rising from the vat, with the bell hanging inside her like a heart. She is Canal-born and moves 1 along the vat's hexes. **110 HP** at 1 player, scaled as a boss. Adds: 50% of the 1-player threat (11 at Fathom 0), repeated once per player.
-
-| Phase | HP | Intents (alternating, starting with the first) | Snap | Guard | Adds (1-player list) |
-|---|---|---|---|---|---|
-| 1, Krausen | 100% to 60% | **Froth Lob**: marked 3-hex cluster within 5, 4 damage to heroes; monsters in it take no damage and gain 2 Proving. **Slosh**: aimed line of 3, 5 damage, push 2 | none | none | 2 Brinebloats, 2 Spawnlings: 2 at a time every 3rd Bell |
-| 2, Pitching | 60% to 25% | **Head of Foam**: Slow **Dread** marked 7-hex flower centred on a hero within 4, 9 damage. **Pitch the Yeast**: Slow, marks 2 single hexes within 4; at resolution a **Barm Pod** grows on each free one; a unit on the hex takes 2 instead, and a monster there gains 2 Proving | none | none | 2 Wort Gulpers, 3 Brinebloats, over 4 Bells |
-| 3, Boil-over | 25% to 0% | **Overspill**: marked ring of the 12 hexes 2 away from her, 5 damage, push 1 away from her. **Slosh** | **Bung Shot**: aimed adjacent hex, 6 damage, at most once every 3 Bells | none | none; Wellsprings close |
-
-**Barm Pod** (`barm_pod`): a quivering sac of live yeast. 5 HP, threat 0, move 0, no intent, starts with Proving 3. It counts as a monster for hits, pushes and Bumps. At most 3 pods per hero are alive at once; Pitch the Yeast does not mark more.
-
-| Phase break | Look and sound | Opening intent |
-|---|---|---|
-| Into phase 2, at 60% | The foam surges over the vat's rim, the bell inside her swings and clangs off-key, the brewery's pipes shriek; tier 3 shake for everyone | Head of Foam on the highest-HP hero not already under a Dread intent |
-| Into phase 3, at 25% | The vat boils; she drops to half her height and the bell shows through the foam; every Wellspring seals with a belch | Overspill |
-
-- **Enemy-on-enemy.** Froth Lob feeds her own adds Proving, so any monster near a hero becomes a bomb by phase 2. Pods are bombs she places for the party: push a pod next to her and pop it, and the burst lands on her. Head of Foam hits pods and adds in its flower and pops them on each other. Overspill pushes adds outwards into the gangway's walls and into each other.
-- **Melee is safe at her side in phase 3.** Overspill leaves the 6 hexes next to her untouched, and her only adjacent attack is the Snap, which has no Riposte after it. A solo Stoker or Kitchen Witch wins phase 3 by standing close.
-- **Dread.** Head of Foam can be answered by Lulling her, by leaving its 2-hex area, or by bracing; and because it also hits monsters, pushing a pod or a Proving add into it turns her Dread into a chain of bursts.
-
-**Data.** `data/enemies/mother_barm.tres` with three `BossPhaseData`; `data/enemies/barm_pod.tres`; encounter `data/encounters/mother_barm.tres` on `data/arenas/great_vat.tres`, `add_threat_percent` 50. Froth Lob uses `ally_status` (Proving 2) and `spares_allies`. Pitch the Yeast uses the new `SPAWN_ENEMY` effect with `enemy` = Barm Pod.
-
-### 2.6 Outro and the Night 3 hook
-
-| Panel | Picture | Caption |
-|---|---|---|
-| 1 | The vat drained; the party hauls the shift bell out of the dregs, dented and quiet | "The shift bell is just a bell again. It smells terrible." |
-| 2 | Pinned inside the bell, a sheet of wet manuscript: a musical score with five staves | "Counter-Peal for Five Bells. Signed only with a P." |
-| 3 | The hooded figure from Night 1 on the wharf, their tentacle arm in a sling, handing the party a ledger page | "'They're called the Quiet Choir,' says the hooded stranger. 'And they pay their debts in the Chancery.'" |
-
-The hooded figure is the Half-Drowned (Codex: Seen). The night summary adds "draymen brought home".
-
-### 2.7 Rewards and hints
-
-**Relics** added to the night pool once a profile has cleared Night 2 (they are offered from Night 2 on, alongside the Night 1 pool):
-
-| Relic | Flavour | Effect | Hook | Teaches |
-|---|---|---|---|---|
-| **Cooper's Hoop** | Iron hoop off a burst cask. | The first Dread intent each fight that would Stagger you does not. | `stagger_ward` (1) | Dread |
-| **Spent Grain Sack** | Still warm from the mash. | Proving bursts caused by your hits or pushes deal +2 to monsters. | `burst_bonus` (2) | Bursts, waiting |
-| **Tap Spile** | A wooden peg for letting a cask breathe. | Answers to a Dread intent lock the slot for a quarter of the cooldown instead of half. | `dread_answer_refund` | Dread, Answers |
-| **Drayman's Strap** | Worn smooth by a thousand barrels. | When a monster's intent damages another monster for 5 or more, you gain a Motion face. | `turnabout_motion` | Enemy-on-enemy |
-
-**Etching** added to the pool: **Barm stamp**, Pips 1 → a Ferment Essence (Cog d4, Brass d6).
-
-**Edge hints** (as First Night section 2.3, one row each, `max_shows` 2):
-
-| id | Trigger | Text | Retire |
-|---|---|---|---|
-| `dread_read` | a Dread intent declared on you | "Skull: brace with 4 Ward, or leave." | brace, Answer or leave a Dread intent twice |
-| `cover` | a Drayman or Gulper line declared on you | "It stops at the first thing hit." | a first-unit intent hits a monster instead of you |
-| `abbess_riposte` | the Abbess takes Riposte | "Crossed blades: hitting her hurts you." | a Bell with Riposte up and no parry taken |
-| `surge` | the first Leviathan Surge | "The canal itself attacks. Same skull rules." | avoid or brace one Surge |
+**To be designed after Stan's playtest.** The brewery district upriver from the Tallow Reach, where the second turned bell is ringing; the First Night's outro already points the party there. It has no fights, enemies, cards or assets yet. Until it is designed, Night 3 is where players first meet the Dredger, the Bell-Jar Abbess and the Leviathan Surge (section 3), and each story direction in section 9 says what Night 2 must set up.
 
 ---
 
 ## 3. Night 3: the Chancery Cut
 
-**Teaches:** geometry (lines between monsters, rows across the arena), protecting buildings from monsters that want them, and turning heavy artillery onto its own side. **New enemies:** Witness, Repossessor, Galley Press.
+**Teaches:** Dread as something to read and answer (the Dredger, the Bell-Jar Abbess and the Leviathan Surge are met here first while Night 2 is undesigned), geometry (lines between monsters, rows across the arena), protecting buildings from monsters that want them, and turning heavy artillery onto its own side. **New enemies:** Witness, Repossessor, Galley Press. **First met in the campaign:** Dredger, Bell-Jar Abbess.
 
 ### 3.1 Story intro
 
@@ -242,11 +120,11 @@ flowchart LR
 | Node | Arena | Building | Threat | Objective | Tag | Monsters at 1 player, Fathom 0 |
 |---|---|---|---|---|---|---|
 | 1. Chancery Steps | `chancery_steps` (small, wide steps down to a straight canal) | the Notary's Office | 95% (22) | Defend | none | 1 Witness pair★, 2 Drowned Citizens, 1 Lamprey, 5 Spawnlings, 1 Dredger, 2 Brinebloats |
-| 2a. Ledger Row | `ledger_row` (medium, a long street of counting-houses, canal behind) | the Counting-houses (4 hexes) | 105% (24) | Hold | Relic+ | 2 Repossessors★, 1 Witness pair, 2 Toll-Takers, 5 Spawnlings, 1 Drayman |
-| 2b. Printers' Cut | `printers_cut` (medium, presses on a raised floor, two canals) | the Print Works | 105% (24) | Defend | Cards+ | 2 Galley Presses★, 1 Witness pair, 2 Wort Gulpers, 1 Choir Singer, 4 Spawnlings, 1 Toll-Taker, 1 Brinebloat |
+| 2a. Ledger Row | `ledger_row` (medium, a long street of counting-houses, canal behind) | the Counting-houses (4 hexes) | 105% (24) | Hold | Relic+ | 2 Repossessors★, 1 Witness pair, 2 Toll-Takers, 5 Spawnlings, 1 Lamprey |
+| 2b. Printers' Cut | `printers_cut` (medium, presses on a raised floor, two canals) | the Print Works | 105% (24) | Defend | Cards+ | 2 Galley Presses★, 1 Witness pair, 3 Toll-Takers, 1 Choir Singer, 4 Spawnlings, 1 Brinebloat |
 | Workshop | none | none | none | none | none | Remove or upgrade one card |
 | 3a. Exchange Steps | `exchange_steps` (medium, colonnade, open square) | the Exchange portico | 115% (26) | Defend | Dice+ | Abbess, 1 Repossessor, 1 Galley Press, 1 Witness pair, 5 Spawnlings, 2 Drowned Citizens |
-| 3b. Bonded Warehouse | `bonded_warehouse` (medium, crates as walls, a loading canal) | the Bonded Stores (4 hexes) | 115% (26) | Hold | Renown+ | 2 Repossessors, 1 Dredger, 2 Draymen, 1 Witness pair, 4 Spawnlings |
+| 3b. Bonded Warehouse | `bonded_warehouse` (medium, crates as walls, a loading canal) | the Bonded Stores (4 hexes) | 115% (26) | Hold | Renown+ | 2 Repossessors, 1 Dredger, 2 Lampreys, 1 Witness pair, 4 Spawnlings |
 | Detour: the Debtors' Prison | `debtors_prison` (medium, a yard of cells around a canal well) | the Cell Block | 130% (30) | Defend | Relic+ | Abbess, 2 Witness pairs, 1 Galley Press, 2 Repossessors, 5 Spawnlings |
 | Boss: the Exchange Floor | `exchange_floor` (medium, trading pits as low walls, the Counting-house row on one rim, canal on the other) | the Counting-house row (4 hexes) | boss + 50% adds | Hold | none | The Auditor and adds (section 3.5) |
 
@@ -274,11 +152,17 @@ flowchart LR
 - **Opening.** Print Run is Slow (two Bells of warning), Aimed and long: the best Turnabout tool of the night. Blot or Amend it onto a row of monsters, or lure monsters into its line, and it hits each of them for 6 and Blots them, which turns their own attacks.
 - **Answer.** It has no guard and no reach of its own, so the party can kill it, turn it, or simply stay off its line.
 
-### 3.4 Into the Breach on the Chancery Cut
+### 3.4 Dread, met here first
+
+Until Night 2 is designed, the Chancery Cut is where the campaign first uses its Dread sources. Fight 1 (Chancery Steps) has exactly one, the Dredger, so Dread is read alone before it is mixed; the Bell-Jar Abbess first appears on the Exchange Steps (3a) or in the Debtors' Prison. Both are used as written in core rules section 9.1.
+
+At Fathom 1 or higher the Leviathan Surge (core rules section 12.1) runs in every fight. The first time it is declared in a profile's campaign, the canal under the whole arena darkens for the Bell and a long low note plays under the Dread drum. The Codex entry reads: *"The Leviathan breathes out. The whole canal comes up to meet you."*
+
+### 3.5 Into the Breach on the Chancery Cut
 
 Night 3 is built so that one push changes three attacks. A typical moment: a Witness pair's tape runs through a Lamprey; the Lamprey's line is aimed at a hero. Pushing the Lamprey into the tape gets it Blotted at the Bell, and the tape resolves before the Lamprey only if its order number is lower. The order badges (core rules section 6.2) and the enemy-on-enemy hint arrow (First Night section 1.8, item 10) show the result before the player commits. Night 3 is where order numbers start to matter, and its one Codex tip says so: *"Lower numbers strike first. Change the first, and you change the rest."*
 
-### 3.5 Boss: the Auditor, at the Closing Bell
+### 3.6 Boss: the Auditor, at the Closing Bell
 
 *The Exchange's Closing Bell hangs in the Auditor's ribcage. It has many arms, each holding a pen, and it is checking every account in the city. Yours does not balance.*
 
@@ -302,7 +186,7 @@ The Auditor is a tall grey figure in a frock coat, too thin, with eight writing 
 
 **Data.** `data/enemies/auditor.tres`; encounter `auditor` on `exchange_floor`, `add_threat_percent` 50. Margin Call and Shutters use `line_to_walls`. Co-sign uses the new `INDEMNITY` effect (a status on the Auditor naming the bound units). Final Notice is an aimed `dread` intent.
 
-### 3.6 Outro and the Night 4 hook
+### 3.7 Outro and the Night 4 hook
 
 | Panel | Picture | Caption |
 |---|---|---|
@@ -310,7 +194,7 @@ The Auditor is a tall grey figure in a frock coat, too thin, with eight writing 
 | 2 | The party reading a ledger by lamplight: one line circled in red ink | "The Quiet Choir sold the city's debts to the deep. In return, it bought the Bell Foundry." |
 | 3 | The Foundry Locks at night: furnaces lit, and in the casting pit, something glowing and bell-shaped | "Down at the Foundry, they are casting a new bell. In canal water." |
 
-### 3.7 Rewards and hints
+### 3.8 Rewards and hints
 
 | Relic | Flavour | Effect | Hook | Teaches |
 |---|---|---|---|---|
@@ -323,6 +207,9 @@ The Auditor is a tall grey figure in a frock coat, too thin, with eight writing 
 
 | id | Trigger | Text | Retire |
 |---|---|---|---|
+| `dread_read` | a Dread intent declared on you | "Skull: brace with 4 Ward, or leave." | brace, Answer or leave a Dread intent twice |
+| `abbess_riposte` | the Abbess takes Riposte | "Crossed blades: hitting her hurts you." | a Bell with Riposte up and no parry taken |
+| `surge` | the first Leviathan Surge | "The canal itself attacks. Same skull rules." | avoid or brace one Surge |
 | `tape` | a Red Tape declared on you | "Push either clerk off the line." | break a tape with a push or a kill |
 | `order` | two intents on one unit with different order numbers | "Lower numbers strike first." | cause a Turnabout that changed a later intent |
 | `hold` | a Repossessor's first Foreclose on a building | "Save the building: block or turn him." | meet a Hold objective |
@@ -361,8 +248,8 @@ flowchart LR
 | Node | Arena | Building | Threat | Objective | Tag | Monsters at 1 player, Fathom 0 |
 |---|---|---|---|---|---|---|
 | 1. Slag Quay | `slag_quay` (small, slag heaps as walls, one canal) | the Weigh-house | 100% (23) | Defend | none | 2 Slag Haulers★, 1 Lamprey, 1 Dredger, 2 Toll-Takers, 6 Spawnlings |
-| 2a. Rivet Shop | `rivet_shop` (medium, a lock basin through the middle) | the Rivet Shop | 110% (25) | Defend | Cards+ | 3 Riveters★, 1 Dredger, 2 Lampreys, 1 Drayman, 6 Spawnlings |
-| 2b. Kiln Banks | `kiln_banks` (medium, kilns as walls on both banks) | the Kiln House | 110% (25) | Defend | Relic+ | 4 Kiln Toads★, 2 Slag Haulers, 1 Wort Gulper, 1 Choir Singer, 6 Spawnlings |
+| 2a. Rivet Shop | `rivet_shop` (medium, a lock basin through the middle) | the Rivet Shop | 110% (25) | Defend | Cards+ | 3 Riveters★, 1 Dredger, 3 Lampreys, 6 Spawnlings |
+| 2b. Kiln Banks | `kiln_banks` (medium, kilns as walls on both banks) | the Kiln House | 110% (25) | Defend | Relic+ | 4 Kiln Toads★, 2 Slag Haulers, 1 Drowned Citizen, 1 Choir Singer, 6 Spawnlings |
 | Workshop | none | none | none | none | none | Remove or upgrade one card |
 | 3a. Pouring Floor | `pouring_floor` (medium, crucible rails as lanes) | the Pattern Store | 120% (28) | Defend | Dice+ | Abbess, 2 Slag Haulers, 2 Kiln Toads, 2 Riveters, 1 Galley Press, 5 Spawnlings |
 | 3b. The Lock Cut | `lock_cut` (medium, a flight of three locks) | the Lock-keeper's House and Pump House (4 hexes) | 120% (28) | Hold | Renown+ | 2 Repossessors, 2 Kiln Toads, 1 Dredger, 2 Riveters, 1 Slag Hauler, 5 Spawnlings |
@@ -485,7 +372,7 @@ flowchart LR
 
 | Node | Arena | Building | Threat | Objective | Tag | Monsters at 1 player, Fathom 0 |
 |---|---|---|---|---|---|---|
-| 1. Tower Steps | `tower_steps` (medium, broad stairs, canal on both sides) | the Lower Belfry | 105% (24) | Defend | none | 2 Hush Acolytes★, 2 Choir Singers, 2 Drowned Citizens, 1 Lamprey, 1 Drayman, 4 Spawnlings |
+| 1. Tower Steps | `tower_steps` (medium, broad stairs, canal on both sides) | the Lower Belfry | 105% (24) | Defend | none | 2 Hush Acolytes★, 2 Choir Singers, 2 Drowned Citizens, 2 Lampreys, 4 Spawnlings |
 | 2a. Ringers' Gallery | `ringers_gallery` (medium, a ring gallery around an open drop to the moat) | the Rope Room | 115% (26) | Defend | Relic+ | 2 Leviathan Tendrils★, 2 Hush Acolytes, 1 Witness pair, 1 Slag Hauler, 2 Kiln Toads, 3 Spawnlings |
 | 2b. Choir Loft | `choir_loft` (medium, pews as low walls) | the Organ | 115% (26) | Defend | Cards+ | Abbess, 3 Hush Acolytes, 2 Choir Singers, 1 Galley Press, 1 Riveter, 3 Spawnlings |
 | Workshop | none | none | none | none | none | Remove or upgrade one card |
@@ -577,7 +464,7 @@ Everything above is data on the existing resources, plus the items below. The co
 | Kind | What it does | Used by |
 |---|---|---|
 | `CHARGE` | The owner moves along its aimed line to the hex before the first unit or solid hex. The struck unit takes the intent's damage and statuses and is pushed `amount` along the line (Bump applies); a building takes the damage; a wall deals `value` to the owner. Live intents of the owner end. | Slag Hauler |
-| `SPAWN_ENEMY` | For each hex of the resolved area: if free, place `enemy` there (respecting the monster cap); if occupied, the occupant takes the surfacing damage (and `status` if set, monsters only). | Hush Acolyte, Mother Barm's Pitch the Yeast |
+| `SPAWN_ENEMY` | For each hex of the resolved area: if free, place `enemy` there (respecting the monster cap); if occupied, the occupant takes the surfacing damage. | Hush Acolyte |
 | `GRANT_GUARD` | The target monster gains `guard`; Barnacle shells add up to `value` at most. | Riveter |
 | `EMPOWER_INTENT` | The target monster's live intent deals ×`amount` damage and gets order number 1 until it resolves. | The Precentor's Downbeat |
 | `INDEMNITY` | The owner is bound to up to `amount` monsters within `radius` for the status's Bells; damage dealt to the owner is dealt to them instead, split evenly. A bound unit more than `radius` away is released. | The Auditor's Co-sign |
@@ -586,12 +473,10 @@ Everything above is data on the existing resources, plus the items below. The co
 
 | Resource | Field | Meaning |
 |---|---|---|
-| `IntentData` | `effects: Array[EffectData]` | Effects applied to each unit hit, using existing kinds (PULL, APPLY_STATUS, TERRAIN) and the new ones above. One plumbing change for every intent. |
-| `IntentData` | `first_unit_only` | An aimed line stops at its first unit or building; only that hex is hit. |
+| `IntentData` | `effects: Array[EffectData]` | Effects applied to each unit hit, using existing kinds (APPLY_STATUS, TERRAIN) and the new ones above. One plumbing change for every intent. |
 | `IntentData` | anchor `TETHER` | The hexes strictly between the owner and its `partner` on a straight line. |
 | `IntentData` | `line_to_walls` | Marked line that runs across the arena to the walls through the chosen hex. |
 | `IntentData` | `push_turn` | Push direction turned this many hex sides clockwise from the line's direction (a sideways sweep). |
-| `IntentData` | `ally_status`, `ally_status_stacks` | Status given to units on the owner's side in the area (they take no damage when `spares_allies` is set). |
 | `IntentData` | `follow_up: IntentData` | Declared at once by the owner when this intent resolves. |
 | `IntentData` | `support` | A no-hex intent on a monster (Plate, Co-sign, Downbeat); drawn as an icon with a countdown, not counted towards the attention cap. |
 | `EnemyData` | `prefers_buildings` | Moves towards and targets the nearest standing building hex of the node's objective; hits a unit in its way. |
@@ -601,19 +486,19 @@ Everything above is data on the existing resources, plus the items below. The co
 | `BossPhaseData` | `stop_surge`, `display_name` used on the boss bar | The phase ends the Leviathan Surge; the bar shows the phase's name. |
 | `ArenaData` | `critical_buildings`, `building_hp` | Hexes whose loss loses the fight; HP for those hexes. |
 | `MapNodeData` | `next: PackedStringArray`, `optional`, `reward_tag`, `objective` | Branching routes, the Detour, the node's reward tag and objective. |
-| `RelicData` | new `effect` hooks | `stagger_ward`, `burst_bonus`, `dread_answer_refund`, `turnabout_motion`, `turnabout_damage`, `first_ally_spare`, `building_guard_adjacent`, `blot_exposes`, `bump_corrode`, `barnacle_break_minus`, `riposte_immune`, `push_bonus`, `ally_down_move`, `save_building_star`, `late_answer_refund`, `foresee_support` |
+| `RelicData` | new `effect` hooks | `turnabout_damage`, `first_ally_spare`, `building_guard_adjacent`, `blot_exposes`, `bump_corrode`, `barnacle_break_minus`, `riposte_immune`, `push_bonus`, `ally_down_move`, `save_building_star`, `late_answer_refund`, `foresee_support` |
 
 New terrain: `slag` (applies Corroded 1 on entry and at the start of a Bell; counts as heat for butter), as a `StatusData` laid by TERRAIN like Salt Ground.
 
 ### 6.3 Content files
 
-New enemies: `drayman`, `wort_gulper`, `witness`, `repossessor`, `galley_press`, `slag_hauler`, `riveter`, `kiln_toad`, `hush_acolyte`, `leviathan_tendril`, `barm_pod`; bosses `mother_barm`, `auditor`, `unrung`, `precentor`. New guard `mould`. Four `NightData` resources (`night2` to `night5`) with their maps, tide lists, reward pools and story sequences, and the arenas named in each node table. Every arena keeps every canal hex next to a street hex.
+New enemies: `witness`, `repossessor`, `galley_press`, `slag_hauler`, `riveter`, `kiln_toad`, `hush_acolyte`, `leviathan_tendril`; bosses `auditor`, `unrung`, `precentor`. New guard `mould`. Three `NightData` resources (`night3` to `night5`; `night2` waits for its design) with their maps, tide lists, reward pools and story sequences, and the arenas named in each node table. Every arena keeps every canal hex next to a street hex.
 
 ---
 
 ## 7. Scaling estimates
 
-These are expected-value estimates from the same model as core rules sections 14.2 and 16.8, extended to the campaign. Assumptions: the batch bot's fight DPS (1.82 solo, about 1.89 per hero in a party, including support); each drafted card raises a hero's damage by about 3%, and each cleared night's Renown unlocks by about 5%; boss fights convert 70% of DPS into boss and add damage, which reproduces Old Gloam's 100 to 130 s solo target; HP lost per hero is the standard 13 at Fathom 0 (16 at Fathom 1, core rules 14.3), scaled by the node's threat share, a factor for each night's mechanics (1.10 to 1.20), the Fathom damage steps and the Surge. The simulation must confirm them.
+These are expected-value estimates from the same model as core rules sections 14.2 and 16.8, extended to the campaign. Assumptions: the batch bot's fight DPS (1.82 solo, about 1.89 per hero in a party, including support); each drafted card raises a hero's damage by about 3%, and each cleared night's Renown unlocks by about 5%; boss fights convert 70% of DPS into boss and add damage, which reproduces Old Gloam's 100 to 130 s solo target; HP lost follows the model under section 7.2. Night 3's figures assume one night's Renown before it, so they hold whether or not Night 2 is in the campaign. The simulation must confirm them.
 
 ### 7.1 Threat budget per fight
 
@@ -621,7 +506,7 @@ Threat = 23 × (1.5N − 0.5) × (1 + 0.1F) × the node's share.
 
 | Night, node | 1 player | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| 2, fight 1 (90%) | 21 | 52 | 83 | 114 | 145 | 176 |
+| 3, fight 1 (95%) | 22 | 55 | 87 | 120 | 153 | 186 |
 | 3, fight 2 (105%) | 24 | 60 | 97 | 133 | 169 | 205 |
 | 4, fight 3 (120%) | 28 | 69 | 110 | 152 | 193 | 235 |
 | 5, fight 3 (125%) | 29 | 72 | 115 | 158 | 201 | 244 |
@@ -634,12 +519,10 @@ Monster cap 8 + 3N and elites per party size are unchanged; on a full board the 
 | Night | Fight 3, solo | Fight 3, 4 players | Fight 3, 6 players | Boss, solo | Boss, 4 players | Boss, 6 players |
 |---|---|---|---|---|---|---|
 | **Fathom 0** | | | | | | |
-| 2 | 65 s, 14 HP | 76 s, 15 HP | 79 s, 15 HP | 110 s, 19 HP | 79 s, 16 HP | 76 s, 16 HP |
 | 3 | 65 s, 13 HP | 76 s, 15 HP | 78 s, 15 HP | 112 s, 19 HP | 79 s, 16 HP | 76 s, 16 HP |
 | 4 | 65 s, 14 HP | 76 s, 15 HP | 78 s, 15 HP | 116 s, 20 HP | 83 s, 17 HP | 80 s, 16 HP |
 | 5 | 65 s, 14 HP | 76 s, 15 HP | 78 s, 15 HP | 126 s, 21 HP | 90 s, 18 HP | 86 s, 17 HP |
 | **Fathom 2** | | | | | | |
-| 2 | 83 s, 20 HP | 110 s, 23 HP | 113 s, 24 HP | 141 s, 29 HP | 103 s, 24 HP | 99 s, 24 HP |
 | 3 | 83 s, 20 HP | 110 s, 23 HP | 113 s, 23 HP | 142 s, 29 HP | 103 s, 24 HP | 99 s, 24 HP |
 | 4 | 82 s, 20 HP | 109 s, 23 HP | 113 s, 24 HP | 148 s, 29 HP | 107 s, 25 HP | 103 s, 24 HP |
 | 5 | 82 s, 21 HP | 109 s, 24 HP | 113 s, 24 HP | 160 s, 31 HP | 116 s, 26 HP | 111 s, 26 HP |
@@ -649,8 +532,8 @@ HP lost is per hero and counts Ward and Rind absorption and Last Breath. Model: 
 What the estimates show:
 
 - **Ordinary fights stay in the vision's 60 to 120 s** at every party size and at Fathom 0 to 2, and HP lost stays in the 15 to 25 target, a little under it for solo fights at Fathom 0 because the deck grows faster than threat. Clear time at Fathom 0 solo sits on the surfacing floor.
-- **Solo bosses at Fathom 2 run long and hurt**: 141 to 160 s and 29 to 31 HP, past a solo hero's 25 HP, so they lean on Last Breath. The lobby therefore suggests a Fathom one lower for a solo boss than for the night's other fights.
-- **Party bosses are short**: 76 to 90 s at 4 to 6 players at Fathom 0 against 110 to 126 s solo, because boss HP × (0.5 + 0.5N) grows slower than party damage (about 1.9 per hero). Old Gloam has the same gap. This is the boss rule in core rules and these bosses keep it.
+- **Solo bosses at Fathom 2 run long and hurt**: 142 to 160 s and 29 to 31 HP, past a solo hero's 25 HP, so they lean on Last Breath. The lobby therefore suggests a Fathom one lower for a solo boss than for the night's other fights.
+- **Party bosses are short**: 76 to 90 s at 4 to 6 players at Fathom 0 against 112 to 126 s solo, because boss HP × (0.5 + 0.5N) grows slower than party damage (about 1.9 per hero). Old Gloam has the same gap. This is the boss rule in core rules and these bosses keep it.
 
 ---
 
@@ -658,42 +541,75 @@ What the estimates show:
 
 | Pillar | How Nights 2 to 5 serve it | Risk | Guard |
 |---|---|---|---|
-| High dopamine | Every night adds a new kind of enemy-on-enemy moment: barrels into friends, tapes that turn attacks, charges into the Mould, a doubled Downbeat turned onto the adds; bosses with two loud breaks each; branching routes with visible rewards | Novelty fatigue by Night 5 | Night 5 adds only 2 new monsters and is built from the ones players already know |
+| High dopamine | Every night adds a new kind of enemy-on-enemy moment: tapes that turn attacks, charges into the Mould, a doubled Downbeat turned onto the adds; bosses with two loud breaks each; branching routes with visible rewards | Novelty fatigue by Night 5 | Night 5 adds only 2 new monsters and is built from the ones players already know |
 | Readable telegraphs | Every new intent is one shape a player already knows (line, ring, flower, arc) plus at most one twist (stops at first unit, moves the owner, sideways push, a tape between two bodies). Support intents (Plate, Co-sign, Downbeat) draw icons, not hexes | Downbeat and Co-sign change other monsters' threat | Badges sit on the changed intent itself (a baton and ×2, a padlock on the boss bar); neither adds a telegraph on a hero |
 | Timing choice matters | Slow intents (Print Run, Final Notice, Call the Deep) reward holding a card for the right moment; Answers refund more against Dread with Tap Spile and in the last second with Clapper Pin; guards break to well-timed pushes, not to fast hits | A spam bot still wins early nights | The Mould, Indemnity and Downbeat punish blind damage (shell reflects, damage sent to adds, a doubled attack left unturned); the anti-spam target is tested at Fathom 1 per night |
-| Dread is read and answered | Each new Dread source has an answer besides leaving: Head of Foam and Off-Beat Toll can be Lulled; Final Notice and Bell Mouth are aimed and can be turned onto monsters; Close the Fist can be Lulled or ended by the kill | The open choice between bigger Dread areas and Dread that slows Moves | Every source above keeps at least two answers that are not a Move, so either fix works |
-| Deep but easy to graph | Each new monster links to existing rules by one arrow: Gulper → Proving, Witness → Blotted, Riveter → Barnacle, Kiln Toad → Pressure, Slag → Corroded, Mould → Bump | Too many new fields | Five new effect kinds and one intent plumbing change carry all fifteen monsters and bosses |
-| Co-op 1 to 6 | All fights and bosses scale by the standard rules; Witness pairs and Indemnity reward party area damage; solo checks for every boss (adjacent safe zones, Haulers on fixed Bells) | Solo melee against bosses | No boss fight here has more than one Riposte phase; Mother Barm and the Unrung have none |
-| Original flavour | Draymen, bailiffs, galley presses, kiln toads, a yeast mother in a vat, an auditor with eight pens, a bell cast in canal water, a choirmaster with a clapper baton | none | none |
+| Dread is read and answered | Each new Dread source has an answer besides leaving: Off-Beat Toll can be Lulled; Final Notice and Bell Mouth are aimed and can be turned onto monsters; Close the Fist can be Lulled or ended by the kill | The open choice between bigger Dread areas and Dread that slows Moves | Every source above keeps at least two answers that are not a Move, so either fix works |
+| Deep but easy to graph | Each new monster links to existing rules by one arrow: Witness → Blotted, Riveter → Barnacle, Kiln Toad → Pressure, Slag → Corroded, Mould → Bump | Too many new fields | Five new effect kinds and one intent plumbing change carry all eleven new monsters and bosses |
+| Co-op 1 to 6 | All fights and bosses scale by the standard rules; Witness pairs and Indemnity reward party area damage; solo checks for every boss (adjacent safe zones, Haulers on fixed Bells) | Solo melee against bosses | No boss fight here has more than one Riposte phase; the Unrung has none |
+| Original flavour | Bailiffs, galley presses, kiln toads, an auditor with eight pens, a bell cast in canal water, a choirmaster with a clapper baton | none | none |
 | Fighting only | No levers, keys or riddles; objectives are buildings to defend | none | none |
 
 ---
 
 ## 9. Story directions for Stan
 
-The story after Night 2 is not settled. Nights 2 to 5 above follow direction A. The fights, monsters and bosses are built so that most of them fit any of the three; the table under each option says what would change.
+The story after Night 1 is not settled, and Night 2 waits for Stan's playtest. Sections 3 to 5 follow direction A. Each option below is complete on its own: what the bells answer, how many nights, the ending, what changes in Nights 3 to 5, and what Night 2 must set up. The monsters and bosses in sections 3 to 5 were built to survive a change of story; the table at the end shows which do.
+
+**What all three keep.** Night 1 as written, including its outro ("another bell has started to ring") and the hooded Half-Drowned on the rooftop. A turned bell at the heart of every night and a boss that is that bell or holds it. Corrupted citizens brought home, never killed. The Leviathan Surge from Fathom 1. An ending that hands over to the Long Night.
 
 ### A. The Leviathan and the Quiet Choir (recommended)
 
-- **What the bells answer:** the Leviathan of the Locks, asleep under the city. The Constant's beat keeps it asleep; the Quiet Choir is retuning the lesser bells to its breath so they drown the Constant out.
+- **What the bells answer:** the Leviathan of the Locks, asleep under the city. The Constant's five-second beat keeps it asleep; the Quiet Choir, citizens who have heard the canal sing, are retuning the lesser bells to its breath so that together they drown the Constant out.
 - **Nights:** 5.
-- **Ending:** the party holds the Constant through the night and beats the Precentor and the Leviathan's Hand. The Leviathan sleeps again but does not die, which is why the Long Night exists: somebody has to keep the Bell every night. The Precentor is brought home.
+- **Villain:** the Precentor, the cathedral's choirmaster, who lost his voice to the canal and found another one. Human, sad, and brought home at the end.
+- **Ending:** the party holds the Constant through the night, turns the Precentor's own Downbeat against the Choir, and beats the Leviathan's Hand. The Leviathan sleeps again but does not die. Somebody has to keep the Bell every night: that is the Long Night.
 - **Nights 3 to 5:** as written in sections 3 to 5.
-- **Why recommended:** it uses the Bell the game already runs on as the stakes, gives a human villain who can be saved (the game's tone), keeps the Leviathan Surge as the monster's own breath, and hands straight over to endless mode. Five nights matches the city map and keeps the campaign near 90 minutes.
+- **Night 2 must set up:** the Quiet Choir by name, the Precentor as "P." (a signed score, "Counter-Peal for Five Bells", is the planned clue), the Half-Drowned stepping forward as an ally, and a pointer to the Chancery Cut.
+- **Why recommended:** the stakes are the Bell the game already runs on, so the clock players watch every fight is the thing they are saving. The villain can be saved, which fits the tone pillar. The Surge becomes the Leviathan's breath, so a mechanic already in the game gains a story. Five nights matches the city map in the campaign plan and keeps the campaign near 90 minutes. It needs no content beyond what sections 3 to 5 specify.
+- **Risk:** "cult rings bells to wake a sea god" is a familiar shape; the jokes, the trades and the saveable villain have to carry the originality.
+
+| Night | District | Turned bell | Boss |
+|---|---|---|---|
+| 2 | The Brewery Wharves | to be designed | to be designed |
+| 3 | The Chancery Cut | The Exchange's Closing Bell | The Auditor |
+| 4 | The Foundry Locks | The Unrung, cast in canal water | The Unrung |
+| 5 | The Constant | The great Bell | The Precentor, then the Hand of the Leviathan |
 
 ### B. The city under the city
 
-- **What the bells answer:** the bells of **Lowhaven**, the old city that sank when Lockhaven was built on top of it. Its drowned citizens never stopped ringing for help, and the canal carries their peal up into Lockhaven's bells. The horrors are what Lowhaven's dead became while nobody answered.
+- **What the bells answer:** the bells of **Lowhaven**, the old city that sank when Lockhaven was built on top of it. Its drowned citizens never stopped ringing for help, and the canals carry their peal up into Lockhaven's bells. The horrors are what Lowhaven's dead became while nobody answered.
 - **Nights:** 6.
-- **Ending:** the party goes down through a drained lock into Lowhaven and rings its sunken cathedral bell to lay its dead to rest. Bittersweet: the monsters stop, but the party learns Lockhaven's founders flooded Lowhaven on purpose.
-- **Nights 3 to 5:** Night 3 stays the Chancery Cut but its outro finds the founders' deeds that flooded Lowhaven (the Auditor becomes the founders' drowned clerk). Night 4 becomes **the Great Sluice**, where the party opens the city's oldest lock (the Unrung's fight moves there as a drowned bell being raised, not cast). Night 5 becomes **the Drowned Market**, a half-sunk district with water rising each phase (Tendrils and Hush Acolytes fit; the Precentor becomes the last ringer of Lowhaven). Night 6 is new: **Lowhaven** itself, with arenas of drained streets and a final boss, the Cathedral Bell, needing one more boss design and its arenas.
-- **Cost:** one more night (about 20 minutes, a boss and 6 to 7 arenas), and the Leviathan Surge needs a new story meaning (the old city's tide).
+- **Villain:** none at first. The Quiet Choir become Lowhaven's descendants trying to answer the bells; the real culprit is Lockhaven's founders, who flooded Lowhaven on purpose, and the guild that still hides it.
+- **Ending:** the party goes down through a drained lock into Lowhaven and rings its sunken cathedral bell to lay its dead to rest. Bittersweet: the monsters stop rising, but the city learns what it was built on. The Long Night becomes the nights when the old tide still comes back.
+- **Nights 3 to 5:** Night 3 keeps the Chancery Cut and its monsters, but its outro finds the founders' deeds; the Auditor becomes the founders' drowned clerk, still balancing the books. Night 4 becomes **the Great Sluice**, where the party opens the city's oldest lock: the Foundry's monsters (Slag Hauler, Riveter, Kiln Toad) stay as sluice workers and lock-things, and the Unrung becomes a drowned bell being raised, not cast. Night 5 becomes **the Drowned Market**, a half-sunk district where the water rises each phase; Hush Acolytes and Tendrils fit, and the Precentor becomes the last ringer of Lowhaven, fought and then freed. **Night 6, Lowhaven**, is new: drained streets under a ceiling of canal water, and a final boss, the Cathedral Bell.
+- **Night 2 must set up:** the first drowned voice heard through a bell ("help us"), and the founders' seal on something in the brewery's oldest cellar.
+- **Cost:** one more night (about 20 minutes): a new boss, 6 to 7 arenas with a new visual set (drowned streets), and new story art. The Surge needs a new meaning (Lowhaven's tide).
+- **Strength:** the most original premise of the three, and the most sincere. The horrors become victims, which deepens "bring them home".
 
 ### C. The Constant is the monster
 
-- **What the bells answer:** the Constant itself. It does not keep the deep asleep; it is the deep's leash on the city, and every Bell it takes a little of the citizens who hear it. The turned bells are the city's other bells waking up and fighting it, badly. The Quiet Choir are people who found out.
+- **What the bells answer:** the Constant itself. It does not keep the deep asleep; it is the deep's leash on the city, and every toll takes a little from the citizens who hear it. The turned bells are the city's other bells waking up and fighting it, badly. The Quiet Choir are people who found out.
 - **Nights:** 4.
-- **Ending:** the party learns the Bell-keepers' guild has fed the Constant with citizens for three hundred years, and on Night 4 they climb the tower and silence it. Darker and morally grey: the canal horrors fade, but so does the city's clock, and the party must ring the hours by hand.
-- **Nights 3 to 5:** Night 3 (Chancery Cut) reveals the guild's tithe contracts; its boss stays the Auditor, now the guild's collector. Night 4 becomes the finale at **the Constant**, with the Bell-keeper as the boss (the Precentor's Downbeat and the Hand's phases fit a keeper conducting the Bell). The Foundry Locks night and the Unrung are cut, or move to the Long Night as content only. The Long Night is reframed as keeping the city safe without a Bell.
-- **Cost:** shortest campaign (about 70 minutes); the twist turns the game's core clock into the villain, which fights the tone pillar ("the city is worth saving") and may confuse players about whether the Bell is good.
+- **Villain:** the Bell-keepers' guild, which has fed the Constant with citizens for three hundred years, and the Keeper at its head.
+- **Ending:** the party climbs the tower and silences the Constant. The canal horrors fade, but so does the city's clock, and the city must ring its own hours by hand. Darker and morally grey. The Long Night becomes keeping the city safe without its Bell.
+- **Nights 3 to 5:** Night 3 (the Chancery Cut) reveals the guild's tithe contracts; the Auditor stays as the guild's collector. Night 4 becomes the finale at **the Constant**, with the Keeper as the boss: the Precentor's Downbeat and the Hand's phases transfer to a keeper conducting the Bell itself. The Foundry Locks and the Unrung are cut, or move to the Long Night as content only.
+- **Night 2 must set up:** a turned bell that is helping, not hurting (the shift bell rings to warn the brewery, and the party silences it before they understand), so the twist has a clue to land on.
+- **Cost:** the shortest campaign (about 70 minutes) and the least new work, but it rewrites the Long Night's framing and the First Night's intro ("Every four seconds, the city is still ours" becomes a lie).
+- **Risk:** it turns the game's core clock, the thing players learn to trust every fight, into the villain. That cuts against "the city is worth saving" and may leave players unsure whether the Bell is good.
 
+### What survives each direction
+
+| Content | A | B | C |
+|---|---|---|---|
+| Night 3: Witness, Repossessor, Galley Press, the Auditor | as written | as written; the Auditor becomes the founders' clerk | as written; the Auditor becomes the guild's collector |
+| Night 4: Slag Hauler, Riveter, Kiln Toad | as written | kept, re-dressed as sluice workers | Long Night only |
+| The Unrung | as written | becomes a raised drowned bell | Long Night only |
+| Night 5: Hush Acolyte, Leviathan Tendril | as written | kept (Drowned Market) | moved into the Night 4 finale |
+| The Precentor and the Hand | as written | the last ringer of Lowhaven; the Hand becomes Lowhaven's tide | becomes the Keeper conducting the Constant |
+| New boss needed | none | the Cathedral Bell | none |
+| Long Night framing | keep the Bell ringing | hold back the old tide | defend a city without a Bell |
+
+### What the playtest can decide
+
+Stan's Night 1 playtest is the right moment to choose, because three things it shows point at different options: whether players care about the Bell as more than a timer (A and C lean on it); whether bringing corrupted citizens home lands emotionally (B leans on it); and how long Night 1 feels (B adds a night, C removes one).

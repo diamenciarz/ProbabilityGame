@@ -437,6 +437,31 @@ func _draw_dread_hex(h: Vector2i, progress: float) -> void:
 		_telegraphs.draw_polyline(pts, FightPalette.HOSTILE, 5.0)
 
 
+## Fine Print: the intent a monster in range plans to declare at the next
+## Bell, drawn under the live telegraphs. No order badge; it is not declared.
+func _draw_fine_print() -> void:
+	var viewer: Unit = battle.unit(hero_id)
+	if viewer == null:
+		return
+	var font: Font = ThemeDB.fallback_font
+	for p: PlannedIntent in battle.planned_intents(viewer):
+		var aimed: bool = p.data.anchor == IntentData.Anchor.AIMED
+		var col: Color = FightPalette.aimed if aimed else FightPalette.marked
+		var hexes: Array[Vector2i] = battle.planned_hexes(p)
+		if hexes.is_empty():
+			continue
+		for h: Vector2i in hexes:
+			if not is_board_hex(h):
+				continue
+			var pts: PackedVector2Array = FightPalette.hex_points(FightPalette.hex_center(h), HexCoord.HEX_SIZE - 8.0)
+			_telegraphs.draw_colored_polygon(pts, Color(col, 0.12))
+			pts.append(pts[0])
+			_telegraphs.draw_polyline(pts, Color(col, 0.45), 2.0)
+		var anchor: Vector2 = FightPalette.hex_center(hexes[0])
+		_telegraphs.draw_string(font, anchor + Vector2(-40, 8), str(p.damage), HORIZONTAL_ALIGNMENT_CENTER, 80.0, 28, Color(FightPalette.BONE, 0.75))
+		_telegraphs.draw_string(font, anchor + Vector2(-40, 32), "next", HORIZONTAL_ALIGNMENT_CENTER, 80.0, 18, Color(col, 0.7))
+
+
 ## The skull on a Dread intent's order badge (drawn above the number).
 func _draw_dread_badge(badge: Vector2) -> void:
 	var tex: Texture2D = AssetLookup.telegraph(DREAD_BADGE)
@@ -456,6 +481,7 @@ static func draw_skull(canvas: CanvasItem, at: Vector2, r: float, col: Color) ->
 
 
 func _draw_telegraphs() -> void:
+	_draw_fine_print()
 	var font: Font = ThemeDB.fallback_font
 	for it: Intent in battle.intents:
 		var owner: Unit = battle.unit(it.owner_id)

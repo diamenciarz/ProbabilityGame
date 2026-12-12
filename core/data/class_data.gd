@@ -13,6 +13,9 @@ extends Resource
 @export var push_immune: bool = false
 ## May stand in canal hexes and takes no canal damage.
 @export var canal_walker: bool = false
+## Fine Print: hexes within which this class sees the intent a monster
+## plans to declare at the next Bell. 0 means the class has none.
+@export var fine_print_range: int = 0
 ## Hand slots (keepsakes included).
 @export var hand_size: int = 5
 ## Keepsake cards: each fills one hand slot permanently and returns to it

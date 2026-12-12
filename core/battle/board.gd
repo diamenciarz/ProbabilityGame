@@ -162,6 +162,21 @@ func path_to(dest: Vector2i) -> Array[Vector2i]:
 	return out
 
 
+## A copy of the path links reachable() stores, so a read-only query can
+## put them back.
+func copy_path_parents() -> Dictionary[Vector2i, Vector2i]:
+	var copy: Dictionary[Vector2i, Vector2i] = {}
+	for h: Vector2i in _parents:
+		copy[h] = _parents[h]
+	return copy
+
+
+func restore_path_parents(copy: Dictionary[Vector2i, Vector2i]) -> void:
+	_parents.clear()
+	for h: Vector2i in copy:
+		_parents[h] = copy[h]
+
+
 ## Nearest free hex for `u` to stand on, searching outwards from `h`.
 ## `want_street` restricts to street hexes (climbing out of the canal).
 func nearest_free(u: Unit, h: Vector2i, want_street: bool) -> Vector2i:

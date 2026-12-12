@@ -74,7 +74,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** intent control. **Elements:** Ink, Brine. **HP:** 18.
 - **Dice:** Seal, Moon d12 (Ink) × 2 + Brass d6 (Brine), 5 s. Chance of an Ink face or Star on a roll: 66%.
-- **Trait, Fine Print:** for monsters within 3 hexes you see, faintly, the intent they currently plan to declare at the next Bell. It can still change if the board changes before then.
+- **Trait, Fine Print:** for monsters within 3 hexes you see, faintly, the intent they currently plan to declare at the next Bell. It can still change if the board changes before then. The range is from you to where the monster stands now, and only while you can act. Nothing is shown when that monster will not declare: its live intent outlasts the next Bell, it will take Riposte, or no hero is free of its Dread. The faint picture is the declaration it would make on the hex it means to reach, with the damage it would declare. It does not play out a butter skid, and it does not apply the damage or push of an intent that resolves on that same Bell.
 - **Move, Substitution** (4 s; an Ink face, else Recoil 2): swap places with an ally, summon or object within 4, or a monster within 2. The other unit takes your place in every telegraph, so a monster swapped into another's attack is a Turnabout, and an ally swapped carelessly takes your hit. [M]: +2 range.
 - **Hand:** 4 slots. Why: a slim case, one clause always on top; the Notary wins with a few precise edits, not volume.
 - **Keepsake:** Amend the Clause (Arts). Why: redirecting an intent is the class; it must be there when the right telegraph appears.

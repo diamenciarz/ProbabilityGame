@@ -120,6 +120,21 @@ class ThreatSnapshot:
 	var heroes: Array[int] = []
 
 
+## What one monster will do when it acts: the choice _monster_act executes,
+## and the choice Fine Print shows for the next Bell.
+class ActPlan:
+	var moves: bool = false
+	var move_to: Vector2i = Vector2i.ZERO
+	var through_butter: bool = false
+	var declare: bool = false
+	var riposte: bool = false
+	var data: IntentData
+	var facing: int = 0
+	var marked: Array[Vector2i] = []
+	var snap: bool = false
+	var flip_alternate: bool = false
+
+
 class PlayContext:
 	var damage_bonus: int = 0
 	var push_bonus: int = 0
@@ -294,6 +309,49 @@ func intent_hexes(it: Intent) -> Array[Vector2i]:
 		if d >= 0:
 			for k: int in range(1, HexCoord.distance_v(from, h)):
 				if board.blocks_line(from + HexCoord.DIRECTIONS[d] * k):
+					blocked = true
+					break
+		if not blocked:
+			out.append(h)
+	return out
+
+
+## Fine Print (class overview): the intent each monster within the viewer's
+## `fine_print_range` plans to declare at the next Bell. Empty when the
+## viewer cannot act, has no range, or no monster in range would declare.
+## Reads the board as it stands: no events, no movement, no RNG.
+func planned_intents(viewer: Unit) -> Array[PlannedIntent]:
+	var out: Array[PlannedIntent] = []
+	if viewer == null or viewer.hero == null or viewer.hero.class_data == null or not viewer.active():
+		return out
+	var range_hexes: int = viewer.hero.class_data.fine_print_range
+	if range_hexes <= 0:
+		return out
+	var saved: Dictionary[Vector2i, Vector2i] = board.copy_path_parents()
+	for m: Unit in monsters():
+		if m.enemy == null or HexCoord.distance_v(viewer.hex, m.hex) > range_hexes:
+			continue
+		var act: ActPlan = _preview_plan(m)
+		if act == null or not act.declare:
+			continue
+		out.append(_to_planned(m, act))
+	board.restore_path_parents(saved)
+	return out
+
+
+## Hexes a planned intent would show, with the same line blocking as
+## intent_hexes().
+func planned_hexes(p: PlannedIntent) -> Array[Vector2i]:
+	var hexes: Array[Vector2i] = p.hexes()
+	if p.data == null or p.data.anchor != IntentData.Anchor.AIMED:
+		return hexes
+	var out: Array[Vector2i] = []
+	for h: Vector2i in hexes:
+		var d: int = Board.line_direction(p.stand_hex, h)
+		var blocked: bool = false
+		if d >= 0:
+			for k: int in range(1, HexCoord.distance_v(p.stand_hex, h)):
+				if board.blocks_line(p.stand_hex + HexCoord.DIRECTIONS[d] * k):
 					blocked = true
 					break
 		if not blocked:
@@ -4210,27 +4268,100 @@ func _blocks_own_move(u: Unit) -> bool:
 
 
 func _monster_act(m: Unit) -> void:
-	if not live_intents_of(m).is_empty():
+	_execute_act(m, _plan_act(m, bell_index, not live_intents_of(m).is_empty(), m.riposte_due))
+
+
+## Fine Print's look at the next Bell: intents that resolve before monsters
+## act are already gone, and a Snap that resolves first can owe Riposte.
+func _preview_plan(m: Unit) -> ActPlan:
+	var blocked: bool = false
+	var due: bool = m.riposte_due
+	var g: GuardData = m.enemy.guard(GuardData.Kind.RIPOSTE)
+	for it: Intent in live_intents_of(m):
+		if _still_live_at_next_act(it):
+			blocked = true
+		elif it.snap and g != null and g.when == GuardData.When.AFTER_SNAP:
+			due = true
+	return _plan_act(m, bell_index + 1, blocked, due)
+
+
+## True when `it` would still be live at the start of the next Bell's
+## monster action (after that Bell resolves what is due, and after the
+## half-Bell in between resolves a Snap).
+func _still_live_at_next_act(it: Intent) -> bool:
+	var next_bell: int = bell_index + 1
+	if it.snap:
+		return it.due_bell >= next_bell
+	return it.due_bell > next_bell
+
+
+func _to_planned(m: Unit, act: ActPlan) -> PlannedIntent:
+	var p: PlannedIntent = PlannedIntent.new()
+	p.monster_id = m.id
+	p.data = act.data
+	p.facing = posmod(act.facing + m.status_sum(&"rotates_declared_steps"), 6)
+	p.stand_hex = act.move_to
+	p.damage = act.data.damage + intent_damage_bonus
+	p.push = act.data.push
+	p.snap = act.snap
+	for h: Vector2i in act.marked:
+		p.marked_hexes.append(h)
+	return p
+
+
+func _execute_act(m: Unit, act: ActPlan) -> void:
+	if act == null:
 		return
+	if act.riposte and not act.moves:
+		_raise_riposte(m, m.enemy.guard(GuardData.Kind.RIPOSTE))
+		return
+	if act.snap and act.declare and not act.moves:
+		m.last_snap_bell = bell_index
+		_declare(m, act.data, act.facing, [], true)
+		return
+	if act.moves:
+		_monster_move(m, act.move_to, act.through_butter)
+	if not m.on_board():
+		return
+	if act.riposte:
+		m.facing = act.facing
+		_raise_riposte(m, m.enemy.guard(GuardData.Kind.RIPOSTE))
+		return
+	if not act.declare:
+		return
+	_declare(m, act.data, act.facing, act.marked, act.snap)
+	if act.flip_alternate:
+		m.alternate_next = not m.alternate_next
+
+
+## The move and declaration `m` would make on Bell `act_bell`. `blocked`
+## means a live intent already stops it. Returns null when it would do nothing.
+func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> ActPlan:
+	if blocked or m.enemy == null:
+		return null
 	var targets: Array[Unit] = []
 	for u: Unit in heroes():
 		if u.active():
 			targets.append(u)
 	if targets.is_empty():
-		return
+		return null
 	var e: EnemyData = m.enemy
-	if m.riposte_due:
-		_raise_riposte(m, e.guard(GuardData.Kind.RIPOSTE))
-		return
-	if e.snap_intent != null and bell_index - m.last_snap_bell >= rules.snap_every_bells:
+	var act: ActPlan = ActPlan.new()
+	act.move_to = m.hex
+	if riposte_due:
+		act.riposte = true
+		return act
+	if e.snap_intent != null and act_bell - m.last_snap_bell >= rules.snap_every_bells:
 		var adj: Unit = null
 		for u: Unit in targets:
 			if HexCoord.distance_v(u.hex, m.hex) == 1 and (adj == null or u.hp < adj.hp):
 				adj = u
 		if adj != null:
-			m.last_snap_bell = bell_index
-			_declare(m, e.snap_intent, HexCoord.direction_between(m.hex, adj.hex), [], true)
-			return
+			act.declare = true
+			act.snap = true
+			act.data = e.snap_intent
+			act.facing = HexCoord.direction_between(m.hex, adj.hex)
+			return act
 	var own_steps: int = 0 if _blocks_own_move(m) else m.move
 	var reach: Dictionary[Vector2i, int] = board.reachable(m, own_steps, true)
 	# Monsters avoid butter unless it is the only way to get closer to a hero.
@@ -4244,14 +4375,15 @@ func _monster_act(m: Unit) -> void:
 			if HexCoord.distance_v(bold_hex, _nearest(bold_hex, targets).hex) < now_d:
 				reach = full
 				through_butter = true
+	act.through_butter = through_butter
 	var data: IntentData = e.intent
 	var alternating: bool = e.alternate_intent != null
 	if alternating and m.alternate_next:
 		data = e.alternate_intent
-	var plan: Array = []
+	var marked_choice: Array = []
 	if data.anchor == IntentData.Anchor.MARKED:
-		plan = _marked_plan(m, data, reach, targets)
-		if plan.is_empty() and data != e.intent:
+		marked_choice = _marked_plan(m, data, reach, targets)
+		if marked_choice.is_empty() and data != e.intent:
 			# No hero free of Dread in range: use the main intent this Bell.
 			data = e.intent
 			alternating = false
@@ -4272,50 +4404,51 @@ func _monster_act(m: Unit) -> void:
 						best_steps = steps
 						best_hex = dest
 						best_face = f
+		act.moves = true
 		var riposte: GuardData = e.guard(GuardData.Kind.RIPOSTE)
 		if best_face < 0:
 			best_hex = _toward(reach, targets)
 			best_face = HexCoord.direction_between(best_hex, _nearest(best_hex, targets).hex)
 			if riposte != null and riposte.when == GuardData.When.NO_HERO_IN_REACH:
 				# No hero in reach: close in and take Riposte instead of an intent.
-				_monster_move(m, best_hex, through_butter)
-				if m.on_board():
-					m.facing = best_face
-					_raise_riposte(m, riposte)
-				return
-		_monster_move(m, best_hex, through_butter)
-		if not m.on_board():
-			return
-		_declare(m, data, best_face, [], false)
+				act.move_to = best_hex
+				act.facing = best_face
+				act.riposte = true
+				return act
+		act.move_to = best_hex
+		act.declare = true
+		act.data = data
+		act.facing = best_face
+		act.flip_alternate = alternating
+		return act
+	if marked_choice.is_empty():
+		marked_choice = _marked_plan(m, data, reach, targets)
+	act.moves = true
+	if marked_choice.is_empty() and data.dread:
+		# Every hero in range is already under Dread: close in, declare nothing.
+		act.move_to = _toward(reach, targets)
+		return act
+	var best_hex_m: Vector2i = m.hex
+	var best_center: Vector2i = m.hex
+	if marked_choice.is_empty():
+		best_hex_m = _toward(reach, targets)
+		var near: Unit = _nearest(best_hex_m, targets)
+		best_center = near.hex
+		var guard_n: int = 0
+		while HexCoord.distance_v(best_center, best_hex_m) > data.marked_range and guard_n < 32:
+			best_center += HexCoord.DIRECTIONS[HexCoord.direction_between(best_center, best_hex_m)]
+			guard_n += 1
 	else:
-		if plan.is_empty():
-			plan = _marked_plan(m, data, reach, targets)
-		var best_hex: Vector2i = m.hex
-		var best_center: Vector2i = m.hex
-		if plan.is_empty() and data.dread:
-			# Every hero in range is already under Dread: close in, declare nothing.
-			_monster_move(m, _toward(reach, targets), through_butter)
-			return
-		if plan.is_empty():
-			best_hex = _toward(reach, targets)
-			var near: Unit = _nearest(best_hex, targets)
-			best_center = near.hex
-			var guard: int = 0
-			while HexCoord.distance_v(best_center, best_hex) > data.marked_range and guard < 32:
-				best_center += HexCoord.DIRECTIONS[HexCoord.direction_between(best_center, best_hex)]
-				guard += 1
-		else:
-			best_hex = plan[0]
-			best_center = plan[1]
-		_monster_move(m, best_hex, through_butter)
-		if not m.on_board():
-			return
-		var hexes: Array[Vector2i] = []
-		for o: Vector2i in data.offsets:
-			hexes.append(best_center + o)
-		_declare(m, data, 0, hexes, false)
-	if alternating:
-		m.alternate_next = not m.alternate_next
+		best_hex_m = marked_choice[0]
+		best_center = marked_choice[1]
+	act.move_to = best_hex_m
+	act.declare = true
+	act.data = data
+	act.facing = 0
+	for o: Vector2i in data.offsets:
+		act.marked.append(best_center + o)
+	act.flip_alternate = alternating
+	return act
 
 
 ## Best placement of a marked intent: [hex to move to, centre], or [] when it

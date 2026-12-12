@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="DistrictMapData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/map_node_data.gd" id="1_node"]
+[ext_resource type="Resource" path="res://data/arenas/tallow_quay.tres" id="3_quay"]
+[ext_resource type="Resource" path="res://data/arenas/brewers_steps.tres" id="4_brew"]
+[ext_resource type="Resource" path="res://data/arenas/tallow_lock.tres" id="5_lock"]
+[ext_resource type="Resource" path="res://data/arenas/sunken_steps.tres" id="6_sunken"]
+[ext_resource type="Script" path="res://core/campaign/district_map_data.gd" id="7_map"]
+
+[sub_resource type="Resource" id="quay"]
+script = ExtResource("1_node")
+id = &"lamp_quay"
+display_name = "Lamp Quay"
+building = "the Lamp-house"
+threat_percent = 50
+arena = ExtResource("3_quay")
+tide_ids = PackedStringArray("1a", "1b")
+blurb = "A small quay, one canal edge, one Wellspring. Read the telegraphs, then answer them."
+
+[sub_resource type="Resource" id="brew"]
+script = ExtResource("1_node")
+id = &"brewers_steps"
+display_name = "Brewer's Steps"
+building = "the Brewhouse"
+threat_percent = 75
+arena = ExtResource("4_brew")
+tide_ids = PackedStringArray("2a", "2b")
+blurb = "A canal across the middle with one bridge and two Wellsprings."
+
+[sub_resource type="Resource" id="chandlery"]
+script = ExtResource("1_node")
+id = &"chandlery"
+display_name = "The Chandlery"
+kind = 1
+blurb = "Remove one card or upgrade one card. Night 1's only workshop."
+
+[sub_resource type="Resource" id="lock"]
+script = ExtResource("1_node")
+id = &"tallow_lock"
+display_name = "Tallow Lock"
+building = "the Lock-house"
+threat_percent = 100
+arena = ExtResource("5_lock")
+tide_ids = PackedStringArray("3a", "3b")
+blurb = "Lock gates as walls, a dry basin, and a one-hex lane by the lock-house."
+
+[sub_resource type="Resource" id="sunken"]
+script = ExtResource("1_node")
+id = &"sunken_steps"
+display_name = "The Sunken Steps"
+kind = 2
+building = "the Chapel of the Bell"
+threat_percent = 50
+arena = ExtResource("6_sunken")
+tide_ids = PackedStringArray("boss")
+blurb = "A round canal basin. Every basin hex sits beside a street step."
+
+[resource]
+script = ExtResource("7_map")
+id = &"tallow_reach"
+display_name = "The Tallow Reach"
+summary = "The old candle-makers' canal. The route is fixed: Lamp Quay, Brewer's Steps, the Chandlery, Tallow Lock, the Sunken Steps."
+nodes = Array[ExtResource("1_node")]([SubResource("quay"), SubResource("brew"), SubResource("chandlery"), SubResource("lock"), SubResource("sunken")])

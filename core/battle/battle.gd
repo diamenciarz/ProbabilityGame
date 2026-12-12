@@ -957,24 +957,34 @@ func _build_encounter() -> void:
 		var elites: int = enc.elites_by_players[mini(n, enc.elites_by_players.size()) - 1]
 		for k: int in elites:
 			roster.append(enc.elite)
-			mix_budget -= enc.elite.threat
-	var base: int = 0
-	var cheapest: EnemyData = null
-	for i: int in enc.enemies.size():
-		base += enc.enemies[i].threat * enc.counts[i]
-		if cheapest == null or enc.enemies[i].threat < cheapest.threat:
-			cheapest = enc.enemies[i]
-	var used: int = 0
-	if base > 0:
-		var scale: float = float(mix_budget) / float(base)
+			if not enc.exact_mix:
+				mix_budget -= enc.elite.threat
+	if enc.exact_mix:
+		# Authored counts, scaled for the party and Fathom. No filler.
+		var party_scale: float = mult * fathom_mult
 		for i: int in enc.enemies.size():
-			var count: int = floori(float(enc.counts[i]) * scale + 1e-6)
+			var written: int = enc.counts[i] if i < enc.counts.size() else 0
+			var count: int = maxi(0, floori(float(written) * party_scale + 1e-6))
 			for k: int in count:
 				roster.append(enc.enemies[i])
-				used += enc.enemies[i].threat
-	while cheapest != null and mix_budget - used >= cheapest.threat:
-		roster.append(cheapest)
-		used += cheapest.threat
+	else:
+		var base: int = 0
+		var cheapest: EnemyData = null
+		for i: int in enc.enemies.size():
+			base += enc.enemies[i].threat * enc.counts[i]
+			if cheapest == null or enc.enemies[i].threat < cheapest.threat:
+				cheapest = enc.enemies[i]
+		var used: int = 0
+		if base > 0:
+			var scale: float = float(mix_budget) / float(base)
+			for i: int in enc.enemies.size():
+				var count: int = floori(float(enc.counts[i]) * scale + 1e-6)
+				for k: int in count:
+					roster.append(enc.enemies[i])
+					used += enc.enemies[i].threat
+		while cheapest != null and mix_budget - used >= cheapest.threat:
+			roster.append(cheapest)
+			used += cheapest.threat
 	# Seeded shuffle so each fight surfaces in a different order.
 	for i: int in range(roster.size() - 1, 0, -1):
 		var j: int = rng.range_int(0, i)

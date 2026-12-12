@@ -13,3 +13,7 @@ extends Resource
 @export var elites_by_players: PackedInt32Array = PackedInt32Array([0, 0, 1, 1, 2, 2])
 ## Arena by player count; index 0 is 1 player. The last entry covers larger parties.
 @export var arenas: Array[ArenaData] = []
+## When true, `counts` are the mix at 1 player and Fathom 0. They scale with
+## the party threat multiplier and Fathom only, and are not topped up to the
+## standard threat budget. Campaign tides set this.
+@export var exact_mix: bool = false

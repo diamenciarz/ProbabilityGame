@@ -21,4 +21,13 @@ func build() -> void:
 
 func _pick(night: int) -> void:
 	app.session.night = night
+	# Night 1 is the Tallow Reach. The host owns the run (solo is a host).
+	# Lobby and class select come first; the intro plays after the class is locked.
+	if night == 1 and app.session.hosting:
+		app.session.mode = MenuSession.Mode.CAMPAIGN
+		app.session.campaign = CampaignRun.start(NightContent.load_night(), app.session.rng)
+		app.session.start_lobby(app.settings.get_string("network", "player_name"))
+		app.session.campaign.party_size = maxi(app.session.players.size(), 1)
+		app.push(&"lobby")
+		return
 	app.push(&"story_intro", {"night": night})

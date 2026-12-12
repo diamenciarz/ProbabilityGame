@@ -80,9 +80,16 @@ func test_campaign_reaches_lobby_through_map_and_intro() -> void:
 	_press("Slot3")
 	assert_eq(app.top().name, "city_map")
 	_press("Night1")
+	assert_eq(app.top().name, "lobby", "Night 1 opens the lobby before the intro")
+	(app.top().get(&"ready_toggle") as CheckButton).button_pressed = true
+	_press("Start")
+	assert_eq(app.top().name, "class_select")
+	_press("stoker")
+	_press("Confirm")
 	assert_eq(app.top().name, "story_intro")
+	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 1 of 5")
 	_press("Skip")
-	assert_eq(app.top().name, "lobby")
+	assert_eq(app.top().name, "tallow_map")
 	DirAccess.remove_absolute("user://campaign_slot_3.cfg")
 
 

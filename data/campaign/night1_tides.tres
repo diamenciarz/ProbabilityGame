@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="TideListData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/tide_data.gd" id="1_tide"]
+[ext_resource type="Script" path="res://core/campaign/tide_list_data.gd" id="2_list"]
+
+[sub_resource type="Resource" id="t1a"]
+script = ExtResource("1_tide")
+id = &"1a"
+display_name = "Tide 1a"
+lesson = "Read the telegraph"
+enemy_ids = PackedStringArray("spawnling")
+counts = PackedInt32Array(4)
+threat = 4
+max_bells = 6
+
+[sub_resource type="Resource" id="t1b"]
+script = ExtResource("1_tide")
+id = &"1b"
+display_name = "Tide 1b"
+lesson = "Answers"
+enemy_ids = PackedStringArray("drowned_citizen", "spawnling")
+counts = PackedInt32Array(2, 3)
+threat = 7
+max_bells = 8
+
+[sub_resource type="Resource" id="t2a"]
+script = ExtResource("1_tide")
+id = &"2a"
+display_name = "Tide 2a"
+lesson = "Act now or wait"
+enemy_ids = PackedStringArray("brinebloat", "spawnling")
+counts = PackedInt32Array(3, 5)
+threat = 8
+max_bells = 8
+
+[sub_resource type="Resource" id="t2b"]
+script = ExtResource("1_tide")
+id = &"2b"
+display_name = "Tide 2b"
+lesson = "Moves cost something"
+enemy_ids = PackedStringArray("lamprey", "choir_singer", "drowned_citizen")
+counts = PackedInt32Array(1, 1, 1)
+threat = 8
+max_bells = 8
+
+[sub_resource type="Resource" id="t3a"]
+script = ExtResource("1_tide")
+id = &"3a"
+display_name = "Tide 3a"
+lesson = "Everything hits everything"
+enemy_ids = PackedStringArray("toll_taker", "spawnling")
+counts = PackedInt32Array(3, 5)
+threat = 11
+max_bells = 8
+
+[sub_resource type="Resource" id="t3b"]
+script = ExtResource("1_tide")
+id = &"3b"
+display_name = "Tide 3b"
+lesson = "Your class trick"
+enemy_ids = PackedStringArray("toll_taker", "lamprey", "drowned_citizen", "spawnling")
+counts = PackedInt32Array(2, 1, 1, 3)
+threat = 12
+max_bells = 10
+
+[sub_resource type="Resource" id="tboss"]
+script = ExtResource("1_tide")
+id = &"boss"
+display_name = "Old Gloam"
+lesson = "Dread"
+enemy_ids = PackedStringArray("old_gloam", "spawnling")
+counts = PackedInt32Array(1, 4)
+threat = 10
+max_bells = 0
+
+[resource]
+script = ExtResource("2_list")
+id = &"night1_tides"
+tides = Array[ExtResource("1_tide")]([SubResource("t1a"), SubResource("t1b"), SubResource("t2a"), SubResource("t2b"), SubResource("t3a"), SubResource("t3b"), SubResource("tboss")])
+fallback_from = PackedStringArray("brinebloat", "toll_taker", "old_gloam")
+fallback_to = PackedStringArray("spawnling", "drowned_citizen", "bell_jar_abbess")

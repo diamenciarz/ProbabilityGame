@@ -63,7 +63,13 @@ func build() -> void:
 		class_data = load(FightRunner.CLASS_DIR.path_join("stoker.tres")) as ClassData
 	var rng_seed: int = int(args.get("seed", app.session.fight_seed if app.session.fight_seed >= 0 else randi()))
 	var mods: Array[ModifierData] = []
-	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods)
+	var encounter: EncounterData = null
+	var rules: RulesData = null
+	var run: CampaignRun = app.session.campaign
+	if run != null and run.phase == CampaignRun.Phase.TIDE:
+		encounter = run.current_encounter()
+		rules = run.adjusted_rules(load(FightSession.RULES_PATH) as RulesData)
+	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules)
 	FightPalette.apply_settings(app.settings)
 	if app.settings != null:
 		show_drawbacks = app.settings.get_bool("gameplay", "drawback_previews")

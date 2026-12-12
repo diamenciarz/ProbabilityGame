@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="RewardPoolData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/reward_band_data.gd" id="1_band"]
+[ext_resource type="Script" path="res://core/campaign/relic_data.gd" id="2_relic"]
+[ext_resource type="Script" path="res://core/campaign/etching_data.gd" id="3_etch"]
+[ext_resource type="Script" path="res://core/campaign/reward_pool_data.gd" id="4_pool"]
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("1_band")
+after_fight = 1
+cards = true
+card_choices = 3
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("1_band")
+after_fight = 2
+cards = true
+card_choices = 3
+dice = true
+dice_choices = 2
+etchings = true
+etching_choices = 2
+
+[sub_resource type="Resource" id="b3"]
+script = ExtResource("1_band")
+after_fight = 3
+cards = true
+card_choices = 3
+dice = true
+dice_choices = 2
+etchings = true
+etching_choices = 2
+relics = true
+relic_choices = 2
+
+[sub_resource type="Resource" id="rivet"]
+script = ExtResource("3_etch")
+id = &"brass_rivet"
+display_name = "Brass rivet"
+remove_faces = PackedStringArray("1")
+add_face = "3"
+allowed_dice = PackedStringArray("cog_d4", "brass_d6", "copper_d8", "moon_d12")
+
+[sub_resource type="Resource" id="ink"]
+script = ExtResource("3_etch")
+id = &"class_ink"
+display_name = "Class ink"
+remove_faces = PackedStringArray("1", "blank")
+add_face = "X"
+allowed_dice = PackedStringArray("cog_d4", "brass_d6")
+
+[sub_resource type="Resource" id="ward"]
+script = ExtResource("3_etch")
+id = &"ward_plate"
+display_name = "Ward plate"
+remove_faces = PackedStringArray("blank", "1")
+add_face = "ward"
+
+[sub_resource type="Resource" id="mended"]
+script = ExtResource("3_etch")
+id = &"mended_crack"
+display_name = "Mended crack"
+remove_faces = PackedStringArray("crack")
+add_face = "blank"
+
+[sub_resource type="Resource" id="notch"]
+script = ExtResource("3_etch")
+id = &"lucky_notch"
+display_name = "Lucky notch"
+remove_faces = PackedStringArray("2")
+add_face = "motion"
+allowed_dice = PackedStringArray("cog_d4", "brass_d6")
+
+[sub_resource type="Resource" id="metronome"]
+script = ExtResource("2_relic")
+id = &"brass_metronome"
+display_name = "Brass Metronome"
+flavour = "A ringer's practice metronome, still ticking."
+effect = &"volley_window_seconds"
+seconds = 2.0
+
+[sub_resource type="Resource" id="salt"]
+script = ExtResource("2_relic")
+id = &"salt_pouch"
+display_name = "Salt Pouch"
+flavour = "Every lock-keeper carries one."
+effect = &"answer_ward_face"
+amount = 1
+
+[sub_resource type="Resource" id="coin"]
+script = ExtResource("2_relic")
+id = &"toll_coin"
+display_name = "Toll Coin"
+flavour = "Taken back from a Toll-Taker, still warm."
+effect = &"turnabout_stars"
+amount = 2
+
+[sub_resource type="Resource" id="cup"]
+script = ExtResource("2_relic")
+id = &"chipped_teacup"
+display_name = "Chipped Teacup"
+flavour = "Nobody knows why this works."
+effect = &"first_crack_star"
+amount = 1
+
+[sub_resource type="Resource" id="wedge"]
+script = ExtResource("2_relic")
+id = &"lock_wedge"
+display_name = "Lock Wedge"
+flavour = "A wooden wedge from the Tallow Lock gates."
+effect = &"bump_bonus"
+amount = 1
+
+[sub_resource type="Resource" id="tin"]
+script = ExtResource("2_relic")
+id = &"mess_tin"
+display_name = "Mess Tin"
+flavour = "Dented from a hundred shared suppers."
+effect = &"duet_bonus"
+amount = 3
+party_only = true
+
+[resource]
+script = ExtResource("4_pool")
+id = &"night1_rewards"
+bands = Array[ExtResource("1_band")]([SubResource("b1"), SubResource("b2"), SubResource("b3")])
+relics = Array[ExtResource("2_relic")]([SubResource("metronome"), SubResource("salt"), SubResource("coin"), SubResource("cup"), SubResource("wedge"), SubResource("tin")])
+etchings = Array[ExtResource("3_etch")]([SubResource("rivet"), SubResource("ink"), SubResource("ward"), SubResource("mended"), SubResource("notch")])

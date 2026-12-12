@@ -12,7 +12,7 @@ func build() -> void:
 	_body = UiKit.vbox(8)
 	content.add_child(UiKit.scroll(_body))
 	if not read_only:
-		start_button = UiKit.button("Start fight %d" % (app.session.fight_number + 1), func() -> void: app.push(&"fight"))
+		start_button = UiKit.button("Start fight", func() -> void: app.push(&"fight"))
 		start_button.name = "StartFight"
 		footer.add_child(start_button)
 	footer.add_child(UiKit.button("Codex", func() -> void: app.open_codex()))
@@ -21,8 +21,15 @@ func build() -> void:
 func on_shown() -> void:
 	_fill()
 	if start_button != null:
-		start_button.text = "Start fight %d" % (app.session.fight_number + 1)
+		start_button.text = _start_label()
 	focus_first()
+
+
+func _start_label() -> String:
+	var run: CampaignRun = app.session.campaign
+	if run != null and run.phase == CampaignRun.Phase.TIDE and run.current_tide() != null:
+		return "Start %s" % run.current_tide().display_name
+	return "Start fight %d" % (app.session.fight_number + 1)
 
 
 ## Damage per second of cooldown: base damage / cooldown.
@@ -39,6 +46,12 @@ func _fill() -> void:
 		_body.add_child(UiKit.label("No class chosen yet."))
 		return
 	var r: RulesData = app.rules
+	var run: CampaignRun = app.session.campaign
+	if run != null and run.phase == CampaignRun.Phase.TIDE and run.current_tide() != null:
+		var tide: TideData = run.current_tide()
+		_body.add_child(UiKit.header(tide.display_name))
+		if tide.lesson != "":
+			_body.add_child(UiKit.dim(tide.lesson))
 	_body.add_child(UiKit.header("%s · hand of %d slots" % [d.class_data.display_name, d.class_data.hand_size]))
 	var keep_row: HBoxContainer = UiKit.hbox()
 	keep_row.add_child(UiKit.label("Keepsakes:"))

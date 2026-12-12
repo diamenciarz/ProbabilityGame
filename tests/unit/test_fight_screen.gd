@@ -171,3 +171,32 @@ func test_sprites_come_from_the_lookup_and_fall_back_to_shapes() -> void:
 	assert_null(bv.sprite, "no file: shape fallback")
 	bare.run_ticks(120)
 	assert_true(bare.session.battle.tick > 0, "the fight runs without art")
+
+
+## Dread telegraphs and guard icons draw with the art and, without it, as
+## shapes; the screen reacts to the Dread and guard events.
+func test_dread_telegraph_and_guards_show_with_and_without_art() -> void:
+	for art: bool in [true, false]:
+		AssetLookup.enabled = art
+		var screen: FightScreen = _fight("stoker")
+		screen.run_ticks(2)
+		var b: Battle = screen.session.battle
+		var u: Unit = b.unit(screen.session.hero_id)
+		var hexes: Array[Vector2i] = []
+		for o: Vector2i in b.rules.surge_intent.offsets:
+			hexes.append(u.hex + o)
+		b._declare(null, b.rules.surge_intent, 0, hexes, false)
+		var m: Unit = b.monsters()[0]
+		b._raise_riposte(m, load("res://data/guards/riposte_unreached.tres") as GuardData)
+		m.shell = 3
+		screen.run_ticks(1)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_eq(b.dread_on(u).size(), 1)
+		assert_true(screen.sounds_played.has("dread_warn"), "low drum on declare")
+		var v: UnitView = screen.board.view_of(m.id)
+		assert_true(v.riposte, "Riposte icon over the monster")
+		assert_eq(v.shell, 3, "shell number over the monster")
+		assert_true(screen._describe(m).contains("Riposte"))
+		app.pop()
+	AssetLookup.enabled = true

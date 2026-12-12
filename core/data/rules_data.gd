@@ -16,6 +16,21 @@ extends Resource
 @export var step_cooldown_seconds: float = 2.5
 @export var step_distance: int = 1
 
+@export_group("Dread")
+## A hero hit by a Dread intent is Staggered: locked hand slots and dice
+## groups on cooldown gain this many seconds, and ready slots lock for it.
+@export var stagger_seconds: float = 2.0
+## A hero with at least this much Ward when a Dread intent resolves braces:
+## damage times brace_damage_percent (rounded down) and no Stagger.
+@export var brace_ward: int = 4
+@export var brace_damage_percent: int = 50
+## Leviathan Surge (core rules 12.1): from this Fathom, every surge_every_bells
+## Bells the canal declares surge_intent centred on each hero not already
+## targeted by a Dread intent.
+@export var surge_from_fathom: int = 1
+@export var surge_every_bells: int = 6
+@export var surge_intent: IntentData
+
 @export_group("Dice and Tray")
 @export var tray_size: int = 6
 @export var face_lifetime_seconds: float = 8.0

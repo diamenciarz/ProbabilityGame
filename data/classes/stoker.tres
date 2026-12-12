@@ -26,6 +26,7 @@ per_crack = 2
 cracks_skip_backlash = true
 at_max_adjacent_damage = 6
 at_max_self_damage = 3
+at_max_melts_butter = true
 
 [resource]
 script = ExtResource("1_class")

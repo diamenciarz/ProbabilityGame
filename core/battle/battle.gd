@@ -3237,6 +3237,11 @@ func _gain_gauge(u: Unit, amount: int) -> void:
 	elif h.gauge >= gd.max_value:
 		h.gauge = 0
 		_emit(T.GAUGE_MAXED, u.id, -1, gd.max_value, gd.id)
+		if gd.at_max_melts_butter:
+			var heat: Array[Vector2i] = [u.hex]
+			for i: int in 6:
+				heat.append(u.hex + HexCoord.DIRECTIONS[i])
+			_melt_butter(heat)
 		for i: int in 6:
 			var v: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
 			if v != null:

@@ -50,7 +50,7 @@ func _fill() -> void:
 	if run != null and run.phase == CampaignRun.Phase.TIDE and run.current_tide() != null:
 		var tide: TideData = run.current_tide()
 		_body.add_child(UiKit.header(tide.display_name))
-		if tide.lesson != "":
+		if tide.lesson != "" and app.settings.get_string("gameplay", "hints") != "Off":
 			_body.add_child(UiKit.dim(tide.lesson))
 	_body.add_child(UiKit.header("%s · hand of %d slots" % [d.class_data.display_name, d.class_data.hand_size]))
 	var keep_row: HBoxContainer = UiKit.hbox()

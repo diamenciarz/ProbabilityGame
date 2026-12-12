@@ -11,6 +11,10 @@ const WINDOW_MODES: PackedStringArray = ["Windowed", "Borderless", "Fullscreen"]
 const RESOLUTIONS: PackedStringArray = ["1280x720", "1600x900", "1920x1080", "2560x1440", "3840x2160"]
 const FRAME_CAPS: PackedInt32Array = [0, 30, 60, 120, 144, 240]
 const TELEGRAPH_PRESETS: PackedStringArray = ["Default", "Deuteranopia", "Protanopia", "Tritanopia", "Custom"]
+## Gameplay > Hints (menus.md). "New only" is the default (first-night.md).
+const HINT_MODES: PackedStringArray = ["All", "New only", "Off"]
+## Gameplay > Explanations, for solo Drills and Trials (menus.md).
+const EXPLANATION_MODES: PackedStringArray = ["On", "Off"]
 ## Aimed and marked colours per preset. Default is the art guide 4.2 pair.
 const PRESET_COLOURS: Dictionary = {
 	"Default": ["#FC6E0A", "#A861F2"],
@@ -38,8 +42,9 @@ const DEFAULTS: Dictionary = {
 		"high_contrast_hud": false, "subtitles": true, "reduced_motion": false,
 	},
 	"gameplay": {
-		"answer_volley_previews": true, "drawback_previews": true, "damage_numbers": true, "ally_hit_warnings": true,
-		"auto_fill_sockets": true,
+		"answer_volley_previews": true, "drawback_previews": true, "skid_path_previews": true,
+		"damage_numbers": true, "ally_hit_warnings": true, "auto_fill_sockets": true,
+		"hints": "New only", "explanations": "On",
 	},
 	"network": {
 		"default_port": 24600, "player_name": "Player", "recent_addresses": [],

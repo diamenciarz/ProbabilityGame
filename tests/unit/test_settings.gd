@@ -30,6 +30,9 @@ func test_settings_round_trip() -> void:
 	var b: Dictionary = loaded.get_value("controls", "bindings")
 	assert_eq(b.get("ui_accept"), ["key:4194309:0"])
 	assert_eq(loaded.get_int("audio", "master"), 80, "untouched values keep defaults")
+	assert_eq(loaded.get_string("gameplay", "hints"), "New only")
+	assert_eq(loaded.get_string("gameplay", "explanations"), "On")
+	assert_true(loaded.get_bool("gameplay", "skid_path_previews"))
 
 
 func test_missing_file_gives_defaults_and_bad_types_are_refused() -> void:

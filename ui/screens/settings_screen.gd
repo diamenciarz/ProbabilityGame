@@ -52,8 +52,8 @@ func _check(box: Container, text: String, section: String, key: String) -> void:
 	UiKit.check_row(box, text, app.settings.get_bool(section, key), func(on: bool) -> void: _store(section, key, on))
 
 
-func _choice(box: Container, text: String, section: String, key: String, options: PackedStringArray) -> void:
-	UiKit.option_row(box, text, options, options.find(app.settings.get_string(section, key)), func(i: int) -> void: _store(section, key, options[i]))
+func _choice(box: Container, text: String, section: String, key: String, options: PackedStringArray) -> OptionButton:
+	return UiKit.option_row(box, text, options, options.find(app.settings.get_string(section, key)), func(i: int) -> void: _store(section, key, options[i]))
 
 
 func _audio(box: VBoxContainer) -> void:
@@ -187,9 +187,15 @@ func _accessibility(box: VBoxContainer) -> void:
 func _gameplay(box: VBoxContainer) -> void:
 	_check(box, "Show Answer and Volley previews", "gameplay", "answer_volley_previews")
 	_check(box, "Show drawback previews while aiming", "gameplay", "drawback_previews")
+	_check(box, "Show skid-path previews", "gameplay", "skid_path_previews")
 	_check(box, "Damage numbers", "gameplay", "damage_numbers")
 	_check(box, "Ally-hit warnings", "gameplay", "ally_hit_warnings")
 	_check(box, "Auto-fill sockets", "gameplay", "auto_fill_sockets")
+	var hints: OptionButton = _choice(box, "Hints", "gameplay", "hints", GameSettings.HINT_MODES)
+	hints.name = "Hints"
+	var explanations: OptionButton = _choice(box, "Explanations", "gameplay", "explanations", GameSettings.EXPLANATION_MODES)
+	explanations.name = "Explanations"
+	box.add_child(UiKit.dim("Hints: All, New only or Off. Explanations pause and explain in solo Drills and Trials."))
 
 
 func _network(box: VBoxContainer) -> void:

@@ -145,6 +145,7 @@ func refresh() -> void:
 			v.move_to(u.hex)
 		if not u.alive and not v.dead:
 			v.die()
+	_tiles.queue_redraw()
 	_overlay.queue_redraw()
 	_telegraphs.queue_redraw()
 
@@ -326,6 +327,9 @@ func _draw_tiles() -> void:
 		elif cell == Board.Cell.WALL:
 			file = "tile_wall"
 			col = FightPalette.INK
+		elif cell == Board.Cell.BUILDING:
+			_draw_building(h)
+			continue
 		var tex: Texture2D = AssetLookup.tile(file)
 		var c: Vector2 = FightPalette.hex_center(h)
 		if tex != null:
@@ -337,6 +341,27 @@ func _draw_tiles() -> void:
 		_tiles.draw_polyline(edge, Color(FightPalette.INK, 0.7), 2.0)
 		if cell == Board.Cell.WELLSPRING:
 			_tiles.draw_arc(c, 30.0, 0.0, TAU, 24, FightPalette.BILE, 4.0)
+
+
+## Placeholder until a building tile exists: a brass house and its HP.
+func _draw_building(h: Vector2i) -> void:
+	var c: Vector2 = FightPalette.hex_center(h)
+	_tiles.draw_colored_polygon(FightPalette.hex_points(c, HexCoord.HEX_SIZE - 2.0), FightPalette.BRASS.darkened(0.55))
+	var roof: PackedVector2Array = PackedVector2Array([
+		c + Vector2(-30, 6),
+		c + Vector2(0, -34),
+		c + Vector2(30, 6),
+	])
+	_tiles.draw_colored_polygon(roof, FightPalette.LAMP)
+	_tiles.draw_rect(Rect2(c + Vector2(-16, 6), Vector2(32, 26)), FightPalette.BRASS)
+	var edge: PackedVector2Array = FightPalette.hex_points(c, HexCoord.HEX_SIZE - 1.0)
+	edge.append(edge[0])
+	_tiles.draw_polyline(edge, FightPalette.BRASS, 3.0)
+	var font: Font = ThemeDB.fallback_font
+	if font == null:
+		return
+	var hp: int = battle.board.building_hp_of(h)
+	_tiles.draw_string(font, c + Vector2(-24, 48), str(hp), HORIZONTAL_ALIGNMENT_CENTER, 48.0, 18, FightPalette.INK)
 
 
 func _draw_overlay() -> void:

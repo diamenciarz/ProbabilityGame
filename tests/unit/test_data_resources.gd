@@ -42,6 +42,7 @@ func test_rules_hold_section_16_numbers() -> void:
 	assert_eq(r.step_cooldown_seconds, 2.5)
 	assert_eq(r.volley_window_seconds, 1.5)
 	assert_eq(r.volley_percents, PackedInt32Array([100, 125, 175]))
+	assert_eq(r.building_hp, 12)
 	assert_not_null(r.combo_for(&"steam", &"milk"))
 	assert_eq(r.combo_for(&"steam", &"milk").id, &"froth")
 	assert_null(r.combo_for(&"brine", &"milk"))

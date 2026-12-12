@@ -10,7 +10,8 @@ This document is the source of truth for the combat loop and its numbers. Elemen
   - **Street:** walkable.
   - **Canal:** water. Heroes cannot enter by moving. Monsters of the Canal-born family swim through it freely.
   - **Wellspring:** a canal hex where monsters surface. It bubbles one Bell before a monster emerges.
-  - **Wall / building:** blocks movement and lines. Buildings have HP and are objectives.
+  - **Wall:** blocks movement and lines.
+  - **Building:** blocks movement and lines. Each building hex has its own HP and is an objective (sections 6.2, 10 and 16.5).
 - One unit per hex. Units are heroes, monsters, summons and objects (lamps, wheels, gates).
 
 ## 2. Time
@@ -284,6 +285,7 @@ Each monster has **at most one live intent**. A monster with a live intent (incl
 ### 6.2 Resolution
 
 - An intent hits **whatever is in its hexes when it resolves**: heroes, summons, objects, buildings and other monsters alike. Monster-on-monster damage is full damage.
+- A building hex in the area takes the intent's damage plus Enrage. It has no Ward and gains no status. At 0 HP it falls and the hex becomes street. An aimed intent includes the building it strikes and stops; it does not continue past a building. A wall blocks movement and card lines, and does not stop a monster's aimed offsets. Hero cards stop before a solid hex and do not damage buildings. A Bump or skid into a building stops like a wall and does not damage it.
 - If the monster is dead, the intent is cancelled. If the monster is Lulled, the intent is delayed one Bell (see elements).
 - Intents resolve in order number. Killing or moving monster #1 before it acts can change what #2 hits.
 
@@ -368,7 +370,7 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 - **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
 - If bleed-out ends, the hero becomes a **Lantern Ghost** for the rest of the fight: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift any of its faces to an ally. They return at 50% HP after the fight.
 - **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, every dice group, hand slot and the Move are ready at once, and adjacent units are pushed 1.
-- The fight is lost when every hero is Downed or a Ghost. The building it defended falls and the party may retry the fight.
+- The fight is lost when every hero is Downed or a Ghost. Every building still standing falls, and the party may retry the fight. Buildings still standing when the fight is won are saved. A timeout leaves them standing and saves none.
 
 ## 11. Player-count scaling
 
@@ -769,6 +771,10 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Revive | 2.0 s channel; returns at 6 HP |
 | Lantern Ghost | Satchel at 2× cooldown; can Gift faces |
 | Last Breath (solo) | once per fight; 8 HP, every dice group, hand slot and the Move ready, push adj 1 |
+| Building hex HP | 12, not scaled by player count or Fathom |
+| Building damage | the intent's damage plus Enrage; no Ward and no status |
+| Building falls | at 0 HP the hex becomes street; a loss fells every building still standing |
+| Buildings saved | building hexes still standing when the fight is won |
 
 ### 16.6 Enemy tiers
 
@@ -783,9 +789,9 @@ Three sample tiers for simulation. Move is hexes per Bell, taken at step 7 befor
 
 Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line of 2, 6 damage; Riposte when no hero is in reach) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 4 damage). Night 1 adds the Brinebloat (Canal-born, 6 HP, threat 1, move 1, aimed adjacent hex, 2 damage, spawns with Proving 2), the Toll-Taker (not Canal-born, 8 HP, threat 2, move 1, aimed line of 4, 4 damage, push 1) and its boss, Old Gloam (90 HP at 1 player, scaled like an elite); their tides and the boss's phases are in [the First Night](../campaign/first-night.md#3-the-night-1-arc).
 
-**Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes, ties broken towards buildings. Elites use Snap when a hero is adjacent and Snap is available.
+**Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes. When two placements cover the same number, the one that covers more building hexes wins, then the one that takes fewer steps. A placement that covers no hero is not used just to hit a building. Elites use Snap when a hero is adjacent and Snap is available.
 
-**Standard simulation encounter** (23 threat, 1 player): 7 Spawnlings, 3 Drowned Citizens, 1 Lamprey, 1 Dredger, 1 Choir Singer: 102 HP plus 7 shell, 109 in total. Larger parties scale the same mix by the threat multiplier, with Bell-Jar Abbesses added as in section 11 (each replacing 6 threat of the mix). 35% of the threat is present at Bell 0; the rest surfaces evenly over Bells 1 to 12, subject to the board's monster cap.
+**Standard simulation encounter** (23 threat, 1 player): 7 Spawnlings, 3 Drowned Citizens, 1 Lamprey, 1 Dredger, 1 Choir Singer: 102 HP plus 7 shell, 109 in total. Larger parties scale the same mix by the threat multiplier, with Bell-Jar Abbesses added as in section 11 (each replacing 6 threat of the mix). 35% of the threat is present at Bell 0; the rest surfaces evenly over Bells 1 to 12, subject to the board's monster cap. Each standard arena defends a line of 3 building hexes on the rim behind the hero spawns.
 
 ### 16.7 Scaling and difficulty
 

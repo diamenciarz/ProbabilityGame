@@ -203,3 +203,23 @@ func test_planned_damage_includes_the_fathom_bonus() -> void:
 	var b: Battle = Battle.new(s)
 	b.spawn_monster(BF.enemy(10, _bite(4)), Vector2i(1, 0))
 	assert_eq(b.planned_intents(b.heroes()[0])[0].damage, 5, "Fathom 2 adds 1 intent damage")
+
+
+func test_planned_ray_stops_on_a_building_and_passes_a_wall() -> void:
+	var line: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)]
+	var built: ArenaData = BF.arena()
+	built.buildings = [Vector2i(2, 0)]
+	var b: Battle = BF.make([_notary()], 1, built)
+	b.spawn_monster(BF.enemy(20, BF.intent(line, 5)), Vector2i(3, 0))
+	var plans: Array[PlannedIntent] = b.planned_intents(b.heroes()[0])
+	assert_eq(plans.size(), 1)
+	var shown: Array[Vector2i] = b.planned_hexes(plans[0])
+	assert_eq(shown.size(), 1, "the building is in the ray and stops it")
+	assert_eq(shown[0], Vector2i(2, 0))
+	var walled: ArenaData = BF.arena()
+	walled.walls = [Vector2i(2, 0)]
+	var b2: Battle = BF.make([_notary()], 1, walled)
+	b2.spawn_monster(BF.enemy(20, BF.intent(line, 5)), Vector2i(3, 0))
+	var through: Array[Vector2i] = b2.planned_hexes(b2.planned_intents(b2.heroes()[0])[0])
+	assert_eq(through.size(), 3, "a wall does not stop the planned ray")
+	assert_eq(through[2], Vector2i(0, 0))

@@ -100,6 +100,8 @@ extends Resource
 @export var turnabout_max_per_bell: int = 2
 ## A combo deals this much damage to the target before its effect.
 @export var combo_detonation_damage: int = 2
+## HP of each building hex at the start of a fight (core rules 1, 10, 16.5).
+@export var building_hp: int = 12
 ## Spoil costs nothing when the faces it takes expire within this long anyway
 ## (core rules 5.8; drawback preview only).
 @export var spoil_free_seconds: float = 2.0

@@ -706,6 +706,7 @@ The fight screen looks every file up by path through `AssetLookup` (`ui/fight/as
 |---|---|
 | Every hero, monster | `sprites/heroes/<class_id>/<class_id>_frames.tres`, `sprites/enemies/<enemy_id>/<enemy_id>_frames.tres`: `idle` loop; `move` while a unit slides to a new hex; `attack` on `CARD_PLAYED` (hero) and `TELEGRAPH_RESOLVED` (monster); `hit` on `DAMAGE`; `down` on `UNIT_DIED` |
 | Arena hexes | `tiles/tile_floor_cobble.svg` (street), `tile_water_canal.svg` (canal and Wellsprings), `tile_wall.svg`; `tile_hazard_bile.svg` under timed terrain |
+| Building hex | Drawn in `BoardView`: brass hex, lamp-coloured roof, HP number. No tile file. |
 | Butter on a hex | `tiles/overlay_butter_trail.svg`, `overlay_butter_trail_melting.svg` in its last Bell |
 | Pointer, valid targets, Move destinations | `tiles/highlight_hover.svg`, `tiles/highlight_reachable.svg` |
 | Aimed card or Move covers an ally | `ui/telegraphs/ally_danger_hex_outline.svg` |

@@ -8,11 +8,15 @@
 script = ExtResource("1_u6vus")
 kind = 22
 amount = 1
+value = 3
+radius = 4
 
 [sub_resource type="Resource" id="Resource_ovoww"]
 script = ExtResource("1_u6vus")
 kind = 22
 amount = 1
+value = 3
+radius = 4
 
 [sub_resource type="Resource" id="Resource_olklv"]
 script = ExtResource("3_v67y5")
@@ -23,7 +27,7 @@ effects = Array[ExtResource("1_u6vus")]([SubResource("Resource_ovoww")])
 script = ExtResource("2_g8rp7")
 id = &"adjust_the_odds"
 display_name = "Adjust the Odds"
-description = "Flip 1 face in your Tray or an ally's within 4. [P] 3+: two faces."
+description = "Flip 1 face in your Tray or an ally's within 4. Flipping a Crack into a Star deals 3 damage to a monster within 4. [P] 3+: two faces."
 target = 2
 range_hexes = 4
 effects = Array[ExtResource("1_u6vus")]([SubResource("Resource_c85jo")])

@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). There is no gameplay, art or audio yet; `assets/` has empty `music/`, `sfx/`, `sprites/`, `tiles/` and `ui/` folders.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). There is no painted art or music yet. UI art (logo, title screen, theme, HUD textures, icons), the UI fonts and the Volley sounds are in place (section 13); `assets/music/`, `assets/sprites/` and `assets/tiles/` are empty.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -174,6 +174,12 @@ Checked with the same method as section 4.4:
 - Dice groups and locked hand slots show a radial fill as they recharge, with a glow and a click when ready. Tray faces show a draining ring over their 8 s life.
 - The HUD Bell dial always shows time to the next Bell; the Bell itself gets a deep toll and a brief pulse along every telegraph.
 
+**Volleys** (core rules section 13)
+- When a hero's 2nd card lands on the shared target within the 1.5 s window, a Volley counter pops on that target: a round brass plate reading **×2**. The 3rd and later cards swap it for a larger toothed plate with Bone rays and a Lamp glow reading **×3**, **×4** and so on. Escalation reads by size and outline, never colour alone.
+- A thin Bone ring around the counter drains over the 1.5 s window, with a tick every 0.5 s, and refills on each card that joins. When it empties or a card misses the shared unit, the counter shrinks away.
+- Each pop scales from 0.6× to 1.15× and settles at 1×, with the bonus damage in large text beside it ("VOLLEY ×1.75").
+- Sounds: two rising brass pings for ×2 (`volley_x2.wav`); three rising pings, a low thud and a shimmer for ×3 and later (`volley_x3.wav`).
+
 **Flashes:** full-screen flashes stay under 3 per second and can be reduced in settings.
 
 ## 9. Dice and cards
@@ -199,7 +205,7 @@ Checked with the same method as section 4.4:
 - Class gauges (Boiler, Corruption) are glass gauges with a needle and numbered ticks, readable without colour.
 - Witchcraft touches: runes, wax seals and chalk lines for Rites and their durations.
 - Layout for 1 to 6 players: each player has their own Tray, dice groups and hand on the HUD; other players' status is compact.
-- **Fonts (proposal):** an open-licence display serif for titles and combo words, and a clean sans for numbers and rules text. Licence for commercial use to be confirmed.
+- **Fonts:** Cinzel (display: titles, headings, combo words) and Atkinson Hyperlegible (UI, numbers and rules text), both under the SIL Open Font License 1.1, which allows commercial use and embedding. Details in section 13.
 - Minimum rules-text size: 18 px at 1080p.
 
 ## 11. Audio direction
@@ -236,3 +242,101 @@ Mix: telegraph ticks, the Bell and cooldown-ready cues always sit above combat n
 - **Formats and paths:** PNG at 2× on a 256 × 296 canvas per hex footprint, anchored at the hex centre, in `res://assets/<type>/` (`sprites/`, `tiles/`, `ui/`, `sfx/`, `music/`). Scenes are `.tscn`.
 - **Rendering from events:** visuals and sounds react to simulation events (roll, hit, status, combo, intent declared, intent resolved, Bell). Effects never change game state.
 - **Source of painted art:** painted art comes from an AI image service or an illustrator, to be chosen once there is a playable slice. No sign-up or payment without Stan's yes.
+
+## 13. Menus and UI
+
+Mockups of every screen in [ui/menus.md](ui/menus.md) and the Codex layout in [ui/codex.md](ui/codex.md) are in `docs/art/mockups/` (1920 × 1080 PNG). Names, flags, stats and numbers in them are sample data. The title screen mockup is a screenshot of the Godot scene; the others are drawn with the same SVG textures and fonts in a browser (sources and scripts below).
+
+### 13.1 Logo and icon
+
+- **Wordmark:** `res://assets/ui/logo/bell_and_brine_logo.svg` (1600 × 480) and `bell_and_brine_logo@2x.png` (3200 × 960). "BELL" and "BRINE" in tarnished brass with Cinzel Decorative initials and Cinzel Black capitals; between them a brass bell carries the ampersand, a verdigris tentacle rises behind it from the water and curls over its shoulder; the words stand in a wavy waterline, and verdigris creeps up from the bottom of every letter as if the brine were rising. A dark keyline around everything keeps it readable on any background. It reads at 64 px tall and at full width on the title screen.
+- **App icon:** `bell_and_brine_icon.svg` (512 × 512) with `bell_and_brine_icon_256.png` and `bell_and_brine_icon_512.png`. The bell and tentacle on a dark plate with a brass rim and water across the base. It is the Godot project icon (`config/icon`).
+- The letterforms are outlines, so the logo needs no font at runtime.
+
+### 13.2 Fonts
+
+| Use | Font | Files |
+|---|---|---|
+| Display: titles, headings, title buttons, tabs, combo words | Cinzel (variable, used at weight 700) | `res://assets/fonts/cinzel/` |
+| UI: buttons, labels, numbers, rules text | Atkinson Hyperlegible Regular and Bold | `res://assets/fonts/atkinson_hyperlegible/` |
+
+Both are under the SIL Open Font License 1.1; each folder holds its `OFL.txt`. Cinzel Decorative (OFL, kept in `tools/art/fonts/` for regeneration only) supplies the logo's initials.
+
+### 13.3 Theme
+
+`res://assets/ui/theme/bell_and_brine_theme.tres` styles every Control: default font Atkinson Hyperlegible 22 px, Bone text on dark velvet, brass frames. Texture styles use SVG 9-slices in `res://assets/ui/theme/`, imported at 1× so the margins are screen pixels at 1080p.
+
+| Texture | 9-slice margins | Used for |
+|---|---|---|
+| `panel.svg` | 32 | Panel, PanelContainer, TabContainer panel |
+| `button_normal/hover/pressed/disabled.svg` | 18 | Button, OptionButton, PopupMenu hover |
+| `focus_brackets.svg` | 16 | Focus on every focusable control |
+| `tab_selected/hover/unselected.svg` | 14 sides, 12 to 14 top, 6 bottom | TabContainer, TabBar |
+| `scroll_track_v/h.svg`, `scroll_grabber*_v/h.svg` | 10 along the bar | VScrollBar, HScrollBar |
+| `tooltip.svg` | 12 | TooltipPanel, PopupMenu |
+| `slot_frame.svg` | 22 | SlotFrame variation: card slots, class tiles, Codex entries |
+| `line_edit_normal/focus.svg` | 10 | LineEdit (IP field, search, chat) |
+| `slider_track.svg`, `slider_fill.svg`, `slider_grabber*.svg` | 8 | HSlider |
+| `checkbox_on/off(_disabled).svg`, `arrow_down.svg` | icons | CheckBox, OptionButton |
+
+**States never rely on hue** (see `docs/art/mockups/theme_states.png`, which repeats every state in greyscale):
+
+- Normal: a raised plate with a dark lip along the bottom and a brass frame.
+- Hover: brighter frame, a Lamp glow inner line and lit rivets.
+- Pressed: a sunk plate with shadow along the top, no lip, and the text 2 px lower.
+- Disabled: a dashed iron frame, a hatched fill and dim text.
+- Focus: Bone corner brackets over any state.
+- Tabs: the selected tab is taller and joins the panel; unselected tabs are lower and darker.
+- Check boxes: an empty recess or a filled plate with a tick.
+
+**Type variations:** `TitleButton` (Cinzel 34), `TitleLabel` (Cinzel 64), `HeaderLabel` and `HeaderMedium` (Cinzel 36), `HeaderLarge` (Cinzel 56), `HeaderSmall` (Cinzel 26), `RulesText` (20 px), `DimLabel` (18 px, dim), `SlotFrame` (PanelContainer).
+
+Text contrast: Bone `#E6E0D2` on the panel fill `#17131D` is about 14:1; dim text `#8F897C` is about 5:1 and is used only for secondary text.
+
+### 13.4 Title screen
+
+`res://scenes/ui/title_screen.tscn` with `title_screen.gd`:
+
+- Background: six SVG layers in `res://assets/ui/title/` (`title_bg_sky`, `_far`, `_mid`, `_fog`, `_canal`, `_near`), each 2048 × 1152 so they can shift 64 px either way. Back to front: night sky with moon and plum clouds; distant roofs and the bell tower with its lit bell and clock; mid-distance houses with lit windows, a footbridge and gas lamps; two fog bands; the canal with lamp reflections and bile-lit eyes under the surface; the foreground quay with a railing, a large gas lamp and a tentacle over the edge. A vignette darkens the corners.
+- Motion: layers shift with the pointer up to 4 to 48 px by depth, smoothed, and the fog drifts on an 18 s cycle. `motion_enabled` turns both off for reduced motion.
+- Logo at the top; a brass panel with **Play**, **Codex**, **Settings**, **Credits**, **Quit** (`TitleButton`); `%VersionLabel` bottom right and `%NoticeLabel` bottom left.
+- The scene holds art only. The screen router in `ui/` connects the buttons and fills the labels.
+- The background is placeholder vector art. At the playable slice it may be repainted by an AI image service or an illustrator as painted layers with the same names and sizes.
+
+### 13.5 Fight HUD
+
+HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/icons/`. Mockups: `fight_hud.png` and `pause_menu.png`.
+
+| Element | Files | Behaviour |
+|---|---|---|
+| Hand slot | `hand_slot_frame.svg`, `hand_slot_frame_keepsake.svg` (wax seal on top) | One per class hand slot (4 to 6), each with its key prompt below. |
+| Card frames | `card_frame_arts.svg` (pointed), `card_frame_rites.svg` (rounded, clock), `card_frame_calls.svg` (riveted) | Placeholder frames, 150 × 210; the banner takes the element colour in engine. |
+| Locked slot | `hand_slot_empty.svg`, `cooldown_shade.svg`, `cooldown_ring_under/fill.svg`, `cooldown_sweep_hand.svg` | The slot holds nothing: a dark recess with a dashed outline. A shade and a ring fill clockwise (radial `TextureProgressBar`), a bright hand marks the leading edge, and the seconds left sit in the middle. |
+| Answer lock | `cooldown_answer_mark.svg` | A notch on the ring shows the slot is locked for half the card's cooldown. |
+| Drawing | `draw_pop_burst.svg`, `hand_slot_ready_outline.svg` | When the slot unlocks it draws at once: a burst behind the slot, the card pops from 0.85× to 1.08× and settles, a ready outline flashes and the ready click plays. |
+| Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
+| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg` | Name, dice, a timer bar that fills, "READY" text and a lit outline when ready, and the key prompt. |
+| Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
+| Bell dial | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. Only enemies and summons follow the Bell, so the dial carries a tentacle badge and the caption "Enemies act in N s". Eight ticks mark 0.5 s steps; a jagged tooth marks the half-Bell (Snap intents). It sits apart from the player's own clocks. |
+| Volley | `volley_badge_x2.svg`, `volley_badge_x3.svg`, `volley_window_ring_under/fill.svg`, `res://assets/sfx/volley_x2.wav`, `volley_x3.wav` | See section 8, Volleys. |
+| Pause | `pause_plaque.svg`, `pause_icon.svg`, `resume_ring_under/fill.svg` | The world dims, a brass plaque reads "Paused by <host name>" and the host's pause menu opens. On resume a 1 s ring countdown shows to everyone, then every clock restarts together. |
+| Player identity | `icons/player_ring.svg`, `player_ring_keyline.svg`, `player_mark_{dot,cross,diamond,bar,chevron,star}.svg` | White shapes tinted with the player colour (section 4.5); the keyline ring sits under Steel blue and Berry. |
+| Elements | `icons/element_{brine,…,ferment}.svg` | Icons in signature colours, with a dark keyline, or a Bone keyline for Ink, Rust and Ferment. |
+| Codex | `icons/codex_lock.svg` | Lock badge on locked entries, which show as dark silhouettes named "???". |
+
+### 13.6 Sources
+
+All UI art is generated by scripts in `tools/art/` (Python with `fonttools` and `numpy`; Playwright for PNG exports and browser mockups). The folder has a `.gdignore`, so Godot does not import it.
+
+| Script | Writes |
+|---|---|
+| `gen_logo.py` | Logo and icon SVGs |
+| `gen_title.py` | Title screen layers |
+| `gen_theme.py` | Theme textures and `bell_and_brine_theme.tres` |
+| `gen_hud.py` | HUD textures and icons |
+| `gen_volley_sfx.py` | Volley sounds |
+| `gen_mockups.py`, `render_mockups.sh` | Browser mockups (`tools/art/mockups/*.html`) to `docs/art/mockups/*.png` |
+| `render.js` | Any SVG or HTML page to PNG, for example the logo and icon exports |
+
+All SVGs use flat fills and gradients only (no filters, no text), so Godot's importer renders them as a browser does. `docs/` also has a `.gdignore`, so the mockups are not imported.
+

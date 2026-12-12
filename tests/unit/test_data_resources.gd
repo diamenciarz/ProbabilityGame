@@ -37,7 +37,10 @@ func test_rules_hold_section_16_numbers() -> void:
 	assert_eq(r.face_lifetime_seconds, 8.0)
 	assert_eq(r.elements.size(), 8)
 	assert_eq(r.combos.size(), 13)
-	assert_eq(r.base_threat, 18)
+	assert_eq(r.base_threat, 23)
+	assert_eq(r.step_cooldown_seconds, 2.5)
+	assert_eq(r.volley_window_seconds, 1.5)
+	assert_eq(r.volley_percents, PackedInt32Array([100, 125, 175]))
 	assert_not_null(r.combo_for(&"steam", &"milk"))
 	assert_eq(r.combo_for(&"steam", &"milk").id, &"froth")
 	assert_null(r.combo_for(&"brine", &"milk"))
@@ -45,7 +48,7 @@ func test_rules_hold_section_16_numbers() -> void:
 
 func test_sample_class_is_the_stoker() -> void:
 	var c: ClassData = load("res://data/classes/stoker.tres") as ClassData
-	assert_eq(c.max_hp, 28)
+	assert_eq(c.max_hp, 32)
 	assert_eq(c.class_dice.id, &"firebox")
 	assert_eq(c.gauge.max_value, 10)
 	assert_eq(c.keepsakes.size(), 2)
@@ -55,13 +58,13 @@ func test_sample_class_is_the_stoker() -> void:
 	assert_eq(shovel.cooldown_seconds, 5.0)
 	assert_eq(c.hand_size, 4)
 	assert_eq(c.deck.size(), 10, "starter deck: 10 cards")
-	assert_eq(shovel.base_damage(), 3)
+	assert_eq(shovel.base_damage(), 2)
 
 
 func test_sample_enemies_match_tiers() -> void:
 	var lamprey: EnemyData = load("res://data/enemies/lamprey.tres") as EnemyData
 	assert_eq(lamprey.max_hp, 14)
-	assert_eq(lamprey.intent.damage, 4)
+	assert_eq(lamprey.intent.damage, 6)
 	assert_eq(lamprey.intent.push, 1)
 	assert_eq(lamprey.intent.offsets.size(), 3)
 	var abbess: EnemyData = load("res://data/enemies/bell_jar_abbess.tres") as EnemyData
@@ -72,4 +75,7 @@ func test_sample_enemies_match_tiers() -> void:
 	var hp: int = 0
 	for i: int in enc.enemies.size():
 		hp += enc.enemies[i].max_hp * enc.counts[i]
-	assert_eq(hp, 82, "standard encounter totals 82 HP")
+	assert_eq(hp, 106, "standard encounter totals 106 HP")
+	assert_eq(abbess.intent.damage, 9)
+	assert_eq(abbess.snap_intent.damage, 5)
+	assert_eq(enc.elites_by_players, PackedInt32Array([0, 0, 1, 1, 2, 2]))

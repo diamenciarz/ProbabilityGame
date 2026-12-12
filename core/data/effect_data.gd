@@ -20,13 +20,13 @@ enum Kind {
 	VENT,              ## Target vents now; `amount` = push distance.
 	BURST_PROVING,     ## Burst the target's Proving as if it died; Proving removed.
 	DAMAGE_PER_STACK,  ## Damage = stacks of `status`, minimum `amount`.
-	ROTATE_INTENTS,    ## Rotate the target's aimed intents by `amount` steps (0 = choose).
+	ROTATE_INTENTS,    ## Rotate the target's aimed intents by `amount` steps (0 = choose, up to `max_rotation` steps either way).
 	ADJACENT_MONSTERS_STATUS, ## Apply `status` to every monster adjacent to the target.
 	TERRAIN,           ## Lay terrain `status` (terrain id) for `amount` Bells, radius `radius`.
 	ADD_STARS,         ## Actor gains `amount` Star faces.
 	HASTEN,            ## Cut the target's `group` cooldown by `amount` tenths of a second ("hand" = every hand slot).
 	REROLL_FACE,       ## Reroll `amount` faces in the target hero's Tray.
-	FLIP_FACE,         ## Flip `amount` faces.
+	FLIP_FACE,         ## Flip `amount` faces; each Crack flipped deals `value` damage to a monster within `radius`.
 	SET_FACE,          ## Set `amount` faces to Pips `value`.
 	ATTUNE_FACE,       ## Change `amount` Essence faces to `element`.
 	GIFT_FACE,         ## Move `amount` faces from the actor's Tray to the target hero's.
@@ -37,8 +37,9 @@ enum Kind {
 
 @export var kind: Kind = Kind.DAMAGE
 @export var amount: int = 0
-## Secondary number: Pips value for SET_FACE, radius for TERRAIN.
+## Secondary number: Pips value for SET_FACE, damage per Crack for FLIP_FACE.
 @export var value: int = 0
+## Radius for TERRAIN; range for FLIP_FACE's damage.
 @export var radius: int = 0
 @export var element: StringName = &""
 @export var status: StringName = &""
@@ -49,3 +50,14 @@ enum Kind {
 @export var on_self: bool = false
 ## Skip this effect on units of the actor's own team.
 @export var monsters_only: bool = false
+## PUSH: damage per hex the unit actually moves.
+@export var per_hex_damage: int = 0
+## PUSH: a unit that is not Canal-born moved this many hexes or more is
+## knocked down (its live intents are cancelled). 0 = never.
+@export var knockdown_min_hexes: int = 0
+## ROTATE_INTENTS with amount 0: most steps (60 degrees each) either way; 0 = any.
+@export var max_rotation: int = 0
+## ROTATE_INTENTS: the rotated intent deals this much extra damage to each monster it hits.
+@export var bonus_vs_monsters: int = 0
+## ROTATE_INTENTS: Stars the card's player gains if the rotated intent hits a monster.
+@export var reward_stars: int = 0

@@ -3,19 +3,31 @@ extends RefCounted
 ## A simple scripted player for headless simulation.
 ##
 ## Every tick, for each hero it controls: dodge telegraphs it has had time to
-## see (aim time from the rules), roll ready dice groups at once, play the best
-## ready card on the weakest target in reach without hitting allies, and step
-## towards the nearest monster when nothing is in reach.
+## see (aim time from the rules), roll ready dice groups at once, play cards
+## by the simulation play rule (core rules 16.3) without hitting allies, and
+## step towards the nearest monster when nothing is in reach.
 
 var aim_ticks: int = 30
+## Play policies: batch (core rules 16.3, holds cards for Volleys), keep1
+## (plays freely but keeps ready cards for Answers), asap (plays every card
+## the moment it is ready).
+const MODES: PackedStringArray = ["batch", "keep1", "asap"]
+
+var mode: String = "batch"
+var batch_cards: int = 3
+var batch_ticks: int = 45
 var keep_ready: int = 1
 var keep_extra_from_hand: int = 6
 
 
-func _init(rules: RulesData) -> void:
-	aim_ticks = rules.seconds_to_ticks(rules.bot_aim_seconds)
+func _init(rules: RulesData, p_mode: String = "batch") -> void:
+	assert(MODES.has(p_mode), "unknown bot mode")
+	mode = p_mode
 	keep_ready = rules.bot_keep_ready
 	keep_extra_from_hand = rules.bot_keep_extra_from_hand
+	aim_ticks = rules.seconds_to_ticks(rules.bot_aim_seconds)
+	batch_cards = rules.bot_batch_cards
+	batch_ticks = rules.seconds_to_ticks(rules.bot_batch_telegraph_seconds)
 
 
 ## Commands for this tick, for every hero in the battle.
@@ -63,11 +75,10 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	for gid: StringName in HeroState.DICE_GROUPS:
 		if h.group(gid).is_ready() and h.dice_group_data(gid) != null:
 			out.append(BattleCommand.roll(t, u.id, gid))
-	var cmd: BattleCommand = _best_card(b, u)
-	var played: bool = cmd != null
-	if played:
-		out.append(cmd)
-	if not played and h.group(&"step").is_ready() and not _any_in_reach(b, u):
+	var cards: Array[BattleCommand] = _best_cards(b, u)
+	var played: bool = not cards.is_empty()
+	out.append_array(cards)
+	if not played and h.group(&"step").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
 		var dest: Vector2i = _step_toward_monsters(b, u, danger)
 		if dest != u.hex:
 			out.append(BattleCommand.step_to(t, u.id, dest))
@@ -136,58 +147,142 @@ func _face_of(h: HeroState, kind: Face.Kind) -> Face:
 	return null
 
 
-func _any_in_reach(b: Battle, u: Unit) -> bool:
+func _any_in_reach(b: Battle, u: Unit, reach: int = 2) -> bool:
 	for f: Unit in b.monsters():
-		if HexCoord.distance_v(u.hex, f.hex) <= 2:
+		if HexCoord.distance_v(u.hex, f.hex) <= reach:
 			return true
 	return false
 
 
-## Best play in hand (simulation play rule "keep-1", core rules 16.3):
+## Best plays in hand (simulation play rule "batch", core rules 16.3):
 ## 1. a card that would Answer a live intent on a hero; 2. a card into an
-## opening (an Exposed target); 3. otherwise the best-value card, keeping 1
-## ready Arts or Calls card (2 for big hands). Rites are played as soon as
-## they are drawn unless the same Rite is already running.
-func _best_card(b: Battle, u: Unit) -> BattleCommand:
+## opening (an Exposed target); 3. otherwise hold Arts and Calls until
+## batch_cards are ready or a telegraph on the hero is about to land, then
+## fire them together as a Volley on one shared target (cards that cannot
+## reach it follow after). Rites are played as soon as they are drawn unless
+## the same Rite is already running.
+func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var hand: CardHand = u.hero.hand
 	var threats: Dictionary[int, bool] = _threatening_monsters(b)
-	var ready_keepable: int = 0
-	for card: CardData in hand.playable():
-		if card.group != CardData.Group.RITES:
-			ready_keepable += 1
-	var keep: int = keep_ready + (1 if hand.slots.size() >= keep_extra_from_hand else 0)
-	var best: BattleCommand = null
-	var best_score: int = 0
+	var ready: Array[CardData] = []
 	for card: CardData in hand.playable():
 		if not b.can_play(u, card):
 			continue
 		if card.group == CardData.Group.RITES:
 			if card.rite_status != null and u.has_status(card.rite_status.id):
 				continue
-			return BattleCommand.play(b.tick, u.id, card.id, u.id)
+			return [BattleCommand.play(b.tick, u.id, card.id, u.id)]
+		ready.append(card)
+	if mode == "asap":
+		var all: Array[BattleCommand] = []
+		for card: CardData in ready:
+			var p: Array = _plan(b, u, card)
+			if not p.is_empty():
+				all.append(p[1])
+		return all
+	var keep: int = keep_ready + (1 if hand.slots.size() >= keep_extra_from_hand else 0)
+	var best_kept: BattleCommand = null
+	var best_kept_score: int = 0
+	var best: BattleCommand = null
+	var best_score: int = 0
+	for card: CardData in ready:
 		var plan: Array = _plan(b, u, card)
 		if plan.is_empty():
 			continue
-		var score: int = plan[0]
 		var hit: Array[Unit] = []
 		hit.assign(plan[2])
-		var answer: bool = false
-		var opening: bool = false
+		var bonus: int = 0
 		for v: Unit in hit:
 			if threats.has(v.id) and (_damage_of(u, card) >= v.hp or _moves(card)):
-				answer = true
+				bonus = maxi(bonus, 100000)
 			if v.has_status(&"exposed"):
-				opening = true
-		if answer:
-			score += 100000
-		elif opening:
-			score += 10000
-		elif ready_keepable <= keep:
-			continue
-		if score > best_score:
-			best_score = score
+				bonus = maxi(bonus, 10000)
+		if bonus > 0 and plan[0] + bonus > best_score:
+			best_score = plan[0] + bonus
 			best = plan[1]
-	return best
+		elif bonus == 0 and plan[0] > best_kept_score:
+			best_kept_score = plan[0]
+			best_kept = plan[1]
+	if best != null:
+		return [best]
+	if mode == "keep1":
+		# Play the best-value card while more than `keep` are ready.
+		if best_kept != null and ready.size() > keep:
+			return [best_kept]
+		return []
+	# Hold for the batch unless a telegraph is about to land or no locked
+	# slot is still coming back (the hand cannot get any fuller).
+	if ready.size() < batch_cards and hand.locked_count() > 0 and not _telegraph_landing(b, u):
+		return []
+	return _volley(b, u, ready)
+
+
+## True if a live intent covering the hero lands within the batch time.
+func _telegraph_landing(b: Battle, u: Unit) -> bool:
+	for it: Intent in b.intents:
+		var owner: Unit = b.unit(it.owner_id)
+		if owner == null or owner.team != Unit.Team.MONSTERS:
+			continue
+		if b.intent_due_tick(it) - b.tick > batch_ticks:
+			continue
+		if b.intent_hexes(it).has(u.hex):
+			return true
+	return false
+
+
+## Fires every ready card: first those that hit the monster most of them
+## can reach (weakest first, so the biggest hits get the biggest Volley
+## percent), then the rest.
+func _volley(b: Battle, u: Unit, ready: Array[CardData]) -> Array[BattleCommand]:
+	var plans: Array[Array] = []
+	var counts: Dictionary[int, int] = {}
+	for card: CardData in ready:
+		var opts: Array = _plans_by_target(b, u, card)
+		plans.append(opts)
+		for id: int in opts[0]:
+			counts[id] = counts.get(id, 0) + 1
+	var shared: int = -1
+	for id: int in counts:
+		var m: Unit = b.unit(id)
+		if shared < 0 or counts[id] > counts[shared] or (counts[id] == counts[shared] and (m.hp > b.unit(shared).hp or (m.hp == b.unit(shared).hp and id < shared))):
+			shared = id
+	var first: Array = []
+	var rest: Array[BattleCommand] = []
+	for i: int in ready.size():
+		var opts: Array = plans[i]
+		var by_target: Dictionary = opts[0]
+		if shared >= 0 and by_target.has(shared):
+			# Cards that move the target go last so it stays in reach.
+			var key: int = _damage_of(u, ready[i]) + (1000 if _moves(ready[i]) else 0)
+			first.append([key, i, by_target[shared]])
+		elif opts[1] != null:
+			rest.append(opts[1])
+	first.sort_custom(func(a: Array, c: Array) -> bool:
+		return a[1] < c[1] if a[0] == c[0] else a[0] < c[0])
+	var out: Array[BattleCommand] = []
+	for f: Array in first:
+		out.append(f[2])
+	out.append_array(rest)
+	return out
+
+
+## [ {monster id: command that hits it}, best command or null ] for a card.
+func _plans_by_target(b: Battle, u: Unit, card: CardData) -> Array:
+	var by_target: Dictionary = {}
+	var t: int = b.tick
+	if card.target == CardData.Target.UNIT:
+		for f: Unit in b.monsters():
+			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes:
+				by_target[f.id] = BattleCommand.play(t, u.id, card.id, f.id, f.hex)
+	var plan: Array = _plan(b, u, card)
+	if plan.is_empty():
+		return [by_target, null]
+	if card.target != CardData.Target.UNIT:
+		var hits: Array[Unit] = []
+		hits.assign(plan[2])
+		for v: Unit in hits:
+			by_target[v.id] = plan[1]
+	return [by_target, plan[1]]
 
 
 ## Monsters with a live intent covering an active hero.

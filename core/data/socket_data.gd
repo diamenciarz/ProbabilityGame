@@ -19,6 +19,8 @@ enum Kind { PIPS, ESSENCE, MOTION, WARD, ANY, STAR, CRACK }
 @export var bonus_area: int = 0
 @export var bonus_bells: int = 0
 @export var bonus_summon_hp: int = 0
+## Raises a chosen intent rotation's limit to at least this many steps.
+@export var rotation_up_to: int = 0
 ## Replaces the Rite's status while this socket is filled.
 @export var rite_status_override: StatusData
 ## Extra effects applied to each unit hit (or self if on_self).

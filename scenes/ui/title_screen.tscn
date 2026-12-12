@@ -1,0 +1,215 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/title_screen.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/theme/bell_and_brine_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo/bell_and_brine_logo.svg" id="3_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/title_bg_sky.svg" id="bg_sky"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/title_bg_far.svg" id="bg_far"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/title_bg_mid.svg" id="bg_mid"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/title_bg_fog.svg" id="bg_fog"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/title_bg_canal.svg" id="bg_canal"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/title_bg_near.svg" id="bg_near"]
+
+[sub_resource type="Gradient" id="vignette_gradient"]
+offsets = PackedFloat32Array(0.45, 1)
+colors = PackedColorArray(0.0549, 0.0784, 0.1255, 0, 0.0275, 0.0392, 0.0706, 0.85)
+
+[sub_resource type="GradientTexture2D" id="vignette"]
+gradient = SubResource("vignette_gradient")
+width = 256
+height = 144
+fill = 1
+fill_from = Vector2(0.5, 0.45)
+fill_to = Vector2(1.1, 1.1)
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Background" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Sky" type="TextureRect" parent="Background"]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -576.0
+offset_right = 1024.0
+offset_bottom = 576.0
+mouse_filter = 2
+texture = ExtResource("bg_sky")
+expand_mode = 1
+
+[node name="Far" type="TextureRect" parent="Background"]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -576.0
+offset_right = 1024.0
+offset_bottom = 576.0
+mouse_filter = 2
+texture = ExtResource("bg_far")
+expand_mode = 1
+
+[node name="Mid" type="TextureRect" parent="Background"]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -576.0
+offset_right = 1024.0
+offset_bottom = 576.0
+mouse_filter = 2
+texture = ExtResource("bg_mid")
+expand_mode = 1
+
+[node name="Fog" type="TextureRect" parent="Background"]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -576.0
+offset_right = 1024.0
+offset_bottom = 576.0
+mouse_filter = 2
+texture = ExtResource("bg_fog")
+expand_mode = 1
+
+[node name="Canal" type="TextureRect" parent="Background"]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -576.0
+offset_right = 1024.0
+offset_bottom = 576.0
+mouse_filter = 2
+texture = ExtResource("bg_canal")
+expand_mode = 1
+
+[node name="Near" type="TextureRect" parent="Background"]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -576.0
+offset_right = 1024.0
+offset_bottom = 576.0
+mouse_filter = 2
+texture = ExtResource("bg_near")
+expand_mode = 1
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("vignette")
+expand_mode = 1
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -520.0
+offset_top = 56.0
+offset_right = 520.0
+offset_bottom = 368.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -690.0
+offset_right = 250.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Menu" type="VBoxContainer" parent="MenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="PlayButton" type="Button" parent="MenuPanel/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"TitleButton"
+text = "Play"
+
+[node name="CodexButton" type="Button" parent="MenuPanel/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"TitleButton"
+text = "Codex"
+
+[node name="SettingsButton" type="Button" parent="MenuPanel/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"TitleButton"
+text = "Settings"
+
+[node name="CreditsButton" type="Button" parent="MenuPanel/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"TitleButton"
+text = "Credits"
+
+[node name="QuitButton" type="Button" parent="MenuPanel/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"TitleButton"
+text = "Quit"
+
+[node name="VersionLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -620.0
+offset_top = -52.0
+offset_right = -28.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"DimLabel"
+text = "build version"
+horizontal_alignment = 2
+
+[node name="NoticeLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -52.0
+offset_right = 900.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_type_variation = &"DimLabel"

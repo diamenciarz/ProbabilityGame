@@ -4,6 +4,7 @@ extends SceneTree
 ## Usage:
 ##   godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json
 ##     [--players P] [--classes stoker,stoker] [--fathom F] [--modifiers id,id]
+##     [--bot batch|keep1|asap]
 ##
 ## Runs N real fights (bot party against the standard encounter) through the
 ## deterministic core sim and writes a JSON summary.
@@ -58,8 +59,13 @@ func _run(args: PackedStringArray) -> int:
 			"--modifiers":
 				options["modifiers"] = Array(value.split(",", false))
 				i += 2
+			"--bot":
+				if not BotPolicy.MODES.has(value):
+					return _fail("--bot needs one of %s" % ", ".join(BotPolicy.MODES))
+				options["bot"] = value
+				i += 2
 			"-h", "--help":
-				print("Usage: godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--modifiers a,b]")
+				print("Usage: godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--modifiers a,b] [--bot batch|keep1|asap]")
 				return 0
 			_:
 				return _fail("unknown argument: %s" % arg)

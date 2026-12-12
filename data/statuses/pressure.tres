@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/data/status_data.gd" id="1_xta4h"]
+
+[resource]
+script = ExtResource("1_xta4h")
+id = &"pressure"
+display_name = "Pressure"
+element = &"steam"
+max_stacks = 4
+decay_per_bell = 1
+vent_at_stacks = 4
+vent_damage = 4
+vent_push = 1

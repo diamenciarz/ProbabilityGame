@@ -1,19 +1,43 @@
 class_name CardData
 extends Resource
-## A card (ability) definition. Saved as .tres under res://data/cards/.
+## A card (core rules 5, 16.4). Saved as .tres under res://data/cards/.
 
-## Stable id used in saves, network messages and other data files.
+enum Group { ARTS, RITES, CALLS }
+enum Target {
+	SELF,          ## The player.
+	UNIT,          ## One unit within range.
+	ALLY_OR_SELF,  ## One hero within range.
+	LINE,          ## A line of `area` hexes from the player in a direction.
+	RADIUS,        ## Every unit within `area` of the player.
+	ADJACENT,      ## Every unit adjacent to the player.
+	EMPTY_HEX,     ## An empty walkable hex within range (summons).
+}
+
 @export var id: StringName = &""
 @export var display_name: String = ""
 @export_multiline var description: String = ""
-## Dice rolled when the card is played.
-@export var dice: Array[DiceData] = []
-## Cards in the same group share one cooldown.
-@export var cooldown_group: StringName = &""
-## Seconds the cooldown group is locked after this card executes.
-@export_range(0.0, 60.0, 0.1, "or_greater") var cooldown_seconds: float = 0.0
-## Seconds between the telegraph and the effect.
-@export_range(0.0, 10.0, 0.1, "or_greater") var telegraph_seconds: float = 0.0
-## Range in hexes. 0 means self only.
+@export var group: Group = Group.ARTS
+## Cooldown the whole group takes when this card is played.
+@export_range(0.0, 60.0, 0.5, "or_greater") var cooldown_seconds: float = 3.0
+@export var target: Target = Target.UNIT
 @export_range(0, 20, 1, "or_greater") var range_hexes: int = 1
+## Line length or radius.
+@export var area: int = 0
+## The actor's gauge must be at least this (0 = no check).
+@export var gauge_min: int = 0
+@export var effects: Array[EffectData] = []
+@export var sockets: Array[SocketData] = []
+## RITES: status applied to the targets for `duration_bells`.
+@export var rite_status: StatusData
+@export var duration_bells: int = 0
+## CALLS: summon placed on the target hex.
+@export var summon: SummonData
 @export var icon: Texture2D
+
+
+func base_damage() -> int:
+	var total: int = 0
+	for e: EffectData in effects:
+		if e.kind == EffectData.Kind.DAMAGE:
+			total += e.amount
+	return total

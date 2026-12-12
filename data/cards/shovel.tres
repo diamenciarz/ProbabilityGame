@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_47yyr"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_gthko"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_4yqpv"]
+
+[sub_resource type="Resource" id="Resource_ixi5d"]
+script = ExtResource("1_47yyr")
+amount = 3
+
+[sub_resource type="Resource" id="Resource_sp4mb"]
+script = ExtResource("1_47yyr")
+kind = 5
+amount = 1
+
+[sub_resource type="Resource" id="Resource_x04bs"]
+script = ExtResource("3_4yqpv")
+add_pips_to_damage = true
+
+[sub_resource type="Resource" id="Resource_x2pse"]
+script = ExtResource("1_47yyr")
+kind = 7
+amount = 2
+element = &"steam"
+
+[sub_resource type="Resource" id="Resource_5nkgv"]
+script = ExtResource("3_4yqpv")
+kind = 1
+element = &"steam"
+effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_x2pse")])
+
+[resource]
+script = ExtResource("2_gthko")
+id = &"shovel"
+display_name = "Shovel"
+description = "3 damage to an adjacent unit and push 1. [P]: + value. [E:Steam]: Pressure +2."
+effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_ixi5d"), SubResource("Resource_sp4mb")])
+sockets = Array[ExtResource("3_4yqpv")]([SubResource("Resource_x04bs"), SubResource("Resource_5nkgv")])

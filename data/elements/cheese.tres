@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ElementData" format=3]
+
+[ext_resource type="Script" path="res://core/data/element_data.gd" id="1_fhoiq"]
+[ext_resource type="Resource" path="res://data/statuses/curdled.tres" id="2_u160k"]
+
+[resource]
+script = ExtResource("1_fhoiq")
+id = &"cheese"
+display_name = "Cheese"
+status = ExtResource("2_u160k")
+ally_rind = 2

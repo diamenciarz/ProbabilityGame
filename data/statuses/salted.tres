@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/data/status_data.gd" id="1_uu7y3"]
+
+[resource]
+script = ExtResource("1_uu7y3")
+id = &"salted"
+display_name = "Salted"
+element = &"brine"
+duration_bells = 2
+extra_damage_if_canal_born = 1
+blocks_healing = true

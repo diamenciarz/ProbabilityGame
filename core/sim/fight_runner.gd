@@ -1,40 +1,68 @@
 class_name FightRunner
 extends RefCounted
-## Runs fights headlessly through a SimClock and SimRng.
-##
-## No combat rules exist yet: an "empty" fight just ticks the clock for a
-## fixed simulated duration and draws one RNG value per tick, so batch output
-## proves the plumbing is deterministic. Real fights will replace _run_one.
+## Runs real fights headlessly: a party driven by BotPolicy against an
+## encounter, one forked RNG seed per fight.
 
-const EMPTY_FIGHT_SECONDS: float = 10.0
+const RULES_PATH: String = "res://data/rules/core_rules.tres"
+const ENCOUNTER_PATH: String = "res://data/encounters/standard.tres"
+const CLASS_DIR: String = "res://data/classes"
 
 
-## Runs `count` fights from `seed` and returns a JSON-serialisable summary.
-static func run_batch(count: int, batch_seed: int, tick_rate: int = SimClock.DEFAULT_TICK_RATE) -> Dictionary:
+## Options: players (int), classes (Array of class ids, repeated to fill the
+## party), fathom (int), modifiers (Array of modifier ids), max_seconds (float).
+static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> Dictionary:
+	var rules: RulesData = load(RULES_PATH) as RulesData
+	var encounter: EncounterData = load(ENCOUNTER_PATH) as EncounterData
+	var players: int = int(options.get("players", 1))
+	var class_ids: PackedStringArray = PackedStringArray(options.get("classes", ["stoker"]))
+	var fathom: int = int(options.get("fathom", 0))
+	var mod_ids: PackedStringArray = PackedStringArray(options.get("modifiers", []))
+	var max_seconds: float = float(options.get("max_seconds", 300.0))
 	var master: SimRng = SimRng.new(batch_seed)
-	var fights: Array[Dictionary] = []
+	var fights: Array = []
+	var wins: int = 0
+	var total_seconds: float = 0.0
 	for i: int in count:
-		fights.append(_run_one(i, master.fork(), SimClock.new(tick_rate)))
+		var setup: BattleSetup = BattleSetup.new()
+		setup.rules = rules
+		setup.encounter = encounter
+		setup.fathom = fathom
+		setup.max_seconds = max_seconds
+		setup.rng_seed = master.fork().get_seed()
+		for m: String in mod_ids:
+			setup.modifiers.append(load("res://data/modifiers/%s.tres" % m) as ModifierData)
+		for p: int in players:
+			var cid: String = class_ids[p % class_ids.size()]
+			setup.add_hero(load(CLASS_DIR.path_join(cid + ".tres")) as ClassData)
+		var row: Dictionary = run_one(setup)
+		row["index"] = i
+		row["seed"] = setup.rng_seed
+		fights.append(row)
+		if bool(row["win"]):
+			wins += 1
+		total_seconds += float(row["seconds"])
 	return {
 		"seed": batch_seed,
 		"fights": count,
-		"tick_rate": tick_rate,
+		"players": players,
+		"classes": Array(class_ids),
+		"fathom": fathom,
+		"modifiers": Array(mod_ids),
+		"tick_rate": rules.tick_rate,
+		"summary": {
+			"win_rate": float(wins) / float(count) if count > 0 else 0.0,
+			"mean_seconds": total_seconds / float(count) if count > 0 else 0.0,
+		},
 		"results": fights,
 	}
 
 
-static func _run_one(index: int, rng: SimRng, clock: SimClock) -> Dictionary:
-	var end_tick: int = clock.seconds_to_ticks(EMPTY_FIGHT_SECONDS)
-	var checksum: int = 0
-	while clock.tick < end_tick:
-		clock.step()
-		# Keep the checksum in 31 bits so it stays exact in JSON numbers.
-		checksum = (checksum * 31 + rng.range_int(0, 0x7fffffff)) & 0x7fffffff
-	return {
-		"index": index,
-		"seed": rng.get_seed(),
-		"ticks": clock.tick,
-		"seconds": clock.time_seconds(),
-		"checksum": checksum,
-		"outcome": "empty",
-	}
+## Runs one fight with the bot to the end and returns Battle.result().
+static func run_one(setup: BattleSetup) -> Dictionary:
+	var battle: Battle = Battle.new(setup)
+	var bot: BotPolicy = BotPolicy.new(setup.rules)
+	while not battle.ended:
+		for c: BattleCommand in bot.decide(battle):
+			battle.submit(c)
+		battle.step()
+	return battle.result()

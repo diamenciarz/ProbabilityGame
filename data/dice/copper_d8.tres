@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DiceData" format=3]
+
+[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_pqx8i"]
+
+[resource]
+script = ExtResource("1_pqx8i")
+id = &"copper_d8"
+display_name = "Copper d8"
+faces = PackedStringArray("1", "2", "3", "4", "X", "X", "motion", "crack")

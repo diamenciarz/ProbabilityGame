@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModifierData" format=3]
+
+[ext_resource type="Script" path="res://core/data/modifier_data.gd" id="1_m7amk"]
+
+[resource]
+script = ExtResource("1_m7amk")
+id = &"spring_tide"
+display_name = "Spring Tide"
+reward_percent = 20
+extra_wellsprings = 1

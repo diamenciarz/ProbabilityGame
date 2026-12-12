@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="1_rkvg8"]
+[ext_resource type="Resource" path="res://data/cards/shovel.tres" id="2_3kjsr"]
+[ext_resource type="Resource" path="res://data/cards/jab.tres" id="3_xmypc"]
+[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="4_ql3wd"]
+[ext_resource type="Resource" path="res://data/cards/heavy_swing.tres" id="5_io2jx"]
+[ext_resource type="Script" path="res://core/data/card_group_data.gd" id="6_dmuvw"]
+[ext_resource type="Resource" path="res://data/cards/blow_the_valve.tres" id="7_owc12"]
+[ext_resource type="Resource" path="res://data/cards/construct.tres" id="8_u4clg"]
+[ext_resource type="Resource" path="res://data/cards/brass_hound.tres" id="9_c1fdx"]
+[ext_resource type="Resource" path="res://data/cards/flash_powder.tres" id="10_rw5ir"]
+[ext_resource type="Resource" path="res://data/dice_groups/firebox.tres" id="11_0v6gk"]
+[ext_resource type="Script" path="res://core/data/gauge_data.gd" id="12_aus1t"]
+[ext_resource type="Resource" path="res://data/cards/banked_coals.tres" id="13_r6v60"]
+[ext_resource type="Resource" path="res://data/cards/brace.tres" id="14_nq4he"]
+[ext_resource type="Resource" path="res://data/cards/second_wind.tres" id="15_sguxt"]
+[ext_resource type="Resource" path="res://data/cards/keen_eye.tres" id="16_2svmc"]
+[ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="17_6ma0y"]
+[ext_resource type="Script" path="res://core/data/class_data.gd" id="18_73hx6"]
+
+[sub_resource type="Resource" id="Resource_75n5k"]
+script = ExtResource("6_dmuvw")
+core = Array[ExtResource("1_rkvg8")]([ExtResource("2_3kjsr")])
+draw_pile = Array[ExtResource("1_rkvg8")]([ExtResource("3_xmypc"), ExtResource("3_xmypc"), ExtResource("4_ql3wd"), ExtResource("4_ql3wd"), ExtResource("5_io2jx"), ExtResource("5_io2jx")])
+
+[sub_resource type="Resource" id="Resource_lqwya"]
+script = ExtResource("6_dmuvw")
+group = 2
+core = Array[ExtResource("1_rkvg8")]([ExtResource("7_owc12")])
+draw_pile = Array[ExtResource("1_rkvg8")]([ExtResource("8_u4clg"), ExtResource("8_u4clg"), ExtResource("9_c1fdx"), ExtResource("9_c1fdx"), ExtResource("10_rw5ir"), ExtResource("10_rw5ir")])
+
+[sub_resource type="Resource" id="Resource_amdiv"]
+script = ExtResource("12_aus1t")
+id = &"boiler"
+display_name = "Boiler"
+per_damage_taken = 1
+per_crack = 2
+cracks_skip_backlash = true
+at_max_adjacent_damage = 6
+at_max_self_damage = 3
+
+[sub_resource type="Resource" id="Resource_bcq33"]
+script = ExtResource("6_dmuvw")
+group = 1
+core = Array[ExtResource("1_rkvg8")]([ExtResource("13_r6v60")])
+draw_pile = Array[ExtResource("1_rkvg8")]([ExtResource("14_nq4he"), ExtResource("14_nq4he"), ExtResource("15_sguxt"), ExtResource("15_sguxt"), ExtResource("16_2svmc"), ExtResource("16_2svmc")])
+
+[resource]
+script = ExtResource("18_73hx6")
+id = &"stoker"
+display_name = "Stoker"
+max_hp = 28
+class_dice = ExtResource("11_0v6gk")
+satchel_dice = ExtResource("17_6ma0y")
+gauge = SubResource("Resource_amdiv")
+arts = SubResource("Resource_75n5k")
+rites = SubResource("Resource_bcq33")
+calls = SubResource("Resource_lqwya")

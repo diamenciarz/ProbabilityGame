@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_jp043"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_xp77v"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_kso8a"]
+
+[sub_resource type="Resource" id="Resource_omifo"]
+script = ExtResource("1_jp043")
+amount = 1
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_b6a4b"]
+script = ExtResource("1_jp043")
+kind = 8
+status = &"exposed"
+monsters_only = true
+
+[resource]
+script = ExtResource("2_xp77v")
+id = &"flash_powder"
+display_name = "Flash Powder"
+description = "Every monster within 2 hexes: 1 damage and Exposed."
+group = 2
+cooldown_seconds = 8.0
+target = 4
+range_hexes = 2
+area = 2
+effects = Array[ExtResource("1_jp043")]([SubResource("Resource_omifo"), SubResource("Resource_b6a4b")])

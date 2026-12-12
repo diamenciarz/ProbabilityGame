@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ModifierData" format=3]
+
+[ext_resource type="Script" path="res://core/data/modifier_data.gd" id="1_io5cl"]
+
+[resource]
+script = ExtResource("1_io5cl")
+id = &"heavy_hands"
+display_name = "Heavy Hands"
+kind = 2
+reward_percent = 25
+cooldown_percent = 115

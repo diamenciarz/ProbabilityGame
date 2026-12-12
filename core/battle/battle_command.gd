@@ -1,0 +1,85 @@
+class_name BattleCommand
+extends RefCounted
+## A player intent sent into a Battle. `tick` is when it should resolve;
+## commands stamped in the past resolve on the current tick.
+
+enum Type { ROLL_DICE, PLAY_CARD, STEP, TAP_FACE, REVIVE, PAUSE, RESUME }
+
+var type: Type = Type.STEP
+var tick: int = 0
+## Hero unit id issuing the command.
+var actor_id: int = -1
+## Submission order, set by Battle.
+var seq: int = 0
+## ROLL_DICE: class_dice or satchel. PLAY_CARD: arts, rites or calls (optional).
+var group: StringName = &""
+## PLAY_CARD: card id.
+var card_id: StringName = &""
+var target_id: int = -1
+var target_hex: Vector2i = Vector2i.ZERO
+## LINE cards: direction 0..5.
+var direction: int = 0
+## PLAY_CARD: explicit face per socket (-1 = leave empty). Empty array = auto-fill.
+var face_uids: PackedInt32Array = PackedInt32Array()
+## TAP_FACE: the face, and for a Star which face it becomes.
+var face_uid: int = -1
+var star_as: Face.Kind = Face.Kind.WARD
+## PAUSE and RESUME: player id of the sender (checked against the host).
+var player_id: int = -1
+
+
+static func roll(t: int, actor: int, group_id: StringName) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.ROLL_DICE
+	c.tick = t
+	c.actor_id = actor
+	c.group = group_id
+	return c
+
+
+static func play(t: int, actor: int, card: StringName, target: int = -1, hex: Vector2i = Vector2i.ZERO, dir: int = 0) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.PLAY_CARD
+	c.tick = t
+	c.actor_id = actor
+	c.card_id = card
+	c.target_id = target
+	c.target_hex = hex
+	c.direction = dir
+	return c
+
+
+static func step_to(t: int, actor: int, hex: Vector2i) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.STEP
+	c.tick = t
+	c.actor_id = actor
+	c.target_hex = hex
+	return c
+
+
+static func tap(t: int, actor: int, uid: int, hex: Vector2i = Vector2i.ZERO, as_kind: Face.Kind = Face.Kind.WARD) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.TAP_FACE
+	c.tick = t
+	c.actor_id = actor
+	c.face_uid = uid
+	c.target_hex = hex
+	c.star_as = as_kind
+	return c
+
+
+static func revive(t: int, actor: int, target: int) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.REVIVE
+	c.tick = t
+	c.actor_id = actor
+	c.target_id = target
+	return c
+
+
+static func pause_by(player: int, resume_instead: bool = false) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.RESUME if resume_instead else Type.PAUSE
+	c.player_id = player
+	return c

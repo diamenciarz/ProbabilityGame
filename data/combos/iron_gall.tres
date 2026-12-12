@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_hnitk"]
+[ext_resource type="Script" path="res://core/data/combo_data.gd" id="2_ixs6k"]
+
+[sub_resource type="Resource" id="Resource_yqmpb"]
+script = ExtResource("1_hnitk")
+kind = 8
+status = &"iron_gall"
+
+[resource]
+script = ExtResource("2_ixs6k")
+id = &"iron_gall"
+display_name = "Iron Gall"
+element_a = &"ink"
+element_b = &"rust"
+effects = Array[ExtResource("1_hnitk")]([SubResource("Resource_yqmpb")])

@@ -14,6 +14,10 @@ var tick_rate: int
 ## Ticks elapsed since the clock started.
 var tick: int = 0
 
+## While paused, step() and advance() do nothing, so every timer measured
+## in ticks (cooldowns, Bells, telegraphs, Tray faces, durations) freezes.
+var paused: bool = false
+
 var _accumulator: float = 0.0
 
 
@@ -32,15 +36,29 @@ func time_seconds() -> float:
 	return float(tick) / float(tick_rate)
 
 
-## Advances exactly one tick.
-func step() -> void:
+## Advances exactly one tick. Returns false (and does nothing) while paused.
+func step() -> bool:
+	if paused:
+		return false
 	tick += 1
+	return true
+
+
+func pause() -> void:
+	paused = true
+	_accumulator = 0.0
+
+
+func resume() -> void:
+	paused = false
 
 
 ## Adds real elapsed time and returns how many whole ticks it produced.
 ## The caller runs the sim once per returned tick. Leftover time carries over.
 func advance(delta_seconds: float) -> int:
 	assert(delta_seconds >= 0.0, "delta must not be negative")
+	if paused:
+		return 0
 	_accumulator += delta_seconds
 	var step_len: float = step_seconds()
 	var steps: int = 0
@@ -59,4 +77,5 @@ func seconds_to_ticks(seconds: float) -> int:
 
 func reset() -> void:
 	tick = 0
+	paused = false
 	_accumulator = 0.0

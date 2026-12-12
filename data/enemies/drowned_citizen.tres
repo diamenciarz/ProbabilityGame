@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_u1vem"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_ijcq6"]
+
+[sub_resource type="Resource" id="Resource_n0r6i"]
+script = ExtResource("1_u1vem")
+id = &"citizen_swing"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0)])
+damage = 3
+
+[resource]
+script = ExtResource("2_ijcq6")
+id = &"drowned_citizen"
+display_name = "Drowned Citizen"
+max_hp = 9
+threat = 2
+intent = SubResource("Resource_n0r6i")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ElementData" format=3]
+
+[ext_resource type="Script" path="res://core/data/element_data.gd" id="1_otvn1"]
+[ext_resource type="Resource" path="res://data/statuses/corroded.tres" id="2_c7yc4"]
+
+[resource]
+script = ExtResource("1_otvn1")
+id = &"rust"
+display_name = "Rust"
+status = ExtResource("2_c7yc4")

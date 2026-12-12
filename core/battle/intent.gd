@@ -1,0 +1,39 @@
+class_name Intent
+extends RefCounted
+## A declared telegraph waiting to resolve (core rules 6).
+
+var uid: int = 0
+var owner_id: int = -1
+var data: IntentData
+## Order number badge, per Bell.
+var order: int = 0
+var declared_tick: int = 0
+var declared_bell: int = 0
+## Resolves on this Bell (Standard, Slow) or on the half-Bell after it (Snap).
+var due_bell: int = 0
+var snap: bool = false
+## AIMED: facing direction 0..5. MARKED: unused.
+var facing: int = 0
+## MARKED: fixed hexes.
+var marked_hexes: Array[Vector2i] = []
+var damage: int = 0
+var push: int = 0
+var lulled: bool = false
+## Hero who last redirected it (Blot, rotation); credited for monster-on-monster hits.
+var redirected_by: int = -1
+
+
+## Hexes the intent hits now, given its owner's current hex.
+func hexes(owner_hex: Vector2i) -> Array[Vector2i]:
+	if data.anchor == IntentData.Anchor.MARKED:
+		return marked_hexes.duplicate()
+	var out: Array[Vector2i] = []
+	for o: Vector2i in data.offsets:
+		out.append(owner_hex + HexCoord.rotate_v(o, facing))
+	return out
+
+
+func speed_name() -> String:
+	if snap:
+		return "snap"
+	return "slow" if data.speed == IntentData.Speed.SLOW else "standard"

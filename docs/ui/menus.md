@@ -11,15 +11,19 @@ flowchart LR
   T --> CR[Credits]
   T --> CX[Codex]
   P --> L[Lobby]
+  P -->|Standard fight| C
   L --> C[Class select]
   C --> D[Deck view]
   D --> F[Fight]
-  F --> R[Reward pick]
-  R --> W{Workshop due?}
+  C -->|Standard fight| F
+  R[Reward pick] --> W{Workshop due?}
   W -->|after fights 2 and 4| WS[Workshop]
   W -->|no| D
   WS --> D
-  F -->|night won or lost| N[Night summary]
+  F --> FR[Fight result]
+  FR -->|won| R
+  FR -->|lost| N[Night summary]
+  FR -->|Standard fight| T
   N --> L
   F --> PM[Pause menu]
   PM --> S
@@ -44,6 +48,7 @@ flowchart LR
 
 | Option | What it does |
 |---|---|
+| **Standard fight** | One solo fight against the standard encounter: class select, then the fight, then the result screen and back to the title. |
 | **Campaign** | Pick a save slot (3), then a night on the city map. Each night opens with a short story intro (skippable). |
 | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. |
 | **Host** | Choose Campaign or Endless, then open a lobby. Shows this machine's IP and port to share. |

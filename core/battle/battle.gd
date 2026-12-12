@@ -272,6 +272,283 @@ func give_face(u: Unit, kind: Face.Kind, pips: int = 0, element: StringName = &"
 	return f
 
 
+# --- Queries for the view ---------------------------------------------------
+# These read state and change none of it (no events, no RNG), so a view or a
+# bot can call them at any time without changing what the fight does.
+
+## Why `cmd` would be refused if it resolved now, or "" if it would be
+## accepted. Same checks as the command handlers, in the same order.
+func check_command(cmd: BattleCommand) -> String:
+	if cmd.type == BattleCommand.Type.PAUSE or cmd.type == BattleCommand.Type.RESUME:
+		if cmd.player_id != setup.host_player_id:
+			return "not host"
+		if cmd.type == BattleCommand.Type.PAUSE:
+			return "already paused" if clock.paused and resume_countdown == 0 else ""
+		return "not paused" if not clock.paused or resume_countdown > 0 else ""
+	if clock.paused:
+		return "paused"
+	if ended:
+		return "ended"
+	var u: Unit = unit(cmd.actor_id)
+	if u == null or u.hero == null or not u.alive:
+		return "no such hero"
+	if u.hero.downed:
+		return "downed"
+	if u.hero.ghost and cmd.type != BattleCommand.Type.ROLL_DICE:
+		return "ghost"
+	match cmd.type:
+		BattleCommand.Type.ROLL_DICE:
+			return _check_roll(u, cmd)
+		BattleCommand.Type.PLAY_CARD:
+			return _check_play(u, cmd)
+		BattleCommand.Type.STEP:
+			if u.hero.class_data.move != null:
+				return "class has its own Move"
+			if not u.hero.group(&"move").is_ready():
+				return "cooldown"
+			return "" if _can_step_to(u, cmd.target_hex) else "blocked"
+		BattleCommand.Type.MOVE:
+			return _plan_move(u, cmd, null).error
+		BattleCommand.Type.TAP_FACE:
+			return _check_tap(u, cmd)
+		BattleCommand.Type.REVIVE:
+			var t: Unit = unit(cmd.target_id)
+			if no_revive or t == null or t.hero == null or not t.hero.downed or HexCoord.distance_v(u.hex, t.hex) != 1:
+				return "cannot revive"
+	return ""
+
+
+func _check_roll(u: Unit, cmd: BattleCommand) -> String:
+	var h: HeroState = u.hero
+	if not HeroState.DICE_GROUPS.has(cmd.group):
+		return "not a dice group"
+	if h.ghost and cmd.group != &"satchel":
+		return "ghost"
+	if not h.group(cmd.group).is_ready():
+		return "cooldown"
+	var dg: DiceGroupData = h.dice_group_data(cmd.group)
+	if dg == null or dg.dice.is_empty():
+		return "no dice"
+	return ""
+
+
+func _check_tap(u: Unit, cmd: BattleCommand) -> String:
+	var f: Face = u.hero.find_face(cmd.face_uid)
+	if f == null:
+		return "no such face"
+	var as_kind: Face.Kind = cmd.star_as if f.kind == Face.Kind.STAR else f.kind
+	if as_kind == Face.Kind.MOTION and u.hero.class_data.move != null:
+		return _plan_move(u, cmd, f).error
+	if as_kind == Face.Kind.MOTION:
+		return "" if _can_step_to(u, cmd.target_hex) else "blocked"
+	if as_kind == Face.Kind.WARD:
+		return ""
+	return "face cannot be tapped"
+
+
+func _check_play(u: Unit, cmd: BattleCommand) -> String:
+	var h: HeroState = u.hero
+	var hand: CardHand = h.hand
+	var slot: int = cmd.slot if cmd.slot >= 0 else hand.find_slot(cmd.card_id)
+	if slot < 0 or slot >= hand.slots.size() or hand.slots[slot] == null:
+		return "no such card"
+	if not hand.clocks[slot].is_ready():
+		return "cooldown"
+	var card: CardData = hand.slots[slot]
+	if cmd.card_id != &"" and card.id != cmd.card_id:
+		return "slot holds another card"
+	if card.gauge_min > 0 and h.gauge < card.gauge_min:
+		return "gauge"
+	var fills: Array[Face] = _fill_sockets(u, card, cmd.face_uids)
+	var ctx: PlayContext = PlayContext.new()
+	for i: int in card.sockets.size():
+		if fills[i] == null:
+			if card.sockets[i].required:
+				return "needs socket %d" % i
+			continue
+		ctx.area_bonus += card.sockets[i].bonus_area
+	_card_targets(u, card, cmd, ctx, _line_blot(u, card))
+	return ctx.error
+
+
+## A status that turns the hero's next line card (Blot), or null.
+func _line_blot(u: Unit, card: CardData) -> StatusInstance:
+	if card.target != CardData.Target.LINE:
+		return null
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.rotates_aimed_steps != 0:
+			return inst
+	return null
+
+
+## The hero's Move as it stands now: the class Move from its MoveData, or the
+## rules' Step for a class without one. With `face_uid`, the Move paid by
+## tapping that Motion face (no cooldown, no other cost).
+func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
+	var o: MoveOption = MoveOption.new()
+	o.face_uid = face_uid
+	if u == null or u.hero == null or not u.active():
+		o.reason = "cannot act"
+		return o
+	var h: HeroState = u.hero
+	var paid: Face = null
+	if face_uid >= 0:
+		paid = h.find_face(face_uid)
+		if paid == null:
+			o.reason = "no such face"
+			return o
+	var md: MoveData = h.class_data.move
+	if md != null:
+		o.id = md.id
+		o.display_name = md.display_name
+		o.description = md.description
+		o.is_class_move = true
+		o.cost_text = _move_cost_text(md)
+		if paid == null and not h.group(&"move").is_ready():
+			o.reason = "cooldown"
+		elif _blocks_own_move(u):
+			o.reason = "cannot move"
+		var fills: Array[Face] = _fill_socket_list(u, md.sockets, PackedInt32Array(), paid, false)
+		var bonus: int = 0
+		for i: int in md.sockets.size():
+			if fills[i] != null:
+				bonus += md.sockets[i].bonus_area
+			elif md.sockets[i].required and o.reason.is_empty():
+				o.reason = "needs socket %d" % i
+		for dir: int in 6:
+			var line: Array[Vector2i] = _move_line(u, md, dir, bonus)
+			for k: int in line.size():
+				if board.unit_at(line[k]) != null:
+					break
+				o.destinations.append(line[k])
+				o.paths[line[k]] = line
+	else:
+		o.id = &"step"
+		o.display_name = "Step"
+		o.description = "Step %d hex to a free hex." % rules.step_distance
+		o.cost_text = "%s s cooldown" % str(rules.step_cooldown_seconds)
+		if paid == null and not h.group(&"move").is_ready():
+			o.reason = "cooldown"
+		for c: Vector2i in board.hexes():
+			if _can_step_to(u, c):
+				o.destinations.append(c)
+				o.paths[c] = [c]
+	if o.reason.is_empty() and o.destinations.is_empty():
+		o.reason = "nowhere to go"
+	return o
+
+
+func _move_cost_text(md: MoveData) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	if not md.cost_elements.is_empty():
+		var names: PackedStringArray = PackedStringArray()
+		for el: StringName in md.cost_elements:
+			names.append(String(el).capitalize())
+		parts.append(" or ".join(names) + " face")
+	if md.cost_star:
+		parts.append("a chosen Star")
+	var text: String = ", or ".join(parts)
+	for d: DrawbackData in md.fallback_drawbacks:
+		text += "; else %s %d" % [String(DrawbackData.Kind.keys()[d.kind]).capitalize(), d.amount]
+	return text + "; %s s cooldown" % str(md.cooldown_seconds)
+
+
+## The command that makes `u`'s Move to `hex` (class Move, Step, or a tapped
+## Motion face).
+func move_command(u: Unit, hex: Vector2i, face_uid: int = -1) -> BattleCommand:
+	if face_uid >= 0:
+		return BattleCommand.tap(tick, u.id, face_uid, hex, Face.Kind.MOTION)
+	if u.hero.class_data.move != null:
+		return BattleCommand.move(tick, u.id, hex)
+	return BattleCommand.step_to(tick, u.id, hex)
+
+
+## How the card in hand slot `slot` is aimed, and whether it can be played.
+func card_targeting(u: Unit, slot: int) -> CardTargeting:
+	var t: CardTargeting = CardTargeting.new()
+	t.slot = slot
+	if u == null or u.hero == null or not u.active():
+		t.reason = "cannot act"
+		return t
+	var hand: CardHand = u.hero.hand
+	if slot < 0 or slot >= hand.slots.size() or hand.slots[slot] == null:
+		t.reason = "no such card"
+		return t
+	var card: CardData = hand.slots[slot]
+	t.card = card
+	if not hand.clocks[slot].is_ready():
+		t.reason = "cooldown"
+	elif card.gauge_min > 0 and u.hero.gauge < card.gauge_min:
+		t.reason = "gauge"
+	t.fills = _fill_sockets(u, card, PackedInt32Array())
+	var bonus: int = 0
+	for i: int in card.sockets.size():
+		if t.fills[i] != null:
+			bonus += card.sockets[i].bonus_area
+		elif card.sockets[i].required and t.reason.is_empty():
+			t.reason = "needs socket %d" % i
+	var area: int = card.area + bonus
+	match card.target:
+		CardData.Target.SELF:
+			t.pick = CardTargeting.Pick.NONE
+			t.area = [[u.hex]]
+		CardData.Target.RADIUS, CardData.Target.ADJACENT:
+			t.pick = CardTargeting.Pick.NONE
+			var rad: int = 1 if card.target == CardData.Target.ADJACENT else area
+			var hexes: Array[Vector2i] = []
+			for c: Vector2i in board.hexes():
+				if c != u.hex and HexCoord.distance_v(u.hex, c) <= rad:
+					hexes.append(c)
+			t.area = [hexes]
+		CardData.Target.UNIT, CardData.Target.ALLY_OR_SELF:
+			t.pick = CardTargeting.Pick.UNIT
+			for v: Unit in units:
+				if not v.on_board() or HexCoord.distance_v(u.hex, v.hex) > card.range_hexes:
+					continue
+				if card.target == CardData.Target.UNIT and v == u:
+					continue
+				if card.target == CardData.Target.ALLY_OR_SELF and v.team != u.team:
+					continue
+				t.valid_hexes.append(v.hex)
+			t.area = [t.valid_hexes.duplicate()]
+		CardData.Target.LINE:
+			t.pick = CardTargeting.Pick.DIRECTION
+			var blot: StatusInstance = _line_blot(u, card)
+			for d: int in 6:
+				var dir: int = posmod(d + blot.data.rotates_aimed_steps, 6) if blot != null else d
+				var line: Array[Vector2i] = board.line(u.hex, dir, area)
+				t.area.append(line)
+				var first: Vector2i = u.hex + HexCoord.DIRECTIONS[d]
+				if not board.is_solid(first):
+					t.valid_hexes.append_array(board.line(u.hex, d, maxi(area, 1)))
+		CardData.Target.EMPTY_HEX:
+			t.pick = CardTargeting.Pick.HEX
+			for c: Vector2i in board.hexes():
+				if HexCoord.distance_v(u.hex, c) <= card.range_hexes and board.cell(c) == Board.Cell.STREET and board.unit_at(c) == null:
+					t.valid_hexes.append(c)
+			t.area = [t.valid_hexes.duplicate()]
+	return t
+
+
+## The command that plays slot `slot` aimed at `hex` (ignored when the card
+## needs no pick): the unit there, that hex, or the direction towards it.
+func play_command(u: Unit, slot: int, hex: Vector2i) -> BattleCommand:
+	var card: CardData = u.hero.hand.slots[slot] if slot >= 0 and slot < u.hero.hand.slots.size() else null
+	var c: BattleCommand = BattleCommand.play(tick, u.id, card.id if card != null else &"")
+	c.slot = slot
+	if card == null:
+		return c
+	match card.target:
+		CardData.Target.UNIT, CardData.Target.ALLY_OR_SELF:
+			var v: Unit = board.unit_at(hex)
+			c.target_id = v.id if v != null and v.on_board() else -1
+		CardData.Target.LINE:
+			c.direction = HexCoord.direction_between(u.hex, hex)
+		CardData.Target.EMPTY_HEX:
+			c.target_hex = hex
+	return c
+
+
 static func category_name(card: CardData) -> String:
 	return String(CardData.Group.keys()[card.group]).to_lower()
 
@@ -852,63 +1129,97 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int) -> void:
 					_emit(T.SLOT_JAMMED, u.id, -1, j, gs.id, str(ticks))
 
 
-## The class Move (core rules 3.1). `paid_by` is a tapped Motion face: it
-## pays the cost and the cooldown is ignored.
-func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
+## Everything a class Move would do, worked out without changing any state.
+class MovePlan:
+	var error: String = ""
+	var fills: Array[Face] = []
+	var line: Array[Vector2i] = []
+	var dest_at: int = -1
+	var cost: Face
+
+
+## Plans the class Move in `cmd` (core rules 3.1). Pure: changes no state.
+## `paid_by` is a tapped Motion face.
+func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> MovePlan:
+	var p: MovePlan = MovePlan.new()
 	var h: HeroState = u.hero
 	var md: MoveData = h.class_data.move
 	if md == null:
-		_reject(cmd, "no class Move")
-		return
-	var g: GroupState = h.group(&"move")
-	if paid_by == null and not g.is_ready():
-		_reject(cmd, "cooldown")
-		return
+		p.error = "no class Move"
+		return p
+	if paid_by == null and not h.group(&"move").is_ready():
+		p.error = "cooldown"
+		return p
 	if _blocks_own_move(u):
-		_reject(cmd, "cannot move")
-		return
-	var fills: Array[Face] = _fill_socket_list(u, md.sockets, cmd.face_uids, paid_by, false)
-	var ctx: PlayContext = PlayContext.new()
+		p.error = "cannot move"
+		return p
+	p.fills = _fill_socket_list(u, md.sockets, cmd.face_uids, paid_by, false)
+	var area_bonus: int = 0
 	for i: int in md.sockets.size():
-		if fills[i] == null:
+		if p.fills[i] == null:
 			if md.sockets[i].required:
-				_reject(cmd, "needs socket %d" % i)
-				return
+				p.error = "needs socket %d" % i
+				return p
 			continue
-		_apply_socket(u, md.sockets[i], fills[i], ctx)
+		area_bonus += md.sockets[i].bonus_area
 	var dir: int = Board.line_direction(u.hex, cmd.target_hex)
 	if dir < 0:
-		_reject(cmd, "not in a line")
-		return
+		p.error = "not in a line"
+		return p
+	p.line = _move_line(u, md, dir, area_bonus)
+	p.dest_at = p.line.find(cmd.target_hex)
+	if p.dest_at < 0:
+		p.error = "out of range"
+		return p
+	for k: int in p.dest_at + 1:
+		if board.unit_at(p.line[k]) != null:
+			p.error = "blocked"
+			return p
+	# Cost: the tapped face, a chosen face, the oldest fitting face, or the fallback.
+	p.cost = paid_by
+	if p.cost == null and cmd.face_uid >= 0:
+		p.cost = h.find_face(cmd.face_uid)
+		if p.cost == null or p.fills.has(p.cost) or not _pays_move(p.cost, md, true):
+			p.error = "face cannot pay"
+			return p
+	if p.cost == null:
+		for f: Face in h.tray:
+			if not p.fills.has(f) and _pays_move(f, md, false):
+				p.cost = f
+				break
+	return p
+
+
+## The hexes of a glide line from `u` in `dir`, up to the Move's reach.
+func _move_line(u: Unit, md: MoveData, dir: int, area_bonus: int) -> Array[Vector2i]:
 	var line: Array[Vector2i] = []
-	var reach: int = md.range_hexes + ctx.area_bonus
+	var reach: int = md.range_hexes + area_bonus
 	for k: int in range(1, reach + 1):
 		var c: Vector2i = u.hex + HexCoord.DIRECTIONS[dir] * k
 		if board.is_solid(c) or board.is_water(c):
 			break
 		line.append(c)
-	var dest_at: int = line.find(cmd.target_hex)
-	if dest_at < 0:
-		_reject(cmd, "out of range")
+	return line
+
+
+## The class Move (core rules 3.1). `paid_by` is a tapped Motion face: it
+## pays the cost and the cooldown is ignored.
+func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
+	var h: HeroState = u.hero
+	var md: MoveData = h.class_data.move
+	var p: MovePlan = _plan_move(u, cmd, paid_by)
+	if not p.error.is_empty():
+		_reject(cmd, p.error)
 		return
-	for k: int in dest_at + 1:
-		if board.unit_at(line[k]) != null:
-			_reject(cmd, "blocked")
-			return
-	# Cost: the tapped face, a chosen face, the oldest fitting face, or the fallback.
-	var cost: Face = paid_by
-	if cost == null and cmd.face_uid >= 0:
-		cost = h.find_face(cmd.face_uid)
-		if cost == null or fills.has(cost) or not _pays_move(cost, md, true):
-			_reject(cmd, "face cannot pay")
-			return
-	if cost == null:
-		for f: Face in h.tray:
-			if not fills.has(f) and _pays_move(f, md, false):
-				cost = f
-				break
+	var ctx: PlayContext = PlayContext.new()
+	for i: int in md.sockets.size():
+		if p.fills[i] != null:
+			_apply_socket(u, md.sockets[i], p.fills[i], ctx)
+	var line: Array[Vector2i] = p.line
+	var dest_at: int = p.dest_at
+	var cost: Face = p.cost
 	# Commit.
-	for f: Face in fills:
+	for f: Face in p.fills:
 		if f != null:
 			_spend_face(u, f)
 	if cost != null:
@@ -917,7 +1228,7 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 		_apply_drawbacks(u, md.fallback_drawbacks, -1)
 	_interrupt_channel(u)
 	if paid_by == null:
-		_start_cooldown(u, g, md.cooldown_seconds)
+		_start_cooldown(u, h.group(&"move"), md.cooldown_seconds)
 	h.moves += 1
 	var ev: BattleEvent = _emit(T.CLASS_MOVE, u.id, -1, dest_at + 1, md.id, "paid" if cost != null else "fallback")
 	ev.hex = cmd.target_hex

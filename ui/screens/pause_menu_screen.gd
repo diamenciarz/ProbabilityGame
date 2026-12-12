@@ -60,6 +60,9 @@ func _to_lobby() -> void:
 ## runs out.
 func resume() -> void:
 	resume_button.disabled = true
+	var on_resume: Callable = args.get("on_resume", Callable())
+	if on_resume.is_valid():
+		on_resume.call()
 	var secs: float = app.rules.resume_countdown_seconds
 	_countdown.text = "Resuming in %s s" % str(secs)
 	if secs <= 0.0 or not is_inside_tree():

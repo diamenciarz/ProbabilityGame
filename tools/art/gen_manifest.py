@@ -127,8 +127,47 @@ def main() -> None:
         L.append(f"| `res://assets/sfx/{p.name}` | WAV, {wav_len(p)} | - | - | {SFX_EVENT[p.stem]} |")
     L += ["", "Shape origins (pixel position of axial (0, 0) in the 2× file): " + "; ".join(
         f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×.", ""]
+    L += FIGHT_WIRING
     (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
     print("manifest written")
+
+
+# How the fight screen (ui/screens/fight_screen.gd) uses these files. It
+# finds every file through AssetLookup (ui/fight/asset_lookup.gd) by path and
+# draws a shape, or plays nothing, when a file is missing.
+FIGHT_WIRING = [
+    "## Fight screen wiring", "",
+    "The fight screen looks every file up by path through `AssetLookup` (`ui/fight/asset_lookup.gd`). A missing file is not an error: units fall back to drawn shapes, hexes and telegraphs to drawn polygons, and effects and sounds are skipped.", "",
+    "| Trigger (BattleEvent or state) | Files |",
+    "|---|---|",
+    "| Every hero, monster | `sprites/heroes/<class_id>/<class_id>_frames.tres`, `sprites/enemies/<enemy_id>/<enemy_id>_frames.tres`: `idle` loop; `move` while a unit slides to a new hex; `attack` on `CARD_PLAYED` (hero) and `TELEGRAPH_RESOLVED` (monster); `hit` on `DAMAGE`; `down` on `UNIT_DIED` |",
+    "| Arena hexes | `tiles/tile_floor_cobble.svg` (street), `tile_water_canal.svg` (canal and Wellsprings), `tile_wall.svg`; `tile_hazard_bile.svg` under timed terrain |",
+    "| Butter on a hex | `tiles/overlay_butter_trail.svg`, `overlay_butter_trail_melting.svg` in its last Bell |",
+    "| Pointer, valid targets, Move destinations | `tiles/highlight_hover.svg`, `tiles/highlight_reachable.svg` |",
+    "| Aimed card or Move covers an ally | `ui/telegraphs/ally_danger_hex_outline.svg` |",
+    "| Live intent (`TELEGRAPH_STARTED` until resolved) | `ui/telegraphs/aimed_hex_*`, `marked_hex_*`, `summon_hex_*`: outline at once, fill grows over the delay |",
+    "| `TELEGRAPH_RESOLVED` | `ui/telegraphs/impact_flash.svg` on each hit hex; `sfx/enemy_strike.wav` |",
+    "| Last 1 s of a monster intent | `sfx/enemy_telegraph_warn.wav` |",
+    "| `DAMAGE` | `vfx/hit_spark.tscn`; number with `vfx/damage_number_plain.tres` (`damage_number_boosted.tres` for friendly fire); `sfx/hero_hurt.wav` on a hero, else `hit_light.wav` (1 to 4) or `hit_heavy.wav` (5+) |",
+    "| `HEAL` | `vfx/heal_pop.tscn` |",
+    "| `CARD_PLAYED` | `vfx/card_play_flash.tscn`, `sfx/card_play.wav` |",
+    "| `CARD_DRAWN` (after the opening hand) | `ui/hud/draw_pop_burst.svg` on the slot, `sfx/slot_draw_pop.wav` |",
+    "| `VOLLEY` | `ui/hud/volley_badge_x2.svg` or `volley_badge_x3.svg` over the shared target; `sfx/volley_x2.wav` or `volley_x3.wav` |",
+    "| `DICE_ROLLED`, `FACE_ADDED` | `sfx/dice_roll.wav`, `sfx/dice_land.wav` |",
+    "| `MOVED` (Step, tapped Motion) | `vfx/step_dust.tscn` |",
+    "| `CLASS_MOVE` | `vfx/butter_glide.tscn` on each hex of a Butter Glide; `vfx/dash_trail.tscn` for any other class Move |",
+    "| `SKIDDED`, `BUMPED` | `vfx/enemy_skid.tscn`, `vfx/skid_collision.tscn` |",
+    "| `STATUS_APPLIED` | `vfx/status_puff.tscn`, tinted with the status's element colour |",
+    "| `SURFACED` | `vfx/teleport_blink_in.tscn` |",
+    "| `SUMMONED` | `vfx/swap_flash.tscn` |",
+    "| `UNIT_DIED` | `vfx/death_puff.tscn`, `sfx/enemy_death.wav` |",
+    "| `BELL` | `sfx/bell_toll.wav` |",
+    "| `BATTLE_ENDED` | `sfx/win_sting.wav` or `sfx/lose_sting.wav` |",
+    "| HUD | `ui/hud/card_frame_arts.svg`, `card_frame_rites.svg`, `card_frame_calls.svg`, `hand_slot_empty.svg`, `bell_dial_frame.svg` |",
+    "",
+    "Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), the pre-composed shape telegraphs, `order_badge.svg`, `push_arrow.svg`, `warning_ring_*.svg` and the HUD art not listed above; the screen draws those parts itself.",
+    "",
+]
 
 
 def shape_origins() -> dict[str, str]:

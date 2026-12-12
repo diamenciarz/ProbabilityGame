@@ -87,7 +87,10 @@ func confirm() -> void:
 	s.chosen_class = selected
 	s.local_player()["class_id"] = selected.id
 	s.run_deck = RunDeck.from_class(selected, app.rules)
-	app.push(&"deck_view", {"before_fight": true})
+	if s.quick_fight:
+		app.push(&"fight")
+	else:
+		app.push(&"deck_view", {"before_fight": true})
 
 
 func has_unsaved_choice() -> bool:

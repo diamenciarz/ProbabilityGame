@@ -24,7 +24,7 @@ const REBINDABLE: Dictionary = {
 	&"pause_menu": "Pause menu",
 	&"roll_class_dice": "Roll class dice",
 	&"roll_satchel": "Roll Satchel",
-	&"step": "Step",
+	&"step": "Move",
 	&"hand_slot_1": "Hand slot 1",
 	&"hand_slot_2": "Hand slot 2",
 	&"hand_slot_3": "Hand slot 3",

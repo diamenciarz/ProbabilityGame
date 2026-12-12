@@ -1,0 +1,412 @@
+class_name BoardView
+extends Node2D
+## The hex board of one fight: tiles from the arena, butter and terrain,
+## highlights, enemy telegraphs, units, damage numbers and VFX, and the
+## camera that fits the arena. It reads the Battle and never changes it.
+
+## Screen space kept clear of the HUD when fitting the camera.
+const HUD_MARGIN_TOP: float = 120.0
+const HUD_MARGIN_BOTTOM: float = 260.0
+const HUD_MARGIN_SIDE: float = 40.0
+const IMPACT_SECONDS: float = 0.3
+
+var battle: Battle
+var hero_id: int = -1
+var camera: Camera2D
+## Pointer hex (null-free: `has_hover` says if there is one).
+var hover: Vector2i = Vector2i.ZERO
+var has_hover: bool = false
+## Hexes the player may pick now (card targets or Move destinations).
+var valid_hexes: Array[Vector2i] = []
+## Hexes the aimed card or Move would affect.
+var area_hexes: Array[Vector2i] = []
+## Allies inside `area_hexes` (friendly fire preview).
+var danger_hexes: Array[Vector2i] = []
+
+var _tiles: Node2D
+var _overlay: Node2D
+var _telegraphs: Node2D
+var _units: Node2D
+var _fx: Node2D
+var _views: Dictionary[int, UnitView] = {}
+var _impacts: Array[Dictionary] = []
+var _hex_size: Vector2 = Vector2(HexCoord.HEX_WIDTH, HexCoord.HEX_HEIGHT)
+
+
+func setup(p_battle: Battle, p_hero_id: int) -> void:
+	battle = p_battle
+	hero_id = p_hero_id
+	name = "Board"
+	_tiles = _layer("Tiles", _draw_tiles)
+	_overlay = _layer("Overlay", _draw_overlay)
+	_telegraphs = _layer("Telegraphs", _draw_telegraphs)
+	_units = Node2D.new()
+	_units.name = "Units"
+	_units.y_sort_enabled = true
+	add_child(_units)
+	_fx = Node2D.new()
+	_fx.name = "Fx"
+	add_child(_fx)
+	camera = Camera2D.new()
+	camera.name = "Camera"
+	add_child(camera)
+	camera.make_current()
+	refresh()
+
+
+func _layer(layer_name: String, painter: Callable) -> Node2D:
+	var n: Node2D = Node2D.new()
+	n.name = layer_name
+	n.draw.connect(painter)
+	add_child(n)
+	return n
+
+
+func view_of(id: int) -> UnitView:
+	return _views.get(id, null)
+
+
+func unit_count() -> int:
+	return _views.size()
+
+
+# --- Camera -------------------------------------------------------------------
+
+## Zooms and centres the camera so the whole arena fits between the HUD
+## bands of a `view_size` screen.
+func fit_camera(view_size: Vector2) -> void:
+	if battle == null or view_size.x <= 0.0 or view_size.y <= 0.0:
+		return
+	var r: Rect2 = arena_rect()
+	var free: Vector2 = view_size - Vector2(HUD_MARGIN_SIDE * 2.0, HUD_MARGIN_TOP + HUD_MARGIN_BOTTOM)
+	free = free.max(Vector2(64, 64))
+	var z: float = minf(free.x / r.size.x, free.y / r.size.y)
+	camera.zoom = Vector2(z, z)
+	# Shift so the arena sits in the free band, not the screen centre.
+	var shift: Vector2 = Vector2(0.0, (HUD_MARGIN_BOTTOM - HUD_MARGIN_TOP) / 2.0) / z
+	camera.position = r.get_center() + shift
+
+
+## Pixel bounds of every arena hex.
+func arena_rect() -> Rect2:
+	var r: Rect2 = Rect2()
+	var first: bool = true
+	for h: Vector2i in battle.board.hexes():
+		var c: Vector2 = FightPalette.hex_center(h)
+		var hr: Rect2 = Rect2(c - _hex_size / 2.0, _hex_size)
+		r = hr if first else r.merge(hr)
+		first = false
+	return r
+
+
+## The hex under a point given in this viewport's screen coordinates.
+func hex_at_screen(screen_pos: Vector2) -> Vector2i:
+	var world: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * screen_pos
+	return HexCoord.from_pixel(to_local(world)).to_vector()
+
+
+func is_board_hex(h: Vector2i) -> bool:
+	return battle.board.cell(h) != Board.Cell.NONE
+
+
+# --- State --------------------------------------------------------------------
+
+## Brings units, overlays and telegraphs up to date with the Battle.
+func refresh() -> void:
+	for u: Unit in battle.units:
+		var v: UnitView = _views.get(u.id, null)
+		if v == null:
+			if not u.alive:
+				continue
+			v = UnitView.new()
+			var frames: SpriteFrames = null
+			if u.is_hero():
+				frames = AssetLookup.hero_frames(u.hero.class_data.id)
+			elif u.enemy != null:
+				frames = AssetLookup.enemy_frames(u.enemy.id)
+			v.setup(u, frames)
+			_units.add_child(v)
+			_views[u.id] = v
+		if v.dead:
+			continue
+		v.sync(u)
+		if u.on_board() and FightPalette.hex_center(u.hex) != v.position:
+			v.move_to(u.hex)
+		if not u.alive and not v.dead:
+			v.die()
+	_overlay.queue_redraw()
+	_telegraphs.queue_redraw()
+
+
+func set_hover(h: Vector2i, on: bool) -> void:
+	if h == hover and on == has_hover:
+		return
+	hover = h
+	has_hover = on and is_board_hex(h)
+	_overlay.queue_redraw()
+
+
+func set_highlights(valid: Array[Vector2i], area: Array[Vector2i]) -> void:
+	valid_hexes = valid
+	area_hexes = area
+	danger_hexes = []
+	for h: Vector2i in area:
+		var v: Unit = battle.board.unit_at(h)
+		if v != null and v.id != hero_id and v.team == Unit.Team.HEROES and v.on_board():
+			danger_hexes.append(h)
+	_overlay.queue_redraw()
+
+
+func clear_highlights() -> void:
+	set_highlights([], [])
+
+
+func _process(delta: float) -> void:
+	if _impacts.is_empty():
+		return
+	for imp: Dictionary in _impacts:
+		imp["t"] = float(imp["t"]) - delta
+	_impacts = _impacts.filter(func(d: Dictionary) -> bool: return float(d["t"]) > 0.0)
+	_telegraphs.queue_redraw()
+
+
+# --- Effects (from BattleEvents) ---------------------------------------------
+
+## Flashes every hex an intent just hit.
+func impact(hexes: Array[Vector2i]) -> void:
+	for h: Vector2i in hexes:
+		_impacts.append({"hex": h, "t": IMPACT_SECONDS})
+
+
+## A floating number (damage, heal, Ward) over unit `id`.
+func float_text(id: int, text: String, colour: Color, style: String = "damage_number_plain", big: bool = false) -> Label:
+	var v: UnitView = _views.get(id, null)
+	if v == null:
+		return null
+	var l: Label = Label.new()
+	l.text = text
+	l.name = "Float"
+	var ls: LabelSettings = AssetLookup.label_settings(style)
+	if ls != null:
+		ls = ls.duplicate() as LabelSettings
+		ls.font_color = colour
+		if big:
+			ls.font_size = roundi(ls.font_size * 1.3)
+		l.label_settings = ls
+	else:
+		l.add_theme_color_override(&"font_color", colour)
+		l.add_theme_font_size_override(&"font_size", 52 if big else 40)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(240, 60)
+	l.position = v.position + Vector2(-120, -230 + randf_range(-10.0, 10.0))
+	_fx.add_child(l)
+	var tw: Tween = l.create_tween()
+	tw.tween_property(l, "position:y", l.position.y - 60.0, 0.9)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.4)
+	tw.tween_callback(l.queue_free)
+	return l
+
+
+## The Volley badge over the shared target: x2 for the second card, x3 after.
+func volley_badge(target_id: int, count: int, percent: int) -> Node2D:
+	var v: UnitView = _views.get(target_id, null)
+	if v == null:
+		return null
+	var badge: Node2D = Node2D.new()
+	badge.name = "VolleyBadge"
+	badge.position = v.position + Vector2(70, -200)
+	var tex: Texture2D = AssetLookup.hud("volley_badge_x3" if count >= 3 else "volley_badge_x2")
+	if tex != null:
+		var s: Sprite2D = Sprite2D.new()
+		s.texture = tex
+		s.scale = Vector2(0.75, 0.75)
+		badge.add_child(s)
+	var l: Label = Label.new()
+	l.text = "VOLLEY ×%s" % _percent_text(percent)
+	l.position = Vector2(-90, 40)
+	l.size = Vector2(180, 30)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_color_override(&"font_color", FightPalette.BRASS)
+	l.add_theme_font_size_override(&"font_size", 26)
+	badge.add_child(l)
+	if tex == null:
+		var c: Label = Label.new()
+		c.text = "×%d" % mini(count, 3)
+		c.position = Vector2(-40, -30)
+		c.size = Vector2(80, 60)
+		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		c.add_theme_font_size_override(&"font_size", 44)
+		c.add_theme_color_override(&"font_color", FightPalette.BRASS)
+		badge.add_child(c)
+	_fx.add_child(badge)
+	var tw: Tween = badge.create_tween()
+	tw.tween_interval(1.2)
+	tw.tween_property(badge, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(badge.queue_free)
+	return badge
+
+
+static func _percent_text(percent: int) -> String:
+	var s: String = "%.2f" % (float(percent) / 100.0)
+	return s.trim_suffix("0").trim_suffix(".0") if s.ends_with("0") else s
+
+
+## Instances a VFX scene at a hex (or unit) for about a second. Missing art
+## does nothing.
+func vfx(file: String, at: Vector2, tint: Color = Color.WHITE) -> Node:
+	var scene: PackedScene = AssetLookup.vfx(file)
+	if scene == null:
+		return null
+	var n: Node = scene.instantiate()
+	var n2d: Node2D = n as Node2D
+	if n2d != null:
+		n2d.position = at
+		n2d.modulate = tint
+	_fx.add_child(n)
+	var particles: CPUParticles2D = n as CPUParticles2D
+	if particles != null:
+		particles.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(n.queue_free)
+	return n
+
+
+func unit_position(id: int) -> Vector2:
+	var v: UnitView = _views.get(id, null)
+	return v.position if v != null else Vector2.ZERO
+
+
+# --- Drawing ------------------------------------------------------------------
+
+func _draw_hex_art(layer: Node2D, tex: Texture2D, h: Vector2i, scale_by: float = 1.0, modulate_by: Color = Color.WHITE) -> void:
+	var size: Vector2 = tex.get_size() * AssetLookup.HEX_ART_SCALE * scale_by
+	layer.draw_texture_rect(tex, Rect2(FightPalette.hex_center(h) - size / 2.0, size), false, modulate_by)
+
+
+func _draw_tiles() -> void:
+	var board: Board = battle.board
+	for h: Vector2i in board.hexes():
+		var cell: Board.Cell = board.cell(h)
+		var file: String = "tile_floor_cobble"
+		var col: Color = FightPalette.SLATE
+		if cell == Board.Cell.CANAL or cell == Board.Cell.WELLSPRING:
+			file = "tile_water_canal"
+			col = FightPalette.CANAL
+		elif cell == Board.Cell.WALL:
+			file = "tile_wall"
+			col = FightPalette.INK
+		var tex: Texture2D = AssetLookup.tile(file)
+		var c: Vector2 = FightPalette.hex_center(h)
+		if tex != null:
+			_draw_hex_art(_tiles, tex, h)
+		else:
+			_tiles.draw_colored_polygon(FightPalette.hex_points(c, HexCoord.HEX_SIZE - 2.0), col)
+		var edge: PackedVector2Array = FightPalette.hex_points(c, HexCoord.HEX_SIZE - 1.0)
+		edge.append(edge[0])
+		_tiles.draw_polyline(edge, Color(FightPalette.INK, 0.7), 2.0)
+		if cell == Board.Cell.WELLSPRING:
+			_tiles.draw_arc(c, 30.0, 0.0, TAU, 24, FightPalette.BILE, 4.0)
+
+
+func _draw_overlay() -> void:
+	var board: Board = battle.board
+	for h: Vector2i in board.terrain:
+		var tex: Texture2D = AssetLookup.tile("tile_hazard_bile")
+		if tex != null:
+			_draw_hex_art(_overlay, tex, h, 1.0, Color(1, 1, 1, 0.8))
+		else:
+			_overlay.draw_colored_polygon(FightPalette.hex_points(FightPalette.hex_center(h), 50.0), Color(FightPalette.BILE, 0.5))
+	for h: Vector2i in board.butter:
+		var melting: bool = board.butter[h] <= 1
+		var tex: Texture2D = AssetLookup.tile("overlay_butter_trail_melting" if melting else "overlay_butter_trail")
+		if tex != null:
+			_draw_hex_art(_overlay, tex, h)
+		else:
+			_overlay.draw_colored_polygon(FightPalette.hex_points(FightPalette.hex_center(h), 48.0), Color(FightPalette.element(&"cheese"), 0.35 if melting else 0.6))
+	for h: Vector2i in area_hexes:
+		_outline(h, Color(FightPalette.LAMP, 0.9), 4.0, Color(FightPalette.LAMP, 0.18))
+	for h: Vector2i in valid_hexes:
+		var tex: Texture2D = AssetLookup.tile("highlight_reachable")
+		if tex != null:
+			_draw_hex_art(_overlay, tex, h)
+		else:
+			_outline(h, Color(FightPalette.SIGNAL, 0.9), 3.0, Color(FightPalette.SIGNAL, 0.15))
+	for h: Vector2i in danger_hexes:
+		var tex: Texture2D = AssetLookup.telegraph("ally_danger_hex_outline")
+		if tex != null:
+			_draw_hex_art(_overlay, tex, h)
+		else:
+			_outline(h, FightPalette.HOSTILE, 6.0, Color(FightPalette.HOSTILE, 0.25))
+	if has_hover:
+		var tex: Texture2D = AssetLookup.tile("highlight_hover")
+		if tex != null:
+			_draw_hex_art(_overlay, tex, hover)
+		else:
+			_outline(hover, FightPalette.BONE, 4.0, Color(FightPalette.BONE, 0.12))
+
+
+func _outline(h: Vector2i, col: Color, width: float, fill: Color) -> void:
+	var pts: PackedVector2Array = FightPalette.hex_points(FightPalette.hex_center(h), HexCoord.HEX_SIZE - 4.0)
+	if fill.a > 0.0:
+		_overlay.draw_colored_polygon(pts, fill)
+	pts.append(pts[0])
+	_overlay.draw_polyline(pts, col, width)
+
+
+func _draw_telegraphs() -> void:
+	var font: Font = ThemeDB.fallback_font
+	for it: Intent in battle.intents:
+		var owner: Unit = battle.unit(it.owner_id)
+		if owner == null:
+			continue
+		var hexes: Array[Vector2i] = battle.intent_hexes(it)
+		if hexes.is_empty():
+			continue
+		var summon: bool = owner.team == Unit.Team.HEROES
+		var aimed: bool = it.data.anchor == IntentData.Anchor.AIMED
+		var prefix: String = "summon" if summon else ("aimed" if aimed else "marked")
+		var col: Color = FightPalette.SIGNAL if summon else (FightPalette.aimed if aimed else FightPalette.marked)
+		var due: int = battle.intent_due_tick(it)
+		var span: int = maxi(due - it.declared_tick, 1)
+		var progress: float = clampf(float(battle.tick - it.declared_tick) / float(span), 0.0, 1.0)
+		var outline: Texture2D = AssetLookup.telegraph(prefix + "_hex_outline")
+		var fill: Texture2D = AssetLookup.telegraph(prefix + "_hex_fill")
+		for h: Vector2i in hexes:
+			if not is_board_hex(h):
+				continue
+			var c: Vector2 = FightPalette.hex_center(h)
+			if fill != null:
+				_draw_hex_art(_telegraphs, fill, h, maxf(progress, 0.05), Color(col if summon else Color.WHITE, 0.85))
+			else:
+				_telegraphs.draw_colored_polygon(FightPalette.hex_points(c, (HexCoord.HEX_SIZE - 6.0) * maxf(progress, 0.05)), Color(col, 0.45))
+			if outline != null:
+				_draw_hex_art(_telegraphs, outline, h)
+			else:
+				var pts: PackedVector2Array = FightPalette.hex_points(c, HexCoord.HEX_SIZE - 6.0)
+				pts.append(pts[0])
+				_telegraphs.draw_polyline(pts, col, 4.0)
+		var anchor: Vector2 = FightPalette.hex_center(hexes[0])
+		if aimed and not summon:
+			_telegraphs.draw_line(unit_position(owner.id) + Vector2(0, -40), anchor, col, 3.0)
+		# Damage in the first hex; order badge with a countdown ring, and the
+		# speed and time left beside it.
+		_telegraphs.draw_string_outline(font, anchor + Vector2(-50, 14), str(it.damage), HORIZONTAL_ALIGNMENT_CENTER, 100.0, 44, 8, FightPalette.INK)
+		_telegraphs.draw_string(font, anchor + Vector2(-50, 14), str(it.damage), HORIZONTAL_ALIGNMENT_CENTER, 100.0, 44, FightPalette.BONE)
+		var badge: Vector2 = anchor + Vector2(0, -52)
+		_telegraphs.draw_circle(badge, 20.0, FightPalette.INK)
+		_telegraphs.draw_arc(badge, 20.0, 0.0, TAU, 24, col, 3.0)
+		_telegraphs.draw_arc(badge, 26.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - progress), 24, Color(col, 0.9), 4.0)
+		_telegraphs.draw_string(font, badge + Vector2(-20, 9), str(it.order), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 24, FightPalette.BONE)
+		var secs: float = maxf(float(due - battle.tick) / float(battle.rules.tick_rate), 0.0)
+		var label: String = "%s %.1f s" % [it.speed_name().capitalize(), secs]
+		if it.push > 0:
+			label += ", push %d" % it.push
+		_telegraphs.draw_string_outline(font, anchor + Vector2(-90, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 24, 6, FightPalette.INK)
+		_telegraphs.draw_string(font, anchor + Vector2(-90, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 24, col.lightened(0.3))
+	var flash: Texture2D = AssetLookup.telegraph("impact_flash")
+	for imp: Dictionary in _impacts:
+		var h: Vector2i = imp["hex"]
+		var k: float = 1.0 - float(imp["t"]) / IMPACT_SECONDS
+		if flash != null:
+			_draw_hex_art(_telegraphs, flash, h, lerpf(0.8, 1.1, k), Color(1, 1, 1, 1.0 - k))
+		else:
+			_telegraphs.draw_colored_polygon(FightPalette.hex_points(FightPalette.hex_center(h), HexCoord.HEX_SIZE * lerpf(0.8, 1.1, k)), Color(1, 1, 1, 0.6 * (1.0 - k)))

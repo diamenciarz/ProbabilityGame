@@ -103,29 +103,50 @@ func test_full_night_flow() -> void:
 	assert_not_null(app.session.run_deck)
 	# The Workshop schedule below is the campaign one (after fights 2 and 4).
 	app.session.mode = MenuSession.Mode.CAMPAIGN
+	app.session.fight_seed = 7
 	_press("StartFight")
 	assert_eq(app.top().name, "fight")
-	_press("Pause")
+	(app.top() as FightScreen).open_pause()
 	assert_eq(app.top().name, "pause_menu")
 	assert_true(app.top().is_overlay)
+	app.top().call(&"resume")
 	app.pop()
-	_press("WinFight")
+	_win_fight()
+	_press("Continue")
 	assert_eq(app.top().name, "reward_pick")
 	app.top().call(&"_done")
 	assert_eq(app.top().name, "deck_view", "no Workshop after fight 1")
 	_press("StartFight")
-	_press("WinFight")
+	_win_fight()
+	_press("Continue")
 	app.top().call(&"_done")
 	assert_eq(app.top().name, "workshop", "Workshop after fight 2")
 	app.pop()
 	assert_eq(app.top().name, "deck_view")
 	_press("StartFight")
-	app.top().call(&"end_night", true)
+	# A lost fight ends the night.
+	app.pop()
+	app.push(&"fight_result", {"stats": {"outcome": "loss"}, "quick": false})
+	_press("Continue")
 	assert_eq(app.top().name, "night_summary")
 	_press("Continue")
 	assert_eq(app.top().name, "lobby")
-	assert_eq(int(app.unlocks.renown.get(&"stoker", 0)), 45, "Renown saved to the local unlocks")
+	assert_eq(int(app.unlocks.renown.get(&"stoker", 0)), 20, "Renown saved to the local unlocks")
 	assert_gt(app.unlocks.sightings_of("enemy/spawnling"), 0, "fighting records sightings")
+
+
+## Lets the batch bot play the fight on top through its input layer.
+func _win_fight() -> void:
+	var fight: FightScreen = app.top() as FightScreen
+	assert_not_null(fight, "fight screen on top")
+	fight.autoplay = FightAutoplay.new(fight, BotPolicy.new(fight.session.battle.rules, "batch"))
+	var guard: int = 0
+	while not fight.session.battle.ended and guard < 100:
+		fight.run_ticks(300)
+		guard += 1
+	assert_eq(fight.session.battle.outcome, "win")
+	fight.finish()
+	assert_eq(app.top().name, "fight_result")
 
 
 func test_workshop_blocks_remove_at_minimum() -> void:

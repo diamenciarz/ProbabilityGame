@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/cards/jab.tres" id="8_x"]
 [ext_resource type="Resource" path="res://data/cards/lunge.tres" id="9_x"]
 [ext_resource type="Resource" path="res://data/cards/brace.tres" id="10_x"]
+[ext_resource type="Resource" path="res://data/moves/lock_swim.tres" id="90_move"]
 
 [resource]
 script = ExtResource("2_x")
@@ -22,3 +23,4 @@ canal_walker = true
 hand_size = 5
 keepsakes = Array[ExtResource("1_x")]([])
 deck = Array[ExtResource("1_x")]([ExtResource("5_x"), ExtResource("5_x"), ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("10_x")])
+move = ExtResource("90_move")

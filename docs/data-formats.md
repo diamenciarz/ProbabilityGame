@@ -25,6 +25,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/arenas/` | `ArenaData` | Hex maps. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
+| `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
 
 ## RulesData
 

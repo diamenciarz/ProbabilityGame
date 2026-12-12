@@ -17,11 +17,6 @@ const FORMAT_VERSION: int = 1
 const KNOWN_AFTER_SIGHTINGS: int = 3
 
 @export var format_version: int = FORMAT_VERSION
-## Classes every player starts with. Their decks, keepsakes and dice groups
-## are Known too.
-@export var starter_classes: Array[StringName] = [&"stoker"]
-## The six base dice, always Known.
-@export var base_dice: Array[StringName] = [&"bent_coin_d2", &"cog_d4", &"brass_d6", &"copper_d8", &"witchbone_d10", &"moon_d12"]
 ## Keys unlocked by Renown (classes, cards, Satchel dice, lore).
 @export var renown_unlocks: Array[String] = []
 ## Key -> times seen in play (enemies, intents, combos).

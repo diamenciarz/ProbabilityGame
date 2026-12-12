@@ -20,6 +20,11 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 6. **Scale to the table.** Difficulty grows with player count automatically, and the group (or a single player) can also choose a harder or gentler night, in the spirit of Gloomhaven's scenario levels.
 7. **Two ways to play.** A campaign of nights with short story intros, and an endless mode, the Long Night, built from dynamically generated waves. Both are fighting only.
 
+## Progression
+
+- **Permanent unlocks.** Heroes earn Renown across all nights. Renown unlocks new cards into each class's pool and new Satchel dice, permanently. The game suggests a Fathom from the party's average Renown.
+- **A draft each night.** Each night starts from the class's starter draw piles. After every fight, each hero drafts cards and dice for the rest of that night (numbers in core rules section 16). Endless mode drafts the same way after every wave.
+
 ## Player fantasy
 
 "I am one of the few people in this city who knows how to fight the things in the water, and I do it with my trade." The lamplighter wins by lighting lamps. The kitchen witch wins by cooking. The notary wins by paperwork. Players should leave a fight telling stories like "I flipped your crack into a star, you bowled the cheese wheel into the brute, and the brute's swipe killed the singer behind it."
@@ -35,9 +40,9 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 
 - Not an action game. There is no aiming skill, no dodge-roll, no twitch reflex test beyond acting within a 4-second window.
 - Not a puzzle game. No lever puzzles, keys or riddles. Every map is a fight.
-- Not a deck-cycling card game during combat. Cards sit in fixed loadouts; variance comes from dice.
+- Not a deck-cycling card game. Each card group is mostly a fixed core with a single draw slot; most variance comes from dice.
 - Not built on fire, water, earth and air, and not built on fireballs and sword slashes.
-- Not a pause-and-plan tactics game. The clock never stops in multiplayer.
+- Not a pause-and-plan tactics game. The host can pause at any time, but every number is balanced for play in real time.
 - Not grimdark misery. The city is worth saving and the heroes are funny people doing a terrible job.
 
 ## Design principles

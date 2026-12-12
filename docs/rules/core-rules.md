@@ -25,7 +25,17 @@ This document is the source of truth for the combat loop and its numbers. Elemen
 
 Heroes act at any moment. A hero's action resolves on the next tick (at most 1/30 s later). If two heroes act on the same tick, the host resolves them in the order it received them. Hero actions arriving on a Bell tick resolve **before** the Bell.
 
-### 2.1 The Bell sequence
+### 2.1 Pause
+
+- The host can pause the game at any time. In solo play the player is the host.
+- While paused, **everything freezes**: the Bell timer, every cooldown, every telegraph, every Tray face's lifetime, status durations, revive channels and bleed-out timers.
+- Every player sees a "Paused by <host name>" banner. Players can still inspect: read telegraphs, cards and Trays, and place pings. No action can be taken or queued.
+- Any player can send a pause request, which the host sees as a prompt.
+- When the host resumes, a 1.0 s countdown shows to everyone, then the clock restarts exactly where it stopped.
+- Paused time does not count towards fight length, DPS or any other measured rate.
+- The Steady Clock easing (80% speed) is the alternative for players who want more time without stopping.
+
+### 2.2 The Bell sequence
 
 On every Bell, in this order:
 
@@ -58,16 +68,16 @@ Every hero has, at all times:
 | **Step** | Move 1 hex. | 1.5 s |
 | **Class dice group** | 2 to 4 dice fixed by class. | 4 to 6 s (by class) |
 | **Satchel dice group** | Swappable loot dice. Starting Satchel: 2 Cog d4. | 4 s for the starter |
-| **Arts** card group | 3 active cards. | Set by the card played: 2.5 to 6 s |
-| **Rites** card group | 3 passive cards, each with a duration. | Set by the card played: 6 to 12 s |
-| **Calls** card group | 3 summon or combo cards. | Set by the card played: 6 to 16 s |
+| **Arts** card group | 2 core cards + 1 draw slot: active cards. | Set by the card played: 2.5 to 6 s |
+| **Rites** card group | 2 core cards + 1 draw slot: passives, each with a duration. | Set by the card played: 6 to 12 s |
+| **Calls** card group | 2 core cards + 1 draw slot: summons and combos. | Set by the card played: 6 to 16 s |
 | **Tray** | Up to 6 rolled faces. | Each face lasts 8 s |
 
 That is six independent clocks per hero (Step, 2 dice groups, 3 card groups) plus the Tray.
 
 **Cooldown rule:** using anything in a group puts the **whole group** on cooldown. For card groups the length is the cooldown printed on the card you played, so a cheap card brings the group back fast and a big card locks it longer. Cooldowns start counting on the tick the action resolves. A group that is ready simply waits; it does not store extra charges.
 
-**Loadout:** card groups are fixed during a fight. Before each fight a hero chooses which 3 cards from their unlocked class pool sit in each group (see [open questions](../open-questions.md), question 1).
+**Cards in hand:** each card group shows at most 3 cards: 2 fixed core cards and 1 draw slot. How core cards are chosen and how draws work is in section 5.2.
 
 ## 4. Dice
 
@@ -121,7 +131,27 @@ Reference figures for every class group are in [../classes/overview.md](../class
 | **Rites** | Passive with a duration | 6 to 12 s | Lasts 1 to 4 Bells. A hero has at most 2 Rites running; playing a third ends the oldest. Replaying a running Rite refreshes it. |
 | **Calls** | Summons and combos | 6 to 16 s | Summons have HP and a duration in Bells. Combos need specific faces or board states. |
 
-### 5.2 Sockets: dice modify cards
+### 5.2 Core cards and draws
+
+Each card group is a small hand of at most **3 cards**:
+
+- **2 core cards**, always available. Before each fight a hero picks them from every card of that group type they have unlocked. A class's signature card for that group is always a legal core pick.
+- **1 draw slot**, fed from that group's **draw pile**.
+
+**Draw piles:**
+
+- Each group has its own draw pile of 4 to 6 cards. A night starts with the class's 4 starter cards for that group; the nightly draft adds more (section 16.3).
+- At the start of a fight each pile is shuffled and each draw slot is filled.
+- **The draw slot refills only on the Bell** (step 7, as new telegraphs appear), and only if it is empty. A drawn card stays until it is played or burned.
+- **Burn:** a hero may discard the drawn card for free (no cooldown). The slot stays empty until the next Bell.
+- Played and burned cards go to the group's discard. When the pile is empty, the discard is shuffled to form a new pile.
+- A drawn card follows the group cooldown rule like any other card. The slot refills on the Bell even while the group is on cooldown, so a hero can hold a fresh card while waiting for the group to come back.
+
+**Why draws keep the clock trade-off:** a drawn card that is still in the slot when the Bell rings blocks that Bell's draw. Over a 90 s fight a group can see at most 23 draws (one at the start, one per Bell); every Bell a card sits unplayed or unburned costs one draw. Playing or burning early refreshes the hand but may leave the group on cooldown when the next threat lands.
+
+**Draw cards versus core cards:** cards that appear in draw piles are tuned about 20% stronger than a core card of the same cooldown, because they cannot be relied on.
+
+### 5.3 Sockets: dice modify cards
 
 Cards list sockets. A socket marked **needs** must be filled or the card cannot be played. Other sockets are optional boosts.
 
@@ -136,7 +166,7 @@ Cards list sockets. A socket marked **needs** must be filled or the card cannot 
 
 When a card is aimed, the game auto-fills sockets from the Tray: highest Pips first, matching Essence first, and among equals the face nearest to expiring. The player can tap a socket to swap or empty it before releasing.
 
-### 5.3 How the pieces feed each other
+### 5.4 How the pieces feed each other
 
 ```mermaid
 flowchart LR
@@ -150,7 +180,7 @@ flowchart LR
   DG -->|Doubles, Jackpot| T
 ```
 
-### 5.4 Card verbs on dice: cards modify dice
+### 5.5 Card verbs on dice: cards modify dice
 
 | Verb | Effect |
 |---|---|
@@ -253,7 +283,7 @@ Per-hero threat falls slightly as the party grows (1.0 to 0.79 of a solo hero's 
 
 ### 12.1 Fathom (party level, 0 to 8)
 
-Chosen by the party before each fight. The game suggests a Fathom from the party's progress.
+Chosen by the party before each fight. The game suggests a Fathom from the party's average Renown (see [vision](../vision.md#progression)).
 
 | Per Fathom | Effect |
 |---|---|
@@ -409,11 +439,27 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 
 ### 16.3 Card groups
 
-| Group | Cards slotted | Cooldown range | Other limits |
-|---|---|---|---|
-| Arts | 3 | 2.5 to 6.0 s | Resolves instantly |
-| Rites | 3 | 6.0 to 12.0 s | Max 2 Rites running per hero; durations 1 to 4 Bells |
-| Calls | 3 | 6.0 to 16.0 s | Summon caps per card (below) |
+| Group | Core cards | Draw slots | Cooldown range | Other limits |
+|---|---|---|---|---|
+| Arts | 2 | 1 | 2.5 to 6.0 s | Resolves instantly |
+| Rites | 2 | 1 | 6.0 to 12.0 s | Max 2 Rites running per hero; durations 1 to 4 Bells |
+| Calls | 2 | 1 | 6.0 to 16.0 s | Summon caps per card (below) |
+
+**Draws and the nightly draft:**
+
+| Parameter | Value |
+|---|---|
+| Hand limit per group | 3 (2 core + 1 drawn) |
+| Draw pile size per group | 4 at the start of a night; max 6 |
+| Draw slot refill | at each Bell (step 7), only if empty; also at fight start |
+| Burn | free, no cooldown; slot stays empty until next Bell |
+| Reshuffle | discard becomes the new pile when the pile is empty |
+| Maximum draws per group in a 90 s fight | 23 |
+| Draw card power | about 1.2× a core card of the same cooldown |
+| Draft after each fight, cards | choose 1 of 3 cards from the hero's unlocked pool; add it to that card's group pile (at 6, replace one) |
+| Draft after each fight, dice | instead of a card, may choose 1 of 2 Satchel dice to swap into the Satchel group |
+| Core card change | before any fight, from all unlocked cards of that group type |
+| Simulation draw rule | bots play the drawn card if it is the best play, otherwise burn it 1.0 s before the Bell |
 
 **Damage budget for new cards:** a single-target Arts card deals about **0.8 base damage per second of cooldown** before sockets (a 4 s card deals about 3). An area card deals about half that per unit hit. A [P] socket adds the face's value; expect +2.5 on average when the socket is filled.
 
@@ -470,13 +516,19 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Underwriter | Cracks: no Backlash, stay in Tray |
 | Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell, 3 hexes, 6 damage, then reset |
 
-**Simulation placeholder cards.** Until each class has a full pool, simulations fill the two remaining slots of every group with these:
+**Simulation placeholder cards.** Until each class has a full pool, simulations use the class's signature card plus one core placeholder as the 2 core cards of each group, and a draw pile of 4 draw placeholders (2 copies each of the two draw cards listed for that group):
 
-| Placeholder | Group | Cooldown | Effect |
-|---|---|---|---|
-| Jab | Arts | 3.0 | 2 damage, range 2; [P]: + value |
-| Brace | Rites | 8.0 | 2 Bells: −1 damage per hit taken |
-| Construct | Calls | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
+| Placeholder | Group | Use | Cooldown | Effect |
+|---|---|---|---|---|
+| Jab | Arts | core | 3.0 | 2 damage, range 2; [P]: + value |
+| Brace | Rites | core | 8.0 | 2 Bells: −1 damage per hit taken |
+| Construct | Calls | core | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
+| Lunge | Arts | draw | 3.0 | Step 1 hex, then 3 damage to an adj unit; [P]: + value |
+| Heavy Swing | Arts | draw | 5.0 | 5 damage to 1 adj unit, push 1; [P]: + value |
+| Second Wind | Rites | draw | 8.0 | 2 Bells: heal 1 at each Bell, −1 damage per hit taken |
+| Keen Eye | Rites | draw | 10.0 | 2 Bells: your hits deal +1 damage |
+| Brass Hound | Calls | draw | 10.0 | Summon, 8 HP, 3 Bells; each Bell move 2 and 3 damage to 1 adj monster |
+| Flash Powder | Calls | draw | 8.0 | Every monster within 2 hexes: 1 damage and Exposed |
 
 ### 16.5 Statuses and combat values
 

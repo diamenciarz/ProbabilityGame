@@ -18,6 +18,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/elements/` | `ElementData` | The 8 elements. |
 | `data/statuses/` | `StatusData` | Element statuses, other statuses and terrain. |
 | `data/combos/` | `ComboData` | Element combos. |
+| `data/moves/` | `MoveData` | Class Moves (core rules 3.1). |
 | `data/enemies/` | `EnemyData` | Monsters and elites. |
 | `data/summons/` | `SummonData` | Units and objects placed by cards. |
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
@@ -28,18 +29,19 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 
 `core/data/rules_data.gd`, stored as `data/rules/core_rules.tres`. One resource holds every global number, grouped in the inspector:
 
-- **Time**: `tick_rate` (30), `bell_seconds` (4.0), `half_bell_seconds`, intent delays in Bells (`standard_delay_bells`, `slow_delay_bells`, `snap_every_bells`), `step_cooldown_seconds`, `step_distance`, `bot_aim_seconds`.
+- **Time**: `tick_rate` (30), `bell_seconds` (4.0), `half_bell_seconds`, intent delays in Bells (`standard_delay_bells`, `slow_delay_bells`, `snap_every_bells`), `step_cooldown_seconds` and `step_distance` (the step of a class with no Move of its own), `bot_aim_seconds`.
 - **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `star_pips`, `ward_tap`, `socket_ward`, Backlash numbers, Doubles and Jackpot rewards.
 - **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent; `volley_window_seconds` (1.5) and `volley_percents` (100, 125, 175: damage and healing percent by position in a Volley, the last entry for every later card); the sim bot's play policies: `bot_batch_cards` and `bot_batch_telegraph_seconds` (batch), `bot_keep_ready` and `bot_keep_extra_from_hand` (keep1).
 - **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
 - **Pause**: `resume_countdown_seconds` (1.0).
-- **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers.
+- **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers, `combo_detonation_damage` (2, dealt by every combo before its effect).
+- **Butter** (core rules 8.1): `butter_bells` (3), `butter_max_hexes` (8 per hero; laying more melts the oldest), `skid_max_hexes` (5) and `skid_collision_damage` (2).
 - **Downed**: bleed-out Bells, revive time and HP, Ghost Satchel cooldown, Last Breath.
 - **Elements**: `elements`, `combos`, and `extra_statuses` (statuses not owned by an element).
 - **Scaling**: threat budget (`base_threat` × (`threat_base` + `threat_per_player` × N)), monster cap (`monster_cap_base` + `monster_cap_per_player` × N), elite HP (`elite_hp_base`, `elite_hp_per_player`), `wellsprings_by_players`, solo HP and Last Breath, start threat and Surfacing timing.
 - **Fathom**: maximum level and per-level threat, HP, reward and intent damage steps.
 
-Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(seconds)`.
+Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `seconds_to_ticks(seconds)`.
 
 ## DiceData
 
@@ -81,7 +83,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 | `rite_status` | `StatusData` | Rites: the status the Rite applies while it runs. |
 | `duration_bells` | `int` | Rites: how many Bells it runs. |
 | `summon` | `SummonData` | The unit or object placed (Calls, or a Rite such as Simmer, which then lasts while its object stands). |
-| `socket_combo` | `bool` | Two socketed elements that form a combo fire it from this one card (Ladle Lob). |
+| `drawbacks` | `Array[DrawbackData]` | Drawback keywords (core rules 5.8), at most 2. |
 | `upgrade` | `CardData` | Optional hand-made upgraded version used by the Workshop. |
 | `icon` | `Texture2D` | Optional icon. |
 
@@ -102,9 +104,20 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 | `rite_status_override` | A different Rite status when filled. |
 | `effects` | Extra effects when filled. |
 
+Elements from several `apply_face_element` sockets land in socket order, so a primer then its detonator fires the combo from one card (Ladle Lob) and the other order fizzles.
+
+### DrawbackData
+
+`core/data/drawback_data.gd`, embedded in cards and Moves: `kind` and `amount`.
+
+| Kind | Effect |
+| --- | --- |
+| `SPOIL` | After the sockets are filled, the `amount` oldest Tray faces are discarded. |
+| `JAM` | The next hand slot to the right (the last slot jams the first) is locked for at least `amount` seconds; its card stays. A Move's Jam falls on the first slot. |
+
 ### EffectData
 
-`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped.
+`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), and `requires_elements` (the effect applies only when a filled Essence socket or a socketed element is one of these, as for Ladle Lob's butter). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped.
 
 ## ClassData
 
@@ -120,6 +133,23 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 | `hand_size` | `int` | Number of hand slots (4–6). |
 | `keepsakes` | `Array[CardData]` | Up to 2 cards that always return to their own slot. |
 | `deck` | `Array[CardData]` | The starting deck the other slots draw from. |
+| `move` | `MoveData` | The class's own Move. A class without one uses the rules' step. |
+
+### MoveData
+
+`core/data/move_data.gd`, stored in `data/moves/` (core rules 3.1 and 16.9).
+
+| Field | Meaning |
+| --- | --- |
+| `verb` | `GLIDE`: lay a straight line of hexes starting at an adjacent hex and glide to any free hex of it. The line stops at walls and water, and the hexes up to the destination must be empty. |
+| `range_hexes` | Length of the line. A filled socket's `bonus_area` lengthens it. |
+| `cooldown_seconds` | The Move clock (hero group `move`). |
+| `cost_elements`, `cost_star` | The Move costs one Essence face of these elements. A Star pays only when the player picks it. |
+| `fallback_drawbacks` | Paid when no face pays. |
+| `lays_butter` | The line becomes butter (core rules 8.1). |
+| `sockets` | Sockets as on cards. Auto-fill never spends a Star on a Move. |
+
+A tapped Motion face makes the Move at once: it ignores the Move clock and pays instead of the cost.
 
 ### GaugeData
 
@@ -129,7 +159,8 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 
 - **ElementData** (`data/elements/`): `status` (the status the element applies), `ally_heal` and `ally_rind` (the effect on an ally hero instead).
 - **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell, and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction, cooldown speed, heal per Bell, damage dealt bonus and terrain rules. Each flag is documented in the script.
-- **ComboData** (`data/combos/`): `element_a`, `element_b`, `keeps` (statuses left after the combo) and `effects`.
+- **ElementData** also has `melts_butter` (heat: a hit of the element melts butter on the hex; Steam).
+- **ComboData** (`data/combos/`): `primer` (the element whose lasting status must be on the target), `detonator` (the element of the hit that fires it), `keeps` (statuses left after the combo) and `effects`. A detonator landing first just applies its status, and a primer landing after it fizzles (`COMBO_FIZZLED`).
 
 ## Enemies, summons and encounters
 

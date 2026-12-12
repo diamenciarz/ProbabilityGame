@@ -136,9 +136,25 @@ func test_combo_fires_and_consumes_both_statuses() -> void:
 	var combo: BattleEvent = BF.last_of(b, BattleEvent.Type.COMBO)
 	assert_not_null(combo)
 	assert_eq(combo.key, &"froth")
-	assert_eq(m.hp, 26, "Froth vents at once")
+	assert_eq(m.hp, 24, "2 detonation damage, then Froth vents at once for 4")
 	assert_eq(near.hex, Vector2i(5, 0), "pushing adjacent units 2")
 	assert_false(m.has_status(&"pressure"))
+
+
+func test_wrong_order_fizzles() -> void:
+	var steam: CardData = _zap(&"steam")
+	var cheese: CardData = _zap(&"cheese")
+	var b: Battle = _battle([steam, cheese])
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	_play(b, steam, m)
+	_play(b, cheese, m)
+	assert_null(BF.last_of(b, BattleEvent.Type.COMBO), "Pressure is not Fondue's primer")
+	assert_eq(BF.last_of(b, BattleEvent.Type.COMBO_FIZZLED).key, &"fondue")
+	assert_true(m.has_status(&"pressure"))
+	assert_true(m.has_status(&"curdled"))
+	assert_eq(m.hp, 30)
+	_play(b, steam, m)
+	assert_eq(BF.last_of(b, BattleEvent.Type.COMBO).key, &"fondue", "Curdled then Steam fires")
 
 
 func test_combo_can_keep_a_status() -> void:

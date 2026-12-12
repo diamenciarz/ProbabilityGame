@@ -9,3 +9,5 @@ extends Resource
 ## If either is above 0, allies hit get this instead of the status.
 @export var ally_heal: int = 0
 @export var ally_rind: int = 0
+## Heat: a hit of this element melts butter on the hex (core rules 8.1).
+@export var melts_butter: bool = false

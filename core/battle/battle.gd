@@ -224,6 +224,23 @@ func live_intents_of(u: Unit) -> Array[Intent]:
 	return out
 
 
+## True for an intent that threatens heroes: a monster's or the canal's.
+func hostile(it: Intent) -> bool:
+	if it.canal:
+		return true
+	var owner: Unit = unit(it.owner_id)
+	return owner != null and owner.team == Unit.Team.MONSTERS
+
+
+## Live Dread intents covering hero `u` now.
+func dread_on(u: Unit) -> Array[Intent]:
+	var out: Array[Intent] = []
+	for it: Intent in intents:
+		if it.data.dread and hostile(it) and intent_hexes(it).has(u.hex):
+			out.append(it)
+	return out
+
+
 ## Tick an intent will resolve on, assuming no Early Bell.
 func intent_due_tick(it: Intent) -> int:
 	var bell_tick: int = next_bell_tick + (it.due_bell - bell_index - 1) * bell_ticks
@@ -234,6 +251,8 @@ func intent_due_tick(it: Intent) -> int:
 
 ## Current hexes of an intent.
 func intent_hexes(it: Intent) -> Array[Vector2i]:
+	if it.canal:
+		return it.marked_hexes.duplicate()
 	var owner: Unit = unit(it.owner_id)
 	var from: Vector2i = owner.hex if owner != null else Vector2i.ZERO
 	var hexes: Array[Vector2i] = it.hexes(from)
@@ -616,6 +635,10 @@ func result() -> Dictionary:
 			"moves": h.moves,
 			"faces_spoiled": h.spoiled,
 			"jams": h.jams,
+			"staggered": h.staggered,
+			"braced": h.braced,
+			"parried": h.parried,
+			"guard_damage_taken": h.guard_damage_taken,
 			"cards": _card_rows(h),
 			"rolls": h.rolls,
 			"faces_rolled": h.faces_rolled,
@@ -625,6 +648,7 @@ func result() -> Dictionary:
 			"cooldown_idle_seconds": _round2(float(idle_total) / float(rules.tick_rate)),
 			"cooldown_idle_by_group": idle,
 			"end_hp": u.hp,
+			"max_hp": u.max_hp,
 		})
 	return {
 		"outcome": outcome,
@@ -811,6 +835,10 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	u.hp = u.max_hp
 	u.move = e.move
 	u.canal_born = e.canal_born
+	var shell: GuardData = e.guard(GuardData.Kind.BARNACLE)
+	if shell != null and shell.shell > 0:
+		u.shell = shell.shell
+		u.shell_guard = shell
 	_place_new(u, want)
 	return u
 
@@ -1450,6 +1478,8 @@ func _terrain_enter(u: Unit) -> void:
 ## with Bump extras adds damage and a status to the mover; a flocked summon
 ## takes no Bump damage.
 func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName) -> void:
+	_break_shell(mover, cause)
+	_break_shell(blocker, cause)
 	var mover_dmg: int = dmg
 	if blocker != null and blocker.summon != null and blocker.summon.bump_extra_damage > 0:
 		mover_dmg += blocker.summon.bump_extra_damage
@@ -1497,6 +1527,7 @@ func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 			_bump(target, blocker, rem * rules.bump_damage_per_hex, credit, &"bump")
 			break
 		board.place(target, nxt)
+		_break_shell(target, &"push")
 		if board.is_water(nxt) and not target.canal_born:
 			var pe: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, nxt))
 			pe.hex = nxt
@@ -1524,6 +1555,7 @@ func _pull(target: Unit, toward: Unit, n: int) -> void:
 		if not board.is_free(target, nxt):
 			break
 		board.place(target, nxt)
+		_break_shell(target, &"pull")
 		last_dir = dir
 		if board.butter.has(nxt) and target.team == Unit.Team.MONSTERS:
 			break
@@ -1712,8 +1744,7 @@ func _heroes_in(hexes: Array[Vector2i]) -> Array[int]:
 func _threat_snapshot() -> Array[ThreatSnapshot]:
 	var out: Array[ThreatSnapshot] = []
 	for it: Intent in intents:
-		var owner: Unit = unit(it.owner_id)
-		if owner == null or owner.team != Unit.Team.MONSTERS:
+		if not hostile(it):
 			continue
 		var covered: Array[int] = _heroes_in(intent_hexes(it))
 		if covered.is_empty():
@@ -1733,7 +1764,7 @@ func _answered(threats: Array[ThreatSnapshot]) -> bool:
 	for snap: ThreatSnapshot in threats:
 		var it: Intent = snap.intent
 		var owner: Unit = unit(it.owner_id)
-		if not intents.has(it) or owner == null or not owner.alive:
+		if not intents.has(it) or (not it.canal and (owner == null or not owner.alive)):
 			return true
 		if it.due_bell != snap.due_bell:
 			return true
@@ -1973,6 +2004,13 @@ func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
 
 
 func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> void:
+	if parries(u, target):
+		# Riposte (core rules 6.5): no damage, no status; pushes and pulls still land.
+		_parry(u, target, card.id)
+		for e: EffectData in card.effects + ctx.extra:
+			if (e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL) and not e.on_self and not e.allies_only and target.on_board():
+				_apply_effect(e, u, target, ctx)
+		return
 	var dmg: int = 0
 	var has_damage: bool = false
 	for e: EffectData in card.effects:
@@ -2188,6 +2226,7 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 	if from_card and source != null and source != target and source.team == target.team:
 		dmg = dmg * friendly_percent / 100
 	dmg = maxi(dmg, 0)
+	dmg = _shell_hit(source, target, dmg, cause)
 	var absorbed: int = 0
 	var w: int = mini(target.ward, dmg)
 	target.ward -= w
@@ -2898,6 +2937,7 @@ func _ring_bell(t: int) -> void:
 	next_bell_tick = t + bell_ticks
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
+	_end_ripostes()
 	for u: Unit in units:
 		if u.hero != null:
 			u.hero.turnabout_this_bell = 0
@@ -2932,6 +2972,7 @@ func _ring_bell(t: int) -> void:
 	for v: Unit in units:
 		if v.kind == Unit.Kind.SUMMON and v.alive:
 			_summon_act(v)
+	_leviathan_surge()
 	_declare_holds()
 	# 8. Wellsprings for the next Bell start bubbling.
 	_bubble()
@@ -2946,7 +2987,8 @@ func _resolve_due(team: Unit.Team, half: bool) -> void:
 	var due: Array[Intent] = []
 	for it: Intent in intents:
 		var owner: Unit = unit(it.owner_id)
-		if owner == null or owner.team != team:
+		var it_team: Unit.Team = Unit.Team.MONSTERS if it.canal else (owner.team if owner != null else team)
+		if (owner == null and not it.canal) or it_team != team:
 			continue
 		var ready: bool
 		if half:
@@ -2965,16 +3007,19 @@ func _resolve_due(team: Unit.Team, half: bool) -> void:
 func _resolve_intent(it: Intent) -> void:
 	intents.erase(it)
 	var owner: Unit = unit(it.owner_id)
-	if owner == null or not owner.alive:
+	if not it.canal and (owner == null or not owner.alive):
 		_emit(T.TELEGRAPH_CANCELLED, it.owner_id, -1, it.uid, &"owner died")
 		return
 	var hexes: Array[Vector2i] = intent_hexes(it)
-	var enrage: int = owner.enrage
-	owner.enrage = 0
-	var flock: StatusData = _flock(owner)
-	if owner.hero != null and owner.hero.held_by == it.uid:
-		_release_hold(owner)
-	var e: BattleEvent = _emit(T.TELEGRAPH_RESOLVED, owner.id, -1, it.uid, it.data.id)
+	var enrage: int = 0
+	var flock: StatusData = null
+	if owner != null:
+		enrage = owner.enrage
+		owner.enrage = 0
+		flock = _flock(owner)
+		if owner.hero != null and owner.hero.held_by == it.uid:
+			_release_hold(owner)
+	var e: BattleEvent = _emit(T.TELEGRAPH_RESOLVED, owner.id if owner != null else -1, -1, it.uid, it.data.id, "dread" if it.data.dread else "")
 	e.hexes = hexes
 	var victims: Array[Unit] = []
 	for h: Vector2i in hexes:
@@ -2982,8 +3027,8 @@ func _resolve_intent(it: Intent) -> void:
 		if v != null and v != owner and v.on_board():
 			victims.append(v)
 	for v: Unit in victims:
-		var credit: int = owner.id
-		if owner.kind == Unit.Kind.SUMMON:
+		var credit: int = owner.id if owner != null else -1
+		if owner != null and owner.kind == Unit.Kind.SUMMON:
 			credit = owner.owner_id
 		elif v.team == Unit.Team.MONSTERS:
 			credit = it.redirected_by
@@ -2997,15 +3042,107 @@ func _resolve_intent(it: Intent) -> void:
 				if rh != null and rh.hero != null and rh.alive:
 					_add_stars(rh, it.reward_stars)
 				it.reward_stars = 0
+		# Dread (core rules 6.4): 4+ Ward braces for half damage and no Stagger.
+		var dread_hero: bool = it.data.dread and v.hero != null
+		var braced: bool = dread_hero and v.ward >= rules.brace_ward
+		if braced:
+			dmg = dmg * rules.brace_damage_percent / 100
+			v.hero.braced += 1
+			_emit(T.BRACED, owner.id if owner != null else -1, v.id, dmg, it.data.id)
 		var lost: int = _deal_damage(owner, v, dmg, credit, false, it.data.id)
-		if owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
+		if dread_hero and not braced and v.on_board() and not v.hero.downed:
+			_stagger(v, it)
+		if owner != null and owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
 			_turnabout()
 		if it.data.status != &"" and v.on_board():
 			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
 			_apply_status(v, rules.status(it.data.status), st, unit(credit) if credit >= 0 else owner)
-		if it.push > 0 and v.on_board():
+		if it.push > 0 and v.on_board() and owner != null:
 			var dir: int = it.facing if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
 			_push(v, dir, it.push, credit)
+	if it.snap and owner != null and owner.alive and owner.enemy != null:
+		var g: GuardData = owner.enemy.guard(GuardData.Kind.RIPOSTE)
+		if g != null and g.when == GuardData.When.AFTER_SNAP:
+			owner.riposte_due = true
+
+
+## Core rules 6.4: every locked hand slot and dice group on cooldown gains
+## the Stagger time, and every ready slot locks for it (its card stays).
+func _stagger(u: Unit, it: Intent) -> void:
+	var h: HeroState = u.hero
+	var ticks: int = rules.seconds_to_ticks(rules.stagger_seconds)
+	for g: GroupState in h.hand.clocks:
+		if g.is_ready():
+			g.lock_at_least(ticks, tick)
+		else:
+			g.add_ticks(ticks, tick)
+	for gid: StringName in HeroState.DICE_GROUPS:
+		var dg: GroupState = h.group(gid)
+		if not dg.is_ready():
+			dg.add_ticks(ticks, tick)
+	h.staggered += 1
+	_emit(T.STAGGERED, it.owner_id, u.id, ticks, it.data.id)
+
+
+# --- Guards (core rules 6.5) -------------------------------------------------
+
+## Raises Riposte on `m` in place of an intent; it lasts until the next Bell.
+func _raise_riposte(m: Unit, g: GuardData) -> void:
+	m.riposte = g
+	m.riposte_due = false
+	_emit(T.RIPOSTE_RAISED, m.id, -1, g.parry_damage, g.id)
+
+
+func _end_ripostes() -> void:
+	for m: Unit in units:
+		if m.riposte != null:
+			m.riposte = null
+			_emit(T.RIPOSTE_ENDED, m.id, -1, 0, &"riposte")
+
+
+## True when a hero card or Move by `hero_u` hitting `target` is parried.
+func parries(hero_u: Unit, target: Unit) -> bool:
+	return target.riposte != null and hero_u != null and hero_u.is_hero() and target.team != hero_u.team and target.on_board()
+
+
+## A parried hit: the target takes nothing and the hero takes the parry damage.
+func _parry(hero_u: Unit, target: Unit, cause: StringName) -> void:
+	var dmg: int = target.riposte.parry_damage
+	_emit(T.PARRIED, target.id, hero_u.id, dmg, cause)
+	hero_u.hero.parried += 1
+	var lost: int = _deal_damage(target, hero_u, dmg, target.id, false, &"riposte")
+	if hero_u.hero != null:
+		hero_u.hero.guard_damage_taken += lost
+
+
+## A push, pull, Bump or skid collision breaks the whole Barnacle shell.
+func _break_shell(u: Unit, cause: StringName) -> void:
+	if u == null or u.shell <= 0:
+		return
+	var had: int = u.shell
+	u.shell = 0
+	_emit(T.SHELL_BROKEN, -1, u.id, had, cause)
+
+
+## Barnacle shell on `target` against a hit of `dmg` from `source`. Returns
+## the damage left over for Ward and HP.
+func _shell_hit(source: Unit, target: Unit, dmg: int, cause: StringName) -> int:
+	if target.shell <= 0 or dmg <= 0:
+		return dmg
+	var g: GuardData = target.shell_guard
+	if dmg >= g.break_damage:
+		_break_shell(target, cause)
+		return dmg
+	var absorbed: int = mini(target.shell, dmg)
+	target.shell -= absorbed
+	_emit(T.SHELL_ABSORBED, source.id if source != null else -1, target.id, absorbed, cause, str(target.shell))
+	if target.shell == 0:
+		_emit(T.SHELL_BROKEN, -1, target.id, 0, cause)
+	if absorbed == dmg and source != null and source != target and source.on_board() and g.reflect_damage > 0 and cause != &"barnacle" and cause != &"riposte":
+		var lost: int = _deal_damage(target, source, g.reflect_damage, target.id, false, &"barnacle")
+		if source.hero != null:
+			source.hero.guard_damage_taken += lost
+	return dmg - absorbed
 
 
 func _turnabout() -> void:
@@ -3154,6 +3291,9 @@ func _monster_act(m: Unit) -> void:
 	if targets.is_empty():
 		return
 	var e: EnemyData = m.enemy
+	if m.riposte_due:
+		_raise_riposte(m, e.guard(GuardData.Kind.RIPOSTE))
+		return
 	if e.snap_intent != null and bell_index - m.last_snap_bell >= rules.snap_every_bells:
 		var adj: Unit = null
 		for u: Unit in targets:
@@ -3177,6 +3317,16 @@ func _monster_act(m: Unit) -> void:
 				reach = full
 				through_butter = true
 	var data: IntentData = e.intent
+	var alternating: bool = e.alternate_intent != null
+	if alternating and m.alternate_next:
+		data = e.alternate_intent
+	var plan: Array = []
+	if data.anchor == IntentData.Anchor.MARKED:
+		plan = _marked_plan(m, data, reach, targets)
+		if plan.is_empty() and data != e.intent:
+			# No hero free of Dread in range: use the main intent this Bell.
+			data = e.intent
+			alternating = false
 	if data.anchor == IntentData.Anchor.AIMED:
 		var best_hex: Vector2i = m.hex
 		var best_face: int = -1
@@ -3194,33 +3344,31 @@ func _monster_act(m: Unit) -> void:
 						best_steps = steps
 						best_hex = dest
 						best_face = f
+		var riposte: GuardData = e.guard(GuardData.Kind.RIPOSTE)
 		if best_face < 0:
 			best_hex = _toward(reach, targets)
 			best_face = HexCoord.direction_between(best_hex, _nearest(best_hex, targets).hex)
+			if riposte != null and riposte.when == GuardData.When.NO_HERO_IN_REACH:
+				# No hero in reach: close in and take Riposte instead of an intent.
+				_monster_move(m, best_hex, through_butter)
+				if m.on_board():
+					m.facing = best_face
+					_raise_riposte(m, riposte)
+				return
 		_monster_move(m, best_hex, through_butter)
 		if not m.on_board():
 			return
 		_declare(m, data, best_face, [], false)
 	else:
+		if plan.is_empty():
+			plan = _marked_plan(m, data, reach, targets)
 		var best_hex: Vector2i = m.hex
 		var best_center: Vector2i = m.hex
-		var best_count: int = 0
-		var best_steps: int = 1000000
-		for dest: Vector2i in reach:
-			for c: Vector2i in board.hexes():
-				if HexCoord.distance_v(c, dest) > data.marked_range:
-					continue
-				var count: int = 0
-				for o: Vector2i in data.offsets:
-					var v: Unit = board.unit_at(c + o)
-					if v != null and targets.has(v):
-						count += 1
-				if count > best_count or (count == best_count and count > 0 and reach[dest] < best_steps):
-					best_count = count
-					best_steps = reach[dest]
-					best_hex = dest
-					best_center = c
-		if best_count == 0:
+		if plan.is_empty() and data.dread:
+			# Every hero in range is already under Dread: close in, declare nothing.
+			_monster_move(m, _toward(reach, targets), through_butter)
+			return
+		if plan.is_empty():
 			best_hex = _toward(reach, targets)
 			var near: Unit = _nearest(best_hex, targets)
 			best_center = near.hex
@@ -3228,6 +3376,9 @@ func _monster_act(m: Unit) -> void:
 			while HexCoord.distance_v(best_center, best_hex) > data.marked_range and guard < 32:
 				best_center += HexCoord.DIRECTIONS[HexCoord.direction_between(best_center, best_hex)]
 				guard += 1
+		else:
+			best_hex = plan[0]
+			best_center = plan[1]
 		_monster_move(m, best_hex, through_butter)
 		if not m.on_board():
 			return
@@ -3235,6 +3386,49 @@ func _monster_act(m: Unit) -> void:
 		for o: Vector2i in data.offsets:
 			hexes.append(best_center + o)
 		_declare(m, data, 0, hexes, false)
+	if alternating:
+		m.alternate_next = not m.alternate_next
+
+
+## Best placement of a marked intent: [hex to move to, centre], or [] when it
+## covers no hero. A Dread intent never covers a hero another Dread intent
+## already targets (core rules 6.4); `centre_on_hero` centres it on a hero.
+func _marked_plan(m: Unit, data: IntentData, reach: Dictionary[Vector2i, int], targets: Array[Unit]) -> Array:
+	var taken: Array[Unit] = []
+	if data.dread:
+		for u: Unit in targets:
+			if not dread_on(u).is_empty():
+				taken.append(u)
+	var centres: Array[Vector2i] = []
+	if data.centre_on_hero:
+		for u: Unit in targets:
+			if not taken.has(u):
+				centres.append(u.hex)
+	else:
+		centres = board.hexes()
+	var best_hex: Vector2i = m.hex
+	var best_center: Vector2i = m.hex
+	var best_count: int = 0
+	var best_steps: int = 1000000
+	for dest: Vector2i in reach:
+		for c: Vector2i in centres:
+			if HexCoord.distance_v(c, dest) > data.marked_range:
+				continue
+			var count: int = 0
+			for o: Vector2i in data.offsets:
+				var v: Unit = board.unit_at(c + o)
+				if v != null and targets.has(v):
+					if taken.has(v):
+						count = -1000
+					count += 1
+			if count > best_count or (count == best_count and count > 0 and reach[dest] < best_steps):
+				best_count = count
+				best_steps = reach[dest]
+				best_hex = dest
+				best_center = c
+	if best_count <= 0:
+		return []
+	return [best_hex, best_center]
 
 
 func _nearest(from: Vector2i, candidates: Array[Unit]) -> Unit:
@@ -3290,11 +3484,13 @@ func _monster_move(m: Unit, to: Vector2i, through_butter: bool = false) -> void:
 	_terrain_enter(m)
 
 
+## `owner` null declares for the canal (Leviathan Surge).
 func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i], snap: bool) -> void:
 	var it: Intent = Intent.new()
 	it.uid = _next_uid
 	_next_uid += 1
-	it.owner_id = owner.id
+	it.canal = owner == null
+	it.owner_id = owner.id if owner != null else -1
 	it.data = data
 	_order_counter += 1
 	it.order = _order_counter
@@ -3307,13 +3503,31 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 		it.due_bell = bell_index + rules.slow_delay_bells
 	else:
 		it.due_bell = bell_index + rules.standard_delay_bells
-	it.facing = posmod(facing + owner.status_sum(&"rotates_declared_steps"), 6)
+	it.facing = posmod(facing + (owner.status_sum(&"rotates_declared_steps") if owner != null else 0), 6)
 	it.marked_hexes = marked
-	it.damage = data.damage + (intent_damage_bonus if owner.team == Unit.Team.MONSTERS else 0)
+	it.damage = data.damage + (intent_damage_bonus if owner == null or owner.team == Unit.Team.MONSTERS else 0)
 	it.push = data.push
 	intents.append(it)
-	var e: BattleEvent = _emit(T.TELEGRAPH_STARTED, owner.id, -1, it.damage, data.id, it.speed_name())
-	e.hexes = it.hexes(owner.hex)
+	var detail: String = it.speed_name() + (",dread" if data.dread else "")
+	var e: BattleEvent = _emit(T.TELEGRAPH_STARTED, it.owner_id, -1, it.damage, data.id, detail)
+	e.hexes = it.hexes(owner.hex if owner != null else Vector2i.ZERO)
+
+
+## Core rules 12.1: from the surge Fathom, every few Bells the canal
+## declares a Dread intent centred on each hero not already under Dread.
+func _leviathan_surge() -> void:
+	var data: IntentData = rules.surge_intent
+	if data == null or setup.fathom < rules.surge_from_fathom or rules.surge_every_bells <= 0:
+		return
+	if bell_index <= 0 or bell_index % rules.surge_every_bells != 0:
+		return
+	for u: Unit in heroes():
+		if not u.active() or not dread_on(u).is_empty():
+			continue
+		var hexes: Array[Vector2i] = []
+		for o: Vector2i in data.offsets:
+			hexes.append(u.hex + o)
+		_declare(null, data, 0, hexes, false)
 
 
 func _summon_act(v: Unit) -> void:

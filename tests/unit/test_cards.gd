@@ -83,31 +83,42 @@ func test_shovel_from_data_pushes_and_takes_steam() -> void:
 
 
 func test_rite_lasts_its_bells_and_reduces_damage() -> void:
+	var wind: CardData = load("res://data/cards/second_wind.tres") as CardData
+	var b: Battle = BF.make([BF.hero_class([wind])])
+	b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+	var u: Unit = b.heroes()[0]
+	u.hp = u.max_hp - 5
+	BF.advance_to(b, 1)
+	BF.act(b, BattleCommand.play(0, u.id, &"second_wind", u.id))
+	assert_true(u.has_status(&"second_wind"))
+	BF.advance_to(b, 121)
+	assert_eq(u.hp, u.max_hp - 5 - 2 + 1, "Second Wind takes 1 off the hit and heals 1 at the Bell")
+	BF.advance_to(b, 240)
+	assert_true(u.has_status(&"second_wind"))
+	b.step()
+	assert_false(u.has_status(&"second_wind"), "2 Bells: ends during the second Bell")
+
+
+func test_brace_card_gives_four_ward() -> void:
 	var brace: CardData = load("res://data/cards/brace.tres") as CardData
 	var b: Battle = BF.make([BF.hero_class([brace])])
-	b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+	b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, u.id, &"brace", u.id))
-	assert_true(u.has_status(&"brace"))
-	BF.advance_to(b, 121)
-	assert_eq(u.hp, u.max_hp - 2, "Brace takes 1 off the hit")
-	BF.advance_to(b, 240)
-	assert_true(u.has_status(&"brace"))
-	b.step()
-	assert_false(u.has_status(&"brace"), "2 Bells: ends during the second Bell")
+	assert_eq(u.ward, 4, "Brace: 4 Ward, enough to brace against Dread")
 
 
 func test_third_rite_ends_the_oldest() -> void:
 	var rites: Array[CardData] = []
-	for id: StringName in [&"brace", &"second_wind", &"keen_eye"]:
+	for id: StringName in [&"banked_coals", &"second_wind", &"keen_eye"]:
 		rites.append(load("res://data/cards/%s.tres" % id) as CardData)
 	var b: Battle = BF.make([BF.hero_class(rites)])
 	b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
 	for c: CardData in rites:
 		BF.act(b, BattleCommand.play(0, u.id, c.id, u.id))
-	assert_false(u.has_status(&"brace"))
+	assert_false(u.has_status(&"banked_coals"))
 	assert_true(u.has_status(&"second_wind"))
 	assert_true(u.has_status(&"keen_eye"))
 

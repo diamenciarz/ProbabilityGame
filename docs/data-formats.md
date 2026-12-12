@@ -20,6 +20,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/combos/` | `ComboData` | Element combos. |
 | `data/moves/` | `MoveData` | Class Moves (core rules 3.1). |
 | `data/enemies/` | `EnemyData` | Monsters and elites. |
+| `data/guards/` | `GuardData` | Riposte and Barnacle guards (core rules 6.5). |
 | `data/summons/` | `SummonData` | Units and objects placed by cards. |
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
 | `data/arenas/` | `ArenaData` | Hex maps. |
@@ -37,6 +38,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 - **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
 - **Pause**: `resume_countdown_seconds` (1.0).
 - **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers, `combo_detonation_damage` (2, dealt by every combo before its effect).
+- **Dread** (core rules 6.4, 12.1): `stagger_seconds` (2.0), `brace_ward` (4) and `brace_damage_percent` (50); the Leviathan Surge: `surge_intent` (Slow Dread 7-hex flower, 8 damage), `surge_every_bells` (6) and `surge_from_fathom` (1).
 - **Butter** (core rules 8.1): `butter_bells` (3), `butter_max_hexes` (8 per hero; laying more melts the oldest), `skid_max_hexes` (5) and `skid_collision_damage` (2).
 - **Downed**: bleed-out Bells, revive time and HP, Ghost Satchel cooldown, Last Breath.
 - **Elements**: `elements`, `combos`, and `extra_statuses` (statuses not owned by an element).
@@ -173,8 +175,9 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 
 ## Enemies, summons and encounters
 
-- **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`, and a `status` with `status_stacks` applied to every unit hit (a lamb's Corroded). Objects that block lines stop aimed intents behind them.
-- **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `elite`, `intent` and `snap_intent`.
+- **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`, and a `status` with `status_stacks` applied to every unit hit (a lamb's Corroded). `dread` makes it a Dread intent (core rules 6.4): a hero it hits is Staggered unless braced, and a Dread intent is never placed over a hero another Dread intent already targets. `centre_on_hero` makes a marked intent centre on a hero's hex. Objects that block lines stop aimed intents behind them.
+- **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `elite`, `intent`, `snap_intent`, an optional `alternate_intent` (the monster alternates `intent` and it, starting with `intent`; the Dredger's Rake and Undertow; if the alternate is a Dread intent with no free hero in range, it uses `intent` that Bell) and `guards`.
+- **GuardData** (`data/guards/`): `kind` (`RIPOSTE` or `BARNACLE`). Riposte: `when` (`NO_HERO_IN_REACH`: taken at step 7 instead of an intent when no hero is in reach of the monster's intent after it moves; `AFTER_SNAP`: taken at the first Bell after its Snap resolves) and `parry_damage` (2). Barnacle: `shell` (shell points at spawn), `reflect_damage` (1, for a hit the shell absorbs entirely) and `break_damage` (4, a single hit that breaks the whole shell). Pushes and pulls that move the monster, Bumps and skid collisions also break the shell. `riposte_unreached` (Drowned Citizen), `riposte_after_snap` (Bell-Jar Abbess), `barnacle_3` (Lamprey) and `barnacle_4` (Dredger).
 - **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed). Lamps use `bell_status_monsters` within `bell_status_radius` (applied after statuses tick, so it lasts to the next Bell) and `melts_butter_adjacent`. Objects can span 2 hexes with one HP pool (`span`), block lines (`blocks_lines`), hit adjacent monsters when placed (`land_damage_adjacent_monsters`), and punish units bumped into them (`bump_extra_damage`, `bump_status`, `bump_status_stacks`).
 - **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use.
 - **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `wellsprings`, `hero_spawns` and `monster_spawns`.

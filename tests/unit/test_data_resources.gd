@@ -75,7 +75,14 @@ func test_sample_enemies_match_tiers() -> void:
 	var hp: int = 0
 	for i: int in enc.enemies.size():
 		hp += enc.enemies[i].max_hp * enc.counts[i]
-	assert_eq(hp, 106, "standard encounter totals 106 HP")
-	assert_eq(abbess.intent.damage, 9)
+	assert_eq(hp, 102, "standard encounter totals 102 HP")
+	var shell: int = 0
+	for i: int in enc.enemies.size():
+		var g: GuardData = enc.enemies[i].guard(GuardData.Kind.BARNACLE)
+		if g != null:
+			shell += g.shell * enc.counts[i]
+	assert_eq(shell, 7, "plus 7 shell (Lamprey 3, Dredger 4)")
+	assert_eq(abbess.intent.damage, 10)
+	assert_true(abbess.intent.dread)
 	assert_eq(abbess.snap_intent.damage, 5)
 	assert_eq(enc.elites_by_players, PackedInt32Array([0, 0, 1, 1, 2, 2]))

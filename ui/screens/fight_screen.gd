@@ -405,8 +405,12 @@ func _describe(v: Unit) -> String:
 	elif v.summon != null:
 		n = v.summon.display_name
 	var text: String = "%s: %d / %d HP" % [n, v.hp, v.max_hp]
+	if v.riposte != null:
+		text += ", Riposte (card hits are parried, you take %d)" % v.riposte.parry_damage
+	if v.shell > 0:
+		text += ", Barnacle shell %d" % v.shell
 	for it: Intent in session.battle.live_intents_of(v):
-		text += ", intent %d damage" % it.damage
+		text += ", %sintent %d damage" % ["Dread " if it.data.dread else "", it.damage]
 	return text
 
 
@@ -473,12 +477,41 @@ func _on_event(e: BattleEvent) -> void:
 			board.vfx("enemy_skid", FightPalette.hex_center(e.hex))
 		T.BUMPED:
 			board.vfx("skid_collision", board.unit_position(e.actor))
+		T.TELEGRAPH_STARTED:
+			if e.detail.contains("dread"):
+				play_sfx("dread_warn")
 		T.TELEGRAPH_RESOLVED:
 			board.impact(e.hexes)
 			var v: UnitView = board.view_of(e.actor)
 			if v != null:
 				v.play(&"attack")
-			play_sfx("enemy_strike")
+			play_sfx("dread_impact" if e.detail == "dread" else "enemy_strike")
+		T.STAGGERED:
+			board.float_text(e.target, "STAGGERED +%.0f s" % (float(e.amount) / float(session.battle.rules.tick_rate)), FightPalette.HOSTILE, "damage_number_boosted", true)
+			play_sfx("dread/stagger")
+			if e.target == hero:
+				hud.say("Staggered! Your cards and dice are 2 s slower.", 3.0)
+		T.BRACED:
+			board.float_text(e.target, "Braced", FightPalette.WARD)
+			play_sfx("dread/brace")
+		T.RIPOSTE_RAISED:
+			board.float_text(e.actor, "Riposte", FightPalette.HOSTILE)
+			board.vfx("guards/riposte_raise", board.unit_position(e.actor))
+			play_sfx("guards/riposte_raise")
+		T.PARRIED:
+			board.float_text(e.actor, "Parried", FightPalette.HOSTILE, "damage_number_boosted", true)
+			board.vfx("guards/riposte_parry", board.unit_position(e.actor))
+			play_sfx("guards/riposte_parry")
+			if e.target == hero:
+				hud.say("Parried! Don't hit a monster in Riposte: move it or hit something else.", 3.0)
+		T.SHELL_ABSORBED:
+			board.float_text(e.target, "Shell -%d" % e.amount, FightPalette.BRASS)
+			board.vfx("guards/barnacle_absorb", board.unit_position(e.target))
+			play_sfx("guards/barnacle_absorb")
+		T.SHELL_BROKEN:
+			board.float_text(e.target, "Shell broken", FightPalette.LAMP, "damage_number_boosted", true)
+			board.vfx("guards/barnacle_break", board.unit_position(e.target))
+			play_sfx("guards/barnacle_break")
 		T.STATUS_APPLIED:
 			var sd: StatusData = session.battle.rules.status(e.key)
 			board.vfx("status_puff", board.unit_position(e.target), FightPalette.element(sd.element if sd != null else &""))
@@ -510,12 +543,11 @@ func _telegraph_warnings() -> void:
 	for it: Intent in b.intents:
 		if _warned.has(it.uid):
 			continue
-		var owner: Unit = b.unit(it.owner_id)
-		if owner == null or owner.team != Unit.Team.MONSTERS:
+		if not b.hostile(it):
 			continue
 		if b.intent_due_tick(it) - b.tick <= b.rules.tick_rate:
 			_warned[it.uid] = true
-			play_sfx("enemy_telegraph_warn")
+			play_sfx("dread_warn" if it.data.dread else "enemy_telegraph_warn")
 
 
 func play_sfx(file: String) -> void:

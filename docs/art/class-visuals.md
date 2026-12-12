@@ -6,6 +6,7 @@ One sheet per class in [classes/overview.md](../classes/overview.md). Shared rul
 
 - **Silhouette test:** every hero must be identifiable as a flat black shape 64 px tall, and differ from every other hero at that size. Each class owns one **primary shape** (the outline idea) and one **signature prop** that breaks the body outline. No two classes share either.
 - **Palette:** 3 or 4 hex colours per class. Costume colours are muted versions of the class's element colours, so the full signature colours stay reserved for effects (guide section 4). Brass `#B08D46` trim and Lamp glow rim light are shared by all heroes and not listed.
+- **Player ring:** the ring, shape mark and number at the hero's feet belong to the player slot, not the class (guide section 4.5). No class prop or costume may form a ring, dot, cross, diamond, bar, chevron or star shape at foot level.
 - **Shape language:** heroes use straight lines and brass highlights; the Half-Drowned is the one deliberate exception, half claimed by the canal.
 - **AI prompts:** each prompt below is the class-specific part. Prepend the shared style line:
   > painterly hand-drawn digital painting, visible gouache brush strokes, grim steampunk canal city at night, wet cobbles, fog, gas lamps, warm amber rim light from upper left, cool teal shadows, full-body character concept, readable silhouette, plain dark background

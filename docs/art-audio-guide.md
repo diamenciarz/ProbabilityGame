@@ -1,6 +1,6 @@
 # Art and audio guide
 
-Current visual and audio direction for Probability Game. Items marked **(proposal)** are not decided yet and wait for Stan. Per-class art direction is in [art/class-visuals.md](art/class-visuals.md).
+Current visual and audio direction for Probability Game. Items marked **(proposal)** are not decided yet. Per-class art direction is in [art/class-visuals.md](art/class-visuals.md).
 
 ## 1. Project status
 
@@ -89,9 +89,27 @@ The element and telegraph colours above were chosen by search and checked with t
 
 Repeat the check whenever a signal colour changes.
 
-### 4.5 Player identity (proposal)
+### 4.5 Player identity
 
-Six ring colours, each with a player number and a distinct ring pattern (solid, dashed, dotted, double, notched, chevron): `#4EA8FF`, `#FF8FAB`, `#B5E48C`, `#FFD166`, `#C77DFF`, `#F4F1DE`. Under protan and deutan simulation the blue and purple rings are nearly identical, and the blue ring is close to Signal teal, so the pattern and number currently carry identity there. A colour-blind pass on this set is open (section 13).
+Each player slot has a ring colour, a shape mark and a number. The ring is a solid line at the hero's feet; the shape mark sits on the front of the ring and the player number sits beside it, so colour is never the only cue. Summons and objects carry their owner's ring in a thinner line with the same mark. The same colour and mark appear on that player's HUD panel, off-screen arrows and cursor.
+
+| Player | Ring colour | Hex | Shape mark |
+|---|---|---|---|
+| 1 | Ivory | `#FBFFCE` | Dot |
+| 2 | Lime | `#BAE810` | Cross |
+| 3 | Sky | `#A4E0F5` | Diamond |
+| 4 | Steel blue | `#3E8AA8` | Bar |
+| 5 | Tan | `#CFA780` | Chevron |
+| 6 | Berry | `#A4596F` | Star |
+
+Ring colours come from the player slot, not the class, so two heroes of the same class still read apart. Steel blue and Berry are the darkest rings and get a Bone keyline, like the dark elements.
+
+Checked with the same method as section 4.4:
+
+- Ring to ring: smallest ΔE **14.8** under any simulation (Ivory and Lime, tritanomaly), at least **26** with normal vision. The closest pairs (Ivory and Lime, Steel blue and Berry, Lime and Sky) carry very different marks.
+- Ring to telegraph colour: smallest ΔE **14.3** (Steel blue and Marked violet, deuteranomaly).
+- Ring to Wet slate ground: at least 36.
+- Rings are not separated from element colours: Lime is close to Cheese and Ivory to Milk. They never share a surface: rings only appear at feet, on the HUD panel and on arrows, and elements only on effects, faces, banners and status pips, which always carry the element icon.
 
 ## 5. Art style: painterly, hand-drawn
 
@@ -125,7 +143,7 @@ Six ring colours, each with a player number and a distinct ring pattern (solid, 
 ### Per-player zoom (proposal)
 
 - **Range:** 0.6× to 1.5×, default 1.0×, about 0.1× per wheel tick, smoothed.
-- **Minimums at 0.6×:** a hex is about 77 px wide on screen. Silhouettes, player rings with numbers, telegraph shapes and order badges stay distinguishable. Health bars keep at least 4 px on screen.
+- **Minimums at 0.6×:** a hex is about 77 px wide on screen. Silhouettes, player rings with their marks and numbers, telegraph shapes and order badges stay distinguishable. Health bars keep at least 4 px on screen.
 - **Counter-scaled signals:** telegraph outlines stay 2 to 3 px wide on screen and intent icons keep a constant on-screen size at every zoom. Damage numbers and combo words have a minimum on-screen size.
 - **Off-screen warnings:** an edge arrow in the player's colour points to a telegraph or an ally in danger outside the view.
 - **Detail:** sprites are authored at 2×, so 1.5× stays sharp.
@@ -211,14 +229,10 @@ Mix: telegraph ticks, the Bell and cooldown-ready cues always sit above combat n
 
 ## 12. Asset pipeline
 
-- **Painterly raster (PNG):** hero, monster and summon sprites, card illustrations, key art and dice bodies. Hand-written SVG cannot reach the painterly bar, and Godot's SVG importer drops `feTurbulence` filters, so these come from AI image generation or an illustrator, then are cleaned up to the style sheet (section 5). The prompts in [art/class-visuals.md](art/class-visuals.md) are the starting point for concept art.
+- **Painterly raster (PNG):** hero, monster and summon sprites, card illustrations, key art and dice bodies. Hand-written SVG cannot reach the painterly bar, and Godot's SVG importer drops `feTurbulence` filters, so these come from an AI image service or an illustrator, then are cleaned up to the style sheet (section 5). The prompts in [art/class-visuals.md](art/class-visuals.md) are the starting point for concept art.
 - **SVG:** player rings, hex tiles, UI panels and buttons, card frames, icons, die faces and telegraph shapes. These are flat or lightly textured with no SVG filters, and are imported at 2×.
 - **Shaders and particles:** Godot shaders (`.gdshader`, GL Compatibility) for telegraph fills, water, fog and flashes; `GPUParticles2D` or `CPUParticles2D` for element effects.
 - **Audio:** procedural or code-generated SFX (for example Python synthesis) where it reaches the bar, recorded or licensed sounds where it does not. Music stems as OGG, SFX as WAV.
 - **Formats and paths:** PNG at 2× on a 256 × 296 canvas per hex footprint, anchored at the hex centre, in `res://assets/<type>/` (`sprites/`, `tiles/`, `ui/`, `sfx/`, `music/`). Scenes are `.tscn`.
 - **Rendering from events:** visuals and sounds react to simulation events (roll, hit, status, combo, intent declared, intent resolved, Bell). Effects never change game state.
-- **Outside services:** whether to pay for AI image generation (or an illustrator) is decided after a playable slice exists. Until then, placeholder and concept art comes from free sources or from Claude. When the choice comes up, Claude proposes one or two options to Stan with price and commercial licence terms. No sign-up or payment without Stan's yes.
-
-## 13. Open questions for Stan
-
-- Player ring colours: accept a colour-blind pass that replaces the purple ring and moves the blue ring away from Signal teal?
+- **Source of painted art:** painted art comes from an AI image service or an illustrator, to be chosen once there is a playable slice. No sign-up or payment without Stan's yes.

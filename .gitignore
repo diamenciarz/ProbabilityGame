@@ -10,6 +10,8 @@ Thumbs.db
 # Local test and sim output
 /sim_out/
 *.sim.json
+# Temporary resources written by GUT tests
+data/cards/zz_gut_*
 
 # Python bytecode
 __pycache__/

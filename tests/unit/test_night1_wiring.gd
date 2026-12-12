@@ -201,3 +201,21 @@ func test_board_draws_night_telegraphs_and_swaps_boss_sprites() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_true(is_instance_valid(board))
+
+
+## Push and skid path art: every variant loads, and the path lines stay 2 px on
+## screen at 0.6x zoom (first-night.md 1.8, check 11).
+func test_push_path_art_loads_and_survives_zoom() -> void:
+	var re: RegEx = RegEx.create_from_string("stroke-width=\"([0-9.]+)\"")
+	for v: String in ["enemy", "player", "ally_hit"]:
+		for part: String in ["path_step_", "path_arrow_", "bump_"]:
+			assert_not_null(AssetLookup.telegraph("paths/" + part + v), part + v)
+		var text: String = FileAccess.get_file_as_string("res://assets/ui/telegraphs/paths/path_step_%s.svg" % v)
+		var widest: float = 0.0
+		for m: RegExMatch in re.search_all(text):
+			var w: float = m.get_string(1).to_float()
+			if w < 12.0:
+				widest = maxf(widest, w)
+		assert_gte(widest, 7.0, "path_step_%s line width" % v)
+	for marker: String in ["canal_splash", "canal_drowned"]:
+		assert_not_null(AssetLookup.telegraph("paths/" + marker), marker)

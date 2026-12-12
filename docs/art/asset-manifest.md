@@ -627,6 +627,17 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/music/night1/sting_last_peal.ogg` | OGG Vorbis stereo, 4.0 s | - | - | Phase break into Last Peal |
 | `res://assets/music/night1/sting_defeated.ogg` | OGG Vorbis stereo, 5.5 s | - | - | Old Gloam dies |
 | `res://data/art/night1_art.tres` | NightArt | - | - | The Night 1 art table (see Night 1 wiring) |
+| `res://assets/ui/telegraphs/paths/path_step_enemy.svg` | SVG | 256 × 64 | left end, centre line (0, 32); points +x | One hex step of a monster's push, pull or skid (Aimed orange, long dashes): rotate from one hex centre to the next, scale 0.5 |
+| `res://assets/ui/telegraphs/paths/path_arrow_enemy.svg` | SVG | 96 × 96 | centre; points +x | Arrowhead on the path's final hex, turned to the last step |
+| `res://assets/ui/telegraphs/paths/bump_enemy.svg` | SVG | 128 × 128 | centre | The path stops against a unit, wall or object: starburst on the shared edge; bump damage `+N` as a Label in the slot at (104, 22) |
+| `res://assets/ui/telegraphs/paths/path_step_player.svg` | SVG | 256 × 64 | left end, centre line (0, 32); points +x | One hex step of your card's preview (Signal teal, dots): rotate from one hex centre to the next, scale 0.5 |
+| `res://assets/ui/telegraphs/paths/path_arrow_player.svg` | SVG | 96 × 96 | centre; points +x | Arrowhead on the path's final hex, turned to the last step |
+| `res://assets/ui/telegraphs/paths/bump_player.svg` | SVG | 128 × 128 | centre | The path stops against a unit, wall or object: starburst on the shared edge; bump damage `+N` as a Label in the slot at (104, 22) |
+| `res://assets/ui/telegraphs/paths/path_step_ally_hit.svg` | SVG | 256 × 64 | left end, centre line (0, 32); points +x | One hex step of a path that ends on or bumps a hero (Hostile red, dash and tick): rotate from one hex centre to the next, scale 0.5 |
+| `res://assets/ui/telegraphs/paths/path_arrow_ally_hit.svg` | SVG | 96 × 96 | centre; points +x | Arrowhead on the path's final hex, turned to the last step |
+| `res://assets/ui/telegraphs/paths/bump_ally_hit.svg` | SVG | 128 × 128 | centre | The path stops against a unit, wall or object: starburst on the shared edge; bump damage `+N` as a Label in the slot at (104, 22) |
+| `res://assets/ui/telegraphs/paths/canal_splash.svg` | SVG | 160 × 160 | centre | The path ends in the canal: the unit climbs out (3 damage) |
+| `res://assets/ui/telegraphs/paths/canal_drowned.svg` | SVG | 160 × 160 | centre | The path ends in the canal and the unit drowns (max HP 6 or less, not Canal-born) |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |

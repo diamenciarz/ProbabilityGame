@@ -401,11 +401,63 @@ def art_table_tres() -> str:
     return "\n".join(parts) + "\n"
 
 
+# ------------------------------------------------------------------ push and skid paths (assets/ui/telegraphs/paths/)
+
+SIGNAL_TEAL, HOSTILE_RED = "#42B6CB", "#E5484D"
+# variant: (colour, dash pattern, round caps). Enemy pushes use the enemy telegraph colour (Aimed orange) and long
+# dashes; a player's card preview uses Signal teal and dots; a path that hits a hero (friendly fire) uses the
+# friendly-fire Hostile red with dash-and-tick, so the three read apart in greyscale too.
+PATH_VARIANTS = {"enemy": (AIMED, "30 16", False), "player": (SIGNAL_TEAL, "0.1 20", True), "ally_hit": (HOSTILE_RED, "22 10 4 10", False)}
+
+
+def path_files() -> dict[str, str]:
+    out = {}
+    P = f"{TEL}/paths"
+    for v, (colour, dash, round_cap) in PATH_VARIANTS.items():
+        cap = "round" if round_cap else "butt"
+        # one hex step: 256 px at 2x from hex centre to hex centre, pivot at (0, 32), pointing +x
+        line = (f'<line x1="8" y1="32" x2="248" y2="32" stroke="{INK}" stroke-width="16" stroke-linecap="round"/>'
+                f'<line x1="12" y1="32" x2="244" y2="32" stroke="{colour}" stroke-width="9" stroke-dasharray="{dash}" stroke-linecap="{cap}"/>')
+        if v == "ally_hit":  # small cross ticks every half step
+            line += "".join(f'<path d="M {x - 8} 22 L {x + 8} 42 M {x + 8} 22 L {x - 8} 42" stroke="{colour}" stroke-width="5" stroke-linecap="round"/>' for x in (64, 192))
+        out[f"{P}/path_step_{v}.svg"] = doc(256, 64, line)
+        # arrowhead for the final hex, centred, pointing +x
+        if v == "player":
+            head = (f'<path d="M 30 18 L 72 48 L 30 78" fill="none" stroke="{INK}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'
+                    f'<path d="M 30 18 L 72 48 L 30 78" fill="none" stroke="{colour}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>')
+        else:
+            head = f'<path d="M 22 14 L 80 48 L 22 82 L 36 48 Z" fill="{colour}" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>'
+            if v == "ally_hit":
+                head += f'<path d="M 34 34 L 58 48 L 34 62" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+        out[f"{P}/path_arrow_{v}.svg"] = doc(96, 96, head)
+        # bump: jagged starburst where the path stops against a unit, wall or object; a badge slot for "+N" (a Label)
+        star = jagged_ring(64, 64, 44, 9, 14)
+        bump = (f'<polygon points="{star}" fill="{colour}" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>'
+                f'<polygon points="{jagged_ring(64, 64, 22, 9, 6)}" fill="{BONE}" opacity="0.85"/>'
+                f'<circle cx="104" cy="22" r="20" fill="{INK}"/><circle cx="104" cy="22" r="16" fill="#1A1620" stroke="{BONE}" stroke-width="3"/>')
+        out[f"{P}/bump_{v}.svg"] = doc(128, 128, bump)
+    # canal splash: the path ends in the canal. A ring with ripples over canal blue; drowned adds a skull.
+    def splash(drowned: bool) -> str:
+        b = (f'<circle cx="80" cy="80" r="62" fill="#1E5560" opacity="0.9"/>'
+             f'<circle cx="80" cy="80" r="56" fill="none" stroke="{INK}" stroke-width="15"/>'
+             f'<circle cx="80" cy="80" r="56" fill="none" stroke="{BONE}" stroke-width="8"/>'
+             f'<path d="M 44 70 q 9 -8 18 0 t 18 0 t 18 0 t 18 0 M 44 92 q 9 -8 18 0 t 18 0 t 18 0 t 18 0" fill="none" stroke="{BONE}" stroke-width="5" stroke-linecap="round"/>')
+        if drowned:
+            b += (f'<circle cx="80" cy="80" r="26" fill="{INK}"/><circle cx="80" cy="76" r="15" fill="{BONE}"/>'
+                  f'<rect x="72" y="86" width="16" height="10" rx="2" fill="{BONE}"/>'
+                  f'<circle cx="74" cy="76" r="4.5" fill="{INK}"/><circle cx="86" cy="76" r="4.5" fill="{INK}"/>')
+        return doc(160, 160, b)
+    out[f"{P}/canal_splash.svg"] = splash(False)
+    out[f"{P}/canal_drowned.svg"] = splash(True)
+    return out
+
+
 if __name__ == "__main__":
     files = {}
     files.update(telegraphs())
     files.update(hud())
     files.update(intent_hexes())
+    files.update(path_files())
     for p, t in files.items():
         write(p, t)
     sc = scenes()

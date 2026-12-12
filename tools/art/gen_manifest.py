@@ -272,6 +272,14 @@ def night1_wiring_rows() -> list[str]:
     for name, ev in MUSIC.items():
         L.append(f"| `res://assets/music/night1/{name}.ogg` | OGG Vorbis stereo, {ogg_len(ROOT / 'assets/music/night1' / (name + '.ogg'))} | - | - | {ev} |")
     L.append("| `res://data/art/night1_art.tres` | NightArt | - | - | The Night 1 art table (see Night 1 wiring) |")
+    who = {"enemy": "a monster's push, pull or skid (Aimed orange, long dashes)", "player": "your card's preview (Signal teal, dots)",
+           "ally_hit": "a path that ends on or bumps a hero (Hostile red, dash and tick)"}
+    for v, label in who.items():
+        L.append(f"| `res://assets/ui/telegraphs/paths/path_step_{v}.svg` | SVG | 256 × 64 | left end, centre line (0, 32); points +x | One hex step of {label}: rotate from one hex centre to the next, scale 0.5 |")
+        L.append(f"| `res://assets/ui/telegraphs/paths/path_arrow_{v}.svg` | SVG | 96 × 96 | centre; points +x | Arrowhead on the path's final hex, turned to the last step |")
+        L.append(f"| `res://assets/ui/telegraphs/paths/bump_{v}.svg` | SVG | 128 × 128 | centre | The path stops against a unit, wall or object: starburst on the shared edge; bump damage `+N` as a Label in the slot at (104, 22) |")
+    L.append("| `res://assets/ui/telegraphs/paths/canal_splash.svg` | SVG | 160 × 160 | centre | The path ends in the canal: the unit climbs out (3 damage) |")
+    L.append("| `res://assets/ui/telegraphs/paths/canal_drowned.svg` | SVG | 160 × 160 | centre | The path ends in the canal and the unit drowns (max HP 6 or less, not Canal-born) |")
     return L
 
 

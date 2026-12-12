@@ -219,3 +219,16 @@ func line(origin: Vector2i, direction: int, length: int) -> Array[Vector2i]:
 		if blocks_line(h):
 			break
 	return out
+
+
+## Hexes on the straight hex line from `from` to `to`, `from` excluded and
+## `to` included (cube interpolation, nudged so ties fall one way).
+static func hex_line(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var n: int = HexCoord.distance_v(from, to)
+	for i: int in range(1, n + 1):
+		var t: float = float(i) / float(n)
+		var q: float = lerpf(float(from.x) + 1e-6, float(to.x) + 1e-6, t)
+		var r: float = lerpf(float(from.y) + 2e-6, float(to.y) + 2e-6, t)
+		out.append(HexCoord.round_axial(q, r).to_vector())
+	return out

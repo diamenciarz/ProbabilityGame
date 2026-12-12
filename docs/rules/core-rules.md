@@ -325,10 +325,11 @@ Some monsters punish blind hits. Each guard has its own icon over the monster, s
 
 ### 8.1 Butter
 
-The Kitchen Witch's butter (Butter Glide, and Ladle Lob fed Milk or Cheese) lies on hexes as a shining trail. It treats allies and monsters differently.
+The Kitchen Witch's butter (Butter Glide, and Ladle Lob fed Milk or Cheese) lies on hexes as a shining trail. It treats allies and monsters differently, and anything pushed onto it skids.
 
-- **Allies glide.** A hero or summon that enters a butter hex in any way (a Move, a push, a pull) may glide at once to any hex of the connected trail it is on, in one quick, controlled slide. Players pick the hex while aiming; summons glide to the trail hex nearest their target. Gliding out of a telegraph counts as moving out of it (an Answer when it was a card or Move that put them there).
+- **Allies glide.** A hero who enters a butter hex with their own Move, or a summon that enters one in any way, may glide at once to any hex of the connected trail it is on, in one quick, controlled slide. Players pick the hex while aiming; summons glide to the trail hex nearest their target. A pull moves a hero over butter like any other hex. Gliding out of a telegraph counts as moving out of it (an Answer when it was a card or Move that put them there).
 - **Monsters skid.** A monster that enters a butter hex skids out of control: it keeps moving in the same direction until it would enter a wall, object or occupied hex, or has skidded 5 hexes. Then it **collides**: it and whatever it hit take 2 damage. A skid into the canal follows the canal rules (section 8).
+- **Pushed heroes skid.** A hero pushed onto a butter hex skids along the push direction by the monster rules: no player choice, the same 5-hex limit, and a collision deals 2 damage to the hero and to whatever they hit, ally or monster.
 - **Skids re-aim.** A skidding monster's live aimed intent moves with it and turns to face the skid direction, so its attack can land on other monsters (a Turnabout). Marked intents stay where they were drawn. While a push is aimed at a monster that would skid, the preview draws the whole skid path, the collision and the re-aimed intent.
 - **Monsters avoid butter** when they move on their own, unless it is the only way to reach a hero; then they skid too. Butter works as denial, and as a launch ramp for the party's pushes and pulls.
 - **Laying is never free:** Butter Glide costs a Milk or Cheese face (or Jam 2), Ladle Lob costs its card cooldown. A Witch has at most 8 butter hexes; laying more melts the oldest first.
@@ -843,11 +844,11 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 | Field | Meaning |
 |---|---|
 | `verb` | `glide`, `jump`, `swim`, `swap`, `beat`, `dash`, `ride`, `crook`, `leap` or `sink` |
-| `range` | Hexes, and `fallback_range` when the verb's condition is not met (no lamp, no wheel, not in canal) |
+| `range` | Hexes, and a fallback range (1) when the verb's condition is not met (no lamp, wheel or lamb in reach, off the beat, on the street) |
 | `cooldown` | Seconds, 2.5 to 4.0 |
-| `cost` | Drawback keywords (section 5.8) or a class resource: `face:<element>`, `boiler:N`, `hp:N`, `summon_hp:N`, `summon_bells:N`, `satchel_roll`, `corruption:N` |
-| `fallback_cost` | Paid instead when the usual cost cannot be paid |
-| `path_effect` | Damage, status or terrain applied along the path or at the landing hex |
+| `cost` | A face, a class gauge (and HP when it is short), the anchor summon's HP or Bells, the Satchel roll, or drawback keywords (section 5.8) paid on every Move |
+| `fallback_cost` | Drawbacks paid instead when no face pays, or when the verb falls back |
+| `path_effect` | Damage, status or terrain applied along the path, at the struck unit, or beside the landing hex |
 | `sockets` | [M] and any element socket, as on cards |
 
 | Class | Move | Range and shape | Cooldown | Cost | Path and landing | Sockets |
@@ -858,7 +859,7 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 | Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2 | 4.0 | Ink face (or Star); else Recoil 2 | The swapped unit takes your place in every telegraph; a monster swapped into another's intent is a redirect (Turnabout, Answer) | [M]: +2 range |
 | Bellringer | Carry on the Peal | Up to 3 hexes, any path, within 1.0 s after a Bell; otherwise 1 hex | 2.5 | The Satchel group goes on its cooldown without rolling | none | [M]: +1 hex |
 | Stoker | Steam Dash | Straight line up to 3 hexes, through units, ending on a free hex | 4.0 | 2 Boiler; at Boiler 0 to 1, 2 HP instead (which feeds the Boiler) | Every unit passed through takes 2 damage and 1 Pressure, allies included; melts butter | [M]: +1 hex; [E:Steam]: +1 Pressure |
-| Affineur | Ride the Wheel | Step onto an adjacent wheel and ride it in a line until it strikes something, up to 6 hexes | 4.0 | The wheel loses 3 HP; with no wheel: 1 hex and Jam 2 | The struck unit takes Bowl damage halved (rounded down) and is Curdled; you end beside it | [M]: +2 hexes |
+| Affineur | Ride the Wheel | Step onto an adjacent wheel and ride it in a line until it strikes something, up to 6 hexes | 4.0 | The wheel loses 3 HP; with no wheel: 1 hex and Jam 2 | The struck unit takes (4 + hexes rolled) halved, rounded down, and is Curdled; the wheel stops beside it and you end on the hex behind the wheel | [M]: +2 hexes |
 | Scrap Shepherd | Shepherd's Crook | Swap places with one of your lambs within 5 | 3.0 | That lamb loses 1 Bell of duration; with no lamb: 1 hex and Spoil 1 | The lamb takes your place in every telegraph | [M]: range 7 |
 | Underwriter | Hedged Leap | Choose a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it | 2.5 | Any 1 face (a Crack counts) | A Star as the cost skips the toss | [M]: range 4 |
 | Half-Drowned | Drag Under | Sink and surface on a free hex within 4 that is canal, beside the canal, or beside a Proving unit | 3.0 | Corruption +1 | Surfacing beside a Proving unit gives it +1 Proving | [M]: range 6 |
@@ -866,8 +867,8 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 | Butter parameter | Value |
 |---|---|
 | Duration | 3 Bells; at most 8 hexes per Witch, oldest melts first |
-| Ally glide | to any hex of the connected trail, on entry |
-| Monster skid | same direction until blocked or 5 hexes; collision 2 damage to both |
+| Ally glide | to any hex of the connected trail, on entry by a hero's own Move or by a summon |
+| Skid (monsters, and heroes pushed onto butter) | same direction until blocked or 5 hexes; collision 2 damage to both |
 | Skid and intents | aimed intent moves with the monster and faces the skid direction; marked intents stay |
 | Monster pathing | avoids butter unless it is the only way to a hero |
 | Heat (melts at once) | Steam hits, Vents, Steam Dash path, Overheat, Arc the Wick flame, Wick Jump flash; lamps melt adjacent butter each Bell |

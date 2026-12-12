@@ -1,6 +1,6 @@
 extends MenuScreen
 ## Settings (menus.md, Settings): Audio, Video, Controls, Accessibility,
-## Gameplay, Network. Every change is applied and saved to user:// at once.
+## Gameplay, Network, Updates. Every change is applied and saved to user:// at once.
 
 var tabs: TabContainer
 var _listening_action: StringName = &""
@@ -20,6 +20,7 @@ func build() -> void:
 	_accessibility(_tab("Accessibility"))
 	_gameplay(_tab("Gameplay"))
 	_network(_tab("Network"))
+	_updates(_tab("Updates"))
 
 
 func _tab(title: String) -> VBoxContainer:
@@ -212,3 +213,20 @@ func _network(box: VBoxContainer) -> void:
 	name_field.text_changed.connect(func(t: String) -> void: _store("network", "player_name", t.strip_edges() if t.strip_edges() != "" else "Player"))
 	row2.add_child(name_field)
 	box.add_child(row2)
+
+
+func _updates(box: VBoxContainer) -> void:
+	var version: Label = UiKit.label("This build: %s" % (BuildVersion.current() if BuildVersion.current() != "" else "dev (not a CI build)"))
+	version.name = "UpdateVersionLabel"
+	box.add_child(version)
+	_check(box, "Check for updates when the game starts", "updates", "check_on_launch")
+	var status: Label = UiKit.dim(app.updates.status if app.updates != null else "")
+	status.name = "UpdateStatusLabel"
+	var b: Button = UiKit.button("Check for updates", func() -> void:
+		if app.updates != null:
+			app.updates.check(true))
+	b.name = "CheckUpdatesButton"
+	box.add_child(b)
+	box.add_child(status)
+	if app.updates != null:
+		app.updates.status_changed.connect(func(t: String) -> void: status.text = t)

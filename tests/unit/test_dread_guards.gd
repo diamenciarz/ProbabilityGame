@@ -266,3 +266,21 @@ func test_batch_bot_never_hits_riposte_but_asap_does() -> void:
 			if cmd.type == BattleCommand.Type.PLAY_CARD:
 				plays += 1
 		assert_eq(plays, 0 if mode == "batch" else 1, mode)
+
+
+func test_a_move_that_hits_riposte_is_parried() -> void:
+	var c: ClassData = load("res://data/classes/stoker.tres") as ClassData
+	var b: Battle = BF.make([c], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	var m: Unit = b.spawn_monster(_guarded(30, _guard(GuardData.Kind.RIPOSTE)), Vector2i(1, 0))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	u.hero.tray.clear()
+	u.hero.gauge = 5
+	b._raise_riposte(m, m.enemy.guards[0])
+	var hp: int = u.hp
+	BF.act(b, BattleCommand.move(0, u.id, Vector2i(3, 0)))
+	assert_eq(u.hex, Vector2i(3, 0), "Steam Dash still goes through")
+	assert_eq(m.hp, 30, "parried: no damage")
+	assert_eq(m.stacks(&"pressure"), 0, "and no status")
+	assert_eq(u.hp, hp - 2, "the Stoker takes 2")

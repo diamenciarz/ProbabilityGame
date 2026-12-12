@@ -144,7 +144,7 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 | `hand_size` | `int` | Number of hand slots (4–6). |
 | `keepsakes` | `Array[CardData]` | Up to 2 cards that always return to their own slot. |
 | `deck` | `Array[CardData]` | The starting deck the other slots draw from. |
-| `move` | `MoveData` | The class's own Move. A class without one uses the rules' step. |
+| `move` | `MoveData` | The class's own Move. Every class in `data/classes/` has one; a class without one (test heroes) uses the rules' step. |
 
 ### MoveData
 
@@ -152,13 +152,37 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 
 | Field | Meaning |
 | --- | --- |
-| `verb` | `GLIDE`: lay a straight line of hexes starting at an adjacent hex and glide to any free hex of it. The line stops at walls and water, and the hexes up to the destination must be empty. |
-| `range_hexes` | Length of the line. A filled socket's `bonus_area` lengthens it. |
+| `verb` | The shape of the Move (below). |
+| `range_hexes` | Main reach. A filled socket's `bonus_area` adds to it (for `JUMP` and `CROOK` it adds to `anchor_range` instead). |
+| `fallback_range_hexes` | Reach by any free path when the verb's condition is not met: no anchor summon in reach, off the beat, or on the street for a swim. |
 | `cooldown_seconds` | The Move clock (hero group `move`). |
-| `cost_elements`, `cost_star` | The Move costs one Essence face of these elements. A Star pays only when the player picks it. |
-| `fallback_drawbacks` | Paid when no face pays. |
-| `lays_butter` | The line becomes butter (core rules 8.1). |
-| `sockets` | Sockets as on cards. Auto-fill never spends a Star on a Move. |
+| `cost_elements`, `cost_any_face`, `cost_star` | The Move costs one Essence face of these elements, or any face but a Blank. A Star pays only when the player picks it (`cost_any_face` also takes a Star when no other face is left). |
+| `fallback_drawbacks` | Paid when the Move has a face cost and no face pays, or when the verb falls back. |
+| `drawbacks` | Paid on every Move (Lock Swim's Jam, Drag Under's Corruption). |
+| `gauge_cost`, `hp_cost_if_gauge_short` | Gauge points spent, or this much HP when the gauge is short (Steam Dash). |
+| `anchor_summon`, `anchor_range` | The summon id the verb uses (lamp, cheese wheel, tin lamb) and how far it may be. |
+| `anchor_hp_cost`, `anchor_bells_cost` | What the anchor loses, after the Move. |
+| `costs_satchel_roll` | The Satchel group goes on its cooldown without rolling. |
+| `swap_monster_range` | `SWAP`: reach for monsters (`range_hexes` is for everything else). |
+| `beat_window_seconds` | `BEAT`: seconds after a Bell that count as on the beat. |
+| `lays_butter`, `melts_butter` | The path becomes butter, or its butter melts (core rules 8.1). |
+| `path_damage`, `path_status`, `path_status_stacks` | Hits every unit on the path, allies included, as a hero's card hit (Duet applies, allies take the friendly share). |
+| `strike_damage`, `strike_damage_per_hex`, `strike_damage_percent`, `strike_status` | `RIDE`: the struck unit takes (base + per hex rolled) × percent / 100 and gains the status. |
+| `landing_status` | `SINK`: may surface beside a unit with this status, and each such unit beside the landing hex gains 1 stack. |
+| `sockets` | Sockets as on cards. Auto-fill never spends a Star on a Move. A socket's `effects` land on every unit the Move hits; `waives_move_cost` skips the anchor cost and `drawbacks`. |
+
+| Verb | Shape |
+| --- | --- |
+| `GLIDE` | A straight line from an adjacent hex, stopping at walls and water; glide to any hex of it with empty hexes up to there. |
+| `JUMP` | A free hex beside one of your anchors; the path is the straight hex line crossed. |
+| `SWIM` | From a canal hex, through connected canal; Canal-born units on the way are pushed 1 aside (Bump applies). Otherwise the fallback reach. |
+| `SWAP` | Trade hexes with an ally, summon or object, or a monster in its own range. Two-hex objects cannot be swapped. A monster swapped into another monster's intent counts as redirected by you. |
+| `BEAT` | Any free path within the reach on the beat, else the fallback reach. |
+| `DASH` | A straight line through units, ending on a free hex. |
+| `RIDE` | An adjacent anchor rolls away from you until it would hit a unit, wall or water, or reaches its range; you end on the hex behind it. |
+| `CROOK` | Trade hexes with one of your anchors. |
+| `LEAP` | Any free hex within reach. Unless a Star paid, a coin toss on tails lands on a random free hex beside it. |
+| `SINK` | A free hex within reach that is canal, beside the canal, or beside a unit with `landing_status`. |
 
 A tapped Motion face makes the Move at once: it ignores the Move clock and pays instead of the cost.
 

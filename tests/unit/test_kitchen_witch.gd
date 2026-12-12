@@ -327,6 +327,75 @@ func test_skid_stops_after_five_hexes_without_collision() -> void:
 	assert_eq(m.hp, 30)
 
 
+## Two heroes on a radius-`radius` arena at tick 1: the first holds Shove and
+## stands at (-2, 0), the second stands at `target_hex`. Butter on `butter`.
+func _ally_shove(radius: int, target_hex: Vector2i, butter: Array[Vector2i]) -> Battle:
+	var b: Battle = BF.make([BF.hero_class([_shove()]), BF.hero_class()], 1, BF.arena(radius))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, radius))
+	BF.advance_to(b, 1)
+	var pusher: Unit = b.heroes()[0]
+	var target: Unit = b.heroes()[1]
+	b.board.place(pusher, target_hex - Vector2i(1, 0))
+	b.board.place(target, target_hex)
+	b.lay_butter(pusher, butter)
+	return b
+
+
+func test_pushed_hero_skids_along_the_push_direction() -> void:
+	var b: Battle = _ally_shove(8, Vector2i(-1, 0), [Vector2i(0, 0)] as Array[Vector2i])
+	var pusher: Unit = b.heroes()[0]
+	var target: Unit = b.heroes()[1]
+	BF.act(b, BattleCommand.play(0, pusher.id, &"shove", target.id))
+	assert_eq(target.hex, Vector2i(5, 0), "1 pushed onto butter, then 5 skidded east like a monster")
+	assert_eq(target.hp, target.max_hp, "no collision, no damage")
+	var e: BattleEvent = BF.last_of(b, BattleEvent.Type.SKIDDED)
+	assert_eq(e.actor, target.id)
+	assert_eq(e.amount, 5)
+	assert_eq(BF.events_of(b, BattleEvent.Type.GLIDED).size(), 0, "a pushed hero does not choose a glide")
+
+
+func test_pushed_hero_skids_into_a_wall() -> void:
+	var b: Battle = _ally_shove(4, Vector2i(1, 0), [Vector2i(2, 0)] as Array[Vector2i])
+	var pusher: Unit = b.heroes()[0]
+	var target: Unit = b.heroes()[1]
+	BF.act(b, BattleCommand.play(0, pusher.id, &"shove", target.id))
+	assert_eq(target.hex, Vector2i(4, 0), "skids to the arena's edge")
+	assert_eq(target.hp, target.max_hp - 2, "collision 2")
+	var bump: BattleEvent = BF.last_of(b, BattleEvent.Type.BUMPED)
+	assert_eq(bump.key, &"skid")
+	assert_eq(bump.target, -1, "hit a wall, not a unit")
+	assert_eq(b.skid_collisions, 0, "the skid counters count monsters only")
+
+
+func test_pushed_hero_skids_into_units_with_friendly_fire() -> void:
+	var b: Battle = BF.make([BF.hero_class([_shove()]), BF.hero_class(), BF.hero_class()], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 6))
+	BF.advance_to(b, 1)
+	var pusher: Unit = b.heroes()[0]
+	var target: Unit = b.heroes()[1]
+	var ally: Unit = b.heroes()[2]
+	b.board.place(pusher, Vector2i(-2, 0))
+	b.board.place(target, Vector2i(-1, 0))
+	b.board.place(ally, Vector2i(3, 0))
+	b.lay_butter(pusher, [Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i])
+	BF.act(b, BattleCommand.play(0, pusher.id, &"shove", target.id))
+	assert_eq(target.hex, Vector2i(2, 0), "skids until the next hex holds a unit")
+	assert_eq(target.hp, target.max_hp - 2, "collision 2")
+	assert_eq(ally.hp, ally.max_hp - 2, "the ally it hit takes 2 too")
+	assert_eq(BF.last_of(b, BattleEvent.Type.BUMPED).target, ally.id)
+
+
+func test_pushed_hero_skids_into_a_monster() -> void:
+	var b: Battle = _ally_shove(6, Vector2i(-1, 0), [Vector2i(0, 0)] as Array[Vector2i])
+	var pusher: Unit = b.heroes()[0]
+	var target: Unit = b.heroes()[1]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	BF.act(b, BattleCommand.play(0, pusher.id, &"shove", target.id))
+	assert_eq(target.hex, Vector2i(2, 0), "skids until the next hex holds the monster")
+	assert_eq(target.hp, target.max_hp - 2, "collision 2")
+	assert_eq(m.hp, 28, "the monster it hit takes 2")
+
+
 func test_monsters_avoid_butter_unless_it_is_the_only_way() -> void:
 	var b: Battle = BF.make([BF.hero_class()], 1, BF.arena(6))
 	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))

@@ -33,3 +33,8 @@ extends Resource
 ## ...and gains this status.
 @export var bump_status: StringName = &""
 @export var bump_status_stacks: int = 0
+## Faces the owner gains when this summon is killed (0 = none). Running out
+## of Bells does not grant them. A 2-hex object grants them once.
+@export var on_death_faces: int = 0
+## Kind of those faces. The tin lamb drops Motion.
+@export var on_death_face: Face.Kind = Face.Kind.MOTION

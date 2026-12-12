@@ -17,7 +17,7 @@ Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W]
 | Affineur | Defender | Cheese, Brine | 24 | 5 | 1 | Rolls cheese wheels as cover and bowling balls |
 | Scrap Shepherd | Swarm summoner | Rust, Steam | 18 | 5 | 1 | Herds up to five clockwork lambs |
 | Underwriter | Dice support | Ink, Stars | 18 | 6 | 0 | Keeps Cracks and turns them into Stars for others |
-| The Half-Drowned | Risk bruiser | Ink, Ferment | 24 | 4 | 0 | Cracks feed Corruption; at full, the deep takes control |
+| The Half-Drowned | Risk bruiser | Ink, Ferment | 30 | 4 | 0 | Cracks feed Corruption; at full, the deep takes control |
 
 Every element appears in two or three classes. Roles never repeat.
 
@@ -163,14 +163,14 @@ Every element appears in two or three classes. Roles never repeat.
 
 *"The canal took my sister. It took half of me. I'm here for the rest."*
 
-- **Role:** risk bruiser. **Elements:** Ink, Ferment. **HP:** 24.
+- **Role:** risk bruiser. **Elements:** Ink, Ferment. **HP:** 30.
 - **Dice:** Undertow, Witchbone d10 (Ink) + Witchbone d10 (Ferment) + Bent Coin, 5 s. At least one Crack on 68% of rolls.
 - **Trait, Corruption:** a gauge from 0 to 10. Each Crack you roll adds 1 Corruption instead of Backlash and stays in your Tray. Every 2 Corruption gives +1 damage on your Arts. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest enemy, 6 damage to enemies only) and cannot act until it resolves. Then Corruption returns to 0.
 - **Move, Drag Under** (3 s; Corruption +1): sink and surface on a free hex within 4 that is canal, beside the canal, or beside a Proving unit, which gains 1 Proving. [M]: range 6.
 - **Hand:** 4 slots. Why: the canal took half of them: fewer cards, harder hits.
 - **Keepsake:** none, fully drawn. Why: the deep gives what it wants, when it wants.
-- **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 3 damage. [P] adds pips. [E:Ink]: Blot it. **Corruption +1.**
-- **Passive, Let It In** (Rites, 10 s, lasts 2 Bells): gain 2 Corruption now. Your hits apply 1 Proving. Heal 1 whenever a Proving unit within 2 hexes dies.
+- **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 2 damage. [P] adds pips. [E:Ink]: Blot it. **Corruption +1.**
+- **Passive, Let It In** (Rites, 6 s, lasts 2 Bells): gain 2 Corruption now. Your hits apply 1 Proving. Heal 1 whenever a Proving unit within 2 hexes dies.
 - **Combo, Spore Bloom** (Calls, 10 s). Needs [E:Ferment]. Every monster within 2 hexes bursts its Proving now as if it had died (they survive; Proving is removed). [Crack]: radius 3. **Corruption +2.**
 - **Plays differently:** manages a meter that rises with bad luck. Hits harder the closer it gets to losing control, and its bursts hurt anyone standing too close. The serious heart of the cast.
 

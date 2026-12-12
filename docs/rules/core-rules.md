@@ -708,8 +708,8 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star also deals 3 damage to a monster within 4 (collecting the debt) | [P] 3+: 2 faces | none |
 | Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell | Exhaust (Ink die) |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6) and a monster within 4 takes damage equal to the Pips gained; 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
-| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 3 damage | [P]: + value; [E:Ink]: Blotted | Corruption +1 |
-| Half-Drowned | Let It In | Rites | 10.0 | Self, 2 Bells | +2 Corruption; hits apply Proving 1; heal 1 per Proving death within 2 | none | none |
+| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 2 damage | [P]: + value; [E:Ink]: Blotted | Corruption +1 |
+| Half-Drowned | Let It In | Rites | 6.0 | Self, 2 Bells | +2 Corruption; hits apply Proving 1; heal 1 per Proving death within 2 | none | none |
 | Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | Every monster bursts its Proving (survives, Proving removed) | needs [E:Ferment]; [Crack]: radius 3 | Corruption +2 |
 
 **Class trait values:**

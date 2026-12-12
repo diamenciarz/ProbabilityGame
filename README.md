@@ -56,7 +56,7 @@ One standard fight, solo, as the Stoker or the Kitchen Witch: **Title > Play > S
 
 Two ways to play:
 
-1. **Windows build.** Open the repository's **Actions** tab, pick the latest green **CI** run, and download the **BellAndBrine-windows** artifact at the bottom of the run page (you must be signed in to GitHub). Unzip it and run `BellAndBrine.exe`. Windows may warn that the file is from an unknown publisher: choose **More info > Run anyway**.
+1. **Windows build.** Open the repository's **Actions** tab, pick the latest green **CI** run, and download the **BellAndBrine-windows** artifact at the bottom of the run page (you must be signed in to GitHub). Unzip it and run `BellAndBrine.exe`. Builds from `main` are also published to [BellAndBrine-releases](https://github.com/diamenciarz/BellAndBrine-releases/releases/latest), and the game updates itself from there (see [docs/versioning.md](docs/versioning.md)). Windows may warn that the file is from an unknown publisher: choose **More info > Run anyway**.
 2. **From the editor.** Install [Godot 4.8-stable](https://godotengine.org/download/archive/4.8-stable/), open this folder (see [Open the project](#open-the-project)) and press **F5**.
 
 ### Controls
@@ -143,7 +143,7 @@ Relative `--out` paths are resolved against the project folder. `sim_out/` is gi
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It downloads Godot 4.8-stable for Linux, imports the project, typechecks every script, runs the GUT suite headless, smoke-tests the simulator and autoplays one fight through the fight screen (`--autoplay --seed 1`). A second job installs the 4.8-stable export templates, exports the **Windows Desktop** preset from `export_presets.cfg` and uploads `BellAndBrine.exe` as the **BellAndBrine-windows** artifact. Any failure fails the build.
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It downloads Godot 4.8-stable for Linux, imports the project, typechecks every script, runs the GUT suite headless, smoke-tests the simulator and autoplays one fight through the fight screen (`--autoplay --seed 1`). A second job installs the 4.8-stable export templates, exports the **Windows Desktop** preset from `export_presets.cfg` and uploads `BellAndBrine.exe` as the **BellAndBrine-windows** artifact, with the build version stamped in. On pushes to `main` it also publishes the exe and its SHA-256 as a release ([docs/versioning.md](docs/versioning.md)). Any failure fails the build.
 
 ## Layout
 

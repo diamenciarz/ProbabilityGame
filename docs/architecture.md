@@ -142,7 +142,7 @@ FightScreen (MenuScreen)
 
 ## Export
 
-`export_presets.cfg` has one preset, **Windows Desktop** (x86_64, release, PCK embedded in the .exe, no console wrapper, `tests/`, `tools/`, `docs/` and `.claude/` left out). CI exports it with the 4.8-stable export templates and uploads `BellAndBrine.exe` as an artifact.
+`export_presets.cfg` has one preset, **Windows Desktop** (x86_64, release, PCK embedded in the .exe, no console wrapper, `tests/`, `tools/`, `docs/` and `.claude/` left out). CI exports it with the 4.8-stable export templates, stamps the build version and uploads `BellAndBrine.exe` as an artifact; pushes to `main` also publish it as a release that the game updates itself from (see [versioning.md](versioning.md)).
 
 ## Multiplayer: host-authoritative ENet (*planned*)
 

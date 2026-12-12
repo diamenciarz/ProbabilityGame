@@ -154,6 +154,8 @@ Checked with the same method as section 4.4:
 - 1 to 2 frame white flash on the target, a knockback nudge of 4 to 6 px, an element-coloured impact burst in that element's shape language, a floating damage number.
 - Damage numbers: Bone for plain damage, element colour with a dark keyline for elemental damage, Brass and larger for hits boosted by Exposed or Corroded.
 
+Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-player readability caps are tabled in [game feel](campaign/first-night.md#1-game-feel); they stay inside the limits below.
+
 **Combos, Turnabouts, Doubles and Jackpots**
 - Each has its own on-screen word and sound (vision pillar "bursts of joy"). Combo words use the two element colours; "TURNABOUT" uses Brass; "DOUBLES" and "JACKPOT" pop out of the dice tray.
 - A combo word scales to 1.3× and settles. Big moments add a short hit-stop (40 to 80 ms) and a radial burst.

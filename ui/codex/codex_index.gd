@@ -414,6 +414,8 @@ func _class_entry(c: ClassData) -> CodexEntry:
 		e.rules.append("Cannot be pushed.")
 	if c.canal_walker:
 		e.rules.append("Walks through canals.")
+	if c.fine_print_range > 0:
+		e.rules.append("Sees planned intents within %d hexes." % c.fine_print_range)
 	var how: Variant = c.get(&"how_it_plays")
 	if how is String and how != "":
 		e.rules.append("How it plays: " + how)

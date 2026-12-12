@@ -1254,7 +1254,7 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 	var dmg: int = 0
 	var has_damage: bool = false
 	for e: EffectData in card.effects:
-		if e.on_self or (e.monsters_only and target.team == u.team):
+		if e.on_self or (e.monsters_only and target.team == u.team) or (e.allies_only and target.team != u.team):
 			continue
 		if e.kind == EffectData.Kind.DAMAGE:
 			dmg += e.amount
@@ -1270,12 +1270,12 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 	for el: StringName in ctx.elements:
 		_apply_element(u, target, el, 1)
 	for e: EffectData in ctx.extra:
-		if target.on_board() and not (e.monsters_only and target.team == u.team):
+		if target.on_board() and not (e.monsters_only and target.team == u.team) and not (e.allies_only and target.team != u.team):
 			_apply_effect(e, u, target, ctx)
 	for e: EffectData in card.effects:
 		if e.on_self or e.kind == EffectData.Kind.DAMAGE or e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE or e.kind == EffectData.Kind.STEP_TO_TARGET:
 			continue
-		if e.monsters_only and target.team == u.team:
+		if (e.monsters_only and target.team == u.team) or (e.allies_only and target.team != u.team):
 			continue
 		if target.on_board():
 			_apply_effect(e, u, target, ctx)

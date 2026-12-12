@@ -187,7 +187,8 @@ func _accessibility(box: VBoxContainer) -> void:
 func _gameplay(box: VBoxContainer) -> void:
 	_check(box, "Show Answer and Volley previews", "gameplay", "answer_volley_previews")
 	_check(box, "Show drawback previews while aiming", "gameplay", "drawback_previews")
-	_check(box, "Show skid-path previews", "gameplay", "skid_path_previews")
+	## skid_path_previews stays stored. The fight has no skid-path overlay yet,
+	## so this tab does not show that checkbox.
 	_check(box, "Damage numbers", "gameplay", "damage_numbers")
 	_check(box, "Ally-hit warnings", "gameplay", "ally_hit_warnings")
 	_check(box, "Auto-fill sockets", "gameplay", "auto_fill_sockets")

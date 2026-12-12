@@ -325,10 +325,11 @@ Some monsters punish blind hits. Each guard has its own icon over the monster, s
 
 ### 8.1 Butter
 
-The Kitchen Witch's butter (Butter Glide, and Ladle Lob fed Milk or Cheese) lies on hexes as a shining trail. It treats allies and monsters differently.
+The Kitchen Witch's butter (Butter Glide, and Ladle Lob fed Milk or Cheese) lies on hexes as a shining trail. It treats allies and monsters differently, and anything pushed onto it skids.
 
-- **Allies glide.** A hero or summon that enters a butter hex in any way (a Move, a push, a pull) may glide at once to any hex of the connected trail it is on, in one quick, controlled slide. Players pick the hex while aiming; summons glide to the trail hex nearest their target. Gliding out of a telegraph counts as moving out of it (an Answer when it was a card or Move that put them there).
+- **Allies glide.** A hero who enters a butter hex with their own Move, or a summon that enters one in any way, may glide at once to any hex of the connected trail it is on, in one quick, controlled slide. Players pick the hex while aiming; summons glide to the trail hex nearest their target. A pull moves a hero over butter like any other hex. Gliding out of a telegraph counts as moving out of it (an Answer when it was a card or Move that put them there).
 - **Monsters skid.** A monster that enters a butter hex skids out of control: it keeps moving in the same direction until it would enter a wall, object or occupied hex, or has skidded 5 hexes. Then it **collides**: it and whatever it hit take 2 damage. A skid into the canal follows the canal rules (section 8).
+- **Pushed heroes skid.** A hero pushed onto a butter hex skids along the push direction by the monster rules: no player choice, the same 5-hex limit, and a collision deals 2 damage to the hero and to whatever they hit, ally or monster.
 - **Skids re-aim.** A skidding monster's live aimed intent moves with it and turns to face the skid direction, so its attack can land on other monsters (a Turnabout). Marked intents stay where they were drawn. While a push is aimed at a monster that would skid, the preview draws the whole skid path, the collision and the re-aimed intent.
 - **Monsters avoid butter** when they move on their own, unless it is the only way to reach a hero; then they skid too. Butter works as denial, and as a launch ramp for the party's pushes and pulls.
 - **Laying is never free:** Butter Glide costs a Milk or Cheese face (or Jam 2), Ladle Lob costs its card cooldown. A Witch has at most 8 butter hexes; laying more melts the oldest first.
@@ -866,8 +867,8 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 | Butter parameter | Value |
 |---|---|
 | Duration | 3 Bells; at most 8 hexes per Witch, oldest melts first |
-| Ally glide | to any hex of the connected trail, on entry |
-| Monster skid | same direction until blocked or 5 hexes; collision 2 damage to both |
+| Ally glide | to any hex of the connected trail, on entry by a hero's own Move or by a summon |
+| Skid (monsters, and heroes pushed onto butter) | same direction until blocked or 5 hexes; collision 2 damage to both |
 | Skid and intents | aimed intent moves with the monster and faces the skid direction; marked intents stay |
 | Monster pathing | avoids butter unless it is the only way to a hero |
 | Heat (melts at once) | Steam hits, Vents, Steam Dash path, Overheat, Arc the Wick flame, Wick Jump flash; lamps melt adjacent butter each Bell |

@@ -24,8 +24,15 @@ var has_hover: bool = false
 var valid_hexes: Array[Vector2i] = []
 ## Hexes the aimed card or Move would affect.
 var area_hexes: Array[Vector2i] = []
-## Allies inside `area_hexes` (friendly fire preview).
+## Allies the aimed card would hurt (friendly fire, from Battle.aim_preview).
 var danger_hexes: Array[Vector2i] = []
+## Hexes a Kick drawback would push the player through (the last is where
+## they land), and whether that is unsafe.
+var kick_path: Array[Vector2i] = []
+var kick_danger: bool = false
+## Guarded monsters that would hurt the player back, and the total damage.
+var guard_hexes: Array[Vector2i] = []
+var reflected_damage: int = 0
 
 var _tiles: Node2D
 var _overlay: Node2D
@@ -154,10 +161,31 @@ func set_highlights(valid: Array[Vector2i], area: Array[Vector2i]) -> void:
 	valid_hexes = valid
 	area_hexes = area
 	danger_hexes = []
-	for h: Vector2i in area:
-		var v: Unit = battle.board.unit_at(h)
-		if v != null and v.id != hero_id and v.team == Unit.Team.HEROES and v.on_board():
-			danger_hexes.append(h)
+	kick_path = []
+	kick_danger = false
+	guard_hexes = []
+	reflected_damage = 0
+	_overlay.queue_redraw()
+
+
+## Highlights for aiming a card: `valid` hexes to pick, and what the core's
+## preview says the aimed play would hit, who it would hurt, and where a
+## Kick would land. `friendly` false hides the ally warnings (setting).
+func set_preview(valid: Array[Vector2i], p: AimPreview, friendly: bool = true, drawbacks: bool = true) -> void:
+	valid_hexes = valid
+	area_hexes = p.hit_hexes
+	danger_hexes = []
+	if friendly:
+		danger_hexes = p.friendly_hexes
+	kick_path = []
+	kick_danger = false
+	guard_hexes = p.guard_hexes
+	reflected_damage = p.reflected_damage
+	if drawbacks:
+		var kick: AimPreview.DrawbackCost = p.cost_of(DrawbackData.Kind.KICK)
+		if kick != null:
+			kick_path = kick.kick_path
+			kick_danger = kick.kick_danger
 	_overlay.queue_redraw()
 
 
@@ -335,17 +363,53 @@ func _draw_overlay() -> void:
 		else:
 			_outline(h, Color(FightPalette.SIGNAL, 0.9), 3.0, Color(FightPalette.SIGNAL, 0.15))
 	for h: Vector2i in danger_hexes:
-		var tex: Texture2D = AssetLookup.telegraph("ally_danger_hex_outline")
+		var tex: Texture2D = AssetLookup.hud("drawback_ally_hex")
+		if tex == null:
+			tex = AssetLookup.telegraph("ally_danger_hex_outline")
 		if tex != null:
 			_draw_hex_art(_overlay, tex, h)
 		else:
 			_outline(h, FightPalette.HOSTILE, 6.0, Color(FightPalette.HOSTILE, 0.25))
+	for h: Vector2i in guard_hexes:
+		_outline(h, FightPalette.HOSTILE, 6.0, Color(FightPalette.HOSTILE, 0.3))
+	if not guard_hexes.is_empty():
+		var font: Font = ThemeDB.fallback_font
+		var at: Vector2 = unit_position(hero_id) + Vector2(-60, -110)
+		_overlay.draw_string_outline(font, at, "-%d" % reflected_damage, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 40, 8, FightPalette.INK)
+		_overlay.draw_string(font, at, "-%d" % reflected_damage, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 40, FightPalette.HOSTILE)
+	if not kick_path.is_empty():
+		_draw_kick()
 	if has_hover:
 		var tex: Texture2D = AssetLookup.tile("highlight_hover")
 		if tex != null:
 			_draw_hex_art(_overlay, tex, hover)
 		else:
 			_outline(hover, FightPalette.BONE, 4.0, Color(FightPalette.BONE, 0.12))
+
+
+## The Kick drawback: an arrow from the hero along the push, and the landing
+## hex, red when it is unsafe.
+func _draw_kick() -> void:
+	var col: Color = FightPalette.HOSTILE if kick_danger else FightPalette.BONE
+	var land: Vector2i = kick_path.back()
+	var self_tex: Texture2D = AssetLookup.hud("drawback_self_hex")
+	for h: Vector2i in kick_path:
+		if h != land and kick_danger and self_tex != null:
+			_draw_hex_art(_overlay, self_tex, h)
+	var tex: Texture2D = AssetLookup.hud("drawback_kick_landing")
+	if kick_danger and self_tex != null:
+		_draw_hex_art(_overlay, self_tex, land)
+	if tex != null:
+		_draw_hex_art(_overlay, tex, land, 1.0, Color(1, 0.55, 0.55) if kick_danger else Color.WHITE)
+	else:
+		_outline(land, col, 5.0, Color(col, 0.2))
+	var from: Vector2 = unit_position(hero_id) + Vector2(0, -20)
+	var to: Vector2 = FightPalette.hex_center(land)
+	_overlay.draw_line(from, to, col, 5.0)
+	var dir: Vector2 = (to - from).normalized()
+	if dir != Vector2.ZERO:
+		var side: Vector2 = dir.orthogonal() * 14.0
+		_overlay.draw_colored_polygon(PackedVector2Array([to, to - dir * 24.0 + side, to - dir * 24.0 - side]), col)
 
 
 func _outline(h: Vector2i, col: Color, width: float, fill: Color) -> void:

@@ -87,10 +87,8 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 **Stoker**
 
 - **Steam Dash** (the class Move) works as written: up to 3 hexes in a line through units, 2 damage and 1 Pressure to each, 2 Boiler or 2 HP. Tapping a Motion face dashes at once and pays instead.
-- **Shovel**: its **Enrage** drawback is not applied.
-- **Blow the Valve**: its **Recoil 1** drawback is not applied.
 - **Heat**: the Steam Dash path melts butter, and so do Steam hits from cards. Overheat does not melt butter yet.
-- Boiler, Overheat and Banked Coals work as written.
+- Boiler, Overheat, Banked Coals, Shovel (Enrage) and Blow the Valve (Recoil 1, after the Boiler resets, so it feeds the next one) work as written.
 
 **Kitchen Witch**
 
@@ -98,10 +96,10 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 
 **Both classes and the fight**
 
-- **Difficulty**: fights feel easy for now on purpose, until the missing signature cards and the anti-spam rules (Dread intents, Guards, drawbacks) are in the core.
+- **Difficulty**: fights feel easy for now on purpose, until the rest of the anti-spam rules (Dread intents and Guards) are in the core.
+- **Drawbacks** are all in the core, and the aiming preview shows what each would cost before you commit (core rules 5.8).
 - **Enemies**: Dread intents (Stagger, Brace) and the Riposte and Barnacle guards are not in the core yet, so no enemy uses them.
 - **Sockets** are filled by the core's auto-fill rule (core rules 5.3); the faces a card will use are ringed in the Tray while you aim. Picking faces by hand is not in the slice.
-- **Drawback preview** while aiming (the slot a Jam would lock, the faces a Spoil would take) is not shown yet.
 - A **Star** clicked in the Tray is tapped as Ward; right-click it to Move with it.
 
 ## Run the tests

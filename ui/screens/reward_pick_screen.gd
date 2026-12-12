@@ -108,7 +108,7 @@ func party_combo_tags(card: CardData) -> PackedStringArray:
 			continue
 		var theirs: PackedStringArray = app.codex.elements_of_class(cls.id)
 		for co: ComboData in app.codex.combos:
-			if (mine.has(String(co.element_a)) and theirs.has(String(co.element_b))) or (mine.has(String(co.element_b)) and theirs.has(String(co.element_a))):
+			if (mine.has(String(co.primer)) and theirs.has(String(co.detonator))) or (mine.has(String(co.detonator)) and theirs.has(String(co.primer))):
 				tags.append("%s (with %s)" % [co.display_name, p.get("name", "?")])
 	return tags
 

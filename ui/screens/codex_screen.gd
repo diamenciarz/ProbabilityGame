@@ -308,7 +308,7 @@ func _combo_grid() -> Control:
 	var grid: GridContainer = GridContainer.new()
 	grid.name = "ComboGrid"
 	grid.columns = els.size() + 1
-	grid.add_child(Control.new())
+	grid.add_child(_grid_label("Primer \\ Detonator"))
 	for el: ElementData in els:
 		grid.add_child(_grid_label(el.display_name))
 	for a: ElementData in els:

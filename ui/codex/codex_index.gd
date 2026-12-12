@@ -43,6 +43,8 @@ var warnings: PackedStringArray = PackedStringArray()
 var unlocks: UnlockState
 
 var rules: RulesData
+## Starter classes and base dice, from data/progression/starter_unlocks.tres.
+var starters: StarterUnlocks = StarterUnlocks.new()
 var classes: Array[ClassData] = []
 var cards: Array[CardData] = []
 var dice: Array[DiceData] = []
@@ -89,6 +91,8 @@ static func _collect(dir_path: String, out: PackedStringArray) -> void:
 func _sort_resource(res: Resource, path: String) -> void:
 	if res is RulesData:
 		rules = res as RulesData
+	elif res is StarterUnlocks:
+		starters = res as StarterUnlocks
 	elif res is ClassData:
 		classes.append(res as ClassData)
 	elif res is CardData:
@@ -243,7 +247,7 @@ func elements_of_card(card_id: StringName) -> PackedStringArray:
 func combos_for_elements(els: PackedStringArray) -> Array[ComboData]:
 	var out: Array[ComboData] = []
 	for c: ComboData in combos:
-		if els.has(String(c.element_a)) or els.has(String(c.element_b)):
+		if els.has(String(c.primer)) or els.has(String(c.detonator)):
 			out.append(c)
 	return out
 
@@ -378,7 +382,7 @@ func _new_entry(kind: StringName, category: StringName, id: StringName, title: S
 
 
 func _is_starter_class(c: ClassData) -> bool:
-	return c != null and unlocks.starter_classes.has(c.id)
+	return c != null and starters.starter_classes.has(c.id)
 
 
 func _class_entry(c: ClassData) -> CodexEntry:
@@ -501,7 +505,7 @@ func _die_entry(d: DiceData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"die", &"dice", d.id, d.display_name, d)
 	e.icon = d.icon
 	e.summary = "Die · d%d" % d.face_count()
-	e.unlock_rule = &"always" if unlocks.base_dice.has(d.id) else &"renown"
+	e.unlock_rule = &"always" if starters.base_dice.has(d.id) else &"renown"
 	e.unlock_hint = "Unlocked with Renown as a Satchel die"
 	e.rules.append("Faces: " + " ".join(d.faces))
 	var odds: Dictionary = die_odds(d)
@@ -547,7 +551,7 @@ func _combo_grid_page() -> CodexEntry:
 	e.page = &"combo_grid"
 	e.unlock_rule = &"always"
 	e.summary = "Every pair of elements and the combo it makes"
-	e.rules.append("Hit a target that carries one element's status with another element to set off a combo. Select a cell to open it.")
+	e.rules.append("Rows are the primer, columns the detonator: hit a target that carries the primer's status with the detonator element to set off the combo. The other order fizzles. Select a cell to open it.")
 	return e
 
 
@@ -576,10 +580,10 @@ func _combo_entry(co: ComboData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"combo", &"elements", co.id, co.display_name, co)
 	e.unlock_rule = &"sightings"
 	e.unlock_hint = "Trigger %s in a fight" % co.display_name
-	var a: String = element_name(co.element_a)
-	var b: String = element_name(co.element_b)
-	e.summary = "Combo · %s + %s" % [a, b]
-	e.rules.append("Fires when %s hits a target that already has %s's status, or the other way round." % [a, b])
+	var a: String = element_name(co.primer)
+	var b: String = element_name(co.detonator)
+	e.summary = "Combo · %s → %s" % [a, b]
+	e.rules.append("Primer %s, detonator %s: fires when a %s hit lands on a target that already has %s's status. The other order fizzles." % [a, b, b, a])
 	for fx: EffectData in co.effects:
 		e.rules.append("• " + effect_text(fx))
 	if not co.keeps.is_empty():
@@ -587,8 +591,8 @@ func _combo_entry(co: ComboData) -> CodexEntry:
 		for k: StringName in co.keeps:
 			kept.append(status_name(k))
 		e.rules.append("Keeps: %s." % ", ".join(kept))
-	e.add_link("Elements", "element/" + co.element_a)
-	e.add_link("Elements", "element/" + co.element_b)
+	e.add_link("Primer", "element/" + co.primer)
+	e.add_link("Detonator", "element/" + co.detonator)
 	e.add_facet("Element", a)
 	e.add_facet("Element", b)
 	return e

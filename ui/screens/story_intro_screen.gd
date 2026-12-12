@@ -2,7 +2,8 @@ extends MenuScreen
 ## Story panels for a campaign night. Night 1 reads its panels from the
 ## night's StorySequenceData (intro, boss approach, outro). Other nights keep
 ## the placeholder until they have a sequence of their own. Skip and Back
-## both leave the sequence.
+## both leave the sequence. Each panel shows its painting from AssetLookup;
+## when the file is missing, the picture's description stands in for it.
 
 var _sequence: StorySequenceData
 var _which: String = ""
@@ -11,6 +12,9 @@ var _done: bool = false
 var _picture: Label
 var _caption: Label
 var _count: Label
+var _art: AspectRatioContainer
+var _image: TextureRect
+var _stage: Control
 
 
 func build() -> void:
@@ -24,6 +28,23 @@ func build() -> void:
 	_count = UiKit.dim("")
 	_count.name = "PanelCount"
 	c.add_child(_count)
+	_art = AspectRatioContainer.new()
+	_art.name = "PanelArt"
+	_art.ratio = 16.0 / 9.0
+	_art.custom_minimum_size = Vector2(0, 420)
+	_art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_stage = Control.new()
+	_stage.name = "Stage"
+	_stage.clip_contents = true
+	_stage.resized.connect(_place_party)
+	_art.add_child(_stage)
+	_image = TextureRect.new()
+	_image.name = "PanelImage"
+	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_image.stretch_mode = TextureRect.STRETCH_SCALE
+	_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage.add_child(_image)
+	c.add_child(_art)
 	_picture = UiKit.para("")
 	_picture.name = "Picture"
 	c.add_child(_picture)
@@ -75,6 +96,11 @@ func _show_panel() -> void:
 	_count.text = "Panel %d of %d" % [_index + 1, _sequence.panels.size()]
 	_picture.text = panel.picture
 	_caption.text = panel.caption
+	var tex: Texture2D = AssetLookup.story_panel(_sequence.id, _index)
+	_image.texture = tex
+	_art.visible = tex != null
+	_picture.visible = tex == null
+	_show_party(AssetLookup.story_panel_path(_sequence.id, _index).contains(AssetLookup.BRIDGE_PANEL))
 
 
 func _advance() -> void:
@@ -122,3 +148,51 @@ func _party_line() -> String:
 	if names.is_empty():
 		return ""
 	return "On the bridge: " + ", ".join(names)
+
+
+func _party_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for p: Dictionary in app.session.players:
+		var id := StringName(str(p.get("class_id", "")))
+		if id != &"" and not ids.has(id):
+			ids.append(id)
+	if ids.is_empty() and app.session.chosen_class != null:
+		ids.append(app.session.chosen_class.id)
+	return ids
+
+
+## The bridge panel stands each party member's class pose on it. A class
+## without a pose is left off; the bridge itself still shows.
+func _show_party(on: bool) -> void:
+	for child: Node in _stage.get_children():
+		if child.name.begins_with("Pose_"):
+			child.queue_free()
+	if not on:
+		return
+	var ids: Array[StringName] = _party_ids()
+	var n: int = mini(ids.size(), AssetLookup.BRIDGE_SLOTS.size())
+	var first: int = (AssetLookup.BRIDGE_SLOTS.size() - n) / 2  # a smaller party stands in the middle
+	for i: int in n:
+		var tex: Texture2D = AssetLookup.class_pose(ids[i])
+		if tex == null:
+			continue
+		var pose := TextureRect.new()
+		pose.name = "Pose_%s" % ids[i]
+		pose.texture = tex
+		pose.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pose.stretch_mode = TextureRect.STRETCH_SCALE
+		pose.set_meta(&"slot", first + i)
+		_stage.add_child(pose)
+	_place_party()
+
+
+func _place_party() -> void:
+	var k: float = _stage.size.x / 1920.0
+	for child: Node in _stage.get_children():
+		var pose := child as TextureRect
+		if pose == null or not pose.has_meta(&"slot"):
+			continue
+		var s: float = AssetLookup.BRIDGE_POSE_SCALE * k
+		var feet: Vector2 = AssetLookup.BRIDGE_SLOTS[int(pose.get_meta(&"slot"))] * k
+		pose.size = pose.texture.get_size() * s
+		pose.position = feet - AssetLookup.POSE_FEET * s

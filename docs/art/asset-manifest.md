@@ -627,6 +627,25 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/music/night1/sting_last_peal.ogg` | OGG Vorbis stereo, 4.0 s | - | - | Phase break into Last Peal |
 | `res://assets/music/night1/sting_defeated.ogg` | OGG Vorbis stereo, 5.5 s | - | - | Old Gloam dies |
 | `res://data/art/night1_art.tres` | NightArt | - | - | The Night 1 art table (see Night 1 wiring) |
+| `res://assets/story/night1/panel_01.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 1: Lockhaven at dusk from the bell tower, gas lamps coming on along the canals |
+| `res://assets/story/night1/panel_02.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 2: the great Bell in its tower, its keeper winding the clockwork |
+| `res://assets/story/night1/panel_03.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 3: night on a quay, the canal bulging, Spawnlings crawling up the steps |
+| `res://assets/story/night1/panel_04.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 4: the lock-toll collector in his booth, black water from his eyes, counting coins |
+| `res://assets/story/night1/panel_05.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 5: the empty bridge; the screen stands the party's class poses on it |
+| `res://assets/story/night1/panel_06.png` | PNG, 256 colours | 1920 × 1080 | top left | Boss approach: the Sunken Steps, a dark ring in the water and a bell beneath it |
+| `res://assets/story/night1/panel_07.png` | PNG, 256 colours | 1920 × 1080 | top left | Outro 1: the calm basin, the party pulling the bell-ringer out of the water |
+| `res://assets/story/night1/panel_08.png` | PNG, 256 colours | 1920 × 1080 | top left | Outro 2: the ringer in a blanket, pointing upriver to the brewery chimneys |
+| `res://assets/story/night1/panel_09.png` | PNG, 256 colours | 1920 × 1080 | top left | Outro 3: a second dark ring upriver, a hooded watcher on a rooftop |
+| `res://assets/sprites/classes/affineur/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the affineur: class select and the intro bridge panel |
+| `res://assets/sprites/classes/bellringer/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the bellringer: class select and the intro bridge panel |
+| `res://assets/sprites/classes/kitchen_witch/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the kitchen witch: class select and the intro bridge panel |
+| `res://assets/sprites/classes/lamplighter/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the lamplighter: class select and the intro bridge panel |
+| `res://assets/sprites/classes/lockkeeper/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the lockkeeper: class select and the intro bridge panel |
+| `res://assets/sprites/classes/notary_of_the_deep/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the notary of the deep: class select and the intro bridge panel |
+| `res://assets/sprites/classes/scrap_shepherd/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the scrap shepherd: class select and the intro bridge panel |
+| `res://assets/sprites/classes/stoker/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the stoker: class select and the intro bridge panel |
+| `res://assets/sprites/classes/the_half_drowned/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the the half drowned: class select and the intro bridge panel |
+| `res://assets/sprites/classes/underwriter/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the underwriter: class select and the intro bridge panel |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
@@ -821,3 +840,8 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | `old_gloam` | `SURFACED`: `vfx/bosses/old_gloam_rise`, `sfx/bosses/old_gloam_rise`; `UNIT_DIED`: `vfx/bosses/old_gloam_death`, `sfx/bosses/old_gloam_death`, `music/night1/sting_defeated.ogg`; under it while alive: `old_gloam/boss_footprint` |
 
 **Music.** `NightMusic` (`ui/audio/night_music.gd`) plays the four stems together on the Music bus (its own volume in Settings, Audio). They are 96 BPM, so one Bell (5 s) is 8 beats, 2 bars of 4/4, and the loop is 20 Bells (100 s); `NightMusic.BELL_SECONDS` and `BPM` hold the timing. Ambience and night play all night; the boss layer fades in while Old Gloam is up and the peal layer in its Last Peal phase. A phase break plays the phase's sting, cuts to the ambience, and brings the layers back on the first Bell downbeat at least one Bell later. GameFeel's layer-5 ducking (a Dread declare ducks music 6 dB for 500 ms, warnings 4 dB, your own sounds 2 dB) is applied on top.
+
+
+## Story panels and class poses
+
+`AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: `STORY_SEQUENCES` maps `night1_intro` to panels 1 to 5, `night1_approach` to panel 6 and `night1_outro` to panels 7 to 9. A missing file gives null and the story screen shows the picture's description instead. `AssetLookup.class_pose(class_id)` finds a class's pose. On the bridge panel (`night1/panel_05`) the screen stands each party member's pose at `AssetLookup.BRIDGE_SLOTS` (feet points in panel pixels) at `BRIDGE_POSE_SCALE`, with a smaller party in the middle slots; a class without a pose is left off.

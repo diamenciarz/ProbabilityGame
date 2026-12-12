@@ -17,6 +17,9 @@ enum Anchor { AIMED, MARKED }
 @export var push: int = 0
 ## Only monsters are valid targets (summon intents).
 @export var targets_monsters: bool = false
+## Units on the owner's side are never hit, and a hero's take-hold intent
+## aims at the nearest unit of the other side (the Half-Drowned's Corruption).
+@export var spares_allies: bool = false
 ## Status applied to every unit hit (a lamb's nibble: Corroded).
 @export var status: StringName = &""
 @export var status_stacks: int = 1

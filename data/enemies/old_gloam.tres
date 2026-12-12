@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/guard_data.gd" id="2_gs"]
+[ext_resource type="Resource" path="res://data/guards/barnacle_6.tres" id="3_shell"]
+[ext_resource type="Resource" path="res://data/guards/riposte_after_snap.tres" id="4_riposte"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="5_en"]
+[ext_resource type="Script" path="res://core/data/boss_adds_data.gd" id="6_adds"]
+[ext_resource type="Script" path="res://core/data/boss_phase_data.gd" id="7_phase"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="8_spawn"]
+[ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="9_toll"]
+[ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="10_bloat"]
+
+[sub_resource type="Resource" id="Resource_swing"]
+script = ExtResource("1_int")
+id = &"gloam_clapper_swing"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+damage = 5
+push = 2
+
+[sub_resource type="Resource" id="Resource_ring"]
+script = ExtResource("1_int")
+id = &"gloam_toll_ring"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+marked_range = 4
+damage = 4
+
+[sub_resource type="Resource" id="Resource_undertoll"]
+script = ExtResource("1_int")
+id = &"gloam_undertoll"
+speed = 1
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+marked_range = 4
+damage = 9
+dread = true
+centre_on_hero = true
+
+[sub_resource type="Resource" id="Resource_ring_peal"]
+script = ExtResource("1_int")
+id = &"gloam_toll_ring_peal"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+marked_range = 4
+damage = 5
+
+[sub_resource type="Resource" id="Resource_snap"]
+script = ExtResource("1_int")
+id = &"gloam_clapper_snap"
+speed = 2
+damage = 6
+
+[sub_resource type="Resource" id="Resource_adds1"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("5_en")]([ExtResource("8_spawn")])
+threat_percent = 40
+every_bells = 3
+first_bell = 3
+batch = 2
+
+[sub_resource type="Resource" id="Resource_adds2"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("5_en")]([ExtResource("9_toll"), ExtResource("10_bloat")])
+threat_percent = 60
+surface_bells = 4
+
+[sub_resource type="Resource" id="Resource_p1"]
+script = ExtResource("7_phase")
+id = &"muffled"
+display_name = "Muffled"
+hp_below_percent = 100
+intent = SubResource("Resource_swing")
+alternate_intent = SubResource("Resource_ring")
+adds = SubResource("Resource_adds1")
+
+[sub_resource type="Resource" id="Resource_p2"]
+script = ExtResource("7_phase")
+id = &"cracked"
+display_name = "Cracked"
+hp_below_percent = 65
+intent = SubResource("Resource_undertoll")
+alternate_intent = SubResource("Resource_swing")
+guards = Array[ExtResource("2_gs")]([ExtResource("3_shell")])
+opening_intent = SubResource("Resource_undertoll")
+adds = SubResource("Resource_adds2")
+
+[sub_resource type="Resource" id="Resource_p3"]
+script = ExtResource("7_phase")
+id = &"last_peal"
+display_name = "Last Peal"
+hp_below_percent = 30
+intent = SubResource("Resource_ring_peal")
+alternate_intent = SubResource("Resource_swing")
+snap_intent = SubResource("Resource_snap")
+guards = Array[ExtResource("2_gs")]([ExtResource("4_riposte")])
+opening_intent = SubResource("Resource_ring_peal")
+seal_wellsprings = true
+
+[resource]
+script = ExtResource("5_en")
+id = &"old_gloam"
+display_name = "Old Gloam"
+max_hp = 90
+threat = 0
+move = 1
+canal_born = true
+canal_bound = true
+elite = true
+boss = true
+intent = SubResource("Resource_swing")
+alternate_intent = SubResource("Resource_ring")
+phases = Array[ExtResource("7_phase")]([SubResource("Resource_p1"), SubResource("Resource_p2"), SubResource("Resource_p3")])
+codex_text = "Lockhaven's first bell cracked in the great frost and was sunk in the Tallow Reach two hundred years ago. Something has grown inside it, and tonight it wants to be rung. Three phases: a clapper and a ring with a safe centre, then a Dread undertoll under a verdigris shell, then a last peal with a snap and a riposte."
+keywords = PackedStringArray("boss", "dread", "bell", "phase", "barnacle")

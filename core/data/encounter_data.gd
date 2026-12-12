@@ -17,3 +17,7 @@ extends Resource
 ## the party threat multiplier and Fathom only, and are not topped up to the
 ## standard threat budget. Campaign tides set this.
 @export var exact_mix: bool = false
+## Boss spawned at Bell 0. Its phases name the adds. The mix above is not used.
+@export var boss: EnemyData
+## Percent of the threat budget spent on the boss's adds (Old Gloam: 50).
+@export var add_threat_percent: int = 0

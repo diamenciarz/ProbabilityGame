@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/arena_data.gd" id="1_arena"]
+[ext_resource type="Resource" path="res://data/arenas/lockhaven_small.tres" id="2_small"]
+[ext_resource type="Resource" path="res://data/arenas/lockhaven_medium.tres" id="3_medium"]
+[ext_resource type="Resource" path="res://data/arenas/lockhaven_large.tres" id="4_large"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="5_en"]
+[ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="6_bloat"]
+[ext_resource type="Script" path="res://core/data/encounter_data.gd" id="7_enc"]
+
+[resource]
+script = ExtResource("7_enc")
+id = &"brinebloat"
+display_name = "Brinebloats"
+enemies = Array[ExtResource("5_en")]([ExtResource("6_bloat")])
+counts = PackedInt32Array(1)
+arenas = Array[ExtResource("1_arena")]([ExtResource("2_small"), ExtResource("2_small"), ExtResource("3_medium"), ExtResource("3_medium"), ExtResource("4_large"), ExtResource("4_large")])

@@ -10,10 +10,12 @@ const CLASS_DIR: String = "res://data/classes"
 
 ## Options: players (int), classes (Array of class ids, repeated to fill the
 ## party), fathom (int), modifiers (Array of modifier ids), max_seconds (float),
-## bot (play policy: batch, keep1 or asap).
+## bot (play policy: batch, keep1 or asap), encounter (id under data/encounters/,
+## default standard).
 static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> Dictionary:
 	var rules: RulesData = load(RULES_PATH) as RulesData
-	var encounter: EncounterData = load(ENCOUNTER_PATH) as EncounterData
+	var encounter_id: String = String(options.get("encounter", "standard"))
+	var encounter: EncounterData = load("res://data/encounters/%s.tres" % encounter_id) as EncounterData
 	var players: int = int(options.get("players", 1))
 	var class_ids: PackedStringArray = PackedStringArray(options.get("classes", ["stoker"]))
 	var fathom: int = int(options.get("fathom", 0))
@@ -87,6 +89,7 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 		"fathom": fathom,
 		"modifiers": Array(mod_ids),
 		"bot": bot_mode,
+		"encounter": encounter_id,
 		"tick_rate": rules.tick_rate,
 		"summary": {
 			"win_rate": float(wins) / float(count) if count > 0 else 0.0,

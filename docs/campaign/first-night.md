@@ -386,14 +386,14 @@ Each tide is one data row: its monsters (at 1 player, Fathom 0; scaled by the th
 
 ### 3.4 New enemies
 
-Two new monsters, both built from existing intent fields. The Brinebloat needs one new `EnemyData` field, `start_statuses` (statuses with stacks the monster spawns with).
+Two monsters, both built from intent fields. Brinebloat uses `EnemyData.start_statuses` (statuses with stacks the monster spawns with).
 
 | Monster | Family | HP | Threat | Move | Intent | Guard | Other |
 |---|---|---|---|---|---|---|---|
 | **Brinebloat** | Canal-born, small | 6 | 1 | 1 | Aimed, 1 adjacent hex, 2 damage | none | Spawns with Proving 2 (it grows +1 each Bell to 6 and bursts on death for its stacks on every adjacent unit, as Proving always does) |
 | **Toll-Taker** | Corrupted citizen (not Canal-born) | 8 | 2 | 1 | Aimed, line of 4, 4 damage, push 1 | none | Its line hits every unit in it, monsters included |
 
-**Brinebloat.** *A drowned thing swollen with canal gas and something that is still fermenting. It wobbles towards warmth.* It is the timing lesson in one body: killed at once it bursts for 2 on whatever is next to it, often you; left alone it swells to 6 and becomes a bomb you can steer into its friends with a push, a skid or a Turnabout. It also feeds Ferment combos (Pickling, Souring, Sepia Bloom, Spirit Flare), so a Kitchen Witch who Sours one early learns combos too. It is small (max HP 6), so a push into the canal drowns it and wastes the burst: a lesson in itself.
+**Brinebloat.** *A drowned thing swollen with canal gas and something that is still fermenting. It wobbles towards warmth.* It is the timing lesson in one body: killed at once it bursts for 2 on whatever is next to it, often you; left alone it swells to 6 and becomes a bomb you can steer into its friends with a push, a skid or a Turnabout. It also feeds Ferment combos (Pickling, Souring, Sepia Bloom, Spirit Flare), so a Kitchen Witch who Sours one early learns combos too. It is Canal-born, so a push into the canal lets it swim; the burst lands on whoever is standing next to it when it dies.
 
 **Toll-Taker.** *Collected the toll at the Tallow Lock for thirty years. Still does. The fee has gone up.* A hunched man in a sodden coat with a long brass toll-pole, coins dripping from his pockets. His line of 4 is the longest Aimed shape on Night 1 and he walks slowly, so his line nearly always passes through other monsters: the natural teacher for Turnabouts. He has no guard, so hitting him is never wrong; turning him is just better. Beating him brings him home (section 1.9).
 
@@ -427,24 +427,11 @@ Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot 
 - **Enemy-on-enemy:** Clapper Swing's push 2 and line of 3 cross the adds that surface around the basin, so a party that stands with a Toll-Taker or a Bloat between them and the bell gets Turnabouts. A Bloat pushed into the bell bursts on it.
 - **Kill:** when Old Gloam falls, every Canal-born add sinks at once (counted as fled, no Renown), the bell sinks with a final, in-tune toll that the city's Bell answers, and the room-clear sequence (section 1.9) plays at its full length with a 1.0 s slow-motion step instead of 0.6 s.
 
-**Data shape.** Phases need new data, used by bosses only: `EnemyData.phases`, an array of `BossPhaseData` with `hp_below_percent`, `intent`, `alternate_intent`, `snap_intent`, `guards`, `opening_intent`, `adds` (an encounter-style mix and the Bells it surfaces over) and `seal_wellsprings`. `EncounterData` gains `boss` and `add_threat_percent` (50).
+**Data shape.** Bosses carry `EnemyData.phases`, an array of `BossPhaseData` with `hp_below_percent`, `intent`, `alternate_intent`, `snap_intent`, `guards`, `opening_intent`, `adds` and `seal_wellsprings`. `adds` is a `BossAddsData`: the enemy types, `threat_percent` of the encounter's add budget, and either a Bell schedule (`every_bells`, `first_bell`, `batch`) or `surface_bells`. `EncounterData` has `boss` and `add_threat_percent` (50). Old Gloam's `threat` is 0; the encounter spends the add share on adds and spawns the boss on top. The fight is `data/encounters/old_gloam.tres` on `data/arenas/sunken_steps.tres`, and `sim_runner` selects it with `--encounter old_gloam`.
 
-**Sim check.** The boss length was checked with the real simulation (`Battle` and `BotPolicy` from `tools/sim_runner.gd`) driven by a scratch script, 100 fights per row, seed 42, Fathom 0, `batch` bot. The engine has no phases yet, so the check approximates Old Gloam as one elite with Clapper Swing alternating with the Dread Undertoll, the Clapper Snap and Riposte after Snap (the hardest phase mix, all fight long), and the adds as 3 Spawnlings, 2 Toll-Takers and 2 Brinebloats scaled to 50% of the budget (Brinebloats without their Proving).
+**Adds and breaks.** Add threat is `threat_budget * add_threat_percent / 100`. Phase 1 takes `add_threat * 40 / 100` as Spawnlings, 2 at a time on Bells 3, 6, 9 and so on until that share is spent. Phase 2 takes the rest (the other 60% after that rounding) as Toll-Takers and Brinebloats in equal threat: each type spends the greatest total that is at most half the remainder and that its threat divides, and anything left over is not spawned. They surface over the next 4 Bells. A phase is active once `hp * 100 < hp_below_percent * max_hp`. A break cancels the live intent, replaces the guards, and declares the opening intent from the boss's current hex. One hit that crosses two notches plays both breaks in order; the second cancels the first opening. Damage past a notch is kept. A hit to 0 HP kills Old Gloam and does not open a further phase. A break on a Bell uses the intent's normal warning; a break between Bells is due one Bell later. Undertoll's opening centres on the highest-HP hero who is not already under a Dread intent. A Snap does not advance the alternation. Phase 3 seals the wellsprings, and adds that have not surfaced do not arrive. When Old Gloam dies, every other Canal-born monster sinks and is counted as fled, not killed. Toll-Takers stay.
 
-| Party | Bot | Boss HP | Wins | Median fight (s) | Mean fight (s) | Fights over 200 s | HP lost per hero |
-|---|---|---|---|---|---|---|---|
-| 1 Stoker | batch | 90 | 86% | 96 | 108 | 1 of 100 | 21 |
-| 1 Kitchen Witch | batch | 90 | 100% | 102 | 110 | none of 100 | 5 |
-| 1 Stoker | asap | 90 | 79% | 124 | 125 | not counted | 32 |
-| 1 Kitchen Witch | asap | 90 | 100% | 86 | 95 | not counted | 5 |
-| 4: 2 Stokers, 2 Kitchen Witches | batch | 225 | 98% | 100 | 169 | 15 of 40 | 17 |
-| 4 Kitchen Witches | batch | 225 | 100% | 108 | 112 | 1 of 40 | 3 |
-
-Lower boss HP gave shorter fights: solo means of 82 s at 60 HP and 100 s at 80 HP; 100 HP gave 116 s for the Stoker with 84% wins. 90 HP puts the solo mean inside the 100 to 130 s target.
-
-- **Solo** sits in the target. The Stoker loses about 1 boss fight in 7 against the hardest phase mix held all fight long; the real phases are gentler before 65%, so the first-attempt target of 70% (section 3.9) has room.
-- **4 players** have a median of 100 to 108 s, inside the target, but the mixed party has a long tail: 15 of 40 fights ran past 200 s. In those fights the Canal-born boss sat in canal hexes that the Stokers' melee cards could not reach (the known melee stall from the per-card simulation). The Sunken Steps arena is therefore built so that **every canal hex of the basin is next to a street step**, and Old Gloam moves only within the basin, so a melee hero can always reach it.
-- The Kitchen Witch wins every boss fight and fires faster on ready than in batches (`asap` 95 s against `batch` 110 s): firing on ready is not punished for her, which is why onboarding rewards planned play instead of relying on spam losing.
+The Sunken Steps arena is one medium map at every party size: a 12-hex canal ring, so every basin hex, wellsprings included, is next to a street step. Old Gloam's own movement stays on those canal hexes. A push can still move it onto the street.
 
 ### 3.6 Rewards between fights
 

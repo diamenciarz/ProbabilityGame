@@ -16,6 +16,8 @@ var ward: int = 0
 var rind: int = 0
 var alive: bool = true
 var canal_born: bool = false
+## Own steps stay on canal and wellspring hexes.
+var canal_bound: bool = false
 var push_immune: bool = false
 var canal_walker: bool = false
 var move: int = 0
@@ -46,6 +48,8 @@ var shell: int = 0
 var shell_guard: GuardData
 ## Alternating intents: true when the alternate intent is next.
 var alternate_next: bool = false
+## Index into EnemyData.phases. 0 for a monster with no phases.
+var phase_index: int = 0
 var facing: int = 0
 
 # Heroes

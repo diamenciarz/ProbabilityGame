@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/arena_data.gd" id="1_arena"]
+[ext_resource type="Resource" path="res://data/arenas/sunken_steps.tres" id="2_steps"]
+[ext_resource type="Resource" path="res://data/enemies/old_gloam.tres" id="3_boss"]
+[ext_resource type="Script" path="res://core/data/encounter_data.gd" id="4_enc"]
+
+[resource]
+script = ExtResource("4_enc")
+id = &"old_gloam"
+display_name = "Old Gloam"
+arenas = Array[ExtResource("1_arena")]([ExtResource("2_steps")])
+boss = ExtResource("3_boss")
+add_threat_percent = 50

@@ -17,6 +17,8 @@ var player_index: int = 0
 var title: String = ""
 var hp: int = 1
 var max_hp: int = 1
+## Boss phase thresholds, as fractions of the HP bar (65% and 30% for Old Gloam).
+var phase_notches: PackedFloat32Array = PackedFloat32Array()
 var ward: int = 0
 var status_text: String = ""
 var downed: bool = false
@@ -69,6 +71,11 @@ func sync(u: Unit) -> void:
 	hp = maxi(u.hp, 0)
 	max_hp = u.max_hp
 	ward = u.ward
+	phase_notches = PackedFloat32Array()
+	if u.enemy != null:
+		for phase: BossPhaseData in u.enemy.phases:
+			if phase.hp_below_percent < 100:
+				phase_notches.append(float(phase.hp_below_percent) / 100.0)
 	var parts: PackedStringArray = PackedStringArray()
 	for id: StringName in u.statuses:
 		var inst: StatusInstance = u.statuses[id]
@@ -152,6 +159,9 @@ func _draw() -> void:
 	draw_rect(bar.grow(3.0), FightPalette.INK)
 	var fill_col: Color = FightPalette.HEAL if is_hero or is_summon else FightPalette.HOSTILE
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), fill_col)
+	for notch: float in phase_notches:
+		var x: float = bar.position.x + bar.size.x * notch
+		draw_line(Vector2(x, bar.position.y - 2.0), Vector2(x, bar.position.y + bar.size.y + 2.0), FightPalette.BONE, 2.0)
 	var font: Font = ThemeDB.fallback_font
 	var text: String = "%d/%d" % [hp, max_hp]
 	if ward > 0:

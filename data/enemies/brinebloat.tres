@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/status_data.gd" id="2_st"]
+[ext_resource type="Resource" path="res://data/statuses/proving.tres" id="3_proving"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="4_en"]
+
+[sub_resource type="Resource" id="Resource_bite"]
+script = ExtResource("1_int")
+id = &"brinebloat_bite"
+damage = 2
+
+[resource]
+script = ExtResource("4_en")
+id = &"brinebloat"
+display_name = "Brinebloat"
+max_hp = 6
+move = 1
+canal_born = true
+intent = SubResource("Resource_bite")
+start_statuses = Array[ExtResource("2_st")]([ExtResource("3_proving")])
+start_status_stacks = PackedInt32Array(2)
+codex_text = "A drowned thing swollen with canal gas and something that is still fermenting. It wobbles towards warmth. Killed at once it bursts for a little; left alone it swells, and a push can steer the burst into its friends. Small enough that the canal drowns it and wastes the burst."
+keywords = PackedStringArray("proving", "ferment", "burst", "canal")

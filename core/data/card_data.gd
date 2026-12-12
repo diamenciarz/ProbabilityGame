@@ -25,6 +25,9 @@ enum Target {
 @export_range(0, 20, 1, "or_greater") var range_hexes: int = 1
 ## Line length or radius.
 @export var area: int = 0
+## UNIT cards: also target the monster nearest the chosen one within
+## `range_hexes` of the player (Binding Contract). Needs both.
+@export var second_monster: bool = false
 ## The actor's gauge must be at least this (0 = no check).
 @export var gauge_min: int = 0
 @export var effects: Array[EffectData] = []

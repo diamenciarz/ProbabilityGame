@@ -36,6 +36,9 @@ var volley_units: Array[int] = []
 
 # Stats
 var damage_dealt: int = 0
+## Damage this hero's statuses and objects added to another hero's hits
+## (core rules 16.8 support), not counted in damage_dealt.
+var support_damage: int = 0
 var damage_taken: int = 0
 var healing_done: int = 0
 var cards_played: int = 0
@@ -51,13 +54,15 @@ var staggered: int = 0
 var braced: int = 0
 var parried: int = 0
 var guard_damage_taken: int = 0
-## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage].
+## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage,
+## indirect damage]. Indirect damage is the part of damage dealt that came
+## after the play (statuses, redirects, Bumps, summons, Binding Contract).
 var card_stats: Dictionary[StringName, Array] = {}
 
 
 func card_stat(card_id: StringName) -> Array:
 	if not card_stats.has(card_id):
-		card_stats[card_id] = [0, 0, 0, 0]
+		card_stats[card_id] = [0, 0, 0, 0, 0]
 	return card_stats[card_id]
 var rolls: int = 0
 var faces_rolled: int = 0

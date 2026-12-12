@@ -15,6 +15,8 @@ var _hex_list: Array[Vector2i] = []
 ## hex -> laying order (oldest melts first when a hero runs over the cap).
 var butter: Dictionary[Vector2i, int] = {}
 var butter_owner: Dictionary[Vector2i, int] = {}
+## Card that laid each butter hex ("" for a Move).
+var butter_card: Dictionary[Vector2i, StringName] = {}
 var butter_order: Dictionary[Vector2i, int] = {}
 var _parents: Dictionary[Vector2i, Vector2i] = {}
 ## Flooded street hexes (High Water): hex -> Bells left. They are canal until then.

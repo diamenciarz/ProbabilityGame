@@ -14,7 +14,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12). |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
 | `data/cards/` | `CardData` | Cards. |
-| `data/classes/` | `ClassData` | Classes. The sample is the Stoker. |
+| `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its section 16.3 starter deck. |
 | `data/elements/` | `ElementData` | The 8 elements. |
 | `data/statuses/` | `StatusData` | Element statuses, other statuses and terrain. |
 | `data/combos/` | `ComboData` | Element combos. |
@@ -103,7 +103,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 
 ### EffectData
 
-`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, or `hand` for every hand slot), `die`, `on_self` and `monsters_only`. Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped.
+`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped.
 
 ## ClassData
 
@@ -145,4 +145,4 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 
 ## Tests
 
-`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`.
+`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid starter deck, and finishes a sim fight.

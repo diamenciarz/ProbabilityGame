@@ -511,6 +511,11 @@ func ready_click_semitones(slot: int) -> int:
 	return slot * tuning.ready_click_semitones_per_slot
 
 
+## Decibels layer `layer` (1 to 5) is ducked by right now. NightMusic reads layer 5.
+func duck_db(layer: int) -> float:
+	return _duck_now(layer)
+
+
 func _duck_now(layer: int) -> float:
 	return _duck_db[layer - 1] if now_ms() < _duck_until[layer - 1] else 0.0
 
@@ -624,9 +629,8 @@ func on_event(e: BattleEvent) -> void:
 		T.BATTLE_ENDED:
 			if e.key == &"win":
 				_room_clear()
-		_:
-			if e.type_name() == "boss_phase":
-				boss_phase_break(e.actor if e.actor >= 0 else e.target)
+		T.PHASE_CHANGED:
+			boss_phase_break(e.actor)
 
 
 ## Phase break of a boss: 80 ms hit-stop on it and a tier 3 shake on every screen.

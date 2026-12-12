@@ -45,6 +45,8 @@ var error_watch: ErrorWatch
 var finished: bool = false
 ## Sounds asked for, by file name, in order (tests read this).
 var sounds_played: PackedStringArray = PackedStringArray()
+## Per-monster art and the night's music (NightArt tables).
+var art: NightArtDirector
 
 var _box: SubViewportContainer
 var _sub: SubViewport
@@ -113,6 +115,11 @@ func build() -> void:
 	add_child(feel)
 	feel.attach(board, hud, session.battle, session.hero_id, app.settings)
 	feel.muted = autoplay != null
+	art = NightArtDirector.new()
+	art.name = "NightArt"
+	add_child(art)
+	var night: int = app.session.night if app.session.campaign != null else 0
+	art.attach(board, session.battle, feel, night, play_sfx, autoplay != null)
 	quit_on_end = bool(args.get("quit_on_end", false))
 	resized.connect(_fit)
 	_set_mode(Mode.IDLE)
@@ -453,6 +460,8 @@ func _drain_events() -> void:
 		if feel != null:
 			feel.on_event(e)
 		_on_event(e)
+		if art != null:
+			art.on_event(e)
 
 
 func _on_event(e: BattleEvent) -> void:
@@ -524,7 +533,8 @@ func _on_event(e: BattleEvent) -> void:
 			var v: UnitView = board.view_of(e.actor)
 			if v != null:
 				v.play(&"attack")
-			play_sfx("dread_impact" if e.detail == "dread" else "enemy_strike")
+			if art == null or not NightArtDirector.has_resolve_sound(e.key):
+				play_sfx("dread_impact" if e.detail == "dread" else "enemy_strike")
 		T.STAGGERED:
 			board.float_text(e.target, "STAGGERED +%.0f s" % (float(e.amount) / float(session.battle.rules.tick_rate)), FightPalette.HOSTILE, "damage_number_boosted", true)
 			play_sfx("dread/stagger")

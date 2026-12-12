@@ -678,33 +678,44 @@ def brinebloat(P: Paint, q: dict) -> str:
 
 
 def toll_taker(P: Paint, q: dict) -> str:
-    """Corrupted citizen: hunched toll collector, long brass toll-pole held forward with a coin box, coins dripping."""
-    coat, skin, bile, brass = "#3A3A2E", "#7F8F86", "#4F8A3A", "#B08D46"
+    """Corrupted citizen: hunched toll collector, brass toll-pole held forward with a lit toll-lamp, coins dripping.
+    Drawn 1.2x the standard silhouette, with lifted values and a warm lantern rim so it reads on the night canal."""
+    coat, skin, bile, brass, rim, lamp = "#5E5A44", "#A9B8AE", "#6FAF55", "#D8AE5A", "#F2BE5C", "#FFE08A"
     s = q["step"] * 8
+    coat_d = "M -36 -76 L 30 -76 Q 46 -120 24 -150 Q -6 -166 -30 -146 Q -48 -116 -36 -76 Z"
     out = []
-    out.append(f'<path d="M -8 -70 L {f(-14 + s)} 0" stroke="#1C2026" stroke-width="11" stroke-linecap="round"/>')
-    out.append(f'<path d="M 12 -70 L {f(16 - s)} 0" stroke="#1C2026" stroke-width="11" stroke-linecap="round"/>')
+    out.append(f'<path d="M -8 -70 L {f(-14 + s)} 0" stroke="#2C3038" stroke-width="11" stroke-linecap="round"/>')
+    out.append(f'<path d="M 12 -70 L {f(16 - s)} 0" stroke="#2C3038" stroke-width="11" stroke-linecap="round"/>')
+    # warm rim light: the lamp sits ahead of it, so the front and top edges glow
+    out.append(f'<path d="{coat_d}" fill="none" stroke="{rim}" stroke-width="10" stroke-linejoin="round" opacity="0.85"/>')
+    out.append(f'<circle cx="26" cy="-146" r="17" fill="{rim}" opacity="0.85"/>')
     # sodden hunched coat with a heavy collar
-    out.append(shape(P, "M -36 -76 L 30 -76 Q 46 -120 24 -150 Q -6 -166 -30 -146 Q -48 -116 -36 -76 Z", coat))
+    out.append(shape(P, coat_d, coat))
     out.append(f'<path d="M -36 -76 L -40 -58 L -26 -72 L -18 -56 L -6 -74 L 4 -56 L 16 -74 L 30 -76" fill="{coat}" stroke="#14140F" stroke-width="2"/>')
-    out.append(shape(P, "M -34 -148 Q 0 -164 30 -150 L 26 -134 Q 0 -146 -30 -134 Z", "#2A2A20", 2.5))
+    out.append(f'<path d="M 30 -78 Q 44 -118 24 -148" fill="none" stroke="{rim}" stroke-width="4" stroke-linecap="round" opacity="0.9"/>')
+    out.append(shape(P, "M -34 -148 Q 0 -164 30 -150 L 26 -134 Q 0 -146 -30 -134 Z", "#3E3C2E", 2.5))
     # canal growth on the back
     out.append(circ(P, -22, -132, 11, bile, 2) + circ(P, -32, -120, 7, bile, 2))
-    # head down under a peaked cap with a brass badge
+    # head down under a peaked cap with a bright brass badge
     out.append(circ(P, 26, -146, 13, skin))
-    out.append(shape(P, "M 12 -156 L 42 -158 L 40 -170 L 14 -168 Z", "#1C2026", 2) + f'<path d="M 36 -158 L 52 -154" stroke="#1C2026" stroke-width="4"/>')
-    out.append(circ(P, 26, -163, 3.5, brass, 1.5))
+    out.append(shape(P, "M 12 -156 L 42 -158 L 40 -170 L 14 -168 Z", "#2C3038", 2) + f'<path d="M 36 -158 L 52 -154" stroke="#2C3038" stroke-width="4"/>')
+    out.append(circ(P, 26, -163, 4.5, lamp, 1.5))
     out.append(f'<circle cx="32" cy="-144" r="2.5" fill="{bile}"/>')
-    # the toll-pole: held forward and low, thrust down the line on attack
-    pole = (f'<path d="M 10 -112 L 128 -128" stroke="{brass}" stroke-width="6" stroke-linecap="round"/>'
-            + shape(P, "M 120 -142 L 140 -142 L 140 -118 L 120 -118 Z", "#8A6A2A", 2.5)
-            + f'<path d="M 124 -136 L 136 -136" stroke="#2B2010" stroke-width="3"/>'
-            + circ(P, 14, -112, 7, skin, 2) + circ(P, 52, -118, 7, skin, 2))
-    out.append(rot(-q["arm"] * 0.12, 14, -112, f'<g transform="translate({f(q["reach"] * 26)} 0)">{pole}</g>'))
-    for k in range(3):  # coins dripping from the pockets
+    # the toll-pole with a lit toll-lamp at its end, thrust down the line on attack
+    glow = "".join(f'<circle cx="78" cy="-120" r="{r}" fill="{lamp}" opacity="{o}"/>' for r, o in ((19, 0.2), (15, 0.32), (11, 0.55)))
+    pole = (f'<path d="M 10 -112 L 70 -120" stroke="{brass}" stroke-width="7" stroke-linecap="round"/>'
+            + glow
+            + shape(P, "M 70 -134 L 86 -134 L 88 -106 L 68 -106 Z", "#B8862E", 2.5)
+            + f'<rect x="73" y="-129" width="10" height="17" fill="{lamp}"/>'
+            + f'<path d="M 70 -134 L 78 -144 L 86 -134" fill="{brass}" stroke="#2B2010" stroke-width="2"/>'
+            + circ(P, 14, -112, 7, skin, 2) + circ(P, 48, -117, 7, skin, 2))
+    out.append(rot(-q["arm"] * 0.12, 14, -112, f'<g transform="translate({f(q["reach"] * 3)} 0)">{pole}</g>'))
+    for k in range(3):  # bright coins dripping from the pockets
         y = -70 + ((q["puff"] * 50 + k * 17) % 50)
-        out.append(f'<ellipse cx="{-14 + k * 14}" cy="{f(y)}" rx="4" ry="3" fill="{brass}" stroke="#2B2010" stroke-width="1"/>')
-    return "".join(out)
+        out.append(f'<ellipse cx="{-14 + k * 14}" cy="{f(y)}" rx="5" ry="4" fill="{lamp}" stroke="#6A4A10" stroke-width="1.5"/>')
+    # lying down it would leave the canvas, so it shrinks back towards 1x and slides along its length
+    d = q["down"]
+    return f'<g transform="translate({f(-16 - 50 * d)} {f(46 * d)}) scale({f(1.2 - 0.2 * d)})">{"".join(out)}</g>'
 
 
 def _gloam(P: Paint, q: dict, phase: int) -> str:

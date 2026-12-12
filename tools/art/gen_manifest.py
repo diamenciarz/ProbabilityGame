@@ -233,6 +233,48 @@ def night1_rows() -> list[str]:
     return L
 
 
+WIRING_VFX = {
+    "enemies/brinebloat_bite": "`brinebloat_bite` resolves: gas puff along +x, turned down the line",
+    "enemies/brinebloat_surface": "A Brinebloat add surfaces: gas bubbles break the water",
+    "enemies/toll_taker_surface": "A Toll-Taker add surfaces: black water and coin glints",
+    "bosses/old_gloam_rise": "Old Gloam on the board (phase Muffled): a dome of canal water and a bronze ring",
+    "bosses/old_gloam_undertoll": "`gloam_undertoll` resolves: the canal heaves up through the flower",
+    "bosses/old_gloam_toll_ring_peal": "`gloam_toll_ring_peal` resolves: two bright rings and notes",
+}
+WIRING_SFX = {
+    "bosses/old_gloam_creak": "Old Gloam declares Clapper Swing or Toll Ring: a low groan", "bosses/old_gloam_rise": "Old Gloam on the board",
+    "bosses/old_gloam_toll_ring_peal": "`gloam_toll_ring_peal` resolves", "enemies/brinebloat_surface": "A Brinebloat add surfaces",
+}
+MUSIC = {
+    "ambience": "Bed for the whole night: canal water, wind, creaks and drips. Plays alone in a phase break and after the room clears",
+    "night": "Night 1 loop: drone, plucked bass, clockwork ticks, soft brass, the witch voice, a tubular bell on each Bell downbeat",
+    "boss": "On top of night while Old Gloam is up: toms, brass stabs, a cracked low bell on each Bell",
+    "peal": "On top of boss in phase Last Peal: fast bell arpeggios and tremolo strings",
+    "sting_cracked": "Phase break into Cracked", "sting_last_peal": "Phase break into Last Peal", "sting_defeated": "Old Gloam dies",
+}
+
+
+def ogg_len(p: Path) -> str:
+    import subprocess
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)], capture_output=True, text=True).stdout
+    return f"{float(out or 0):.1f} s"
+
+
+def night1_wiring_rows() -> list[str]:
+    L = []
+    for p in sorted((ROOT / "assets/ui/telegraphs/night1").glob("*.svg")):
+        iid = p.stem.removesuffix("_hex_outline")
+        L.append(f"| `res://assets/ui/telegraphs/night1/{p.name}` | SVG | {svg_size(p)} | hex centre (128, 148) | `{iid}`: per-hex outline (the anchor outline plus a small mark naming the attack) |")
+    for name, ev in WIRING_VFX.items():
+        L.append(f"| `res://assets/vfx/{name}.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | {ev} |")
+    for name, ev in WIRING_SFX.items():
+        L.append(f"| `res://assets/sfx/{name}.wav` | WAV, {wav_len(ROOT / 'assets/sfx' / (name + '.wav'))} | - | - | {ev} |")
+    for name, ev in MUSIC.items():
+        L.append(f"| `res://assets/music/night1/{name}.ogg` | OGG Vorbis stereo, {ogg_len(ROOT / 'assets/music/night1' / (name + '.ogg'))} | - | - | {ev} |")
+    L.append("| `res://data/art/night1_art.tres` | NightArt | - | - | The Night 1 art table (see Night 1 wiring) |")
+    return L
+
+
 def svg_size(p: Path) -> str:
     m = re.search(r'width="([\d.]+)" height="([\d.]+)"', p.read_text())
     return f"{float(m.group(1)):g} × {float(m.group(2)):g}" if m else "?"
@@ -275,6 +317,7 @@ def main() -> None:
                     L.append(f"| `res://{d}/{fr.name}` | PNG, {anim} frame {k} | 256 × 296 | feet (128, 232) | {ev} |")
     L += extra_rows()
     L += night1_rows()
+    L += night1_wiring_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
         stem = p.stem
         anchor = next((a for a in TEL_EVENT if stem.startswith(a)), None)
@@ -309,7 +352,7 @@ def main() -> None:
         f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. "
           "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. "
           "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE
     (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
     print("manifest written")
 
@@ -377,7 +420,7 @@ SIGNAL_WIRING = [
 
 # The game-feel layer (ui/feel/game_feel.gd) and Night 1 content.
 NIGHT1_WIRING = [
-    "## Game feel and Night 1 wiring", "",
+    "## Game feel wiring", "",
     "`GameFeel` (`ui/feel/game_feel.gd`) is a node the fight screen creates. It reads every number from `data/feel/game_feel.tres` (`GameFeelTuning`), which holds exactly the values in [The First Night](../campaign/first-night.md) section 1. Sounds go through its five priority layers (voice limits, ducking, the repeat rule); `sound_layers` in the tuning file names the layer of each file, and unnamed files are layer 2 (yours) or 4 (others').", "",
     "| Trigger (BattleEvent or state) | Files |",
     "|---|---|",
@@ -387,14 +430,50 @@ NIGHT1_WIRING = [
     "| `ENRAGED`, `SLOT_JAMMED`; `COMMAND_REJECTED` | `sfx/feel/drawback_paid.wav`; `sfx/feel/card_reject.wav` |",
     "| `UNIT_DIED` | by tier: `vfx/feel/kill_fodder.tscn`, `kill_standard.tscn`, `kill_elite.tscn`, or `citizen_saved.tscn` for citizens; `sfx/feel/kill_fodder.wav`, `kill_elite.wav`, `citizen_saved.wav` |",
     "| `BATTLE_ENDED` win | room-clear steps (section 1.9), `sfx/feel/room_clear_chord.wav` |",
-    "| Old Gloam on the board | `sprites/enemies/old_gloam/<phase>_frames.tres` (swap the SpriteFrames at each phase break), `ui/telegraphs/old_gloam/boss_footprint.svg` under it, `ui/hud/boss_phase_icon_<n>.svg` and `boss_hp_notch.svg` on the boss bar |",
-    "| Old Gloam phase break | `vfx/bosses/old_gloam_phase2.tscn` or `old_gloam_phase3.tscn`, `sfx/bosses/old_gloam_phase2.wav` or `old_gloam_phase3.wav`; `GameFeel.boss_phase_break(id)` (80 ms hit-stop, tier 3 shake) |",
+    "| Old Gloam on the board | `sprites/enemies/old_gloam/<phase>_frames.tres` (`NightArtDirector` swaps the SpriteFrames on `PHASE_CHANGED`), `ui/telegraphs/old_gloam/boss_footprint.svg` under it, `ui/hud/boss_phase_icon_<n>.svg` and `boss_hp_notch.svg` on the boss bar |",
+    "| `PHASE_CHANGED` (Old Gloam's phase break) | `vfx/bosses/old_gloam_phase2.tscn` or `old_gloam_phase3.tscn`, `sfx/bosses/old_gloam_phase2.wav` or `old_gloam_phase3.wav`; GameFeel's 80 ms hit-stop on the boss and tier 3 shake |",
     "| Toll Ring, Clapper Swing, Clapper Snap, Undertoll | `ui/telegraphs/old_gloam/toll_ring_*` (safe centre drawn with `toll_ring_safe_centre.svg`), `clapper_swing_*` (aimed line of 3), `warning_ring_snap.svg` on the Snap badge, `dread_marked_flower7_*` with `warning_ring_slow_outer.svg` for the Undertoll; `vfx/bosses/old_gloam_toll_ring.tscn`, `old_gloam_clapper.tscn`; `sfx/bosses/old_gloam_*.wav` |",
     "| Old Gloam dies | `vfx/bosses/old_gloam_death.tscn`, `sfx/bosses/old_gloam_death.wav`; the room clear runs 1.0 s of slow motion first |",
     "| Brinebloat | `vfx/enemies/brinebloat_swell.tscn` and `sfx/enemies/brinebloat_swell.wav` while it swells, `brinebloat_burst` (VFX and SFX) when it bursts, `sfx/enemies/brinebloat_spit.wav` on its adjacent attack |",
     "| Toll-Taker | `sfx/enemies/toll_taker_coins.wav` on declare, `vfx/enemies/toll_taker_strike.tscn` and `sfx/enemies/toll_taker_strike.wav` when its line of 4 resolves |",
     "",
 ]
+
+
+# The Night 1 art table (data/art/night1_art.tres), generated by gen_night1.py.
+def _table_section() -> list[str]:
+    import gen_night1 as g
+    L = ["## Night 1 wiring", "",
+         "`data/art/night1_art.tres` (`NightArt`, `ui/fight/night_art.gd`) maps every intent id and boss phase id in `data/enemies/brinebloat.tres`, `toll_taker.tres` and `old_gloam.tres` to its files. "
+         "The board draws an intent's `hex_outline` and `hex_fill` instead of the anchor's own files, the `centre` file on the hex a ring surrounds and the `badge_ring` file around the order badge. "
+         "`NightArtDirector` (`ui/fight/night_art_director.gd`) plays the rest from the fight's events. Names are relative to `ui/telegraphs/`, `vfx/`, `sfx/` and `ui/hud/`; a missing entry or file falls back to the generic art. "
+         "A test checks that every id in the enemy data has an entry and that every file exists.", "",
+         "| Intent id | Telegraph | Declare | Resolve |", "|---|---|---|---|"]
+    for iid, a in g.ART_TABLE["intents"].items():
+        tel = f"`{a['hex_outline']}`, `{a['hex_fill']}`" + (f", centre `{a['centre']}`" if "centre" in a else "") + (f", badge `{a['badge_ring']}`" if "badge_ring" in a else "")
+        L.append(f"| `{iid}` | {tel} | {('`sfx/' + a['declare_sfx'] + '`') if 'declare_sfx' in a else 'generic'} | `vfx/{a['resolve_vfx']}` ({'at the monster, turned down the line' if a['aim'] == 'line' else 'at the middle of the hexes'}), `sfx/{a['resolve_sfx']}` |")
+    L += ["", "| Phase id (`PHASE_CHANGED` key) | Sprite | Effect and sound | Music |", "|---|---|---|---|"]
+    for pid, a in g.ART_TABLE["phases"].items():
+        mus = f"`{a['music']}` layer" + (f", sting `{a['sting'].removeprefix('res://assets/')}`" if "sting" in a else "")
+        L.append(f"| `{pid}` | `{a['frames'].removeprefix('res://assets/')}`, HUD `{a['icon']}` | `vfx/{a['enter_vfx']}`, `sfx/{a['enter_sfx']}` | {mus} |")
+    L += ["", "| Monster | Events and files |", "|---|---|"]
+    ev = {"surface": "`SURFACED`", "burst": "`BURST`", "swell": "Proving applied", "death": "`UNIT_DIED`"}
+    for eid, a in g.ART_TABLE["enemies"].items():
+        parts = []
+        for k, label in ev.items():
+            files = [f"`{('vfx/' if kk.endswith('_vfx') else 'sfx/' if kk.endswith('_sfx') else '')}{v.removeprefix('res://assets/')}`"
+                     for kk, v in a.items() if kk.startswith(k + "_")]
+            if files:
+                parts.append(f"{label}: " + ", ".join(files))
+        if "footprint" in a:
+            parts.append(f"under it while alive: `{a['footprint']}`")
+        L.append(f"| `{eid}` | {'; '.join(parts)} |")
+    L += ["", "**Music.** `NightMusic` (`ui/audio/night_music.gd`) plays the four stems together on the Music bus (its own volume in Settings, Audio). "
+          "They are 96 BPM, so one Bell (5 s) is 8 beats, 2 bars of 4/4, and the loop is 20 Bells (100 s); `NightMusic.BELL_SECONDS` and `BPM` hold the timing. "
+          "Ambience and night play all night; the boss layer fades in while Old Gloam is up and the peal layer in its Last Peal phase. "
+          "A phase break plays the phase's sting, cuts to the ambience, and brings the layers back on the first Bell downbeat at least one Bell later. "
+          "GameFeel's layer-5 ducking (a Dread declare ducks music 6 dB for 500 ms, warnings 4 dB, your own sounds 2 dB) is applied on top.", ""]
+    return L
 
 
 def shape_origins() -> dict[str, str]:
@@ -407,6 +486,8 @@ def shape_origins() -> dict[str, str]:
         out[name] = f"{ox:g}, {oy:g}"
     return out
 
+
+NIGHT1_TABLE = _table_section()
 
 if __name__ == "__main__":
     main()

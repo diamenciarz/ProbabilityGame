@@ -96,9 +96,9 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 
 **Both classes and the fight**
 
-- **Difficulty**: fights feel easy for now on purpose, until the rest of the anti-spam rules (Dread intents and Guards) are in the core.
+- **Dread, Stagger, Brace, Riposte and Barnacle** are live. A Dread intent Staggers a hero who is not Braced.
 - **Drawbacks** are all in the core, and the aiming preview shows what each would cost before you commit (core rules 5.8).
-- **Enemies**: Dread intents (Stagger, Brace) and the Riposte and Barnacle guards are not in the core yet, so no enemy uses them.
+- **Enemies**: the Bell-Jar Abbess uses a Slow Dread flower and Riposte after her Snap; the Dredger uses Dread Undertow and Barnacle 4; the Drowned Citizen uses Riposte when no hero is in reach; the Lamprey uses Barnacle 3.
 - **Sockets** are filled by the core's auto-fill rule (core rules 5.3); the faces a card will use are ringed in the Tray while you aim. Picking faces by hand is not in the slice.
 - A **Star** clicked in the Tray is tapped as Ward; right-click it to Move with it.
 

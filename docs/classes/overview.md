@@ -49,7 +49,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Hand:** 4 slots. Why: one hand holds the pole; each card is placed with care around the lamps.
 - **Keepsake:** Light a Lamp (Calls). Why: every other card needs lamps on the board, so the lamp is never out of reach.
 - **Summon, Light a Lamp** (Calls, 10 s): place a lamp on an empty hex within 3. [E:Gaslight]: the lamp has 8 HP.
-- **Active, Arc the Wick** (Arts, 4 s): flame runs along a straight line between you and a lamp, or between two lamps (up to 6 hexes): 2 damage to every unit on it, allies included. [P] adds pips to the damage. [E:Gaslight]: applies Exposed (which the next lamp-adjacent hit cashes in). **Jam 2.**
+- **Active, Arc the Wick** (Arts, 4 s): flame runs along a straight line between you and a lamp, or between two lamps (up to 6 hexes): 1 damage to every unit on it, allies included. [P] adds pips to the damage. [E:Gaslight]: applies Exposed (which the next lamp-adjacent hit cashes in). **Jam 2.**
 - **Passive, Pilot Flame** (Rites, 8 s, lasts 2 Bells): lamps affect monsters within 2 hexes instead of 1 and add 1 Pressure at each Bell to every monster in range. [E:Steam]: lasts 1 more Bell. **Recoil 1.**
 - **Plays differently:** never aims at monsters directly. Builds a geometry of lamps, then waits for monsters to walk onto the lines, and must keep allies off them.
 
@@ -169,7 +169,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Move, Drag Under** (3 s; Corruption +1): sink and surface on a free hex within 4 that is canal, beside the canal, or beside a Proving unit, which gains 1 Proving. [M]: range 6.
 - **Hand:** 4 slots. Why: the canal took half of them: fewer cards, harder hits.
 - **Keepsake:** none, fully drawn. Why: the deep gives what it wants, when it wants.
-- **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 4 damage. [P] adds pips. [E:Ink]: Blot it. **Corruption +1.**
+- **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 3 damage. [P] adds pips. [E:Ink]: Blot it. **Corruption +1.**
 - **Passive, Let It In** (Rites, 10 s, lasts 2 Bells): gain 2 Corruption now. Your hits apply 1 Proving. Heal 1 whenever a Proving unit within 2 hexes dies.
 - **Combo, Spore Bloom** (Calls, 10 s). Needs [E:Ferment]. Every monster within 2 hexes bursts its Proving now as if it had died (they survive; Proving is removed). [Crack]: radius 3. **Corruption +2.**
 - **Plays differently:** manages a meter that rises with bad luck. Hits harder the closer it gets to losing control, and its bursts hurt anyone standing too close. The serious heart of the cast.

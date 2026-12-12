@@ -558,7 +558,7 @@ Bell 3 (t = 12.0). Lamprey #1 aims a line of 3 at the Affineur. A Choir Singer s
 
 - t = 12.4: Notary plays the keepsake **Amend the Clause** and rotates the Lamprey's aim 60° onto the Singer.
 - Bell 4 (t = 16.0): Lamprey #1 hits the Singer for 6 + 2 (amended) = 8, pushing it 1; the Singer survives on 2. **Turnabout**: both heroes gain a Star, and the Notary gains a second Star from Amend the Clause. The Singer's own marked intent (#2) still resolves where it was drawn: the Affineur had already stepped clear.
-- t = 16.5: Affineur plays **Bowl** with the Star as Pips 4: the wheel rolls 3 hexes into the Lamprey for 3 + 3 + 4 = 10 damage and Curdles it.
+- t = 16.5: Affineur plays **Bowl** with the Star as Pips 4: the wheel rolls 3 hexes into the Lamprey for 4 + 3 + 4 = 11 damage and Curdles it.
 - t = 16.9: Notary plays **Quill Flick** (Arts, 3.5 s, 1 damage at range 3) with a Pips 1 face on the same Lamprey 0.4 s later: **Duet**, +2, for 4. The Lamprey (14 HP) falls. Its new intent was aimed at the Affineur, so the kill is an Answer and the Quill Flick slot unlocks after 1.75 s.
 
 ### Example C: three players, the Stoker's valve and the cost of waiting
@@ -684,7 +684,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Kitchen Witch | Simmer | Rites | 10.0 | Cauldron on adj hex, 6 HP, 3 Bells | Each Bell: adj allies heal 2 and gain 1 Essence face | needs [E]: sets the element | Spoil 1 |
 | Kitchen Witch | Three-Course Supper | Calls | 12.0 | Radius 2 | Allies heal 4, Rind +3; monsters take 4 damage, Curdled, Proving +2 | needs [E:Milk], [E:Cheese], [E:Ferment] | Spoil 2 |
 | Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | Each Bell: adj monsters Exposed | [E:Gaslight]: lamp 8 HP | none |
-| Lamplighter | Arc the Wick | Arts | 4.0 | Line you–lamp or lamp–lamp, max 6 hexes | 2 damage to every unit on the line | [P]: + value; [E:Gaslight]: Exposed | Jam 2 |
+| Lamplighter | Arc the Wick | Arts | 4.0 | Line you–lamp or lamp–lamp, max 6 hexes | 1 damage to every unit on the line | [P]: + value; [E:Gaslight]: Exposed | Jam 2 |
 | Lamplighter | Pilot Flame | Rites | 8.0 | All lamps, 2 Bells | Lamp radius 2; +1 Pressure per Bell to monsters in radius | [E:Steam]: +1 Bell | Recoil 1 |
 | Lockkeeper | Open the Sluice | Arts | 4.0 | Line of 4 from you | Push every unit 1 along the line; 1 damage per hex moved; a non-Canal-born unit pushed 2+ hexes is knocked down (its live intent is cancelled) | [M]: +1 push each; [E:Brine]: Salted | Kick 1 |
 | Lockkeeper | High Water | Rites | 10.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [P] 4+: 5 hexes | Exhaust (Brine die) |
@@ -708,7 +708,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star also deals 3 damage to a monster within 4 (collecting the debt) | [P] 3+: 2 faces | none |
 | Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell | Exhaust (Ink die) |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6) and a monster within 4 takes damage equal to the Pips gained; 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
-| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 4 damage | [P]: + value; [E:Ink]: Blotted | Corruption +1 |
+| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 3 damage | [P]: + value; [E:Ink]: Blotted | Corruption +1 |
 | Half-Drowned | Let It In | Rites | 10.0 | Self, 2 Bells | +2 Corruption; hits apply Proving 1; heal 1 per Proving death within 2 | none | none |
 | Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | Every monster bursts its Proving (survives, Proving removed) | needs [E:Ferment]; [Crack]: radius 3 | Corruption +2 |
 
@@ -735,10 +735,10 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Brace | Arts | basic | 5.0 | Gain 4 Ward (braces against Dread); [W]: +2 more |
 | Construct | Calls | basic | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
 | Lunge | Arts | advanced | 5.0 | Move 1 hex (not your class Move), then 2 damage to an adj unit; [P]: + value |
-| Heavy Swing | Arts | advanced | 6.0 | 4 damage to 1 adj unit, push 1; [P]: + value; **Enrage** |
+| Heavy Swing | Arts | advanced | 6.0 | 3 damage to 1 adj unit, push 1; [P]: + value |
 | Second Wind | Rites | advanced | 8.0 | 2 Bells: heal 1 at each Bell, −1 damage per hit taken |
 | Keen Eye | Rites | advanced | 10.0 | 2 Bells: your hits deal +1 damage |
-| Brass Hound | Calls | advanced | 10.0 | Summon, 8 HP, 3 Bells; each Bell move 2 and 2 damage to 1 adj monster; **Jam 3** |
+| Brass Hound | Calls | advanced | 10.0 | Summon, 8 HP, 3 Bells; each Bell move 2 and 2 damage to 1 adj monster |
 | Flash Powder | Calls | advanced | 8.0 | Every unit within 2 hexes, allies included: 1 damage and Exposed |
 
 ### 16.5 Statuses and combat values

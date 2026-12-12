@@ -43,6 +43,18 @@ func test_every_menu_screen_loads() -> void:
 		assert_eq(app.top().name, "title", "back to title after %s" % id)
 
 
+## The fight has no skid-path overlay, so Settings must not offer the toggle.
+## The gameplay key stays so a later overlay can read the stored value.
+func test_skid_path_toggle_is_hidden() -> void:
+	var screen: MenuScreen = app.push(&"settings")
+	var texts: PackedStringArray = _check_button_texts(screen)
+	assert_false(texts.has("Show skid-path previews"), "skid-path toggle stays off the settings screen")
+	assert_true(texts.has("Show drawback previews while aiming"), "the other gameplay toggles stay")
+	assert_true(app.settings.get_bool("gameplay", "skid_path_previews"), "the stored key stays, default on")
+	assert_true(app.settings.set_value("gameplay", "skid_path_previews", false), "the stored key still accepts a value")
+	await get_tree().process_frame
+
+
 func test_codex_lists_every_class_and_enemy() -> void:
 	var class_ids: PackedStringArray = _resource_ids("res://data/classes")
 	var enemy_ids: PackedStringArray = _resource_ids("res://data/enemies")
@@ -116,6 +128,16 @@ func _resource_ids(dir_path: String) -> PackedStringArray:
 			out.append(id)
 		file_name = dir.get_next()
 	dir.list_dir_end()
+	return out
+
+
+func _check_button_texts(node: Node) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var button: CheckButton = node as CheckButton
+	if button != null:
+		out.append(button.text)
+	for child: Node in node.get_children():
+		out.append_array(_check_button_texts(child))
 	return out
 
 

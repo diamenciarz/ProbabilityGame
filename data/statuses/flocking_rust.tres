@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/data/status_data.gd" id="1_x"]
+
+[resource]
+script = ExtResource("1_x")
+id = &"flocking_rust"
+display_name = "Flocking"
+harmful = false
+flock_min_adjacent = 2
+flock_damage = 2
+flock_no_bump = true
+flock_status_stacks = 2

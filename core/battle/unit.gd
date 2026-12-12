@@ -31,6 +31,12 @@ var summon_card: StringName = &""
 ## Summons: element socketed when it was placed (Simmer).
 var summon_element: StringName = &""
 var bells_left: int = 0
+## Objects spanning 2 hexes: the other segment's id (one HP pool).
+var link_id: int = -1
+## Bump status stacks set when placed (Rusted Lock Gate).
+var bump_stacks: int = 0
+## Enrage: extra damage on this monster's next intent to resolve.
+var enrage: int = 0
 var last_snap_bell: int = -1000
 var facing: int = 0
 

@@ -26,6 +26,8 @@ var face_uids: PackedInt32Array = PackedInt32Array()
 ## MOVE: the face paying the Move's cost (-1 = pick one, else the fallback).
 var face_uid: int = -1
 var star_as: Face.Kind = Face.Kind.WARD
+## PLAY_CARD: index into the card's options.
+var option: int = 0
 ## PAUSE and RESUME: player id of the sender (checked against the host).
 var player_id: int = -1
 

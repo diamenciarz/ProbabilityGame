@@ -76,7 +76,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `id`, `display_name`, `description` | | Id, name and rules text. |
 | `group` | `Group` | Category: `ARTS`, `RITES` or `CALLS`. Sets the frame and rules hooks; categories do not share cooldowns. |
 | `cooldown_seconds` | `float` | The card's own cooldown. Playing it locks its hand slot for this long (half as long when it answers a live intent), then the slot draws again. |
-| `target` | `Target` | `SELF`, `UNIT`, `ALLY_OR_SELF`, `LINE`, `RADIUS`, `ADJACENT` or `EMPTY_HEX`. |
+| `target` | `Target` | `SELF` (with a chosen direction for cards that need one, such as Whistle), `UNIT`, `ALLY_OR_SELF`, `LINE`, `RADIUS`, `ADJACENT`, `EMPTY_HEX` (for a 2-hex object, the second hex goes on the chosen side, preferring hexes beside the player) or `HEX` (any hex in range; a card that floods needs a street hex beside a canal). A Rite aimed at a hex runs on its player. |
 | `range_hexes` | `int` | Range in hexes. |
 | `area` | `int` | Line length or radius for `LINE` and `RADIUS`. |
 | `gauge_min` | `int` | Gauge needed to play. |
@@ -85,6 +85,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `rite_status` | `StatusData` | Rites: the status the Rite applies while it runs. |
 | `duration_bells` | `int` | Rites: how many Bells it runs. |
 | `summon` | `SummonData` | The unit or object placed (Calls, or a Rite such as Simmer, which then lasts while its object stands). |
+| `options` | `PackedStringArray` | Choices made when playing (Adjust the Odds: `flip`, `reroll`, `gift`). The play command's `option` picks one; effects with a matching `option` apply. |
 | `drawbacks` | `Array[DrawbackData]` | Drawback keywords (core rules 5.8), at most 2. |
 | `upgrade` | `CardData` | Optional hand-made upgraded version used by the Workshop. |
 | `icon` | `Texture2D` | Optional icon. |
@@ -102,6 +103,8 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `add_pips_to_damage` | Pips add to the card's damage. |
 | `apply_face_element` | The face's element is applied to targets. |
 | `bonus_push`, `bonus_area`, `bonus_bells`, `bonus_summon_hp` | Bonuses when filled. |
+| `bonus_tosses` | Extra coin tosses, keeping the best (Double or Nothing). |
+| `bonus_bump_stacks` | Extra stacks of the placed object's Bump status (Rusted Lock Gate). |
 | `rotation_up_to` | Raises a chosen rotation's limit to at least this many steps. |
 | `rite_status_override` | A different Rite status when filled. |
 | `effects` | Extra effects when filled. |
@@ -116,10 +119,14 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 | --- | --- |
 | `SPOIL` | After the sockets are filled, the `amount` oldest Tray faces are discarded. |
 | `JAM` | The next hand slot to the right (the last slot jams the first) is locked for at least `amount` seconds; its card stays. A Move's Jam falls on the first slot. |
+| `ENRAGE` | Each monster the card hits gains `amount` on its next intent to resolve. A cancelled intent clears it. |
+| `RECOIL` | The player takes `amount` damage; Ward and Rind absorb it. |
+| `EXHAUST` | The class group's die attuned to `element` sits out that group's next roll. |
+| `CORRUPTION` | The player's gauge rises by `amount`. |
 
 ### EffectData
 
-`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), and `requires_elements` (the effect applies only when a filled Essence socket or a socketed element is one of these, as for Ladle Lob's butter). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped.
+`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER`, `EARLY_BELL`, `DOUBLE_OR_NOTHING`, `FLOOD`, `GAUGE_ADD`, `MOVE_SUMMONS` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), `option` (the effect applies only when the player chose that option of the card) and `requires_elements` (the effect applies only when a filled Essence socket or a socketed element is one of these, as for Ladle Lob's butter). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped.
 
 ## ClassData
 
@@ -155,20 +162,20 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 
 ### GaugeData
 
-`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and the damage dealt when the gauge is full.
+`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit, hitting anyone, cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points.
 
 ## Elements, statuses and combos
 
 - **ElementData** (`data/elements/`): `status` (the status the element applies), `ally_heal` and `ally_rind` (the effect on an ally hero instead).
-- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell, and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction, cooldown speed, heal per Bell, damage dealt bonus and terrain rules. Each flag is documented in the script.
+- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell, and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction, cooldown speed, heal per Bell, damage dealt bonus and terrain rules. Statuses on a player can also change their summons (`summon_radius_bonus` and `summon_extra_status` for lamps, the `flock_*` fields for Flocking: summons beside enough of their own kind ignore Bumps and attack harder), add a status to every unit their cards damage (`hits_apply_status`), or heal them when a unit with a given status dies nearby (`heal_on_death_of`). Each flag is documented in the script.
 - **ElementData** also has `melts_butter` (heat: a hit of the element melts butter on the hex; Steam).
 - **ComboData** (`data/combos/`): `primer` (the element whose lasting status must be on the target), `detonator` (the element of the hit that fires it), `keeps` (statuses left after the combo) and `effects`. A detonator landing first just applies its status, and a primer landing after it fizzles (`COMBO_FIZZLED`).
 
 ## Enemies, summons and encounters
 
-- **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`.
+- **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`, and a `status` with `status_stacks` applied to every unit hit (a lamb's Corroded). Objects that block lines stop aimed intents behind them.
 - **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `elite`, `intent` and `snap_intent`.
-- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed).
+- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed). Lamps use `bell_status_monsters` within `bell_status_radius` (applied after statuses tick, so it lasts to the next Bell) and `melts_butter_adjacent`. Objects can span 2 hexes with one HP pool (`span`), block lines (`blocks_lines`), hit adjacent monsters when placed (`land_damage_adjacent_monsters`), and punish units bumped into them (`bump_extra_damage`, `bump_status`, `bump_status_stacks`).
 - **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use.
 - **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `wellsprings`, `hero_spawns` and `monster_spawns`.
 - **ModifierData** (`data/modifiers/`): `kind` (`OMEN`, `EASING`, `BURDEN`, `BOON`), `reward_percent`, and the rule overrides it applies (Bell length, game speed, cooldown percent, max HP percent, revive rules, friendly damage and others).

@@ -10,3 +10,5 @@ max_hp = 8
 duration_bells = 0
 move = 0
 cap = 2
+blocks_lines = true
+land_damage_adjacent_monsters = 2

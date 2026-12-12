@@ -17,6 +17,8 @@ var butter: Dictionary[Vector2i, int] = {}
 var butter_owner: Dictionary[Vector2i, int] = {}
 var butter_order: Dictionary[Vector2i, int] = {}
 var _parents: Dictionary[Vector2i, Vector2i] = {}
+## Flooded street hexes (High Water): hex -> Bells left. They are canal until then.
+var flood: Dictionary[Vector2i, int] = {}
 
 
 func _init(p_arena: ArenaData) -> void:
@@ -56,6 +58,42 @@ func is_water(h: Vector2i) -> bool:
 func is_solid(h: Vector2i) -> bool:
 	var c: Cell = cell(h)
 	return c == Cell.NONE or c == Cell.WALL
+
+
+## Changes a hex's terrain (flooding).
+func set_cell(h: Vector2i, c: Cell) -> void:
+	if _cells.has(h):
+		_cells[h] = c
+
+
+## Whether an object on `h` blocks lines (Rusted Lock Gate, cheese wheel).
+func blocks_line(h: Vector2i) -> bool:
+	var v: Unit = unit_at(h)
+	return v != null and v.summon != null and v.summon.blocks_lines
+
+
+func beside_canal(h: Vector2i) -> bool:
+	for d: int in 6:
+		if is_water(h + HexCoord.DIRECTIONS[d]):
+			return true
+	return false
+
+
+## Up to `count` connected street hexes beside a canal, starting at `start`
+## (High Water), in breadth-first order. Empty if `start` does not qualify.
+func flood_hexes(start: Vector2i, count: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if cell(start) != Cell.STREET or not beside_canal(start):
+		return out
+	out.append(start)
+	var i: int = 0
+	while i < out.size() and out.size() < count:
+		for d: int in 6:
+			var n: Vector2i = out[i] + HexCoord.DIRECTIONS[d]
+			if out.size() < count and not out.has(n) and cell(n) == Cell.STREET and beside_canal(n):
+				out.append(n)
+		i += 1
+	return out
 
 
 func unit_at(h: Vector2i) -> Unit:
@@ -168,7 +206,8 @@ static func line_direction(from: Vector2i, to: Vector2i) -> int:
 	return -1
 
 
-## Hexes from `origin` along `direction` for up to `length`, stopping at walls.
+## Hexes from `origin` along `direction` for up to `length`, stopping at walls
+## and after an object that blocks lines.
 func line(origin: Vector2i, direction: int, length: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var h: Vector2i = origin
@@ -177,4 +216,6 @@ func line(origin: Vector2i, direction: int, length: int) -> Array[Vector2i]:
 		if is_solid(h):
 			break
 		out.append(h)
+		if blocks_line(h):
+			break
 	return out

@@ -1,0 +1,342 @@
+extends GutTest
+## Signature cards from docs/classes/overview.md that need their own engine
+## support: one test per card, each loading the card from data.
+
+const BF := preload("res://tests/helpers/battle_fixture.gd")
+
+
+func _card(id: String) -> CardData:
+	return load("res://data/cards/%s.tres" % id) as CardData
+
+
+## One hero at (0, 0) holding `cards` as keepsakes, at tick 1, with a far
+## monster keeping the fight running.
+func _battle(cards: Array[CardData], a: ArenaData = null, hp: int = 20) -> Battle:
+	var b: Battle = BF.make([BF.hero_class(cards, [], 0, null, hp)], 1, a if a != null else BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	return b
+
+
+## Plays `id` now, readying its slot first. Extra command fields via `cmd`.
+func _play(b: Battle, id: StringName, target: int = -1, hex: Vector2i = Vector2i.ZERO, dir: int = 0, option: int = 0) -> void:
+	var u: Unit = b.heroes()[0]
+	for i: int in u.hero.hand.slots.size():
+		var k: CardData = u.hero.hand.keepsake_of[i]
+		if k != null and k.id == id:
+			u.hero.hand.clocks[i].reset(b.tick)
+			u.hero.hand.fill(i, b.rng)
+	u.hero.volley_count = 0
+	var cmd: BattleCommand = BattleCommand.play(0, u.id, id, target, hex, dir)
+	cmd.option = option
+	BF.act(b, cmd)
+
+
+func _rejected(b: Battle) -> String:
+	var e: BattleEvent = BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED)
+	return e.detail if e != null else ""
+
+
+func _summons(b: Battle, id: StringName) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for v: Unit in b.units:
+		if v.alive and v.summon != null and v.summon.id == id:
+			out.append(v)
+	return out
+
+
+# --- Scrap Shepherd ---------------------------------------------------------
+
+func test_whistle_moves_every_lamb_and_bumps() -> void:
+	var b: Battle = _battle([_card("whistle"), _card("wind_a_lamb")])
+	var u: Unit = b.heroes()[0]
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
+	_play(b, &"wind_a_lamb", -1, Vector2i(0, 1))
+	var lambs: Array[Unit] = _summons(b, &"tin_lamb")
+	assert_eq(lambs.size(), 2)
+	var wall: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 1))
+	_play(b, &"whistle", -1, Vector2i.ZERO, 0)
+	assert_eq(lambs[0].hex, Vector2i(3, 0), "moves 2 east")
+	assert_eq(lambs[1].hex, Vector2i(1, 1), "runs into the monster after 1")
+	assert_eq(lambs[1].hp, 2, "Bump 1 for the hex it could not move")
+	assert_eq(wall.hp, 29)
+	b.give_face(u, Face.Kind.MOTION)
+	_play(b, &"whistle", -1, Vector2i.ZERO, 3)
+	assert_eq(lambs[1].hex, Vector2i(-2, 1), "[M]: 3 hexes west")
+	assert_eq(lambs[0].hex, Vector2i(1, 0), "stopped by the Shepherd")
+	assert_eq(lambs[0].hp, 2)
+
+
+func test_flocking_lambs_nibble_harder_and_ignore_bumps() -> void:
+	var b: Battle = _battle([_card("wind_a_lamb"), _card("flocking")])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	b.give_face(u, Face.Kind.ESSENCE, 0, &"rust")
+	_play(b, &"flocking")
+	assert_true(u.has_status(&"flocking_rust"), "[E:Rust] picks the Corroded 2 version")
+	assert_false(u.hero.hand.clocks[0].is_ready(), "Jam 3 locks the next slot (wrapping to the first)")
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, -1))
+	_play(b, &"wind_a_lamb", -1, Vector2i(0, 1))
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
+	var flocked: Unit = b.board.unit_at(Vector2i(1, 0))
+	b._bump(flocked, null, 2, u.id, &"bump")
+	assert_eq(flocked.hp, 3, "no Bump damage while flocked")
+	var alone: Unit = b.board.unit_at(Vector2i(1, -1))
+	b._bump(alone, null, 1, u.id, &"bump")
+	assert_eq(alone.hp, 2, "a lamb beside only 1 other still Bumps")
+	BF.advance_to(b, 121)
+	assert_eq(m.hp, 28, "the lamb beside 2 others nibbles for 2")
+	assert_eq(m.stacks(&"corroded"), 1, "Corroded 2 from the nibble, less 1 decay at the Bell")
+
+
+# --- Bellringer --------------------------------------------------------------
+
+func test_early_bell_rings_the_next_bell_early() -> void:
+	var b: Battle = _battle([_card("early_bell"), BF.strike()])
+	var u: Unit = b.heroes()[0]
+	BF.advance_to(b, 10)
+	_play(b, &"early_bell")
+	assert_eq(_rejected(b), "needs socket 0")
+	b.give_face(u, Face.Kind.PIPS, 2)
+	b.give_face(u, Face.Kind.WARD)
+	var t: int = b.tick
+	_play(b, &"early_bell")
+	assert_eq(b.next_bell_tick, t + 45, "1.5 s from now")
+	assert_eq(u.hero.hand.clocks[1].remaining, 120 * GroupState.SCALE, "Jam 4 on the next slot")
+	BF.advance_to(b, t + 46)
+	assert_eq(b.bell_index, 1)
+	assert_eq(b.next_bell_tick, t + 45 + 120, "Bells continue every 4 s from that one")
+
+
+# --- Notary of the Deep ------------------------------------------------------
+
+func test_amend_the_clause_enrages_the_blotted_monster() -> void:
+	var b: Battle = _battle([_card("amend_the_clause")])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+	BF.advance_to(b, 121)
+	_play(b, &"amend_the_clause", m.id)
+	assert_eq(m.enrage, 3, "Enrage: its next intent deals +3")
+	assert_eq(BF.last_of(b, BattleEvent.Type.ENRAGED).target, m.id)
+	BF.advance_to(b, 241)
+	assert_eq(u.hp, u.max_hp, "the amended intent misses the Notary")
+	assert_eq(m.enrage, 0)
+
+
+# --- Underwriter -------------------------------------------------------------
+
+func test_adjust_the_odds_flip_reroll_or_gift() -> void:
+	var adjust: CardData = _card("adjust_the_odds")
+	assert_eq(adjust.options, PackedStringArray(["flip", "reroll", "gift"]))
+	var b: Battle = BF.make([BF.hero_class([adjust]), BF.hero_class()], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	var crack: Face = b.give_face(u, Face.Kind.CRACK)
+	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 0)
+	assert_eq(crack.kind, Face.Kind.STAR, "Flip: a Crack becomes a Star")
+	assert_eq(m.hp, 27, "and collects the debt")
+	u.hero.tray.clear()
+	var gift: Face = b.give_face(u, Face.Kind.PIPS, 2)
+	_play(b, &"adjust_the_odds", ally.id, Vector2i.ZERO, 0, 2)
+	assert_not_null(ally.hero.find_face(gift.uid), "Gift: the face moves to the ally")
+	u.hero.tray.clear()
+	var die: DiceData = BF.die(["6"])
+	var low: Face = b.give_face(u, Face.Kind.PIPS, 1)
+	low.die = die
+	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 1)
+	assert_eq(low.pips, 6, "Reroll: rolled again on its die")
+	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 3)
+	assert_eq(_rejected(b), "no such option")
+
+
+func test_double_or_nothing_heads_and_tails() -> void:
+	var seen_heads: bool = false
+	var seen_tails: bool = false
+	for seed_value: int in range(1, 30):
+		var b: Battle = BF.make([BF.hero_class([_card("double_or_nothing")])], seed_value, BF.arena(6))
+		b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+		BF.advance_to(b, 1)
+		var u: Unit = b.heroes()[0]
+		var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+		var three: Face = b.give_face(u, Face.Kind.PIPS, 3)
+		var one: Face = b.give_face(u, Face.Kind.PIPS, 1)
+		var four: Face = b.give_face(u, Face.Kind.PIPS, 4)
+		_play(b, &"double_or_nothing", u.id)
+		var heads: bool = BF.last_of(b, BattleEvent.Type.COIN_TOSSED).amount == 1
+		if heads:
+			seen_heads = true
+			assert_eq([three.pips, one.pips, four.pips], [6, 2, 6], "doubled, max 6")
+			assert_eq(m.hp, 30 - (3 + 1 + 2), "a monster takes the Pips gained")
+			assert_eq(u.hp, u.max_hp)
+		else:
+			seen_tails = true
+			assert_eq([three.pips, four.pips], [1, 2], "halved")
+			assert_null(u.hero.find_face(one.uid), "0 is discarded")
+			assert_eq(u.hp, u.max_hp - 2, "tails: Recoil 2")
+			assert_eq(m.hp, 30)
+		if seen_heads and seen_tails:
+			break
+	assert_true(seen_heads and seen_tails)
+
+
+# --- Lockkeeper --------------------------------------------------------------
+
+func _canal_arena() -> ArenaData:
+	var a: ArenaData = BF.arena(6)
+	for q: int in range(-6, 4):
+		a.canal.append(Vector2i(q, 3))
+	return a
+
+
+func test_high_water_floods_and_drowns() -> void:
+	var b: Battle = _battle([_card("high_water")], _canal_arena())
+	var u: Unit = b.heroes()[0]
+	var small: Unit = b.spawn_monster(BF.enemy(5), Vector2i(1, 2))
+	var big: Unit = b.spawn_monster(BF.enemy(30), Vector2i(-1, 2))
+	_play(b, &"high_water", -1, Vector2i(0, 0))
+	assert_eq(_rejected(b), "not beside the canal")
+	_play(b, &"high_water", -1, Vector2i(0, 2))
+	for h: Vector2i in [Vector2i(0, 2), Vector2i(1, 2), Vector2i(-1, 2)]:
+		assert_eq(b.board.cell(h), Board.Cell.CANAL, "%s floods" % h)
+	assert_eq(b.board.flood.size(), 3)
+	assert_false(small.alive, "a small monster drowns")
+	assert_eq(big.hp, 27, "canal damage")
+	assert_eq(b.board.cell(big.hex), Board.Cell.STREET, "climbs out")
+	assert_true(u.hero.group(&"class_dice").exhausted.has(&"brine"), "Exhaust (Brine die)")
+	BF.advance_to(b, 241)
+	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.CANAL)
+	BF.advance_to(b, 361)
+	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.STREET, "dry after 3 Bells")
+
+
+func test_high_water_pips_floods_five() -> void:
+	var b: Battle = _battle([_card("high_water")], _canal_arena())
+	var u: Unit = b.heroes()[0]
+	b.give_face(u, Face.Kind.PIPS, 4)
+	_play(b, &"high_water", -1, Vector2i(0, 2))
+	assert_eq(b.board.flood.size(), 5)
+
+
+func test_rusted_lock_gate_spans_two_hexes_blocks_and_corrodes() -> void:
+	var b: Battle = _battle([_card("rusted_lock_gate")])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], 5)), Vector2i(3, 0))
+	BF.advance_to(b, 121)
+	var it: Intent = b.live_intents_of(m)[0]
+	assert_true(b.intent_hexes(it).has(Vector2i(0, 0)), "aimed at the hero")
+	_play(b, &"rusted_lock_gate", -1, Vector2i(1, 0), 0)
+	var gate: Array[Unit] = _summons(b, &"rusted_lock_gate")
+	assert_eq(gate.size(), 2, "2 hexes")
+	assert_eq(gate[1].hex, Vector2i(1, -1), "the second hex stays beside the Lockkeeper")
+	assert_false(b.intent_hexes(it).has(Vector2i(0, 0)), "the gate blocks the line")
+	BF.advance_to(b, 241)
+	assert_eq(u.hp, u.max_hp)
+	assert_eq(gate[0].hp, 5, "the gate took the hit")
+	assert_eq(gate[1].hp, 5, "one HP pool")
+	var pushed: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	b._push(pushed, 3, 1, u.id)
+	assert_eq(pushed.hp, 28, "Bump 1 + 1 extra")
+	assert_eq(pushed.stacks(&"corroded"), 1)
+	assert_eq(gate[0].hp, 4)
+
+
+# --- Lamplighter -------------------------------------------------------------
+
+func test_light_a_lamp_exposes_adjacent_monsters() -> void:
+	var b: Battle = _battle([_card("light_a_lamp")])
+	var u: Unit = b.heroes()[0]
+	var near: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	var far: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
+	b.lay_butter(u, [Vector2i(2, -1)] as Array[Vector2i])
+	_play(b, &"light_a_lamp", -1, Vector2i(2, 0))
+	assert_eq(_summons(b, &"lamp").size(), 1)
+	BF.advance_to(b, 121)
+	assert_true(near.has_status(&"exposed"), "adjacent to the lamp")
+	assert_false(far.has_status(&"exposed"))
+	assert_false(b.board.butter.has(Vector2i(2, -1)), "the lamp melts adjacent butter")
+
+
+func test_pilot_flame_widens_lamps_and_adds_pressure() -> void:
+	var b: Battle = _battle([_card("light_a_lamp"), _card("pilot_flame")])
+	var u: Unit = b.heroes()[0]
+	var far: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
+	_play(b, &"light_a_lamp", -1, Vector2i(2, 0))
+	_play(b, &"pilot_flame")
+	assert_eq(u.hp, u.max_hp - 1, "Recoil 1")
+	BF.advance_to(b, 121)
+	assert_true(far.has_status(&"exposed"), "radius 2")
+	assert_eq(far.stacks(&"pressure"), 1, "+1 Pressure per Bell")
+
+
+# --- Affineur ----------------------------------------------------------------
+
+func test_roll_out_a_wheel_lands_blocks_and_stays() -> void:
+	var b: Battle = _battle([_card("roll_out_a_wheel")])
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	_play(b, &"roll_out_a_wheel", -1, Vector2i(1, 0))
+	assert_eq(m.hp, 28, "lands for 2 on adjacent monsters")
+	assert_eq(b.board.line(Vector2i(0, 0), 0, 4), [Vector2i(1, 0)] as Array[Vector2i], "blocks lines")
+	BF.advance_to(b, 1201)
+	assert_eq(_summons(b, &"cheese_wheel").size(), 1, "stays until destroyed")
+
+
+# --- The Half-Drowned --------------------------------------------------------
+
+func _drowned(cards: Array[CardData]) -> Battle:
+	var c: ClassData = BF.hero_class(cards)
+	c.gauge = (load("res://data/classes/the_half_drowned.tres") as ClassData).gauge
+	var b: Battle = BF.make([c], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	return b
+
+
+func test_let_it_in() -> void:
+	var b: Battle = _drowned([_card("let_it_in"), BF.strike(&"strike", 2)])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	_play(b, &"let_it_in")
+	assert_eq(u.hero.gauge, 2, "gain 2 Corruption now")
+	_play(b, &"strike", m.id)
+	assert_eq(m.stacks(&"proving"), 1, "your hits apply 1 Proving")
+	u.hp = 10
+	m.hp = 1
+	_play(b, &"strike", m.id)
+	assert_false(m.alive)
+	assert_eq(u.hp, 11, "heal 1 when a Proving unit within 2 dies")
+
+
+func test_spore_bloom_bursts_proving_and_corrupts() -> void:
+	var b: Battle = _drowned([_card("spore_bloom")])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	var beside: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	b._apply_status(m, b.rules.status(&"proving"), 3, u)
+	b.give_face(u, Face.Kind.ESSENCE, 0, &"ferment")
+	_play(b, &"spore_bloom")
+	assert_true(m.alive, "it survives")
+	assert_false(m.has_status(&"proving"), "Proving is removed")
+	assert_eq(beside.hp, 27, "the burst hits adjacent units for its stacks")
+	assert_eq(u.hero.gauge, 2, "Corruption +2")
+
+
+func test_corruption_adds_arts_damage_and_takes_hold() -> void:
+	var b: Battle = _drowned([BF.strike(&"strike", 2)])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	b._gain_gauge(u, 4)
+	_play(b, &"strike", m.id)
+	assert_eq(m.hp, 26, "2 + 1 per 2 Corruption")
+	b._gain_gauge(u, 6)
+	assert_eq(u.hero.held_by, 0, "at 10 the deep takes hold at the next Bell")
+	BF.advance_to(b, 121)
+	assert_gt(u.hero.held_by, 0)
+	_play(b, &"strike", m.id)
+	assert_eq(_rejected(b), "taken hold")
+	BF.advance_to(b, 241)
+	assert_eq(m.hp, 20, "its intent hits the nearest unit for 6")
+	assert_eq(u.hero.held_by, -1)
+	assert_eq(u.hero.gauge, 0)

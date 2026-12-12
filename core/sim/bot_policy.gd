@@ -217,6 +217,11 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 		if card.group == CardData.Group.RITES:
 			if _rite_running(u, card):
 				continue
+			if _special(card):
+				var sp: Array = _special_plan(b, u, card)
+				if not sp.is_empty():
+					return [sp[1]]
+				continue
 			if card.target == CardData.Target.SELF:
 				return [BattleCommand.play(b.tick, u.id, card.id, u.id)]
 			var rite_plan: Array = _plan(b, u, card)
@@ -378,6 +383,8 @@ func _moves(card: CardData) -> bool:
 
 ## [score, command, units hit] for a card, or [] if there is no good target.
 func _plan(b: Battle, u: Unit, card: CardData) -> Array:
+	if _special(card):
+		return _special_plan(b, u, card)
 	var t: int = b.tick
 	var dmg: int = maxi(card.base_damage(), 1)
 	if card.effects.size() > 0 and card.effects[0].kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
@@ -442,6 +449,144 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 					best_hex = n
 			if best_hex != u.hex:
 				return [5, BattleCommand.play(t, u.id, card.id, -1, best_hex), [] as Array[Unit]]
+	return []
+
+
+## Cards whose play needs more than a target: a direction for the flock, a
+## canal hex, lamps on the board, an option, or a safe moment.
+func _special(card: CardData) -> bool:
+	if not card.options.is_empty():
+		return true
+	if card.summon != null and card.summon.bell_status_monsters != &"":
+		return true
+	if card.rite_status != null and (card.rite_status.summon_radius_bonus > 0 or card.rite_status.flock_min_adjacent > 0):
+		return true
+	for e: EffectData in card.effects:
+		if e.kind in [EffectData.Kind.MOVE_SUMMONS, EffectData.Kind.FLOOD, EffectData.Kind.EARLY_BELL, EffectData.Kind.DOUBLE_OR_NOTHING]:
+			return true
+	return false
+
+
+func _own_summons(b: Battle, u: Unit, lamps: bool) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for v: Unit in b.units:
+		if v.alive and v.kind == Unit.Kind.SUMMON and v.owner_id == u.id and v.summon != null:
+			if lamps == (v.summon.bell_status_monsters != &"") and (lamps or v.move > 0):
+				out.append(v)
+	return out
+
+
+func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	var t: int = b.tick
+	var foes: Array[Unit] = b.monsters()
+	if foes.is_empty():
+		return []
+	var none: Array[Unit] = []
+	if card.rite_status != null and card.rite_status.summon_radius_bonus > 0:
+		return [3, BattleCommand.play(t, u.id, card.id, u.id), none] if not _own_summons(b, u, true).is_empty() else []
+	if card.rite_status != null and card.rite_status.flock_min_adjacent > 0:
+		return [3, BattleCommand.play(t, u.id, card.id, u.id), none] if _own_summons(b, u, false).size() >= 3 else []
+	if card.summon != null:
+		# Lamps: the free street hex in range beside the most monsters.
+		var best_hex: Vector2i = u.hex
+		var best_n: int = 0
+		for h: Vector2i in b.board.hexes():
+			if HexCoord.distance_v(u.hex, h) > card.range_hexes or b.board.cell(h) != Board.Cell.STREET or b.board.unit_at(h) != null:
+				continue
+			var n: int = 0
+			for m: Unit in foes:
+				if HexCoord.distance_v(m.hex, h) <= card.summon.bell_status_radius:
+					n += 1
+			if n > best_n:
+				best_n = n
+				best_hex = h
+		return [5 * best_n, BattleCommand.play(t, u.id, card.id, -1, best_hex), none] if best_n > 0 else []
+	if not card.options.is_empty():
+		return _adjust_plan(b, u, card)
+	for e: EffectData in card.effects:
+		match e.kind:
+			EffectData.Kind.MOVE_SUMMONS:
+				var flock: Array[Unit] = _own_summons(b, u, false)
+				var best_dir: int = -1
+				var best_gain: int = 0
+				for d: int in 6:
+					var gain: int = 0
+					for v: Unit in flock:
+						gain += _nearest_distance(v.hex, foes) - _nearest_distance(v.hex + HexCoord.DIRECTIONS[d] * e.amount, foes)
+					if gain > best_gain:
+						best_gain = gain
+						best_dir = d
+				return [best_gain, BattleCommand.play(t, u.id, card.id, u.id, Vector2i.ZERO, best_dir), none] if best_dir >= 0 else []
+			EffectData.Kind.FLOOD:
+				var best_hex: Vector2i = u.hex
+				var best_n: int = 0
+				for h: Vector2i in b.board.hexes():
+					if HexCoord.distance_v(u.hex, h) > card.range_hexes:
+						continue
+					var n: int = 0
+					for fh: Vector2i in b.board.flood_hexes(h, e.amount):
+						var v: Unit = b.board.unit_at(fh)
+						if v == null:
+							continue
+						if v.team == u.team and not v.canal_walker:
+							n = -100
+						elif v.team != u.team and not v.canal_born:
+							n += 1
+					if n > best_n:
+						best_n = n
+						best_hex = h
+				return [30 * best_n, BattleCommand.play(t, u.id, card.id, -1, best_hex), none] if best_n > 0 else []
+			EffectData.Kind.EARLY_BELL:
+				# Ring early only when no hero stands in a live monster telegraph.
+				var live: bool = false
+				for it: Intent in b.intents:
+					var owner: Unit = b.unit(it.owner_id)
+					if owner == null or owner.team == u.team:
+						continue
+					live = true
+					for h: Vector2i in b.intent_hexes(it):
+						var v: Unit = b.board.unit_at(h)
+						if v != null and v.is_hero():
+							return []
+				return [5, BattleCommand.play(t, u.id, card.id, u.id), none] if live else []
+			EffectData.Kind.DOUBLE_OR_NOTHING:
+				var best: Unit = null
+				var best_pips: int = 5
+				for v: Unit in b.heroes():
+					if not v.active() or HexCoord.distance_v(u.hex, v.hex) > card.range_hexes:
+						continue
+					var pips: int = 0
+					for f: Face in v.hero.tray:
+						if f.kind == Face.Kind.PIPS:
+							pips += f.pips
+					if pips > best_pips:
+						best_pips = pips
+						best = v
+				return [best_pips, BattleCommand.play(t, u.id, card.id, best.id), none] if best != null else []
+	return []
+
+
+## Adjust the Odds: flip a Crack into a Star (collecting the debt), else gift
+## the best face to an ally in range, else reroll a low face.
+func _adjust_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	var t: int = b.tick
+	var none: Array[Unit] = []
+	var cmd: BattleCommand = null
+	for f: Face in u.hero.tray:
+		if f.kind == Face.Kind.CRACK:
+			cmd = BattleCommand.play(t, u.id, card.id, u.id)
+			cmd.option = card.options.find("flip")
+			return [8, cmd, none]
+	for v: Unit in b.heroes():
+		if v != u and v.active() and HexCoord.distance_v(u.hex, v.hex) <= card.range_hexes and not u.hero.tray.is_empty():
+			cmd = BattleCommand.play(t, u.id, card.id, v.id)
+			cmd.option = card.options.find("gift")
+			return [4, cmd, none]
+	for f: Face in u.hero.tray:
+		if f.die != null and (f.kind == Face.Kind.BLANK or (f.kind == Face.Kind.PIPS and f.pips <= 2)):
+			cmd = BattleCommand.play(t, u.id, card.id, u.id)
+			cmd.option = card.options.find("reroll")
+			return [2, cmd, none]
 	return []
 
 

@@ -1,34 +1,64 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_u6vus"]
-[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_g8rp7"]
-[ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_v67y5"]
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
 
-[sub_resource type="Resource" id="Resource_c85jo"]
-script = ExtResource("1_u6vus")
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_x")
 kind = 22
 amount = 1
 value = 3
 radius = 4
+option = 0
 
-[sub_resource type="Resource" id="Resource_ovoww"]
-script = ExtResource("1_u6vus")
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1_x")
+kind = 21
+amount = 1
+option = 1
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("1_x")
+kind = 25
+amount = 1
+option = 2
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("1_x")
 kind = 22
 amount = 1
 value = 3
 radius = 4
+option = 0
 
-[sub_resource type="Resource" id="Resource_olklv"]
-script = ExtResource("3_v67y5")
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("1_x")
+kind = 21
+amount = 1
+option = 1
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("1_x")
+kind = 25
+amount = 1
+option = 2
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("2_x")
+kind = 0
 min_pips = 3
-effects = Array[ExtResource("1_u6vus")]([SubResource("Resource_ovoww")])
+effects = Array[ExtResource("1_x")]([SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6")])
 
 [resource]
-script = ExtResource("2_g8rp7")
+script = ExtResource("3_x")
 id = &"adjust_the_odds"
 display_name = "Adjust the Odds"
-description = "Flip 1 face in your Tray or an ally's within 4. Flipping a Crack into a Star deals 3 damage to a monster within 4. [P] 3+: two faces."
+description = "Flip, Reroll or Gift one face in your Tray or in an ally's Tray within 4. Flipping a Crack into a Star also deals 3 damage to a monster within 4. [P] 3+: two faces."
+group = 0
+cooldown_seconds = 3.0
 target = 2
 range_hexes = 4
-effects = Array[ExtResource("1_u6vus")]([SubResource("Resource_c85jo")])
-sockets = Array[ExtResource("3_v67y5")]([SubResource("Resource_olklv")])
+effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_7")])
+options = PackedStringArray("flip", "reroll", "gift")

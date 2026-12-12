@@ -51,6 +51,12 @@ var monsters_killed: int = 0
 ## Building hexes at the start, and how many have fallen.
 var buildings_at_start: int = 0
 var buildings_fallen: int = 0
+## Canal-born adds that sank when a boss died. Not counted as killed.
+var monsters_fled: int = 0
+## Phase 3 of a boss: wellsprings no longer surface adds.
+var wellsprings_sealed: bool = false
+## Add-budget share per boss phase, parallel to EnemyData.phases.
+var _add_shares: Array[int] = []
 var combos_fired: int = 0
 var combos_fizzled: int = 0
 var skids: int = 0
@@ -947,6 +953,7 @@ func result() -> Dictionary:
 		"monsters": {
 			"spawned": _count_monsters_spawned(),
 			"killed": monsters_killed,
+			"fled": monsters_fled,
 			"damage_dealt": monster_damage_dealt,
 			"skids": skids,
 			"skid_collisions": skid_collisions,
@@ -1047,6 +1054,9 @@ func _build_encounter() -> void:
 	var mult: float = rules.threat_base + rules.threat_per_player * float(n)
 	var fathom_mult: float = 1.0 + float(setup.fathom * rules.fathom_threat_percent) / 100.0
 	threat_budget = floori(float(rules.base_threat) * mult * fathom_mult + 1e-6)
+	if enc.boss != null:
+		_build_boss_encounter(enc)
+		return
 	var mix_budget: int = threat_budget
 	var roster: Array[EnemyData] = []
 	if enc.elite != null and not enc.elites_by_players.is_empty():
@@ -1137,11 +1147,15 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	u.hp = u.max_hp
 	u.move = e.move
 	u.canal_born = e.canal_born
-	var shell: GuardData = e.guard(GuardData.Kind.BARNACLE)
+	u.canal_bound = e.canal_bound
+	var shell: GuardData = _active_guard(u, GuardData.Kind.BARNACLE)
 	if shell != null and shell.shell > 0:
 		u.shell = shell.shell
 		u.shell_guard = shell
 	_place_new(u, want)
+	for i: int in e.start_statuses.size():
+		var stacks: int = e.start_status_stacks[i] if i < e.start_status_stacks.size() else 1
+		_apply_status(u, e.start_statuses[i], stacks, null)
 	return u
 
 
@@ -3123,6 +3137,8 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 	var bond: StatusInstance = _bond_of(target)
 	if target.hp <= 0 and target.alive and not (target.hero != null and target.hero.downed):
 		_on_zero_hp(target, credit)
+	elif target.alive and target.hp > 0:
+		_check_boss_phase(target)
 	if bond != null and dealt > 0 and not _sharing:
 		var other: Unit = unit(bond.partner_id)
 		if other != null and other.on_board():
@@ -3217,6 +3233,8 @@ func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.burst_on_death and inst.stacks > 0:
 			_burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card)
+	if u.enemy != null and u.enemy.boss:
+		_sink_canal_born(u)
 
 
 ## Flock: a killed summon drops `on_death_faces` into its owner's Tray.
@@ -4074,7 +4092,7 @@ func _resolve_intent(it: Intent) -> void:
 		if board.is_building(h):
 			_damage_building(h, it.damage + enrage, actor, it.data.id)
 	if it.snap and owner != null and owner.alive and owner.enemy != null:
-		var g: GuardData = owner.enemy.guard(GuardData.Kind.RIPOSTE)
+		var g: GuardData = _active_guard(owner, GuardData.Kind.RIPOSTE)
 		if g != null and g.when == GuardData.When.AFTER_SNAP:
 			owner.riposte_due = true
 
@@ -4252,6 +4270,9 @@ func _tick_terrain() -> void:
 
 
 func _surface() -> void:
+	if wellsprings_sealed:
+		_bubbling.clear()
+		return
 	for s: Spawn in _bubbling:
 		var occupant: Unit = board.unit_at(s.hex)
 		if occupant != null:
@@ -4267,8 +4288,25 @@ func monster_cap() -> int:
 	return rules.monster_cap_base + rules.monster_cap_per_player * setup.heroes.size()
 
 
+## Boss adds on the board at once. Further adds stay queued until one dies.
+func add_alive_cap() -> int:
+	return 4 + 2 * setup.heroes.size()
+
+
+func _adds_alive() -> int:
+	var n: int = 0
+	for m: Unit in monsters():
+		if m.enemy == null or not m.enemy.boss:
+			n += 1
+	return n
+
+
 func _bubble() -> void:
+	if wellsprings_sealed:
+		return
 	var room: int = monster_cap() - monsters().size() - _bubbling.size()
+	if setup.encounter != null and setup.encounter.boss != null:
+		room = mini(room, add_alive_cap() - _adds_alive() - _bubbling.size())
 	var active: Array[Vector2i] = []
 	for i: int in mini(wellspring_count, board.arena.wellsprings.size()):
 		active.append(board.arena.wellsprings[i])
@@ -4290,6 +4328,302 @@ func _bubble() -> void:
 		e.hex = s.hex
 
 
+# --- Boss phases (Night 1: Old Gloam) ---------------------------------------
+
+func _build_boss_encounter(enc: EncounterData) -> void:
+	var boss: EnemyData = enc.boss
+	var spawns: Array[Vector2i] = board.arena.monster_spawns
+	var want: Vector2i = spawns[0] if not spawns.is_empty() else Vector2i.ZERO
+	_spawn_monster(boss, want)
+	# 1-player add budget. The party threat curve is not applied; each phase's
+	# list is repeated once per player in `_scaled_roster`.
+	_add_shares = _add_shares_for(boss, _solo_add_threat(enc))
+	for i: int in boss.phases.size():
+		var adds: BossAddsData = boss.phases[i].adds
+		if adds != null and adds.every_bells > 0:
+			_queue_batched(adds, _add_shares[i])
+
+
+## Add threat at 1 player. Fathom scales it; party size does not.
+func _solo_add_threat(enc: EncounterData) -> int:
+	var fathom_num: int = 100 + setup.fathom * rules.fathom_threat_percent
+	return (rules.base_threat * fathom_num * enc.add_threat_percent) / 10000
+
+
+## Share of the 1-player add threat for each phase. Earlier phases take their
+## percent, floored. The last phase that has adds takes what is left.
+func _add_shares_for(boss: EnemyData, add_threat: int) -> Array[int]:
+	var shares: Array[int] = []
+	shares.resize(boss.phases.size())
+	shares.fill(0)
+	var idxs: Array[int] = []
+	for i: int in boss.phases.size():
+		var adds: BossAddsData = boss.phases[i].adds
+		if adds != null and adds.threat_percent > 0 and not adds.enemies.is_empty():
+			idxs.append(i)
+	var used: int = 0
+	for k: int in idxs.size():
+		var i: int = idxs[k]
+		var share: int
+		if k == idxs.size() - 1:
+			share = maxi(add_threat - used, 0)
+		else:
+			share = (add_threat * boss.phases[i].adds.threat_percent) / 100
+			used += share
+		shares[i] = share
+	return shares
+
+
+## Monsters bought with `budget` threat. One enemy type spends as many as its
+## threat divides. Several types each spend the same amount: the greatest
+## total at most `budget / types` that every type's threat divides.
+func _adds_roster(adds: BossAddsData, budget: int) -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	if adds.enemies.is_empty() or budget <= 0:
+		return out
+	var counts: Array[int] = []
+	counts.resize(adds.enemies.size())
+	counts.fill(0)
+	if adds.enemies.size() == 1:
+		counts[0] = budget / maxi(adds.enemies[0].threat, 1)
+	else:
+		var spend: int = budget / adds.enemies.size()
+		var changed: bool = true
+		var guard: int = 0
+		while changed and guard < 8:
+			changed = false
+			guard += 1
+			for e: EnemyData in adds.enemies:
+				var step: int = maxi(e.threat, 1)
+				var snapped: int = (spend / step) * step
+				if snapped != spend:
+					spend = snapped
+					changed = true
+		for i: int in adds.enemies.size():
+			counts[i] = spend / maxi(adds.enemies[i].threat, 1)
+	var remaining: int = 0
+	for n: int in counts:
+		remaining += n
+	var row: int = 0
+	while remaining > 0:
+		for i: int in adds.enemies.size():
+			if row < counts[i]:
+				out.append(adds.enemies[i])
+				remaining -= 1
+		row += 1
+	var spent: int = 0
+	for i: int in adds.enemies.size():
+		spent += counts[i] * maxi(adds.enemies[i].threat, 1)
+	# Indivisible threat rounds up to one Spawnling, not a Spawnling per point.
+	if budget > spent:
+		var extra: EnemyData = load("res://data/enemies/spawnling.tres") as EnemyData
+		if extra != null:
+			out.append(extra)
+	return out
+
+
+## The 1-player roster, repeated once per player.
+func _scaled_roster(adds: BossAddsData, solo_share: int) -> Array[EnemyData]:
+	var one: Array[EnemyData] = _adds_roster(adds, solo_share)
+	var out: Array[EnemyData] = []
+	var players: int = maxi(setup.heroes.size(), 1)
+	for _n: int in players:
+		for e: EnemyData in one:
+			out.append(e)
+	return out
+
+
+func _queue_batched(adds: BossAddsData, budget: int) -> void:
+	var roster: Array[EnemyData] = _scaled_roster(adds, budget)
+	var idx: int = 0
+	var bell: int = adds.first_bell
+	var batch: int = maxi(adds.batch, 1)
+	while idx < roster.size():
+		var n: int = mini(batch, roster.size() - idx)
+		for j: int in n:
+			var s: Spawn = Spawn.new()
+			s.enemy = roster[idx + j]
+			s.bell = bell
+			_spawn_queue.append(s)
+		idx += n
+		bell += adds.every_bells
+
+
+func _queue_spread(adds: BossAddsData, budget: int) -> void:
+	var roster: Array[EnemyData] = _scaled_roster(adds, budget)
+	var span: int = maxi(adds.surface_bells, 1)
+	# s.bell is the Bell the add surfaces on. Between Bells the next bubble
+	# already passed, so the first one waits for the bubble after this one.
+	var start: int = bell_index + 1
+	if tick != last_bell_tick:
+		start += 1
+	for k: int in roster.size():
+		var s: Spawn = Spawn.new()
+		s.enemy = roster[k]
+		s.bell = start + (k * span) / maxi(roster.size(), 1)
+		_spawn_queue.append(s)
+
+
+func _phase(m: Unit) -> BossPhaseData:
+	if m.enemy == null or m.enemy.phases.is_empty():
+		return null
+	return m.enemy.phases[mini(m.phase_index, m.enemy.phases.size() - 1)]
+
+
+func _active_intent(m: Unit) -> IntentData:
+	var phase: BossPhaseData = _phase(m)
+	if phase != null and phase.intent != null:
+		return phase.intent
+	return m.enemy.intent
+
+
+func _active_alternate(m: Unit) -> IntentData:
+	var phase: BossPhaseData = _phase(m)
+	if phase != null:
+		return phase.alternate_intent
+	return m.enemy.alternate_intent
+
+
+func _active_snap(m: Unit) -> IntentData:
+	var phase: BossPhaseData = _phase(m)
+	if phase != null:
+		return phase.snap_intent
+	return m.enemy.snap_intent
+
+
+func _guard_in(guards: Array[GuardData], kind: GuardData.Kind) -> GuardData:
+	for g: GuardData in guards:
+		if g.kind == kind:
+			return g
+	return null
+
+
+func _active_guard(m: Unit, kind: GuardData.Kind) -> GuardData:
+	var phase: BossPhaseData = _phase(m)
+	if phase != null:
+		return _guard_in(phase.guards, kind)
+	if m.enemy == null:
+		return null
+	return m.enemy.guard(kind)
+
+
+func _check_boss_phase(m: Unit) -> void:
+	if m.enemy == null or m.enemy.phases.is_empty():
+		return
+	while m.phase_index + 1 < m.enemy.phases.size():
+		var nxt: BossPhaseData = m.enemy.phases[m.phase_index + 1]
+		if m.hp * 100 >= nxt.hp_below_percent * m.max_hp:
+			break
+		m.phase_index += 1
+		_enter_phase(m, nxt)
+
+
+func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
+	for it: Intent in live_intents_of(m):
+		intents.erase(it)
+		_emit(T.TELEGRAPH_CANCELLED, m.id, -1, it.uid, &"phase")
+	if m.riposte != null:
+		m.riposte = null
+		_emit(T.RIPOSTE_ENDED, m.id, -1, 0, &"phase")
+	m.riposte_due = false
+	var shell: GuardData = _guard_in(phase.guards, GuardData.Kind.BARNACLE)
+	if shell != null and shell.shell > 0:
+		m.shell = shell.shell
+		m.shell_guard = shell
+	else:
+		m.shell = 0
+		m.shell_guard = null
+	if phase.adds != null and phase.adds.surface_bells > 0 and m.phase_index < _add_shares.size():
+		_queue_spread(phase.adds, _add_shares[m.phase_index])
+	if phase.seal_wellsprings:
+		_seal_wellsprings()
+	var detail: String = ""
+	if phase.opening_intent != null:
+		_declare_opening(m, phase.opening_intent)
+		detail = String(phase.opening_intent.id)
+		m.alternate_next = phase.opening_intent != phase.alternate_intent
+	else:
+		m.alternate_next = false
+	if phase.seal_wellsprings:
+		detail += ",sealed" if not detail.is_empty() else "sealed"
+	_emit(T.PHASE_CHANGED, m.id, -1, m.phase_index, phase.id, detail)
+
+
+## Opening telegraph from the boss's current hex, with no move. A Dread
+## opening centres on the highest-HP hero who is not already under Dread.
+## Between Bells the due Bell is one later, so the warning stays at least
+## the intent's full Slow or Standard time.
+func _declare_opening(m: Unit, data: IntentData) -> void:
+	var targets: Array[Unit] = []
+	for u: Unit in heroes():
+		if u.active():
+			targets.append(u)
+	var facing: int = 0
+	var marked: Array[Vector2i] = []
+	if data.anchor == IntentData.Anchor.AIMED:
+		if not targets.is_empty():
+			facing = HexCoord.direction_between(m.hex, _nearest(m.hex, targets).hex)
+	else:
+		if data.dread:
+			var free: Array[Unit] = []
+			for u: Unit in targets:
+				if dread_on(u).is_empty():
+					free.append(u)
+			if free.is_empty():
+				return
+			targets = free
+		var centre: Vector2i = m.hex
+		if data.centre_on_hero and not targets.is_empty():
+			var best: Unit = targets[0]
+			for u: Unit in targets:
+				if u.hp > best.hp:
+					best = u
+			centre = _clamp_marked(m.hex, best.hex, data.marked_range)
+		else:
+			var reach: Dictionary[Vector2i, int] = {m.hex: 0}
+			var plan: Array = _marked_plan(m, data, reach, targets)
+			if plan.is_empty():
+				if targets.is_empty():
+					return
+				centre = _clamp_marked(m.hex, _nearest(m.hex, targets).hex, data.marked_range)
+			else:
+				centre = plan[1]
+		for o: Vector2i in data.offsets:
+			marked.append(centre + o)
+	_declare(m, data, facing, marked, false)
+	if bell_index < 0 or tick != last_bell_tick:
+		intents[intents.size() - 1].due_bell += 1
+
+
+func _clamp_marked(from: Vector2i, target: Vector2i, range_hexes: int) -> Vector2i:
+	var c: Vector2i = target
+	var guard: int = 0
+	while HexCoord.distance_v(c, from) > range_hexes and guard < 32:
+		c += HexCoord.DIRECTIONS[HexCoord.direction_between(c, from)]
+		guard += 1
+	return c
+
+
+func _seal_wellsprings() -> void:
+	wellsprings_sealed = true
+	_spawn_queue.clear()
+	_bubbling.clear()
+
+
+func _sink_canal_born(boss: Unit) -> void:
+	for m: Unit in monsters():
+		if not m.canal_born:
+			continue
+		m.hp = 0
+		m.alive = false
+		board.remove(m)
+		for it: Intent in live_intents_of(m):
+			intents.erase(it)
+			_emit(T.TELEGRAPH_CANCELLED, m.id, -1, it.uid, &"fled")
+		monsters_fled += 1
+		_emit(T.FLED, boss.id, m.id, 0, m.name, "fled")
+
+
 # --- Monster and summon behaviour (core rules 16.6) -------------------------
 
 func _blocks_own_move(u: Unit) -> bool:
@@ -4308,7 +4642,7 @@ func _monster_act(m: Unit) -> void:
 func _preview_plan(m: Unit) -> ActPlan:
 	var blocked: bool = false
 	var due: bool = m.riposte_due
-	var g: GuardData = m.enemy.guard(GuardData.Kind.RIPOSTE)
+	var g: GuardData = _active_guard(m, GuardData.Kind.RIPOSTE)
 	for it: Intent in live_intents_of(m):
 		if _still_live_at_next_act(it):
 			blocked = true
@@ -4345,7 +4679,7 @@ func _execute_act(m: Unit, act: ActPlan) -> void:
 	if act == null:
 		return
 	if act.riposte and not act.moves:
-		_raise_riposte(m, m.enemy.guard(GuardData.Kind.RIPOSTE))
+		_raise_riposte(m, _active_guard(m, GuardData.Kind.RIPOSTE))
 		return
 	if act.snap and act.declare and not act.moves:
 		m.last_snap_bell = bell_index
@@ -4357,7 +4691,7 @@ func _execute_act(m: Unit, act: ActPlan) -> void:
 		return
 	if act.riposte:
 		m.facing = act.facing
-		_raise_riposte(m, m.enemy.guard(GuardData.Kind.RIPOSTE))
+		_raise_riposte(m, _active_guard(m, GuardData.Kind.RIPOSTE))
 		return
 	if not act.declare:
 		return
@@ -4377,13 +4711,13 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> ActP
 			targets.append(u)
 	if targets.is_empty():
 		return null
-	var e: EnemyData = m.enemy
 	var act: ActPlan = ActPlan.new()
 	act.move_to = m.hex
 	if riposte_due:
 		act.riposte = true
 		return act
-	if e.snap_intent != null and act_bell - m.last_snap_bell >= rules.snap_every_bells:
+	var snap: IntentData = _active_snap(m)
+	if snap != null and act_bell - m.last_snap_bell >= rules.snap_every_bells:
 		var adj: Unit = null
 		for u: Unit in targets:
 			if HexCoord.distance_v(u.hex, m.hex) == 1 and (adj == null or u.hp < adj.hp):
@@ -4391,7 +4725,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> ActP
 		if adj != null:
 			act.declare = true
 			act.snap = true
-			act.data = e.snap_intent
+			act.data = snap
 			act.facing = HexCoord.direction_between(m.hex, adj.hex)
 			return act
 	var own_steps: int = 0 if _blocks_own_move(m) else m.move
@@ -4408,16 +4742,18 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> ActP
 				reach = full
 				through_butter = true
 	act.through_butter = through_butter
-	var data: IntentData = e.intent
-	var alternating: bool = e.alternate_intent != null
+	var main: IntentData = _active_intent(m)
+	var alt: IntentData = _active_alternate(m)
+	var data: IntentData = main
+	var alternating: bool = alt != null
 	if alternating and m.alternate_next:
-		data = e.alternate_intent
+		data = alt
 	var marked_choice: Array = []
 	if data.anchor == IntentData.Anchor.MARKED:
 		marked_choice = _marked_plan(m, data, reach, targets)
-		if marked_choice.is_empty() and data != e.intent:
+		if marked_choice.is_empty() and data != main:
 			# No hero free of Dread in range: use the main intent this Bell.
-			data = e.intent
+			data = main
 			alternating = false
 	if data.anchor == IntentData.Anchor.AIMED:
 		var best_hex: Vector2i = m.hex
@@ -4440,7 +4776,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> ActP
 						best_hex = dest
 						best_face = f
 		act.moves = true
-		var riposte: GuardData = e.guard(GuardData.Kind.RIPOSTE)
+		var riposte: GuardData = _active_guard(m, GuardData.Kind.RIPOSTE)
 		if best_face < 0:
 			best_hex = _toward(reach, targets)
 			best_face = HexCoord.direction_between(best_hex, _nearest(best_hex, targets).hex)

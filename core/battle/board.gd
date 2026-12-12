@@ -164,6 +164,8 @@ func can_stand(u: Unit, h: Vector2i) -> bool:
 		return false
 	if u.canal_born and terrain.has(h) and terrain[h].terrain_blocks_canal_born:
 		return false
+	if u.canal_bound and not is_water(h):
+		return false
 	return true
 
 

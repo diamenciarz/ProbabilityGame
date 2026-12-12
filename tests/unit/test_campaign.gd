@@ -217,6 +217,33 @@ func test_missing_enemy_ids_fall_back() -> void:
 		assert_eq(live.id, &"spawnling")
 
 
+func test_boss_tide_uses_old_gloam_phases() -> void:
+	var run := _run()
+	_until(run, CampaignRun.Phase.OUTRO)
+	var enc := run.current_encounter()
+	assert_eq(enc.boss.id, &"old_gloam")
+	assert_eq(enc.boss.phases.size(), 3)
+	assert_eq(enc.add_threat_percent, 50)
+	assert_false(enc.exact_mix)
+	assert_eq(enc.enemies.size(), 0, "phase adds replace the stand-in mix")
+	assert_eq(enc.arenas[0].id, &"sunken_steps")
+	var battle := _battle(enc, 1)
+	var gloam := battle.monsters()[0]
+	assert_eq(gloam.enemy.id, &"old_gloam")
+	assert_eq(gloam.phase_index, 0)
+	assert_eq(battle.pending_spawns().size(), 4)
+	run.node_index = 1
+	run.tide_index = 0
+	run.phase = CampaignRun.Phase.TIDE
+	var bloats := run.current_encounter()
+	assert_eq(bloats.enemies[0].id, &"brinebloat")
+	assert_null(bloats.boss)
+	run.node_index = 3
+	run.tide_index = 0
+	var tolls := run.current_encounter()
+	assert_eq(tolls.enemies[0].id, &"toll_taker")
+
+
 func test_exact_mix_keeps_authored_counts() -> void:
 	var run := _run()
 	run.finish_intro()

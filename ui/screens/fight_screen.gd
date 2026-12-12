@@ -513,6 +513,10 @@ func _on_event(e: BattleEvent) -> void:
 		T.TELEGRAPH_STARTED:
 			if e.detail.contains("dread"):
 				play_sfx("dread_warn")
+		T.PHASE_CHANGED:
+			board.float_text(e.actor, "Phase", FightPalette.BONE)
+		T.FLED:
+			board.float_text(e.target, "Fled", FightPalette.BONE)
 		T.TELEGRAPH_RESOLVED:
 			board.impact(e.hexes)
 			var v: UnitView = board.view_of(e.actor)

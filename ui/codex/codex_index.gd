@@ -638,10 +638,36 @@ func _enemy_entry(en: EnemyData) -> CodexEntry:
 	e.unlock_hint = "Meet it in a fight"
 	var tier: String = enemy_tier(en)
 	e.summary = "%s%s" % [tier, " · Canal-born" if en.canal_born else ""]
-	e.rules.append("HP %d · threat %d · moves %d hex%s per Bell" % [en.max_hp, en.threat, en.move, "" if en.move == 1 else "es"])
-	for intent: IntentData in [en.intent, en.snap_intent]:
-		if intent != null:
+	if en.boss:
+		e.rules.append("HP %d at 1 player, scaled like an elite. Moves %d hex%s per Bell%s." % [en.max_hp, en.move, "" if en.move == 1 else "es", ", on canal hexes only" if en.canal_bound else ""])
+	else:
+		e.rules.append("HP %d · threat %d · moves %d hex%s per Bell%s" % [en.max_hp, en.threat, en.move, "" if en.move == 1 else "es", ", on canal hexes only" if en.canal_bound else ""])
+	for i: int in en.start_statuses.size():
+		var stacks: int = en.start_status_stacks[i] if i < en.start_status_stacks.size() else 1
+		var st: StatusData = en.start_statuses[i]
+		e.rules.append("Spawns with %s %d." % [st.display_name if st != null else "status", stacks])
+	for phase: BossPhaseData in en.phases:
+		var bits: PackedStringArray = PackedStringArray()
+		if phase.intent != null:
+			bits.append(intent_text(phase.intent))
+		if phase.alternate_intent != null:
+			bits.append(intent_text(phase.alternate_intent))
+		if phase.snap_intent != null:
+			bits.append("Snap: " + intent_text(phase.snap_intent))
+		e.rules.append("Phase %s, below %d%% HP: %s." % [phase.display_name, phase.hp_below_percent, "; ".join(bits)])
+		if phase.opening_intent != null:
+			e.rules.append("Opens with %s." % phase.opening_intent.id)
+		for g: GuardData in phase.guards:
+			e.rules.append("Guard: %s." % g.display_name)
+		if phase.seal_wellsprings:
+			e.rules.append("Seals the wellsprings.")
+	if en.phases.is_empty():
+		for intent: IntentData in en.listed_intents():
 			e.rules.append("Intent: " + intent_text(intent))
+			e.add_facet("Speed", String(IntentData.Speed.keys()[intent.speed]).capitalize())
+			e.add_facet("Anchor", String(IntentData.Anchor.keys()[intent.anchor]).capitalize())
+	else:
+		for intent: IntentData in en.listed_intents():
 			e.add_facet("Speed", String(IntentData.Speed.keys()[intent.speed]).capitalize())
 			e.add_facet("Anchor", String(IntentData.Anchor.keys()[intent.anchor]).capitalize())
 	e.rules.append("How to answer it: " + answer_text(en))
@@ -661,6 +687,9 @@ func _encounter_entry(enc: EncounterData) -> CodexEntry:
 		var n: int = enc.counts[i] if i < enc.counts.size() else 1
 		e.rules.append("%d × %s" % [n, title_of("enemy/" + en.id)])
 		e.add_link("Enemies", "enemy/" + en.id)
+	if enc.boss != null:
+		e.rules.append("Boss: %s. Adds are the 1-player list (%d%% of 1-player threat) once per player." % [title_of("enemy/" + enc.boss.id), enc.add_threat_percent])
+		e.add_link("Enemies", "enemy/" + enc.boss.id)
 	if enc.elite != null:
 		var counts: PackedStringArray = PackedStringArray()
 		for n: int in enc.elites_by_players:
@@ -981,8 +1010,7 @@ static func _add_verb(verbs: PackedStringArray, v: String) -> void:
 
 
 static func enemy_tier(en: EnemyData) -> String:
-	var boss: Variant = en.get(&"boss")
-	if boss is bool and boss:
+	if en.boss:
 		return "Boss"
 	if en.elite:
 		return "Elite"
@@ -997,14 +1025,18 @@ func intent_text(i: IntentData) -> String:
 		t += ", push %d" % i.push
 	if i.anchor == IntentData.Anchor.MARKED and i.marked_range > 0:
 		t += ", placed within %d" % i.marked_range
+	if i.centre_on_hero:
+		t += ", centred on a hero"
+	if i.dread:
+		t += ", Dread"
 	return t
 
 
 func answer_text(en: EnemyData) -> String:
 	var verbs: PackedStringArray = PackedStringArray()
 	var aimed: bool = false
-	for i: IntentData in [en.intent, en.snap_intent]:
-		if i != null and i.anchor == IntentData.Anchor.AIMED:
+	for i: IntentData in en.listed_intents():
+		if i.anchor == IntentData.Anchor.AIMED:
 			aimed = true
 	if aimed:
 		verbs.append_array(["push it", "rotate its aim"])

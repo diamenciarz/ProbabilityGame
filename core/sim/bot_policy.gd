@@ -19,6 +19,10 @@ var batch_cards: int = 3
 var batch_ticks: int = 45
 var keep_ready: int = 1
 var keep_extra_from_hand: int = 6
+var drawback_wait_ticks: int = 120
+## batch: "hero id:card id" -> tick the bot first held that card back
+## because its drawback would cost something.
+var _drawback_held: Dictionary[String, int] = {}
 
 
 func _init(rules: RulesData, p_mode: String = "batch") -> void:
@@ -29,6 +33,7 @@ func _init(rules: RulesData, p_mode: String = "batch") -> void:
 	aim_ticks = rules.seconds_to_ticks(rules.bot_aim_seconds)
 	batch_cards = rules.bot_batch_cards
 	batch_ticks = rules.seconds_to_ticks(rules.bot_batch_telegraph_seconds)
+	drawback_wait_ticks = rules.seconds_to_ticks(rules.bot_drawback_wait_seconds)
 
 
 ## Commands for this tick, for every hero in the battle.
@@ -219,15 +224,22 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 				continue
 			if _special(card):
 				var sp: Array = _special_plan(b, u, card)
-				if not sp.is_empty():
+				if not sp.is_empty() and _drawback_ok(b, u, card, sp[1]):
 					return [sp[1]]
 				continue
 			if card.target == CardData.Target.SELF:
-				return [BattleCommand.play(b.tick, u.id, card.id, u.id)]
+				var own: BattleCommand = BattleCommand.play(b.tick, u.id, card.id, u.id)
+				if _drawback_ok(b, u, card, own):
+					return [own]
+				continue
 			var rite_plan: Array = _plan(b, u, card)
-			if not rite_plan.is_empty():
+			if not rite_plan.is_empty() and _drawback_ok(b, u, card, rite_plan[1]):
 				return [rite_plan[1]]
 			continue
+		if mode == "batch" and not card.drawbacks.is_empty():
+			var dp: Array = _plan(b, u, card)
+			if dp.is_empty() or not _drawback_ok(b, u, card, dp[1]):
+				continue
 		ready.append(card)
 	if mode == "asap":
 		var all: Array[BattleCommand] = []
@@ -271,6 +283,49 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	if ready.size() < batch_cards and hand.locked_count() > 0 and not _telegraph_landing(b, u):
 		return []
 	return _volley(b, u, ready)
+
+
+## batch play rule 5 (core rules 16.3): play a drawback card only when every
+## drawback would cost nothing (Battle.aim_preview); after waiting
+## drawback_wait_ticks, play it anyway above half HP. Other modes ignore it.
+func _drawback_ok(b: Battle, u: Unit, card: CardData, cmd: BattleCommand) -> bool:
+	if mode != "batch" or card.drawbacks.is_empty():
+		return true
+	var slot: int = u.hero.hand.find_slot(card.id)
+	var hex: Vector2i = u.hex
+	var target: Unit = b.unit(cmd.target_id)
+	if target != null and target != u:
+		hex = target.hex
+	elif card.target == CardData.Target.LINE:
+		hex = u.hex + HexCoord.DIRECTIONS[posmod(cmd.direction, 6)]
+	elif card.target == CardData.Target.EMPTY_HEX or card.target == CardData.Target.HEX:
+		hex = cmd.target_hex
+	var key: String = "%d:%s" % [u.id, card.id]
+	var free: bool = true
+	for c: AimPreview.DrawbackCost in b.aim_preview(u, slot, hex).drawbacks:
+		if c.data.kind == DrawbackData.Kind.ENRAGE and not c.free and target != null:
+			# The target also dies if the ready cards together kill it.
+			free = free and _ready_damage(u) >= target.hp
+		else:
+			free = free and c.free
+	if free:
+		_drawback_held.erase(key)
+		return true
+	if not _drawback_held.has(key):
+		_drawback_held[key] = b.tick
+	if b.tick - _drawback_held[key] >= drawback_wait_ticks and u.hp * 2 > u.max_hp:
+		_drawback_held.erase(key)
+		return true
+	return false
+
+
+## Damage of every ready Arts and Calls card together (a Volley's base).
+func _ready_damage(u: Unit) -> int:
+	var total: int = 0
+	for c: CardData in u.hero.hand.playable():
+		if c.group != CardData.Group.RITES:
+			total += _damage_of(u, c)
+	return total
 
 
 func _tends_allies(card: CardData) -> bool:

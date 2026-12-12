@@ -113,16 +113,19 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 
 ### DrawbackData
 
-`core/data/drawback_data.gd`, embedded in cards and Moves: `kind` and `amount`.
+`core/data/drawback_data.gd`, embedded in cards and Moves: `kind`, `amount` and, for Exhaust, `element`. Recoil and Kick are paid after the card resolves; the others as it is played.
 
 | Kind | Effect |
 | --- | --- |
 | `SPOIL` | After the sockets are filled, the `amount` oldest Tray faces are discarded. |
 | `JAM` | The next hand slot to the right (the last slot jams the first) is locked for at least `amount` seconds; its card stays. A Move's Jam falls on the first slot. |
 | `ENRAGE` | Each monster the card hits gains `amount` on its next intent to resolve. A cancelled intent clears it. |
-| `RECOIL` | The player takes `amount` damage; Ward and Rind absorb it. |
+| `RECOIL` | The player takes `amount` damage; Ward and Rind absorb it, including Ward the card itself gave. |
 | `EXHAUST` | The class group's die attuned to `element` sits out that group's next roll. |
 | `CORRUPTION` | The player's gauge rises by `amount`. |
+| `KICK` | The player is pushed `amount` hexes directly away from the target: back along a line card's direction, or away from the unit or hex it was aimed at. Bump and canal rules apply. |
+
+Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its `DOUBLE_OR_NOTHING` effect), not a `DrawbackData`, because it only applies on tails.
 
 ### EffectData
 

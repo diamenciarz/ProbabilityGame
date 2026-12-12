@@ -1,6 +1,7 @@
 class_name DrawbackData
 extends Resource
-## A drawback keyword on a card or Move cost (core rules 5.8).
+## A drawback keyword on a card or Move cost (core rules 5.8). Recoil and Kick
+## land after the card resolves; the others as it is played.
 
 enum Kind {
 	SPOIL, ## After the sockets are filled, discard the `amount` oldest Tray faces.
@@ -9,6 +10,7 @@ enum Kind {
 	RECOIL, ## The player takes `amount` damage (Ward and Rind absorb it).
 	EXHAUST, ## The class group's die attuned to `element` sits out its next roll.
 	CORRUPTION, ## The player's gauge rises by `amount`.
+	KICK,  ## After the card resolves, the player is pushed `amount` hexes directly away from the target.
 }
 
 @export var kind: Kind = Kind.SPOIL

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="1_x"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/statuses/policy.tres" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
@@ -10,11 +11,16 @@ kind = 1
 element = &"ink"
 bonus_bells = 1
 
+[sub_resource type="Resource" id="Resource_drawback"]
+script = ExtResource("db_x")
+kind = 4
+element = &"ink"
+
 [resource]
 script = ExtResource("2_x")
 id = &"policy"
 display_name = "Policy"
-description = "3 Bells: insure an ally within 4. Once per Bell when they take damage, they gain a Star and you gain an Ink face. [E:Ink]: 1 more Bell."
+description = "3 Bells: insure an ally within 4. Once per Bell when they take damage, they gain a Star and you gain an Ink face. [E:Ink]: 1 more Bell. Exhaust (Ink die)."
 group = 1
 cooldown_seconds = 10.0
 target = 0
@@ -22,3 +28,4 @@ range_hexes = 0
 sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 rite_status = ExtResource("3_x")
 duration_bells = 3
+drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])

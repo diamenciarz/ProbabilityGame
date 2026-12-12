@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
@@ -20,11 +21,16 @@ kind = 1
 element = &"gaslight"
 apply_face_element = true
 
+[sub_resource type="Resource" id="Resource_drawback"]
+script = ExtResource("db_x")
+kind = 1
+amount = 2
+
 [resource]
 script = ExtResource("3_x")
 id = &"arc_the_wick"
 display_name = "Arc the Wick"
-description = "Flame runs along a line of up to 6 hexes: 1 damage to every unit on it, allies included. [P] adds pips. [E:Gaslight]: Exposed."
+description = "Flame runs along a line of up to 6 hexes: 1 damage to every unit on it, allies included. [P] adds pips. [E:Gaslight]: Exposed. Jam 2."
 group = 0
 cooldown_seconds = 4.0
 target = 3
@@ -32,3 +38,4 @@ range_hexes = 0
 area = 6
 effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 sockets = Array[ExtResource("2_x")]([SubResource("Resource_2"), SubResource("Resource_3")])
+drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])

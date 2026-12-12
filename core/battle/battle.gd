@@ -571,6 +571,158 @@ func play_command(u: Unit, slot: int, hex: Vector2i) -> BattleCommand:
 	return c
 
 
+## What playing slot `slot` aimed at `hex` would do right now, for the
+## aiming preview (core rules 5.8): the hexes it would hit, the allies it
+## would hurt, and what each drawback would cost. Uses the same targeting,
+## socket and push code as the play itself. Pure.
+func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
+	var p: AimPreview = AimPreview.new()
+	p.slot = slot
+	p.hex = hex
+	var t: CardTargeting = card_targeting(u, slot)
+	p.card = t.card
+	if t.card == null:
+		p.reason = t.reason
+		return p
+	var card: CardData = t.card
+	var cmd: BattleCommand = play_command(u, slot, hex)
+	p.reason = check_command(cmd)
+	match t.pick:
+		CardTargeting.Pick.NONE:
+			p.aimed = true
+			p.hit_hexes.assign(t.area[0])
+		CardTargeting.Pick.DIRECTION:
+			p.aimed = hex != u.hex and t.valid_hexes.has(hex)
+			if p.aimed:
+				p.hit_hexes.assign(t.area[HexCoord.direction_between(u.hex, hex)])
+		_:
+			p.aimed = t.valid_hexes.has(hex)
+			if p.aimed:
+				p.hit_hexes.append(hex)
+	var fills: Array[Face] = _fill_sockets(u, card, PackedInt32Array())
+	var ctx: PlayContext = PlayContext.new()
+	for i: int in card.sockets.size():
+		if fills[i] != null:
+			_apply_socket(u, card.sockets[i], fills[i], ctx)
+	var targets: Array[Unit] = []
+	var kick_dir: int = -1
+	if p.aimed:
+		targets = _card_targets(u, card, cmd, ctx, _line_blot(u, card))
+		if ctx.error.is_empty():
+			kick_dir = _kick_direction(u, card, ctx, targets)
+		else:
+			targets = []
+	for v: Unit in targets:
+		if v != u and v.team == u.team and _harms_ally(u, card, ctx, v):
+			p.friendly_hexes.append(v.hex)
+	for d: DrawbackData in card.drawbacks:
+		p.drawbacks.append(_drawback_cost(u, card, slot, d, fills, ctx, targets, p.aimed, kick_dir))
+	return p
+
+
+## Whether the card would damage, push or pull ally `v`.
+func _harms_ally(u: Unit, card: CardData, ctx: PlayContext, v: Unit) -> bool:
+	if friendly_percent > 0 and _card_damage(u, card, ctx, v) > 0:
+		return true
+	var all: Array[EffectData] = card.effects.duplicate()
+	all.append_array(ctx.extra)
+	for e: EffectData in all:
+		if e.on_self or e.monsters_only or e.allies_only:
+			continue
+		if e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL or e.kind == EffectData.Kind.DAMAGE_PER_STACK:
+			return true
+	return false
+
+
+## Hexes covered by live intents of `u`'s enemies.
+func _hostile_hexes(u: Unit) -> Dictionary[Vector2i, bool]:
+	var out: Dictionary[Vector2i, bool] = {}
+	for it: Intent in intents:
+		var owner: Unit = unit(it.owner_id)
+		if owner == null or owner.team == u.team:
+			continue
+		for h: Vector2i in intent_hexes(it):
+			out[h] = true
+	return out
+
+
+## What drawback `d` would cost if the card in `slot` were played now
+## (core rules 5.8, "Costs nothing when").
+func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: Array[Face], ctx: PlayContext, targets: Array[Unit], aimed: bool, kick_dir: int) -> AimPreview.DrawbackCost:
+	var c: AimPreview.DrawbackCost = AimPreview.DrawbackCost.new()
+	c.data = d
+	var h: HeroState = u.hero
+	match d.kind:
+		DrawbackData.Kind.SPOIL:
+			var soon: int = tick + rules.seconds_to_ticks(rules.spoil_free_seconds)
+			c.free = true
+			for f: Face in h.tray:
+				if c.spoil_faces.size() >= d.amount:
+					break
+				if fills.has(f):
+					continue
+				c.spoil_faces.append(f.uid)
+				if f.expires_tick > soon:
+					c.free = false
+			if c.spoil_faces.is_empty():
+				c.text = "Spoil %d: nothing in the Tray to lose." % d.amount
+			else:
+				c.text = "Spoil %d: discards %d Tray face%s%s." % [d.amount, c.spoil_faces.size(), "" if c.spoil_faces.size() == 1 else "s", " about to expire anyway" if c.free else ""]
+		DrawbackData.Kind.JAM:
+			var n: int = h.hand.slots.size()
+			if n > 0:
+				c.jam_slot = (slot + 1) % n
+				c.jam_seconds = float(d.amount)
+				var need: int = rules.seconds_to_ticks(float(d.amount)) * GroupState.SCALE
+				var have: int = h.hand.clocks[c.jam_slot].remaining
+				if c.jam_slot == slot:
+					have = roundi(card.cooldown_seconds * float(rules.tick_rate) * float(h.cooldown_percent) / 100.0) * GroupState.SCALE
+				c.free = have >= need
+				c.text = "Jam %d: slot %d %s." % [d.amount, c.jam_slot + 1, "is already locked that long" if c.free else "locks for %d s" % d.amount]
+			else:
+				c.free = true
+				c.text = "Jam %d: no slot to lock." % d.amount
+		DrawbackData.Kind.ENRAGE:
+			var hit: int = 0
+			for v: Unit in targets:
+				if v.team != Unit.Team.MONSTERS or not v.on_board():
+					continue
+				hit += 1
+				if v.hp + v.ward + v.rind > _card_damage(u, card, ctx, v):
+					c.enraged_survivors.append(v.hex)
+			c.free = aimed and c.enraged_survivors.is_empty()
+			if not aimed or hit == 0:
+				c.text = "Enrage: a target alive at the next Bell deals +%d with its next intent." % d.amount
+			elif c.free:
+				c.text = "Enrage: the target dies, so it costs nothing."
+			else:
+				c.text = "Enrage: the target survives; its next intent deals +%d." % d.amount
+		DrawbackData.Kind.RECOIL:
+			c.free = u.ward >= d.amount
+			c.text = "Recoil %d: %s." % [d.amount, "your Ward takes it" if c.free else "you take %d damage" % d.amount]
+		DrawbackData.Kind.EXHAUST:
+			c.text = "Exhaust: your %s die sits out the next class roll." % String(d.element).capitalize()
+		DrawbackData.Kind.CORRUPTION:
+			var gd: GaugeData = h.class_data.gauge
+			c.free = gd != null and h.gauge + d.amount < gd.max_value
+			c.text = "Corruption +%d: %s." % [d.amount, "the gauge absorbs it" if c.free else "the gauge fills"]
+		DrawbackData.Kind.KICK:
+			if not aimed or kick_dir < 0:
+				c.text = "Kick %d: pushed %d hex%s away from the target." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
+			else:
+				var from: Vector2i = ctx.lunge_to if ctx.lunge else u.hex
+				var pp: PushPlan = _plan_push(u, from, kick_dir, d.amount)
+				c.kick_path = pp.path
+				var hostile: Dictionary[Vector2i, bool] = _hostile_hexes(u)
+				c.kick_danger = pp.bump > 0 or pp.water
+				for kh: Vector2i in pp.path:
+					if hostile.has(kh):
+						c.kick_danger = true
+				c.free = not c.kick_danger
+				c.text = "Kick %d: %s." % [d.amount, "you land clear" if c.free else ("you land in the canal" if pp.water else ("you hit something behind you" if pp.bump > 0 else "you land in a telegraph"))]
+	return c
+
+
 static func category_name(card: CardData) -> String:
 	return String(CardData.Group.keys()[card.group]).to_lower()
 
@@ -1136,8 +1288,9 @@ func _cmd_step(u: Unit, cmd: BattleCommand) -> void:
 	_start_cooldown(u, g, rules.step_cooldown_seconds)
 
 
-## Drawback keywords (core rules 5.8). `slot` is the played card's slot, or
-## -1 for a Move (its Jam falls on the first slot).
+## Drawback keywords paid as the card is played (core rules 5.8). `slot` is
+## the played card's slot, or -1 for a Move (its Jam falls on the first slot).
+## Recoil and Kick wait until the card has resolved (_apply_drawbacks_after).
 func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Array[Unit] = []) -> void:
 	var h: HeroState = u.hero
 	for d: DrawbackData in list:
@@ -1162,13 +1315,43 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Ar
 					if t.team == Unit.Team.MONSTERS and t.on_board():
 						t.enrage += d.amount
 						_emit(T.ENRAGED, u.id, t.id, d.amount)
-			DrawbackData.Kind.RECOIL:
-				_deal_damage(null, u, d.amount, -1, false, &"recoil")
 			DrawbackData.Kind.EXHAUST:
 				h.group(&"class_dice").exhausted.append(d.element)
 				_emit(T.DIE_EXHAUSTED, u.id, -1, 0, d.element)
 			DrawbackData.Kind.CORRUPTION:
 				_gain_gauge(u, d.amount)
+
+
+## Recoil and Kick, paid once the card has resolved (core rules 5.8). Kick
+## pushes the player along `kick_dir` (-1: nothing to be kicked away from).
+func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], kick_dir: int) -> void:
+	for d: DrawbackData in list:
+		if not u.on_board():
+			return
+		match d.kind:
+			DrawbackData.Kind.RECOIL:
+				_deal_damage(null, u, d.amount, -1, false, &"recoil")
+			DrawbackData.Kind.KICK:
+				if kick_dir >= 0:
+					_emit(T.KICKED, u.id, -1, d.amount)
+					_push(u, kick_dir, d.amount, -1)
+
+
+## Direction a Kick pushes the player: straight back from a line card's
+## direction, or away from the unit or hex it was aimed at. -1 for a card
+## with nothing to be kicked away from (self, radius).
+func _kick_direction(u: Unit, card: CardData, ctx: PlayContext, targets: Array[Unit]) -> int:
+	match card.target:
+		CardData.Target.LINE:
+			return posmod(ctx.direction + 3, 6)
+		CardData.Target.UNIT, CardData.Target.ALLY_OR_SELF:
+			if not targets.is_empty() and targets[0] != u:
+				var from: Vector2i = ctx.lunge_to if ctx.lunge else u.hex
+				return HexCoord.direction_between(targets[0].hex, from)
+		CardData.Target.EMPTY_HEX, CardData.Target.HEX:
+			if ctx.hex != u.hex:
+				return HexCoord.direction_between(ctx.hex, u.hex)
+	return -1
 
 
 ## Everything a class Move would do, worked out without changing any state.
@@ -1264,10 +1447,12 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 	for f: Face in p.fills:
 		if f != null:
 			_spend_face(u, f)
+	_gain_socket_ward(u, md.sockets, p.fills)
 	if cost != null:
 		_spend_face(u, cost)
 	else:
 		_apply_drawbacks(u, md.fallback_drawbacks, -1)
+		_apply_drawbacks_after(u, md.fallback_drawbacks, -1)
 	_interrupt_channel(u)
 	if paid_by == null:
 		_start_cooldown(u, h.group(&"move"), md.cooldown_seconds)
@@ -1483,27 +1668,53 @@ func _flock(v: Unit) -> StatusData:
 	return null
 
 
-## Pushes and returns the hexes actually moved.
-func _push(target: Unit, dir: int, n: int, credit: int) -> int:
+## Where a push of `n` hexes along `dir` from `from` would take `target`. Pure.
+class PushPlan:
+	## Hexes entered, in order (the last is where it ends).
+	var path: Array[Vector2i] = []
+	## Hexes of push left when it hit something (0 = no Bump).
+	var bump: int = 0
+	var blocker: Unit
+	## True if it ends in the canal.
+	var water: bool = false
+
+
+func _plan_push(target: Unit, from: Vector2i, dir: int, n: int) -> PushPlan:
+	var p: PushPlan = PushPlan.new()
 	if n <= 0 or not target.on_board() or target.push_immune:
-		return 0
-	var start: Vector2i = target.hex
+		return p
+	var at: Vector2i = from
 	for k: int in n:
-		var nxt: Vector2i = target.hex + HexCoord.DIRECTIONS[posmod(dir, 6)]
+		var nxt: Vector2i = at + HexCoord.DIRECTIONS[posmod(dir, 6)]
 		var blocker: Unit = board.unit_at(nxt)
-		if board.is_solid(nxt) or blocker != null:
-			var rem: int = n - k
-			_emit(T.BUMPED, target.id, blocker.id if blocker != null else -1, rem)
-			_bump(target, blocker, rem * rules.bump_damage_per_hex, credit, &"bump")
+		if board.is_solid(nxt) or (blocker != null and blocker != target):
+			p.bump = n - k
+			p.blocker = blocker
 			break
-		board.place(target, nxt)
+		at = nxt
+		p.path.append(nxt)
 		if board.is_water(nxt) and not target.canal_born:
-			var pe: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, nxt))
-			pe.hex = nxt
-			_enter_canal(target, credit)
-			return HexCoord.distance_v(start, nxt)
+			p.water = true
+			break
 		if board.butter.has(nxt) and target.team == Unit.Team.MONSTERS:
 			break
+	return p
+
+
+## Pushes and returns the hexes actually moved.
+func _push(target: Unit, dir: int, n: int, credit: int) -> int:
+	var p: PushPlan = _plan_push(target, target.hex, dir, n)
+	var start: Vector2i = target.hex
+	if not p.path.is_empty():
+		board.place(target, p.path.back())
+	if p.water:
+		var pe: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, target.hex))
+		pe.hex = target.hex
+		_enter_canal(target, credit)
+		return HexCoord.distance_v(start, target.hex)
+	if p.bump > 0:
+		_emit(T.BUMPED, target.id, p.blocker.id if p.blocker != null else -1, p.bump)
+		_bump(target, p.blocker, p.bump * rules.bump_damage_per_hex, credit, &"bump")
 	var moved: int = HexCoord.distance_v(start, target.hex)
 	if target.alive and moved > 0:
 		var e: BattleEvent = _emit(T.PUSHED, target.id, credit, moved)
@@ -1610,10 +1821,12 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if not ctx.error.is_empty():
 		_reject(cmd, ctx.error)
 		return
+	var kick_dir: int = _kick_direction(u, card, ctx, targets)
 	# Commit.
 	for f: Face in fills:
 		if f != null:
 			_spend_face(u, f)
+	_gain_socket_ward(u, card.sockets, fills)
 	_interrupt_channel(u)
 	var threats: Array[ThreatSnapshot] = _threat_snapshot()
 	_start_cooldown(u, g, card.cooldown_seconds)
@@ -1649,6 +1862,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		_apply_effect(e, u, u, ctx)
 	_card_in_play = &""
 	_card_hero = null
+	_apply_drawbacks_after(u, card.drawbacks, kick_dir)
 	if _answered(threats):
 		h.answers += 1
 		var ticks: int = roundi(card.cooldown_seconds * float(rules.tick_rate) * float(h.cooldown_percent * rules.answer_cooldown_percent) / 10000.0)
@@ -1744,6 +1958,8 @@ func _answered(threats: Array[ThreatSnapshot]) -> bool:
 	return false
 
 
+## What a filled socket adds to the play. Pure: a Ward socket's Ward is
+## gained when the play commits (_gain_socket_ward).
 func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:
 	if s.kind == SocketData.Kind.ESSENCE:
 		var se: StringName = f.element if f.kind == Face.Kind.ESSENCE else (s.element if s.element != &"" else _default_element(u))
@@ -1768,13 +1984,17 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:
 	ctx.rotation_up_to = maxi(ctx.rotation_up_to, s.rotation_up_to)
 	if s.rite_status_override != null:
 		ctx.rite_status = s.rite_status_override
-	if s.kind == SocketData.Kind.WARD:
-		_gain_ward(u, rules.socket_ward)
 	for e: EffectData in s.effects:
 		if e.on_self:
 			ctx.self_extra.append(e)
 		else:
 			ctx.extra.append(e)
+
+
+func _gain_socket_ward(u: Unit, sockets: Array[SocketData], fills: Array[Face]) -> void:
+	for i: int in sockets.size():
+		if fills[i] != null and sockets[i].kind == SocketData.Kind.WARD:
+			_gain_ward(u, rules.socket_ward)
 
 
 ## Element a Star becomes in a generic [E] socket: the class's first attunement.
@@ -1972,7 +2192,9 @@ func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
 	return null
 
 
-func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> void:
+## Damage the card's own damage effects deal `target` before the Volley
+## percent, or -1 if they do not hit it. Pure.
+func _card_damage(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> int:
 	var dmg: int = 0
 	var has_damage: bool = false
 	for e: EffectData in card.effects:
@@ -1984,11 +2206,18 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 			dmg += u.hero.gauge
 			has_damage = true
-	if has_damage:
-		dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
-		var gd: GaugeData = u.hero.class_data.gauge
-		if card.group == CardData.Group.ARTS and gd != null and gd.arts_damage_per > 0:
-			dmg += u.hero.gauge / gd.arts_damage_per
+	if not has_damage:
+		return -1
+	dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
+	var gd: GaugeData = u.hero.class_data.gauge
+	if card.group == CardData.Group.ARTS and gd != null and gd.arts_damage_per > 0:
+		dmg += u.hero.gauge / gd.arts_damage_per
+	return dmg
+
+
+func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> void:
+	var dmg: int = _card_damage(u, card, ctx, target)
+	if dmg >= 0:
 		_deal_damage(u, target, _scaled(ctx, dmg), u.id, true, card.id)
 		if target.on_board() and target.team != u.team:
 			for inst: StatusInstance in u.statuses.values():

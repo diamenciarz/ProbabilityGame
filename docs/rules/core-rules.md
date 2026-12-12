@@ -250,12 +250,13 @@ Many cards carry a **drawback**: a bold keyword after the card's text, with its 
 | **Enrage** | If the target is alive at the next Bell, its next intent deals +3 damage. A horned icon marks it. | the target dies, or its intent is answered, before that intent lands |
 | **Jam N** | The next slot to the right (the last slot jams the first) cannot be played for N s. A chain icon shows on it. | that slot is already locked for N s or more |
 | **Kick N** | After the card resolves you are pushed N hexes directly away from the target. Bump and canal rules apply. | the hexes behind you are clear of telegraphs, canal and walls |
-| **Spoil N** | After the card's sockets are filled, your N oldest Tray faces are discarded. | the Tray is empty or those faces were about to expire |
-| **Recoil N** | You take N damage. Ward and Rind absorb it. | you have Ward up that would be removed at the Bell anyway |
+| **Spoil N** | After the card's sockets are filled, your N oldest Tray faces are discarded. | the Tray is empty or those faces expire within 2 s anyway |
+| **Recoil N** | After the card resolves you take N damage. Ward and Rind absorb it. | you have Ward up that would be removed at the Bell anyway |
 | **Exhaust** | The named die of your class group sits out that group's next roll. | never: only on the strongest cards |
 | **Corruption +N** | The Half-Drowned gains N Corruption. | the gauge is low enough to absorb it |
 
-- While aiming, the card shows the drawback's cost right now: the slot that would jam and for how long, the hex a Kick would land on (red if it is in a telegraph), the faces a Spoil would take, and whether an Enraged target would survive to the next Bell.
+- While aiming, the card shows the drawback's cost right now: the slot that would jam and for how long, the hex a Kick would land on (red if its path is in a telegraph, the canal or blocked), the faces a Spoil would take, and whether an Enraged target would survive the hit. Each drawback line is green when it would cost nothing and red when it would cost something. A card that plays at once (self, radius or adjacent) shows the same preview while the pointer rests on its slot.
+- Kick pushes you straight back from a line card's direction, or away from the unit or hex the card was aimed at.
 - A card has at most 2 drawbacks. Keepsakes and cheap basic Arts rarely carry one. About two thirds of each class's signature cards do, each fitted to the class (see the [class overview](../classes/overview.md)).
 - The damage budget for a card with a drawback is raised (section 16.3), so a timed play is stronger than a plain card and a blind play is weaker.
 
@@ -313,7 +314,7 @@ Some monsters punish blind hits. Each guard has its own icon over the monster, s
 ## 7. Friendly fire
 
 - Hero cards hit **every unit** in their area, allies included, for full damage and full status. Exceptions: Milk heals allies instead of Lulling them; Cheese gives allies Rind instead of Curdling them.
-- While aiming, hexes with allies in them are outlined red and show the damage the ally would take.
+- While aiming, hexes with allies the card would damage, push or pull are outlined red.
 - Summon intents follow the same rules and are drawn in teal.
 - The Gentle Fire easing halves friendly damage (section 12).
 
@@ -660,7 +661,7 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Upgrade | the card's listed upgrade, else one of: +1 base damage, −0.5 s cooldown, +1 Bell duration, +1 range |
 | New night | decks reset to the class starter deck; permanent unlocks stay |
 | Bot `asap` | Every tick: roll every ready dice group; play every ready card at once in slot order, each at the nearest legal target (attacks: the monster in range with the lowest HP; support: self, then the nearest ally), with auto-filled sockets; tap Ward faces at once; make the Move only to leave a telegraph. It ignores guards, primer order, drawback previews and ally outlines. Movement and dodging otherwise follow the batch bot, so the bots differ only in what they play and when. |
-| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. 2. Play any card that would be an Answer to a live intent on the hero. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target, primers before detonators. 5. Play a drawback card only when it costs nothing (section 5.8: jammed slot already locked, clear Kick hex, Spoil faces within 2 s of expiry or none, Enraged target will die or be answered, Recoil covered by Ward); after 4 s waiting, play it anyway if the hero is above half HP. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
+| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. 2. Play any card that would be an Answer to a live intent on the hero. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target, primers before detonators. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: jammed slot already locked, clear Kick path, Spoil faces within 2 s of expiry or none, Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption; Exhaust always costs); after 4 s waiting, play it anyway if the hero is above half HP. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
 
 **Starter decks for simulation:** 2 copies of each non-keepsake signature card, then placeholders added in this order until the deck has 10 cards: Jab, Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound, Second Wind, Flash Powder.
 

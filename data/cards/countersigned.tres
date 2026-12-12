@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
@@ -21,14 +22,20 @@ script = ExtResource("2_x")
 kind = 0
 required = true
 
+[sub_resource type="Resource" id="Resource_drawback"]
+script = ExtResource("db_x")
+kind = 3
+amount = 2
+
 [resource]
 script = ExtResource("3_x")
 id = &"countersigned"
 display_name = "Countersigned"
-description = "Needs [E:Ink] and [P]. Swap the order numbers of two intents, or the hexes of two marked intents."
+description = "Needs [E:Ink] and [P]. Swap the order numbers of two intents, or the hexes of two marked intents. Recoil 2."
 group = 2
 cooldown_seconds = 10.0
 target = 1
 range_hexes = 4
 effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 sockets = Array[ExtResource("2_x")]([SubResource("Resource_2"), SubResource("Resource_3")])
+drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])

@@ -47,6 +47,9 @@ extends Resource
 @export var bot_batch_cards: int = 3
 ## ...or until a telegraph on the hero is this close to landing.
 @export var bot_batch_telegraph_seconds: float = 1.5
+## batch bot: a card whose drawback would cost something waits for a free
+## moment, up to this long, then is played anyway above half HP.
+@export var bot_drawback_wait_seconds: float = 4.0
 
 @export_group("Decks")
 @export var max_keepsakes: int = 2
@@ -82,6 +85,9 @@ extends Resource
 @export var turnabout_max_per_bell: int = 2
 ## A combo deals this much damage to the target before its effect.
 @export var combo_detonation_damage: int = 2
+## Spoil costs nothing when the faces it takes expire within this long anyway
+## (core rules 5.8; drawback preview only).
+@export var spoil_free_seconds: float = 2.0
 
 @export_group("Butter")
 ## Butter melts after this many Bells.

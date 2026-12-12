@@ -626,14 +626,19 @@ func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
 	var card: CardData = t.card
 	var cmd: BattleCommand = play_command(u, slot, hex)
 	p.reason = check_command(cmd)
+	# An unlisted target (HEX) leaves the area empty: no hits and no
+	# drawback costs, and no index into the area.
+	if t.area.is_empty():
+		return p
 	match t.pick:
 		CardTargeting.Pick.NONE:
 			p.aimed = true
 			p.hit_hexes.assign(t.area[0])
 		CardTargeting.Pick.DIRECTION:
-			p.aimed = hex != u.hex and t.valid_hexes.has(hex)
+			var dir: int = HexCoord.direction_between(u.hex, hex)
+			p.aimed = hex != u.hex and t.valid_hexes.has(hex) and dir < t.area.size()
 			if p.aimed:
-				p.hit_hexes.assign(t.area[HexCoord.direction_between(u.hex, hex)])
+				p.hit_hexes.assign(t.area[dir])
 		_:
 			p.aimed = t.valid_hexes.has(hex)
 			if p.aimed:

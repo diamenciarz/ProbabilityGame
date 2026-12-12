@@ -1,6 +1,6 @@
 # Art and audio guide
 
-Current visual and audio direction for Probability Game. Items marked **(proposal)** are not decided yet. Per-class art direction is in [art/class-visuals.md](art/class-visuals.md).
+Current visual and audio direction for Bell & Brine. Items marked **(proposal)** are not decided yet. Per-class art direction is in [art/class-visuals.md](art/class-visuals.md).
 
 ## 1. Project status
 

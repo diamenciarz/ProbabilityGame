@@ -25,7 +25,7 @@ Lockhaven fights with what the city runs on. There are eight elements. Each has 
 | **Lulled** | Milk | Each of the target's live intents resolves one Bell later. An intent can only be delayed by Lulled once. | Consumed when applied. |
 | **Heal** | Milk on an ally | Heal 2. | Instant. |
 | **Pressure** | Steam | Stacks. At 4 stacks the unit **Vents**: it takes 4 damage and every adjacent unit is pushed 1 away. Stacks reset after venting. | Loses 1 stack each Bell. |
-| **Blotted** | Ink | The target's aimed intents rotate 60° (clockwise unless the card lets you choose). On a hero: their next aimed card rotates 60° clockwise. | Consumed when applied. |
+| **Blotted** | Ink | The target's aimed intents rotate 60° (clockwise unless the card lets you choose). On a hero: their next card with a line or cone shape rotates 60° clockwise. | Consumed when applied. |
 | **Corroded** | Rust | Stacks, max 3. Takes +1 damage per stack from every hit. | Loses 1 stack each Bell. |
 | **Exposed** | Gaslight | The next hit against the target deals +3 damage, then Exposed ends. Hidden or submerged units become visible. | 2 Bells or until hit. |
 | **Proving** | Ferment | Stacks, max 6. Grows by 1 each Bell. When the unit dies it **bursts**: every adjacent unit takes damage equal to its stacks. | Never decays. |

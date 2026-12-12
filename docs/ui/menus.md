@@ -1,0 +1,120 @@
+# Menus and screen flow
+
+Every screen outside a fight. Fight HUD and card layout are in the [art and audio guide](../art-audio-guide.md). Rules referenced here are in [core rules](../rules/core-rules.md).
+
+## Flow
+
+```mermaid
+flowchart LR
+  T[Title] --> P[Play]
+  T --> S[Settings]
+  T --> CR[Credits]
+  T --> CX[Codex]
+  P --> L[Lobby]
+  L --> C[Class select]
+  C --> D[Deck view]
+  D --> F[Fight]
+  F --> R[Reward pick]
+  R --> W{Workshop due?}
+  W -->|after fights 2 and 4| WS[Workshop]
+  W -->|no| D
+  WS --> D
+  F -->|night won or lost| N[Night summary]
+  N --> L
+  F --> PM[Pause menu]
+  PM --> S
+  PM --> CX
+```
+
+## Navigation
+
+- Every screen works with mouse, keyboard and controller. One element always has visible focus (brass frame plus a glow, never colour alone).
+- **Keyboard:** arrows or WASD move focus, Enter or Space confirms, Esc goes back, Tab and Shift+Tab switch tabs, F1 opens the Codex.
+- **Controller:** left stick or D-pad moves focus, A/Cross confirms, B/Circle goes back, LB/RB switch tabs, Start opens the pause menu, Select opens the Codex.
+- Back always returns to the previous screen and never discards a choice without a confirm.
+- Button prompts follow the last device used.
+
+## Title screen
+
+- Game title **Bell & Brine**, a slow canal scene behind it, the Bell tolling every 4 s.
+- **Play**, **Codex**, **Settings**, **Credits**, **Quit**.
+- Corner: build version, and a note if a newer save format needs converting.
+
+## Play
+
+| Option | What it does |
+|---|---|
+| **Campaign** | Pick a save slot (3), then a night on the city map. Each night opens with a short story intro (skippable). |
+| **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. |
+| **Host** | Choose Campaign or Endless, then open a lobby. Shows this machine's IP and port to share. |
+| **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. Shows why a join failed (host full, version mismatch, timed out). |
+
+Solo play is a host with no clients and goes straight to the lobby.
+
+## Lobby
+
+- **Player list** (1 to 6): name, chosen class, ping, ready state. The host can kick.
+- **Ready up:** each player toggles Ready. The host's Start unlocks when everyone is ready.
+- **Difficulty (host sets, all see):**
+  - **Fathom** 0 to 8, with the game's suggestion from average Renown and the reward multiplier.
+  - **Omens** (harder) and **Easings** (gentler) as toggles, each showing its reward change.
+- **Scaling preview:** player count, threat multiplier, elite count and Wellsprings for this party size (core rules section 11).
+- **Personal (each player sets their own):** one Burden or Boon, shown to everyone.
+- **Chat** and a "Pause request" toggle (lets clients ask the host to pause).
+
+## Class select
+
+- Ten class tiles. Locked classes show a silhouette and their unlock hint.
+- Selected class panel: name, one-line fantasy, role, elements, HP, hand size, keepsakes, dice groups with their faces, trait, signature cards.
+- Two players may pick the same class; the tile shows a count.
+- **Confirm** locks the class for this night.
+
+## Deck view
+
+Opened before each fight, after rewards, and from the pause menu (read only during a fight).
+
+- Hand size and keepsakes at the top.
+- Deck list grouped by category (Arts, Rites, Calls) with count, cooldown and a damage-per-second-of-cooldown figure.
+- Deck size against the limits (8 to 20).
+- Satchel group with its dice and face odds.
+- Each card links to its Codex entry and related combos.
+
+## Reward pick (after each fight)
+
+- Three card offers, each showing category, cooldown and the change it makes to the deck's average cooldown. A card that can start or finish a combo with an element a teammate brings gets a **Party combo** tag naming the combo and the teammate.
+- **Or** one of two Satchel dice, with face odds side by side against the current Satchel.
+- **Skip** is always available.
+- In co-op, each player picks on their own screen; a strip shows who has finished.
+
+## Workshop (after fights 2 and 4)
+
+- Choose **Remove** one card or **Upgrade** one card.
+- Upgrade shows before and after side by side.
+- Remove is blocked at the minimum deck size, with the reason shown.
+
+## Night summary
+
+- Fights won, buildings saved, Renown earned, unlocks gained (with Codex links).
+- Party stats: damage, Answers, Volleys, Duets, Turnabouts, Jackpots.
+
+## Pause menu
+
+Only the host can pause; everyone sees the menu banner "Paused by <host name>" (core rules 2.1).
+
+- **Host:** Resume (with a 1 s countdown), Deck view, Codex, Settings, Leave to lobby, Quit to title.
+- **Clients:** Deck view, Codex, Settings, Leave game. Clients can read telegraphs, cards and Trays behind the menu.
+
+## Settings
+
+| Tab | Contents |
+|---|---|
+| **Audio** | Master, music, effects, voice, UI; Bell volume on its own slider; tick-tock warning on or off. |
+| **Video** | Window mode, resolution, frame cap, V-sync, UI scale (75 to 150%), screen shake (0 to 100%), flash reduction. |
+| **Controls** | Rebind every action for keyboard and controller; hand-slot shortcuts (1 to 6, or shoulder plus face buttons); aim assist for hex targeting; hold-to-confirm for friendly-fire plays. |
+| **Accessibility** | **Telegraph colours:** presets for deuteranopia, protanopia and tritanopia plus a custom picker for aimed and marked intents; telegraph patterns (hatch fill and tether for aimed, rune sigils for marked, as in the [art and audio guide](../art-audio-guide.md#42-telegraph-and-danger-colours)) are always on; element icons on every status; text size; dyslexia-friendly font; high-contrast HUD; a link to **Steady Clock** (80% speed), which is an Easing the host sets in the lobby; subtitles for story intros; reduced motion. |
+| **Gameplay** | Show Answer and Volley previews, damage numbers, ally-hit warnings, auto-fill sockets on or off. |
+| **Network** | Default port, player name. |
+
+## Credits
+
+Scrolling list by role, with a skip prompt. Same font and frame as the title screen.

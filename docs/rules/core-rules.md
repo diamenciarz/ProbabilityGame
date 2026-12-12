@@ -357,6 +357,9 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 | Dredger (Canal-born) | 16 | 4 | Alternates Rake (aimed, line of 2, 4 damage) and Undertow (Slow, **Dread**, marked 7-hex flower centred on a hero within 3, 9 damage); Barnacle 4 |
 | Choir Singer (Canal-born) | 10 | 3 | Marked, 3-hex cluster within 4, 4 damage |
 | Bell-Jar Abbess (elite) | 24 | 6 | Slow **Dread** marked 7-hex flower, 10 damage; Snap aimed adjacent 5; Riposte at the Bell after her Snap |
+| Brinebloat (Canal-born, small) | 6 | 1 | Aimed, 1 adjacent hex, 2 damage; spawns with Proving 2, so it bursts on death |
+| Toll-Taker (corrupted citizen) | 8 | 2 | Aimed, line of 4, 4 damage, push 1 |
+| Old Gloam, the Sunken Bell (Night 1 boss) | 90 | 50% of the budget | Three phases; see [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell) |
 
 ## 10. Downed, revive and defeat
 
@@ -655,7 +658,8 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Deck size limits | min 8, max 20 (keepsakes not counted) |
 | In-fight deck choices | none |
 | Target plays per second (keep-1 play) | 0.8 to 0.9 |
-| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 Satchel dice to swap into the Satchel group, or skip |
+| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 dice rewards (a Satchel die to swap into the Satchel group, or a face etching on a Satchel die), or 1 of 2 relics, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
+| Relics | passive rules that last the night; at most 3 per hero; reset with the deck each night |
 | Draft offer | 3 cards of random categories, never a duplicate of a keepsake |
 | Workshop | after fights 2 and 4 of each night (every 3rd wave in endless): remove 1 card **or** upgrade 1 card |
 | Upgrade | the card's listed upgrade, else one of: +1 base damage, −0.5 s cooldown, +1 Bell duration, +1 range |
@@ -776,7 +780,7 @@ Three sample tiers for simulation. Move is hexes per Bell, taken at step 7 befor
 | 2, soldier | Dredger (Canal-born), Barnacle 4 | 16 | 4 | 1 | Alternates Rake (aimed, line of 2) and Undertow (Dread, marked 7-hex flower centred on a hero within 3) | 4 / 9 | Standard / Slow |
 | 3, elite | Bell-Jar Abbess | 24 | 6 | 1 | Slow Dread: marked 7-hex flower within 4 / Snap: aimed adj hex; Riposte at the Bell after her Snap | 10 / 5 | Slow + Snap |
 
-Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line of 2, 5 damage; Riposte when no hero is in reach) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 4 damage).
+Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line of 2, 5 damage; Riposte when no hero is in reach) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 4 damage). Night 1 adds the Brinebloat (Canal-born, 6 HP, threat 1, move 1, aimed adjacent hex, 2 damage, spawns with Proving 2), the Toll-Taker (not Canal-born, 8 HP, threat 2, move 1, aimed line of 4, 4 damage, push 1) and its boss, Old Gloam (90 HP at 1 player, scaled like an elite); their tides and the boss's phases are in [the First Night](../campaign/first-night.md#3-the-night-1-arc).
 
 **Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes, ties broken towards buildings. Elites use Snap when a hero is adjacent and Snap is available.
 

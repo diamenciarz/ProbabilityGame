@@ -186,6 +186,7 @@ func _accessibility(box: VBoxContainer) -> void:
 
 func _gameplay(box: VBoxContainer) -> void:
 	_check(box, "Show Answer and Volley previews", "gameplay", "answer_volley_previews")
+	_check(box, "Show drawback previews while aiming", "gameplay", "drawback_previews")
 	_check(box, "Damage numbers", "gameplay", "damage_numbers")
 	_check(box, "Ally-hit warnings", "gameplay", "ally_hit_warnings")
 	_check(box, "Auto-fill sockets", "gameplay", "auto_fill_sockets")

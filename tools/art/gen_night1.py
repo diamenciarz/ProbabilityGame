@@ -254,18 +254,170 @@ def sfx() -> dict[str, tuple[np.ndarray, float]]:
     return o
 
 
+# ------------------------------------------------------------------ Night 1 wiring (intent ids, phases, the art table)
+
+def motif(kind: str, cx: float, cy: float) -> str:
+    """A small Bone-on-Ink mark low in the hex naming the attack; it never replaces the anchor pattern."""
+    y = cy + 78
+    st = lambda d, w=6: (f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{w + 6}" stroke-linecap="round" stroke-linejoin="round"/>'
+                         f'<path d="{d}" fill="none" stroke="{BONE}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
+    if kind == "bubbles":
+        return "".join(f'<circle cx="{cx + dx:.1f}" cy="{y + dy:.1f}" r="{r}" fill="{BONE}" stroke="{INK}" stroke-width="5"/>'
+                       for dx, dy, r in ((-18, 4, 10), (6, -6, 13), (24, 8, 7)))
+    if kind == "coin":
+        return (f'<circle cx="{cx}" cy="{y}" r="17" fill="{BONE}" stroke="{INK}" stroke-width="5"/>'
+                f'<rect x="{cx - 3}" y="{y - 10}" width="6" height="20" fill="{INK}"/>')
+    if kind == "clapper":
+        return st(f"M {cx} {y - 22} L {cx} {y + 4}") + f'<circle cx="{cx}" cy="{y + 10}" r="10" fill="{BONE}" stroke="{INK}" stroke-width="5"/>'
+    if kind == "snap":
+        return f'<polygon points="{jagged_ring(cx, y, 15, 7, 6)}" fill="{BONE}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+    if kind == "bell":
+        return bell_icon(cx, y, False, False, BONE)
+    if kind == "peal":
+        return bell_icon(cx, y, False, True, BONE)
+    if kind == "undertoll":
+        return st(f"M {cx - 26} {y - 6} q 13 -10 26 0 t 26 0 M {cx - 26} {y + 8} q 13 -10 26 0 t 26 0", 5)
+    raise ValueError(kind)
+
+
+INTENT_HEX = {  # intent id: (anchor, motif)
+    "brinebloat_bite": ("aimed", "bubbles"),
+    "toll_taker_line": ("aimed", "coin"),
+    "gloam_clapper_swing": ("aimed", "clapper"),
+    "gloam_clapper_snap": ("aimed", "snap"),
+    "gloam_toll_ring": ("marked", "bell"),
+    "gloam_toll_ring_peal": ("marked", "peal"),
+    "gloam_undertoll": ("marked", "undertoll"),
+}
+
+
+def intent_hexes() -> dict[str, str]:
+    out = {}
+    for iid, (anchor, kind) in INTENT_HEX.items():
+        out[f"{TEL}/night1/{iid}_hex_outline.svg"] = doc(256, 296, tel_outline(anchor, 128, 148) + motif(kind, 128, 148))
+    return out
+
+
+def wiring_scenes() -> dict[str, str]:
+    out = {}
+    s = Scene()  # Brinebloat's adjacent bite: a short gas puff along +x
+    burst(s, "Gas", "puff", 10, 0.5, (160, 260), [(0, "#C9D27A", 0.9), (1, FERMENT, 0)], scale=(0.7, 1.2), direction=(1, 0), spread=35, damping=(200, 300))
+    burst(s, "Spit", "droplet", 8, 0.4, (280, 380), [(0, BONE, 1), (1, BRINE_GREEN, 0)], scale=(0.4, 0.7), direction=(1, -0.2), spread=20, gravity=(0, 600), align=True)
+    out["assets/vfx/enemies/brinebloat_bite.tscn"] = s.text("BrinebloatBite")
+    s = Scene()  # a Brinebloat add surfaces from the canal: gas bubbles break the water
+    burst(s, "Bubbles", "dot_soft", 18, 0.9, (60, 140), [(0, "#C9D27A", 0.9), (1, FERMENT, 0)], scale=(0.3, 0.6), gravity=(0, -200), radius=40)
+    burst(s, "Ripple", "droplet", 12, 0.6, (140, 220), [(0, BONE, 1), (1, CANAL, 0)], scale=(0.4, 0.7), direction=(0, -1), spread=80, gravity=(0, 600), align=True)
+    out["assets/vfx/enemies/brinebloat_surface.tscn"] = s.text("BrinebloatSurface")
+    s = Scene()  # a Toll-Taker climbs out: black water and a scatter of coins
+    burst(s, "BlackWater", "droplet", 20, 0.8, (180, 300), [(0, "#0E1420", 1), (1, CANAL, 0)], scale=(0.5, 0.9), direction=(0, -1), spread=60, gravity=(0, 700), align=True)
+    burst(s, "Glint", "star4", 8, 0.6, (80, 160), [(0, WHITE, 1), (1, BRASS, 0)], scale=(0.4, 0.7), damping=(120, 200))
+    out["assets/vfx/enemies/toll_taker_surface.tscn"] = s.text("TollTakerSurface")
+    s = Scene()  # Old Gloam rises (fight start, phase Muffled): a dome of canal water and a low bronze ring
+
+    def ring(s: Scene, anim: str, colour: str, length: float, s0: float, s1: float, tex: str = "ring") -> None:
+        s.node("Ring", "Sprite2D", texture=s.tex(tex), scale=f"Vector2({s0:g}, {s0:g})", modulate=f"Color({col(colour)})")
+        s.anim(anim, length, [("Ring:scale", [0, length], [f"Vector2({s0:g}, {s0:g})", f"Vector2({s1:g}, {s1:g})"]),
+                              ("Ring:modulate", [0, length], [f"Color({col(colour)})", f"Color({col(colour, 0)})"])])
+    ring(s, "rise", BRONZE, 1.0, 0.4, 3.6)
+    burst(s, "Dome", "droplet", 46, 1.2, (300, 520), [(0, BONE, 1), (1, CANAL, 0)], scale=(0.7, 1.3), direction=(0, -1), spread=50, gravity=(0, 800), radius=120, align=True)
+    burst(s, "Mist", "puff", 16, 1.6, (40, 90), [(0, "#9FB3B0", 0.6), (1, CANAL, 0)], scale=(1.6, 2.6), radius=160, gravity=(0, -30))
+    out["assets/vfx/bosses/old_gloam_rise.tscn"] = s.text("OldGloamRise")
+    s = Scene()  # Undertoll resolves: the canal heaves up through the flower, dark and heavy
+    ring(s, "undertoll", "#3B3A3F", 0.7, 0.4, 3.2, "hex_glow")
+    burst(s, "Heave", "droplet", 40, 1.0, (260, 440), [(0, "#CFD6D0", 1), (0.4, CANAL, 1), (1, "#0E1420", 0)], scale=(0.7, 1.2), direction=(0, -1), spread=40, gravity=(0, 900), radius=190, align=True)
+    burst(s, "Murk", "puff", 14, 1.2, (60, 120), [(0, "#1E2A30", 0.9), (1, "#0E1420", 0)], scale=(1.6, 2.6), radius=170)
+    out["assets/vfx/bosses/old_gloam_undertoll.tscn"] = s.text("OldGloamUndertoll")
+    s = Scene()  # Toll Ring at full peal (Last Peal): two bright rings and more notes
+    ring(s, "peal", LAMP, 0.6, 0.3, 3.0)
+    burst(s, "Notes", "star4", 22, 0.8, (260, 380), [(0, WHITE, 1), (0.5, LAMP, 1), (1, MARKED, 0)], scale=(0.6, 1.0), damping=(180, 260), angular=(-200, 200))
+    burst(s, "Spray", "droplet", 18, 0.7, (240, 360), [(0, BONE, 1), (1, CANAL, 0)], scale=(0.5, 0.9), gravity=(0, 700), align=True, radius=200)
+    out["assets/vfx/bosses/old_gloam_toll_ring_peal.tscn"] = s.text("OldGloamTollRingPeal")
+    return out
+
+
+def wiring_sfx() -> dict[str, tuple[np.ndarray, float]]:
+    t_, env, noise, lp, bell, sweep, thud, mix = S.t_, S.env, S.noise, S.lowpass, S.bell, S.sweep, S.thud, S.mixdown
+    gloam_parts = ((0.5, .6), (1, 1), (1.19, .5), (1.5, .3), (2.0, .4), (2.74, .2))
+    o = {}
+    groan = sweep(70, 55, 1.2) * (0.7 + 0.3 * np.sin(2 * np.pi * 11 * t_(1.2))) * env(1.2, 0.25, 1.5)
+    o["bosses/old_gloam_creak"] = (mix(1.4, [(groan, 0, 1.0), (lp(noise(1.2), 0.05) * env(1.2, 0.3, 2), 0, 0.5)]), -3.0)
+    rise = lp(noise(2.0), 0.12) * np.sin(np.linspace(0, np.pi, int(S.SR * 2.0)))
+    o["bosses/old_gloam_rise"] = (mix(3.2, [(rise, 0, 1.0), (bell(98, 2.4, 1.2, gloam_parts), 0.9, 0.9), (thud(48, 1.0, 3), 0.9, 0.7)]), -1.0)
+    o["bosses/old_gloam_toll_ring_peal"] = (mix(2.2, [(bell(123, 2.0, 1.6, gloam_parts), 0, 1.0), (bell(185, 1.8, 2.0, gloam_parts), 0.04, 0.6), (bell(247, 1.5, 2.6), 0.08, 0.5)]), -1.0)
+    o["enemies/brinebloat_surface"] = (mix(0.8, [(sweep(200, 520, 0.4) * env(0.4, 0.02, 6), 0, 0.6), (lp(noise(0.6), 0.3) * env(0.6, 0.05, 5), 0.1, 0.7)]), -4.0)
+    return o
+
+
+# Night 1 art table: every intent id and phase id in data/enemies/*.tres to its files.
+# Paths are relative to AssetLookup's folders (telegraphs, vfx, sfx, hud) unless they start with res://.
+ART_TABLE = {
+    "intents": {
+        "brinebloat_bite": {"hex_outline": "night1/brinebloat_bite_hex_outline", "hex_fill": "aimed_hex_fill",
+                            "resolve_vfx": "enemies/brinebloat_bite", "resolve_sfx": "enemies/brinebloat_spit", "aim": "line"},
+        "toll_taker_line": {"hex_outline": "night1/toll_taker_line_hex_outline", "hex_fill": "aimed_hex_fill", "declare_sfx": "enemies/toll_taker_coins",
+                            "resolve_vfx": "enemies/toll_taker_strike", "resolve_sfx": "enemies/toll_taker_strike", "aim": "line"},
+        "gloam_clapper_swing": {"hex_outline": "night1/gloam_clapper_swing_hex_outline", "hex_fill": "aimed_hex_fill", "declare_sfx": "bosses/old_gloam_creak",
+                                "resolve_vfx": "bosses/old_gloam_clapper", "resolve_sfx": "bosses/old_gloam_clapper_swing", "aim": "line"},
+        "gloam_toll_ring": {"hex_outline": "night1/gloam_toll_ring_hex_outline", "hex_fill": "marked_hex_fill", "centre": "old_gloam/toll_ring_safe_centre",
+                            "declare_sfx": "bosses/old_gloam_creak", "resolve_vfx": "bosses/old_gloam_toll_ring", "resolve_sfx": "bosses/old_gloam_toll_ring", "aim": "centre"},
+        "gloam_undertoll": {"hex_outline": "night1/gloam_undertoll_hex_outline", "hex_fill": "marked_hex_fill", "badge_ring": "warning_ring_slow_outer",
+                            "declare_sfx": "bosses/old_gloam_undertoll", "resolve_vfx": "bosses/old_gloam_undertoll", "resolve_sfx": "dread_impact", "aim": "centre"},
+        "gloam_toll_ring_peal": {"hex_outline": "night1/gloam_toll_ring_peal_hex_outline", "hex_fill": "marked_hex_fill", "centre": "old_gloam/toll_ring_safe_centre",
+                                 "declare_sfx": "bosses/old_gloam_creak", "resolve_vfx": "bosses/old_gloam_toll_ring_peal", "resolve_sfx": "bosses/old_gloam_toll_ring_peal", "aim": "centre"},
+        "gloam_clapper_snap": {"hex_outline": "night1/gloam_clapper_snap_hex_outline", "hex_fill": "aimed_hex_fill", "badge_ring": "warning_ring_snap",
+                               "declare_sfx": "bosses/old_gloam_clapper_snap", "resolve_vfx": "bosses/old_gloam_clapper", "resolve_sfx": "bosses/old_gloam_clapper_snap", "aim": "line"},
+    },
+    "phases": {
+        "muffled": {"frames": "res://assets/sprites/enemies/old_gloam/old_gloam_frames.tres", "icon": "boss_phase_icon_1",
+                    "enter_vfx": "bosses/old_gloam_rise", "enter_sfx": "bosses/old_gloam_rise", "music": "boss"},
+        "cracked": {"frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase2_frames.tres", "icon": "boss_phase_icon_2",
+                    "enter_vfx": "bosses/old_gloam_phase2", "enter_sfx": "bosses/old_gloam_phase2", "sting": "res://assets/music/night1/sting_cracked.ogg", "music": "boss"},
+        "last_peal": {"frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase3_frames.tres", "icon": "boss_phase_icon_3",
+                      "enter_vfx": "bosses/old_gloam_phase3", "enter_sfx": "bosses/old_gloam_phase3", "sting": "res://assets/music/night1/sting_last_peal.ogg", "music": "peal"},
+    },
+    "enemies": {
+        "brinebloat": {"surface_vfx": "enemies/brinebloat_surface", "surface_sfx": "enemies/brinebloat_surface",
+                       "burst_vfx": "enemies/brinebloat_burst", "burst_sfx": "enemies/brinebloat_burst", "swell_vfx": "enemies/brinebloat_swell", "swell_sfx": "enemies/brinebloat_swell"},
+        "toll_taker": {"surface_vfx": "enemies/toll_taker_surface", "surface_sfx": "enemies/toll_taker_coins"},
+        "old_gloam": {"surface_vfx": "bosses/old_gloam_rise", "surface_sfx": "bosses/old_gloam_rise", "death_vfx": "bosses/old_gloam_death",
+                      "death_sfx": "bosses/old_gloam_death", "death_sting": "res://assets/music/night1/sting_defeated.ogg", "footprint": "old_gloam/boss_footprint"},
+    },
+    "music": {
+        "ambience": "res://assets/music/night1/ambience.ogg", "night": "res://assets/music/night1/night.ogg",
+        "boss": "res://assets/music/night1/boss.ogg", "peal": "res://assets/music/night1/peal.ogg",
+    },
+}
+
+
+def art_table_tres() -> str:
+    def d(entries: dict[str, str]) -> str:
+        return "{\n" + ",\n".join(f'"{k}": "{v}"' for k, v in entries.items()) + "\n}"
+    parts = ['[gd_resource type="Resource" script_class="NightArt" format=3]', "",
+             '[ext_resource type="Script" path="res://ui/fight/night_art.gd" id="1_art"]', "", "[resource]", 'script = ExtResource("1_art")', "night = 1"]
+    for key in ("intents", "phases", "enemies"):
+        body = ",\n".join(f'&"{k}": {d(v)}' for k, v in ART_TABLE[key].items())
+        parts.append(f"{key} = Dictionary[StringName, Dictionary]({{\n{body}\n}})")
+    parts.append("music = Dictionary[String, String](" + d(ART_TABLE["music"]) + ")")
+    return "\n".join(parts) + "\n"
+
+
 if __name__ == "__main__":
     files = {}
     files.update(telegraphs())
     files.update(hud())
+    files.update(intent_hexes())
     for p, t in files.items():
         write(p, t)
     sc = scenes()
+    sc.update(wiring_scenes())
     for p, t in sc.items():
         write(p, t)
     for sub in ("bosses", "enemies", "feel"):
         (S.ROOT / "assets/sfx" / sub).mkdir(parents=True, exist_ok=True)
     sounds = sfx()
+    sounds.update(wiring_sfx())
     for name, (buf, peak) in sounds.items():
         S.save(name, buf, peak)
+    (S.ROOT / "data/art").mkdir(parents=True, exist_ok=True)
+    (S.ROOT / "data/art/night1_art.tres").write_text(art_table_tres())
     print(f"{len(files)} SVGs, {len(sc)} scenes and {len(sounds)} SFX written")

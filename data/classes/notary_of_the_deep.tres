@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/class_data.gd" id="2_x"]
+[ext_resource type="Resource" path="res://data/dice_groups/seal.tres" id="3_x"]
+[ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="4_x"]
+[ext_resource type="Resource" path="res://data/cards/amend_the_clause.tres" id="5_x"]
+[ext_resource type="Resource" path="res://data/cards/quill_flick.tres" id="6_x"]
+[ext_resource type="Resource" path="res://data/cards/binding_contract.tres" id="7_x"]
+[ext_resource type="Resource" path="res://data/cards/countersigned.tres" id="8_x"]
+[ext_resource type="Resource" path="res://data/cards/jab.tres" id="9_x"]
+[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="10_x"]
+[ext_resource type="Resource" path="res://data/cards/brace.tres" id="11_x"]
+
+[resource]
+script = ExtResource("2_x")
+id = &"notary_of_the_deep"
+display_name = "Notary of the Deep"
+max_hp = 18
+class_dice = ExtResource("3_x")
+satchel_dice = ExtResource("4_x")
+hand_size = 4
+keepsakes = Array[ExtResource("1_x")]([ExtResource("5_x")])
+deck = Array[ExtResource("1_x")]([ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("11_x")])

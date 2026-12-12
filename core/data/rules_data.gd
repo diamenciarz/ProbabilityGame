@@ -80,6 +80,18 @@ extends Resource
 @export var duet_bonus: int = 2
 @export var turnabout_stars: int = 1
 @export var turnabout_max_per_bell: int = 2
+## A combo deals this much damage to the target before its effect.
+@export var combo_detonation_damage: int = 2
+
+@export_group("Butter")
+## Butter melts after this many Bells.
+@export var butter_bells: int = 3
+## Butter hexes one hero can have; laying more melts the oldest.
+@export var butter_max_hexes: int = 8
+## A skidding monster stops after this many hexes.
+@export var skid_max_hexes: int = 5
+## Damage to the skidding monster and to whatever it hits.
+@export var skid_collision_damage: int = 2
 
 @export_group("Downed")
 @export var bleed_out_bells: int = 3
@@ -140,9 +152,10 @@ func status(status_id: StringName) -> StatusData:
 	return null
 
 
-func combo_for(a: StringName, b: StringName) -> ComboData:
+## The combo fired by a `detonator` hit on a unit primed by `primer`, or null.
+func combo_for(primer: StringName, detonator: StringName) -> ComboData:
 	for c: ComboData in combos:
-		if c.matches(a, b):
+		if c.matches(primer, detonator):
 			return c
 	return null
 

@@ -20,3 +20,6 @@ extends Resource
 @export var keepsakes: Array[CardData] = []
 ## Starter deck (keepsakes not counted). Arts, Rites and Calls mixed.
 @export var deck: Array[CardData] = []
+## The class's own Move (core rules 3.1). Without one the hero uses the
+## rules' step.
+@export var move: MoveData

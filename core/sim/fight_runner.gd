@@ -31,6 +31,10 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 	var hero_seconds: float = 0.0
 	var volleys: int = 0
 	var volley_bonus: int = 0
+	var moves: int = 0
+	var combos: int = 0
+	var fizzles: int = 0
+	var skid_count: int = 0
 	var cards: Dictionary = {}
 	for i: int in count:
 		var setup: BattleSetup = BattleSetup.new()
@@ -52,6 +56,9 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 			wins += 1
 			win_seconds += float(row["seconds"])
 		total_seconds += float(row["seconds"])
+		combos += int(row["combos"])
+		fizzles += int(row["combos_fizzled"])
+		skid_count += int(row["monsters"]["skids"])
 		for hero: Dictionary in row["heroes"]:
 			hero_fights += 1
 			hp_lost += int(hero["damage_taken"])
@@ -59,6 +66,7 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 			hero_seconds += float(row["seconds"])
 			volleys += int(hero["volleys"])
 			volley_bonus += int(hero["volley_bonus_damage"])
+			moves += int(hero["moves"])
 			var hero_cards: Dictionary = hero["cards"]
 			for id: String in hero_cards:
 				var c: Dictionary = hero_cards[id]
@@ -88,6 +96,10 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 			"cards_per_second_per_hero": float(plays) / hero_seconds if hero_seconds > 0.0 else 0.0,
 			"volleys": volleys,
 			"volley_bonus_damage": volley_bonus,
+			"moves": moves,
+			"combos": combos,
+			"combos_fizzled": fizzles,
+			"skids": skid_count,
 			"cards": card_rows,
 		},
 		"results": fights,

@@ -1,0 +1,56 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/dot_soft.svg" id="tx_dot_soft"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/spark.svg" id="tx_spark"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.851, 0.7255, 0.5412, 0)
+
+[sub_resource type="Gradient" id="grad_2"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.851, 0.7255, 0.5412, 1, 0.851, 0.7255, 0.5412, 0)
+
+[sub_resource type="Curve" id="curve_3"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="HitSpark" type="Node2D"]
+
+[node name="Flash" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 1
+lifetime = 0.12
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_dot_soft")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 0
+initial_velocity_max = 0
+scale_amount_min = 5
+scale_amount_max = 5
+color_ramp = SubResource("grad_1")
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 14
+lifetime = 0.35
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_spark")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 260
+initial_velocity_max = 420
+scale_amount_min = 0.5
+scale_amount_max = 1
+color_ramp = SubResource("grad_2")
+damping_min = 500
+damping_max = 700
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_3")

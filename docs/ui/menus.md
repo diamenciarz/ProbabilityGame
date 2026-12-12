@@ -112,7 +112,7 @@ Only the host can pause; everyone sees the menu banner "Paused by <host name>" (
 | **Video** | Window mode, resolution, frame cap, V-sync, UI scale (75 to 150%), screen shake (0 to 100%), flash reduction. |
 | **Controls** | Rebind every action for keyboard and controller; hand-slot shortcuts (1 to 6, or shoulder plus face buttons); aim assist for hex targeting; hold-to-confirm for friendly-fire plays. |
 | **Accessibility** | **Telegraph colours:** presets for deuteranopia, protanopia and tritanopia plus a custom picker for aimed and marked intents; telegraph patterns (hatch fill and tether for aimed, rune sigils for marked, as in the [art and audio guide](../art-audio-guide.md#42-telegraph-and-danger-colours)) are always on; element icons on every status; text size; dyslexia-friendly font; high-contrast HUD; a link to **Steady Clock** (80% speed), which is an Easing the host sets in the lobby; subtitles for story intros; reduced motion. |
-| **Gameplay** | Show Answer and Volley previews, damage numbers, ally-hit warnings, auto-fill sockets on or off. |
+| **Gameplay** | Show Answer, Volley, drawback and skid-path previews, damage numbers, ally-hit warnings, auto-fill sockets on or off. |
 | **Network** | Default port, player name. |
 
 ## Credits

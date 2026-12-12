@@ -34,40 +34,45 @@ Milk and Cheese are the only elements that help allies they hit. Every other ele
 
 ## Combos
 
-A combo fires when a hit carrying one element lands on a unit that already has the other element's status. Combos are symmetric: either order works. A combo consumes both statuses unless it says otherwise. A single hit triggers at most one combo (the one with the most recently applied status). Each combo shows its name in large text.
+Every combo has a **primer** and a **detonator**. The primer is a lasting status already on the target; the detonator is the element of the hit that lands on it. Only lasting statuses can prime: Salted, Curdled, Pressure, Corroded, Exposed and Proving. Lulled and Blotted are spent the moment they are applied, so Milk and Ink are always detonators.
+
+- **Right order:** a detonator hit on a primed unit fires the combo. Every combo deals **2 damage** to the target (the detonation), then its effect. Its name bursts on screen in large text.
+- **Wrong order:** a detonator element that lands first just applies its own status; a primer that lands after it applies its status and nothing fires. A grey "fizzle" puff shows the wasted pair.
+- A combo consumes the primer status unless it says otherwise. A single hit fires at most one combo (the one whose primer was applied most recently).
+- A primed unit shows a small detonator hint under its status icon: the icons of the elements that would fire a combo on it.
 
 ### Combo grid
 
-| | Brine | Cheese | Milk | Steam | Ink | Rust | Gaslight | Ferment |
-|---|---|---|---|---|---|---|---|---|
-| **Brine** | | | | Salt Crust | | Pitting | | Pickling |
-| **Cheese** | | | Slumber | Fondue | | Blue Vein | | |
-| **Milk** | | Slumber | | Froth | | | | Souring |
-| **Steam** | Salt Crust | Fondue | Froth | | | | Limelight | |
-| **Ink** | | | | | | Iron Gall | Shadowplay | Sepia Bloom |
-| **Rust** | Pitting | Blue Vein | | | Iron Gall | | | |
-| **Gaslight** | | | | Limelight | Shadowplay | | | Spirit Flare |
-| **Ferment** | Pickling | | Souring | | Sepia Bloom | | Spirit Flare | |
+Rows are the primer status on the target, columns the element of the detonating hit. Each of the 13 combos appears once.
 
-Every element has 2 to 4 combos. 13 of the 28 possible pairs have combos; the empty pairs simply apply both statuses.
+| Primer \ Detonator | Brine | Cheese | Milk | Steam | Ink | Rust | Gaslight | Ferment |
+|---|---|---|---|---|---|---|---|---|
+| **Salted** (Brine) | | | | Salt Crust | | Pitting | | |
+| **Curdled** (Cheese) | | | Slumber | Fondue | | Blue Vein | | |
+| **Pressure** (Steam) | | | Froth | | | | Limelight | |
+| **Corroded** (Rust) | | | | | Iron Gall | | | |
+| **Exposed** (Gaslight) | | | | | Shadowplay | | | |
+| **Proving** (Ferment) | Pickling | | Souring | | Sepia Bloom | | Spirit Flare | |
+
+Brine, Cheese and Ferment are mostly primers, Milk and Ink are pure detonators, and Steam, Rust and Gaslight are both. Pairs with no combo simply apply both statuses.
 
 ### Combo effects
 
-| Combo | Elements | Effect |
+| Combo | Primer, then detonator | Effect |
 |---|---|---|
-| **Salt Crust** | Brine + Steam | The brine boils off into a crust. The target is Curdled for 1 Bell and its hex becomes Salt Ground for 3 Bells: Canal-born units cannot enter it. |
-| **Pitting** | Brine + Rust | Target gains Corroded 3. Its Corroded does not decay while it stays Salted (Salted is kept). |
-| **Pickling** | Brine + Ferment | Target takes damage equal to its Proving stacks (minimum 2). Its Proving stops growing but still bursts on death. |
-| **Slumber** | Cheese + Milk | The target's next intent is cancelled outright. |
-| **Fondue** | Cheese + Steam | Curdled melts. The target's hex and all adjacent hexes become Cheese Slick for 2 Bells: a unit that enters or starts a Bell there becomes Curdled. |
-| **Blue Vein** | Cheese + Rust | Target gains Corroded 3 and its Curdled lasts 1 more Bell (Curdled is kept). |
-| **Froth** | Milk + Steam | The target Vents at once (4 damage), pushing adjacent units 2 hexes instead of 1. |
-| **Souring** | Milk + Ferment | The milk turns. Target becomes Curdled for 2 Bells and gains 2 Proving (Proving is kept). |
-| **Limelight** | Steam + Gaslight | The target Vents at once, and every unit the vent pushes becomes Exposed. |
-| **Iron Gall** | Ink + Rust | The ink sets. Every aimed intent the target declares, until it dies, is rotated 60° clockwise. |
-| **Shadowplay** | Ink + Gaslight | The hitter chooses the rotation of the target's aimed intent: any of the six directions. |
-| **Sepia Bloom** | Ink + Ferment | Ink spreads through the culture. Every monster adjacent to the target becomes Blotted. |
-| **Spirit Flare** | Gaslight + Ferment | The fermented spirit ignites. The target bursts its Proving now as if it had died (it survives); Proving is removed. |
+| **Salt Crust** | Salted, then Steam | The brine boils off into a crust. The target is Curdled for 1 Bell and its hex becomes Salt Ground for 3 Bells: Canal-born units cannot enter it. |
+| **Pitting** | Salted, then Rust | Target gains Corroded 3. Its Corroded does not decay while it stays Salted (Salted is kept). |
+| **Pickling** | Proving, then Brine | Target takes damage equal to its Proving stacks (minimum 2). Its Proving stops growing but still bursts on death. |
+| **Slumber** | Curdled, then Milk | The target's next intent is cancelled outright. |
+| **Fondue** | Curdled, then Steam | Curdled melts. The target's hex and all adjacent hexes become Cheese Slick for 2 Bells: a unit that enters or starts a Bell there becomes Curdled. |
+| **Blue Vein** | Curdled, then Rust | Target gains Corroded 3 and its Curdled lasts 1 more Bell (Curdled is kept). |
+| **Froth** | Pressure, then Milk | The target Vents at once (4 damage), pushing adjacent units 2 hexes instead of 1. |
+| **Souring** | Proving, then Milk | The milk turns. Target becomes Curdled for 2 Bells and gains 2 Proving (Proving is kept). |
+| **Limelight** | Pressure, then Gaslight | The target Vents at once, and every unit the vent pushes becomes Exposed. |
+| **Iron Gall** | Corroded, then Ink | The ink sets. Every aimed intent the target declares, until it dies, is rotated 60° clockwise. |
+| **Shadowplay** | Exposed, then Ink | The hitter chooses the rotation of the target's aimed intent: any of the six directions. |
+| **Sepia Bloom** | Proving, then Ink | Ink spreads through the culture. Every monster adjacent to the target becomes Blotted. |
+| **Spirit Flare** | Proving, then Gaslight | The fermented spirit ignites. The target bursts its Proving now as if it had died (it survives); Proving is removed. |
 
 ## Element roles at a glance
 

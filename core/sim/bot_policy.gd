@@ -381,6 +381,6 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 
 func _monsters_only(card: CardData) -> bool:
 	for e: EffectData in card.effects:
-		if not e.monsters_only and not e.on_self:
+		if not e.monsters_only and not e.on_self and not e.allies_only:
 			return false
 	return true

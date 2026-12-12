@@ -46,13 +46,15 @@ var spoiled: int = 0
 var jams: int = 0
 var volley_bonus_cards: int = 0
 var volley_bonus_damage: int = 0
-## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage].
+## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage,
+## indirect damage]. Indirect damage is the part of damage dealt that came
+## after the play (statuses, redirects, Bumps, summons, Binding Contract).
 var card_stats: Dictionary[StringName, Array] = {}
 
 
 func card_stat(card_id: StringName) -> Array:
 	if not card_stats.has(card_id):
-		card_stats[card_id] = [0, 0, 0, 0]
+		card_stats[card_id] = [0, 0, 0, 0, 0]
 	return card_stats[card_id]
 var rolls: int = 0
 var faces_rolled: int = 0

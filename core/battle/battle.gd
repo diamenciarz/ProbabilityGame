@@ -76,6 +76,34 @@ var _vent_status: StatusData
 ## Card being resolved and its player's state, for per-card stats.
 var _card_in_play: StringName = &""
 var _card_hero: HeroState
+## Card credited for everything that happens while an indirect cause
+## resolves (a vent, a redirected intent, a summon's intent, a skid on
+## butter). AUTO_CARD when none.
+var _card_override: StringName = AUTO_CARD
+## Set by _resolve_card: false when the card came from its own play.
+var _resolved_indirect: bool = false
+## True while Binding Contract passes damage on (no chains).
+var _sharing: bool = false
+## Stack sources of the primer a combo consumed, while its effects resolve.
+var _combo_primer: Array[Array] = []
+
+## Card argument meaning "work out the card from the context".
+const AUTO_CARD: StringName = &"<auto>"
+
+
+## Part of one hit credited to a hero and card other than the hit's own
+## (an Exposed bonus, a gate's extra Bump damage).
+class Share:
+	var credit: int = -1
+	var card: StringName = &""
+	var amount: int = 0
+	var indirect: bool = true
+
+	func _init(p_credit: int, p_card: StringName, p_amount: int, p_indirect: bool = true) -> void:
+		credit = p_credit
+		card = p_card
+		amount = p_amount
+		indirect = p_indirect
 
 
 class Spawn:
@@ -647,14 +675,15 @@ func result() -> Dictionary:
 	}
 
 
-## Per card id: plays, damage, Volley bonus cards and Volley bonus damage.
+## Per card id: plays, damage (including indirect damage), indirect damage,
+## Volley bonus cards and Volley bonus damage.
 static func _card_rows(h: HeroState) -> Dictionary:
 	var ids: Array[StringName] = h.card_stats.keys()
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	var out: Dictionary = {}
 	for id: StringName in ids:
 		var st: Array = h.card_stats[id]
-		out[String(id)] = {"plays": st[0], "damage": st[1], "volleys": st[2], "volley_bonus_damage": st[3]}
+		out[String(id)] = {"plays": st[0], "damage": st[1], "indirect_damage": st[4], "volleys": st[2], "volley_bonus_damage": st[3]}
 	return out
 
 
@@ -1299,6 +1328,7 @@ func lay_butter(owner: Unit, hexes: Array[Vector2i]) -> void:
 			continue
 		board.butter[h] = rules.butter_bells
 		board.butter_owner[h] = owner.id
+		board.butter_card[h] = _card_in_play if owner.hero != null and owner.hero == _card_hero else &""
 		board.butter_order[h] = _butter_seq
 		_butter_seq += 1
 		laid.append(h)
@@ -1323,6 +1353,7 @@ func _melt_butter(hexes: Array[Vector2i]) -> void:
 		if board.butter.has(h):
 			board.butter.erase(h)
 			board.butter_owner.erase(h)
+			board.butter_card.erase(h)
 			board.butter_order.erase(h)
 			gone.append(h)
 	if not gone.is_empty():
@@ -1375,7 +1406,14 @@ func _enter_butter(u: Unit, dir: int, credit: int) -> bool:
 	if not u.on_board() or not board.butter.has(u.hex):
 		return false
 	if u.team == Unit.Team.MONSTERS:
-		_skid(u, dir, credit if credit >= 0 else board.butter_owner.get(u.hex, -1))
+		if credit >= 0:
+			_skid(u, dir, credit)
+		else:
+			# A monster that walked onto butter: the butter's layer and card.
+			var prev: StringName = _card_override
+			_card_override = board.butter_card.get(u.hex, &"")
+			_skid(u, dir, board.butter_owner.get(u.hex, -1))
+			_card_override = prev
 		return true
 	if u.kind == Unit.Kind.SUMMON and u.move > 0:
 		var foe: Unit = _nearest(u.hex, monsters())
@@ -1449,16 +1487,20 @@ func _terrain_enter(u: Unit) -> void:
 ## `mover` ran into `blocker` (null for a wall): both take `dmg`. An object
 ## with Bump extras adds damage and a status to the mover; a flocked summon
 ## takes no Bump damage.
+## The pusher's credit and card take the Bump; an object's extra damage
+## and status are credited to the object's owner and card.
 func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName) -> void:
 	var mover_dmg: int = dmg
+	var extra: Array[Share] = []
 	if blocker != null and blocker.summon != null and blocker.summon.bump_extra_damage > 0:
 		mover_dmg += blocker.summon.bump_extra_damage
+		extra.append(Share.new(blocker.owner_id, blocker.summon_card, blocker.summon.bump_extra_damage))
 	if _flock(mover) == null or not _flock(mover).flock_no_bump:
-		_deal_damage(null, mover, mover_dmg, credit, false, cause)
+		_deal_damage(null, mover, mover_dmg, credit, false, cause, true, AUTO_CARD, extra)
 	if blocker != null and (_flock(blocker) == null or not _flock(blocker).flock_no_bump):
 		_deal_damage(null, blocker, dmg, credit, false, cause)
 	if blocker != null and blocker.summon != null and blocker.summon.bump_status != &"" and mover.on_board():
-		_apply_status(mover, rules.status(blocker.summon.bump_status), maxi(blocker.bump_stacks, 1), unit(blocker.owner_id))
+		_apply_status(mover, rules.status(blocker.summon.bump_status), maxi(blocker.bump_stacks, 1), unit(blocker.owner_id), -1, blocker.summon_card)
 
 
 ## Flocking (Scrap Shepherd): the owner's flock status if `v` is a summon
@@ -1537,12 +1579,14 @@ func _enter_canal(u: Unit, credit: int) -> void:
 	if u.canal_walker:
 		return
 	if not u.is_hero() and u.max_hp <= rules.drown_max_hp:
-		_emit(T.DROWNED, u.id, credit, u.hp)
+		var de: BattleEvent = _emit(T.DROWNED, u.id, credit, u.hp)
+		var dcard: StringName = _resolve_card(credit, null)
 		var hero_u: Unit = unit(credit)
-		if hero_u != null and hero_u.hero != null and u.team == Unit.Team.MONSTERS:
-			hero_u.hero.damage_dealt += u.hp
-			if hero_u.hero == _card_hero:
-				_card_hero.card_stat(_card_in_play)[1] += u.hp
+		if hero_u != null and hero_u.hero != null:
+			de.source_hero = hero_u.id
+			de.source_card = dcard
+			if u.team == Unit.Team.MONSTERS:
+				_credit_damage(credit, dcard, u.hp, _resolved_indirect)
 		u.hp = 0
 		_kill(u, credit)
 		return
@@ -1904,6 +1948,12 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: PlayContext
 					return out
 			ctx.hex = t.hex
 			out.append(t)
+			if card.second_monster:
+				var second: Unit = second_monster(u, card, t)
+				if second == null:
+					ctx.error = "needs a second monster"
+					return out
+				out.append(second)
 		CardData.Target.LINE:
 			var dir: int = posmod(cmd.direction, 6)
 			if blot != null:
@@ -1951,6 +2001,21 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: PlayContext
 	return out
 
 
+## Binding Contract's second target: the monster nearest `first` within
+## the card's range of the player (lowest id on a tie), or null.
+func second_monster(u: Unit, card: CardData, first: Unit) -> Unit:
+	var best: Unit = null
+	var best_d: int = 1000000
+	for m: Unit in monsters():
+		if m == first or HexCoord.distance_v(u.hex, m.hex) > card.range_hexes:
+			continue
+		var d: int = HexCoord.distance_v(first.hex, m.hex)
+		if d < best_d or (d == best_d and m.id < best.id):
+			best = m
+			best_d = d
+	return best
+
+
 ## Second hex of a 2-hex object: the chosen side of `first` if free, else the
 ## next free side clockwise, preferring hexes beside the player. `first` if none.
 func _second_hex(u: Unit, first: Vector2i, dir: int) -> Vector2i:
@@ -1993,7 +2058,7 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 		if target.on_board() and target.team != u.team:
 			for inst: StatusInstance in u.statuses.values():
 				if inst.data.hits_apply_status != &"":
-					_apply_status(target, rules.status(inst.data.hits_apply_status), inst.data.hits_apply_stacks, u)
+					_apply_status(target, rules.status(inst.data.hits_apply_status), inst.data.hits_apply_stacks, u, -1, inst.source_card)
 	if not target.on_board():
 		return
 	# Elements land in socket order: a primer then its detonator fires the
@@ -2037,6 +2102,11 @@ func _start_rite(u: Unit, card: CardData, ctx: PlayContext, targets: Array[Unit]
 		for t: Unit in targets:
 			_apply_status(t, status, 1, u, card.duration_bells + ctx.bells_bonus)
 			rec.target_ids.append(t.id)
+		if status.shares_damage and targets.size() == 2:
+			for k: int in 2:
+				var inst: StatusInstance = targets[k].statuses.get(status.id, null)
+				if inst != null:
+					inst.partner_id = targets[1 - k].id
 	if placed != null:
 		# A Rite that places an object lasts as long as the object.
 		placed.bells_left = card.duration_bells + ctx.bells_bonus
@@ -2134,19 +2204,20 @@ func _lamps_tend() -> void:
 func _lamp_tend(v: Unit, owner: Unit) -> void:
 	var s: SummonData = v.summon
 	var radius: int = s.bell_status_radius
-	var extras: Array[StatusData] = []
+	var extras: Array[StatusInstance] = []
 	if owner != null:
 		radius += owner.status_sum(&"summon_radius_bonus")
 		for inst: StatusInstance in owner.statuses.values():
 			if inst.data.summon_extra_status != &"":
-				extras.append(inst.data)
+				extras.append(inst)
 	for m: Unit in monsters():
 		if HexCoord.distance_v(m.hex, v.hex) > radius:
 			continue
-		_apply_status(m, rules.status(s.bell_status_monsters), 1, owner)
-		for x: StatusData in extras:
+		# The lamp's status is the lamp card's; a Rite's extra is the Rite card's.
+		_apply_status(m, rules.status(s.bell_status_monsters), 1, owner, -1, v.summon_card)
+		for x: StatusInstance in extras:
 			if m.on_board():
-				_apply_status(m, rules.status(x.summon_extra_status), x.summon_extra_stacks, owner)
+				_apply_status(m, rules.status(x.data.summon_extra_status), x.data.summon_extra_stacks, owner, -1, x.source_card)
 
 
 # --- Damage, healing, protection --------------------------------------------
@@ -2163,31 +2234,103 @@ func _credit_hero(credit: int) -> HeroState:
 	return null
 
 
-func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true) -> int:
+## Unit id of the hero credited through `credit` (a hero or its summon), or -1.
+func _credit_unit(credit: int) -> int:
+	var c: Unit = unit(credit)
+	if c == null:
+		return -1
+	if c.hero != null:
+		return c.id
+	if c.owner_id >= 0:
+		var o: Unit = unit(c.owner_id)
+		return o.id if o != null and o.hero != null else -1
+	return -1
+
+
+## Card credited for what `source` does with hero credit `credit`. An
+## explicit `card` wins, then the indirect cause being resolved, then the
+## card the credited hero is playing, then the card that placed a summon.
+## Sets _resolved_indirect.
+func _resolve_card(credit: int, source: Unit, card: StringName = AUTO_CARD) -> StringName:
+	_resolved_indirect = true
+	if card != AUTO_CARD:
+		return card
+	if _card_override != AUTO_CARD:
+		return _card_override
+	var ch: HeroState = _credit_hero(credit)
+	if ch != null and ch == _card_hero:
+		_resolved_indirect = false
+		return _card_in_play
+	if source != null and source.summon_card != &"":
+		return source.summon_card
+	return &""
+
+
+## Adds `amount` HP removed from a monster to the credited hero and card.
+## False if `credit` leads to no hero.
+func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool) -> bool:
+	var ch: HeroState = _credit_hero(credit)
+	if ch == null:
+		return false
+	ch.damage_dealt += amount
+	if card != &"":
+		var st: Array = ch.card_stat(card)
+		st[1] += amount
+		if indirect:
+			st[4] += amount
+	return true
+
+
+## Deals damage. `card` names the card credited for it (AUTO_CARD works it
+## out from the context); `extra` lists parts of `amount` credited to other
+## sources. Statuses on the target that add damage (Exposed, Corroded,
+## Salted) credit their own source for what they add.
+func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Share] = []) -> int:
 	if amount <= 0 or not target.on_board() or (target.hero != null and target.hero.downed):
 		return 0
+	var main_card: StringName = _resolve_card(credit, source, card)
+	var main_indirect: bool = _resolved_indirect
+	var parts: Array[Share] = []
+	var base: int = amount
+	for x: Share in extra:
+		base -= x.amount
+		parts.append(x)
 	var dmg: int = amount
 	if from_card and source != null and source.is_hero() and target.team == Unit.Team.MONSTERS:
 		if _last_card_hit.has(target.id):
 			var last: Vector2i = _last_card_hit[target.id]
 			if last.x != source.id and tick - last.y <= rules.seconds_to_ticks(rules.duet_window_seconds):
 				dmg += rules.duet_bonus
+				base += rules.duet_bonus
 				_emit(T.DUET, source.id, target.id, rules.duet_bonus)
 		_last_card_hit[target.id] = Vector2i(source.id, tick)
 	var spent: Array[StringName] = []
 	for inst: StatusInstance in target.statuses.values():
-		dmg += inst.data.extra_damage_taken_per_stack * inst.stacks
+		var per_stack: int = inst.data.extra_damage_taken_per_stack
+		var added: int = 0
 		if target.canal_born:
-			dmg += inst.data.extra_damage_if_canal_born
+			added += inst.data.extra_damage_if_canal_born
 		if inst.data.next_hit_bonus > 0:
-			dmg += inst.data.next_hit_bonus
+			added += inst.data.next_hit_bonus
 			spent.append(inst.data.id)
+		dmg += added + per_stack * inst.stacks
+		if per_stack > 0:
+			# Each stack's bonus goes to the card that added that stack.
+			for row: Array in inst.stack_sources():
+				parts.append(Share.new(row[0], row[1], per_stack * int(row[2])))
+		else:
+			base += per_stack * inst.stacks
+		if added > 0:
+			parts.append(Share.new(inst.source_id, inst.source_card, added))
+		else:
+			base += added
 	for id: StringName in spent:
 		_remove_status(target, id)
 	dmg -= target.status_sum(&"damage_taken_reduction")
 	if from_card and source != null and source != target and source.team == target.team:
 		dmg = dmg * friendly_percent / 100
 	dmg = maxi(dmg, 0)
+	var dealt: int = dmg
 	var absorbed: int = 0
 	var w: int = mini(target.ward, dmg)
 	target.ward -= w
@@ -2207,14 +2350,28 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 	var ev: BattleEvent = _emit(T.DAMAGE, source.id if source != null else -1, target.id, lost, cause)
 	if absorbed > 0:
 		ev.detail = "absorbed=%d" % absorbed
+	ev.source_hero = _credit_unit(credit)
+	ev.source_card = main_card
+	# The hit's own source takes the HP lost first, then each share in turn.
+	var main_lost: int = mini(lost, maxi(base, 0))
+	var left: int = lost - main_lost
+	var credited: Array[Share] = []
+	for x: Share in parts:
+		var part: int = mini(left, x.amount)
+		if part <= 0:
+			continue
+		left -= part
+		if _credit_unit(x.credit) < 0:
+			main_lost += part
+		else:
+			credited.append(Share.new(x.credit, x.card, part, x.indirect))
+	main_lost += left
 	if target.team == Unit.Team.MONSTERS:
-		var ch: HeroState = _credit_hero(credit)
-		if ch != null:
-			ch.damage_dealt += lost
-			if ch == _card_hero:
-				ch.card_stat(_card_in_play)[1] += lost
-			elif source != null and source.summon_card != &"":
-				ch.card_stat(source.summon_card)[1] += lost
+		_credit_damage(credit, main_card, main_lost, main_indirect)
+		for x: Share in credited:
+			_credit_damage(x.credit, x.card, x.amount, x.indirect)
+	if not credited.is_empty():
+		ev.shares = _share_rows(credit, main_card, main_lost, credited)
 	if target.hero != null:
 		target.hero.damage_taken += lost
 		if source != null and source.team == Unit.Team.MONSTERS:
@@ -2228,9 +2385,42 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		var gain: int = lost * target.hero.class_data.gauge.per_damage_taken + target.status_sum(&"gauge_per_hit_taken")
 		if gain > 0:
 			_gain_gauge(target, gain)
+	var bond: StatusInstance = _bond_of(target)
 	if target.hp <= 0 and target.alive and not (target.hero != null and target.hero.downed):
 		_on_zero_hp(target, credit)
+	if bond != null and dealt > 0 and not _sharing:
+		var other: Unit = unit(bond.partner_id)
+		if other != null and other.on_board():
+			_sharing = true
+			_deal_damage(null, other, dealt, bond.source_id, false, bond.data.id, true, bond.source_card)
+			_sharing = false
 	return lost
+
+
+## Binding Contract on `u` that still has a partner, or null.
+func _bond_of(u: Unit) -> StatusInstance:
+	for inst: StatusInstance in u.statuses.values():
+		if inst.partner_id >= 0 and inst.data.shares_damage:
+			return inst
+	return null
+
+
+## DAMAGE event shares: the hit's own part, then each other credited part,
+## merged by hero and card.
+func _share_rows(credit: int, card: StringName, amount: int, others: Array[Share]) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var all: Array[Share] = [Share.new(credit, card, amount)]
+	all.append_array(others)
+	for x: Share in all:
+		var hero_id: int = _credit_unit(x.credit)
+		var merged: bool = false
+		for row: Dictionary in rows:
+			if row["hero"] == hero_id and row["card"] == String(x.card):
+				row["amount"] = int(row["amount"]) + x.amount
+				merged = true
+		if not merged and x.amount > 0:
+			rows.append({"hero": hero_id, "card": String(x.card), "amount": x.amount})
+	return rows
 
 
 func _on_zero_hp(u: Unit, credit: int) -> void:
@@ -2289,7 +2479,7 @@ func _kill(u: Unit, credit: int) -> void:
 		_emit(T.TELEGRAPH_CANCELLED, u.id, -1, it.uid, &"owner died")
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.burst_on_death and inst.stacks > 0:
-			_burst(u, inst.stacks, credit)
+			_burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card)
 
 
 ## Let It In: heroes with a heal_on_death_of status heal when a unit carrying
@@ -2304,12 +2494,12 @@ func _heal_on_death(dead: Unit) -> void:
 				_heal(h, d.heal_on_death_amount, h)
 
 
-func _burst(u: Unit, stacks: int, credit: int) -> void:
+func _burst(u: Unit, stacks: int, credit: int, card: StringName = AUTO_CARD) -> void:
 	_emit(T.BURST, credit, u.id, stacks)
 	for i: int in 6:
 		var v: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
 		if v != null and v != u:
-			_deal_damage(null, v, stacks, credit, false, &"burst")
+			_deal_damage(null, v, stacks, credit, false, &"burst", true, card)
 
 
 func _heal(u: Unit, amount: int, source: Unit) -> void:
@@ -2416,14 +2606,23 @@ func _apply_element(source: Unit, target: Unit, element_id: StringName, stacks: 
 			best_combo = c
 	if best_combo != null:
 		_emit(T.COMBO, source.id if source != null else -1, target.id, 0, best_combo.id)
+		# The primer's cards share the combo: half its detonation damage and
+		# half of a forced vent, by stacks.
+		var primer: Array[Array] = best.stack_sources()
+		var ccredit: int = credit_of(source)
+		var ccard: StringName = _resolve_card(ccredit, source)
 		if not best_combo.keeps.has(best.data.id):
 			_remove_status(target, best.data.id)
-		_deal_damage(source, target, rules.combo_detonation_damage, source.id if source != null else -1, false, best_combo.id)
+		var cdmg: int = rules.combo_detonation_damage
+		_deal_damage(source, target, cdmg, ccredit, false, best_combo.id, true, AUTO_CARD, _split_by_stacks(cdmg / 2, primer, ccredit, ccard))
 		if el.status != null and best_combo.keeps.has(el.status.id) and target.on_board():
 			_apply_status(target, el.status, stacks, source)
+		var prev_primer: Array[Array] = _combo_primer
+		_combo_primer = primer
 		for e: EffectData in best_combo.effects:
 			if target.on_board():
 				_apply_effect(e, source, target, null)
+		_combo_primer = prev_primer
 		return
 	if el.status != null:
 		# A primer landing after its detonator's lasting status fizzles.
@@ -2443,12 +2642,15 @@ func _primed_by(u: Unit, element_id: StringName) -> bool:
 	return false
 
 
-func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, bells: int = -1) -> void:
+## Applies a status. `card` is the card credited for damage it causes
+## later (AUTO_CARD works it out from the context).
+func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, bells: int = -1, card: StringName = AUTO_CARD) -> void:
 	if data == null or not target.on_board():
 		return
 	if source != null and source != target and source.team == target.team and no_harmful_ally_status and data.harmful:
 		return
 	var sid: int = source.id if source != null else -1
+	var scard: StringName = _resolve_card(sid, source, card)
 	if data.delays_intents_bells > 0:
 		for it: Intent in live_intents_of(target):
 			if not it.lulled:
@@ -2459,7 +2661,7 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 		return
 	if data.rotates_aimed_steps != 0 and not target.is_hero():
 		_emit(T.STATUS_APPLIED, sid, target.id, 1, data.id)
-		_rotate_intents(target, data.rotates_aimed_steps, source)
+		_rotate_intents(target, data.rotates_aimed_steps, source, 0, scard)
 		return
 	if data.instant:
 		_emit(T.STATUS_APPLIED, sid, target.id, 1, data.id)
@@ -2470,14 +2672,19 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 		inst.data = data
 		inst.stacks = 0
 		target.statuses[data.id] = inst
+	var before: int = inst.stacks
 	inst.stacks = mini(inst.stacks + maxi(stacks, 1), maxi(data.max_stacks, 1))
 	inst.bells_left = bells if bells >= 0 else data.duration_bells
 	_status_order += 1
 	inst.order = _status_order
 	inst.source_id = sid
+	inst.source_card = scard
+	inst.partner_id = -1
+	# At the cap, a new application still replaces the oldest stacks.
+	inst.add_stacks(sid, scard, maxi(inst.stacks - before, mini(maxi(stacks, 1), inst.stacks)))
 	_emit(T.STATUS_APPLIED, sid, target.id, inst.stacks, data.id)
 	if data.vent_at_stacks > 0 and inst.stacks >= data.vent_at_stacks:
-		_vent(target, data.vent_push, &"", sid)
+		_vent(target, data.vent_push, &"", sid, scard, inst.stack_sources())
 
 
 func _remove_status(u: Unit, id: StringName) -> void:
@@ -2485,9 +2692,31 @@ func _remove_status(u: Unit, id: StringName) -> void:
 		_emit(T.STATUS_REMOVED, -1, u.id, 0, id)
 
 
-func _vent(u: Unit, push: int, pushed_status: StringName, credit: int) -> void:
+## Vents Pressure. `card` (AUTO_CARD = the card being played) is credited
+## for the vent damage and everything its pushes cause.
+##
+## A vent from built-up stacks passes `sources` (StatusInstance.stack_sources):
+## its damage is split between them by stacks, and `credit` and `card` (the
+## last stack's) take the pushes. A forced vent (a card, or a combo whose
+## primer was Pressure) gives half its damage to the cards that added the
+## stacks, by stacks.
+func _vent(u: Unit, push: int, pushed_status: StringName, credit: int, card: StringName = AUTO_CARD, sources: Array[Array] = []) -> void:
 	if _vent_status == null:
 		return
+	var prev: StringName = _card_override
+	if card != AUTO_CARD:
+		_card_override = card
+	var split: Array[Share] = []
+	if not sources.is_empty():
+		split = _split_by_stacks(_vent_status.vent_damage, sources, credit, card)
+	else:
+		# A forced vent (a card or combo): half goes to the cards that added
+		# the Pressure, or the combo's primer.
+		var stacked: Array[Array] = _combo_primer
+		if u.statuses.has(_vent_status.id):
+			stacked = u.statuses[_vent_status.id].stack_sources()
+		var vcard: StringName = _resolve_card(credit, unit(credit), card)
+		split = _split_by_stacks(_vent_status.vent_damage / 2, stacked, credit, vcard)
 	_emit(T.VENT, credit, u.id, _vent_status.vent_damage)
 	_remove_status(u, _vent_status.id)
 	var center: Vector2i = u.hex
@@ -2502,15 +2731,50 @@ func _vent(u: Unit, push: int, pushed_status: StringName, credit: int) -> void:
 		if v != null:
 			around.append(v)
 			dirs.append(i)
-	_deal_damage(null, u, _vent_status.vent_damage, credit, false, &"vent")
+	_deal_damage(null, u, _vent_status.vent_damage, credit, false, &"vent", true, AUTO_CARD, split)
 	for k: int in around.size():
 		_push(around[k], dirs[k], push, credit)
 		if pushed_status != &"" and around[k].on_board():
 			_apply_status(around[k], rules.status(pushed_status), 1, unit(credit))
+	_card_override = prev
 
 
-func _rotate_intents(target: Unit, steps: int, source: Unit, max_steps: int = 0) -> Array[Intent]:
+## Shares of `amount` for every stack source other than (`credit`, `card`),
+## in proportion to their stacks (largest remainders, then order). The rest
+## stays with the caller's own credit.
+func _split_by_stacks(amount: int, sources: Array[Array], credit: int, card: StringName) -> Array[Share]:
+	var out: Array[Share] = []
+	var total: int = 0
+	for row: Array in sources:
+		total += int(row[2])
+	if total <= 0 or amount <= 0:
+		return out
+	var parts: Array[int] = []
+	var rems: Array[int] = []
+	var given: int = 0
+	for row: Array in sources:
+		var p: int = amount * int(row[2]) / total
+		parts.append(p)
+		rems.append(amount * int(row[2]) % total)
+		given += p
+	while given < amount:
+		var best: int = 0
+		for i: int in rems.size():
+			if rems[i] > rems[best]:
+				best = i
+		parts[best] += 1
+		rems[best] = -1
+		given += 1
+	for i: int in sources.size():
+		var row: Array = sources[i]
+		if parts[i] > 0 and not (int(row[0]) == credit and StringName(row[1]) == card):
+			out.append(Share.new(int(row[0]), StringName(row[1]), parts[i]))
+	return out
+
+
+func _rotate_intents(target: Unit, steps: int, source: Unit, max_steps: int = 0, card: StringName = AUTO_CARD) -> Array[Intent]:
 	var out: Array[Intent] = []
+	var rcard: StringName = _resolve_card(credit_of(source), source, card)
 	for it: Intent in live_intents_of(target):
 		if it.data.anchor != IntentData.Anchor.AIMED:
 			continue
@@ -2521,6 +2785,7 @@ func _rotate_intents(target: Unit, steps: int, source: Unit, max_steps: int = 0)
 			it.facing = posmod(it.facing + steps, 6)
 		if source != null and source.is_hero():
 			it.redirected_by = source.id
+			it.redirect_card = rcard
 		var e: BattleEvent = _emit(T.TELEGRAPH_ROTATED, source.id if source != null else -1, target.id, it.uid)
 		e.hexes = intent_hexes(it)
 	return out
@@ -2981,12 +3246,17 @@ func _resolve_intent(it: Intent) -> void:
 		var v: Unit = board.unit_at(h)
 		if v != null and v != owner and v.on_board():
 			victims.append(v)
+	var prev: StringName = _card_override
 	for v: Unit in victims:
 		var credit: int = owner.id
+		_card_override = prev
 		if owner.kind == Unit.Kind.SUMMON:
 			credit = owner.owner_id
+			_card_override = owner.summon_card
 		elif v.team == Unit.Team.MONSTERS:
 			credit = it.redirected_by
+			if credit >= 0:
+				_card_override = it.redirect_card
 		var dmg: int = it.damage + enrage
 		if flock != null and flock.flock_damage > 0:
 			dmg = flock.flock_damage
@@ -3006,6 +3276,7 @@ func _resolve_intent(it: Intent) -> void:
 		if it.push > 0 and v.on_board():
 			var dir: int = it.facing if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
 			_push(v, dir, it.push, credit)
+	_card_override = prev
 
 
 func _turnabout() -> void:
@@ -3033,6 +3304,7 @@ func _tick_statuses() -> void:
 					frozen = true
 			if not frozen:
 				inst.stacks = mini(inst.stacks - inst.data.decay_per_bell + inst.data.growth_per_bell, maxi(inst.data.max_stacks, 1))
+				inst.sync_stacks()
 			if inst.bells_left > 0:
 				inst.bells_left -= 1
 				if inst.bells_left == 0:

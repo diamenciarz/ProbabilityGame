@@ -400,6 +400,11 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 			for f: Unit in foes:
 				if HexCoord.distance_v(u.hex, f.hex) <= reach and (target == null or f.hp < target.hp):
 					target = f
+			if target != null and card.second_monster:
+				var second: Unit = b.second_monster(u, card, target)
+				if second == null:
+					return []
+				return [dmg * 10 + card.range_hexes, BattleCommand.play(t, u.id, card.id, target.id, target.hex), [target, second] as Array[Unit]]
 			if target != null:
 				return [dmg * 10 + card.range_hexes, BattleCommand.play(t, u.id, card.id, target.id, target.hex), [target] as Array[Unit]]
 		CardData.Target.ADJACENT, CardData.Target.RADIUS:

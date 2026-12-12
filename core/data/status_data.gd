@@ -73,3 +73,6 @@ extends Resource
 @export var flock_damage: int = 0
 @export var flock_status_stacks: int = 0
 @export var flock_no_bump: bool = false
+## Binds two units (Binding Contract): damage dealt to one is dealt to the
+## other too, credited to the binding card (no chains).
+@export var shares_damage: bool = false

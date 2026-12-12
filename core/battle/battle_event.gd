@@ -30,6 +30,14 @@ var key: StringName = &""
 var hex: Vector2i = Vector2i.ZERO
 var hexes: Array[Vector2i] = []
 var detail: String = ""
+## DAMAGE: the hero credited with the damage (-1 = none) and the card that
+## caused it (empty for damage no card caused, such as a Move or Recoil).
+var source_hero: int = -1
+var source_card: StringName = &""
+## DAMAGE: set only when the HP lost is split between sources (an Exposed
+## bonus from another card, a Bump into a gate). Each entry is
+## {"hero": id, "card": id, "amount": hp}; the amounts add up to `amount`.
+var shares: Array[Dictionary] = []
 
 
 func type_name() -> String:
@@ -55,4 +63,10 @@ func to_dict() -> Dictionary:
 		d["hexes"] = hs
 	if not detail.is_empty():
 		d["detail"] = detail
+	if source_hero >= 0:
+		d["source_hero"] = source_hero
+	if source_card != &"":
+		d["source_card"] = String(source_card)
+	if not shares.is_empty():
+		d["shares"] = shares.duplicate(true)
 	return d

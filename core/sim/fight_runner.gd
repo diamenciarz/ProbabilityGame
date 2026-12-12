@@ -71,8 +71,8 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 			for id: String in hero_cards:
 				var c: Dictionary = hero_cards[id]
 				if not cards.has(id):
-					cards[id] = {"plays": 0, "damage": 0, "volleys": 0, "volley_bonus_damage": 0}
-				for k: String in ["plays", "damage", "volleys", "volley_bonus_damage"]:
+					cards[id] = {"plays": 0, "damage": 0, "indirect_damage": 0, "volleys": 0, "volley_bonus_damage": 0}
+				for k: String in ["plays", "damage", "indirect_damage", "volleys", "volley_bonus_damage"]:
 					cards[id][k] = int(cards[id][k]) + int(c[k])
 	var card_ids: Array = cards.keys()
 	card_ids.sort()

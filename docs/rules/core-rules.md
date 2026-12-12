@@ -352,8 +352,8 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 
 | Monster | HP | Threat | Intent |
 |---|---|---|---|
-| Spawnling (Canal-born, small) | 5 | 1 | Aimed, 1 adjacent hex, 3 damage |
-| Drowned Citizen | 9 | 2 | Aimed, line of 2, 5 damage; Riposte when no hero is in reach |
+| Spawnling (Canal-born, small) | 5 | 1 | Aimed, 1 adjacent hex, 4 damage |
+| Drowned Citizen | 9 | 2 | Aimed, line of 2, 6 damage; Riposte when no hero is in reach |
 | Lamprey (Canal-born) | 14 | 3 | Aimed, line of 3, 6 damage, push 1; Barnacle 3 |
 | Dredger (Canal-born) | 16 | 4 | Alternates Rake (aimed, line of 2, 4 damage) and Undertow (Slow, **Dread**, marked 7-hex flower centred on a hero within 3, 9 damage); Barnacle 4 |
 | Choir Singer (Canal-born) | 10 | 3 | Marked, 3-hex cluster within 4, 4 damage |
@@ -543,7 +543,7 @@ HP lost counts Last Breath, so a hero can lose more than their maximum HP before
 
 ### Example A: solo Lockkeeper, act now
 
-Bell 0 (t = 0.0). Two intents: Lamprey #1 aimed line of 3 through the Lockkeeper's hex (6 damage); Spawnling #2 adjacent to the west (3 damage). The canal is two hexes west.
+Bell 0 (t = 0.0). Two intents: Lamprey #1 aimed line of 3 through the Lockkeeper's hex (6 damage); Spawnling #2 adjacent to the west (4 damage). The canal is two hexes west.
 
 - t = 0.3: roll Sluice (5 s, ready at 5.3). Faces: 3, Brine, Motion.
 - t = 0.8: play **Open the Sluice** west (Arts, 4 s) with the Motion face in its [M] socket, so the push is 2, and its **Kick 1** shoves the Lockkeeper 1 hex east, which the aiming preview showed was clear. The Spawnling takes 1 damage for the first hex and is shoved into the canal, where it drowns. It had a live intent on the Lockkeeper, so this is an **Answer**: the slot unlocks after 2 s, at 2.8, and draws a new card. The Lockkeeper keeps the Brine face for later.
@@ -561,7 +561,7 @@ Bell 3 (t = 12.0). Lamprey #1 aims a line of 3 at the Affineur. A Choir Singer s
 
 ### Example C: three players, the Stoker's valve and the cost of waiting
 
-Bell 7 (t = 28.0). The Stoker's Boiler is at 7. Two Drowned Citizens and the Kitchen Witch are adjacent to the Stoker. Both Citizens' intents target the Kitchen Witch for 5 each.
+Bell 7 (t = 28.0). The Stoker's Boiler is at 7. Two Drowned Citizens and the Kitchen Witch are adjacent to the Stoker. Both Citizens' intents target the Kitchen Witch for 6 each.
 
 - Option 1, act now: at t = 28.3 the Stoker plays **Blow the Valve** (Calls, 8 s): 7 damage to every adjacent unit. The Citizen already on 6 HP dies; the other (9 HP) survives on 2 and its intent stays. The Kitchen Witch takes 7, of which 3 is absorbed by Rind.
 - Option 2, wait: the Kitchen Witch taps a Motion face at t = 28.6 and makes her **Butter Glide**, paying with the face: she lays 3 hexes of butter away from the Citizens and glides to the far end. The Stoker fires at t = 29.0. The Citizens take the same 7 each, the Witch takes nothing. Waiting cost 0.7 s of an 8 s slot, under a tenth of a play, and saved 4 HP of friendly fire.
@@ -776,12 +776,12 @@ Three sample tiers for simulation. Move is hexes per Bell, taken at step 7 befor
 
 | Tier | Monster | HP | Threat | Move | Intent | Damage | Speed |
 |---|---|---|---|---|---|---|---|
-| 1, fodder | Spawnling (Canal-born) | 5 | 1 | 2 | Aimed, 1 adj hex | 3 | Standard |
+| 1, fodder | Spawnling (Canal-born) | 5 | 1 | 2 | Aimed, 1 adj hex | 4 | Standard |
 | 2, soldier | Lamprey (Canal-born), Barnacle 3 | 14 | 3 | 2 | Aimed, line of 3, push 1 | 6 | Standard |
 | 2, soldier | Dredger (Canal-born), Barnacle 4 | 16 | 4 | 1 | Alternates Rake (aimed, line of 2) and Undertow (Dread, marked 7-hex flower centred on a hero within 3) | 4 / 9 | Standard / Slow |
 | 3, elite | Bell-Jar Abbess | 24 | 6 | 1 | Slow Dread: marked 7-hex flower within 4 / Snap: aimed adj hex; Riposte at the Bell after her Snap | 10 / 5 | Slow + Snap |
 
-Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line of 2, 5 damage; Riposte when no hero is in reach) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 4 damage). Night 1 adds the Brinebloat (Canal-born, 6 HP, threat 1, move 1, aimed adjacent hex, 2 damage, spawns with Proving 2), the Toll-Taker (not Canal-born, 8 HP, threat 2, move 1, aimed line of 4, 4 damage, push 1) and its boss, Old Gloam (90 HP at 1 player, scaled like an elite); their tides and the boss's phases are in [the First Night](../campaign/first-night.md#3-the-night-1-arc).
+Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line of 2, 6 damage; Riposte when no hero is in reach) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 4 damage). Night 1 adds the Brinebloat (Canal-born, 6 HP, threat 1, move 1, aimed adjacent hex, 2 damage, spawns with Proving 2), the Toll-Taker (not Canal-born, 8 HP, threat 2, move 1, aimed line of 4, 4 damage, push 1) and its boss, Old Gloam (90 HP at 1 player, scaled like an elite); their tides and the boss's phases are in [the First Night](../campaign/first-night.md#3-the-night-1-arc).
 
 **Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes, ties broken towards buildings. Elites use Snap when a hero is adjacent and Snap is available.
 

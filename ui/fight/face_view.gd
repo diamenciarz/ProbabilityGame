@@ -7,6 +7,8 @@ var face_text: String = ""
 var colour: Color = FightPalette.BONE
 var life: float = 1.0
 var marked: bool = false
+## A Spoil drawback on the card being aimed would discard this face.
+var spoiled: bool = false
 
 
 func _init() -> void:
@@ -14,7 +16,7 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
 
 
-func show_face(f: Face, p_life: float, p_marked: bool) -> void:
+func show_face(f: Face, p_life: float, p_marked: bool, p_spoiled: bool = false) -> void:
 	uid = f.uid
 	var t: String = ""
 	match f.kind:
@@ -33,10 +35,11 @@ func show_face(f: Face, p_life: float, p_marked: bool) -> void:
 		_:
 			t = "-"
 	colour = FightPalette.element(f.element) if f.kind == Face.Kind.ESSENCE else FightPalette.BONE
-	if t != face_text or not is_equal_approx(p_life, life) or p_marked != marked:
+	if t != face_text or not is_equal_approx(p_life, life) or p_marked != marked or p_spoiled != spoiled:
 		face_text = t
 		life = p_life
 		marked = p_marked
+		spoiled = p_spoiled
 		queue_redraw()
 
 
@@ -48,3 +51,11 @@ func _draw() -> void:
 	if marked:
 		draw_arc(c, 32.0, 0.0, TAU, 32, FightPalette.SIGNAL, 3.0)
 	draw_string(ThemeDB.fallback_font, c + Vector2(-28, 8), face_text, HORIZONTAL_ALIGNMENT_CENTER, 56.0, 22, colour)
+	if spoiled:
+		var tex: Texture2D = AssetLookup.hud("drawback_spoil_face")
+		if tex != null:
+			draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false)
+		else:
+			draw_arc(c, 32.0, 0.0, TAU, 32, FightPalette.HOSTILE, 3.0)
+			draw_line(c + Vector2(-18, -18), c + Vector2(18, 18), FightPalette.HOSTILE, 4.0)
+			draw_line(c + Vector2(18, -18), c + Vector2(-18, 18), FightPalette.HOSTILE, 4.0)

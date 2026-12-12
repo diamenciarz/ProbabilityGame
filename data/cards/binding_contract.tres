@@ -3,17 +3,23 @@
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="1_x"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/statuses/binding_contract.tres" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
 kind = 4
 required = true
 
+[sub_resource type="Resource" id="Resource_drawback"]
+script = ExtResource("db_x")
+kind = 1
+amount = 3
+
 [resource]
 script = ExtResource("2_x")
 id = &"binding_contract"
 display_name = "Binding Contract"
-description = "Needs [Any]. 2 Bells: bind two monsters within 4; damage to one is dealt to the other. [E:Brine]: both Salted."
+description = "Needs [Any]. 2 Bells: bind two monsters within 4; damage to one is dealt to the other. [E:Brine]: both Salted. Jam 3."
 group = 1
 cooldown_seconds = 12.0
 target = 1
@@ -22,3 +28,4 @@ second_monster = true
 sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 rite_status = ExtResource("3_x")
 duration_bells = 2
+drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])

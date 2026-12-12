@@ -9,6 +9,10 @@ const HUD_MARGIN_TOP: float = 120.0
 const HUD_MARGIN_BOTTOM: float = 260.0
 const HUD_MARGIN_SIDE: float = 40.0
 const IMPACT_SECONDS: float = 0.3
+## Dread art (docs/art/asset-manifest.md), under res://assets/ui/telegraphs/.
+const DREAD_OUTLINE: String = "dread/dread_hex_outline"
+const DREAD_FILL: String = "dread/dread_hex_fill"
+const DREAD_BADGE: String = "dread/dread_badge"
 
 var battle: Battle
 var hero_id: int = -1
@@ -20,8 +24,15 @@ var has_hover: bool = false
 var valid_hexes: Array[Vector2i] = []
 ## Hexes the aimed card or Move would affect.
 var area_hexes: Array[Vector2i] = []
-## Allies inside `area_hexes` (friendly fire preview).
+## Allies the aimed card would hurt (friendly fire, from Battle.aim_preview).
 var danger_hexes: Array[Vector2i] = []
+## Hexes a Kick drawback would push the player through (the last is where
+## they land), and whether that is unsafe.
+var kick_path: Array[Vector2i] = []
+var kick_danger: bool = false
+## Guarded monsters that would hurt the player back, and the total damage.
+var guard_hexes: Array[Vector2i] = []
+var reflected_damage: int = 0
 
 var _tiles: Node2D
 var _overlay: Node2D
@@ -150,10 +161,31 @@ func set_highlights(valid: Array[Vector2i], area: Array[Vector2i]) -> void:
 	valid_hexes = valid
 	area_hexes = area
 	danger_hexes = []
-	for h: Vector2i in area:
-		var v: Unit = battle.board.unit_at(h)
-		if v != null and v.id != hero_id and v.team == Unit.Team.HEROES and v.on_board():
-			danger_hexes.append(h)
+	kick_path = []
+	kick_danger = false
+	guard_hexes = []
+	reflected_damage = 0
+	_overlay.queue_redraw()
+
+
+## Highlights for aiming a card: `valid` hexes to pick, and what the core's
+## preview says the aimed play would hit, who it would hurt, and where a
+## Kick would land. `friendly` false hides the ally warnings (setting).
+func set_preview(valid: Array[Vector2i], p: AimPreview, friendly: bool = true, drawbacks: bool = true) -> void:
+	valid_hexes = valid
+	area_hexes = p.hit_hexes
+	danger_hexes = []
+	if friendly:
+		danger_hexes = p.friendly_hexes
+	kick_path = []
+	kick_danger = false
+	guard_hexes = p.guard_hexes
+	reflected_damage = p.reflected_damage
+	if drawbacks:
+		var kick: AimPreview.DrawbackCost = p.cost_of(DrawbackData.Kind.KICK)
+		if kick != null:
+			kick_path = kick.kick_path
+			kick_danger = kick.kick_danger
 	_overlay.queue_redraw()
 
 
@@ -331,17 +363,53 @@ func _draw_overlay() -> void:
 		else:
 			_outline(h, Color(FightPalette.SIGNAL, 0.9), 3.0, Color(FightPalette.SIGNAL, 0.15))
 	for h: Vector2i in danger_hexes:
-		var tex: Texture2D = AssetLookup.telegraph("ally_danger_hex_outline")
+		var tex: Texture2D = AssetLookup.hud("drawback_ally_hex")
+		if tex == null:
+			tex = AssetLookup.telegraph("ally_danger_hex_outline")
 		if tex != null:
 			_draw_hex_art(_overlay, tex, h)
 		else:
 			_outline(h, FightPalette.HOSTILE, 6.0, Color(FightPalette.HOSTILE, 0.25))
+	for h: Vector2i in guard_hexes:
+		_outline(h, FightPalette.HOSTILE, 6.0, Color(FightPalette.HOSTILE, 0.3))
+	if not guard_hexes.is_empty():
+		var font: Font = ThemeDB.fallback_font
+		var at: Vector2 = unit_position(hero_id) + Vector2(-60, -110)
+		_overlay.draw_string_outline(font, at, "-%d" % reflected_damage, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 40, 8, FightPalette.INK)
+		_overlay.draw_string(font, at, "-%d" % reflected_damage, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 40, FightPalette.HOSTILE)
+	if not kick_path.is_empty():
+		_draw_kick()
 	if has_hover:
 		var tex: Texture2D = AssetLookup.tile("highlight_hover")
 		if tex != null:
 			_draw_hex_art(_overlay, tex, hover)
 		else:
 			_outline(hover, FightPalette.BONE, 4.0, Color(FightPalette.BONE, 0.12))
+
+
+## The Kick drawback: an arrow from the hero along the push, and the landing
+## hex, red when it is unsafe.
+func _draw_kick() -> void:
+	var col: Color = FightPalette.HOSTILE if kick_danger else FightPalette.BONE
+	var land: Vector2i = kick_path.back()
+	var self_tex: Texture2D = AssetLookup.hud("drawback_self_hex")
+	for h: Vector2i in kick_path:
+		if h != land and kick_danger and self_tex != null:
+			_draw_hex_art(_overlay, self_tex, h)
+	var tex: Texture2D = AssetLookup.hud("drawback_kick_landing")
+	if kick_danger and self_tex != null:
+		_draw_hex_art(_overlay, self_tex, land)
+	if tex != null:
+		_draw_hex_art(_overlay, tex, land, 1.0, Color(1, 0.55, 0.55) if kick_danger else Color.WHITE)
+	else:
+		_outline(land, col, 5.0, Color(col, 0.2))
+	var from: Vector2 = unit_position(hero_id) + Vector2(0, -20)
+	var to: Vector2 = FightPalette.hex_center(land)
+	_overlay.draw_line(from, to, col, 5.0)
+	var dir: Vector2 = (to - from).normalized()
+	if dir != Vector2.ZERO:
+		var side: Vector2 = dir.orthogonal() * 14.0
+		_overlay.draw_colored_polygon(PackedVector2Array([to, to - dir * 24.0 + side, to - dir * 24.0 - side]), col)
 
 
 func _outline(h: Vector2i, col: Color, width: float, fill: Color) -> void:
@@ -352,16 +420,51 @@ func _outline(h: Vector2i, col: Color, width: float, fill: Color) -> void:
 	_overlay.draw_polyline(pts, col, width)
 
 
+## Dread (core rules 6.4): a thick double outline on every hex, drawn over
+## the aimed or marked hex so its colour still shows.
+func _draw_dread_hex(h: Vector2i, progress: float) -> void:
+	var fill: Texture2D = AssetLookup.telegraph(DREAD_FILL)
+	var outline: Texture2D = AssetLookup.telegraph(DREAD_OUTLINE)
+	if fill != null:
+		_draw_hex_art(_telegraphs, fill, h, maxf(progress, 0.05))
+	if outline != null:
+		_draw_hex_art(_telegraphs, outline, h)
+		return
+	var c: Vector2 = FightPalette.hex_center(h)
+	for inset: float in [3.0, 15.0]:
+		var pts: PackedVector2Array = FightPalette.hex_points(c, HexCoord.HEX_SIZE - inset)
+		pts.append(pts[0])
+		_telegraphs.draw_polyline(pts, FightPalette.HOSTILE, 5.0)
+
+
+## The skull on a Dread intent's order badge (drawn above the number).
+func _draw_dread_badge(badge: Vector2) -> void:
+	var tex: Texture2D = AssetLookup.telegraph(DREAD_BADGE)
+	if tex != null:
+		_telegraphs.draw_texture_rect(tex, Rect2(badge - Vector2(32, 32), Vector2(64, 64)), false)
+		return
+	_telegraphs.draw_arc(badge, 23.0, 0.0, TAU, 24, FightPalette.HOSTILE, 4.0)
+	draw_skull(_telegraphs, badge + Vector2(0, -36), 12.0, FightPalette.BONE)
+
+
+## Shape fallback for the Dread skull: a cranium, two eyes and a jaw.
+static func draw_skull(canvas: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+	canvas.draw_circle(at, r, col)
+	canvas.draw_rect(Rect2(at + Vector2(-r * 0.6, r * 0.5), Vector2(r * 1.2, r * 0.7)), col)
+	canvas.draw_circle(at + Vector2(-r * 0.4, 0.0), r * 0.28, FightPalette.INK)
+	canvas.draw_circle(at + Vector2(r * 0.4, 0.0), r * 0.28, FightPalette.INK)
+
+
 func _draw_telegraphs() -> void:
 	var font: Font = ThemeDB.fallback_font
 	for it: Intent in battle.intents:
 		var owner: Unit = battle.unit(it.owner_id)
-		if owner == null:
+		if owner == null and not it.canal:
 			continue
 		var hexes: Array[Vector2i] = battle.intent_hexes(it)
 		if hexes.is_empty():
 			continue
-		var summon: bool = owner.team == Unit.Team.HEROES
+		var summon: bool = owner != null and owner.team == Unit.Team.HEROES
 		var aimed: bool = it.data.anchor == IntentData.Anchor.AIMED
 		var prefix: String = "summon" if summon else ("aimed" if aimed else "marked")
 		var col: Color = FightPalette.SIGNAL if summon else (FightPalette.aimed if aimed else FightPalette.marked)
@@ -384,8 +487,10 @@ func _draw_telegraphs() -> void:
 				var pts: PackedVector2Array = FightPalette.hex_points(c, HexCoord.HEX_SIZE - 6.0)
 				pts.append(pts[0])
 				_telegraphs.draw_polyline(pts, col, 4.0)
+			if it.data.dread:
+				_draw_dread_hex(h, progress)
 		var anchor: Vector2 = FightPalette.hex_center(hexes[0])
-		if aimed and not summon:
+		if aimed and not summon and owner != null:
 			_telegraphs.draw_line(unit_position(owner.id) + Vector2(0, -40), anchor, col, 3.0)
 		# Damage in the first hex; order badge with a countdown ring, and the
 		# speed and time left beside it.
@@ -394,10 +499,12 @@ func _draw_telegraphs() -> void:
 		var badge: Vector2 = anchor + Vector2(0, -52)
 		_telegraphs.draw_circle(badge, 20.0, FightPalette.INK)
 		_telegraphs.draw_arc(badge, 20.0, 0.0, TAU, 24, col, 3.0)
+		if it.data.dread:
+			_draw_dread_badge(badge)
 		_telegraphs.draw_arc(badge, 26.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - progress), 24, Color(col, 0.9), 4.0)
 		_telegraphs.draw_string(font, badge + Vector2(-20, 9), str(it.order), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 24, FightPalette.BONE)
 		var secs: float = maxf(float(due - battle.tick) / float(battle.rules.tick_rate), 0.0)
-		var label: String = "%s %.1f s" % [it.speed_name().capitalize(), secs]
+		var label: String = "%s%s %.1f s" % ["Dread " if it.data.dread else "", it.speed_name().capitalize(), secs]
 		if it.push > 0:
 			label += ", push %d" % it.push
 		_telegraphs.draw_string_outline(font, anchor + Vector2(-90, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 24, 6, FightPalette.INK)

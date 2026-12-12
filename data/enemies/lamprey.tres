@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_w07nu"]
+[ext_resource type="Script" path="res://core/data/guard_data.gd" id="3_gs"]
+[ext_resource type="Resource" path="res://data/guards/barnacle_3.tres" id="3_g"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_xtapd"]
 
 [sub_resource type="Resource" id="Resource_elotp"]
@@ -19,3 +21,4 @@ threat = 3
 move = 2
 canal_born = true
 intent = SubResource("Resource_elotp")
+guards = Array[ExtResource("3_gs")]([ExtResource("3_g")])

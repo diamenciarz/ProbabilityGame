@@ -30,7 +30,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** support (healing, Rind, essence supply). **Elements:** Milk, Cheese, Ferment. **HP:** 22.
 - **Dice:** Pantry, Moon d12 (Milk) + Moon d12 (Cheese) + Moon d12 (Ferment), 5 s.
 - **Trait, Larder:** your Tray holds 8 faces instead of 6.
-- **Move, Butter Glide** (3 s; costs a Milk or Cheese face, else Jam 2): lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Allies who enter butter glide along it; monsters who enter it skid until they hit something, colliding for 2, and their aimed attacks turn with the skid (core rules 8.1). Butter melts after 3 Bells, or at once under heat such as Steam. [M]: 5 hexes.
+- **Move, Butter Glide** (3 s; costs a Milk or Cheese face, else Jam 2): lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Allies who enter butter glide along it; monsters who enter it, and heroes pushed onto it, skid until they hit something, colliding for 2, and monsters' aimed attacks turn with the skid (core rules 8.1). Butter melts after 3 Bells, or at once under heat such as Steam. [M]: 5 hexes.
 - **Hand:** 5 slots. Why: counter space: ingredients wait in hand for the right recipe.
 - **Keepsake:** Simmer (Rites). Why: the cauldron is always on the fire, and every meal depends on it.
 - **Active, Ladle Lob** (Arts, 3 s): throw stew at a unit up to 3 hexes away: 2 damage (an ally is not damaged). Up to two [E] sockets: applies each element in turn; a Milk or Cheese face also butters the target's hex. **If the first Essence is a combo's primer and the second its detonator, the combo fires from this single card.**

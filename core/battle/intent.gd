@@ -27,6 +27,12 @@ var redirect_card: StringName = &""
 var bonus_vs_monsters: int = 0
 ## Stars given to the redirecting hero if the intent hits a monster.
 var reward_stars: int = 0
+## Declared by the canal itself (Leviathan Surge): no owner unit.
+var canal: bool = false
+
+
+func dread() -> bool:
+	return data.dread
 
 
 ## Hexes the intent hits now, given its owner's current hex.

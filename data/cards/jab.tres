@@ -15,6 +15,7 @@ add_pips_to_damage = true
 [resource]
 script = ExtResource("2_55u4c")
 id = &"jab"
+cooldown_seconds = 3.5
 display_name = "Jab"
 description = "2 damage, range 2. [P]: + value."
 range_hexes = 2

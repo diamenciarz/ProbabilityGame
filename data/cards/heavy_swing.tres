@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_xjbvm"]
 script = ExtResource("1_am2cb")
-amount = 5
+amount = 4
 
 [sub_resource type="Resource" id="Resource_mqb2v"]
 script = ExtResource("1_am2cb")
@@ -21,7 +21,7 @@ add_pips_to_damage = true
 script = ExtResource("2_64kl5")
 id = &"heavy_swing"
 display_name = "Heavy Swing"
-description = "5 damage to 1 adjacent unit, push 1. [P]: + value."
-cooldown_seconds = 5.0
+description = "4 damage to 1 adjacent unit, push 1. [P]: + value."
+cooldown_seconds = 6.0
 effects = Array[ExtResource("1_am2cb")]([SubResource("Resource_xjbvm"), SubResource("Resource_mqb2v")])
 sockets = Array[ExtResource("3_ufbw7")]([SubResource("Resource_o44ba")])

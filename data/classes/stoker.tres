@@ -13,10 +13,8 @@
 [ext_resource type="Resource" path="res://data/cards/construct.tres" id="11_construct"]
 [ext_resource type="Resource" path="res://data/cards/lunge.tres" id="12_lunge"]
 [ext_resource type="Resource" path="res://data/cards/heavy_swing.tres" id="13_swing"]
-[ext_resource type="Resource" path="res://data/cards/second_wind.tres" id="14_wind"]
 [ext_resource type="Resource" path="res://data/cards/keen_eye.tres" id="15_eye"]
 [ext_resource type="Resource" path="res://data/cards/brass_hound.tres" id="16_hound"]
-[ext_resource type="Resource" path="res://data/cards/flash_powder.tres" id="17_powder"]
 
 [sub_resource type="Resource" id="Resource_boiler"]
 script = ExtResource("3_gauge")
@@ -36,6 +34,6 @@ max_hp = 28
 class_dice = ExtResource("4_firebox")
 satchel_dice = ExtResource("5_satchel")
 gauge = SubResource("Resource_boiler")
-hand_size = 5
+hand_size = 4
 keepsakes = Array[ExtResource("2_card")]([ExtResource("6_shovel"), ExtResource("7_valve")])
-deck = Array[ExtResource("2_card")]([ExtResource("8_coals"), ExtResource("8_coals"), ExtResource("9_jab"), ExtResource("9_jab"), ExtResource("10_brace"), ExtResource("10_brace"), ExtResource("11_construct"), ExtResource("11_construct"), ExtResource("12_lunge"), ExtResource("13_swing"), ExtResource("14_wind"), ExtResource("15_eye"), ExtResource("16_hound"), ExtResource("17_powder")])
+deck = Array[ExtResource("2_card")]([ExtResource("8_coals"), ExtResource("8_coals"), ExtResource("9_jab"), ExtResource("9_jab"), ExtResource("12_lunge"), ExtResource("10_brace"), ExtResource("11_construct"), ExtResource("13_swing"), ExtResource("15_eye"), ExtResource("16_hound")])

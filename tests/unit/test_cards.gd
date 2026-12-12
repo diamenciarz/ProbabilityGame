@@ -220,3 +220,61 @@ func test_draws_are_deterministic_and_reshuffle_the_discard() -> void:
 	for e: BattleEvent in BF.events_of(other, BattleEvent.Type.CARD_DRAWN):
 		first.append(String(e.key))
 	assert_eq(first.size(), 2)
+
+
+func _slot_ready_ticks(b: Battle, slot: int) -> Array[int]:
+	var out: Array[int] = []
+	for e: BattleEvent in BF.events_of(b, BattleEvent.Type.COOLDOWN_READY):
+		if e.key == StringName("slot%d" % slot):
+			out.append(e.tick)
+	return out
+
+
+func test_answer_killing_a_threat_halves_the_slot_lock() -> void:
+	var b: Battle = BF.make([BF.hero_class([BF.strike(&"kill", 50, 4.0, 2)])])
+	var m: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 4))
+	BF.advance_to(b, 10)
+	BF.act(b, BattleCommand.play(0, b.heroes()[0].id, &"kill", m.id))
+	assert_eq(BF.events_of(b, BattleEvent.Type.ANSWER).size(), 1)
+	BF.advance_to(b, 200)
+	assert_eq(_slot_ready_ticks(b, 0), [70], "4 s card unlocks after 2 s")
+	assert_eq(b.heroes()[0].hero.answers, 1)
+
+
+func test_answer_by_rotating_or_delaying_the_intent() -> void:
+	var ink: EffectData = BF.effect(K.APPLY_ELEMENT, 1)
+	ink.element = &"ink"
+	var blot: CardData = BF.card(&"blot", CardData.Group.ARTS, 4.0, CardData.Target.UNIT, 3, [ink])
+	var b: Battle = BF.make([BF.hero_class([blot])])
+	var m: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+	var hero: Unit = b.heroes()[0]
+	BF.advance_to(b, 10)
+	BF.act(b, BattleCommand.play(0, hero.id, &"blot", m.id))
+	assert_eq(BF.events_of(b, BattleEvent.Type.TELEGRAPH_ROTATED).size(), 1)
+	assert_eq(BF.events_of(b, BattleEvent.Type.ANSWER).size(), 1)
+	BF.advance_to(b, 121)
+	assert_eq(hero.hp, hero.max_hp, "the rotated attack misses")
+
+
+func test_hitting_a_monster_that_threatens_nobody_is_not_an_answer() -> void:
+	var b: Battle = BF.make([BF.hero_class([BF.strike(&"kill", 50, 4.0, 3)])])
+	var far: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 3)), Vector2i(3, 0))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 4))
+	BF.advance_to(b, 10)
+	BF.act(b, BattleCommand.play(0, b.heroes()[0].id, &"kill", far.id))
+	assert_eq(BF.events_of(b, BattleEvent.Type.ANSWER).size(), 0)
+	BF.advance_to(b, 200)
+	assert_eq(_slot_ready_ticks(b, 0), [130])
+
+
+func test_answer_by_stepping_the_hero_out() -> void:
+	var lunge: CardData = load("res://data/cards/lunge.tres") as CardData
+	var b: Battle = BF.make([BF.hero_class([lunge])])
+	b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+	var target: Unit = b.spawn_monster(BF.enemy(30), Vector2i(-2, 2))
+	var hero: Unit = b.heroes()[0]
+	BF.advance_to(b, 10)
+	BF.act(b, BattleCommand.play(0, hero.id, &"lunge", target.id))
+	assert_ne(hero.hex, Vector2i(0, 0))
+	assert_eq(BF.events_of(b, BattleEvent.Type.ANSWER).size(), 1, "moving out of the telegraph is an Answer")

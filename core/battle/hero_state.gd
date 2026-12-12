@@ -31,6 +31,7 @@ var damage_dealt: int = 0
 var damage_taken: int = 0
 var healing_done: int = 0
 var cards_played: int = 0
+var answers: int = 0
 var rolls: int = 0
 var faces_rolled: int = 0
 var faces_expired: int = 0

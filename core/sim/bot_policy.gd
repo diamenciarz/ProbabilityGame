@@ -8,12 +8,14 @@ extends RefCounted
 ## towards the nearest monster when nothing is in reach.
 
 var aim_ticks: int = 30
-var hold_ticks: int = 60
+var keep_ready: int = 1
+var keep_extra_from_hand: int = 6
 
 
 func _init(rules: RulesData) -> void:
 	aim_ticks = rules.seconds_to_ticks(rules.bot_aim_seconds)
-	hold_ticks = rules.seconds_to_ticks(rules.bot_hold_seconds)
+	keep_ready = rules.bot_keep_ready
+	keep_extra_from_hand = rules.bot_keep_extra_from_hand
 
 
 ## Commands for this tick, for every hero in the battle.
@@ -141,40 +143,82 @@ func _any_in_reach(b: Battle, u: Unit) -> bool:
 	return false
 
 
-## Best play in hand (simulation play rule, core rules 16.3): the best card
-## for the current board; with nothing useful, hold up to the hold time, then
-## play the highest-value card that has any legal target.
+## Best play in hand (simulation play rule "keep-1", core rules 16.3):
+## 1. a card that would Answer a live intent on a hero; 2. a card into an
+## opening (an Exposed target); 3. otherwise the best-value card, keeping 1
+## ready Arts or Calls card (2 for big hands). Rites are played as soon as
+## they are drawn unless the same Rite is already running.
 func _best_card(b: Battle, u: Unit) -> BattleCommand:
+	var hand: CardHand = u.hero.hand
+	var threats: Dictionary[int, bool] = _threatening_monsters(b)
+	var ready_keepable: int = 0
+	for card: CardData in hand.playable():
+		if card.group != CardData.Group.RITES:
+			ready_keepable += 1
+	var keep: int = keep_ready + (1 if hand.slots.size() >= keep_extra_from_hand else 0)
 	var best: BattleCommand = null
 	var best_score: int = 0
-	var hand: CardHand = u.hero.hand
-	var held_long: bool = false
-	for i: int in hand.slots.size():
-		var card: CardData = hand.slots[i]
-		if card == null or not hand.clocks[i].is_ready() or not b.can_play(u, card):
+	for card: CardData in hand.playable():
+		if not b.can_play(u, card):
 			continue
-		if b.tick - hand.clocks[i].ready_since >= hold_ticks:
-			held_long = true
-		var scored: Array = _plan(b, u, card, false)
-		if scored.is_empty():
+		if card.group == CardData.Group.RITES:
+			if card.rite_status != null and u.has_status(card.rite_status.id):
+				continue
+			return BattleCommand.play(b.tick, u.id, card.id, u.id)
+		var plan: Array = _plan(b, u, card)
+		if plan.is_empty():
 			continue
-		var score: int = scored[0]
+		var score: int = plan[0]
+		var hit: Array[Unit] = []
+		hit.assign(plan[2])
+		var answer: bool = false
+		var opening: bool = false
+		for v: Unit in hit:
+			if threats.has(v.id) and (_damage_of(u, card) >= v.hp or _moves(card)):
+				answer = true
+			if v.has_status(&"exposed"):
+				opening = true
+		if answer:
+			score += 100000
+		elif opening:
+			score += 10000
+		elif ready_keepable <= keep:
+			continue
 		if score > best_score:
 			best_score = score
-			best = scored[1]
-	if best == null and held_long:
-		for card: CardData in hand.playable():
-			if not b.can_play(u, card):
-				continue
-			var forced: Array = _plan(b, u, card, true)
-			if not forced.is_empty() and int(forced[0]) > best_score:
-				best_score = forced[0]
-				best = forced[1]
+			best = plan[1]
 	return best
 
 
-## [score, command] for a card, or [] if there is no good target.
-func _plan(b: Battle, u: Unit, card: CardData, forced: bool) -> Array:
+## Monsters with a live intent covering an active hero.
+func _threatening_monsters(b: Battle) -> Dictionary[int, bool]:
+	var out: Dictionary[int, bool] = {}
+	for it: Intent in b.intents:
+		var owner: Unit = b.unit(it.owner_id)
+		if owner == null or owner.team != Unit.Team.MONSTERS:
+			continue
+		for h: Vector2i in b.intent_hexes(it):
+			var v: Unit = b.board.unit_at(h)
+			if v != null and v.is_hero() and v.active():
+				out[owner.id] = true
+	return out
+
+
+func _damage_of(u: Unit, card: CardData) -> int:
+	if not card.effects.is_empty() and card.effects[0].kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
+		return u.hero.gauge
+	return card.base_damage()
+
+
+func _moves(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL:
+			return true
+	return false
+
+
+## [score, command, units hit] for a card, or [] if there is no good target.
+func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 	var t: int = b.tick
 	var dmg: int = maxi(card.base_damage(), 1)
 	if card.effects.size() > 0 and card.effects[0].kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
@@ -182,8 +226,8 @@ func _plan(b: Battle, u: Unit, card: CardData, forced: bool) -> Array:
 	var foes: Array[Unit] = b.monsters()
 	match card.target:
 		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
-			if forced or _nearest_distance(u.hex, foes) <= 3:
-				return [1, BattleCommand.play(t, u.id, card.id, u.id)]
+			if _nearest_distance(u.hex, foes) <= 3:
+				return [1, BattleCommand.play(t, u.id, card.id, u.id), [] as Array[Unit]]
 		CardData.Target.UNIT:
 			var reach: int = card.range_hexes
 			var target: Unit = null
@@ -191,24 +235,24 @@ func _plan(b: Battle, u: Unit, card: CardData, forced: bool) -> Array:
 				if HexCoord.distance_v(u.hex, f.hex) <= reach and (target == null or f.hp < target.hp):
 					target = f
 			if target != null:
-				return [dmg * 10 + card.range_hexes, BattleCommand.play(t, u.id, card.id, target.id, target.hex)]
+				return [dmg * 10 + card.range_hexes, BattleCommand.play(t, u.id, card.id, target.id, target.hex), [target] as Array[Unit]]
 		CardData.Target.ADJACENT, CardData.Target.RADIUS:
 			var rad: int = 1 if card.target == CardData.Target.ADJACENT else card.area
-			var hits: int = 0
+			var hits: Array[Unit] = []
 			for v: Unit in b.units:
 				if v == u or not v.on_board() or HexCoord.distance_v(u.hex, v.hex) > rad:
 					continue
 				if v.team == u.team and not _monsters_only(card):
 					return []
 				if v.team != u.team:
-					hits += 1
-			if hits > 0:
-				return [dmg * 10 * hits, BattleCommand.play(t, u.id, card.id)]
+					hits.append(v)
+			if not hits.is_empty():
+				return [dmg * 10 * hits.size(), BattleCommand.play(t, u.id, card.id), hits]
 		CardData.Target.LINE:
 			var best_dir: int = -1
-			var best_hits: int = 0
+			var best_hits: Array[Unit] = []
 			for d: int in 6:
-				var hits: int = 0
+				var hits: Array[Unit] = []
 				var ally: bool = false
 				for hx: Vector2i in b.board.line(u.hex, d, card.area):
 					var v: Unit = b.board.unit_at(hx)
@@ -216,14 +260,14 @@ func _plan(b: Battle, u: Unit, card: CardData, forced: bool) -> Array:
 						if v.team == u.team:
 							ally = true
 						else:
-							hits += 1
-				if not ally and hits > best_hits:
+							hits.append(v)
+				if not ally and hits.size() > best_hits.size():
 					best_hits = hits
 					best_dir = d
 			if best_dir >= 0:
-				return [dmg * 10 * best_hits, BattleCommand.play(t, u.id, card.id, -1, Vector2i.ZERO, best_dir)]
+				return [dmg * 10 * best_hits.size(), BattleCommand.play(t, u.id, card.id, -1, Vector2i.ZERO, best_dir), best_hits]
 		CardData.Target.EMPTY_HEX:
-			if foes.is_empty() or (not forced and _nearest_distance(u.hex, foes) > 3):
+			if foes.is_empty() or _nearest_distance(u.hex, foes) > 3:
 				return []
 			var best_hex: Vector2i = u.hex
 			var best_d: int = 1000000
@@ -236,7 +280,7 @@ func _plan(b: Battle, u: Unit, card: CardData, forced: bool) -> Array:
 					best_d = d
 					best_hex = n
 			if best_hex != u.hex:
-				return [5, BattleCommand.play(t, u.id, card.id, -1, best_hex)]
+				return [5, BattleCommand.play(t, u.id, card.id, -1, best_hex), [] as Array[Unit]]
 	return []
 
 

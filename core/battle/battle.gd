@@ -74,6 +74,14 @@ class Spawn:
 	var hex: Vector2i = Vector2i.ZERO
 
 
+## A live monster intent that would hit a hero, as it was before a card resolved.
+class ThreatSnapshot:
+	var intent: Intent
+	var due_bell: int = 0
+	var facing: int = 0
+	var heroes: Array[int] = []
+
+
 class PlayContext:
 	var damage_bonus: int = 0
 	var push_bonus: int = 0
@@ -285,6 +293,7 @@ func result() -> Dictionary:
 			"damage_taken": h.damage_taken,
 			"healing_done": h.healing_done,
 			"cards_played": h.cards_played,
+			"answers": h.answers,
 			"rolls": h.rolls,
 			"faces_rolled": h.faces_rolled,
 			"faces_expired": h.faces_expired,
@@ -901,6 +910,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		if f != null:
 			_spend_face(u, f)
 	_interrupt_channel(u)
+	var threats: Array[ThreatSnapshot] = _threat_snapshot()
 	_start_cooldown(u, g, card.cooldown_seconds)
 	hand.take(slot)
 	_refill_hands(u)
@@ -923,6 +933,56 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 			_apply_effect(e, u, u, ctx)
 	for e: EffectData in ctx.self_extra:
 		_apply_effect(e, u, u, ctx)
+	if _answered(threats):
+		h.answers += 1
+		var ticks: int = roundi(card.cooldown_seconds * float(rules.tick_rate) * float(h.cooldown_percent * rules.answer_cooldown_percent) / 10000.0)
+		if not g.is_ready():
+			g.remaining = maxi(ticks, 0) * GroupState.SCALE
+		_emit(T.ANSWER, u.id, -1, ticks, card.id)
+
+
+func _heroes_in(hexes: Array[Vector2i]) -> Array[int]:
+	var out: Array[int] = []
+	for h: Vector2i in hexes:
+		var v: Unit = board.unit_at(h)
+		if v != null and v.is_hero() and v.active():
+			out.append(v.id)
+	return out
+
+
+func _threat_snapshot() -> Array[ThreatSnapshot]:
+	var out: Array[ThreatSnapshot] = []
+	for it: Intent in intents:
+		var owner: Unit = unit(it.owner_id)
+		if owner == null or owner.team != Unit.Team.MONSTERS:
+			continue
+		var covered: Array[int] = _heroes_in(intent_hexes(it))
+		if covered.is_empty():
+			continue
+		var snap: ThreatSnapshot = ThreatSnapshot.new()
+		snap.intent = it
+		snap.due_bell = it.due_bell
+		snap.facing = it.facing
+		snap.heroes = covered
+		out.append(snap)
+	return out
+
+
+## Core rules 5.3: the play killed or cancelled, delayed, rotated, or moved
+## a threat off a hero (or moved a hero out of it).
+func _answered(threats: Array[ThreatSnapshot]) -> bool:
+	for snap: ThreatSnapshot in threats:
+		var it: Intent = snap.intent
+		var owner: Unit = unit(it.owner_id)
+		if not intents.has(it) or owner == null or not owner.alive:
+			return true
+		if it.due_bell != snap.due_bell or it.facing != snap.facing:
+			return true
+		var now: Array[int] = _heroes_in(intent_hexes(it))
+		for id: int in snap.heroes:
+			if not now.has(id):
+				return true
+	return false
 
 
 func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:

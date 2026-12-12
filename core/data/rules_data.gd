@@ -30,15 +30,20 @@ extends Resource
 
 @export_group("Cards")
 @export var max_rites_running: int = 2
-## Bots holding a ready group with no useful play wait this long, then play anyway.
-@export var bot_hold_seconds: float = 2.0
+## An Answer locks the slot for this percent of the card's cooldown.
+@export var answer_cooldown_percent: int = 50
+## Simulation play rule: ready Arts or Calls cards the bot keeps for Answers.
+@export var bot_keep_ready: int = 1
+## Hands at least this big keep one more.
+@export var bot_keep_extra_from_hand: int = 6
 
 @export_group("Decks")
 @export var max_keepsakes: int = 2
 @export var hand_size_min: int = 4
 @export var hand_size_max: int = 6
-@export var deck_min: int = 10
-@export var deck_max: int = 24
+@export var starting_deck: int = 10
+@export var deck_min: int = 8
+@export var deck_max: int = 20
 @export var draft_card_choices: int = 3
 @export var draft_dice_choices: int = 2
 ## Fight numbers within a night after which a Workshop opens.

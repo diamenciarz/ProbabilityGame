@@ -20,6 +20,7 @@ add_pips_to_damage = true
 [resource]
 script = ExtResource("2_85wsf")
 id = &"lunge"
+cooldown_seconds = 5.0
 display_name = "Lunge"
 description = "Step 1 hex, then 3 damage to an adjacent unit. [P]: + value."
 range_hexes = 2

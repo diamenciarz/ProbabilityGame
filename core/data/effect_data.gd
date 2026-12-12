@@ -1,7 +1,7 @@
 class_name EffectData
 extends Resource
-## One effect of a card, socket, combo or gauge. Effects are interpreted by
-## Battle; the numbers all live here.
+## One effect of a card, socket, combo or gauge. The handler registered for
+## `kind` applies it; the numbers all live here.
 
 enum Kind {
 	DAMAGE,            ## `amount` damage to each unit hit.

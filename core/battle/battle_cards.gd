@@ -1,0 +1,316 @@
+class_name BattleCards
+extends RefCounted
+## Playing a card: sockets, targets, the hand and the play itself.
+
+var battle: Battle
+
+
+func _init(p_battle: Battle) -> void:
+	battle = p_battle
+
+
+## Fills every empty, unlocked hand slot (fight start, or after a play
+## when a slot found nothing to draw).
+func _refill_hands(u: Unit) -> void:
+	if u.hero == null or u.hero.ghost:
+		return
+	for i: int in u.hero.hand.slots.size():
+		_fill_slot(u, i)
+
+func _fill_slot(u: Unit, i: int) -> void:
+	var c: CardData = u.hero.hand.fill(i, battle.rng)
+	if c != null:
+		battle._emit(battle.T.CARD_DRAWN, u.id, -1, i, c.id, battle.category_name(c))
+
+func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
+	var h: HeroState = u.hero
+	var hand: CardHand = h.hand
+	var slot: int = cmd.slot if cmd.slot >= 0 else hand.find_slot(cmd.card_id)
+	if slot < 0 or slot >= hand.slots.size() or hand.slots[slot] == null:
+		battle._reject(cmd, "no such card")
+		return
+	if not hand.clocks[slot].is_ready():
+		battle._reject(cmd, "cooldown")
+		return
+	var card: CardData = hand.slots[slot]
+	if cmd.card_id != &"" and card.id != cmd.card_id:
+		battle._reject(cmd, "slot holds another card")
+		return
+	var g: GroupState = hand.clocks[slot]
+	if card.gauge_min > 0 and h.gauge < card.gauge_min:
+		battle._reject(cmd, "gauge")
+		return
+	if not card.options.is_empty() and (cmd.option < 0 or cmd.option >= card.options.size()):
+		battle._reject(cmd, "no such option")
+		return
+	var fills: Array[Face] = _fill_sockets(u, card, cmd.face_uids)
+	var ctx: Battle.PlayContext = Battle.PlayContext.new()
+	ctx.option = cmd.option
+	for i: int in card.sockets.size():
+		var s: SocketData = card.sockets[i]
+		if fills[i] == null:
+			if s.required:
+				battle._reject(cmd, "needs socket %d" % i)
+				return
+			continue
+		battle._effects._apply_socket(u, s, fills[i], ctx)
+	var blot: StatusInstance = null
+	if card.target == CardData.Target.LINE:
+		for inst: StatusInstance in u.statuses.values():
+			if inst.data.rotates_aimed_steps != 0:
+				blot = inst
+				break
+	var targets: Array[Unit] = _card_targets(u, card, cmd, ctx, blot)
+	if not ctx.error.is_empty():
+		battle._reject(cmd, ctx.error)
+		return
+	var kick_dir: int = battle._movement._kick_direction(u, card, ctx, targets)
+	# Commit.
+	for f: Face in fills:
+		if f != null:
+			battle._dice._spend_face(u, f)
+	battle._effects._gain_socket_ward(u, card.sockets, fills)
+	battle._interrupt_channel(u)
+	var threats: Array[Battle.ThreatSnapshot] = battle._intents._threat_snapshot()
+	battle._dice._start_cooldown(u, g, card.cooldown_seconds)
+	hand.take(slot)
+	battle._movement._apply_drawbacks(u, card.drawbacks, slot, targets)
+	_refill_hands(u)
+	h.cards_played += 1
+	h.card_stat(card.id)[0] += 1
+	battle._card_in_play = card.id
+	battle._card_hero = h
+	var played: BattleEvent = battle._emit(battle.T.CARD_PLAYED, u.id, cmd.target_id, slot, card.id, battle.category_name(card))
+	played.hex = ctx.hex
+	played.hexes = ctx.hexes
+	if blot != null:
+		battle._effects._remove_status(u, blot.data.id)
+	if ctx.lunge:
+		battle._movement._move(u, ctx.lunge_to)
+	var placed: Unit = null
+	if card.summon != null:
+		placed = battle._spawning._summon(u, card, ctx)
+	if card.group == CardData.Group.RITES and (card.rite_status != null or ctx.rite_status != null or placed != null):
+		battle._effects._start_rite(u, card, ctx, targets, placed)
+	battle._effects._volley(u, card, targets, ctx)
+	if card.target == CardData.Target.LINE and battle._effects._effect_of(card, EffectData.Kind.PUSH) != null:
+		# Push the far end of the line first so near units are not blocked by it.
+		targets.reverse()
+	for target: Unit in targets:
+		battle._effects._apply_card_to(u, card, ctx, target)
+	for e: EffectData in card.effects:
+		if e.on_self:
+			battle._effects._apply_effect(e, u, u, ctx)
+	for e: EffectData in ctx.self_extra:
+		battle._effects._apply_effect(e, u, u, ctx)
+	# A Kick's collision is still this card's.
+	battle._movement._apply_drawbacks_after(u, card.drawbacks, kick_dir)
+	battle._card_in_play = &""
+	battle._card_hero = null
+	if battle._intents._answered(threats):
+		h.answers += 1
+		var ticks: int = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(h.cooldown_percent * battle.rules.answer_cooldown_percent) / 10000.0)
+		if not g.is_ready():
+			g.remaining = maxi(ticks, 0) * GroupState.SCALE
+		battle._emit(battle.T.ANSWER, u.id, -1, ticks, card.id)
+
+## Element a Star becomes in a generic [E] socket: the class's first attunement.
+func _default_element(u: Unit) -> StringName:
+	var dg: DiceGroupData = u.hero.class_data.class_dice
+	if dg != null:
+		for el: StringName in dg.attunements:
+			if el != &"":
+				return el
+	return &""
+
+func _face_fits(f: Face, s: SocketData) -> bool:
+	match s.kind:
+		SocketData.Kind.PIPS:
+			if f.kind == Face.Kind.STAR:
+				return battle.rules.star_pips >= s.min_pips
+			return f.kind == Face.Kind.PIPS and f.pips >= s.min_pips
+		SocketData.Kind.ESSENCE:
+			return f.kind == Face.Kind.STAR or (f.kind == Face.Kind.ESSENCE and (s.element == &"" or f.element == s.element))
+		SocketData.Kind.MOTION:
+			return f.kind == Face.Kind.MOTION or f.kind == Face.Kind.STAR
+		SocketData.Kind.WARD:
+			return f.kind == Face.Kind.WARD or f.kind == Face.Kind.STAR
+		SocketData.Kind.ANY:
+			return f.kind != Face.Kind.BLANK
+		SocketData.Kind.STAR:
+			return f.kind == Face.Kind.STAR
+		SocketData.Kind.CRACK:
+			return f.kind == Face.Kind.CRACK
+	return false
+
+## Auto-fill priority (core rules 5.3): needs sockets first; highest Pips;
+## matching Essence; then the face nearest to expiring.
+func _face_rank(f: Face, s: SocketData) -> int:
+	var primary: int = 0
+	match s.kind:
+		SocketData.Kind.PIPS:
+			primary = -1 if f.kind == Face.Kind.STAR else f.pips
+		SocketData.Kind.ESSENCE, SocketData.Kind.MOTION, SocketData.Kind.WARD:
+			primary = 0 if f.kind == Face.Kind.STAR else 1
+		SocketData.Kind.ANY:
+			primary = -f.worth()
+	return primary * 100000 - f.expires_tick
+
+func _fill_sockets(u: Unit, card: CardData, explicit: PackedInt32Array) -> Array[Face]:
+	return _fill_socket_list(u, card.sockets, explicit, null, true)
+
+## Faces for `sockets`: the explicit uids, or auto-filled. `reserved` is never
+## used; `auto_stars` lets auto-fill spend Stars (Moves only spend chosen Stars).
+func _fill_socket_list(u: Unit, sockets: Array[SocketData], explicit: PackedInt32Array, reserved: Face, auto_stars: bool) -> Array[Face]:
+	var out: Array[Face] = []
+	out.resize(sockets.size())
+	var used: Array[Face] = []
+	if reserved != null:
+		used.append(reserved)
+	if not explicit.is_empty():
+		for i: int in sockets.size():
+			var uid: int = explicit[i] if i < explicit.size() else -1
+			if uid < 0:
+				continue
+			var f: Face = u.hero.find_face(uid)
+			if f != null and not used.has(f) and _face_fits(f, sockets[i]):
+				out[i] = f
+				used.append(f)
+		return out
+	var order: Array[int] = []
+	for i: int in sockets.size():
+		if sockets[i].required:
+			order.append(i)
+	for i: int in sockets.size():
+		if not sockets[i].required:
+			order.append(i)
+	for i: int in order:
+		var s: SocketData = sockets[i]
+		var best: Face = null
+		var best_rank: int = 0
+		for f: Face in u.hero.tray:
+			if used.has(f) or not _face_fits(f, s) or (f.kind == Face.Kind.STAR and not auto_stars):
+				continue
+			var r: int = _face_rank(f, s)
+			if best == null or r > best_rank:
+				best = f
+				best_rank = r
+		if best != null:
+			out[i] = best
+			used.append(best)
+	return out
+
+func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.PlayContext, blot: StatusInstance) -> Array[Unit]:
+	var out: Array[Unit] = []
+	var area: int = card.area + ctx.area_bonus
+	match card.target:
+		CardData.Target.SELF:
+			ctx.direction = posmod(cmd.direction, 6)
+			out.append(u)
+		CardData.Target.UNIT, CardData.Target.ALLY_OR_SELF:
+			var t: Unit = battle.unit(cmd.target_id)
+			if t == null or not t.on_board():
+				ctx.error = "no target"
+				return out
+			if card.target == CardData.Target.UNIT and t == u:
+				ctx.error = "cannot target self"
+				return out
+			if card.target == CardData.Target.ALLY_OR_SELF and t.team != u.team:
+				ctx.error = "not an ally"
+				return out
+			if HexCoord.distance_v(u.hex, t.hex) > card.range_hexes:
+				ctx.error = "out of range"
+				return out
+			var lunge: EffectData = battle._effects._effect_of(card, EffectData.Kind.STEP_TO_TARGET)
+			if lunge != null and HexCoord.distance_v(u.hex, t.hex) > 1:
+				var reach: Dictionary[Vector2i, int] = battle.board.reachable(u, lunge.amount)
+				var found: bool = false
+				for h: Vector2i in reach:
+					if h != u.hex and HexCoord.distance_v(h, t.hex) == 1:
+						ctx.lunge_to = h
+						ctx.lunge = true
+						found = true
+						break
+				if not found:
+					ctx.error = "cannot reach"
+					return out
+			ctx.hex = t.hex
+			out.append(t)
+			if card.second_monster:
+				var second: Unit = second_monster(u, card, t)
+				if second == null:
+					ctx.error = "needs a second monster"
+					return out
+				out.append(second)
+		CardData.Target.LINE:
+			var dir: int = posmod(cmd.direction, 6)
+			if blot != null:
+				dir = posmod(dir + blot.data.rotates_aimed_steps, 6)
+			ctx.direction = dir
+			ctx.hexes = battle.board.line(u.hex, dir, area)
+			for h: Vector2i in ctx.hexes:
+				var v: Unit = battle.board.unit_at(h)
+				if v != null:
+					out.append(v)
+		CardData.Target.RADIUS, CardData.Target.ADJACENT:
+			var rad: int = 1 if card.target == CardData.Target.ADJACENT else area
+			for v: Unit in battle.units:
+				if v != u and v.on_board() and HexCoord.distance_v(u.hex, v.hex) <= rad:
+					out.append(v)
+		CardData.Target.EMPTY_HEX:
+			var h: Vector2i = cmd.target_hex
+			if HexCoord.distance_v(u.hex, h) > card.range_hexes or battle.board.cell(h) != Board.Cell.STREET or battle.board.unit_at(h) != null:
+				ctx.error = "hex not free"
+				return out
+			ctx.hex = h
+			if card.summon != null and card.summon.span >= 2:
+				var second: Vector2i = _second_hex(u, h, posmod(cmd.direction, 6))
+				if second == h:
+					ctx.error = "no room"
+					return out
+				ctx.hexes = [h, second]
+		CardData.Target.HEX:
+			var hx: Vector2i = cmd.target_hex
+			if HexCoord.distance_v(u.hex, hx) > card.range_hexes or battle.board.cell(hx) == Board.Cell.NONE:
+				ctx.error = "out of range"
+				return out
+			ctx.hex = hx
+			var fl: EffectData = battle._effects._effect_of(card, EffectData.Kind.FLOOD)
+			if fl != null and battle.board.flood_hexes(hx, 1).is_empty():
+				ctx.error = "not beside the canal"
+				return out
+	if card.summon != null:
+		var alive: int = 0
+		for v: Unit in battle.units:
+			if v.alive and v.owner_id == u.id and v.summon == card.summon:
+				alive += 1
+		if alive >= card.summon.cap:
+			ctx.error = "summon cap"
+	return out
+
+## Binding Contract's second target: the monster nearest `first` within
+## the card's range of the player (lowest id on a tie), or null.
+func second_monster(u: Unit, card: CardData, first: Unit) -> Unit:
+	var best: Unit = null
+	var best_d: int = 1000000
+	for m: Unit in battle.monsters():
+		if m == first or HexCoord.distance_v(u.hex, m.hex) > card.range_hexes:
+			continue
+		var d: int = HexCoord.distance_v(first.hex, m.hex)
+		if d < best_d or (d == best_d and m.id < best.id):
+			best = m
+			best_d = d
+	return best
+
+## Second hex of a 2-hex object: the chosen side of `first` if free, else the
+## next free side clockwise, preferring hexes beside the player. `first` if none.
+func _second_hex(u: Unit, first: Vector2i, dir: int) -> Vector2i:
+	for pass_i: int in 2:
+		for k: int in 6:
+			var c: Vector2i = first + HexCoord.DIRECTIONS[(dir + k) % 6]
+			if battle.board.cell(c) != Board.Cell.STREET or battle.board.unit_at(c) != null:
+				continue
+			if pass_i == 0 and HexCoord.distance_v(u.hex, c) != 1:
+				continue
+			return c
+	return first

@@ -7,10 +7,8 @@ const AUTO_CARD: StringName = Battle.AUTO_CARD
 
 var battle: Battle
 
-
 func _init(p_battle: Battle) -> void:
 	battle = p_battle
-
 
 # --- Cards ------------------------------------------------------------------
 
@@ -48,7 +46,6 @@ func _volley(u: Unit, card: CardData, targets: Array[Unit], ctx: Battle.PlayCont
 	h.card_stat(card.id)[2] += 1
 	battle._emit(battle.T.VOLLEY, u.id, shared[0], ctx.volley_percent, card.id, str(h.volley_count))
 
-
 ## Applies a card's Volley percent, rounding halves up, and records the bonus.
 func _scaled(ctx: Battle.PlayContext, amount: int) -> int:
 	if ctx == null or ctx.volley_percent == 100 or amount <= 0:
@@ -59,12 +56,11 @@ func _scaled(ctx: Battle.PlayContext, amount: int) -> int:
 		battle._card_hero.card_stat(battle._card_in_play)[3] += out - amount
 	return out
 
-
 ## What a filled socket adds to the play. Pure: a Ward socket's Ward is
 ## gained when the play commits (_gain_socket_ward).
 func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> void:
 	if s.kind == SocketData.Kind.ESSENCE:
-		var se: StringName = f.element if f.kind == Face.Kind.ESSENCE else (s.element if s.element != &"" else battle._default_element(u))
+		var se: StringName = f.element if f.kind == Face.Kind.ESSENCE else (s.element if s.element != &"" else battle._cards._default_element(u))
 		ctx.socket_elements.append(se)
 		if ctx.socket_element == &"":
 			ctx.socket_element = se
@@ -74,7 +70,7 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 	if s.apply_face_element:
 		var el: StringName = f.element
 		if f.kind != Face.Kind.ESSENCE:
-			el = s.element if s.element != &"" else battle._default_element(u)
+			el = s.element if s.element != &"" else battle._cards._default_element(u)
 		if el != &"":
 			ctx.elements.append(el)
 	ctx.push_bonus += s.bonus_push
@@ -92,19 +88,16 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 		else:
 			ctx.extra.append(e)
 
-
 func _gain_socket_ward(u: Unit, sockets: Array[SocketData], fills: Array[Face]) -> void:
 	for i: int in sockets.size():
 		if fills[i] != null and sockets[i].kind == SocketData.Kind.WARD:
-			battle._gain_ward(u, battle.rules.socket_ward)
-
+			battle._damage._gain_ward(u, battle.rules.socket_ward)
 
 func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
 	for e: EffectData in card.effects:
 		if e.kind == kind:
 			return e
 	return null
-
 
 ## Damage the card's own damage effects deal `target` before the Volley
 ## percent, or -1 if they do not hit it. Pure.
@@ -128,18 +121,17 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 		dmg += u.hero.gauge / gd.arts_damage_per
 	return dmg
 
-
 func _apply_card_to(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit) -> void:
 	if battle.parries(u, target):
 		# Riposte (core rules 6.5): no damage, no status; pushes and pulls still land.
-		battle._parry(u, target, card.id)
+		battle._damage._parry(u, target, card.id)
 		for e: EffectData in card.effects + ctx.extra:
 			if (e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL) and not e.on_self and not e.allies_only and target.on_board():
-				battle._apply_effect(e, u, target, ctx)
+				battle._effects._apply_effect(e, u, target, ctx)
 		return
-	var dmg: int = battle._card_damage(u, card, ctx, target)
+	var dmg: int = battle._effects._card_damage(u, card, ctx, target)
 	if dmg >= 0:
-		battle._deal_damage(u, target, battle._scaled(ctx, dmg), u.id, true, card.id)
+		battle._deal_damage(u, target, battle._effects._scaled(ctx, dmg), u.id, true, card.id)
 		if target.on_board() and target.team != u.team:
 			for inst: StatusInstance in u.statuses.values():
 				if inst.data.hits_apply_status != &"":
@@ -152,20 +144,19 @@ func _apply_card_to(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Un
 		var el: StringName = ctx.elements[k]
 		if k > 0 and target.team != u.team and target.on_board():
 			var prev: StringName = ctx.elements[k - 1]
-			if battle.rules.combo_for(el, prev) != null and battle.rules.combo_for(prev, el) == null and not battle._primed_by(target, prev):
+			if battle.rules.combo_for(el, prev) != null and battle.rules.combo_for(prev, el) == null and not battle._effects._primed_by(target, prev):
 				battle._emit(battle.T.COMBO_FIZZLED, u.id, target.id, 0, battle.rules.combo_for(el, prev).id)
-		battle._apply_element(u, target, el, 1)
+		battle._effects._apply_element(u, target, el, 1)
 	for e: EffectData in ctx.extra:
 		if target.on_board() and not (e.monsters_only and target.team == u.team) and not (e.allies_only and target.team != u.team):
-			battle._apply_effect(e, u, target, ctx)
+			battle._effects._apply_effect(e, u, target, ctx)
 	for e: EffectData in card.effects:
 		if e.on_self or e.kind == EffectData.Kind.DAMAGE or e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE or e.kind == EffectData.Kind.STEP_TO_TARGET:
 			continue
 		if (e.monsters_only and target.team == u.team) or (e.allies_only and target.team != u.team):
 			continue
 		if target.on_board():
-			battle._apply_effect(e, u, target, ctx)
-
+			battle._effects._apply_effect(e, u, target, ctx)
 
 func _start_rite(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[Unit], placed: Unit = null) -> void:
 	var h: HeroState = u.hero
@@ -173,10 +164,10 @@ func _start_rite(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Arra
 	# Replaying a running Rite refreshes it; a third Rite ends the oldest.
 	for i: int in range(h.rites.size() - 1, -1, -1):
 		if h.rites[i].card_id == card.id:
-			battle._end_rite(u, h.rites[i])
+			battle._effects._end_rite(u, h.rites[i])
 			h.rites.remove_at(i)
 	while h.rites.size() >= battle.rules.max_rites_running:
-		battle._end_rite(u, h.rites[0])
+		battle._effects._end_rite(u, h.rites[0])
 		h.rites.remove_at(0)
 	var rec: HeroState.RiteRecord = HeroState.RiteRecord.new()
 	rec.card_id = card.id
@@ -199,12 +190,11 @@ func _start_rite(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Arra
 	h.rites.append(rec)
 	battle._emit(battle.T.RITE_STARTED, u.id, -1, card.duration_bells + ctx.bells_bonus, card.id)
 
-
 func _end_rite(u: Unit, rec: HeroState.RiteRecord) -> void:
 	for id: int in rec.target_ids:
 		var t: Unit = battle.unit(id)
 		if t != null and t.has_status(rec.status_id):
-			battle._remove_status(t, rec.status_id)
+			battle._effects._remove_status(t, rec.status_id)
 	for id: int in rec.summon_ids:
 		var v: Unit = battle.unit(id)
 		if v != null and v.alive:
@@ -212,7 +202,6 @@ func _end_rite(u: Unit, rec: HeroState.RiteRecord) -> void:
 			battle.board.remove(v)
 			battle._emit(battle.T.SUMMON_EXPIRED, v.owner_id, v.id, 0, v.name)
 	battle._emit(battle.T.RITE_ENDED, u.id, -1, 0, rec.card_id)
-
 
 ## Each Bell: objects such as Simmer's cauldron heal and feed adjacent allies.
 func _summons_tend() -> void:
@@ -225,7 +214,7 @@ func _summons_tend() -> void:
 			var near: Array[Vector2i] = []
 			for i: int in 6:
 				near.append(v.hex + HexCoord.DIRECTIONS[i])
-			battle._melt_butter(near)
+			battle._movement._melt_butter(near)
 		if s.bell_heal_adjacent_allies <= 0 and s.bell_faces_adjacent_heroes <= 0:
 			continue
 		for i: int in 6:
@@ -233,18 +222,16 @@ func _summons_tend() -> void:
 			if a == null or a.team != v.team or not a.active():
 				continue
 			if s.bell_heal_adjacent_allies > 0:
-				battle._heal(a, s.bell_heal_adjacent_allies, owner)
+				battle._damage._heal(a, s.bell_heal_adjacent_allies, owner)
 			if a.hero != null and v.summon_element != &"":
 				for k: int in s.bell_faces_adjacent_heroes:
 					battle.give_face(a, Face.Kind.ESSENCE, 0, v.summon_element)
-
 
 ## Lamps act after statuses tick, so what they apply lasts until the next Bell.
 func _lamps_tend() -> void:
 	for v: Unit in battle.units.duplicate():
 		if v.kind == Unit.Kind.SUMMON and v.alive and v.summon != null and v.summon.bell_status_monsters != &"":
-			battle._lamp_tend(v, battle.unit(v.owner_id))
-
+			battle._effects._lamp_tend(v, battle.unit(v.owner_id))
 
 ## A lamp's Bell (Lamp Network, Pilot Flame): monsters in range gain its
 ## status, plus any extra status from the owner's Rites.
@@ -266,7 +253,6 @@ func _lamp_tend(v: Unit, owner: Unit) -> void:
 			if m.on_board():
 				battle._apply_status(m, battle.rules.status(x.data.summon_extra_status), x.data.summon_extra_stacks, owner, -1, x.source_card)
 
-
 # --- Elements and statuses --------------------------------------------------
 
 func _apply_element(source: Unit, target: Unit, element_id: StringName, stacks: int) -> void:
@@ -276,13 +262,13 @@ func _apply_element(source: Unit, target: Unit, element_id: StringName, stacks: 
 	if el == null:
 		return
 	if el.melts_butter and battle.board.butter.has(target.hex):
-		battle._melt_butter([target.hex])
+		battle._movement._melt_butter([target.hex])
 	var ally: bool = source != null and source.team == target.team
 	if ally and (el.ally_heal > 0 or el.ally_rind > 0):
 		if el.ally_heal > 0:
-			battle._heal(target, el.ally_heal, source)
+			battle._damage._heal(target, el.ally_heal, source)
 		if el.ally_rind > 0:
-			battle._gain_rind(target, el.ally_rind)
+			battle._damage._gain_rind(target, el.ally_rind)
 		return
 	if ally and battle.no_harmful_ally_status and el.status != null and el.status.harmful:
 		return
@@ -302,18 +288,18 @@ func _apply_element(source: Unit, target: Unit, element_id: StringName, stacks: 
 		# half of a forced vent, by stacks.
 		var primer: Array[Array] = best.stack_sources()
 		var ccredit: int = battle.credit_of(source)
-		var ccard: StringName = battle._resolve_card(ccredit, source)
+		var ccard: StringName = battle._damage._resolve_card(ccredit, source)
 		if not best_combo.keeps.has(best.data.id):
-			battle._remove_status(target, best.data.id)
+			battle._effects._remove_status(target, best.data.id)
 		var cdmg: int = battle.rules.combo_detonation_damage
-		battle._deal_damage(source, target, cdmg, ccredit, false, best_combo.id, true, AUTO_CARD, battle._split_by_stacks(cdmg / 2, primer, ccredit, ccard))
+		battle._deal_damage(source, target, cdmg, ccredit, false, best_combo.id, true, AUTO_CARD, battle._effects._split_by_stacks(cdmg / 2, primer, ccredit, ccard))
 		if el.status != null and best_combo.keeps.has(el.status.id) and target.on_board():
 			battle._apply_status(target, el.status, stacks, source)
 		var prev_primer: Array[Array] = battle._combo_primer
 		battle._combo_primer = primer
 		for e: EffectData in best_combo.effects:
 			if target.on_board():
-				battle._apply_effect(e, source, target, null)
+				battle._effects._apply_effect(e, source, target, null)
 		battle._combo_primer = prev_primer
 		return
 	if el.status != null:
@@ -325,14 +311,12 @@ func _apply_element(source: Unit, target: Unit, element_id: StringName, stacks: 
 				break
 		battle._apply_status(target, el.status, stacks, source)
 
-
 ## Whether `u` carries the lasting status of `element_id`.
 func _primed_by(u: Unit, element_id: StringName) -> bool:
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.element == element_id:
 			return true
 	return false
-
 
 ## Applies a status. `card` is the card credited for damage it causes
 ## later (AUTO_CARD works it out from the context).
@@ -342,7 +326,7 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 	if source != null and source != target and source.team == target.team and battle.no_harmful_ally_status and data.harmful:
 		return
 	var sid: int = source.id if source != null else -1
-	var scard: StringName = battle._resolve_card(sid, source, card)
+	var scard: StringName = battle._damage._resolve_card(sid, source, card)
 	if data.delays_intents_bells > 0:
 		for it: Intent in battle.live_intents_of(target):
 			if not it.lulled:
@@ -353,7 +337,7 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 		return
 	if data.rotates_aimed_steps != 0 and not target.is_hero():
 		battle._emit(battle.T.STATUS_APPLIED, sid, target.id, 1, data.id)
-		battle._rotate_intents(target, data.rotates_aimed_steps, source, 0, scard)
+		battle._intents._rotate_intents(target, data.rotates_aimed_steps, source, 0, scard)
 		return
 	if data.instant:
 		battle._emit(battle.T.STATUS_APPLIED, sid, target.id, 1, data.id)
@@ -378,11 +362,9 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 	if data.vent_at_stacks > 0 and inst.stacks >= data.vent_at_stacks:
 		battle._vent(target, data.vent_push, &"", sid, scard, inst.stack_sources())
 
-
 func _remove_status(u: Unit, id: StringName) -> void:
 	if u.statuses.erase(id):
 		battle._emit(battle.T.STATUS_REMOVED, -1, u.id, 0, id)
-
 
 ## Vents Pressure. `card` (AUTO_CARD = the card being played) is credited
 ## for the vent damage and everything its pushes cause.
@@ -400,22 +382,22 @@ func _vent(u: Unit, push: int, pushed_status: StringName, credit: int, card: Str
 		battle._card_override = card
 	var split: Array[Battle.Share] = []
 	if not sources.is_empty():
-		split = battle._split_by_stacks(battle._vent_status.vent_damage, sources, credit, card)
+		split = battle._effects._split_by_stacks(battle._vent_status.vent_damage, sources, credit, card)
 	else:
 		# A forced vent (a card or combo): half goes to the cards that added
 		# the Pressure, or the combo's primer.
 		var stacked: Array[Array] = battle._combo_primer
 		if u.statuses.has(battle._vent_status.id):
 			stacked = u.statuses[battle._vent_status.id].stack_sources()
-		var vcard: StringName = battle._resolve_card(credit, battle.unit(credit), card)
-		split = battle._split_by_stacks(battle._vent_status.vent_damage / 2, stacked, credit, vcard)
+		var vcard: StringName = battle._damage._resolve_card(credit, battle.unit(credit), card)
+		split = battle._effects._split_by_stacks(battle._vent_status.vent_damage / 2, stacked, credit, vcard)
 	battle._emit(battle.T.VENT, credit, u.id, battle._vent_status.vent_damage)
-	battle._remove_status(u, battle._vent_status.id)
+	battle._effects._remove_status(u, battle._vent_status.id)
 	var center: Vector2i = u.hex
 	var heat: Array[Vector2i] = [center]
 	for i: int in 6:
 		heat.append(center + HexCoord.DIRECTIONS[i])
-	battle._melt_butter(heat)
+	battle._movement._melt_butter(heat)
 	var around: Array[Unit] = []
 	var dirs: Array[int] = []
 	for i: int in 6:
@@ -429,7 +411,6 @@ func _vent(u: Unit, push: int, pushed_status: StringName, credit: int, card: Str
 		if pushed_status != &"" and around[k].on_board():
 			battle._apply_status(around[k], battle.rules.status(pushed_status), 1, battle.unit(credit))
 	battle._card_override = prev
-
 
 ## Shares of `amount` for every stack source other than (`credit`, `card`),
 ## in proportion to their stacks (largest remainders, then order). The rest
@@ -463,9 +444,7 @@ func _split_by_stacks(amount: int, sources: Array[Array], credit: int, card: Str
 			out.append(Battle.Share.new(int(row[0]), StringName(row[1]), parts[i]))
 	return out
 
-
 func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext) -> void:
-	var credit: int = source.id if source != null else -1
 	if e.option >= 0 and (ctx == null or ctx.option != e.option):
 		return
 	if not e.requires_elements.is_empty():
@@ -477,218 +456,10 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayCo
 				found = true
 		if not found:
 			return
-	match e.kind:
-		EffectData.Kind.DAMAGE:
-			battle._deal_damage(source, target, battle._scaled(ctx, e.amount), credit, false, &"effect")
-		EffectData.Kind.DAMAGE_FROM_GAUGE:
-			if source != null and source.hero != null:
-				battle._deal_damage(source, target, battle._scaled(ctx, source.hero.gauge), credit, false, &"effect")
-		EffectData.Kind.HEAL:
-			battle._heal(target, battle._scaled(ctx, e.amount), source)
-		EffectData.Kind.WARD:
-			battle._gain_ward(target, e.amount)
-		EffectData.Kind.RIND:
-			battle._gain_rind(target, e.amount)
-		EffectData.Kind.PUSH:
-			var n: int = e.amount + (ctx.push_bonus if ctx != null else 0)
-			var dir: int = ctx.direction if ctx != null and ctx.direction >= 0 else HexCoord.direction_between(source.hex, target.hex)
-			var moved: int = battle._push(target, dir, n, credit)
-			if e.per_hex_damage > 0 and moved > 0 and target.on_board():
-				battle._deal_damage(source, target, battle._scaled(ctx, moved * e.per_hex_damage), credit, false, &"effect")
-			if e.knockdown_min_hexes > 0 and moved >= e.knockdown_min_hexes and target.alive and not target.canal_born:
-				for it: Intent in battle.live_intents_of(target):
-					battle.intents.erase(it)
-					battle._emit(battle.T.TELEGRAPH_CANCELLED, credit, target.id, it.uid, &"knocked down")
-		EffectData.Kind.PULL:
-			battle._pull(target, source, e.amount)
-		EffectData.Kind.APPLY_ELEMENT:
-			battle._apply_element(source, target, e.element, maxi(e.amount, 1))
-		EffectData.Kind.APPLY_STATUS:
-			battle._apply_status(target, battle.rules.status(e.status), maxi(e.amount, 1), source, e.value if e.value > 0 else -1)
-		EffectData.Kind.EXTEND_STATUS:
-			if target.statuses.has(e.status):
-				target.statuses[e.status].bells_left += e.amount
-		EffectData.Kind.REMOVE_STATUS:
-			if e.status == &"":
-				for id: StringName in target.statuses.keys():
-					battle._remove_status(target, id)
-			else:
-				battle._remove_status(target, e.status)
-		EffectData.Kind.GAUGE_SET:
-			if target.hero != null and target.hero.class_data.gauge != null:
-				target.hero.gauge = e.amount
-				battle._emit(battle.T.GAUGE_CHANGED, target.id, -1, e.amount, target.hero.class_data.gauge.id)
-		EffectData.Kind.CANCEL_NEXT_INTENT:
-			var its: Array[Intent] = battle.live_intents_of(target)
-			if not its.is_empty():
-				its.sort_custom(func(a: Intent, b: Intent) -> bool: return a.due_bell < b.due_bell)
-				battle.intents.erase(its[0])
-				battle._emit(battle.T.TELEGRAPH_CANCELLED, credit, target.id, its[0].uid, &"cancelled")
-				target.enrage = 0
-		EffectData.Kind.VENT:
-			battle._vent(target, e.amount, e.status, credit)
-		EffectData.Kind.BURST_PROVING:
-			for inst: StatusInstance in target.statuses.values():
-				if inst.data.burst_on_death:
-					var st: int = inst.stacks
-					var id: StringName = inst.data.id
-					battle._remove_status(target, id)
-					battle._burst(target, st, credit)
-					break
-		EffectData.Kind.DAMAGE_PER_STACK:
-			battle._deal_damage(source, target, battle._scaled(ctx, maxi(target.stacks(e.status), e.amount)), credit, false, &"effect")
-		EffectData.Kind.ROTATE_INTENTS:
-			var max_steps: int = maxi(e.max_rotation, ctx.rotation_up_to) if ctx != null and e.max_rotation > 0 else e.max_rotation
-			for it: Intent in battle._rotate_intents(target, e.amount, source, max_steps):
-				it.bonus_vs_monsters += e.bonus_vs_monsters
-				it.reward_stars = maxi(it.reward_stars, e.reward_stars)
-		EffectData.Kind.ADJACENT_MONSTERS_STATUS:
-			for i: int in 6:
-				var v: Unit = battle.board.unit_at(target.hex + HexCoord.DIRECTIONS[i])
-				if v != null and v.team == Unit.Team.MONSTERS:
-					battle._apply_status(v, battle.rules.status(e.status), 1, source)
-		EffectData.Kind.TERRAIN:
-			var td: StatusData = battle.rules.status(e.status)
-			var set_hexes: Array[Vector2i] = []
-			for h: Vector2i in battle.board.hexes():
-				if HexCoord.distance_v(h, target.hex) <= e.radius:
-					battle.board.terrain[h] = td
-					battle.board.terrain_bells[h] = e.amount
-					set_hexes.append(h)
-			var te: BattleEvent = battle._emit(battle.T.TERRAIN_SET, credit, target.id, e.amount, e.status)
-			te.hexes = set_hexes
-		EffectData.Kind.ADD_STARS:
-			battle._add_stars(target, e.amount)
-		EffectData.Kind.HASTEN:
-			if target.hero != null:
-				var cut: int = roundi(float(e.amount * battle.rules.tick_rate) / 10.0)
-				if e.group == &"hand":
-					for i: int in target.hero.hand.clocks.size():
-						if target.hero.hand.clocks[i].cut_ticks(cut, battle.tick):
-							battle._emit(battle.T.COOLDOWN_READY, target.id, -1, i, target.hero.hand.clocks[i].id)
-							battle._fill_slot(target, i)
-				elif target.hero.group(e.group).cut_ticks(cut, battle.tick):
-					battle._emit(battle.T.COOLDOWN_READY, target.id, -1, 0, e.group)
-		EffectData.Kind.ADD_DIE:
-			if target.hero != null:
-				target.hero.group(e.group).extra_dice.append(e.die)
-				target.hero.group(e.group).extra_elements.append(e.element)
-		EffectData.Kind.LOAD_DIE:
-			if target.hero != null:
-				target.hero.group(e.group).load_next = true
-		EffectData.Kind.REROLL_FACE, EffectData.Kind.FLIP_FACE, EffectData.Kind.SET_FACE, EffectData.Kind.ATTUNE_FACE:
-			battle._change_faces(e, target, source)
-		EffectData.Kind.GIFT_FACE:
-			battle._gift_faces(source, target, e.amount)
-		EffectData.Kind.STEP_TO_TARGET:
-			pass
-		EffectData.Kind.BUTTER:
-			if source != null and target.on_board():
-				battle.lay_butter(source, [target.hex])
-		EffectData.Kind.EARLY_BELL:
-			var at: int = battle.tick + roundi(float(e.amount) * float(battle.rules.tick_rate) / 10.0)
-			if at < battle.next_bell_tick:
-				battle.next_bell_tick = at
-				if battle.half_bell_tick > at:
-					battle.half_bell_tick = -1
-				battle._emit(battle.T.BELL_MOVED, credit, -1, at)
-		EffectData.Kind.DOUBLE_OR_NOTHING:
-			battle._double_or_nothing(e, source, target, ctx)
-		EffectData.Kind.FLOOD:
-			if ctx != null:
-				battle._flood(source, ctx.hex, e.amount + ctx.area_bonus, e.value + ctx.bells_bonus)
-		EffectData.Kind.GAUGE_ADD:
-			battle._gain_gauge(target, e.amount)
-		EffectData.Kind.MOVE_SUMMONS:
-			battle._move_summons(source, ctx.direction if ctx != null and ctx.direction >= 0 else 0, e.amount + (ctx.push_bonus if ctx != null else 0), e.value)
-
-
-## Double or Nothing: toss (1 + extra) coins, keep the best. Heads doubles
-## every Pips face of the target (max 6) and the Pips gained hit a monster
-## within `radius` of the player; tails halves them (0 is discarded) and the
-## player takes `value` (Recoil).
-func _double_or_nothing(e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext) -> void:
-	if target.hero == null:
-		return
-	var heads: bool = false
-	for k: int in 1 + (ctx.tosses if ctx != null else 0):
-		if battle.rng.range_int(0, 1) == 1:
-			heads = true
-	battle._emit(battle.T.COIN_TOSSED, battle.credit_of(source), target.id, 1 if heads else 0)
-	var gained: int = 0
-	for f: Face in target.hero.tray.duplicate():
-		if f.kind != Face.Kind.PIPS:
-			continue
-		if heads:
-			var np: int = mini(f.pips * 2, 6)
-			gained += np - f.pips
-			f.pips = np
-			battle._emit(battle.T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))
-		else:
-			f.pips = f.pips / 2
-			if f.pips <= 0:
-				target.hero.tray.erase(f)
-				battle._emit(battle.T.FACE_DISCARDED, target.id, -1, f.uid, &"halved")
-			else:
-				battle._emit(battle.T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))
-	if heads and gained > 0 and source != null:
-		battle._collect_debt(source, gained, e.radius)
-	elif not heads and e.value > 0 and source != null:
-		battle._deal_damage(null, source, e.value, -1, false, &"recoil")
-
+	EffectRegistry.apply(battle, e, source, target, ctx)
 
 func credit_of(u: Unit) -> int:
 	return u.id if u != null else -1
-
-
-## Card verbs on dice (core rules 5.5). Faces are picked automatically:
-## the least valuable faces first (Attune picks Essence of another element).
-func _change_faces(e: EffectData, target: Unit, source: Unit = null) -> void:
-	if target.hero == null:
-		return
-	var pool: Array[Face] = []
-	for f: Face in target.hero.tray:
-		match e.kind:
-			EffectData.Kind.REROLL_FACE:
-				if f.die != null:
-					pool.append(f)
-			EffectData.Kind.ATTUNE_FACE:
-				if f.kind == Face.Kind.ESSENCE and f.element != e.element:
-					pool.append(f)
-			EffectData.Kind.FLIP_FACE:
-				# Essence and Star faces do not change when flipped.
-				if f.kind != Face.Kind.ESSENCE and f.kind != Face.Kind.STAR:
-					pool.append(f)
-			_:
-				pool.append(f)
-	if e.kind == EffectData.Kind.FLIP_FACE:
-		# Core rules 5.5: with no pick, a Crack first, then the lowest Pips.
-		pool.sort_custom(func(a: Face, b: Face) -> bool:
-			var ra: int = battle._flip_rank(a)
-			var rb: int = battle._flip_rank(b)
-			return a.uid < b.uid if ra == rb else ra < rb)
-	else:
-		pool.sort_custom(func(a: Face, b: Face) -> bool:
-			return a.uid < b.uid if a.worth() == b.worth() else a.worth() < b.worth())
-	for i: int in mini(maxi(e.amount, 1), pool.size()):
-		var f: Face = pool[i]
-		match e.kind:
-			EffectData.Kind.REROLL_FACE:
-				var nf: Face = Face.from_token(f.die.faces[f.die.roll_index(battle.rng)], f.die_element)
-				f.copy_from(nf)
-			EffectData.Kind.FLIP_FACE:
-				var was_crack: bool = f.kind == Face.Kind.CRACK
-				battle._flip(f)
-				if was_crack and e.value > 0 and source != null:
-					battle._collect_debt(source, e.value, e.radius)
-			EffectData.Kind.SET_FACE:
-				f.kind = Face.Kind.PIPS
-				f.pips = e.value
-				f.element = &""
-			EffectData.Kind.ATTUNE_FACE:
-				f.element = e.element
-		battle._emit(battle.T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))
-
 
 ## Damage to the lowest-HP monster within range of the source.
 func _collect_debt(source: Unit, amount: int, reach: int) -> void:
@@ -698,7 +469,6 @@ func _collect_debt(source: Unit, amount: int, reach: int) -> void:
 			best = m
 	if best != null:
 		battle._deal_damage(source, best, amount, source.id, false, &"effect")
-
 
 func _flip(f: Face) -> void:
 	match f.kind:
@@ -715,21 +485,6 @@ func _flip(f: Face) -> void:
 		Face.Kind.WARD:
 			f.kind = Face.Kind.MOTION
 
-
-func _gift_faces(source: Unit, target: Unit, count: int) -> void:
-	if source == null or source.hero == null or target.hero == null or source == target:
-		return
-	var pool: Array[Face] = source.hero.tray.duplicate()
-	pool.sort_custom(func(a: Face, b: Face) -> bool:
-		return a.uid < b.uid if a.worth() == b.worth() else a.worth() > b.worth())
-	for i: int in mini(maxi(count, 1), pool.size()):
-		var f: Face = pool[i]
-		source.hero.tray.erase(f)
-		var expires: int = f.expires_tick
-		battle._add_face(target, f)
-		f.expires_tick = expires
-
-
 # --- Guards (core rules 6.5) -------------------------------------------------
 
 ## Raises Riposte on `m` in place of an intent; it lasts until the next Bell.
@@ -740,7 +495,7 @@ func _tick_statuses() -> void:
 			continue
 		var heal: int = u.status_sum(&"heal_per_bell")
 		if heal > 0:
-			battle._heal(u, heal, u)
+			battle._damage._heal(u, heal, u)
 		for id: StringName in u.statuses.keys():
 			if not u.statuses.has(id):
 				continue
@@ -755,17 +510,16 @@ func _tick_statuses() -> void:
 			if inst.bells_left > 0:
 				inst.bells_left -= 1
 				if inst.bells_left == 0:
-					battle._remove_status(u, id)
+					battle._effects._remove_status(u, id)
 					continue
 			if inst.stacks <= 0:
-				battle._remove_status(u, id)
+				battle._effects._remove_status(u, id)
 		for id: StringName in u.statuses.keys():
 			var link: StringName = u.statuses[id].data.ends_with
 			if link != &"" and not u.statuses.has(link):
-				battle._remove_status(u, id)
+				battle._effects._remove_status(u, id)
 		if battle.board.terrain.has(u.hex):
-			battle._terrain_enter(u)
-
+			battle._movement._terrain_enter(u)
 
 func _tick_rites() -> void:
 	for u: Unit in battle.heroes():

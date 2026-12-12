@@ -49,7 +49,7 @@ func _resolve_card(credit: int, source: Unit, card: StringName = AUTO_CARD) -> S
 		return card
 	if battle._card_override != AUTO_CARD:
 		return battle._card_override
-	var ch: HeroState = battle._credit_hero(credit)
+	var ch: HeroState = battle._damage._credit_hero(credit)
 	if ch != null and ch == battle._card_hero:
 		battle._resolved_indirect = false
 		return battle._card_in_play
@@ -62,7 +62,7 @@ func _resolve_card(credit: int, source: Unit, card: StringName = AUTO_CARD) -> S
 ## as the hero's own damage or, with `support`, as support damage. False if
 ## `credit` leads to no hero.
 func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, support: bool = false) -> bool:
-	var ch: HeroState = battle._credit_hero(credit)
+	var ch: HeroState = battle._damage._credit_hero(credit)
 	if ch == null:
 		return false
 	if support:
@@ -84,7 +84,7 @@ func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, 
 func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Battle.Share] = []) -> int:
 	if amount <= 0 or not target.on_board() or (target.hero != null and target.hero.downed):
 		return 0
-	var main_card: StringName = battle._resolve_card(credit, source, card)
+	var main_card: StringName = battle._damage._resolve_card(credit, source, card)
 	var main_indirect: bool = battle._resolved_indirect
 	var parts: Array[Battle.Share] = []
 	var base: int = amount
@@ -121,13 +121,13 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		else:
 			base += added
 	for id: StringName in spent:
-		battle._remove_status(target, id)
+		battle._effects._remove_status(target, id)
 	dmg -= target.status_sum(&"damage_taken_reduction")
 	if from_card and source != null and source != target and source.team == target.team:
 		dmg = dmg * battle.friendly_percent / 100
 	dmg = maxi(dmg, 0)
 	var dealt: int = dmg
-	dmg = battle._shell_hit(source, target, dmg, cause)
+	dmg = battle._damage._shell_hit(source, target, dmg, cause)
 	var absorbed: int = 0
 	var w: int = mini(target.ward, dmg)
 	target.ward -= w
@@ -147,7 +147,7 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 	var ev: BattleEvent = battle._emit(battle.T.DAMAGE, source.id if source != null else -1, target.id, lost, cause)
 	if absorbed > 0:
 		ev.detail = "absorbed=%d" % absorbed
-	ev.source_hero = battle._credit_unit(credit)
+	ev.source_hero = battle._damage._credit_unit(credit)
 	ev.source_card = main_card
 	# The hit's own source takes the HP lost first, then each share in turn.
 	var main_lost: int = mini(lost, maxi(base, 0))
@@ -158,7 +158,7 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		if part <= 0:
 			continue
 		left -= part
-		if battle._credit_unit(x.credit) < 0:
+		if battle._damage._credit_unit(x.credit) < 0:
 			main_lost += part
 		else:
 			credited.append(Battle.Share.new(x.credit, x.card, part, x.indirect))
@@ -166,20 +166,20 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 	if target.team == Unit.Team.MONSTERS:
 		# Core rules 16.8: a share for another hero than the one who hit is
 		# that hero's support; the hitter keeps the whole hit as their own.
-		var main_hero: HeroState = battle._credit_hero(credit)
+		var main_hero: HeroState = battle._damage._credit_hero(credit)
 		var own: int = main_lost
 		for x: Battle.Share in credited:
-			var xh: HeroState = battle._credit_hero(x.credit)
+			var xh: HeroState = battle._damage._credit_hero(x.credit)
 			if main_hero == null or xh == main_hero:
-				battle._credit_damage(x.credit, x.card, x.amount, x.indirect)
+				battle._damage._credit_damage(x.credit, x.card, x.amount, x.indirect)
 			else:
 				own += x.amount
-				battle._credit_damage(x.credit, x.card, x.amount, x.indirect, true)
-		battle._credit_damage(credit, main_card, main_lost, main_indirect)
+				battle._damage._credit_damage(x.credit, x.card, x.amount, x.indirect, true)
+		battle._damage._credit_damage(credit, main_card, main_lost, main_indirect)
 		if main_hero != null:
 			main_hero.damage_dealt += own - main_lost
 	if not credited.is_empty():
-		ev.shares = battle._share_rows(credit, main_card, main_lost, credited)
+		ev.shares = battle._damage._share_rows(credit, main_card, main_lost, credited)
 	if target.hero != null:
 		target.hero.damage_taken += lost
 		if source != null and source.team == Unit.Team.MONSTERS:
@@ -193,11 +193,11 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		var gain: int = lost * target.hero.class_data.gauge.per_damage_taken + target.status_sum(&"gauge_per_hit_taken")
 		if gain > 0:
 			battle._gain_gauge(target, gain)
-	var bond: StatusInstance = battle._bond_of(target)
+	var bond: StatusInstance = battle._damage._bond_of(target)
 	if target.hp <= 0 and target.alive and not (target.hero != null and target.hero.downed):
-		battle._on_zero_hp(target, credit)
+		battle._damage._on_zero_hp(target, credit)
 	elif target.alive and target.hp > 0:
-		battle._check_boss_phase(target)
+		battle._spawning._check_boss_phase(target)
 	if bond != null and dealt > 0 and not battle._sharing:
 		var other: Unit = battle.unit(bond.partner_id)
 		if other != null and other.on_board():
@@ -222,7 +222,7 @@ func _share_rows(credit: int, card: StringName, amount: int, others: Array[Battl
 	var all: Array[Battle.Share] = [Battle.Share.new(credit, card, amount)]
 	all.append_array(others)
 	for x: Battle.Share in all:
-		var hero_id: int = battle._credit_unit(x.credit)
+		var hero_id: int = battle._damage._credit_unit(x.credit)
 		var merged: bool = false
 		for row: Dictionary in rows:
 			if row["hero"] == hero_id and row["card"] == String(x.card):
@@ -235,7 +235,7 @@ func _share_rows(credit: int, card: StringName, amount: int, others: Array[Battl
 
 func _on_zero_hp(u: Unit, credit: int) -> void:
 	if u.hero == null:
-		battle._kill(u, credit)
+		battle._damage._kill(u, credit)
 		return
 	var h: HeroState = u.hero
 	if h.last_breath:
@@ -245,7 +245,7 @@ func _on_zero_hp(u: Unit, credit: int) -> void:
 			h.group(gid).reset(battle.tick)
 		for g: GroupState in h.hand.clocks:
 			g.reset(battle.tick)
-		battle._refill_hands(u)
+		battle._cards._refill_hands(u)
 		battle._emit(battle.T.LAST_BREATH, u.id, -1, u.hp)
 		for i: int in 6:
 			var v: Unit = battle.board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
@@ -260,7 +260,7 @@ func _on_zero_hp(u: Unit, credit: int) -> void:
 	h.channel_target = -1
 	battle._emit(battle.T.DOWNED, credit, u.id)
 	if battle.no_revive:
-		battle._make_ghost(u)
+		battle._damage._make_ghost(u)
 
 
 func _make_ghost(u: Unit) -> void:
@@ -279,10 +279,10 @@ func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 		if partner != null and partner.alive:
 			partner.link_id = -1
 			partner.hp = 0
-			battle._kill(partner, credit, true)
+			battle._damage._kill(partner, credit, true)
 	if not from_link:
-		battle._summon_death_face(u)
-	battle._heal_on_death(u)
+		battle._damage._summon_death_face(u)
+	battle._damage._heal_on_death(u)
 	if u.kind == Unit.Kind.MONSTER:
 		battle.monsters_killed += 1
 	battle._emit(battle.T.UNIT_DIED, credit, u.id, 0, u.name)
@@ -291,9 +291,9 @@ func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 		battle._emit(battle.T.TELEGRAPH_CANCELLED, u.id, -1, it.uid, &"owner died")
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.burst_on_death and inst.stacks > 0:
-			battle._burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card)
+			battle._damage._burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card)
 	if u.enemy != null and u.enemy.boss:
-		battle._sink_canal_born(u)
+		battle._spawning._sink_canal_born(u)
 
 
 ## Flock: a killed summon drops `on_death_faces` into its owner's Tray.
@@ -320,7 +320,7 @@ func _heal_on_death(dead: Unit) -> void:
 		for inst: StatusInstance in h.statuses.values():
 			var d: StatusData = inst.data
 			if d.heal_on_death_of != &"" and dead.has_status(d.heal_on_death_of) and HexCoord.distance_v(h.hex, dead.hex) <= d.heal_on_death_radius:
-				battle._heal(h, d.heal_on_death_amount, h)
+				battle._damage._heal(h, d.heal_on_death_amount, h)
 
 
 func _burst(u: Unit, stacks: int, credit: int, card: StringName = AUTO_CARD) -> void:
@@ -341,7 +341,7 @@ func _heal(u: Unit, amount: int, source: Unit) -> void:
 	if healed <= 0:
 		return
 	u.hp += healed
-	var ch: HeroState = battle._credit_hero(source.id) if source != null else null
+	var ch: HeroState = battle._damage._credit_hero(source.id) if source != null else null
 	if ch != null and u.team == Unit.Team.HEROES:
 		ch.healing_done += healed
 	battle._emit(battle.T.HEAL, source.id if source != null else -1, u.id, healed)
@@ -403,7 +403,7 @@ func _gain_gauge(u: Unit, amount: int) -> void:
 			var heat: Array[Vector2i] = [u.hex]
 			for i: int in 6:
 				heat.append(u.hex + HexCoord.DIRECTIONS[i])
-			battle._melt_butter(heat)
+			battle._movement._melt_butter(heat)
 		for i: int in 6:
 			var v: Unit = battle.board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
 			if v != null:
@@ -480,7 +480,7 @@ func _shell_hit(source: Unit, target: Unit, dmg: int, cause: StringName) -> int:
 		return dmg
 	var g: GuardData = target.shell_guard
 	if dmg >= g.break_damage:
-		battle._break_shell(target, cause)
+		battle._damage._break_shell(target, cause)
 		return dmg
 	var absorbed: int = mini(target.shell, dmg)
 	target.shell -= absorbed
@@ -499,4 +499,4 @@ func _turnabout() -> void:
 		if u.active() and u.hero.turnabout_this_bell < battle.rules.turnabout_max_per_bell:
 			u.hero.turnabout_this_bell += 1
 			battle._emit(battle.T.TURNABOUT, -1, u.id, battle.rules.turnabout_stars)
-			battle._add_stars(u, battle.rules.turnabout_stars)
+			battle._dice._add_stars(u, battle.rules.turnabout_stars)

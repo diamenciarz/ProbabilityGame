@@ -1,0 +1,32 @@
+[gd_resource type="Theme" load_steps=12 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/path_step_enemy.svg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/path_arrow_enemy.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/bump_enemy.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/path_step_player.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/path_arrow_player.svg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/bump_player.svg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/path_step_ally_hit.svg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/path_arrow_ally_hit.svg" id="8"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/bump_ally_hit.svg" id="9"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/canal_splash.svg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/paths/canal_drowned.svg" id="11"]
+
+[resource]
+PathOverlay/colors/ally_hit = Color(0.898039, 0.282353, 0.301961, 1)
+PathOverlay/colors/enemy = Color(0.988235, 0.431373, 0.0392157, 1)
+PathOverlay/colors/outline = Color(0.054902, 0.0784314, 0.12549, 1)
+PathOverlay/colors/player = Color(0.258824, 0.713725, 0.796078, 1)
+PathOverlay/colors/splash_ring = Color(0.901961, 0.878431, 0.823529, 1)
+PathOverlay/colors/splash_water = Color(0.117647, 0.333333, 0.376471, 1)
+PathOverlay/icons/step_enemy = ExtResource("1")
+PathOverlay/icons/arrow_enemy = ExtResource("2")
+PathOverlay/icons/bump_enemy = ExtResource("3")
+PathOverlay/icons/step_player = ExtResource("4")
+PathOverlay/icons/arrow_player = ExtResource("5")
+PathOverlay/icons/bump_player = ExtResource("6")
+PathOverlay/icons/step_ally_hit = ExtResource("7")
+PathOverlay/icons/arrow_ally_hit = ExtResource("8")
+PathOverlay/icons/bump_ally_hit = ExtResource("9")
+PathOverlay/icons/canal_splash = ExtResource("10")
+PathOverlay/icons/canal_drowned = ExtResource("11")

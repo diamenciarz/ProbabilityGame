@@ -27,7 +27,7 @@ func pending_spawns() -> Array[EnemyData]:
 
 ## Places a monster directly (scripted encounters and tests).
 func spawn_monster(e: EnemyData, h: Vector2i) -> Unit:
-	return battle._spawn_monster(e, h)
+	return battle._spawning._spawn_monster(e, h)
 
 
 ## Places `owner`'s summon or object `s` on `h` as a Calls card would
@@ -38,7 +38,7 @@ func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:
 	card.summon = s
 	var ctx: Battle.PlayContext = Battle.PlayContext.new()
 	ctx.hex = h
-	return battle._summon(owner, card, ctx)
+	return battle._spawning._summon(owner, card, ctx)
 
 
 # --- Setup ------------------------------------------------------------------
@@ -82,7 +82,7 @@ func _apply_party_settings() -> void:
 
 func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	var c: ClassData = hs.class_data
-	var u: Unit = battle._new_unit(Unit.Kind.HERO, Unit.Team.HEROES, c.id)
+	var u: Unit = battle._spawning._new_unit(Unit.Kind.HERO, Unit.Team.HEROES, c.id)
 	var h: HeroState = HeroState.new()
 	u.hero = h
 	h.class_data = c
@@ -105,7 +105,7 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	h.hand = CardHand.new(c, battle.rng)
 	var spawns: Array[Vector2i] = battle.board.arena.hero_spawns
 	var want: Vector2i = spawns[index] if index < spawns.size() else Vector2i.ZERO
-	battle._place_new(u, want)
+	battle._spawning._place_new(u, want)
 
 
 func _build_encounter() -> void:
@@ -115,7 +115,7 @@ func _build_encounter() -> void:
 	var fathom_mult: float = 1.0 + float(battle.setup.fathom * battle.rules.fathom_threat_percent) / 100.0
 	battle.threat_budget = floori(float(battle.rules.base_threat) * mult * fathom_mult + 1e-6)
 	if enc.boss != null:
-		battle._build_boss_encounter(enc)
+		battle._spawning._build_boss_encounter(enc)
 		return
 	var mix_budget: int = battle.threat_budget
 	var roster: Array[EnemyData] = []
@@ -167,7 +167,7 @@ func _build_encounter() -> void:
 	var cap: int = battle.monster_cap()
 	while idx < roster.size() and present < start_threat and idx < cap:
 		var want: Vector2i = spawns[idx] if idx < spawns.size() else Vector2i.ZERO
-		battle._spawn_monster(roster[idx], want)
+		battle._spawning._spawn_monster(roster[idx], want)
 		present += roster[idx].threat
 		idx += 1
 	var rest: int = roster.size() - idx
@@ -198,7 +198,7 @@ func _place_new(u: Unit, want: Vector2i) -> void:
 
 
 func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
-	var u: Unit = battle._new_unit(Unit.Kind.MONSTER, Unit.Team.MONSTERS, e.id)
+	var u: Unit = battle._spawning._new_unit(Unit.Kind.MONSTER, Unit.Team.MONSTERS, e.id)
 	u.enemy = e
 	var hp: float = float(e.max_hp) * (1.0 + float(battle.setup.fathom * battle.rules.fathom_hp_percent) / 100.0)
 	if e.elite:
@@ -208,11 +208,11 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	u.move = e.move
 	u.canal_born = e.canal_born
 	u.canal_bound = e.canal_bound
-	var shell: GuardData = battle._active_guard(u, GuardData.Kind.BARNACLE)
+	var shell: GuardData = battle._spawning._active_guard(u, GuardData.Kind.BARNACLE)
 	if shell != null and shell.shell > 0:
 		u.shell = shell.shell
 		u.shell_guard = shell
-	battle._place_new(u, want)
+	battle._spawning._place_new(u, want)
 	for i: int in e.start_statuses.size():
 		var stacks: int = e.start_status_stacks[i] if i < e.start_status_stacks.size() else 1
 		battle._apply_status(u, e.start_statuses[i], stacks, null)
@@ -234,7 +234,7 @@ func _count_monsters_spawned() -> int:
 
 func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 	var s: SummonData = card.summon
-	var v: Unit = battle._new_unit(Unit.Kind.SUMMON, u.team, s.id)
+	var v: Unit = battle._spawning._new_unit(Unit.Kind.SUMMON, u.team, s.id)
 	v.summon = s
 	v.owner_id = u.id
 	v.summon_card = card.id
@@ -248,7 +248,7 @@ func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 	var e: BattleEvent = battle._emit(battle.T.SUMMONED, u.id, v.id, v.max_hp, s.id)
 	e.hex = ctx.hex
 	if s.span >= 2 and ctx.hexes.size() >= 2:
-		var w: Unit = battle._new_unit(Unit.Kind.SUMMON, u.team, s.id)
+		var w: Unit = battle._spawning._new_unit(Unit.Kind.SUMMON, u.team, s.id)
 		w.summon = s
 		w.owner_id = u.id
 		w.summon_card = card.id
@@ -266,7 +266,7 @@ func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 			var m: Unit = battle.board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
 			if m != null and m.team != u.team:
 				battle._deal_damage(v, m, s.land_damage_adjacent_monsters, u.id, false, s.id)
-	battle._summon_declare(v)
+	battle._intents._summon_declare(v)
 	return v
 
 
@@ -280,7 +280,7 @@ func _tick_summons() -> void:
 			continue
 		v.bells_left -= 1
 		if v.bells_left == 0:
-			battle._expire_summon(v)
+			battle._spawning._expire_summon(v)
 
 
 func _expire_summon(v: Unit) -> void:
@@ -299,7 +299,7 @@ func _surface() -> void:
 		var occupant: Unit = battle.board.unit_at(s.hex)
 		if occupant != null:
 			battle._deal_damage(null, occupant, battle.rules.surfacing_damage, -1, false, &"surfacing")
-		var m: Unit = battle._spawn_monster(s.enemy, s.hex)
+		var m: Unit = battle._spawning._spawn_monster(s.enemy, s.hex)
 		var e: BattleEvent = battle._emit(battle.T.SURFACED, -1, m.id, m.hp, m.name)
 		e.hex = m.hex
 	battle._bubbling.clear()
@@ -328,7 +328,7 @@ func _bubble() -> void:
 		return
 	var room: int = battle.monster_cap() - battle.monsters().size() - battle._bubbling.size()
 	if battle.setup.encounter != null and battle.setup.encounter.boss != null:
-		room = mini(room, battle.add_alive_cap() - battle._adds_alive() - battle._bubbling.size())
+		room = mini(room, battle.add_alive_cap() - battle._spawning._adds_alive() - battle._bubbling.size())
 	var active: Array[Vector2i] = []
 	for i: int in mini(battle.wellspring_count, battle.board.arena.wellsprings.size()):
 		active.append(battle.board.arena.wellsprings[i])
@@ -356,14 +356,14 @@ func _build_boss_encounter(enc: EncounterData) -> void:
 	var boss: EnemyData = enc.boss
 	var spawns: Array[Vector2i] = battle.board.arena.monster_spawns
 	var want: Vector2i = spawns[0] if not spawns.is_empty() else Vector2i.ZERO
-	battle._spawn_monster(boss, want)
+	battle._spawning._spawn_monster(boss, want)
 	# 1-player add budget. The party threat curve is not applied; each phase's
 	# list is repeated once per player in `_scaled_roster`.
-	battle._add_shares = battle._add_shares_for(boss, battle._solo_add_threat(enc))
+	battle._add_shares = battle._spawning._add_shares_for(boss, battle._spawning._solo_add_threat(enc))
 	for i: int in boss.phases.size():
 		var adds: BossAddsData = boss.phases[i].adds
 		if adds != null and adds.every_bells > 0:
-			battle._queue_batched(adds, battle._add_shares[i])
+			battle._spawning._queue_batched(adds, battle._add_shares[i])
 
 
 ## Add threat at 1 player. Fathom scales it; party size does not.
@@ -446,7 +446,7 @@ func _adds_roster(adds: BossAddsData, budget: int) -> Array[EnemyData]:
 
 ## The 1-player roster, repeated once per player.
 func _scaled_roster(adds: BossAddsData, solo_share: int) -> Array[EnemyData]:
-	var one: Array[EnemyData] = battle._adds_roster(adds, solo_share)
+	var one: Array[EnemyData] = battle._spawning._adds_roster(adds, solo_share)
 	var out: Array[EnemyData] = []
 	var players: int = maxi(battle.setup.heroes.size(), 1)
 	for _n: int in players:
@@ -456,7 +456,7 @@ func _scaled_roster(adds: BossAddsData, solo_share: int) -> Array[EnemyData]:
 
 
 func _queue_batched(adds: BossAddsData, budget: int) -> void:
-	var roster: Array[EnemyData] = battle._scaled_roster(adds, budget)
+	var roster: Array[EnemyData] = battle._spawning._scaled_roster(adds, budget)
 	var idx: int = 0
 	var bell: int = adds.first_bell
 	var batch: int = maxi(adds.batch, 1)
@@ -472,7 +472,7 @@ func _queue_batched(adds: BossAddsData, budget: int) -> void:
 
 
 func _queue_spread(adds: BossAddsData, budget: int) -> void:
-	var roster: Array[EnemyData] = battle._scaled_roster(adds, budget)
+	var roster: Array[EnemyData] = battle._spawning._scaled_roster(adds, budget)
 	var span: int = maxi(adds.surface_bells, 1)
 	# s.bell is the Bell the add surfaces on. Between Bells the next bubble
 	# already passed, so the first one waits for the bubble after this one.
@@ -493,21 +493,21 @@ func _phase(m: Unit) -> BossPhaseData:
 
 
 func _active_intent(m: Unit) -> IntentData:
-	var phase: BossPhaseData = battle._phase(m)
+	var phase: BossPhaseData = battle._spawning._phase(m)
 	if phase != null and phase.intent != null:
 		return phase.intent
 	return m.enemy.intent
 
 
 func _active_alternate(m: Unit) -> IntentData:
-	var phase: BossPhaseData = battle._phase(m)
+	var phase: BossPhaseData = battle._spawning._phase(m)
 	if phase != null:
 		return phase.alternate_intent
 	return m.enemy.alternate_intent
 
 
 func _active_snap(m: Unit) -> IntentData:
-	var phase: BossPhaseData = battle._phase(m)
+	var phase: BossPhaseData = battle._spawning._phase(m)
 	if phase != null:
 		return phase.snap_intent
 	return m.enemy.snap_intent
@@ -521,9 +521,9 @@ func _guard_in(guards: Array[GuardData], kind: GuardData.Kind) -> GuardData:
 
 
 func _active_guard(m: Unit, kind: GuardData.Kind) -> GuardData:
-	var phase: BossPhaseData = battle._phase(m)
+	var phase: BossPhaseData = battle._spawning._phase(m)
 	if phase != null:
-		return battle._guard_in(phase.guards, kind)
+		return battle._spawning._guard_in(phase.guards, kind)
 	if m.enemy == null:
 		return null
 	return m.enemy.guard(kind)
@@ -537,7 +537,7 @@ func _check_boss_phase(m: Unit) -> void:
 		if m.hp * 100 >= nxt.hp_below_percent * m.max_hp:
 			break
 		m.phase_index += 1
-		battle._enter_phase(m, nxt)
+		battle._spawning._enter_phase(m, nxt)
 
 
 func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
@@ -548,7 +548,7 @@ func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
 		m.riposte = null
 		battle._emit(battle.T.RIPOSTE_ENDED, m.id, -1, 0, &"phase")
 	m.riposte_due = false
-	var shell: GuardData = battle._guard_in(phase.guards, GuardData.Kind.BARNACLE)
+	var shell: GuardData = battle._spawning._guard_in(phase.guards, GuardData.Kind.BARNACLE)
 	if shell != null and shell.shell > 0:
 		m.shell = shell.shell
 		m.shell_guard = shell
@@ -556,12 +556,12 @@ func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
 		m.shell = 0
 		m.shell_guard = null
 	if phase.adds != null and phase.adds.surface_bells > 0 and m.phase_index < battle._add_shares.size():
-		battle._queue_spread(phase.adds, battle._add_shares[m.phase_index])
+		battle._spawning._queue_spread(phase.adds, battle._add_shares[m.phase_index])
 	if phase.seal_wellsprings:
-		battle._seal_wellsprings()
+		battle._spawning._seal_wellsprings()
 	var detail: String = ""
 	if phase.opening_intent != null:
-		battle._declare_opening(m, phase.opening_intent)
+		battle._spawning._declare_opening(m, phase.opening_intent)
 		detail = String(phase.opening_intent.id)
 		m.alternate_next = phase.opening_intent != phase.alternate_intent
 	else:
@@ -584,7 +584,7 @@ func _declare_opening(m: Unit, data: IntentData) -> void:
 	var marked: Array[Vector2i] = []
 	if data.anchor == IntentData.Anchor.AIMED:
 		if not targets.is_empty():
-			facing = HexCoord.direction_between(m.hex, battle._nearest(m.hex, targets).hex)
+			facing = HexCoord.direction_between(m.hex, battle._intents._nearest(m.hex, targets).hex)
 	else:
 		if data.dread:
 			var free: Array[Unit] = []
@@ -600,14 +600,14 @@ func _declare_opening(m: Unit, data: IntentData) -> void:
 			for u: Unit in targets:
 				if u.hp > best.hp:
 					best = u
-			centre = battle._clamp_marked(m.hex, best.hex, data.marked_range)
+			centre = battle._spawning._clamp_marked(m.hex, best.hex, data.marked_range)
 		else:
 			var reach: Dictionary[Vector2i, int] = {m.hex: 0}
-			var plan: Array = battle._marked_plan(m, data, reach, targets)
+			var plan: Array = battle._intents._marked_plan(m, data, reach, targets)
 			if plan.is_empty():
 				if targets.is_empty():
 					return
-				centre = battle._clamp_marked(m.hex, battle._nearest(m.hex, targets).hex, data.marked_range)
+				centre = battle._spawning._clamp_marked(m.hex, battle._intents._nearest(m.hex, targets).hex, data.marked_range)
 			else:
 				centre = plan[1]
 		for o: Vector2i in data.offsets:
@@ -662,7 +662,7 @@ func _damage_building(h: Vector2i, amount: int, actor: int, cause: StringName) -
 	if before - lost <= 0:
 		var one: Array[Vector2i] = []
 		one.append(h)
-		battle._fall_buildings(one, &"damage")
+		battle._spawning._fall_buildings(one, &"damage")
 
 
 ## Standing buildings in `hexes` become street. `reason` is "damage" or "loss".

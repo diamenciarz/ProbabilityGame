@@ -171,7 +171,7 @@ Checked with the same method as section 4.4:
 - Wellsprings bubble one Bell before a monster surfaces: a ring of rising bubbles on the canal hex with a pulsing Bone outline.
 
 **Cooldowns and the Bell**
-- Dice groups and card groups show a radial fill as they recharge, with a glow and a click when ready. Tray faces show a draining ring over their 8 s life.
+- Dice groups and locked hand slots show a radial fill as they recharge, with a glow and a click when ready. Tray faces show a draining ring over their 8 s life.
 - The HUD Bell dial always shows time to the next Bell; the Bell itself gets a deep toll and a brief pulse along every telegraph.
 
 **Flashes:** full-screen flashes stay under 3 per second and can be reduced in settings.
@@ -190,7 +190,7 @@ Checked with the same method as section 4.4:
 | Moon d12 | Pale moonstone with a silver rim | Pentagon |
 | Bent Coin d2 | Dented old coin | Circle with a bent edge |
 
-- **Cards:** frames in brass and dark leather, with an element-coloured banner, a large art window, sockets drawn as die-face slots, and a clear cooldown strip. Each card group has its own frame shape: **Arts** pointed, **Rites** rounded with a duration clock, **Calls** riveted.
+- **Cards:** frames in brass and dark leather, with an element-coloured banner, a large art window, sockets drawn as die-face slots, and a clear cooldown strip. Each card category has its own frame shape: **Arts** pointed, **Rites** rounded with a duration clock, **Calls** riveted.
 - **Card art:** painterly raster illustrations with the same light direction and rim light as the units. Frames, banners, sockets and icons are crisp SVG so rules text and costs stay readable.
 
 ## 10. UI look
@@ -198,7 +198,7 @@ Checked with the same method as section 4.4:
 - Steampunk instrument panels: dark iron plates, brass rivets, glass gauges. Panels can carry painted texture; buttons, icons and text stay crisp and high contrast.
 - Class gauges (Boiler, Corruption) are glass gauges with a needle and numbered ticks, readable without colour.
 - Witchcraft touches: runes, wax seals and chalk lines for Rites and their durations.
-- Layout for 1 to 6 players: each player has their own Tray, dice groups and card groups on the HUD; other players' status is compact.
+- Layout for 1 to 6 players: each player has their own Tray, dice groups and hand on the HUD; other players' status is compact.
 - **Fonts (proposal):** an open-licence display serif for titles and combo words, and a clean sans for numbers and rules text. Licence for commercial use to be confirmed.
 - Minimum rules-text size: 18 px at 1080p.
 
@@ -208,7 +208,7 @@ Checked with the same method as section 4.4:
 
 | Family | Character |
 |---|---|
-| Dice | Clatter on brass, one timbre per material (iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin); rising tick when a group recharges |
+| Dice | Clatter on brass, one timbre per material (iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin); rising tick when a dice group or hand slot recharges |
 | Faces | Star: bright chime. Crack: glass snap and a low thud for Backlash |
 | Cards | Paper flick for Arts, wax seal stamp for Rites, leather snap and brass latch for Calls |
 | City | Steam hiss, gear clicks, boiler pressure, distant whistles, canal lapping |

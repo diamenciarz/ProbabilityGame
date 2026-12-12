@@ -13,7 +13,7 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 ## Pillars
 
 1. **Co-op dopamine.** 1 to 6 players over host-IP multiplayer, and solo works as a full game. Every few seconds something satisfying happens: a jackpot roll, a combo word bursting on screen, a monster killed by another monster's attack.
-2. **Turns on a clock.** Monsters act on a shared Bell every 4 seconds. Heroes act whenever they like, but every dice group and card group has its own cooldown. Acting early leaves you empty when the next threat lands; waiting wastes reload time. This trade-off is the heart of the game.
+2. **Turns on a clock.** Monsters act on a shared Bell every 4 seconds. Heroes act whenever they like, on their own timers: every dice group has a cooldown, and every card locks its hand slot for its own cooldown. Acting early leaves you with locked slots when the next threat lands; waiting wastes reload time. This trade-off is the heart of the game.
 3. **Telegraphs you can exploit.** Monsters show their next attack a full Bell before it lands. Push, rotate, delay or kill them and their attacks hit each other. Misjudge it and your own spells hit your friends.
 4. **Dice and cards feed each other.** Dice produce faces (numbers, elements, movement, wards, wilds and cracks). Cards spend faces to grow stronger, and cards bend dice: reroll, flip, add, hasten. Every link is visible and easy to draw as a graph, yet the combinations stay deep.
 5. **Strange, specific heroes.** Ten classes at launch, each with a mechanic no other class has. No generic mage, warrior or rogue. Elements come from the city: Brine, Cheese, Milk, Steam, Ink, Rust, Gaslight, Ferment.
@@ -72,6 +72,6 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 ### For balance
 
 - Use expected values. Every die and dice group has a published expected pip total and face chances (see `docs/rules/core-rules.md`). Card numbers are set against those.
-- A full fight should leave a skilled party's groups on cooldown 70 to 85% of the time. Below that, cooldowns are too short or threats too sparse; above that, players never get to choose when to act.
+- A full fight should leave a skilled hero's hand slots locked 85 to 93% of the time. Near 100% means spamming pays too well; under 80% means hoarding pays too well. Hand sizes follow card speed so every class lands near 0.8 to 0.9 plays per second.
 - Rare events stay rare: a Jackpot (triple) lands on under 1% of rolls and Doubles on under 20%.
 - Friendly fire must be possible on most area cards, and always previewed.

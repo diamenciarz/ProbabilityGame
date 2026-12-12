@@ -39,7 +39,7 @@ Combat is **time-based**, not turn-by-turn. Time only moves through the simulati
 *Planned:* a scheduler in `core/` that runs on top of the clock.
 
 - **Time-based turns.** Every actor acts when its own timers allow, not in a fixed turn order.
-- **Per-group cooldowns.** Each card names a cooldown group. Using a card locks its whole group for the card's cooldown, so cards in one group share a timer.
+- **Per-card cooldowns.** Each hero has one hand of slots. Playing a card locks its slot for that card's cooldown; when the slot unlocks it draws the top card of the hero's deck. Dice groups keep their own cooldowns. Player timers are independent of the Bell.
 - **Telegraph, then execute.** An action is first scheduled as a telegraph event (shown to every player, for example a highlighted target area), then resolves after its telegraph time as an execute event. Players react in the gap.
 - The scheduler emits plain event records (telegraphed, executed, damaged, died and so on). Scenes animate from those events; the network layer forwards them.
 

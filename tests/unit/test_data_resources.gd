@@ -20,7 +20,7 @@ func test_sample_card_loads_with_dice() -> void:
 	var card: CardData = load("res://data/cards/strike.tres") as CardData
 	assert_not_null(card)
 	assert_eq(card.id, &"strike")
-	assert_eq(card.cooldown_group, &"attack")
+	assert_eq(card.category, &"arts")
 	assert_gt(card.cooldown_seconds, 0.0)
 	assert_eq(card.dice.size(), 1)
 	assert_eq(card.dice[0].id, &"d6")

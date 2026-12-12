@@ -654,6 +654,129 @@ def dredger(P: Paint, q: dict) -> str:
     return '<g transform="scale(0.92)">' + "".join(out) + "</g>"
 
 
+# ------------------------------------------------------------------ Night 1 enemies (docs/campaign/first-night.md 3.4, 3.5)
+
+def brinebloat(P: Paint, q: dict) -> str:
+    """Small Canal-born gas sac (half height), swelling as it breathes; bursts flat when it dies."""
+    sac, ferment, bile = "#2F5A4C", "#59622A", "#9DD07A"
+    swell = 1 + 0.05 * math.sin(q["wig"] * 1.5) + 0.12 * q["reach"]
+    lunge = q["reach"] * 18
+    out = []
+    for k, sx in enumerate((-1, -0.35, 0.35, 1)):  # stubby tentacle feet
+        ph = math.sin(q["wig"] + k) * 5 + q["step"] * 5 * sx
+        out.append(tentacle(P, [((sx * 16, -16), (sx * 26, -8), (sx * 34 + ph, -2), (sx * 38 + ph, 0))], 10, 3, "#1E3A36", False))
+    body = (circ(P, 0, -52, 40, sac)
+            + "".join(circ(P, x, y, r, ferment, 2) + f'<circle cx="{x - r * 0.3:.1f}" cy="{y - r * 0.3:.1f}" r="{r * 0.35:.1f}" fill="#C9D27A" opacity="0.7"/>'
+                      for x, y, r in ((-18, -70, 9), (14, -80, 7), (22, -52, 10), (-10, -40, 6), (-28, -50, 5)))
+            + f'<path d="M -20 -96 Q -12 -88 -16 -80 M 8 -94 Q 14 -86 8 -78" stroke="#16343A" stroke-width="3" fill="none"/>'
+            + f'<circle cx="4" cy="-58" r="7" fill="#0B1410"/><circle cx="4" cy="-58" r="4" fill="{bile}"/>'
+            + f'<path d="M -6 -30 Q 4 -24 14 -30" stroke="#0B1410" stroke-width="4" fill="none"/>')
+    out.append(f'<g transform="translate({f(lunge)} 0) translate(0 -52) scale({f(swell)}) translate(0 52)">{body}</g>')
+    if q["reach"] > 0.5:  # a puff of gas from the spit
+        out.append(f'<circle cx="{f(56 + lunge)}" cy="-54" r="14" fill="{ferment}" opacity="0.6"/><circle cx="{f(74 + lunge)}" cy="-60" r="9" fill="{ferment}" opacity="0.4"/>')
+    return "".join(out)
+
+
+def toll_taker(P: Paint, q: dict) -> str:
+    """Corrupted citizen: hunched toll collector, long brass toll-pole held forward with a coin box, coins dripping."""
+    coat, skin, bile, brass = "#3A3A2E", "#7F8F86", "#4F8A3A", "#B08D46"
+    s = q["step"] * 8
+    out = []
+    out.append(f'<path d="M -8 -70 L {f(-14 + s)} 0" stroke="#1C2026" stroke-width="11" stroke-linecap="round"/>')
+    out.append(f'<path d="M 12 -70 L {f(16 - s)} 0" stroke="#1C2026" stroke-width="11" stroke-linecap="round"/>')
+    # sodden hunched coat with a heavy collar
+    out.append(shape(P, "M -36 -76 L 30 -76 Q 46 -120 24 -150 Q -6 -166 -30 -146 Q -48 -116 -36 -76 Z", coat))
+    out.append(f'<path d="M -36 -76 L -40 -58 L -26 -72 L -18 -56 L -6 -74 L 4 -56 L 16 -74 L 30 -76" fill="{coat}" stroke="#14140F" stroke-width="2"/>')
+    out.append(shape(P, "M -34 -148 Q 0 -164 30 -150 L 26 -134 Q 0 -146 -30 -134 Z", "#2A2A20", 2.5))
+    # canal growth on the back
+    out.append(circ(P, -22, -132, 11, bile, 2) + circ(P, -32, -120, 7, bile, 2))
+    # head down under a peaked cap with a brass badge
+    out.append(circ(P, 26, -146, 13, skin))
+    out.append(shape(P, "M 12 -156 L 42 -158 L 40 -170 L 14 -168 Z", "#1C2026", 2) + f'<path d="M 36 -158 L 52 -154" stroke="#1C2026" stroke-width="4"/>')
+    out.append(circ(P, 26, -163, 3.5, brass, 1.5))
+    out.append(f'<circle cx="32" cy="-144" r="2.5" fill="{bile}"/>')
+    # the toll-pole: held forward and low, thrust down the line on attack
+    pole = (f'<path d="M 10 -112 L 128 -128" stroke="{brass}" stroke-width="6" stroke-linecap="round"/>'
+            + shape(P, "M 120 -142 L 140 -142 L 140 -118 L 120 -118 Z", "#8A6A2A", 2.5)
+            + f'<path d="M 124 -136 L 136 -136" stroke="#2B2010" stroke-width="3"/>'
+            + circ(P, 14, -112, 7, skin, 2) + circ(P, 52, -118, 7, skin, 2))
+    out.append(rot(-q["arm"] * 0.12, 14, -112, f'<g transform="translate({f(q["reach"] * 26)} 0)">{pole}</g>'))
+    for k in range(3):  # coins dripping from the pockets
+        y = -70 + ((q["puff"] * 50 + k * 17) % 50)
+        out.append(f'<ellipse cx="{-14 + k * 14}" cy="{f(y)}" rx="4" ry="3" fill="{brass}" stroke="#2B2010" stroke-width="1"/>')
+    return "".join(out)
+
+
+def _gloam(P: Paint, q: dict, phase: int) -> str:
+    """Old Gloam, the Sunken Bell: a cottage-sized barnacled bronze bell hanging from tentacles that rise
+    from the basin; its clapper is a drowned bell-ringer. Phase 2 cracks and grows a verdigris shell;
+    phase 3 is hauled half out of the water and the ringer's eyes open."""
+    bronze, dark, verd, bile = "#8A6A3A", "#4A3A24", "#5FA58E", "#9DD07A"
+    lift = {1: 0, 2: -12, 3: -60}[phase]
+    swing = math.sin(q["wig"]) * 3 + q["arm"] * 0.12
+    out = [f'<ellipse cx="0" cy="0" rx="230" ry="44" fill="#12343B" stroke="#0A1A1E" stroke-width="5"/>',
+           f'<ellipse cx="0" cy="-4" rx="190" ry="28" fill="#1E4A50"/>']
+    # rising tentacles that hold it
+    n_t = 5 if phase < 3 else 7
+    for k in range(n_t):
+        x0 = -180 + k * (360 / (n_t - 1))
+        ph = math.sin(q["wig"] + k * 1.1) * 12
+        top = -300 + lift
+        out.append(tentacle(P, [((x0, 0), (x0 * 0.9 + ph, -90), (x0 * 0.5 - ph, -200 + lift / 2), (x0 * 0.15, top))], 34, 10, "#2A3A30", True))
+    bell_y = -300 + lift
+    bell = []
+    body = "M 0 0 C 78 0 92 70 96 140 L 132 214 L -132 214 L -96 140 C -92 70 -78 0 0 0 Z"
+    bell.append(shape(P, body, bronze, 5))
+    bell.append(f'<path d="M -132 214 L 132 214 L 140 228 L -140 228 Z" fill="{dark}" stroke="#1A140C" stroke-width="4"/>')
+    bell.append(f'<path d="M -88 120 L 88 120 M -94 150 L 94 150" stroke="{dark}" stroke-width="5"/>')
+    if phase >= 2:  # verdigris shell and the crack
+        bell.append(f'<path d="{body}" fill="{verd}" opacity="0.55"/>')
+        for x, y, r in ((-60, 60, 14), (40, 40, 12), (70, 150, 16), (-80, 170, 13), (10, 100, 10), (-30, 190, 11)):
+            bell.append(circ(P, x, y, r, "#7FC0A8", 2.5) + f'<circle cx="{x}" cy="{y}" r="{r * 0.4:.1f}" fill="#2F6B5C"/>')
+        bell.append(f'<path d="M 18 4 L 4 60 L 30 96 L 8 150 L 26 214" stroke="#0E1420" stroke-width="7" fill="none" stroke-linejoin="round"/>'
+                    f'<path d="M 18 4 L 4 60 L 30 96 L 8 150 L 26 214" stroke="{bile}" stroke-width="2.5" fill="none" opacity="0.8"/>')
+    else:
+        for x, y, r in ((-50, 70, 10), (54, 110, 12), (-70, 170, 11), (30, 180, 9)):
+            bell.append(circ(P, x, y, r, "#C9B9A0", 2) + f'<circle cx="{x}" cy="{y}" r="{r * 0.4:.1f}" fill="#2A2420"/>')
+    bell.append(shape(P, "M -20 -16 L 20 -16 L 16 4 L -16 4 Z", dark, 3))
+    # the clapper: a drowned bell-ringer hanging by the rope
+    ringer_swing = math.sin(q["wig"] * 1.3) * 6 + q["reach"] * 30
+    eyes = (f'<circle cx="-5" cy="232" r="4" fill="{bile}"/><circle cx="7" cy="232" r="4" fill="{bile}"/>' if phase == 3
+            else '<path d="M -9 232 L -1 232 M 3 232 L 11 232" stroke="#1A1A1A" stroke-width="2.5"/>')
+    ringer = (f'<path d="M 0 0 L 0 210" stroke="#6A5A3A" stroke-width="5"/>'
+              + shape(P, "M -16 236 L 18 236 L 24 300 L -22 300 Z", "#2E3A44", 3)
+              + circ(P, 1, 228, 15, "#7F8F86", 3) + eyes
+              + f'<path d="M -6 300 L -10 330 M 10 300 L 14 330" stroke="#1C2026" stroke-width="7" stroke-linecap="round"/>')
+    bell.append(rot(ringer_swing, 0, 0, ringer))
+    out.append(f'<g transform="translate(0 {f(bell_y)}) rotate({f(swing)} 0 0)">{"".join(bell)}</g>')
+    if q["reach"] > 0.5:  # toll rings
+        for r in (150, 190):
+            out.append(f'<ellipse cx="0" cy="{f(bell_y + 140)}" rx="{r}" ry="{r * 0.55:.1f}" fill="none" stroke="#E6E0D2" stroke-width="5" opacity="{f(0.7 - r / 400)}"/>')
+    # water splashing around the base
+    for k in range(5):
+        x = -150 + k * 75 + math.sin(q["wig"] + k) * 8
+        out.append(f'<path d="M {f(x - 16)} -6 Q {f(x)} -24 {f(x + 16)} -6" stroke="#CFD6D0" stroke-width="4" fill="none" opacity="0.6"/>')
+    return "".join(out)
+
+
+def old_gloam(P: Paint, q: dict) -> str:
+    return _gloam(P, q, 1)
+
+
+def old_gloam_phase2(P: Paint, q: dict) -> str:
+    return _gloam(P, q, 2)
+
+
+def old_gloam_phase3(P: Paint, q: dict) -> str:
+    return _gloam(P, q, 3)
+
+
+# Bosses use a 2x bigger canvas (512 x 592). Feet sit 84 px below the canvas
+# centre, as for every sprite, so the same AnimatedSprite2D offset works.
+BIG = (512, 592, (256, 380))
+SINKERS = {"old_gloam", "old_gloam_phase2", "old_gloam_phase3"}
+
+
 CHARACTERS = {
     "heroes/stoker": (stoker, 11),
     "heroes/kitchen_witch": (kitchen_witch, 12),
@@ -675,10 +798,26 @@ CHARACTERS = {
     "summons/tin_lamb": (tin_lamb, 32),
     "summons/rusted_lock_gate": (rusted_lock_gate, 33),
     "summons/cheese_wheel": (cheese_wheel, 34),
+    "enemies/brinebloat": (brinebloat, 27),
+    "enemies/toll_taker": (toll_taker, 28),
+    "enemies/old_gloam": (old_gloam, 41),
+    "enemies/old_gloam/old_gloam_phase2": (old_gloam_phase2, 42),
+    "enemies/old_gloam/old_gloam_phase3": (old_gloam_phase3, 43),
 }
 
 
-def frame_svg(draw, seed: int, q: dict) -> str:
+def split_key(key: str) -> tuple[str, str]:
+    """`group/id` or `group/id/frames_name` to (folder under assets/sprites, file name stem)."""
+    parts = key.split("/")
+    return "/".join(parts[:2]), parts[-1]
+
+
+def canvas(name: str) -> tuple[int, int, tuple[int, int]]:
+    return BIG if name in SINKERS else (W, H, FEET)
+
+
+def frame_svg(draw, seed: int, q: dict, size: tuple = (W, H, FEET), sink: bool = False) -> str:
+    w_, h_, feet = size
     P = Paint()
     body = draw(P, q)
     fl = q["flash"]
@@ -693,12 +832,16 @@ def frame_svg(draw, seed: int, q: dict) -> str:
              f'<feComposite in="grain" in2="d" operator="over" result="out"/>'
              f'<feColorMatrix in="out" type="matrix" values="{f(1 - fl)} 0 0 0 {f(fl)}  0 {f(1 - fl)} 0 0 {f(fl)}  0 0 {f(1 - fl)} 0 {f(fl)}  0 0 0 1 0" result="fl"/>'
              f'<feColorMatrix in="fl" type="saturate" values="{f(1 - 0.6 * d)}"/></filter>')
-    fx, fy = FEET
+    fx, fy = feet
     tr = f"translate({f(fx + q['knock'])} {f(fy + q['bob'])}) rotate({f(q['lean'] + 82 * d)})"
-    if d:
+    if d and sink:  # bosses sink into the basin instead of falling over
+        tr = f"translate({f(fx)} {f(fy + 160 * d)})"
+    elif d:
         tr = f"translate({f(fx - 30 * d)} {f(fy - 6 * d)}) rotate({f(82 * d)})"
-    shadow = f'<ellipse cx="{fx}" cy="{fy}" rx="{f(46 + 20 * d)}" ry="12" fill="#05070B" opacity="0.35"/>'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>{defs}</defs>{shadow}'
+    if sink:
+        tr = tr.replace(f"rotate({f(q['lean'])})", f"rotate({f(q['lean'] * 0.3)})")
+    shadow = f'<ellipse cx="{fx}" cy="{fy}" rx="{f(46 + 20 * d)}" ry="12" fill="#05070B" opacity="0.35"/>' if not sink else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_}" height="{h_}" viewBox="0 0 {w_} {h_}"><defs>{defs}</defs>{shadow}'
             f'<g opacity="{f(1 - 0.35 * d)}" filter="url(#paint)"><g transform="{tr}">{body}</g></g></svg>')
 
 
@@ -706,7 +849,7 @@ def selected() -> list[str]:
     """`--only a,b` limits the run to keys containing any of the given names."""
     if "--only" in sys.argv:
         names = sys.argv[sys.argv.index("--only") + 1].split(",")
-        return [k for k in CHARACTERS if any(n == k.split("/")[1] for n in names)]
+        return [k for k in CHARACTERS if any(n == split_key(k)[1] for n in names)]
     return list(CHARACTERS)
 
 
@@ -715,23 +858,24 @@ def jobs() -> list[dict]:
     out = []
     for key in selected():
         draw, seed = CHARACTERS[key]
-        name = key.split("/")[1]
+        folder, name = split_key(key)
+        size = canvas(name)
         for anim, (n, _, _) in ANIMS.items():
             for i in range(n):
-                svg = frame_svg(draw, seed, pose(anim, i))
+                svg = frame_svg(draw, seed, pose(anim, i), size, name in SINKERS)
                 src = TMP / f"{name}_{anim}_{i}.svg"
                 src.write_text(svg)
-                out.append({"in": str(src), "out": str(ROOT / f"assets/sprites/{key}/{name}_{anim}_{i}.png"), "w": W, "h": H})
+                out.append({"in": str(src), "out": str(ROOT / f"assets/sprites/{folder}/{name}_{anim}_{i}.png"), "w": size[0], "h": size[1]})
     return out
 
 
 def sprite_frames_tres(key: str) -> str:
-    name = key.split("/")[1]
+    folder, name = split_key(key)
     ext, anims, idx = [], [], 1
     for anim, (n, fps, loop) in ANIMS.items():
         frames = []
         for i in range(n):
-            ext.append(f'[ext_resource type="Texture2D" path="res://assets/sprites/{key}/{name}_{anim}_{i}.png" id="{idx}"]')
+            ext.append(f'[ext_resource type="Texture2D" path="res://assets/sprites/{folder}/{name}_{anim}_{i}.png" id="{idx}"]')
             frames.append(f'{{\n"duration": 1.0,\n"texture": ExtResource("{idx}")\n}}')
             idx += 1
         anims.append(f'{{\n"frames": [{", ".join(frames)}],\n"loop": {"true" if loop else "false"},\n"name": &"{anim}",\n"speed": {fps}\n}}')
@@ -742,8 +886,8 @@ def sprite_frames_tres(key: str) -> str:
 if __name__ == "__main__":
     if "--tres" in sys.argv:
         for key in selected():
-            name = key.split("/")[1]
-            p = ROOT / f"assets/sprites/{key}/{name}_frames.tres"
+            folder, name = split_key(key)
+            p = ROOT / f"assets/sprites/{folder}/{name}_frames.tres"
             p.write_text(sprite_frames_tres(key))
         print("SpriteFrames written")
     else:

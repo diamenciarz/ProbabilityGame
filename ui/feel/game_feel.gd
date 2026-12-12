@@ -648,6 +648,8 @@ func _on_damage(e: BattleEvent) -> void:
 	if dread:
 		kind = &"dread_hit"
 	hitstop(kind, e.target, e.actor)
+	if e.target == hero_id and target != null and target.alive and target.hp * 4 < target.max_hp:
+		play_sound("feel/heartbeat")
 	if e.target == hero_id:
 		var big_hitter: bool = source != null and source.enemy != null and (source.enemy.elite or BOSSES.has(source.enemy.id))
 		if dread or big_hitter:
@@ -880,10 +882,8 @@ func _dir(from_id: int, to_id: int) -> Vector2:
 
 func _pop(kind: StringName, text: String, unit_id: int, mine: bool, colour: Color = FightPalette.BRASS) -> void:
 	var info: Dictionary = push_pop(kind, text, _pos(unit_id), mine, colour)
-	var file: String = "feel/" + String(kind)
+	var file: String = "feel/combo_sting" if kind == &"combo" else "feel/" + String(kind)
 	pitch_next(file, info["semitones"])
-	if kind == &"combo":
-		pitch_next("feel/combo_sting", info["semitones"])
 
 
 func _play_own(file: String, mine: bool) -> void:

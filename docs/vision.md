@@ -51,8 +51,8 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 
 ### For engineering (Godot 4)
 
-- The host is authoritative. The host rolls all dice from a seeded RNG and runs the simulation at 10 ticks per second; clients send inputs and render.
-- Every duration is stored in ticks. Design values are multiples of 0.5 s (5 ticks).
+- The host is authoritative. The host rolls all dice from a seeded RNG and runs the simulation at 30 ticks per second; clients send inputs and render.
+- Every duration is stored in ticks. Design values are multiples of 0.5 s (15 ticks).
 - Cards, dice, statuses, monsters and combos are data resources, not code branches. A new card should need no new script unless it introduces a new verb.
 - The simulation must be deterministic and runnable headless, so balance can be tested by bots.
 - Hex grid is pointy-top, axial coordinates (q, r), tiles 128 px wide.

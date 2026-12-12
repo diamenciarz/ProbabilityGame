@@ -17,13 +17,13 @@ This document is the source of truth for the combat loop and its numbers. Elemen
 
 | Term | Value |
 |---|---|
-| Simulation tick | 0.1 s (10 ticks per second). The host runs the simulation. |
-| Design grain | Every duration and cooldown is a multiple of 0.5 s. |
+| Simulation tick | 1/30 s (30 ticks per second). The host runs the simulation. |
+| Design grain | Every duration and cooldown is a multiple of 0.5 s (15 ticks). |
 | **Bell** | Every **4.0 s**. Monsters and summons act only on the Bell. |
 | Half-Bell | 2.0 s after each Bell. Only Snap intents resolve here. |
 | Durations | Statuses and passives last a whole number of Bells. A duration of N Bells ends during the Nth Bell after it started (step 5 below). |
 
-Heroes act at any moment. A hero's action resolves on the next tick (at most 0.1 s later). If two heroes act on the same tick, the host resolves them in the order it received them. Hero actions arriving on a Bell tick resolve **before** the Bell.
+Heroes act at any moment. A hero's action resolves on the next tick (at most 1/30 s later). If two heroes act on the same tick, the host resolves them in the order it received them. Hero actions arriving on a Bell tick resolve **before** the Bell.
 
 ### 2.1 The Bell sequence
 
@@ -343,3 +343,231 @@ Bell 7 (t = 28.0). The Stoker's Boiler is at 7. Two Drowned Citizens and the Kit
 - Option 1, act now: at t = 28.3 the Stoker plays **Blow the Valve** (Calls, 8 s): 7 damage to every adjacent unit. The Citizen already on 6 HP dies; the other (9 HP) survives on 2 and its intent stays. The Kitchen Witch takes 7, of which 3 is absorbed by Rind.
 - Option 2, wait: the Kitchen Witch taps a Motion face at t = 28.6 and steps away. The Stoker fires at t = 29.0. The Citizens take the same 7 each, the Witch takes nothing. Waiting cost 0.7 s of an 8 s cooldown, under a tenth of a use, and saved 4 HP of friendly fire.
 - The right call depends on whether the Witch has a Motion face; the Tray shows that to the whole party.
+
+## 16. Starting numbers
+
+Every tunable value in one place, as explicit starting points for Monte Carlo simulation and first playtests. Times are in seconds unless marked "Bells" (1 Bell = 4.0 s). Where another document states the same rule, the value here is the one the simulation reads.
+
+### 16.1 Time and telegraphs
+
+| Parameter | Value |
+|---|---|
+| Simulation rate | 30 ticks per second |
+| Bell interval | 4.0 s |
+| Half-Bell (Snap resolution) | 2.0 s after each Bell |
+| Telegraph delay, Standard | 4.0 s (resolves next Bell) |
+| Telegraph delay, Slow | 8.0 s (resolves two Bells later) |
+| Telegraph delay, Snap | 2.0 s (resolves next half-Bell) |
+| Snap limit | 1 per elite or boss per 3 Bells |
+| Telegraph pulse warning | final 1.0 s |
+| Bot aim time (for coverage maths) | 1.0 s |
+| Step cooldown / distance | 1.5 s / 1 hex |
+
+### 16.2 Dice
+
+**Faces per die type** (X = the die's attuned element):
+
+| Die | Faces |
+|---|---|
+| Cog d4 | 1, 2, Motion, Ward |
+| Brass d6 | 1, 2, 3, X, Ward, Blank |
+| Copper d8 | 1, 2, 3, 4, X, X, Motion, Crack |
+| Witchbone d10 | 2, 3, 4, 5, 6, X, X, Star, Crack, Crack |
+| Moon d12 | 1, 2, 3, 4, 5, 6, X, X, X, X, Star, Crack |
+| Bent Coin d2 | Star, Crack |
+
+**Dice group cooldowns:**
+
+| Group | Dice | Cooldown |
+|---|---|---|
+| Satchel (every hero, starter) | 2 Cog d4 | 4.0 s |
+| Kitchen Witch, Pantry | Moon d12 (Milk), Moon d12 (Cheese), Moon d12 (Ferment) | 5.0 s |
+| Lamplighter, Wick | 2 Brass d6 (Gaslight), Copper d8 (Steam) | 5.0 s |
+| Lockkeeper, Sluice | Copper d8 (Brine), Copper d8 (Rust), Cog d4 | 5.0 s |
+| Notary, Seal | 2 Moon d12 (Ink), Brass d6 (Brine) | 5.0 s |
+| Bellringer, Carillon | 2 Brass d6 (Milk), Brass d6 (Gaslight), Cog d4 | 6.0 s |
+| Stoker, Firebox | 2 Witchbone d10 (Steam), Cog d4 | 5.0 s |
+| Affineur, Cellar | 2 Copper d8 (Cheese), Brass d6 (Brine) | 5.0 s |
+| Scrap Shepherd, Flock | 3 Cog d4, Copper d8 (Rust) | 6.0 s |
+| Underwriter, Ledger | 2 Bent Coin, Moon d12 (Ink) | 5.0 s |
+| Half-Drowned, Undertow | Witchbone d10 (Ink), Witchbone d10 (Ferment), Bent Coin | 5.0 s |
+
+**Face and Tray values:**
+
+| Parameter | Value |
+|---|---|
+| Tray size | 6 faces (Kitchen Witch 8) |
+| Face lifetime | 8.0 s |
+| Overflow | oldest face discarded |
+| Star used as Pips | 4 |
+| Ward face tapped | +2 Ward |
+| Motion face tapped | Step 1 hex, no cooldown |
+| Crack Backlash | 1 damage to the roller, +1.0 s on that dice group's current cooldown |
+| Doubles (2 matching Essences, or 2 matching Pips of 3+) | +1 Star |
+| Jackpot (3 matching) | +2 Stars, dice group cooldown reset to 0 |
+| Socket auto-fill priority | Needs sockets first; highest Pips; matching Essence; nearest to expiry |
+
+### 16.3 Card groups
+
+| Group | Cards slotted | Cooldown range | Other limits |
+|---|---|---|---|
+| Arts | 3 | 2.5 to 6.0 s | Resolves instantly |
+| Rites | 3 | 6.0 to 12.0 s | Max 2 Rites running per hero; durations 1 to 4 Bells |
+| Calls | 3 | 6.0 to 16.0 s | Summon caps per card (below) |
+
+**Damage budget for new cards:** a single-target Arts card deals about **0.8 base damage per second of cooldown** before sockets (a 4 s card deals about 3). An area card deals about half that per unit hit. A [P] socket adds the face's value; expect +2.5 on average when the socket is filled.
+
+### 16.4 Signature card values
+
+Range is in hexes. "Adj" means adjacent. Durations are in Bells.
+
+| Class | Card | Group | Cooldown | Range / area | Base effect | Sockets |
+|---|---|---|---|---|---|---|
+| Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies) | [E] ×2: apply each; a combo pair fires the combo |
+| Kitchen Witch | Simmer | Rites | 10.0 | Cauldron on adj hex, 6 HP, 3 Bells | Each Bell: adj allies heal 2 and gain 1 Essence face | needs [E]: sets the element |
+| Kitchen Witch | Three-Course Supper | Calls | 12.0 | Radius 2 | Allies heal 4, Rind +3; monsters Curdled, Proving +2 | needs [E:Milk], [E:Cheese], [E:Ferment] |
+| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 6 Bells, max 3 | Each Bell: adj monsters Exposed | [E:Gaslight]: lamp 8 HP |
+| Lamplighter | Arc the Wick | Arts | 4.0 | Line you–lamp or lamp–lamp, max 6 hexes | 2 damage to every unit on the line | [P]: + value; [E:Gaslight]: Exposed |
+| Lamplighter | Pilot Flame | Rites | 8.0 | All lamps, 2 Bells | Lamp radius 2; +1 Pressure per Bell to monsters in radius | [E:Steam]: +1 Bell |
+| Lockkeeper | Open the Sluice | Arts | 4.0 | Line of 4 from you | Push every unit 1 along the line | [M]: +1 push each; [E:Brine]: Salted |
+| Lockkeeper | High Water | Rites | 10.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [P] 4+: 5 hexes |
+| Lockkeeper | Rusted Lock Gate | Calls | 12.0 | 2 adj hexes; 10 HP, 4 Bells | Blocks; units bumped into it +1 Bump damage, Corroded 1 | [E:Rust]: Corroded 2 |
+| Notary | Quill Flick | Arts | 2.5 | 1 unit, range 3 | 2 damage | [E]: apply |
+| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way | needs [E:Ink]; [P] 4+: up to 120° |
+| Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | Damage to one is dealt to the other (no chains) | needs [Any]; [E:Brine]: both Salted |
+| Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [E:Ink], [P] |
+| Bellringer | Toll | Arts | 5.0 | Radius 2 | 1 damage to every monster | [E:Milk]: Lulled; [P] 4+: radius 3 |
+| Bellringer | Change-Ringing | Rites | 12.0 | Allies within 3 and self, 2 Bells | Cooldowns tick 1.25× as fast | [E:Gaslight]: next Bell, monsters adj to allies Exposed |
+| Bellringer | Early Bell | Calls | 16.0 | Global | Next Bell rings 1.5 s from now | needs [Any] ×2 |
+| Stoker | Shovel | Arts | 3.0 | 1 adj unit | 3 damage, push 1 | [P]: + value; [E:Steam]: Pressure +2 |
+| Stoker | Banked Coals | Rites | 10.0 | Self, 3 Bells | −1 damage per hit taken; +1 extra Boiler per hit | [E:Rust]: attacker Corroded 1 |
+| Stoker | Blow the Valve | Calls | 8.0 | All adj units | Damage = Boiler, push 1, Boiler to 0 | needs Boiler 4+; [E:Steam]: Pressure +2 to all hit |
+| Affineur | Roll Out a Wheel | Calls | 8.0 | Adj hex; wheel 8 HP, max 2, permanent | Blocks movement and lines | [E:Cheese]: 12 HP |
+| Affineur | Bowl | Arts | 4.0 | Adj wheel rolls up to 6 hexes | Struck unit: 3 + hexes travelled damage, Curdled | [P]: + value |
+| Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | Rind +4, then +1 per Bell (max 8) | [E:Brine]: cleanse all statuses |
+| Scrap Shepherd | Wind a Lamb | Calls | 6.0 | Adj hex; lamb 3 HP, 8 Bells, max 5 | Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [E:Steam]: bursts on death, 2 damage to adj |
+| Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction | [M]: +1 hex each |
+| Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 3 Bells | Lambs with 2+ adj lambs: no Bump damage, nibble 2 | [E:Rust]: nibble Corroded 2 |
+| Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face | [P] 3+: 2 faces |
+| Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell |
+| Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6); 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) |
+| Half-Drowned | Grasp of the Deep | Arts | 4.0 | 1 unit in line, range 3 | Pull to adj hex, 3 damage | [P]: + value; [E:Ink]: Blotted |
+| Half-Drowned | Let It In | Rites | 10.0 | Self, 2 Bells | +2 Corruption; hits apply Proving 1; heal 1 per Proving death within 2 | none |
+| Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | Every monster bursts its Proving (survives, Proving removed) | needs [E:Ferment]; [Crack]: radius 3 |
+
+**Class trait values:**
+
+| Class | Trait value |
+|---|---|
+| Kitchen Witch | Tray 8 |
+| Lamplighter | Lamps Expose adj monsters every Bell |
+| Lockkeeper | Canal push damage 0 to self; may stand in canal |
+| Notary | Sees planned intents within 3 hexes |
+| Bellringer | Satchel cooldown −1.0 s at every Bell |
+| Stoker | Boiler 0–10: +1 per damage taken, +2 per Crack (no Backlash). At 10: 6 damage to all adj, 3 to self, reset |
+| Affineur | Immune to push and pull |
+| Scrap Shepherd | Lamb cap 5; lamb death gives 1 Motion face |
+| Underwriter | Cracks: no Backlash, stay in Tray |
+| Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell, 3 hexes, 6 damage, then reset |
+
+**Simulation placeholder cards.** Until each class has a full pool, simulations fill the two remaining slots of every group with these:
+
+| Placeholder | Group | Cooldown | Effect |
+|---|---|---|---|
+| Jab | Arts | 3.0 | 2 damage, range 2; [P]: + value |
+| Brace | Rites | 8.0 | 2 Bells: −1 damage per hit taken |
+| Construct | Calls | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
+
+### 16.5 Statuses and combat values
+
+| Parameter | Value |
+|---|---|
+| Hero max HP | by class (overview); baseline 20 |
+| Ward | removed every Bell; no cap |
+| Rind | persists; max 8 |
+| Salted | 2 Bells; Canal-born take +1 per hit; no healing |
+| Curdled | 1 Bell |
+| Cheese on ally | Rind +2 |
+| Lulled | delays each live intent 1 Bell, once per intent |
+| Milk on ally | heal 2 |
+| Pressure | Vent at 4 stacks: 4 damage, push adj 1; −1 stack per Bell |
+| Blotted | rotate aimed intent 60° |
+| Corroded | +1 damage taken per stack; max 3; −1 stack per Bell |
+| Exposed | next hit +3; lasts 2 Bells |
+| Proving | +1 per Bell; max 6; burst on death = stacks to each adj unit |
+| Push into wall or unit (Bump) | 1 damage to both per hex of push remaining |
+| Push into canal | drowns non-Canal-born with max HP 6 or less; others 3 damage |
+| Surfacing onto an occupied hex | 2 damage to the occupant |
+| Duet | 2 hits on one monster within 1.0 s by different heroes: +2 damage |
+| Turnabout | +1 Star per hero, max 2 per hero per Bell |
+| Downed bleed-out | 3 Bells |
+| Revive | 2.0 s channel; returns at 6 HP |
+| Lantern Ghost | Satchel at 2× cooldown; can Gift faces |
+| Last Breath (solo) | once per fight; 8 HP, all groups ready, push adj 1 |
+
+### 16.6 Enemy tiers
+
+Three sample tiers for simulation. Move is hexes per Bell, taken at step 7 before declaring. Canal-born units can move through canal hexes.
+
+| Tier | Monster | HP | Threat | Move | Intent | Damage | Speed |
+|---|---|---|---|---|---|---|---|
+| 1, fodder | Spawnling (Canal-born) | 5 | 1 | 2 | Aimed, 1 adj hex | 2 | Standard |
+| 2, soldier | Lamprey (Canal-born) | 14 | 3 | 2 | Aimed, line of 3, push 1 | 4 | Standard |
+| 3, elite | Bell-Jar Abbess | 24 | 6 | 1 | Slow: marked 7-hex flower within 4 / Snap: aimed adj hex | 6 / 3 | Slow + Snap |
+
+Also used: Drowned Citizen (9 HP, threat 2, move 1, aimed line of 2, 3 damage) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 3 damage).
+
+**Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes, ties broken towards buildings. Elites use Snap when a hero is adjacent and Snap is available.
+
+**Standard simulation encounter** (18 threat, 1 player): 8 Spawnlings, 2 Drowned Citizens, 1 Lamprey, 1 Choir Singer, 82 HP in total. From 3 players up, one Bell-Jar Abbess replaces 6 threat of the mix. 40% of the threat is present at Bell 0; the rest surfaces evenly over Bells 1 to 10.
+
+### 16.7 Scaling and difficulty
+
+| Parameter | Value |
+|---|---|
+| Base threat budget | 18 (1 player, Fathom 0) |
+| Threat budget multiplier, N players | 0.25 + 0.75 × N |
+| Elite and boss HP multiplier | 0.5 + 0.5 × N |
+| Regular monster HP | not scaled by player count |
+| Wellsprings | 2 (1–2 players), 3 (3–4), 4 (5–6) |
+| Solo hero HP | × 1.25 |
+| Fathom F (0–8) | threat × (1 + 0.10F), monster HP × (1 + 0.10F), rewards × (1 + 0.15F) |
+| Fathom damage step | +1 damage on every monster intent at F = 2, 4, 6, 8 |
+| Omen: Quick Bells | Bell 3.5 s; rewards +20% |
+| Omen: Spring Tide | +1 Wellspring; rewards +20% |
+| Omen: Hungry Tide | undamaged monsters heal 2 per Bell; rewards +20% |
+| Omen: Bitter Cracks | Backlash 2 damage; rewards +20% |
+| Omen: Sealed Graves | no Revive; rewards +20% |
+| Easing: Gentle Fire | friendly damage × 0.5, no harmful ally statuses; rewards −20% |
+| Easing: Steady Clock | game speed × 0.8; rewards −20% |
+| Easing: Long Tray | face lifetime 12.0 s; rewards −20% |
+| Easing: Second Wind | Revive 1.0 s, returns at 10 HP; rewards −20% |
+| Burden: Heavy Hands / Bad Luck / Glass | cooldowns × 1.15 / Blanks become Cracks / max HP × 0.7; personal rewards +25% |
+| Boon: Light Load / Thick Skin | cooldowns × 0.85 / max HP × 1.3; personal rewards −25% |
+
+Worked budget at 4 players, Fathom 0: 18 × 3.25 = 58.5, rounded to 58 threat; with one Abbess at 24 × 2.5 = 60 HP, the encounter totals about 300 HP.
+
+### 16.8 Damage-per-second goals
+
+**What counts:** HP removed from monsters per second of fight, credited to the hero who caused it. That includes summons, status damage, combo damage, drownings (the victim's remaining HP), and monster-on-monster hits caused by a redirect (Blot, Countersigned, Binding Contract, pushes). **Support** is extra damage or healing the class enables in others: Exposed and Corroded bonuses, extra uses from Change-Ringing, Stars and faces handed over, and healing.
+
+Bot assumptions: 1.0 s aim time, Fathom 0, no Omens or Easings, standard encounter. A class passes if its simulated mean lands within ±15% of the goal.
+
+| Class | Solo DPS | 4-player DPS (own) | 4-player support goal |
+|---|---|---|---|
+| Kitchen Witch | 0.9 | 0.6 | 0.6 healing per second to the party |
+| Lamplighter | 1.3 | 1.2 | 0.3 DPS from Exposed |
+| Lockkeeper | 1.2 | 1.0 | none |
+| Notary of the Deep | 1.0 | 0.9 | none (redirected hits count as own) |
+| Bellringer | 0.9 | 0.6 | 0.6 DPS from faster ally cooldowns |
+| Stoker | 1.6 | 1.4 | none |
+| Affineur | 1.3 | 1.0 | 0.4 damage per second absorbed by Rind on allies |
+| Scrap Shepherd | 1.4 | 1.1 | 0.3 DPS from Corroded |
+| Underwriter | 0.8 | 0.5 | 0.6 DPS from Stars and faces given |
+| The Half-Drowned | 1.7 | 1.5 | none |
+
+**Checks these goals imply:**
+
+- Solo: 82 HP at 0.8 to 1.7 DPS clears in 48 to 103 s. The two strongest solo classes (Stoker, Half-Drowned) sit just under the 60 s floor of the target; that is accepted because both take the most damage. A solo class above 1.7 DPS is too strong for the base encounter.
+- 4 players: the mean own DPS across all ten classes is 0.98, so an average party removes about 3.9 HP per second, plus about 0.3 from support, and clears 300 HP in about 72 s. Target clear time is 70 to 95 s.
+- Damage taken (sanity check, not a goal): a solo hero at Fathom 0 should take under 25 HP over a fight, counting Ward and Rind absorption.

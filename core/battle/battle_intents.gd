@@ -51,7 +51,7 @@ func intent_hexes(it: Intent) -> Array[Vector2i]:
 	var hexes: Array[Vector2i] = it.hexes(from)
 	if it.data.anchor != IntentData.Anchor.AIMED:
 		return hexes
-	return battle._aimed_hexes(from, hexes)
+	return battle._intents._aimed_hexes(from, hexes)
 
 
 ## Aimed hexes the attack actually reaches. A building is included and stops
@@ -89,10 +89,10 @@ func planned_intents(viewer: Unit) -> Array[PlannedIntent]:
 	for m: Unit in battle.monsters():
 		if m.enemy == null or HexCoord.distance_v(viewer.hex, m.hex) > range_hexes:
 			continue
-		var act: Battle.ActPlan = battle._preview_plan(m)
+		var act: Battle.ActPlan = battle._intents._preview_plan(m)
 		if act == null or not act.declare:
 			continue
-		out.append(battle._to_planned(m, act))
+		out.append(battle._intents._to_planned(m, act))
 	battle.board.restore_path_parents(saved)
 	return out
 
@@ -103,7 +103,7 @@ func planned_hexes(p: PlannedIntent) -> Array[Vector2i]:
 	var hexes: Array[Vector2i] = p.hexes()
 	if p.data == null or p.data.anchor != IntentData.Anchor.AIMED:
 		return hexes
-	return battle._aimed_hexes(p.stand_hex, hexes)
+	return battle._intents._aimed_hexes(p.stand_hex, hexes)
 
 
 # --- Cards ------------------------------------------------------------------
@@ -125,7 +125,7 @@ func _threat_snapshot() -> Array[Battle.ThreatSnapshot]:
 	for it: Intent in battle.intents:
 		if not battle.hostile(it):
 			continue
-		var covered: Array[int] = battle._heroes_in(battle.intent_hexes(it))
+		var covered: Array[int] = battle._intents._heroes_in(battle.intent_hexes(it))
 		if covered.is_empty():
 			continue
 		var snap: Battle.ThreatSnapshot = Battle.ThreatSnapshot.new()
@@ -147,7 +147,7 @@ func _answered(threats: Array[Battle.ThreatSnapshot]) -> bool:
 			return true
 		if it.due_bell != snap.due_bell:
 			return true
-		var now: Array[int] = battle._heroes_in(battle.intent_hexes(it))
+		var now: Array[int] = battle._intents._heroes_in(battle.intent_hexes(it))
 		for id: int in snap.heroes:
 			if not now.has(id):
 				return true
@@ -158,13 +158,13 @@ func _answered(threats: Array[Battle.ThreatSnapshot]) -> bool:
 
 func _rotate_intents(target: Unit, steps: int, source: Unit, max_steps: int = 0, card: StringName = AUTO_CARD) -> Array[Intent]:
 	var out: Array[Intent] = []
-	var rcard: StringName = battle._resolve_card(battle.credit_of(source), source, card)
+	var rcard: StringName = battle._damage._resolve_card(battle.credit_of(source), source, card)
 	for it: Intent in battle.live_intents_of(target):
 		if it.data.anchor != IntentData.Anchor.AIMED:
 			continue
 		out.append(it)
 		if steps == 0:
-			it.facing = battle._best_redirect(target, it, max_steps)
+			it.facing = battle._intents._best_redirect(target, it, max_steps)
 		else:
 			it.facing = posmod(it.facing + steps, 6)
 		if source != null and source.is_hero():
@@ -220,7 +220,7 @@ func _resolve_due(team: Unit.Team, half: bool) -> void:
 		return a.order < b.order if a.declared_tick == b.declared_tick else a.declared_tick < b.declared_tick)
 	for it: Intent in due:
 		if battle.intents.has(it):
-			battle._resolve_intent(it)
+			battle._intents._resolve_intent(it)
 
 
 func _resolve_intent(it: Intent) -> void:
@@ -235,9 +235,9 @@ func _resolve_intent(it: Intent) -> void:
 	if owner != null:
 		enrage = owner.enrage
 		owner.enrage = 0
-		flock = battle._flock(owner)
+		flock = battle._movement._flock(owner)
 		if owner.hero != null and owner.hero.held_by == it.uid:
-			battle._release_hold(owner)
+			battle._damage._release_hold(owner)
 	var e: BattleEvent = battle._emit(battle.T.TELEGRAPH_RESOLVED, owner.id if owner != null else -1, -1, it.uid, it.data.id, "dread" if it.data.dread else "")
 	e.hexes = hexes
 	var victims: Array[Unit] = []
@@ -264,7 +264,7 @@ func _resolve_intent(it: Intent) -> void:
 			if it.reward_stars > 0 and it.redirected_by >= 0:
 				var rh: Unit = battle.unit(it.redirected_by)
 				if rh != null and rh.hero != null and rh.alive:
-					battle._add_stars(rh, it.reward_stars)
+					battle._dice._add_stars(rh, it.reward_stars)
 				it.reward_stars = 0
 		# Dread (core rules 6.4): 4+ Ward braces for half damage and no Stagger.
 		var dread_hero: bool = it.data.dread and v.hero != null
@@ -275,9 +275,9 @@ func _resolve_intent(it: Intent) -> void:
 			battle._emit(battle.T.BRACED, owner.id if owner != null else -1, v.id, dmg, it.data.id)
 		var lost: int = battle._deal_damage(owner, v, dmg, credit, false, it.data.id)
 		if dread_hero and not braced and v.on_board() and not v.hero.downed:
-			battle._stagger(v, it)
+			battle._damage._stagger(v, it)
 		if owner != null and owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
-			battle._turnabout()
+			battle._damage._turnabout()
 		if it.data.status != &"" and v.on_board():
 			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
 			battle._apply_status(v, battle.rules.status(it.data.status), st, battle.unit(credit) if credit >= 0 else owner)
@@ -288,9 +288,9 @@ func _resolve_intent(it: Intent) -> void:
 	var actor: int = owner.id if owner != null else -1
 	for h: Vector2i in hexes:
 		if battle.board.is_building(h):
-			battle._damage_building(h, it.damage + enrage, actor, it.data.id)
+			battle._spawning._damage_building(h, it.damage + enrage, actor, it.data.id)
 	if it.snap and owner != null and owner.alive and owner.enemy != null:
-		var g: GuardData = battle._active_guard(owner, GuardData.Kind.RIPOSTE)
+		var g: GuardData = battle._spawning._active_guard(owner, GuardData.Kind.RIPOSTE)
 		if g != null and g.when == GuardData.When.AFTER_SNAP:
 			owner.riposte_due = true
 
@@ -305,7 +305,7 @@ func _blocks_own_move(u: Unit) -> bool:
 
 
 func _monster_act(m: Unit) -> void:
-	battle._execute_act(m, battle._plan_act(m, battle.bell_index, not battle.live_intents_of(m).is_empty(), m.riposte_due))
+	battle._intents._execute_act(m, battle._intents._plan_act(m, battle.bell_index, not battle.live_intents_of(m).is_empty(), m.riposte_due))
 
 
 ## Fine Print's look at the next Bell: intents that resolve before monsters
@@ -313,13 +313,13 @@ func _monster_act(m: Unit) -> void:
 func _preview_plan(m: Unit) -> Battle.ActPlan:
 	var blocked: bool = false
 	var due: bool = m.riposte_due
-	var g: GuardData = battle._active_guard(m, GuardData.Kind.RIPOSTE)
+	var g: GuardData = battle._spawning._active_guard(m, GuardData.Kind.RIPOSTE)
 	for it: Intent in battle.live_intents_of(m):
-		if battle._still_live_at_next_act(it):
+		if battle._intents._still_live_at_next_act(it):
 			blocked = true
 		elif it.snap and g != null and g.when == GuardData.When.AFTER_SNAP:
 			due = true
-	return battle._plan_act(m, battle.bell_index + 1, blocked, due)
+	return battle._intents._plan_act(m, battle.bell_index + 1, blocked, due)
 
 
 ## True when `it` would still be live at the start of the next Bell's
@@ -350,19 +350,19 @@ func _execute_act(m: Unit, act: Battle.ActPlan) -> void:
 	if act == null:
 		return
 	if act.riposte and not act.moves:
-		battle._raise_riposte(m, battle._active_guard(m, GuardData.Kind.RIPOSTE))
+		battle._raise_riposte(m, battle._spawning._active_guard(m, GuardData.Kind.RIPOSTE))
 		return
 	if act.snap and act.declare and not act.moves:
 		m.last_snap_bell = battle.bell_index
 		battle._declare(m, act.data, act.facing, [], true)
 		return
 	if act.moves:
-		battle._monster_move(m, act.move_to, act.through_butter)
+		battle._intents._monster_move(m, act.move_to, act.through_butter)
 	if not m.on_board():
 		return
 	if act.riposte:
 		m.facing = act.facing
-		battle._raise_riposte(m, battle._active_guard(m, GuardData.Kind.RIPOSTE))
+		battle._raise_riposte(m, battle._spawning._active_guard(m, GuardData.Kind.RIPOSTE))
 		return
 	if not act.declare:
 		return
@@ -387,7 +387,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 	if riposte_due:
 		act.riposte = true
 		return act
-	var snap: IntentData = battle._active_snap(m)
+	var snap: IntentData = battle._spawning._active_snap(m)
 	if snap != null and act_bell - m.last_snap_bell >= battle.rules.snap_every_bells:
 		var adj: Unit = null
 		for u: Unit in targets:
@@ -399,29 +399,29 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 			act.data = snap
 			act.facing = HexCoord.direction_between(m.hex, adj.hex)
 			return act
-	var own_steps: int = 0 if battle._blocks_own_move(m) else m.move
+	var own_steps: int = 0 if battle._intents._blocks_own_move(m) else m.move
 	var reach: Dictionary[Vector2i, int] = battle.board.reachable(m, own_steps, true)
 	# Monsters avoid butter unless it is the only way to get closer to a hero.
 	var through_butter: bool = false
 	if not battle.board.butter.is_empty() and own_steps > 0:
-		var now_d: int = HexCoord.distance_v(m.hex, battle._nearest(m.hex, targets).hex)
-		var safe_hex: Vector2i = battle._toward(reach, targets)
-		if HexCoord.distance_v(safe_hex, battle._nearest(safe_hex, targets).hex) >= now_d:
+		var now_d: int = HexCoord.distance_v(m.hex, battle._intents._nearest(m.hex, targets).hex)
+		var safe_hex: Vector2i = battle._intents._toward(reach, targets)
+		if HexCoord.distance_v(safe_hex, battle._intents._nearest(safe_hex, targets).hex) >= now_d:
 			var full: Dictionary[Vector2i, int] = battle.board.reachable(m, own_steps)
-			var bold_hex: Vector2i = battle._toward(full, targets)
-			if HexCoord.distance_v(bold_hex, battle._nearest(bold_hex, targets).hex) < now_d:
+			var bold_hex: Vector2i = battle._intents._toward(full, targets)
+			if HexCoord.distance_v(bold_hex, battle._intents._nearest(bold_hex, targets).hex) < now_d:
 				reach = full
 				through_butter = true
 	act.through_butter = through_butter
-	var main: IntentData = battle._active_intent(m)
-	var alt: IntentData = battle._active_alternate(m)
+	var main: IntentData = battle._spawning._active_intent(m)
+	var alt: IntentData = battle._spawning._active_alternate(m)
 	var data: IntentData = main
 	var alternating: bool = alt != null
 	if alternating and m.alternate_next:
 		data = alt
 	var marked_choice: Array = []
 	if data.anchor == IntentData.Anchor.MARKED:
-		marked_choice = battle._marked_plan(m, data, reach, targets)
+		marked_choice = battle._intents._marked_plan(m, data, reach, targets)
 		if marked_choice.is_empty() and data != main:
 			# No hero free of Dread in range: use the main intent this Bell.
 			data = main
@@ -437,7 +437,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 				var raw: Array[Vector2i] = []
 				for o: Vector2i in data.offsets:
 					raw.append(dest + HexCoord.rotate_v(o, f))
-				for h: Vector2i in battle._aimed_hexes(dest, raw):
+				for h: Vector2i in battle._intents._aimed_hexes(dest, raw):
 					var v: Unit = battle.board.unit_at(h)
 					if v == null or v == m or not targets.has(v):
 						continue
@@ -447,10 +447,10 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 						best_hex = dest
 						best_face = f
 		act.moves = true
-		var riposte: GuardData = battle._active_guard(m, GuardData.Kind.RIPOSTE)
+		var riposte: GuardData = battle._spawning._active_guard(m, GuardData.Kind.RIPOSTE)
 		if best_face < 0:
-			best_hex = battle._toward(reach, targets)
-			best_face = HexCoord.direction_between(best_hex, battle._nearest(best_hex, targets).hex)
+			best_hex = battle._intents._toward(reach, targets)
+			best_face = HexCoord.direction_between(best_hex, battle._intents._nearest(best_hex, targets).hex)
 			if riposte != null and riposte.when == GuardData.When.NO_HERO_IN_REACH:
 				# No hero in reach: close in and take Riposte instead of an intent.
 				act.move_to = best_hex
@@ -464,17 +464,17 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 		act.flip_alternate = alternating
 		return act
 	if marked_choice.is_empty():
-		marked_choice = battle._marked_plan(m, data, reach, targets)
+		marked_choice = battle._intents._marked_plan(m, data, reach, targets)
 	act.moves = true
 	if marked_choice.is_empty() and data.dread:
 		# Every hero in range is already under Dread: close in, declare nothing.
-		act.move_to = battle._toward(reach, targets)
+		act.move_to = battle._intents._toward(reach, targets)
 		return act
 	var best_hex_m: Vector2i = m.hex
 	var best_center: Vector2i = m.hex
 	if marked_choice.is_empty():
-		best_hex_m = battle._toward(reach, targets)
-		var near: Unit = battle._nearest(best_hex_m, targets)
+		best_hex_m = battle._intents._toward(reach, targets)
+		var near: Unit = battle._intents._nearest(best_hex_m, targets)
 		best_center = near.hex
 		var guard_n: int = 0
 		while HexCoord.distance_v(best_center, best_hex_m) > data.marked_range and guard_n < 32:
@@ -562,7 +562,7 @@ func _toward(reach: Dictionary[Vector2i, int], candidates: Array[Unit]) -> Vecto
 	var best_d: int = 1000000
 	var best_steps: int = 1000000
 	for h: Vector2i in reach:
-		var near: Unit = battle._nearest(h, candidates)
+		var near: Unit = battle._intents._nearest(h, candidates)
 		var d: int = HexCoord.distance_v(h, near.hex)
 		if d < best_d or (d == best_d and reach[h] < best_steps):
 			best_d = d
@@ -577,12 +577,12 @@ func _monster_move(m: Unit, to: Vector2i, through_butter: bool = false) -> void:
 	if to == m.hex:
 		return
 	if battle.board.butter.is_empty():
-		battle._move(m, to)
+		battle._movement._move(m, to)
 		return
 	battle.board.reachable(m, maxi(m.move, HexCoord.distance_v(m.hex, to)), not through_butter and m.team == Unit.Team.MONSTERS)
 	var path: Array[Vector2i] = battle.board.path_to(to)
 	if path.is_empty():
-		battle._move(m, to)
+		battle._movement._move(m, to)
 		return
 	var from: Vector2i = m.hex
 	for h: Vector2i in path:
@@ -591,11 +591,11 @@ func _monster_move(m: Unit, to: Vector2i, through_butter: bool = false) -> void:
 		if battle.board.butter.has(h):
 			var e: BattleEvent = battle._emit(battle.T.MOVED, m.id, -1, HexCoord.distance_v(from, h))
 			e.hex = h
-			battle._enter_butter(m, dir, -1)
+			battle._movement._enter_butter(m, dir, -1)
 			return
 	var e2: BattleEvent = battle._emit(battle.T.MOVED, m.id, -1, HexCoord.distance_v(from, m.hex))
 	e2.hex = m.hex
-	battle._terrain_enter(m)
+	battle._movement._terrain_enter(m)
 
 
 ## `owner` null declares for the canal (Leviathan Surge).
@@ -648,9 +648,9 @@ func _summon_act(v: Unit) -> void:
 	var foes: Array[Unit] = battle.monsters()
 	if foes.is_empty():
 		return
-	if v.move > 0 and battle.live_intents_of(v).is_empty() and not battle._blocks_own_move(v):
-		battle._monster_move(v, battle._toward(battle.board.reachable(v, v.move), foes))
-	battle._summon_declare(v)
+	if v.move > 0 and battle.live_intents_of(v).is_empty() and not battle._intents._blocks_own_move(v):
+		battle._intents._monster_move(v, battle._intents._toward(battle.board.reachable(v, v.move), foes))
+	battle._intents._summon_declare(v)
 
 
 func _summon_declare(v: Unit) -> void:

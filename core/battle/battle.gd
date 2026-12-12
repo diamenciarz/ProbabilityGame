@@ -48,6 +48,9 @@ var threat_budget: int = 0
 var reward_percent: int = 100
 var monster_damage_dealt: int = 0
 var monsters_killed: int = 0
+## Building hexes at the start, and how many have fallen.
+var buildings_at_start: int = 0
+var buildings_fallen: int = 0
 var combos_fired: int = 0
 var combos_fizzled: int = 0
 var skids: int = 0
@@ -179,6 +182,8 @@ func _init(p_setup: BattleSetup) -> void:
 	var n: int = setup.heroes.size()
 	var arenas: Array[ArenaData] = setup.encounter.arenas
 	board = Board.new(arenas[mini(n, arenas.size()) - 1])
+	board.arm_buildings(rules.building_hp)
+	buildings_at_start = board.building_hexes().size()
 	for i: int in n:
 		_spawn_hero(setup.heroes[i], i)
 	_build_encounter()
@@ -301,14 +306,22 @@ func intent_hexes(it: Intent) -> Array[Vector2i]:
 	var hexes: Array[Vector2i] = it.hexes(from)
 	if it.data.anchor != IntentData.Anchor.AIMED:
 		return hexes
-	# Objects that block lines stop aimed attacks behind them.
+	return _aimed_hexes(from, hexes)
+
+
+## Aimed hexes the attack actually reaches. A building is included and stops
+## the ray. An object that blocks lines is included and stops the ray behind
+## it. A wall does not stop the ray (core rules 1, 6.2).
+func _aimed_hexes(from: Vector2i, hexes: Array[Vector2i]) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for h: Vector2i in hexes:
 		var d: int = Board.line_direction(from, h)
 		var blocked: bool = false
 		if d >= 0:
-			for k: int in range(1, HexCoord.distance_v(from, h)):
-				if board.blocks_line(from + HexCoord.DIRECTIONS[d] * k):
+			var dist: int = HexCoord.distance_v(from, h)
+			for k: int in range(1, dist):
+				var mid: Vector2i = from + HexCoord.DIRECTIONS[d] * k
+				if board.is_building(mid) or board.blocks_line(mid):
 					blocked = true
 					break
 		if not blocked:
@@ -340,23 +353,12 @@ func planned_intents(viewer: Unit) -> Array[PlannedIntent]:
 
 
 ## Hexes a planned intent would show, with the same line blocking as
-## intent_hexes().
+## intent_hexes(): a building stops the ray, a wall does not.
 func planned_hexes(p: PlannedIntent) -> Array[Vector2i]:
 	var hexes: Array[Vector2i] = p.hexes()
 	if p.data == null or p.data.anchor != IntentData.Anchor.AIMED:
 		return hexes
-	var out: Array[Vector2i] = []
-	for h: Vector2i in hexes:
-		var d: int = Board.line_direction(p.stand_hex, h)
-		var blocked: bool = false
-		if d >= 0:
-			for k: int in range(1, HexCoord.distance_v(p.stand_hex, h)):
-				if board.blocks_line(p.stand_hex + HexCoord.DIRECTIONS[d] * k):
-					blocked = true
-					break
-		if not blocked:
-			out.append(h)
-	return out
+	return _aimed_hexes(p.stand_hex, hexes)
 
 
 ## Whether `u` could play `card` right now (cooldown, gauge, required sockets).
@@ -951,6 +953,12 @@ func result() -> Dictionary:
 		},
 		"combos": combos_fired,
 		"combos_fizzled": combos_fizzled,
+		"buildings": {
+			"start": buildings_at_start,
+			"standing": board.building_hexes().size(),
+			"fallen": buildings_fallen,
+			"saved": board.building_hexes().size() if outcome == "win" else 0,
+		},
 	}
 
 
@@ -4041,6 +4049,10 @@ func _resolve_intent(it: Intent) -> void:
 			var dir: int = it.facing if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
 			_push(v, dir, it.push, credit)
 	_card_override = prev
+	var actor: int = owner.id if owner != null else -1
+	for h: Vector2i in hexes:
+		if board.is_building(h):
+			_damage_building(h, it.damage + enrage, actor, it.data.id)
 	if it.snap and owner != null and owner.alive and owner.enemy != null:
 		var g: GuardData = owner.enemy.guard(GuardData.Kind.RIPOSTE)
 		if g != null and g.when == GuardData.When.AFTER_SNAP:
@@ -4395,8 +4407,11 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> ActP
 		for dest: Vector2i in reach:
 			var steps: int = reach[dest]
 			for f: int in 6:
+				var raw: Array[Vector2i] = []
 				for o: Vector2i in data.offsets:
-					var v: Unit = board.unit_at(dest + HexCoord.rotate_v(o, f))
+					raw.append(dest + HexCoord.rotate_v(o, f))
+				for h: Vector2i in _aimed_hexes(dest, raw):
+					var v: Unit = board.unit_at(h)
 					if v == null or v == m or not targets.has(v):
 						continue
 					if v.hp < best_hp or (v.hp == best_hp and steps < best_steps):
@@ -4452,7 +4467,8 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> ActP
 
 
 ## Best placement of a marked intent: [hex to move to, centre], or [] when it
-## covers no hero. A Dread intent never covers a hero another Dread intent
+## covers no hero. Ties break toward buildings (more building hexes, then
+## fewer steps). A Dread intent never covers a hero another Dread intent
 ## already targets (core rules 6.4); `centre_on_hero` centres it on a hero.
 func _marked_plan(m: Unit, data: IntentData, reach: Dictionary[Vector2i, int], targets: Array[Unit]) -> Array:
 	var taken: Array[Unit] = []
@@ -4470,21 +4486,31 @@ func _marked_plan(m: Unit, data: IntentData, reach: Dictionary[Vector2i, int], t
 	var best_hex: Vector2i = m.hex
 	var best_center: Vector2i = m.hex
 	var best_count: int = 0
+	var best_buildings: int = 0
 	var best_steps: int = 1000000
 	for dest: Vector2i in reach:
+		var steps: int = reach[dest]
 		for c: Vector2i in centres:
 			if HexCoord.distance_v(c, dest) > data.marked_range:
 				continue
 			var count: int = 0
+			var covered: int = 0
 			for o: Vector2i in data.offsets:
-				var v: Unit = board.unit_at(c + o)
+				var hex: Vector2i = c + o
+				var v: Unit = board.unit_at(hex)
 				if v != null and targets.has(v):
 					if taken.has(v):
 						count = -1000
 					count += 1
-			if count > best_count or (count == best_count and count > 0 and reach[dest] < best_steps):
+				elif board.is_building(hex):
+					covered += 1
+			var better: bool = count > best_count
+			if not better and count == best_count and count > 0:
+				better = covered > best_buildings or (covered == best_buildings and steps < best_steps)
+			if better:
 				best_count = count
-				best_steps = reach[dest]
+				best_buildings = covered
+				best_steps = steps
 				best_hex = dest
 				best_center = c
 	if best_count <= 0:
@@ -4630,9 +4656,45 @@ func _check_end(t: int) -> void:
 
 
 func _finish(result_name: String) -> void:
+	if result_name == "loss":
+		_fall_buildings(board.building_hexes(), &"loss")
 	ended = true
 	outcome = result_name
 	_emit(T.BATTLE_ENDED, -1, -1, tick, StringName(result_name))
+
+
+## An intent's damage on one building hex. At 0 HP the building falls.
+func _damage_building(h: Vector2i, amount: int, actor: int, cause: StringName) -> void:
+	if amount <= 0 or not board.is_building(h):
+		return
+	var before: int = board.building_hp_of(h)
+	var lost: int = mini(amount, before)
+	if lost <= 0:
+		return
+	board.building_hp[h] = before - lost
+	var hit: BattleEvent = _emit(T.BUILDING_DAMAGED, actor, -1, lost, cause)
+	hit.hex = h
+	if before - lost <= 0:
+		var one: Array[Vector2i] = []
+		one.append(h)
+		_fall_buildings(one, &"damage")
+
+
+## Standing buildings in `hexes` become street. `reason` is "damage" or "loss".
+func _fall_buildings(hexes: Array[Vector2i], reason: StringName) -> void:
+	var gone: Array[Vector2i] = []
+	for h: Vector2i in hexes:
+		if not board.is_building(h):
+			continue
+		board.fall_building(h)
+		buildings_fallen += 1
+		gone.append(h)
+	if gone.is_empty():
+		return
+	var ev: BattleEvent = _emit(T.BUILDING_FELL, -1, -1, gone.size(), reason)
+	ev.hexes = gone
+	if gone.size() == 1:
+		ev.hex = gone[0]
 
 
 static func _round2(v: float) -> float:

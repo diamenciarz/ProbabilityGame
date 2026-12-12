@@ -101,6 +101,7 @@ duet_bonus = 2
 turnabout_stars = 1
 turnabout_max_per_bell = 2
 combo_detonation_damage = 2
+building_hp = 12
 butter_bells = 3
 butter_max_hexes = 8
 skid_max_hexes = 5

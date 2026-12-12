@@ -6,6 +6,8 @@ extends Resource
 @export var radius: int = 5
 @export var canal: Array[Vector2i] = []
 @export var walls: Array[Vector2i] = []
+## Objective hexes. Each blocks movement and lines and has its own HP.
+@export var buildings: Array[Vector2i] = []
 ## Canal hexes where monsters surface.
 @export var wellsprings: Array[Vector2i] = []
 @export var hero_spawns: Array[Vector2i] = []

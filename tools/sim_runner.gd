@@ -1,0 +1,67 @@
+extends SceneTree
+## Headless fight simulator.
+##
+## Usage:
+##   godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json
+##
+## Runs N fights through the deterministic core sim and writes a JSON summary.
+## Exit code 0 on success, 1 on bad arguments or a write failure.
+
+const FightRunnerScript := preload("res://core/sim/fight_runner.gd")
+
+
+func _init() -> void:
+	var code: int = _run(OS.get_cmdline_user_args())
+	quit(code)
+
+
+func _run(args: PackedStringArray) -> int:
+	var fights: int = 1
+	var seed_value: int = 0
+	var out_path: String = ""
+	var i: int = 0
+	while i < args.size():
+		var arg: String = args[i]
+		var value: String = args[i + 1] if i + 1 < args.size() else ""
+		match arg:
+			"--fights":
+				if not value.is_valid_int() or value.to_int() < 0:
+					return _fail("--fights needs a non-negative integer")
+				fights = value.to_int()
+				i += 2
+			"--seed":
+				if not value.is_valid_int():
+					return _fail("--seed needs an integer")
+				seed_value = value.to_int()
+				i += 2
+			"--out":
+				if value.is_empty():
+					return _fail("--out needs a file path")
+				out_path = value
+				i += 2
+			"-h", "--help":
+				print("Usage: godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json")
+				return 0
+			_:
+				return _fail("unknown argument: %s" % arg)
+	if out_path.is_empty():
+		return _fail("--out is required")
+
+	var summary: Dictionary = FightRunnerScript.run_batch(fights, seed_value)
+	var json: String = JSON.stringify(summary, "  ")
+	var abs_path: String = out_path
+	var dir: String = abs_path.get_base_dir()
+	if not dir.is_empty() and not DirAccess.dir_exists_absolute(dir):
+		DirAccess.make_dir_recursive_absolute(dir)
+	var file: FileAccess = FileAccess.open(abs_path, FileAccess.WRITE)
+	if file == null:
+		return _fail("cannot write %s (error %d)" % [abs_path, FileAccess.get_open_error()])
+	file.store_string(json + "\n")
+	file.close()
+	print("sim_runner: wrote %d fight(s), seed %d, to %s" % [fights, seed_value, abs_path])
+	return 0
+
+
+func _fail(message: String) -> int:
+	printerr("sim_runner: " + message)
+	return 1

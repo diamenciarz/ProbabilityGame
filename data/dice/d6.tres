@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DiceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_dice"]
+
+[resource]
+script = ExtResource("1_dice")
+id = &"d6"
+display_name = "Six-sided die"
+faces = PackedInt32Array(1, 2, 3, 4, 5, 6)

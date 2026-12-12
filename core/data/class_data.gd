@@ -16,6 +16,8 @@ extends Resource
 ## Fine Print: hexes within which this class sees the intent a monster
 ## plans to declare at the next Bell. 0 means the class has none.
 @export var fine_print_range: int = 0
+## Resonance: seconds removed from the Satchel cooldown at every Bell. 0 = off.
+@export var resonance_seconds: float = 0.0
 ## Hand slots (keepsakes included).
 @export var hand_size: int = 5
 ## Keepsake cards: each fills one hand slot permanently and returns to it

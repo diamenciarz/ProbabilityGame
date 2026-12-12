@@ -3917,6 +3917,8 @@ func _ring_bell(t: int) -> void:
 	next_bell_tick = t + bell_ticks
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
+	# Resonance (core rules 3) lands with the ring, before due intents.
+	_apply_resonance()
 	_end_ripostes()
 	for u: Unit in units:
 		if u.hero != null:
@@ -3956,6 +3958,19 @@ func _ring_bell(t: int) -> void:
 	_declare_holds()
 	# 8. Wellsprings for the next Bell start bubbling.
 	_bubble()
+
+
+## Each Bell removes `resonance_seconds` from that hero's Satchel cooldown.
+func _apply_resonance() -> void:
+	for u: Unit in units:
+		if u.hero == null or u.hero.class_data == null:
+			continue
+		var seconds: float = u.hero.class_data.resonance_seconds
+		if seconds <= 0.0:
+			continue
+		var g: GroupState = u.hero.group(&"satchel")
+		if g.cut_ticks(rules.seconds_to_ticks(seconds), tick):
+			_emit(T.COOLDOWN_READY, u.id, -1, 0, &"satchel")
 
 
 func _half_bell(_t: int) -> void:

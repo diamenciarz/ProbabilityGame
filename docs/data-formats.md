@@ -147,6 +147,7 @@ Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its
 | `gauge` | `GaugeData` | Optional class gauge. |
 | `push_immune`, `canal_walker` | `bool` | Class trait flags. |
 | `fine_print_range` | `int` | Hexes within which the class sees the intent a monster plans to declare at the next Bell (0 = none). The Notary's is 3. |
+| `resonance_seconds` | `float` | Seconds removed from the Satchel cooldown at every Bell (Resonance). 0 means the trait is off. |
 | `hand_size` | `int` | Number of hand slots (4–6). |
 | `keepsakes` | `Array[CardData]` | Up to 2 cards that always return to their own slot. |
 | `deck` | `Array[CardData]` | The starting deck the other slots draw from. |

@@ -24,6 +24,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
 | `data/arenas/` | `ArenaData` | Hex maps. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
+| `data/lore/` | `LoreData` | Codex lore entries. |
 
 ## RulesData
 
@@ -178,3 +179,21 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 ## Tests
 
 `tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid starter deck, and finishes a sim fight.
+
+## LoreData
+
+`core/data/lore_data.gd`, stored in `data/lore/`. A Codex lore entry of at most about 150 words.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id`, `display_name` | | Id and title. |
+| `codex_text` | `String` | The lore text. |
+| `place` | `String` | District or place, used by the Lore filter. |
+| `night` | `int` | Campaign night that unlocks it (0 for none). |
+| `unlock_hint` | `String` | Shown while Locked. |
+| `always_known` | `bool` | Known from the start. |
+| `icon` | `Texture2D` | Optional icon. |
+
+## Codex fields
+
+The Codex reads every content Resource above (see [ui/codex.md](ui/codex.md)). Any Resource may also have optional `codex_text` (flavour shown once Known), `unlock_hint` (shown while Locked) and `keywords` (`PackedStringArray`, matched by search) fields; the Codex uses them when present. A Resource with no `display_name` is left out of the Codex and logged as a content warning.

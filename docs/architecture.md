@@ -7,7 +7,7 @@ This describes the code as it is now and the plan it is built for. Parts marked 
 The game is split into three layers. Dependencies only point downward.
 
 ```
-scenes/ + ui/     render state, play animations, read local input
+scenes/ + ui/     render state, play animations, read local input, menus
       |
      net/         carry intents up to the host and events back down
       |
@@ -77,6 +77,42 @@ Monster behaviour (core rules 16.6) is in `Battle`: each monster moves, then dec
 ### Between fights
 
 `core/progression/run_deck.gd` (`RunDeck`) is a hero's deck during a night: keepsakes, the class deck and the Satchel. It adds drafted cards, swaps Satchel dice, removes and upgrades cards at Workshops, builds seeded draft offers, and validates the deck against the limits in `RulesData`. `to_class()` gives the `ClassData` for the next fight.
+
+## UI: menus and Codex
+
+`scenes/main.tscn` (the main scene) is `MenuApp` (`ui/app/menu_app.gd`), the root of every screen outside a fight. All UI code lives in `ui/`; it reads content from `data/` and calls `core/` only for `RunDeck` and the data classes. The flow follows [ui/menus.md](ui/menus.md).
+
+```
+MenuApp (scenes/main.tscn)
+  settings: GameSettings      user://settings.cfg
+  unlocks:  UnlockState       user://unlocks.tres
+  codex:    CodexIndex        built from data/ at start-up
+  session:  MenuSession       choices from Play to the end of a night
+  screen stack: MenuScreen nodes, push() / back() / return_to()
+```
+
+- **Screens.** Each screen is a script in `ui/screens/` extending `MenuScreen`, registered by id in `MenuApp.SCREENS`: title, play, campaign_slots, city_map, story_intro, endless, host, join, lobby, class_select, deck_view, fight, reward_pick, workshop, night_summary, pause_menu, settings, credits, codex. Screens build plain Controls with `UiKit` (`ui/ui_kit.gd`) and set no colours, fonts or style boxes. `back()` lets the screen consume Back first (the Codex link trail, the pause menu) and asks to confirm when `has_unsaved_choice()` is true. The pause menu is an overlay: the screen below stays visible.
+- **Input.** `UiInput` (`ui/app/ui_input.gd`) adds the actions in code, so `project.godot` holds none: WASD alongside the arrows, `ui_tab_next`/`ui_tab_prev` (Tab, Shift+Tab, RB, LB), `open_codex` (F1, Select), `pause_menu` (P, Start), and the fight actions and hand slots 1 to 6. `MenuApp._input` turns Tab into tab switching and F1 into opening the Codex at the hovered or focused Control's `codex_key` meta (right-click does the same). Button prompts at the bottom follow the last device used.
+- **Placeholders.** `fight_placeholder_screen.gd` stands in for the fight scene: its buttons win a fight (reward pick, then a Workshop when `RunDeck.workshop_after()` says so), end the night, or pause. Winning records the standard encounter's enemies as sightings. `NetStub` (`ui/app/net_stub.gd`) stands in for `net/`: Host shows this machine's IP and port, Join by IP always fails with "Networking is not built yet (stub)". Both are labelled on screen.
+
+### Art swap points
+
+- **Theme.** `MenuApp.THEME_PATH` is `res://assets/ui/theme/bell_and_brine_theme.tres`, the one Theme for every screen. The app root uses it when the file exists, otherwise Godot's default theme, and scales its default font size by the Text size setting. Screens only use its type variations `TitleLabel`, `HeaderLabel`, `RulesText` and `DimLabel`.
+- **Title screen.** `MenuApp.TITLE_SCENE_PATH` is `res://scenes/ui/title_screen.tscn`, the art-dressed title. `title_screen.gd` in `ui/screens/` instances it and wires its unique-named nodes: `%PlayButton`, `%CodexButton`, `%SettingsButton`, `%CreditsButton`, `%QuitButton`, `%VersionLabel` and `%NoticeLabel`; it also sets the scene's `motion_enabled` from Reduced motion. The scene holds no navigation. Without it, a plain placeholder with the same node names is built.
+- **Icons.** Content Resources with an `icon` show it; until art exists, the Codex uses a round placeholder per category and logs a content warning.
+
+### Codex
+
+`CodexIndex.build(unlocks)` (`ui/codex/codex_index.gd`) scans every `.tres` under `data/` recursively and sorts each by its Resource class: `ClassData`, `CardData`, `DiceData`, `DiceGroupData`, `ElementData`, `StatusData`, `ComboData`, `EnemyData`, `EncounterData`, `ModifierData` and `LoreData` each become one `CodexEntry`. There is no entry list in code, so a new `.tres` appears with no code change.
+
+- Each entry has a key `<kind>/<id>` (for example `card/jab`), a tab (Classes, Cards, Dice, Elements and combos, Enemies, Omens and Easings, Lore), rules text built from the same fields the simulation reads, links (a card to its class, elements, statuses and related combos; a die back to its groups; a combo back to the cards and groups that set it up), filter facets and search text. Statuses, modifiers and class traits list every stored field that differs from its default, so new fields show without code changes. Dice groups show exact Doubles and Jackpot odds by enumerating every roll.
+- Two built-in pages: the 8 × 8 combo grid and Telegraphs. Enemy entries draw each intent with `IntentDiagram` in the player's telegraph colours.
+- A Resource with no `display_name` is left out and logged. Optional fields `codex_text`, `unlock_hint` and `keywords` are read when a Resource has them.
+- **Unlocks.** `UnlockState` (`ui/codex/unlock_state.gd`) is the local player's save: Renown unlocks, sightings, opened entries, Renown per class and best Long Night wave. `CodexIndex.state_of(key)` gives Known, Seen or Locked: starter classes with their decks and dice groups, the six base dice, elements and their statuses, modifiers and the built-in pages are always Known; other classes, cards, dice and lore need a Renown unlock; enemies, encounters, combos and other statuses are Seen after one sighting and Known after three. Locked entries show "???" and the icon drawn as a dark silhouette (`UiKit.SILHOUETTE`) with the unlock hint; search matches only their hint.
+
+### Settings
+
+`GameSettings` (`ui/settings/game_settings.gd`) keeps one section per Settings tab in a `ConfigFile` at `user://settings.cfg`, with typed defaults; values of the wrong type are refused and missing keys fall back to defaults. Every change is applied (audio buses, window, V-sync, frame cap, UI scale, key bindings) and saved at once. Key bindings are stored as strings per action (`key:<code>:<shift>`, `joyb:<button>`, `joya:<axis>:<sign>`).
 
 ## Multiplayer: host-authoritative ENet (*planned*)
 

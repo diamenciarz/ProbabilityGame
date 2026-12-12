@@ -1,0 +1,23 @@
+extends RefCounted
+## Builds a MenuApp for tests with its own settings and unlock files, so
+## tests never touch the player's real user:// saves.
+
+const SETTINGS_PATH: String = "user://gut_menu_settings.cfg"
+const UNLOCKS_PATH: String = "user://gut_menu_unlocks.tres"
+
+
+static func clean() -> void:
+	for p: String in [SETTINGS_PATH, UNLOCKS_PATH]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
+## A MenuApp that has not started (no title screen). Add it to the tree.
+static func make_app() -> MenuApp:
+	clean()
+	var app: MenuApp = MenuApp.new()
+	app.settings_path = SETTINGS_PATH
+	app.unlocks_path = UNLOCKS_PATH
+	app.auto_start = false
+	app.size = Vector2(1920, 1080)
+	return app

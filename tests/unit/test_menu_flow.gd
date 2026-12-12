@@ -1,0 +1,164 @@
+extends GutTest
+## Menus criterion 1: every screen in menus.md exists and is reachable in the
+## flow it describes. Criterion 5: the main scene is the screen router.
+
+const Fixture: GDScript = preload("res://tests/helpers/menu_fixture.gd")
+
+var app: MenuApp
+
+
+func before_each() -> void:
+	app = Fixture.make_app()
+	add_child_autofree(app)
+	app.push(&"title")
+
+
+func after_all() -> void:
+	Fixture.clean()
+
+
+func _press(screen_node_name: String) -> void:
+	var b: BaseButton = app.top().find_child(screen_node_name, true, false) as BaseButton
+	assert_not_null(b, "button %s on %s" % [screen_node_name, app.top().name])
+	if b != null:
+		assert_false(b.disabled, "%s enabled" % screen_node_name)
+		b.pressed.emit()
+
+
+func test_main_scene_is_the_menu_app() -> void:
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://scenes/main.tscn")
+	assert_eq(ProjectSettings.get_setting("application/config/name"), "Bell & Brine")
+	var packed: PackedScene = load("res://scenes/main.tscn") as PackedScene
+	var root: Node = packed.instantiate()
+	assert_true(root is MenuApp)
+	root.free()
+
+
+func test_title_uses_art_scene_and_wires_buttons() -> void:
+	var title: MenuScreen = app.top()
+	assert_true(bool(title.get(&"art_scene_used")), "art title scene instanced")
+	var version: Label = title.find_child("VersionLabel", true, false) as Label
+	assert_true(version.text.begins_with("Build"))
+	_press("SettingsButton")
+	assert_eq(app.top().name, "settings")
+	app.back()
+	_press("CreditsButton")
+	assert_eq(app.top().name, "credits")
+	app.back()
+	_press("CodexButton")
+	assert_eq(app.top().name, "codex")
+	app.back()
+	_press("PlayButton")
+	assert_eq(app.top().name, "play")
+
+
+func test_play_options_reach_their_screens() -> void:
+	_press("PlayButton")
+	_press("Campaign")
+	assert_eq(app.top().name, "campaign_slots")
+	app.back()
+	_press("Host")
+	assert_eq(app.top().name, "host")
+	assert_string_contains((app.top().find_child("Address", true, false) as Label).text, ":")
+	_press("HostEndless")
+	assert_eq(app.top().name, "endless")
+	app.to_title()
+	_press("PlayButton")
+	_press("JoinbyIP")
+	assert_eq(app.top().name, "join")
+	var join: Node = app.top()
+	(join.get(&"ip_field") as LineEdit).text = "192.168.1.20"
+	_press("Join")
+	assert_string_contains((join.get(&"error_label") as Label).text, "not built yet")
+	assert_eq(app.top().name, "join", "a failed join stays on the screen")
+	assert_eq(Array(app.settings.recent_addresses())[0], "192.168.1.20:%d" % app.settings.get_int("network", "default_port"))
+
+
+func test_campaign_reaches_lobby_through_map_and_intro() -> void:
+	_press("PlayButton")
+	_press("Campaign")
+	_press("Slot3")
+	assert_eq(app.top().name, "city_map")
+	_press("Night1")
+	assert_eq(app.top().name, "story_intro")
+	_press("Skip")
+	assert_eq(app.top().name, "lobby")
+	DirAccess.remove_absolute("user://campaign_slot_3.cfg")
+
+
+func test_full_night_flow() -> void:
+	_press("PlayButton")
+	_press("Endless")
+	_press("OpenLobby")
+	assert_eq(app.top().name, "lobby")
+	var lobby: Node = app.top()
+	assert_true((lobby.get(&"start_button") as Button).disabled, "Start locked until everyone is ready")
+	(lobby.get(&"ready_toggle") as CheckButton).button_pressed = true
+	assert_string_contains((lobby.get(&"scaling_label") as Label).text, "1 player")
+	_press("Start")
+	assert_eq(app.top().name, "class_select")
+	_press("stoker")
+	_press("Confirm")
+	assert_eq(app.top().name, "deck_view")
+	assert_not_null(app.session.run_deck)
+	# The Workshop schedule below is the campaign one (after fights 2 and 4).
+	app.session.mode = MenuSession.Mode.CAMPAIGN
+	_press("StartFight")
+	assert_eq(app.top().name, "fight")
+	_press("Pause")
+	assert_eq(app.top().name, "pause_menu")
+	assert_true(app.top().is_overlay)
+	app.pop()
+	_press("WinFight")
+	assert_eq(app.top().name, "reward_pick")
+	app.top().call(&"_done")
+	assert_eq(app.top().name, "deck_view", "no Workshop after fight 1")
+	_press("StartFight")
+	_press("WinFight")
+	app.top().call(&"_done")
+	assert_eq(app.top().name, "workshop", "Workshop after fight 2")
+	app.pop()
+	assert_eq(app.top().name, "deck_view")
+	_press("StartFight")
+	app.top().call(&"end_night", true)
+	assert_eq(app.top().name, "night_summary")
+	_press("Continue")
+	assert_eq(app.top().name, "lobby")
+	assert_eq(int(app.unlocks.renown.get(&"stoker", 0)), 45, "Renown saved to the local unlocks")
+	assert_gt(app.unlocks.sightings_of("enemy/spawnling"), 0, "fighting records sightings")
+
+
+func test_workshop_blocks_remove_at_minimum() -> void:
+	var stoker: ClassData = app.codex.find_class(&"stoker")
+	app.session.start_lobby("Tester")
+	app.session.run_deck = RunDeck.from_class(stoker, app.rules)
+	while app.session.run_deck.deck.size() > app.rules.deck_min:
+		app.session.run_deck.deck.pop_back()
+	var ws: MenuScreen = app.push(&"workshop")
+	assert_not_null(ws.find_child("RemoveBlocked", true, false))
+	assert_string_contains(str(ws.get(&"remove_blocked_reason")), "minimum")
+
+
+func test_tab_switches_codex_and_settings_tabs() -> void:
+	var codex: MenuScreen = app.push(&"codex")
+	assert_eq(codex.get(&"category"), &"classes")
+	assert_true(codex.on_tab(1))
+	assert_eq(codex.get(&"category"), &"cards")
+	app.pop()
+	var settings: MenuScreen = app.push(&"settings")
+	var tabs: TabContainer = settings.get(&"tabs")
+	settings.on_tab(-1)
+	assert_eq(tabs.current_tab, tabs.get_tab_count() - 1)
+
+
+func test_codex_back_follows_link_trail() -> void:
+	var codex: MenuScreen = app.push(&"codex", {"key": "card/jab"})
+	codex.call(&"open_key", "class/stoker")
+	codex.call(&"open_key", "dice_group/firebox")
+	assert_eq(codex.get(&"current_key"), "dice_group/firebox")
+	app.back()
+	assert_eq(codex.get(&"current_key"), "class/stoker")
+	app.back()
+	assert_eq(codex.get(&"current_key"), "card/jab")
+	app.back()
+	assert_eq(app.top().name, "title")

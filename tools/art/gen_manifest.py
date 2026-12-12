@@ -233,6 +233,27 @@ def night1_rows() -> list[str]:
     return L
 
 
+NIGHT2_USE = {
+    "street": "Street cell (walkable)", "canal": "Canal cell", "wellspring": "Wellspring cell (monsters surface here)",
+    "wall": "Wall cell: an obstacle standing on its hex", "hazard": "Hazard overlay on a street cell", "edge": "Quay edge overlay on a street cell next to the canal",
+    "prop": "Big prop off the play area (base at (256, 380) on its hex)", "light": "Light pool, drawn with additive blending under the units",
+}
+
+
+def night2_rows() -> list[str]:
+    import json
+    d = ROOT / "assets/tiles/night2"
+    cat = json.loads((d / "brewery_wharves_tiles.json").read_text())
+    L = ["| `res://assets/tiles/night2/brewery_wharves_tileset.tres` | TileSet (hexagon, pointy-top, 256 × 296) | - | - | Night 2 Brewery Wharves tiles for `TileMapLayer`s at scale 0.5 (see Night 2 tileset) |"]
+    for src in cat["sources"]:
+        L.append(f"| `{src['texture']}` | PNG atlas, source {src['id']} ({src['kind']}) | {src['region'][0]} × {src['region'][1]} per tile | - | Atlas for the TileSet |")
+        for t in src["tiles"]:
+            piv = "base (256, 380)" if src["kind"] == "prop" else "hex centre (128, 148)"
+            L.append(f"| `res://assets/tiles/night2/{t['name']}.png` | PNG, atlas {src['id']} {tuple(t['coords'])} | {src['region'][0]} × {src['region'][1]} | {piv} | {NIGHT2_USE[t['cell']]}: {t['name'].replace('_', ' ')} |")
+    L.append("| `res://assets/tiles/night2/brewery_wharves_tiles.json` | JSON | - | - | Catalogue the TileSet builder reads (names, atlas coordinates, cells) |")
+    return L
+
+
 def svg_size(p: Path) -> str:
     m = re.search(r'width="([\d.]+)" height="([\d.]+)"', p.read_text())
     return f"{float(m.group(1)):g} × {float(m.group(2)):g}" if m else "?"
@@ -275,6 +296,7 @@ def main() -> None:
                     L.append(f"| `res://{d}/{fr.name}` | PNG, {anim} frame {k} | 256 × 296 | feet (128, 232) | {ev} |")
     L += extra_rows()
     L += night1_rows()
+    L += night2_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
         stem = p.stem
         anchor = next((a for a in TEL_EVENT if stem.startswith(a)), None)
@@ -308,8 +330,9 @@ def main() -> None:
     L += ["", "Shape origins (pixel position of axial (0, 0) in the 2× file): " + "; ".join(
         f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. "
           "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. "
+          "`docs/art/mockups/brewery_wharves.png` shows a sample Brewery Wharves map rendered in Godot with the Night 2 TileSet, and every tile with its cell. "
           "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT2_SECTION
     (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
     print("manifest written")
 
@@ -394,6 +417,15 @@ NIGHT1_WIRING = [
     "| Brinebloat | `vfx/enemies/brinebloat_swell.tscn` and `sfx/enemies/brinebloat_swell.wav` while it swells, `brinebloat_burst` (VFX and SFX) when it bursts, `sfx/enemies/brinebloat_spit.wav` on its adjacent attack |",
     "| Toll-Taker | `sfx/enemies/toll_taker_coins.wav` on declare, `vfx/enemies/toll_taker_strike.tscn` and `sfx/enemies/toll_taker_strike.wav` when its line of 4 resolves |",
     "",
+]
+
+
+NIGHT2_SECTION = [
+    "## Night 2 tileset", "",
+    "`res://assets/tiles/night2/brewery_wharves_tileset.tres` is a `TileSet` with `tile_shape` hexagon, offset axis horizontal (pointy-top) and `tile_size` 256 × 296, so a `TileMapLayer` at scale 0.5 lines up with the 128 px board hexes. "
+    "Every tile has two custom data fields: `name` (the PNG's name) and `cell` (the rules cell it stands for: street, canal, wellspring, wall, hazard, edge, prop or light). "
+    "Sources: 0 ground, 1 obstacles and lamps, 2 overlays (hazards and quay edges), 3 big props and light pools (512 × 592, `texture_origin` puts the base at (256, 380) on the hex centre).", "",
+    "Suggested layers, bottom to top: ground; quay edges (up to two per hex, so two layers); hazards; light pools (`CanvasItemMaterial` with additive blend); obstacles, props and units together with y-sort.", "",
 ]
 
 

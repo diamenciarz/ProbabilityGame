@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16). There is no painted art or music yet.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), and so is a Night 2 Brewery Wharves tileset (section 19). There is no painted art or music yet.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -392,4 +392,16 @@ Every telegraph file was checked against the 13 points in [The First Night](camp
 | 8 Subtitle | `ui/icons/offscreen_arrow.svg` for an intent on your hero that is off screen. |
 | 10 Enemy-on-enemy hint | `turnabout_hint.svg`, a Brass curling arrow. |
 | 13 No juice on top | `GameFeel` fades its numbers, pops and effects to 60% over live telegraph hexes and moves pops off those hexes, so no badge is hidden. |
+
+## 19. Night 2 tileset: the Brewery Wharves
+
+Placeholder tiles for Night 2, the Brewery Wharves ([The First Night](campaign/first-night.md) section 3.7). Night 2 has no map design yet, so the set is generic: it covers any wharf map built from the core rules' cells (street, canal, Wellspring, wall and hazard). Every file is listed in the [asset manifest](art/asset-manifest.md#night-2-tileset). Preview: `docs/art/mockups/brewery_wharves.png`, a sample map rendered in Godot.
+
+- **Format:** the same hex format as Night 1: PNG at 2× (256 × 296, a pointy-top hex centred at (128, 148)), in `res://assets/tiles/night2/`. Big props and light pools are 512 × 592 with the base at (256, 380), like the boss canvas. `brewery_wharves_tileset.tres` holds them all as a Godot `TileSet` (hexagon, pointy-top, 256 × 296 tiles, for `TileMapLayer`s at scale 0.5). Each tile's `cell` custom data says which rules cell it stands for.
+- **Ground:** wharf planks (two directions and a wet variant with puddles) and brewery-yard cobbles (warmer and redder than Night 1's street, with spilt barley, and a drain variant). The canal water uses Night 1's teal so the canal reads the same on every night, with amber brewery scum on top. The Wellspring is ringed with bubbles.
+- **Canal edges:** six quay-edge overlays, one per hex side (`quay_edge_ne` to `quay_edge_nw`), each a timber beam with iron bands and a mooring ring. Place one on each side of a street hex that faces the canal. The canal rules are unchanged; the edge is only a visual lip.
+- **Obstacles (wall cells):** a copper fermenting vat with brass bands, a stack of barrels, an iron mooring post with coiled rope, a gas lamp and an iron brazier. They stand on their hex with their base near the hex centre.
+- **Hazards:** spilled beer (amber with a dashed foam rim) and foam heaps, both with the Bone hazard chevrons from Night 1, so a hazard reads by shape and not only by colour.
+- **Props and light:** a dock crane with a hanging crate of malt and a brick warehouse with lit windows and a hop sign, both drawn beyond the play area, plus light pools for gas lamps (warm Lamp) and braziers (orange). Draw the pools with additive blending and keep the scene under a cool night tint, so the lamps are the warmest thing on the board.
+- **Generators:** `tools/art/gen_night2_tiles.py` draws the tiles (SVG rendered to PNG), packs one atlas per source and writes a catalogue. `tools/art/build_night2_tileset.gd` builds the TileSet from the catalogue, and `tools/art/render_night2_map.gd` renders the sample map for the preview.
 

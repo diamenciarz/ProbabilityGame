@@ -2,7 +2,10 @@
 
 Run: python3 tools/art/gen_night2_tiles.py && node tools/art/render_batch.js /tmp/bb_night2/jobs.json \
      && python3 tools/art/gen_night2_tiles.py --pack
-     then: godot --headless -s tools/art/build_night2_tileset.gd   (writes the TileSet .tres)
+     then: godot --headless --import && godot --headless -s tools/art/build_night2_tileset.gd   (writes the TileSet .tres)
+     mockup: xvfb-run -a godot --rendering-driver opengl3 -s tools/art/render_night2_map.gd \
+             && python3 tools/art/gen_night2_tiles.py --mockup \
+             && node tools/art/render.js tools/art/mockups/brewery_wharves.html docs/art/mockups/brewery_wharves.png 1920 1080 1
 
 Every hex tile is a PNG at 2x (256 x 296, a pointy-top hex centred at (128, 148)), like the Night 1 tiles.
 Obstacles and lamps stand on their hex with the base near the hex centre. Big props (crane, warehouse) and
@@ -365,8 +368,37 @@ def pack() -> None:
     print("atlases and catalogue written")
 
 
+def mockup() -> None:
+    """The mockup page: the Godot-rendered sample map (/tmp/night2_map.png) and every tile with its cell."""
+    cat = json.loads((ROOT / OUT / "brewery_wharves_tiles.json").read_text())
+    a = "../../../assets"
+    cells = []
+    for src in cat["sources"]:
+        for t in src["tiles"]:
+            w, h = (88, 102) if src["kind"] == "prop" else (64, 74)
+            cells.append(f'<div class="c"><img src="{a}/tiles/night2/{t["name"]}.png" style="width:{w}px;height:{h}px;object-fit:contain">'
+                         f'<div class="n">{t["name"].replace("_", " ")}</div><div class="k">{t["cell"]}</div></div>')
+    css = (f"@font-face {{ font-family: Atkinson; src: url({a}/fonts/atkinson_hyperlegible/AtkinsonHyperlegible-Bold.ttf); font-weight: 700; }}"
+           f"@font-face {{ font-family: Cinzel; src: url({a}/fonts/cinzel/Cinzel-Variable.ttf); font-weight: 400 900; }}"
+           "body { margin:0; width:1920px; height:1080px; overflow:hidden; position:relative; background:#0E1420; font-family:Atkinson; color:#E6E0D2 }"
+           "h1 { position:absolute; left:40px; top:6px; margin:0; font:700 40px Cinzel; color:#E8CB86; text-shadow:0 2px 0 #000 }"
+           ".sub { position:absolute; left:42px; top:58px; font:700 16px Atkinson; color:#9A9486 }"
+           ".map { position:absolute; left:0; top:80px; width:1440px; height:1000px; background:url(file:///tmp/night2_map.png) no-repeat; "
+           "background-size:1920px 1080px; background-position:-40px -20px }"
+           ".grid { position:absolute; left:1450px; top:80px; width:450px; display:flex; flex-wrap:wrap; gap:4px 6px }"
+           ".c { width:106px; text-align:center } .n { font-size:11px; line-height:12px } .k { font-size:10px; color:#E8CB86 }")
+    html = (f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{css}</style></head><body><h1>Night 2: the Brewery Wharves tileset</h1>"
+            "<div class='sub'>A sample wharf rendered in Godot with brewery_wharves_tileset.tres (TileMapLayers at 0.5 scale, additive light pools, "
+            "night tint). Right: every tile, with the rules cell it stands for.</div>"
+            f"<div class='map'></div><div class='grid'>{''.join(cells)}</div></body></html>")
+    (ROOT / "tools/art/mockups/brewery_wharves.html").write_text(html)
+    print("mockup page written")
+
+
 if __name__ == "__main__":
-    if "--pack" in sys.argv:
+    if "--mockup" in sys.argv:
+        mockup()
+    elif "--pack" in sys.argv:
         pack()
     else:
         write_svgs()

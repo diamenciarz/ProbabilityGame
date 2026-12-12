@@ -1,0 +1,117 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/night2/brewery_wharves_ground_atlas.png" id="1_ay870"]
+[ext_resource type="Texture2D" path="res://assets/tiles/night2/brewery_wharves_obstacle_atlas.png" id="2_fklqd"]
+[ext_resource type="Texture2D" path="res://assets/tiles/night2/brewery_wharves_overlay_atlas.png" id="3_wp6gw"]
+[ext_resource type="Texture2D" path="res://assets/tiles/night2/brewery_wharves_prop_atlas.png" id="4_4pxyp"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_54o3w"]
+resource_name = "ground"
+texture = ExtResource("1_ay870")
+texture_region_size = Vector2i(256, 296)
+0:0/0 = 0
+0:0/0/custom_data_0 = "wharf_planks_a"
+0:0/0/custom_data_1 = "street"
+1:0/0 = 0
+1:0/0/custom_data_0 = "wharf_planks_b"
+1:0/0/custom_data_1 = "street"
+2:0/0 = 0
+2:0/0/custom_data_0 = "wharf_planks_wet"
+2:0/0/custom_data_1 = "street"
+3:0/0 = 0
+3:0/0/custom_data_0 = "brewery_cobbles_a"
+3:0/0/custom_data_1 = "street"
+0:1/0 = 0
+0:1/0/custom_data_0 = "brewery_cobbles_b"
+0:1/0/custom_data_1 = "street"
+1:1/0 = 0
+1:1/0/custom_data_0 = "brewery_cobbles_drain"
+1:1/0/custom_data_1 = "street"
+2:1/0 = 0
+2:1/0/custom_data_0 = "canal_water"
+2:1/0/custom_data_1 = "canal"
+3:1/0 = 0
+3:1/0/custom_data_0 = "canal_wellspring"
+3:1/0/custom_data_1 = "wellspring"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_efwbe"]
+resource_name = "obstacle"
+texture = ExtResource("2_fklqd")
+texture_region_size = Vector2i(256, 296)
+0:0/0 = 0
+0:0/0/custom_data_0 = "vat"
+0:0/0/custom_data_1 = "wall"
+1:0/0 = 0
+1:0/0/custom_data_0 = "barrels"
+1:0/0/custom_data_1 = "wall"
+2:0/0 = 0
+2:0/0/custom_data_0 = "mooring_post"
+2:0/0/custom_data_1 = "wall"
+3:0/0 = 0
+3:0/0/custom_data_0 = "gas_lamp"
+3:0/0/custom_data_1 = "wall"
+4:0/0 = 0
+4:0/0/custom_data_0 = "brazier"
+4:0/0/custom_data_1 = "wall"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_e5aqm"]
+resource_name = "overlay"
+texture = ExtResource("3_wp6gw")
+texture_region_size = Vector2i(256, 296)
+0:0/0 = 0
+0:0/0/custom_data_0 = "overlay_beer_spill"
+0:0/0/custom_data_1 = "hazard"
+1:0/0 = 0
+1:0/0/custom_data_0 = "overlay_foam"
+1:0/0/custom_data_1 = "hazard"
+2:0/0 = 0
+2:0/0/custom_data_0 = "quay_edge_ne"
+2:0/0/custom_data_1 = "edge"
+3:0/0 = 0
+3:0/0/custom_data_0 = "quay_edge_e"
+3:0/0/custom_data_1 = "edge"
+0:1/0 = 0
+0:1/0/custom_data_0 = "quay_edge_se"
+0:1/0/custom_data_1 = "edge"
+1:1/0 = 0
+1:1/0/custom_data_0 = "quay_edge_sw"
+1:1/0/custom_data_1 = "edge"
+2:1/0 = 0
+2:1/0/custom_data_0 = "quay_edge_w"
+2:1/0/custom_data_1 = "edge"
+3:1/0 = 0
+3:1/0/custom_data_0 = "quay_edge_nw"
+3:1/0/custom_data_1 = "edge"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_awi42"]
+resource_name = "prop"
+texture = ExtResource("4_4pxyp")
+texture_region_size = Vector2i(512, 592)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 84)
+0:0/0/custom_data_0 = "prop_crane"
+0:0/0/custom_data_1 = "prop"
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, 84)
+1:0/0/custom_data_0 = "prop_warehouse"
+1:0/0/custom_data_1 = "prop"
+0:1/0 = 0
+0:1/0/texture_origin = Vector2i(0, 84)
+0:1/0/custom_data_0 = "light_gas_lamp"
+0:1/0/custom_data_1 = "light"
+1:1/0 = 0
+1:1/0/texture_origin = Vector2i(0, 84)
+1:1/0/custom_data_0 = "light_brazier"
+1:1/0/custom_data_1 = "light"
+
+[resource]
+tile_shape = 3
+tile_size = Vector2i(256, 296)
+custom_data_layer_0/name = "name"
+custom_data_layer_0/type = 4
+custom_data_layer_1/name = "cell"
+custom_data_layer_1/type = 4
+sources/0 = SubResource("TileSetAtlasSource_54o3w")
+sources/1 = SubResource("TileSetAtlasSource_efwbe")
+sources/2 = SubResource("TileSetAtlasSource_e5aqm")
+sources/3 = SubResource("TileSetAtlasSource_awi42")

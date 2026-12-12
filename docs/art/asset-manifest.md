@@ -602,6 +602,37 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sfx/feel/citizen_saved.wav` | WAV, 1.60 s | - | - | A citizen is saved |
 | `res://assets/sfx/feel/room_clear_chord.wav` | WAV, 2.80 s | - | - | Room clear: the city Bell's major chord |
 | `res://assets/sfx/feel/heartbeat.wav` | WAV, 0.80 s | - | - | Your hero is hit below 25% HP |
+| `res://assets/tiles/night2/brewery_wharves_tileset.tres` | TileSet (hexagon, pointy-top, 256 × 296) | - | - | Night 2 Brewery Wharves tiles for `TileMapLayer`s at scale 0.5 (see Night 2 tileset) |
+| `res://assets/tiles/night2/brewery_wharves_ground_atlas.png` | PNG atlas, source 0 (ground) | 256 × 296 per tile | - | Atlas for the TileSet |
+| `res://assets/tiles/night2/wharf_planks_a.png` | PNG, atlas 0 (0, 0) | 256 × 296 | hex centre (128, 148) | Street cell (walkable): wharf planks a |
+| `res://assets/tiles/night2/wharf_planks_b.png` | PNG, atlas 0 (1, 0) | 256 × 296 | hex centre (128, 148) | Street cell (walkable): wharf planks b |
+| `res://assets/tiles/night2/wharf_planks_wet.png` | PNG, atlas 0 (2, 0) | 256 × 296 | hex centre (128, 148) | Street cell (walkable): wharf planks wet |
+| `res://assets/tiles/night2/brewery_cobbles_a.png` | PNG, atlas 0 (3, 0) | 256 × 296 | hex centre (128, 148) | Street cell (walkable): brewery cobbles a |
+| `res://assets/tiles/night2/brewery_cobbles_b.png` | PNG, atlas 0 (0, 1) | 256 × 296 | hex centre (128, 148) | Street cell (walkable): brewery cobbles b |
+| `res://assets/tiles/night2/brewery_cobbles_drain.png` | PNG, atlas 0 (1, 1) | 256 × 296 | hex centre (128, 148) | Street cell (walkable): brewery cobbles drain |
+| `res://assets/tiles/night2/canal_water.png` | PNG, atlas 0 (2, 1) | 256 × 296 | hex centre (128, 148) | Canal cell: canal water |
+| `res://assets/tiles/night2/canal_wellspring.png` | PNG, atlas 0 (3, 1) | 256 × 296 | hex centre (128, 148) | Wellspring cell (monsters surface here): canal wellspring |
+| `res://assets/tiles/night2/brewery_wharves_obstacle_atlas.png` | PNG atlas, source 1 (obstacle) | 256 × 296 per tile | - | Atlas for the TileSet |
+| `res://assets/tiles/night2/vat.png` | PNG, atlas 1 (0, 0) | 256 × 296 | hex centre (128, 148) | Wall cell: an obstacle standing on its hex: vat |
+| `res://assets/tiles/night2/barrels.png` | PNG, atlas 1 (1, 0) | 256 × 296 | hex centre (128, 148) | Wall cell: an obstacle standing on its hex: barrels |
+| `res://assets/tiles/night2/mooring_post.png` | PNG, atlas 1 (2, 0) | 256 × 296 | hex centre (128, 148) | Wall cell: an obstacle standing on its hex: mooring post |
+| `res://assets/tiles/night2/gas_lamp.png` | PNG, atlas 1 (3, 0) | 256 × 296 | hex centre (128, 148) | Wall cell: an obstacle standing on its hex: gas lamp |
+| `res://assets/tiles/night2/brazier.png` | PNG, atlas 1 (4, 0) | 256 × 296 | hex centre (128, 148) | Wall cell: an obstacle standing on its hex: brazier |
+| `res://assets/tiles/night2/brewery_wharves_overlay_atlas.png` | PNG atlas, source 2 (overlay) | 256 × 296 per tile | - | Atlas for the TileSet |
+| `res://assets/tiles/night2/overlay_beer_spill.png` | PNG, atlas 2 (0, 0) | 256 × 296 | hex centre (128, 148) | Hazard overlay on a street cell: overlay beer spill |
+| `res://assets/tiles/night2/overlay_foam.png` | PNG, atlas 2 (1, 0) | 256 × 296 | hex centre (128, 148) | Hazard overlay on a street cell: overlay foam |
+| `res://assets/tiles/night2/quay_edge_ne.png` | PNG, atlas 2 (2, 0) | 256 × 296 | hex centre (128, 148) | Quay edge overlay on a street cell next to the canal: quay edge ne |
+| `res://assets/tiles/night2/quay_edge_e.png` | PNG, atlas 2 (3, 0) | 256 × 296 | hex centre (128, 148) | Quay edge overlay on a street cell next to the canal: quay edge e |
+| `res://assets/tiles/night2/quay_edge_se.png` | PNG, atlas 2 (0, 1) | 256 × 296 | hex centre (128, 148) | Quay edge overlay on a street cell next to the canal: quay edge se |
+| `res://assets/tiles/night2/quay_edge_sw.png` | PNG, atlas 2 (1, 1) | 256 × 296 | hex centre (128, 148) | Quay edge overlay on a street cell next to the canal: quay edge sw |
+| `res://assets/tiles/night2/quay_edge_w.png` | PNG, atlas 2 (2, 1) | 256 × 296 | hex centre (128, 148) | Quay edge overlay on a street cell next to the canal: quay edge w |
+| `res://assets/tiles/night2/quay_edge_nw.png` | PNG, atlas 2 (3, 1) | 256 × 296 | hex centre (128, 148) | Quay edge overlay on a street cell next to the canal: quay edge nw |
+| `res://assets/tiles/night2/brewery_wharves_prop_atlas.png` | PNG atlas, source 3 (prop) | 512 × 592 per tile | - | Atlas for the TileSet |
+| `res://assets/tiles/night2/prop_crane.png` | PNG, atlas 3 (0, 0) | 512 × 592 | base (256, 380) | Big prop off the play area (base at (256, 380) on its hex): prop crane |
+| `res://assets/tiles/night2/prop_warehouse.png` | PNG, atlas 3 (1, 0) | 512 × 592 | base (256, 380) | Big prop off the play area (base at (256, 380) on its hex): prop warehouse |
+| `res://assets/tiles/night2/light_gas_lamp.png` | PNG, atlas 3 (0, 1) | 512 × 592 | base (256, 380) | Light pool, drawn with additive blending under the units: light gas lamp |
+| `res://assets/tiles/night2/light_brazier.png` | PNG, atlas 3 (1, 1) | 512 × 592 | base (256, 380) | Light pool, drawn with additive blending under the units: light brazier |
+| `res://assets/tiles/night2/brewery_wharves_tiles.json` | JSON | - | - | Catalogue the TileSet builder reads (names, atlas coordinates, cells) |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
@@ -696,7 +727,7 @@ Shape origins (pixel position of axial (0, 0) in the 2× file): `line3` (136, 15
 
 ## Preview
 
-`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
+`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/brewery_wharves.png` shows a sample Brewery Wharves map rendered in Godot with the Night 2 TileSet, and every tile with its cell. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
 
 ## Fight screen wiring
 
@@ -706,7 +737,6 @@ The fight screen looks every file up by path through `AssetLookup` (`ui/fight/as
 |---|---|
 | Every hero, monster | `sprites/heroes/<class_id>/<class_id>_frames.tres`, `sprites/enemies/<enemy_id>/<enemy_id>_frames.tres`: `idle` loop; `move` while a unit slides to a new hex; `attack` on `CARD_PLAYED` (hero) and `TELEGRAPH_RESOLVED` (monster); `hit` on `DAMAGE`; `down` on `UNIT_DIED` |
 | Arena hexes | `tiles/tile_floor_cobble.svg` (street), `tile_water_canal.svg` (canal and Wellsprings), `tile_wall.svg`; `tile_hazard_bile.svg` under timed terrain |
-| Building hex | Drawn in `BoardView`: brass hex, lamp-coloured roof, HP number. No tile file. |
 | Butter on a hex | `tiles/overlay_butter_trail.svg`, `overlay_butter_trail_melting.svg` in its last Bell |
 | Pointer, valid targets, Move destinations | `tiles/highlight_hover.svg`, `tiles/highlight_reachable.svg` |
 | Aimed card or Move covers an ally | `ui/telegraphs/ally_danger_hex_outline.svg` |
@@ -769,3 +799,9 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | Old Gloam dies | `vfx/bosses/old_gloam_death.tscn`, `sfx/bosses/old_gloam_death.wav`; the room clear runs 1.0 s of slow motion first |
 | Brinebloat | `vfx/enemies/brinebloat_swell.tscn` and `sfx/enemies/brinebloat_swell.wav` while it swells, `brinebloat_burst` (VFX and SFX) when it bursts, `sfx/enemies/brinebloat_spit.wav` on its adjacent attack |
 | Toll-Taker | `sfx/enemies/toll_taker_coins.wav` on declare, `vfx/enemies/toll_taker_strike.tscn` and `sfx/enemies/toll_taker_strike.wav` when its line of 4 resolves |
+
+## Night 2 tileset
+
+`res://assets/tiles/night2/brewery_wharves_tileset.tres` is a `TileSet` with `tile_shape` hexagon, offset axis horizontal (pointy-top) and `tile_size` 256 × 296, so a `TileMapLayer` at scale 0.5 lines up with the 128 px board hexes. Every tile has two custom data fields: `name` (the PNG's name) and `cell` (the rules cell it stands for: street, canal, wellspring, wall, hazard, edge, prop or light). Sources: 0 ground, 1 obstacles and lamps, 2 overlays (hazards and quay edges), 3 big props and light pools (512 × 592, `texture_origin` puts the base at (256, 380) on the hex centre).
+
+Suggested layers, bottom to top: ground; quay edges (up to two per hex, so two layers); hazards; light pools (`CanvasItemMaterial` with additive blend); obstacles, props and units together with y-sort.

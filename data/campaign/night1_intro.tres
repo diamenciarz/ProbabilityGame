@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "Lockhaven at dusk from the bell tower: locks, chimneys, gas lamps coming on along the canals."
+caption = "Lockhaven runs on salt, steam and cheese. And on the Bell."
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "The great Bell in its tower, its keeper winding the clockwork that strikes it."
+caption = "Every four seconds it rings. Every four seconds, the city is still ours."
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "Night on a quay: the canal surface bulges; wet, jointed shapes crawl up the steps."
+caption = "At night, things climb out of the canals. They come between the strokes."
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("1_panel")
+picture = "A lock-toll collector in his booth, black water running from his eyes, still counting coins."
+caption = "They call to us. Some of us answer. We bring those ones home."
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("1_panel")
+picture = "The heroes on a bridge, lamps lit, tools in hand."
+caption = "Tonight the Bell in the Tallow Reach rang wrong. Go and find out why."
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night1_intro"
+display_name = "The Tallow Reach"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5")])

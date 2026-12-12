@@ -19,6 +19,10 @@ func build() -> void:
 	c.add_child(UiKit.header("Party"))
 	for stat: String in s.stats:
 		c.add_child(UiKit.label("%s: %d" % [stat, int(s.stats[stat])]))
+	if s.campaign != null and not s.campaign.relics.is_empty():
+		c.add_child(UiKit.header("Relics"))
+		for relic: RelicData in s.campaign.relics:
+			c.add_child(UiKit.label("%s — %s" % [relic.display_name, relic.flavour]))
 	var cont: Button = UiKit.button("Continue", _continue.bind(won))
 	cont.name = "Continue"
 	footer.add_child(cont)
@@ -42,6 +46,7 @@ func _save_progress(won: bool) -> void:
 
 func _continue(_won: bool) -> void:
 	var s: MenuSession = app.session
+	s.campaign = null
 	app.return_to(&"lobby")
 	s.start_lobby(app.settings.get_string("network", "player_name"))
 

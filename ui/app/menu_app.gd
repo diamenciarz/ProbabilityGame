@@ -21,6 +21,7 @@ const SCREENS: Dictionary = {
 	&"play": "res://ui/screens/play_screen.gd",
 	&"campaign_slots": "res://ui/screens/campaign_slots_screen.gd",
 	&"city_map": "res://ui/screens/city_map_screen.gd",
+	&"tallow_map": "res://ui/screens/tallow_map_screen.gd",
 	&"story_intro": "res://ui/screens/story_intro_screen.gd",
 	&"endless": "res://ui/screens/endless_screen.gd",
 	&"host": "res://ui/screens/host_screen.gd",

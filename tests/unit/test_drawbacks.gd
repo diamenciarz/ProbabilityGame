@@ -342,3 +342,27 @@ func test_preview_shows_damage_guards_would_reflect() -> void:
 	var hp: int = u.hp
 	BF.act(b, BattleCommand.play(0, u.id, &"poke", parrier.id))
 	assert_eq(u.hp, hp - riposte.parry_damage, "the preview matched the parry")
+
+
+## High Water (Target.HEX) is not listed in card_targeting, so its area is
+## empty. The preview must still be an AimPreview with nothing in it, and
+## the batch bot must not read drawbacks off nil.
+func test_aim_preview_on_an_empty_area_is_an_empty_preview() -> void:
+	var card: CardData = load("res://data/cards/high_water.tres") as CardData
+	var b: Battle = _battle([card])
+	var u: Unit = b.heroes()[0]
+	assert_eq(b.card_targeting(u, 0).area.size(), 0, "the area is empty")
+	var p: AimPreview = b.aim_preview(u, 0, Vector2i(1, 0))
+	assert_not_null(p, "an empty area still returns a preview")
+	assert_eq(p.hit_hexes.size(), 0, "no hits")
+	assert_eq(p.friendly_hexes.size(), 0, "no allies hurt")
+	assert_eq(p.guard_hexes.size(), 0, "no guards")
+	assert_eq(p.drawbacks.size(), 0, "no drawbacks")
+	var missing: AimPreview = b.aim_preview(u, -1, Vector2i.ZERO)
+	assert_not_null(missing, "an invalid slot still returns a preview")
+	assert_null(missing.card)
+	assert_eq(missing.hit_hexes.size(), 0)
+	assert_eq(missing.drawbacks.size(), 0)
+	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
+	var cmd: BattleCommand = BattleCommand.play(b.tick, u.id, card.id, -1, Vector2i(1, 0))
+	assert_false(bot._drawback_ok(b, u, card, cmd), "an empty preview is not a free drawback")

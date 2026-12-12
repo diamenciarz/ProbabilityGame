@@ -1,0 +1,50 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/coin.svg" id="tx_coin"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/streak.svg" id="tx_streak"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0.851, 0.7255, 0.5412, 1, 0.6902, 0.5529, 0.2745, 1, 0.6902, 0.5529, 0.2745, 0)
+
+[sub_resource type="Gradient" id="grad_2"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.6902, 0.5529, 0.2745, 0)
+
+[node name="TollTakerStrike" type="Node2D"]
+
+[node name="Coins" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 14
+lifetime = 0.6
+one_shot = true
+explosiveness = 1
+texture = ExtResource("tx_coin")
+direction = Vector2(1, -0.3)
+spread = 30
+gravity = Vector2(0, 700)
+initial_velocity_min = 300
+initial_velocity_max = 480
+angular_velocity_min = -720
+angular_velocity_max = 720
+scale_amount_min = 0.6
+scale_amount_max = 1
+color_ramp = SubResource("grad_1")
+
+[node name="Thrust" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 6
+lifetime = 0.25
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_streak")
+direction = Vector2(1, 0)
+spread = 6
+gravity = Vector2(0, 0)
+initial_velocity_min = 500
+initial_velocity_max = 640
+scale_amount_min = 1
+scale_amount_max = 1.6
+color_ramp = SubResource("grad_2")
+particle_flag_align_y = true

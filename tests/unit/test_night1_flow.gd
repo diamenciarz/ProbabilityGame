@@ -1,0 +1,93 @@
+extends GutTest
+## Solo Night 1 from the main menu: intro, tides, the Chandlery, rewards, outro.
+
+const Fixture: GDScript = preload("res://tests/helpers/menu_fixture.gd")
+const SLOT_PATH := "user://campaign_slot_1.cfg"
+
+var app: MenuApp
+
+
+func before_each() -> void:
+	if FileAccess.file_exists(SLOT_PATH):
+		DirAccess.remove_absolute(SLOT_PATH)
+	app = Fixture.make_app()
+	add_child_autofree(app)
+	app.push(&"title")
+
+
+func after_each() -> void:
+	if FileAccess.file_exists(SLOT_PATH):
+		DirAccess.remove_absolute(SLOT_PATH)
+	Fixture.clean()
+
+
+func _press(screen_node_name: String) -> void:
+	var b: BaseButton = app.top().find_child(screen_node_name, true, false) as BaseButton
+	assert_not_null(b, "button %s on %s" % [screen_node_name, app.top().name])
+	if b != null:
+		assert_false(b.disabled, "%s enabled" % screen_node_name)
+		b.pressed.emit()
+
+
+func test_solo_night1_reaches_the_outro() -> void:
+	_press("PlayButton")
+	_press("Campaign")
+	_press("Slot1")
+	_press("Night1")
+	assert_eq(app.top().name, "lobby")
+	app.session.fight_seed = 11
+	(app.top().get(&"ready_toggle") as CheckButton).button_pressed = true
+	_press("Start")
+	_press("kitchen_witch")
+	_press("Confirm")
+	assert_eq(app.top().name, "story_intro")
+	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 1 of 5")
+	_press("Skip")
+	assert_eq(app.top().name, "tallow_map")
+	var losses := 0
+	var steps := 0
+	while String(app.top().name) != "night_summary" and steps < 48:
+		steps += 1
+		var screen := String(app.top().name)
+		if screen == "tallow_map":
+			_press("Begin")
+		elif screen == "deck_view":
+			_press("StartFight")
+		elif screen == "fight":
+			var outcome := _play_fight()
+			if outcome == "win":
+				losses = 0
+				_press("Continue")
+			else:
+				losses += 1
+				if losses >= 3:
+					fail_test("a tide did not end (%s)" % outcome)
+					return
+				_press("Retry")
+		elif screen == "reward_pick":
+			_press("Skip")
+		elif screen == "workshop":
+			app.top().call(&"_remove", app.session.run_deck.deck[0].id)
+			assert_eq(app.top().name, "tallow_map")
+		elif screen == "story_intro":
+			_press("Skip")
+		else:
+			fail_test("unexpected screen %s" % screen)
+	assert_eq(app.top().name, "night_summary")
+	assert_eq(app.session.fights_won, 4)
+	assert_eq(app.session.buildings_saved, 4)
+	_press("Continue")
+	assert_eq(app.top().name, "lobby")
+
+
+func _play_fight() -> String:
+	var fight := app.top() as FightScreen
+	assert_not_null(fight, "fight screen")
+	fight.autoplay = FightAutoplay.new(fight, BotPolicy.new(fight.session.battle.rules, "batch"))
+	var guard := 0
+	while not fight.session.battle.ended and guard < 80:
+		fight.run_ticks(300)
+		guard += 1
+	var outcome := fight.session.battle.outcome
+	fight.finish()
+	return outcome

@@ -24,6 +24,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/summons/` | `SummonData` | Units and objects placed by cards. |
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
 | `data/arenas/` | `ArenaData` | Hex maps. |
+| `data/campaign/` | `NightData` and the resources it points at | A campaign night: district map, tide list, reward pool, story sequences. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
 | `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
@@ -192,7 +193,7 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 
 ### GaugeData
 
-`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit (the nearest enemy, and never hitting allies, when the intent has `spares_allies`), cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points.
+`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets; `at_max_melts_butter` also melts butter on the hero's hex and the six adjacent hexes, which is Overheat), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit (the nearest enemy, and never hitting allies, when the intent has `spares_allies`), cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points.
 
 ## Elements, statuses and combos
 
@@ -206,14 +207,32 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 - **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`, and a `status` with `status_stacks` applied to every unit hit (a lamb's Corroded). `dread` makes it a Dread intent (core rules 6.4): a hero it hits is Staggered unless braced, and a Dread intent is never placed over a hero another Dread intent already targets. `centre_on_hero` makes a marked intent centre on a hero's hex. Objects that block lines stop aimed intents behind them.
 - **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `elite`, `intent`, `snap_intent`, an optional `alternate_intent` (the monster alternates `intent` and it, starting with `intent`; the Dredger's Rake and Undertow; if the alternate is a Dread intent with no free hero in range, it uses `intent` that Bell) and `guards`.
 - **GuardData** (`data/guards/`): `kind` (`RIPOSTE` or `BARNACLE`). Riposte: `when` (`NO_HERO_IN_REACH`: taken at step 7 instead of an intent when no hero is in reach of the monster's intent after it moves; `AFTER_SNAP`: taken at the first Bell after its Snap resolves) and `parry_damage` (2). Barnacle: `shell` (shell points at spawn), `reflect_damage` (1, for a hit the shell absorbs entirely) and `break_damage` (4, a single hit that breaks the whole shell). Pushes and pulls that move the monster, Bumps and skid collisions also break the shell. `riposte_unreached` (Drowned Citizen), `riposte_after_snap` (Bell-Jar Abbess), `barnacle_3` (Lamprey) and `barnacle_4` (Dredger).
-- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed). Lamps use `bell_status_monsters` within `bell_status_radius` (applied after statuses tick, so it lasts to the next Bell) and `melts_butter_adjacent`. Objects can span 2 hexes with one HP pool (`span`), block lines (`blocks_lines`), hit adjacent monsters when placed (`land_damage_adjacent_monsters`), and punish units bumped into them (`bump_extra_damage`, `bump_status`, `bump_status_stacks`).
-- **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use.
+- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed). Lamps use `bell_status_monsters` within `bell_status_radius` (applied after statuses tick, so it lasts to the next Bell) and `melts_butter_adjacent`. Objects can span 2 hexes with one HP pool (`span`), block lines (`blocks_lines`), hit adjacent monsters when placed (`land_damage_adjacent_monsters`), and punish units bumped into them (`bump_extra_damage`, `bump_status`, `bump_status_stacks`). `on_death_faces` of kind `on_death_face` go to the owner's Tray when the summon is killed (once, even if it spans 2 hexes). Running out of Bells does not grant them, and a downed or ghost owner gains none. The tin lamb grants 1 Motion face.
+- **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use. `exact_mix`, when set, keeps `counts` as the 1-player mix and scales them only by the party threat multiplier and Fathom, instead of filling the standard threat budget. Campaign tides set it.
 - **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `wellsprings`, `hero_spawns` and `monster_spawns`.
 - **ModifierData** (`data/modifiers/`): `kind` (`OMEN`, `EASING`, `BURDEN`, `BOON`), `reward_percent`, and the rule overrides it applies (Bell length, game speed, cooldown percent, max HP percent, revive rules, friendly damage and others).
 
 ## Between-fight decks
 
-`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and Satchel die swaps go through it.
+`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and Satchel die swaps go through it. A campaign etching replaces one face on a Satchel die in this copy.
+
+## Campaign nights
+
+Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one night and points at the other resources, so adding a tide or a relic is a data edit.
+
+| Resource | Script | Role |
+| --- | --- | --- |
+| `DistrictMapData` | `district_map_data.gd` | The district. `nodes` play in order. |
+| `MapNodeData` | `map_node_data.gd` | A stop: `kind` (`FIGHT`, `WORKSHOP`, `BOSS`), `building`, `threat_percent`, `arena`, `tide_ids`, `blurb`. |
+| `TideListData` | `tide_list_data.gd` | The night's tides, plus `fallback_from` / `fallback_to` enemy ids. |
+| `TideData` | `tide_data.gd` | One tide at 1 player: `enemy_ids`, `counts`, `threat`, `max_bells`, `lesson`. |
+| `RewardPoolData` | `reward_pool_data.gd` | `bands`, `relics`, `etchings`. |
+| `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards, Satchel dice, etchings and relics are offered, and how many of each. |
+| `RelicData` | `relic_data.gd` | `effect` (`volley_window_seconds`, `answer_ward_face`, `turnabout_stars`, `first_crack_star`, `bump_bonus`, `duet_bonus`), `amount` or `seconds`, `party_only`. |
+| `EtchingData` | `etching_data.gd` | `remove_faces`, `add_face`, `allowed_dice` (empty means any Satchel die). |
+| `StorySequenceData` | `story_sequence_data.gd` | Intro, approach or outro. `panels` are `StoryPanelData` (`picture`, `caption`). |
+
+`tallow_reach.tres` is the Night 1 map. `night1_tides.tres` is the tide list. `night1_rewards.tres` is the reward pool. `night1.tres` ties them to `night1_intro.tres`, `night1_approach.tres` and `night1_outro.tres`.
 
 ## Tests
 

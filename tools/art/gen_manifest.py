@@ -13,7 +13,8 @@ from svgkit import ROOT
 
 HEROES = ["stoker", "kitchen_witch", "affineur", "bellringer", "lamplighter", "lockkeeper", "notary_of_the_deep",
           "scrap_shepherd", "the_half_drowned", "underwriter"]
-ENEMIES = ["spawnling", "drowned_citizen", "lamprey", "choir_singer", "bell_jar_abbess", "dredger"]
+ENEMIES = ["spawnling", "drowned_citizen", "lamprey", "choir_singer", "bell_jar_abbess", "dredger", "brinebloat", "toll_taker"]
+BOSS_PHASES = ["old_gloam", "old_gloam_phase2", "old_gloam_phase3"]
 SUMMONS = ["lamp", "tin_lamb", "rusted_lock_gate", "cheese_wheel"]
 ANIM_EVENT = {
     "idle": "Default loop (4 fps)",
@@ -174,6 +175,64 @@ def extra_rows() -> list[str]:
     return L
 
 
+GLOAM_TEL = {
+    "toll_ring_outline": "Toll Ring (marked ring of 6): outline, with the safe centre's Bone ring", "toll_ring_fill": "Toll Ring: fill (grows 0 to 1 over the delay)",
+    "toll_ring_safe_centre": "Toll Ring: the safe centre hex on its own (Bone ring, no hatch)",
+    "clapper_swing_outline": "Clapper Swing (aimed line of 3, push 2): outline, tether and push arrows", "clapper_swing_fill": "Clapper Swing: fill",
+    "boss_footprint": "Under Old Gloam: marks the one hex it stands on, since its sprite leans over the neighbours",
+}
+NIGHT1_VFX = {
+    "bosses/old_gloam_phase2": "Old Gloam breaks into Cracked (65%): crack ring, bronze shards, verdigris, water rising",
+    "bosses/old_gloam_phase3": "Old Gloam breaks into Last Peal (30%): hauled out of the water, surge and foam",
+    "bosses/old_gloam_death": "Old Gloam dies: gold rings and bubbles as the bell sinks",
+    "bosses/old_gloam_toll_ring": "Toll Ring resolves: sound ring over the 6 hexes",
+    "bosses/old_gloam_clapper": "Clapper Swing or Clapper Snap resolves: bronze arc along +x, rotate to the line",
+    "enemies/brinebloat_burst": "Brinebloat bursts (Proving 2 at spawn, or on death): ferment gas and brine over the adjacent hexes",
+    "enemies/brinebloat_swell": "Brinebloat swells: soft ferment pulse",
+    "enemies/toll_taker_strike": "Toll-Taker's line of 4 resolves: coins and a thrust along +x, rotate to the line",
+    "feel/kill_fodder": "Fodder (threat 1) dies: brine droplets",
+    "feel/kill_standard": "Threat 2+ monster dies: canal-water splash",
+    "feel/kill_elite": "Elite or boss dies: ring of light and water over 3 hexes",
+    "feel/citizen_saved": "Drowned Citizen or Toll-Taker dies: black water runs out and a faint figure walks home",
+}
+NIGHT1_SFX = {
+    "bosses/old_gloam_clapper_swing": "Clapper Swing declared", "bosses/old_gloam_clapper_snap": "Clapper Snap declared",
+    "bosses/old_gloam_toll_ring": "Toll Ring declared", "bosses/old_gloam_undertoll": "Undertoll (Slow Dread flower) declared",
+    "bosses/old_gloam_phase2": "Break into Cracked: an off-key toll", "bosses/old_gloam_phase3": "Break into Last Peal: water surge and fast tolls",
+    "bosses/old_gloam_death": "Old Gloam dies: one in-tune toll and a rising chord",
+    "enemies/brinebloat_spit": "Brinebloat's adjacent attack", "enemies/brinebloat_swell": "Brinebloat swells", "enemies/brinebloat_burst": "Brinebloat bursts",
+    "enemies/toll_taker_strike": "Toll-Taker's line of 4 resolves", "enemies/toll_taker_coins": "Toll-Taker declares (coins rattle)",
+    "feel/answer_stamp": "Answer: wax-seal stamp and two bright notes", "feel/combo_sting": "Combo pop (pitched by the chain)", "feel/duet": "Duet pop",
+    "feel/turnabout": "Turnabout pop", "feel/doubles": "Doubles pop", "feel/jackpot": "Jackpot pop", "feel/overheat": "Overheat pop",
+    "feel/tide_turned": "Tide turned: one bright city Bell stroke", "feel/drawback_paid": "A drawback is paid", "feel/drawback_free": "A drawback is free this time",
+    "feel/card_reject": "A card press is rejected", "feel/kill_fodder": "Fodder dies", "feel/kill_elite": "Elite or boss dies",
+    "feel/citizen_saved": "A citizen is saved", "feel/room_clear_chord": "Room clear: the city Bell's major chord", "feel/heartbeat": "Your hero is hit below 25% HP",
+}
+
+
+def night1_rows() -> list[str]:
+    L = []
+    d = "assets/sprites/enemies/old_gloam"
+    for n in BOSS_PHASES:
+        L.append(f"| `res://{d}/{n}_frames.tres` | SpriteFrames | 5 animations | feet (256, 380) | Old Gloam, phase {1 if n == 'old_gloam' else n[-1]} |")
+        for anim, ev in ANIM_EVENT.items():
+            for fr in sorted((ROOT / d).glob(f"{n}_{anim}_*.png")):
+                k = fr.stem.rsplit("_", 1)[1]
+                L.append(f"| `res://{d}/{fr.name}` | PNG, {anim} frame {k} | 512 × 592 | feet (256, 380) | {ev} |")
+    for p in sorted((ROOT / "assets/ui/telegraphs/old_gloam").glob("*.svg")):
+        piv = "hex centre (128, 148)" if svg_size(p) == "256 × 296" else "axial (0, 0), see note"
+        L.append(f"| `res://assets/ui/telegraphs/old_gloam/{p.name}` | SVG | {svg_size(p)} | {piv} | {GLOAM_TEL[p.stem]} |")
+    for i, ph in ((1, "Muffled"), (2, "Cracked"), (3, "Last Peal")):
+        L.append(f"| `res://assets/ui/hud/boss_phase_icon_{i}.svg` | SVG | 48 × 48 | centre | Boss bar: phase {i}, {ph} |")
+    L.append("| `res://assets/ui/hud/boss_hp_notch.svg` | SVG | 16 × 48 | centre | Boss bar: notch at each phase threshold (65%, 30%) |")
+    L.append("| `res://assets/ui/icons/offscreen_arrow.svg` | SVG | 64 × 64 | centre, points +x | An intent covering your hero is off screen: arrow at the screen edge (check 8) |")
+    for name, ev in NIGHT1_VFX.items():
+        L.append(f"| `res://assets/vfx/{name}.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | {ev} |")
+    for name, ev in NIGHT1_SFX.items():
+        L.append(f"| `res://assets/sfx/{name}.wav` | WAV, {wav_len(ROOT / 'assets/sfx' / (name + '.wav'))} | - | - | {ev} |")
+    return L
+
+
 def svg_size(p: Path) -> str:
     m = re.search(r'width="([\d.]+)" height="([\d.]+)"', p.read_text())
     return f"{float(m.group(1)):g} × {float(m.group(2)):g}" if m else "?"
@@ -202,6 +261,7 @@ def main() -> None:
          "- **Summons and objects** (`sprites/summons/`) use the hero sprite conventions: same canvas, feet and five animations. For objects that never walk (lamp, gate), `move` is a short shudder.",
          "- **Move effects** (`vfx/moves/<move_id>.tscn`) play at the hero's start hex when the Move resolves. Variants: `_arrive` at the end hex, `_trail` while moving (emits while `emitting` is true, world coordinates), `_hit` or `_flash` on each unit or hex the Move hits, `_beat` for the Bellringer's on-beat version. Line effects face east (+x): rotate the node to the move direction. Swaps (Substitution, Shepherd's Crook) play the same scene at both hexes.",
          "- **Dread overlays** (`ui/telegraphs/dread/`) draw ON TOP of the normal aimed or marked hex files, so the anchor colour still shows: a heavier triple band with inward teeth, a cross-hatch fill and a skull badge. Dread never relies on hue alone.",
+         "- **Bosses** use a 512 × 592 canvas with the feet at (256, 380), 84 px below the centre like the small canvas, so the same `offset = Vector2(0, -84)` and `scale = 0.5` work. A boss stands on one hex; its sprite leans over the neighbours. Each phase has its own SpriteFrames (`old_gloam`, `old_gloam_phase2`, `old_gloam_phase3`).",
          "- **SFX** are 44.1 kHz 16-bit mono WAV. Put the Bell toll, telegraph warning and cooldown cues on a bus that sits above combat noise (guide section 11).", ""]
 
     L += ["## Files", "", "| File | Type | Size | Pivot | Used for |", "|---|---|---|---|---|"]
@@ -214,6 +274,7 @@ def main() -> None:
                     k = fr.stem.rsplit("_", 1)[1]
                     L.append(f"| `res://{d}/{fr.name}` | PNG, {anim} frame {k} | 256 × 296 | feet (128, 232) | {ev} |")
     L += extra_rows()
+    L += night1_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
         stem = p.stem
         anchor = next((a for a in TEL_EVENT if stem.startswith(a)), None)
@@ -223,7 +284,11 @@ def main() -> None:
         else:
             ev = {"impact_flash": "Intent resolves: flash on each hit hex", "order_badge": "Intent order number backplate (number as a Label)",
                   "warning_ring_under": "Intent countdown ring track", "warning_ring_fill": "Intent countdown ring fill (radial TextureProgressBar)",
-                  "push_arrow": "Intent pushes: arrow on the pushed edge, rotated to the push direction"}[stem]
+                  "push_arrow": "Intent pushes: arrow on the pushed edge, rotated to the push direction",
+                  "order_link": "Chained intents: small link icon on the later intent's order badge (first-night.md 1.8, check 5)",
+                  "warning_ring_snap": "Snap intent: jagged countdown ring on the badge (check 6)",
+                  "warning_ring_slow_outer": "Slow intent: second, dashed outer ring around the badge (check 6)",
+                  "turnabout_hint": "A monster stands in another monster's intent: Brass curling arrow on its hex (check 10)"}[stem]
         piv = "hex centre (128, 148)" if svg_size(p) == "256 × 296" else "centre"
         if any(s in stem for s in ("line3", "cone", "flower7")):
             piv = "axial (0, 0), see note"
@@ -242,8 +307,9 @@ def main() -> None:
         L.append(f"| `res://assets/sfx/{p.name}` | WAV, {wav_len(p)} | - | - | {SFX_EVENT[p.stem]} |")
     L += ["", "Shape origins (pixel position of axial (0, 0) in the 2× file): " + "; ".join(
         f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. "
-          "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING
+          "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. "
+          "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING
     (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
     print("manifest written")
 
@@ -305,6 +371,28 @@ SIGNAL_WIRING = [
     "| Aiming at a guarded monster | `ui/icons/guard_reflect.svg` beside the reflected damage in Hostile red |",
     "| Card with a drawback | `ui/hud/drawback_badge.svg` on the frame and `drawback_icon_<keyword>.svg` per drawback |",
     "| Aiming a card with a drawback | `ui/hud/drawback_self_hex.svg`, `drawback_ally_hex.svg`, `drawback_kick_landing.svg`, `drawback_jam_slot.svg`, `drawback_spoil_face.svg` |",
+    "",
+]
+
+
+# The game-feel layer (ui/feel/game_feel.gd) and Night 1 content.
+NIGHT1_WIRING = [
+    "## Game feel and Night 1 wiring", "",
+    "`GameFeel` (`ui/feel/game_feel.gd`) is a node the fight screen creates. It reads every number from `data/feel/game_feel.tres` (`GameFeelTuning`), which holds exactly the values in [The First Night](../campaign/first-night.md) section 1. Sounds go through its five priority layers (voice limits, ducking, the repeat rule); `sound_layers` in the tuning file names the layer of each file, and unnamed files are layer 2 (yours) or 4 (others').", "",
+    "| Trigger (BattleEvent or state) | Files |",
+    "|---|---|",
+    "| `DAMAGE` | hit-stop and shake by amount (section 1.2, 1.3); number styled by `number_style`; `sfx/feel/heartbeat.wav` when your hero is below 25% HP |",
+    "| `COMBO`, `VOLLEY`, `DUET`, `TURNABOUT`, `DOUBLES`, `JACKPOT`, boiler `GAUGE_MAXED` | pops (section 1.5); `sfx/feel/combo_sting.wav`, `duet.wav`, `turnabout.wav`, `doubles.wav`, `jackpot.wav`, `overheat.wav`; `sfx/volley_x2.wav` or `volley_x3.wav` |",
+    "| `ANSWER` | ½ stamp on the slot, `sfx/feel/answer_stamp.wav` |",
+    "| `ENRAGED`, `SLOT_JAMMED`; `COMMAND_REJECTED` | `sfx/feel/drawback_paid.wav`; `sfx/feel/card_reject.wav` |",
+    "| `UNIT_DIED` | by tier: `vfx/feel/kill_fodder.tscn`, `kill_standard.tscn`, `kill_elite.tscn`, or `citizen_saved.tscn` for citizens; `sfx/feel/kill_fodder.wav`, `kill_elite.wav`, `citizen_saved.wav` |",
+    "| `BATTLE_ENDED` win | room-clear steps (section 1.9), `sfx/feel/room_clear_chord.wav` |",
+    "| Old Gloam on the board | `sprites/enemies/old_gloam/<phase>_frames.tres` (swap the SpriteFrames at each phase break), `ui/telegraphs/old_gloam/boss_footprint.svg` under it, `ui/hud/boss_phase_icon_<n>.svg` and `boss_hp_notch.svg` on the boss bar |",
+    "| Old Gloam phase break | `vfx/bosses/old_gloam_phase2.tscn` or `old_gloam_phase3.tscn`, `sfx/bosses/old_gloam_phase2.wav` or `old_gloam_phase3.wav`; `GameFeel.boss_phase_break(id)` (80 ms hit-stop, tier 3 shake) |",
+    "| Toll Ring, Clapper Swing, Clapper Snap, Undertoll | `ui/telegraphs/old_gloam/toll_ring_*` (safe centre drawn with `toll_ring_safe_centre.svg`), `clapper_swing_*` (aimed line of 3), `warning_ring_snap.svg` on the Snap badge, `dread_marked_flower7_*` with `warning_ring_slow_outer.svg` for the Undertoll; `vfx/bosses/old_gloam_toll_ring.tscn`, `old_gloam_clapper.tscn`; `sfx/bosses/old_gloam_*.wav` |",
+    "| Old Gloam dies | `vfx/bosses/old_gloam_death.tscn`, `sfx/bosses/old_gloam_death.wav`; the room clear runs 1.0 s of slow motion first |",
+    "| Brinebloat | `vfx/enemies/brinebloat_swell.tscn` and `sfx/enemies/brinebloat_swell.wav` while it swells, `brinebloat_burst` (VFX and SFX) when it bursts, `sfx/enemies/brinebloat_spit.wav` on its adjacent attack |",
+    "| Toll-Taker | `sfx/enemies/toll_taker_coins.wav` on declare, `vfx/enemies/toll_taker_strike.tscn` and `sfx/enemies/toll_taker_strike.wav` when its line of 4 resolves |",
     "",
 ]
 

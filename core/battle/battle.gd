@@ -654,14 +654,19 @@ func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
 	var card: CardData = t.card
 	var cmd: BattleCommand = play_command(u, slot, hex)
 	p.reason = check_command(cmd)
+	# An unlisted target (HEX) leaves the area empty: no hits and no
+	# drawback costs, and no index into the area.
+	if t.area.is_empty():
+		return p
 	match t.pick:
 		CardTargeting.Pick.NONE:
 			p.aimed = true
 			p.hit_hexes.assign(t.area[0])
 		CardTargeting.Pick.DIRECTION:
-			p.aimed = hex != u.hex and t.valid_hexes.has(hex)
+			var dir: int = HexCoord.direction_between(u.hex, hex)
+			p.aimed = hex != u.hex and t.valid_hexes.has(hex) and dir < t.area.size()
 			if p.aimed:
-				p.hit_hexes.assign(t.area[HexCoord.direction_between(u.hex, hex)])
+				p.hit_hexes.assign(t.area[dir])
 		_:
 			p.aimed = t.valid_hexes.has(hex)
 			if p.aimed:
@@ -982,24 +987,34 @@ func _build_encounter() -> void:
 		var elites: int = enc.elites_by_players[mini(n, enc.elites_by_players.size()) - 1]
 		for k: int in elites:
 			roster.append(enc.elite)
-			mix_budget -= enc.elite.threat
-	var base: int = 0
-	var cheapest: EnemyData = null
-	for i: int in enc.enemies.size():
-		base += enc.enemies[i].threat * enc.counts[i]
-		if cheapest == null or enc.enemies[i].threat < cheapest.threat:
-			cheapest = enc.enemies[i]
-	var used: int = 0
-	if base > 0:
-		var scale: float = float(mix_budget) / float(base)
+			if not enc.exact_mix:
+				mix_budget -= enc.elite.threat
+	if enc.exact_mix:
+		# Authored counts, scaled for the party and Fathom. No filler.
+		var party_scale: float = mult * fathom_mult
 		for i: int in enc.enemies.size():
-			var count: int = floori(float(enc.counts[i]) * scale + 1e-6)
+			var written: int = enc.counts[i] if i < enc.counts.size() else 0
+			var count: int = maxi(0, floori(float(written) * party_scale + 1e-6))
 			for k: int in count:
 				roster.append(enc.enemies[i])
-				used += enc.enemies[i].threat
-	while cheapest != null and mix_budget - used >= cheapest.threat:
-		roster.append(cheapest)
-		used += cheapest.threat
+	else:
+		var base: int = 0
+		var cheapest: EnemyData = null
+		for i: int in enc.enemies.size():
+			base += enc.enemies[i].threat * enc.counts[i]
+			if cheapest == null or enc.enemies[i].threat < cheapest.threat:
+				cheapest = enc.enemies[i]
+		var used: int = 0
+		if base > 0:
+			var scale: float = float(mix_budget) / float(base)
+			for i: int in enc.enemies.size():
+				var count: int = floori(float(enc.counts[i]) * scale + 1e-6)
+				for k: int in count:
+					roster.append(enc.enemies[i])
+					used += enc.enemies[i].threat
+		while cheapest != null and mix_budget - used >= cheapest.threat:
+			roster.append(cheapest)
+			used += cheapest.threat
 	# Seeded shuffle so each fight surfaces in a different order.
 	for i: int in range(roster.size() - 1, 0, -1):
 		var j: int = rng.range_int(0, i)
@@ -3114,7 +3129,7 @@ func _make_ghost(u: Unit) -> void:
 	_emit(T.GHOST, -1, u.id)
 
 
-func _kill(u: Unit, credit: int) -> void:
+func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 	u.alive = false
 	board.remove(u)
 	if u.link_id >= 0:
@@ -3123,7 +3138,9 @@ func _kill(u: Unit, credit: int) -> void:
 		if partner != null and partner.alive:
 			partner.link_id = -1
 			partner.hp = 0
-			_kill(partner, credit)
+			_kill(partner, credit, true)
+	if not from_link:
+		_summon_death_face(u)
 	_heal_on_death(u)
 	if u.kind == Unit.Kind.MONSTER:
 		monsters_killed += 1
@@ -3134,6 +3151,21 @@ func _kill(u: Unit, credit: int) -> void:
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.burst_on_death and inst.stacks > 0:
 			_burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card)
+
+
+## Flock: a killed summon drops `on_death_faces` into its owner's Tray.
+## A downed or ghost owner gains none. Timer expiry does not come through here.
+func _summon_death_face(dead: Unit) -> void:
+	var s: SummonData = dead.summon
+	if s == null or s.on_death_faces <= 0:
+		return
+	var owner: Unit = unit(dead.owner_id)
+	if owner == null or owner.hero == null or owner.hero.downed or owner.hero.ghost:
+		return
+	var left: int = s.on_death_faces
+	while left > 0:
+		give_face(owner, s.on_death_face)
+		left -= 1
 
 
 ## Let It In: heroes with a heal_on_death_of status heal when a unit carrying
@@ -3224,6 +3256,11 @@ func _gain_gauge(u: Unit, amount: int) -> void:
 	elif h.gauge >= gd.max_value:
 		h.gauge = 0
 		_emit(T.GAUGE_MAXED, u.id, -1, gd.max_value, gd.id)
+		if gd.at_max_melts_butter:
+			var heat: Array[Vector2i] = [u.hex]
+			for i: int in 6:
+				heat.append(u.hex + HexCoord.DIRECTIONS[i])
+			_melt_butter(heat)
 		for i: int in 6:
 			var v: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
 			if v != null:

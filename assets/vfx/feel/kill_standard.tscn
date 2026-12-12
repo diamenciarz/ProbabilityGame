@@ -1,0 +1,61 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/droplet.svg" id="tx_droplet"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.902, 0.8784, 0.8235, 1, 0.07059, 0.2039, 0.2314, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.1176, 0.2902, 0.3137, 0.8, 0.07059, 0.2039, 0.2314, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="KillStandard" type="Node2D"]
+
+[node name="Splash" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 20
+lifetime = 0.7
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_droplet")
+direction = Vector2(0, -1)
+spread = 60
+gravity = Vector2(0, 700)
+initial_velocity_min = 200
+initial_velocity_max = 320
+scale_amount_min = 0.5
+scale_amount_max = 1
+color_ramp = SubResource("grad_1")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Pool" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.9
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(0, 0)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 40
+initial_velocity_max = 80
+scale_amount_min = 1
+scale_amount_max = 1.6
+color_ramp = SubResource("grad_3")
+damping_min = 40
+damping_max = 60
+scale_amount_curve = SubResource("curve_4")

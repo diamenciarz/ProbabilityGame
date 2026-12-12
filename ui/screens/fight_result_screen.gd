@@ -46,6 +46,10 @@ func build() -> void:
 		again.name = "FightAgain"
 		footer.add_child(again)
 	else:
+		if app.session.campaign != null and not won:
+			var retry: Button = UiKit.button("Retry", _retry)
+			retry.name = "Retry"
+			footer.add_child(retry)
 		var cont: Button = UiKit.button("Continue", _continue)
 		cont.name = "Continue"
 		footer.add_child(cont)
@@ -60,6 +64,10 @@ func _bookkeeping(stats: Dictionary) -> void:
 	var rows: Array = r.get("heroes", [])
 	if not rows.is_empty():
 		s.stats["Answers"] = int(s.stats.get("Answers", 0)) + int((rows[0] as Dictionary).get("answers", 0))
+	# A campaign night counts a cleared fight node, not each tide. The run
+	# updates those totals when the tide that ends the node is won.
+	if s.campaign != null:
+		return
 	if won:
 		s.fight_number += 1
 		s.fights_won += 1
@@ -67,9 +75,53 @@ func _bookkeeping(stats: Dictionary) -> void:
 
 
 func _continue() -> void:
+	var run: CampaignRun = app.session.campaign
+	if run != null:
+		if won:
+			run.on_tide_cleared()
+			_sync_campaign(run)
+			_after_campaign_win(run.phase)
+		else:
+			run.abandon()
+			app.pop()
+			app.push(&"night_summary", {"won": false})
+		return
 	if won:
 		app.pop()
 		app.push(&"reward_pick")
 	else:
 		app.pop()
 		app.push(&"night_summary", {"won": false})
+
+
+func _retry() -> void:
+	var run: CampaignRun = app.session.campaign
+	if run == null or not app.session.hosting:
+		return
+	run.retry()
+	app.pop()
+	app.push(&"fight")
+
+
+func _sync_campaign(run: CampaignRun) -> void:
+	var s: MenuSession = app.session
+	s.fights_won = run.fights_cleared
+	s.fight_number = run.fights_cleared
+	s.buildings_saved = run.buildings_saved
+	s.renown_earned = run.fights_cleared * CampaignRun.RENOWN_PER_FIGHT
+
+
+func _after_campaign_win(next: CampaignRun.Phase) -> void:
+	if next == CampaignRun.Phase.TIDE:
+		app.pop()
+		return
+	if next == CampaignRun.Phase.REWARD:
+		app.pop()
+		app.push(&"reward_pick")
+		return
+	if next == CampaignRun.Phase.OUTRO:
+		app.pop()
+		app.push(&"story_intro", {"sequence": "outro"})
+		return
+	app.pop()
+	app.push(&"night_summary", {"won": true})

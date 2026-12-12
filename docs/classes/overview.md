@@ -105,7 +105,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** tank and burst. **Elements:** Steam, Rust. **HP:** 32.
 - **Dice:** Firebox, Witchbone d10 (Steam) × 2 + Cog d4, 5 s.
-- **Trait, Boiler:** a gauge from 0 to 10. +1 per point of HP you lose (damage stopped by Ward does not count, nor does Overheat's own damage). Your Cracks add 2 to the Boiler instead of causing Backlash. At 10 you **Overheat**: 6 damage to every adjacent unit, 3 to yourself, Boiler to 0.
+- **Trait, Boiler:** a gauge from 0 to 10. +1 per point of HP you lose (damage stopped by Ward does not count, nor does Overheat's own damage). Your Cracks add 2 to the Boiler instead of causing Backlash. At 10 you **Overheat**: 6 damage to every adjacent unit, 3 to yourself, Boiler to 0. The blast melts the butter on your hex and the six adjacent hexes.
 - **Move, Steam Dash** (4 s; 2 Boiler, or 2 HP when the Boiler is below 2): dash up to 3 hexes in a straight line through units; each takes 2 damage and 1 Pressure, allies included. The dash melts butter. [E:Steam]: +1 Pressure.
 - **Hand:** 4 slots. Why: two hands and a shovel; short, brutal cards come back fast.
 - **Keepsakes:** Shovel (Arts) and Blow the Valve (Calls). Why: Boiler management needs a guaranteed hit and a guaranteed release valve, or the Stoker cooks the party.
@@ -135,7 +135,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** swarm summoner. **Elements:** Rust, Steam. **HP:** 18.
 - **Dice:** Flock, Cog d4 × 3 + Copper d8 (Rust), 6 s. Rich in Motion faces (expected 0.875 per roll).
-- **Trait, Flock:** you can have up to 5 lambs. When a lamb dies, a Motion face drops into your Tray.
+- **Trait, Flock:** you can have up to 5 lambs. When a lamb is killed, a Motion face drops into your Tray. A lamb that runs out of Bells does not, and a downed or ghost shepherd gains none.
 - **Move, Shepherd's Crook** (3 s; that lamb loses 1 Bell): swap places with one of your lambs within 5; the lamb takes your place in every telegraph. With no lamb: 1 hex and Spoil 1. [M]: range 7.
 - **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
 - **Keepsake:** Whistle (Arts). Why: the whistle hangs on a lanyard; the flock is chaos without it.

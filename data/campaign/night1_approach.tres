@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "The Sunken Steps. A dark ring in the water, and a bell tolling on the wrong beat."
+caption = "The old Bell is awake. It wants to be rung."
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night1_approach"
+display_name = "The wrong Bell"
+panels = Array[ExtResource("1_panel")]([SubResource("p1")])

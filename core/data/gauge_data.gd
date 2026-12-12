@@ -16,6 +16,8 @@ extends Resource
 ## Fired when the gauge reaches max_value, then the gauge resets to 0.
 @export var at_max_adjacent_damage: int = 0
 @export var at_max_self_damage: int = 0
+## That reset melts butter on the hero's hex and the six adjacent hexes (Overheat).
+@export var at_max_melts_butter: bool = false
 ## Every this many gauge points add 1 damage to the hero's Arts cards (0 = none).
 @export var arts_damage_per: int = 0
 ## At max the gauge takes hold: at the next Bell the hero declares this intent

@@ -1,63 +1,67 @@
 # Balance (current state)
 
-Numbers come from the Godot `sim_runner` (pinned Godot 4.8-stable) with the `--bot batch|keep1|asap` option. Batch is the default and follows the section 16.3 play rule. Two runs are reported:
+Numbers come from the Godot `sim_runner` on main **55bc246** (PR 15 nine classes, PR 16 anti-spam rules, drawbacks and Moves, PR 18 Kitchen Witch), pinned Godot 4.8-stable, Fathom 0. Fight counts: solo 500 per class per bot mode (batch, keep1, asap), seed 101; 4 players 200 per class for batch and asap, seed 104. The 4-player runs use four copies of one class (`--classes x,x,x,x`), so they do not represent mixed parties. DPS is credited own damage divided by fight seconds. "Clear time" is the mean over won fights.
 
-- **main efa2f83 (PR 14 merged: PR 9 numbers, Volley, bot modes, per-card stats).** Only the Stoker exists in core. 1000 solo and 300 four-player fights per bot mode, seeds 101 and 104.
-- **core/classes-v1 ee2975a (PR 15, open, branch run, partial).** Adds the other nine classes, several of them stubbed: Kitchen Witch recipes, Lamplighter Lamp Network, Notary Fine Print, Bellringer Resonance, Scrap Shepherd Flock, Underwriter Bad Debt, Half-Drowned Corruption, several Rite statuses and Early Bell / Whistle have no effect yet. Only the classes and modes listed below finished before this page was written; the rest were still running.
-
-The 4-player runs use four copies of one class (`--classes x,x,x,x`), so they do not represent mixed parties.
+Several class mechanics are still stubs or approximations in core (see PR 15 notes): Lamplighter Lamp Network and Pilot Flame, Notary Binding Contract, Scrap Shepherd Flock and Whistle, Underwriter Bad Debt, Half-Drowned Corruption and Let It In, Lockkeeper High Water, Bellringer Early Bell. Cards that only work through those mechanics show 0 damage below.
 
 ## Targets (core rules 16.8)
 
-Solo clear 56-65 s (target 60 s); 4 players about 81 s (target 70-95 s); HP lost per solo fight 15-25 (estimate about 16, Stoker up to 30); bot 0.7-0.9 cards per second per hero; class own DPS within +-15% of goal; a planned batch with Volley beats firing everything as soon as ready (asap) by about 11-13%.
+Solo clear about 60 s (55-65 s); 4 players about 81 s (70-95 s); HP lost per solo fight 15-25 (Stoker up to 30); bot 0.7-0.9 cards per second per hero; class own DPS within +-15% of goal; a planned batch beats firing everything as soon as ready (asap) by 11-13%. Goals, solo / 4p own DPS: Kitchen Witch 1.9 / 1.5, Lamplighter 1.85 / 1.8, Lockkeeper 1.9 / 1.9, Notary 1.7 / 1.9, Bellringer 1.65 / 1.4, Stoker 1.9 / 2.1, Affineur 1.75 / 1.7, Scrap Shepherd 1.9 / 1.9, Underwriter 1.65 / 1.3, Half-Drowned 1.85 / 2.1.
 
-Class goals, solo / 4p own DPS: Kitchen Witch 1.9 / 1.5, Lamplighter 1.85 / 1.8, Lockkeeper 1.9 / 1.9, Notary 1.7 / 1.9, Bellringer 1.65 / 1.4, Stoker 1.9 / 2.1, Affineur 1.75 / 1.7, Scrap Shepherd 1.9 / 1.9, Underwriter 1.65 / 1.3, Half-Drowned 1.85 / 2.1.
+## Per-class table
 
-## Current numbers, batch bot
+| Class | Cards/s solo batch / keep1 / asap | Solo batch DPS (goal) | Result | Solo clear s | Solo HP lost | 4p batch DPS (goal) | Result | 4p clear s |
+|---|---|---|---|---|---|---|---|---|
+| Kitchen Witch | 0.45 / 0.49 / 0.58 | 1.24 (1.9) | fail -35% | 63.2 | 2.5 | 1.24 (1.5) | fail -18% | 102.5 |
+| Lamplighter | 0.45 / 0.47 / 0.57 | 0.86 (1.85) | fail -54% | 68.4 | 7.0 | 0.75 (1.8) | fail -58% | 119.4 |
+| Lockkeeper | 0.50 / 0.53 / 0.55 | 0.84 (1.9) | fail -56% | 70.6 | 5.6 | 0.83 (1.9) | fail -57% | 118.0 |
+| Notary of the Deep | 0.45 / 0.55 / 0.66 | 0.87 (1.7) | fail -49% | 70.0 | 4.7 | 0.82 (1.9) | fail -57% | 113.4 |
+| Bellringer | 0.73 / 0.67 / 0.87 | 1.30 (1.65) | fail -21% | 58.7 | 0.9 | 1.28 (1.4) | pass -9% | 99.6 |
+| Stoker | 0.43 / 0.39 / 0.42 | 1.24 (1.9) | fail -35% | 58.6 | 1.3 | 1.12 (2.1) | fail -47% | 107.6 |
+| Affineur | 0.57 / 0.55 / 0.62 | 1.23 (1.75) | fail -30% | 57.9 | 1.2 | 1.03 (1.7) | fail -39% | 102.5 |
+| Scrap Shepherd | 0.67 / 0.60 / 0.87 | 0.85 (1.9) | fail -55% | 69.0 | 6.8 | 0.64 (1.9) | fail -67% | 124.4 |
+| Underwriter | 0.63 / 0.50 / 0.77 | 0.62 (1.65) | fail -62% | 74.8 | 11.7 | 0.51 (1.3) | fail -61% | 128.5 |
+| The Half-Drowned | 0.43 / 0.43 / 0.56 | 0.84 (1.85) | fail -54% | 67.1 | 10.1 | 0.81 (2.1) | fail -61% | 110.6 |
 
-| Run | Class | Players | Own DPS mean (p10-p90) | Goal | Result | Clear time, wins (p10-p90) | HP lost per hero | Cards/s | Win rate |
-|---|---|---|---|---|---|---|---|---|---|
-| main | Stoker | 1 | 1.25 (1.03-1.49) | 1.9 | LOW -34% | 58.6 s (51-68) | 1.3 | 0.43 | 99% |
-| main | Stoker x4 | 4 | 1.12 (0.83-1.42) | 2.1 | LOW -47% | 106.4 s (96-121) | 15.5 | 0.37 | 98% |
-| PR 15 branch | Kitchen Witch | 1 | 1.22 (0.96-1.52) | 1.9 | LOW -36% | 60.1 s (50-71) | 5.0 | 0.46 | 100% |
-| PR 15 branch | Lamplighter | 1 | 0.86 (0.67-1.07) | 1.85 | LOW -54% | 68.9 s (56-80) | 7.0 | 0.45 | 95% |
-| PR 15 branch | Bellringer | 1 | 1.29 (1.03-1.58) | 1.65 | LOW -22% | 58.4 s (51-67) | 1.0 | 0.73 | 100% |
-| PR 15 branch | Affineur | 1 | 1.24 (1.06-1.41) | 1.75 | LOW -29% | 57.7 s (52-64) | 1.2 | 0.58 | 100% |
-| PR 15 branch | Bellringer x4 | 4 | 1.28 (0.98-1.59) | 1.4 | pass -9% | 99.7 s (96-105) | 1.7 | 0.67 | 100% |
-| PR 15 branch | Affineur x4 | 4 | 1.01 (0.55-1.30) | 1.7 | LOW -41% | 102.8 s (96-110) | 2.3 | 0.46 | 100% |
+Win rates with the batch bot are 95-100% solo, except Scrap Shepherd and Underwriter at 4 players (84%). Solo clear times of 58-75 s are near the 60 s target for the stronger classes; 4-player clears are 97-129 s, above the 70-95 s target. Solo HP lost is 0.9-11.7, below the 15-25 target for every class.
 
-Lockkeeper, Notary, Scrap Shepherd, Underwriter and Half-Drowned, and most 4-player runs of the branch, are not finished yet.
+## Volley gain: batch vs asap (own DPS)
 
-## Bot modes (own DPS, cards/s, solo unless marked)
+| Class | Solo | 4 players |
+|---|---|---|
+| Kitchen Witch | -18.1% | -11.9% |
+| Lamplighter | -20.3% | -10.6% |
+| Lockkeeper | -7.2% | +5.5% |
+| Notary of the Deep | -11.2% | -6.2% |
+| Bellringer | -8.5% | -9.4% |
+| Stoker | +11.4% | +14.0% |
+| Affineur | -7.2% | +6.1% |
+| Scrap Shepherd | -7.3% | -3.8% |
+| Underwriter | -20.3% | -25.6% |
+| The Half-Drowned | -19.6% | -18.5% |
 
-| Class | batch DPS | keep1 DPS | asap DPS | batch vs asap | cards/s batch / keep1 / asap |
-|---|---|---|---|---|---|
-| Stoker (main, solo) | 1.25 | 1.11 | 1.13 | +9.9% | 0.43 / 0.40 / 0.43 |
-| Stoker (main, 4p) | 1.12 | 0.96 | 0.98 | +14.6% | 0.37 / 0.34 / 0.36 |
-| Kitchen Witch (solo) | 1.22 | 1.22 | 1.45 | -16.1% | 0.46 / 0.48 / 0.58 |
-| Bellringer (solo) | 1.29 | 1.34 | 1.41 | -8.5% | 0.73 / 0.67 / 0.87 |
-| Affineur (solo) | 1.24 | 1.17 | 1.33 | -7.0% | 0.58 / 0.54 / 0.62 |
-| Bellringer (4p) | 1.28 | 1.32 | 1.41 | -9.4% | 0.67 / 0.61 / 0.80 |
-| Affineur (4p) | 1.01 | 0.87 | 0.98 | +3.1% | 0.46 / 0.40 / 0.47 |
+Only the Stoker shows the expected +11-13%; Affineur and Lockkeeper gain a little at 4 players. For the other classes asap beats batch, so the batch rule costs DPS at Fathom 0. The docs expect the anti-spam rules to punish asap at Fathom 1 and above; that was not run here.
 
-Batch beats asap only for the Stoker. For the stubbed classes firing as soon as ready is better, so the 11-13% Volley claim is not confirmed.
+## Cards (batch bot, solo, plays / damage per fight)
 
-## Cards (batch bot, solo, plays and damage per fight)
+- **Dominant:** Stoker Shovel (keepsake) 11.1 / 44.0, about 60% of the Stoker's damage. Bellringer Toll 9.0 / 38.8. Underwriter Jab (generic filler) 10.1 / 30.7 is its main damage source.
+- **Played often with 0 damage, effectless or stubbed:** Scrap Shepherd Whistle (keepsake, stub) 12.9; Notary Amend the Clause (keepsake) 9.8 (redirect damage not credited or not dealt); Underwriter Adjust the Odds 10.0 and Double or Nothing 10.0 (support or approximated); Bellringer Early Bell 8.4 (no effect implemented); Lockkeeper High Water 6.4 and Rusted Lock Gate 4.6; Lamplighter Light a Lamp (keepsake) 5.8 and Pilot Flame 5.1; Affineur Aged Rind 6.3 (support) and Roll Out a Wheel (keepsake) 2.9; Half-Drowned Let It In 6.2 and Spore Bloom 4.9; Scrap Shepherd Flocking 5.9.
+- **Generic filler:** Jab, Lunge, Heavy Swing, Brace and Construct are in most decks. Jab is played 2.4-10.1 times per fight and does 8-31 damage.
 
-- Stoker: Shovel 11.2 plays / 44 damage, half of all Stoker damage (dominant keepsake). Construct 1.2 / 1.5 and Brass Hound 1.1 / 2.6 are weak; Lunge 1.2 / 3.6.
-- Affineur: Aged Rind 6.3 plays / 0 damage (support, fine), Roll Out a Wheel 2.8 / 0 (landing damage not implemented in the stub).
-- Bellringer: Early Bell 8.4 plays / 0 damage (no effect implemented: a dead card in the sim and a slot cost for the bot).
-- Kitchen Witch: Simmer 5.3 / 0 (heal only, keepsake), Three-Course Supper 2.6 / 15.1.
-- Lamplighter: Light a Lamp 5.8 / 0 and Pilot Flame 5.1 / 0 (lamps and marker only), leaving the class with little damage (DPS 0.86).
+## Kitchen Witch (PR 18)
+
+Solo batch: 5.45 Simmer plays (heals), 4.75 Ladle Lob (11.4 damage), 3.13 Three-Course Supper (17.8 damage) per fight. Combos fired 0.55 per fight, fizzled 0.34 per fight (38% of combo attempts fizzle). Moves (Butter Glide) 17.5 per fight, skids 2.5 per fight, Jams 6.2 and faces spoiled 11.5 per fight. Solo asap: 0.38 combos and 16.5 Moves per fight. 4 players batch: 1.30 combos and 0.50 fizzles per hero per fight, 25.9 Moves per hero.
+
+## Timeouts and crashes
+
+No crash and no error in any run log. Across all 19000 fights: 23 timeouts (300 s cap), all in solo keep1 or asap runs of Stoker, Affineur and Lamplighter (2-4 each per 500), and 505 losses.
 
 ## Open issues
 
-1. Solo HP lost is 1-7 against the 15-25 target (Stoker 1.3). Either monster hit rates or damage in core are far too low, or heroes dodge nearly everything. Suggested check: count intents that land; if the dodge rate is the cause, lower bot dodge success, otherwise raise Spawnling damage from 3 to 4 and Citizen from 5 to 6.
-2. DPS is 22-54% below goal for every finished class, yet solo clears take 57-69 s, near the 60 s target, because the encounter surfaces over 12 Bells. The 4-player clears take 97-106 s against 70-95 s. Suggested: raise placeholder Jab, Lunge and Heavy Swing base damage by 1, or judge DPS on a fixed-length damage window.
-3. Cards per second is 0.43-0.58 for most classes (Bellringer 0.73), below 0.7-0.9. Hand slots sit idle for long stretches (Stoker about 140 s of slot idle per fight). Suggested: cut the cooldowns of Jab and Lunge by 1 s, or lower the batch hold threshold from 3 ready cards to 2.
-4. Batch is worse than asap for the stubbed classes, and Volley bonus damage is small (Stoker 2.5 per solo fight).
-
-No crash was seen. A few fights ended as timeouts (300 s cap): Stoker keep1 3 and asap 4 of 1000, Affineur keep1 16 and asap 8 of 1000.
+1. Solo HP lost is 0.9-11.7 against 15-25. Suggested: raise Spawnling intent damage from 3 to 4 and Drowned Citizen from 5 to 6, then recheck; also check whether heroes dodge nearly every intent.
+2. Every class but 4-player Bellringer is 18-67% below its DPS goal, and 4-player clears take 97-129 s against 70-95 s. Suggested: raise Jab from 1 to 2 damage and Lunge from 2 to 3, and finish the stubbed class cards (Whistle, Early Bell, High Water, Flocking, Let It In, Pilot Flame) which do no damage.
+3. Cards per second is 0.43-0.67 for most classes with batch, below 0.7-0.9. Suggested: lower the batch hold threshold from 3 ready cards to 2, or cut Jab and Lunge cooldowns by 1 s.
+4. Batch loses to asap at Fathom 0 for 9 of 10 classes. Check Fathom 1 before changing the batch rule.
 
 ## Charts
 
@@ -66,6 +70,7 @@ No crash was seen. A few fights ended as timeouts (300 s cap): Stoker keep1 3 an
 ## How to rerun
 
     godot --headless --import --path .
-    godot --headless --path . -s tools/sim_runner.gd -- --fights 1000 --seed 101 --players 1 --classes stoker --bot batch --out out.json
+    godot --headless --path . -s tools/sim_runner.gd -- --fights 500 --seed 101 --players 1 --classes stoker --bot batch --out out.json
+    godot --headless --path . -s tools/sim_runner.gd -- --fights 200 --seed 104 --players 4 --classes stoker,stoker,stoker,stoker --bot batch --out out4.json
 
-Use only the pinned Godot 4.8-stable. Runs are deterministic for a given seed and commit. `tools/balance/sr_report.py` runs the default bot for every class in `data/classes/` and writes the charts; the other bot modes are run with `--bot` directly. `tools/balance/legacy/` holds an old Python Monte Carlo that is not maintained.
+Use only the pinned Godot 4.8-stable. Runs are deterministic for a given seed and commit. `tools/balance/legacy/` holds an old Python Monte Carlo that is not maintained.

@@ -1,0 +1,72 @@
+# Vision
+
+## One line
+
+A co-op, top-down hex dungeon crawler where 1 to 6 witch-engineers defend a steampunk canal city from horrors rising out of the water, by rolling dice and playing cards on their own cooldown clocks while the monsters announce exactly what they are about to do.
+
+## Setting
+
+**Lockhaven** is a canal city of brass locks, gas lamps, cheese cellars, breweries and bell towers. Every night something climbs out of the canals: drowned things, singing things, things with too many joints. They attack buildings and whisper to citizens until the citizens join them. The heroes are the city's working witches and engineers: a lamplighter, a lock-keeper, a kitchen witch, a notary who drafts contracts with the deep. They fight with what the city runs on: salt, steam, milk, ink, rust, cheese, gaslight and yeast.
+
+Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in the Dark's grimy city of desperate professionals. Funny on the surface, sincere underneath: the horrors are taking real people, and some heroes are already half taken.
+
+## Pillars
+
+1. **Co-op dopamine.** 1 to 6 players over host-IP multiplayer, and solo works as a full game. Every few seconds something satisfying happens: a jackpot roll, a combo word bursting on screen, a monster killed by another monster's attack.
+2. **Turns on a clock.** Monsters act on a shared Bell every 4 seconds. Heroes act whenever they like, but every dice group and card group has its own cooldown. Acting early leaves you empty when the next threat lands; waiting wastes reload time. This trade-off is the heart of the game.
+3. **Telegraphs you can exploit.** Monsters show their next attack a full Bell before it lands. Push, rotate, delay or kill them and their attacks hit each other. Misjudge it and your own spells hit your friends.
+4. **Dice and cards feed each other.** Dice produce faces (numbers, elements, movement, wards, wilds and cracks). Cards spend faces to grow stronger, and cards bend dice: reroll, flip, add, hasten. Every link is visible and easy to draw as a graph, yet the combinations stay deep.
+5. **Strange, specific heroes.** Ten classes at launch, each with a mechanic no other class has. No generic mage, warrior or rogue. Elements come from the city: Brine, Cheese, Milk, Steam, Ink, Rust, Gaslight, Ferment.
+6. **Scale to the table.** Difficulty grows with player count automatically, and the group (or a single player) can also choose a harder or gentler night, in the spirit of Gloomhaven's scenario levels.
+7. **Two ways to play.** A campaign of nights with short story intros, and an endless mode, the Long Night, built from dynamically generated waves. Both are fighting only.
+
+## Player fantasy
+
+"I am one of the few people in this city who knows how to fight the things in the water, and I do it with my trade." The lamplighter wins by lighting lamps. The kitchen witch wins by cooking. The notary wins by paperwork. Players should leave a fight telling stories like "I flipped your crack into a star, you bowled the cheese wheel into the brute, and the brute's swipe killed the singer behind it."
+
+## Target feel
+
+- **Rhythm:** a steady tick-tock towards each Bell. Planning happens in the first second after a Bell; execution in the next three.
+- **Pressure without panic:** 4 seconds is enough to read two or three telegraphs and act, not enough to read ten. Encounter design keeps the number of live threats near each hero readable.
+- **Bursts of joy:** rolls, combos, Duets, Turnabouts and Jackpots each have a loud, distinct sound and on-screen word.
+- **Fights last 60 to 120 seconds** (15 to 30 Bells). A night is 4 to 6 fights.
+
+## What the game is NOT
+
+- Not an action game. There is no aiming skill, no dodge-roll, no twitch reflex test beyond acting within a 4-second window.
+- Not a puzzle game. No lever puzzles, keys or riddles. Every map is a fight.
+- Not a deck-cycling card game during combat. Cards sit in fixed loadouts; variance comes from dice.
+- Not built on fire, water, earth and air, and not built on fireballs and sword slashes.
+- Not a pause-and-plan tactics game. The clock never stops in multiplayer.
+- Not grimdark misery. The city is worth saving and the heroes are funny people doing a terrible job.
+
+## Design principles
+
+### For everyone
+
+- **The telegraph is sacred.** Anything that will hurt a hero is shown before it happens, with its hexes, its order and its time left. No hidden damage, ever.
+- **Show the graph.** Every rule that links a die face to a card or a card to a die must be drawable as an arrow. If a link needs a paragraph to explain, simplify it.
+- **Numbers live in one place.** The rule documents in `docs/rules/` are the source of truth for every number. Code and data files reference them; they do not invent their own.
+- **docs/ describes the game as it is now.** No change logs in docs.
+
+### For engineering (Godot 4)
+
+- The host is authoritative. The host rolls all dice from a seeded RNG and runs the simulation at 10 ticks per second; clients send inputs and render.
+- Every duration is stored in ticks. Design values are multiples of 0.5 s (5 ticks).
+- Cards, dice, statuses, monsters and combos are data resources, not code branches. A new card should need no new script unless it introduces a new verb.
+- The simulation must be deterministic and runnable headless, so balance can be tested by bots.
+- Hex grid is pointy-top, axial coordinates (q, r), tiles 128 px wide.
+
+### For art
+
+- Pointy-top hexes, 128 px wide. Units read at that size from silhouette alone.
+- Each element has a colour **and** a shape icon, so it reads for colour-blind players.
+- Telegraphs draw above everything except the UI. Art must leave room for them: no busy textures on floor hexes.
+- Monsters look like they came from the canal: wet, barnacled, too many joints. Heroes look like working people with tools.
+
+### For balance
+
+- Use expected values. Every die and dice group has a published expected pip total and face chances (see `docs/rules/core-rules.md`). Card numbers are set against those.
+- A full fight should leave a skilled party's groups on cooldown 70 to 85% of the time. Below that, cooldowns are too short or threats too sparse; above that, players never get to choose when to act.
+- Rare events stay rare: a Jackpot (triple) lands on under 1% of rolls and Doubles on under 20%.
+- Friendly fire must be possible on most area cards, and always previewed.

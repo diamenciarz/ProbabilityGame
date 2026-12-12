@@ -33,6 +33,7 @@ enum Kind {
 	ADD_DIE,           ## Add `die` (attuned to `element`) to `group`'s next roll.
 	LOAD_DIE,          ## `group`'s next roll rolls its first die twice, keeps the better.
 	STEP_TO_TARGET,    ## Actor moves up to `amount` hexes to end adjacent to the target.
+	BUTTER,            ## The actor lays butter on the target's hex (core rules 8.1).
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -43,11 +44,13 @@ enum Kind {
 @export var radius: int = 0
 @export var element: StringName = &""
 @export var status: StringName = &""
-## Group id for HASTEN, ADD_DIE, LOAD_DIE: class_dice, satchel, step, or hand (HASTEN only).
+## Group id for HASTEN, ADD_DIE, LOAD_DIE: class_dice, satchel, move, or hand (HASTEN only).
 @export var group: StringName = &""
 @export var die: DiceData
 ## Apply to the card's player instead of the units hit.
 @export var on_self: bool = false
+## Only when the play's socketed elements include one of these ("" list = always).
+@export var requires_elements: Array[StringName] = []
 ## Skip this effect on units of the actor's own team.
 @export var monsters_only: bool = false
 ## Skip this effect on units of the other team.

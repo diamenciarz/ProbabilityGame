@@ -2,12 +2,12 @@ class_name HeroState
 extends RefCounted
 ## Hero-only state on a Unit: clocks, Tray, hand, gauge, downed state, stats.
 
-const GROUPS: Array[StringName] = [&"step", &"class_dice", &"satchel"]
+const GROUPS: Array[StringName] = [&"move", &"class_dice", &"satchel"]
 const DICE_GROUPS: Array[StringName] = [&"class_dice", &"satchel"]
 
 var class_data: ClassData
 var player_id: int = 0
-## Step and the two dice groups.
+## The Move clock and the two dice groups.
 var groups: Dictionary[StringName, GroupState] = {}
 var hand: CardHand
 var tray: Array[Face] = []
@@ -38,6 +38,9 @@ var healing_done: int = 0
 var cards_played: int = 0
 var answers: int = 0
 var volleys: int = 0
+var moves: int = 0
+var spoiled: int = 0
+var jams: int = 0
 var volley_bonus_cards: int = 0
 var volley_bonus_damage: int = 0
 ## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage].
@@ -73,3 +76,5 @@ class RiteRecord:
 	var card_id: StringName
 	var status_id: StringName
 	var target_ids: Array[int] = []
+	## Objects the Rite placed; the Rite lasts while they stand.
+	var summon_ids: Array[int] = []

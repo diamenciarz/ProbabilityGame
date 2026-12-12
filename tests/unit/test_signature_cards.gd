@@ -85,6 +85,7 @@ func test_whistle_deals_1_per_lamb_bump() -> void:
 	for e: BattleEvent in b.events:
 		if e.type == BattleEvent.Type.DAMAGE and e.key == &"whistle":
 			whistle_hits += 1
+			assert_eq(e.source_card, &"whistle", "the event names Whistle as its card")
 	assert_eq(whistle_hits, 2)
 
 

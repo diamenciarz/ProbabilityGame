@@ -1,13 +1,11 @@
 class_name HeroState
 extends RefCounted
 ## Hero-only state on a Unit: clocks, Tray, hand, gauge, downed state, stats.
-
-const GROUPS: Array[StringName] = [&"move", &"class_dice", &"satchel"]
-const DICE_GROUPS: Array[StringName] = [&"class_dice", &"satchel"]
+## Clock ids come from the hero's class (ClassData.group_ids).
 
 var class_data: ClassData
 var player_id: int = 0
-## The Move clock and the two dice groups.
+## Clocks keyed by ClassData.group_ids(): Move, then the class's dice groups.
 var groups: Dictionary[StringName, GroupState] = {}
 var hand: CardHand
 var tray: Array[Face] = []
@@ -74,8 +72,16 @@ func group(id: StringName) -> GroupState:
 	return groups[id]
 
 
+func group_ids() -> Array[StringName]:
+	return class_data.group_ids()
+
+
+func dice_group_ids() -> Array[StringName]:
+	return class_data.dice_group_ids()
+
+
 func dice_group_data(id: StringName) -> DiceGroupData:
-	return class_data.class_dice if id == &"class_dice" else class_data.satchel_dice
+	return class_data.dice_group(id)
 
 
 func find_face(uid: int) -> Face:

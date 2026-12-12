@@ -8,7 +8,8 @@ extends RefCounted
 ## step towards the nearest monster when nothing is in reach. A class with its
 ## own Move (core rules 3.1) uses it instead of the step.
 
-var aim_ticks: int = 30
+## Ticks of aim time. Set in _init from the rules and SimClock, never a fixed Hz.
+var aim_ticks: int = 0
 ## Play policies: batch (core rules 16.3, holds cards for Volleys), keep1
 ## (plays freely but keeps ready cards for Answers), asap (plays every card
 ## the moment it is ready).
@@ -16,10 +17,10 @@ const MODES: PackedStringArray = ["batch", "keep1", "asap"]
 
 var mode: String = "batch"
 var batch_cards: int = 3
-var batch_ticks: int = 45
+var batch_ticks: int = 0
 var keep_ready: int = 1
 var keep_extra_from_hand: int = 6
-var drawback_wait_ticks: int = 120
+var drawback_wait_ticks: int = 0
 ## batch: "hero id:card id" -> tick the bot first held that card back
 ## because its drawback would cost something.
 var _drawback_held: Dictionary[String, int] = {}
@@ -30,10 +31,11 @@ func _init(rules: RulesData, p_mode: String = "batch") -> void:
 	mode = p_mode
 	keep_ready = rules.bot_keep_ready
 	keep_extra_from_hand = rules.bot_keep_extra_from_hand
-	aim_ticks = rules.seconds_to_ticks(rules.bot_aim_seconds)
 	batch_cards = rules.bot_batch_cards
-	batch_ticks = rules.seconds_to_ticks(rules.bot_batch_telegraph_seconds)
-	drawback_wait_ticks = rules.seconds_to_ticks(rules.bot_drawback_wait_seconds)
+	var clock: SimClock = SimClock.new(rules.tick_rate)
+	aim_ticks = clock.seconds_to_ticks(rules.bot_aim_seconds)
+	batch_ticks = clock.seconds_to_ticks(rules.bot_batch_telegraph_seconds)
+	drawback_wait_ticks = clock.seconds_to_ticks(rules.bot_drawback_wait_seconds)
 
 
 ## Commands for this tick, for every hero in the battle.
@@ -44,8 +46,9 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 		if not u.alive or u.hero.downed:
 			continue
 		if u.hero.ghost:
-			if u.hero.group(&"satchel").is_ready():
-				out.append(BattleCommand.roll(battle.tick, u.id, &"satchel"))
+			for gid: StringName in u.hero.class_data.ghost_dice_groups():
+				if u.hero.group(gid).is_ready():
+					out.append(BattleCommand.roll(battle.tick, u.id, gid))
 			continue
 		if u.hero.channel_target >= 0:
 			continue
@@ -89,7 +92,7 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 		if v != u and v.alive and v.hero.downed and HexCoord.distance_v(u.hex, v.hex) == 1 and not danger.has(u.hex):
 			out.append(BattleCommand.revive(t, u.id, v.id))
 			return
-	for gid: StringName in HeroState.DICE_GROUPS:
+	for gid: StringName in h.dice_group_ids():
 		if h.group(gid).is_ready() and h.dice_group_data(gid) != null:
 			out.append(BattleCommand.roll(t, u.id, gid))
 	var cards: Array[BattleCommand] = _best_cards(b, u)

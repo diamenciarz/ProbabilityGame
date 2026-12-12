@@ -16,7 +16,7 @@ The Codex has no hand-written list of entries. At start-up it reads the content 
 - **Rules text and numbers** come from the same fields the simulation uses (damage, cooldown, sockets, range, HP, intent shapes). When data changes, the Codex changes with it.
 - **Flavour and lore** come from an optional `codex_text` field and from lore Resources in `data/lore/`.
 - **Links** are built from references in the data: a card links to its class, its sockets' elements and statuses; a die links to its faces and the groups that use it.
-- A content Resource with no display name or icon is left out of the Codex and logged as a content warning, so gaps show up in development instead of in front of players.
+- A content Resource with no display name is left out of the Codex and logged as a content warning, so gaps show up in development instead of in front of players. One with no icon shows a placeholder icon and is logged the same way.
 
 ## Unlocks
 
@@ -36,7 +36,7 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 
 ## Layout
 
-- **Left:** category tabs (LB/RB or Tab): Classes, Cards, Dice, Elements and combos, Enemies, Lore.
+- **Left:** category tabs (LB/RB or Tab): Classes, Cards, Dice, Elements and combos, Enemies, Omens and Easings, Lore.
 - **Middle:** a list or grid of entries in the chosen category, with search and filters above it.
 - **Right:** the open entry.
 - Back returns along the trail of links followed, so a player can read card → combo → element → back to card.
@@ -85,6 +85,10 @@ The die's faces as icons, average pips and the odds of Essence, Star and Crack. 
 - **How to answer it:** which verbs work (push, rotate, Lull, kill, brace for Dread) and how it can hit other monsters.
 - **Guards:** Riposte and Barnacle, with their icons and how to break or avoid them.
 - A **Telegraphs** page explains the colours, patterns, order numbers, the Dread skull and double outline, the warning ring and the colour-blind presets, linking to Settings.
+
+### Omens and Easings
+
+One entry per Omen, Easing, Burden and Boon: its kind, reward change and every rule it changes. Always Known, since the lobby offers them all.
 
 ### Lore
 

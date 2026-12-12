@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="StarterUnlocks" format=3]
+
+[ext_resource type="Script" path="res://ui/codex/starter_unlocks.gd" id="1_start"]
+
+[resource]
+script = ExtResource("1_start")
+starter_classes = Array[StringName]([&"stoker", &"kitchen_witch"])
+base_dice = Array[StringName]([&"bent_coin_d2", &"cog_d4", &"brass_d6", &"copper_d8", &"witchbone_d10", &"moon_d12"])

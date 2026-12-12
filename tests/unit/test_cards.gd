@@ -308,7 +308,8 @@ func test_amend_the_clause_turns_the_intent_onto_a_monster() -> void:
 	BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
 	BF.advance_to(b, 121)
 	assert_eq(u.hp, u.max_hp)
-	assert_eq(other.hp, 25, "3 + 2 for the amended intent")
+	assert_eq(other.hp, 22, "3, +2 for the amended intent, +3 Enrage")
+	assert_eq(lamprey.enrage, 0, "Enrage is spent by that intent")
 	var stars: int = 0
 	for f: Face in u.hero.tray:
 		if f.kind == Face.Kind.STAR:
@@ -329,7 +330,7 @@ func test_amend_the_clause_turns_120_degrees_only_with_a_socket() -> void:
 		BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
 		assert_eq(lamprey.has_status(&"exposed"), with_ink)
 		BF.advance_to(b, 121)
-		assert_eq(other.hp, 25 if with_ink else 30)
+		assert_eq(other.hp, 22 if with_ink else 30)
 
 
 func test_flip_takes_a_crack_first_and_collects_the_debt() -> void:

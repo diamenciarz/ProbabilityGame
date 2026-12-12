@@ -19,6 +19,10 @@ enum Kind { PIPS, ESSENCE, MOTION, WARD, ANY, STAR, CRACK }
 @export var bonus_area: int = 0
 @export var bonus_bells: int = 0
 @export var bonus_summon_hp: int = 0
+## Extra coin tosses, keeping the best (Double or Nothing).
+@export var bonus_tosses: int = 0
+## Extra stacks of the placed object's Bump status (Rusted Lock Gate).
+@export var bonus_bump_stacks: int = 0
 ## Raises a chosen intent rotation's limit to at least this many steps.
 @export var rotation_up_to: int = 0
 ## Replaces the Rite's status while this socket is filled.

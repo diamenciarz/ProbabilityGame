@@ -10,3 +10,6 @@ max_hp = 4
 duration_bells = 4
 move = 0
 cap = 3
+bell_status_monsters = &"exposed"
+bell_status_radius = 1
+melts_butter_adjacent = true

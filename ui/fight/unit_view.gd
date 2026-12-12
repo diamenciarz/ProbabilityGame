@@ -1,0 +1,184 @@
+class_name UnitView
+extends Node2D
+## One unit on the board: its sprite (or a shape when the art is missing),
+## player ring, HP bar, Ward and statuses. It only shows state the Battle
+## already has and plays animations the fight screen asks for.
+
+const BAR_WIDTH: float = 100.0
+const BAR_Y: float = -168.0
+## Height of the drawn shape when there is no sprite.
+const SHAPE_HEIGHT: float = 120.0
+
+var unit_id: int = -1
+var is_hero: bool = false
+var is_monster: bool = false
+var is_summon: bool = false
+var player_index: int = 0
+var title: String = ""
+var hp: int = 1
+var max_hp: int = 1
+var ward: int = 0
+var status_text: String = ""
+var downed: bool = false
+var dead: bool = false
+var sprite: AnimatedSprite2D
+var _shape_colour: Color = FightPalette.BONE
+var _flash: float = 0.0
+var _tween: Tween
+
+
+## Builds the view for `u`. `frames` may be null (shape fallback).
+func setup(u: Unit, frames: SpriteFrames) -> void:
+	unit_id = u.id
+	is_hero = u.is_hero()
+	is_monster = u.kind == Unit.Kind.MONSTER
+	is_summon = u.kind == Unit.Kind.SUMMON
+	name = "Unit%d" % u.id
+	if is_hero:
+		title = u.hero.class_data.display_name
+		player_index = u.hero.player_id
+		_shape_colour = FightPalette.PLAYER_RINGS[player_index % FightPalette.PLAYER_RINGS.size()]
+	elif is_monster:
+		title = u.enemy.display_name
+		_shape_colour = FightPalette.BILE
+	else:
+		title = u.summon.display_name if u.summon != null else String(u.name)
+		_shape_colour = FightPalette.SIGNAL
+	if frames != null:
+		sprite = AnimatedSprite2D.new()
+		sprite.name = "Sprite"
+		sprite.sprite_frames = frames
+		sprite.centered = true
+		sprite.offset = AssetLookup.SPRITE_OFFSET
+		sprite.scale = AssetLookup.SPRITE_SCALE
+		add_child(sprite)
+		sprite.animation_finished.connect(_on_animation_finished)
+		play(&"idle")
+	position = FightPalette.hex_center(u.hex)
+	sync(u)
+
+
+## Copies what the view shows from the unit.
+func sync(u: Unit) -> void:
+	var changed: bool = hp != u.hp or max_hp != u.max_hp or ward != u.ward
+	hp = maxi(u.hp, 0)
+	max_hp = u.max_hp
+	ward = u.ward
+	var parts: PackedStringArray = PackedStringArray()
+	for id: StringName in u.statuses:
+		var inst: StatusInstance = u.statuses[id]
+		var n: String = inst.data.display_name if not inst.data.display_name.is_empty() else String(id)
+		parts.append(n + (" %d" % inst.stacks if inst.stacks > 1 else ""))
+	var st: String = ", ".join(parts)
+	var now_downed: bool = u.hero != null and u.hero.downed
+	if changed or st != status_text or now_downed != downed:
+		status_text = st
+		downed = now_downed
+		queue_redraw()
+
+
+## Plays a sprite animation if the art has it; idle comes back afterwards.
+func play(anim: StringName) -> void:
+	if anim == &"hit":
+		_flash = 1.0
+		queue_redraw()
+	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(anim):
+		return
+	if dead and anim != &"down":
+		return
+	sprite.play(anim)
+
+
+func _on_animation_finished() -> void:
+	if sprite.animation != &"down" and not dead:
+		sprite.play(&"idle")
+
+
+## Slides to `hex` over `seconds`.
+func move_to(hex: Vector2i, seconds: float = 0.15) -> void:
+	var target: Vector2 = FightPalette.hex_center(hex)
+	if position == target:
+		return
+	if _tween != null:
+		_tween.kill()
+	if seconds <= 0.0 or not is_inside_tree():
+		position = target
+		return
+	play(&"move")
+	_tween = create_tween()
+	_tween.tween_property(self, "position", target, seconds)
+	_tween.tween_callback(func() -> void: play(&"idle"))
+
+
+func die() -> void:
+	dead = true
+	play(&"down")
+	if not is_inside_tree():
+		visible = false
+		return
+	var tw: Tween = create_tween()
+	tw.tween_interval(0.6)
+	tw.tween_property(self, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(func() -> void: visible = false)
+
+
+func _process(delta: float) -> void:
+	if _flash > 0.0:
+		_flash = maxf(_flash - delta * 4.0, 0.0)
+		queue_redraw()
+
+
+func _draw() -> void:
+	# Player ring under a hero's feet.
+	if is_hero:
+		var ring: Color = _shape_colour
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
+		draw_arc(Vector2.ZERO, 40.0, 0.0, TAU, 40, ring, 5.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if sprite == null:
+		_draw_shape()
+	elif _flash > 0.0:
+		sprite.modulate = Color(1, 1, 1).lerp(Color(2, 2, 2), _flash)
+	elif sprite != null:
+		sprite.modulate = Color(0.6, 0.6, 0.6) if downed else Color.WHITE
+	# HP bar.
+	var frac: float = float(hp) / float(maxi(max_hp, 1))
+	var bar: Rect2 = Rect2(-BAR_WIDTH / 2.0, BAR_Y, BAR_WIDTH, 12.0)
+	draw_rect(bar.grow(3.0), FightPalette.INK)
+	var fill_col: Color = FightPalette.HEAL if is_hero or is_summon else FightPalette.HOSTILE
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), fill_col)
+	var font: Font = ThemeDB.fallback_font
+	var text: String = "%d/%d" % [hp, max_hp]
+	if ward > 0:
+		text += "  +%d Ward" % ward
+	draw_string_outline(font, Vector2(-BAR_WIDTH, BAR_Y - 8.0), text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 26, 6, FightPalette.INK)
+	draw_string(font, Vector2(-BAR_WIDTH, BAR_Y - 8.0), text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 26, FightPalette.BONE)
+	if not status_text.is_empty():
+		draw_string_outline(font, Vector2(-BAR_WIDTH * 1.2, 34.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.4, 22, 6, FightPalette.INK)
+		draw_string(font, Vector2(-BAR_WIDTH * 1.2, 34.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.4, 22, FightPalette.LAMP)
+	if downed:
+		draw_string(font, Vector2(-BAR_WIDTH, -60.0), "DOWNED", HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 22, FightPalette.HOSTILE)
+
+
+## Shape fallback: a cloaked triangle for heroes, a dome for monsters, a
+## square for summons, standing on the hex centre.
+func _draw_shape() -> void:
+	var col: Color = _shape_colour.lerp(Color.WHITE, _flash)
+	if downed:
+		col = col.darkened(0.5)
+	var h: float = SHAPE_HEIGHT
+	if is_hero:
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -h), Vector2(34, 0), Vector2(-34, 0)]), col.darkened(0.55))
+		draw_circle(Vector2(0, -h + 6.0), 16.0, col)
+	elif is_monster:
+		var pts: PackedVector2Array = PackedVector2Array()
+		for i: int in 17:
+			var a: float = PI + PI * float(i) / 16.0
+			pts.append(Vector2(cos(a) * 44.0, sin(a) * h * 0.8))
+		draw_colored_polygon(pts, col.darkened(0.6))
+		draw_polyline(pts, col, 3.0)
+		draw_circle(Vector2(12, -h * 0.5), 6.0, col)
+	else:
+		draw_rect(Rect2(-28, -60, 56, 56), col.darkened(0.5))
+		draw_rect(Rect2(-28, -60, 56, 56), col, false, 3.0)
+	draw_string(ThemeDB.fallback_font, Vector2(-90, 24), title, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 20, FightPalette.BONE)

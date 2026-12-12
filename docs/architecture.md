@@ -7,7 +7,7 @@ This describes the code as it is now and the plan it is built for. Parts marked 
 The game is split into three layers. Dependencies only point downward.
 
 ```
-scenes/ + ui/     render state, play animations, read local input
+scenes/ + ui/     render state, play animations, read local input, menus
       |
      net/         carry intents up to the host and events back down
       |
@@ -52,6 +52,7 @@ BattleSetup (rules, encounter, heroes, Fathom, modifiers, seed)
 - **Command in, events out.** Players and bots only call `submit()` with a `BattleCommand` stamped with the tick it should resolve on: roll a dice group, play a card (by id or hand slot, with a target unit, hex or direction and optional explicit socket faces), the class Move (or Step for a class without one), tap a face, revive, and the host's pause and resume. A command stamped in the past resolves on the current tick. Commands on one tick resolve in submission order. Anything invalid is refused with a `COMMAND_REJECTED` event and changes nothing.
 - `step()` runs one tick: advance every hero cooldown and expire Tray faces, resolve the commands due, finish revive channels, then run the Bell sequence (core rules 2.2) on Bell ticks or resolve Snap intents on half-Bell ticks, then check for a win, loss or timeout.
 - Every state change appends a `BattleEvent` (`battle_event.gd`): a type such as `DAMAGE`, `STATUS_APPLIED`, `TELEGRAPH_STARTED`, `TELEGRAPH_RESOLVED`, `COOLDOWN_READY`, `CARD_DRAWN` or `BELL`, the tick, actor and target unit ids, an amount, a key (card, status, group or element id), hexes and a short detail string. Scenes will animate from these; the network layer will forward them. `event_log()` turns them into plain dictionaries.
+- **Queries for views and bots.** `check_command(cmd)` returns the reason a command would be refused right now (the same checks, in the same order, as the handlers), or an empty string. `card_targeting(hero, slot)` (`CardTargeting`) says how a hand card is aimed (nothing, a unit, an empty hex or a direction), which hexes are valid picks, the hexes it would hit per direction, the faces auto-fill would socket, and why it cannot be played if it cannot. `move_option(hero, face_uid)` (`MoveOption`) gives the hero's Move: the class Move from its `MoveData`, or the rules' Step for a class without one, with its cost text, valid destinations and the hexes each one passes over. `play_command()` and `move_command()` build the matching commands from a picked hex. All of these read state only (no events, no RNG), so calling them never changes a fight. The class Move is planned by `_plan_move()`, which both the query and the command use.
 - **Determinism.** A Battle reads no wall time and no global randomness. The same `BattleSetup` (including `rng_seed`) and the same command list always give the same event log; tests check this.
 - **Pause.** A `PAUSE` command from the host (`player_id == setup.host_player_id`) pauses the master clock at once. While paused, `step()` does no game work, the tick does not advance, and every other command is rejected with reason `paused`. `RESUME` starts a countdown (`resume_countdown_seconds` in the rules, 1.0 s) during which the clock stays frozen; when it runs out the clock unfreezes. A paused fight therefore ends with the same result and event ticks as an unpaused one.
 
@@ -60,6 +61,7 @@ BattleSetup (rules, encounter, heroes, Fathom, modifiers, seed)
 - `Board` (`board.gd`): terrain per hex (street, canal, Wellspring, wall), one unit per hex, timed terrain effects (Salt Ground, Cheese Slick), butter (Bells left, owner and laying order per hex), reachability with shortest paths, and lines.
 - Butter (core rules 8.1): a monster that enters butter by a push, pull or its own walk skids on in the same direction until it would hit a unit, wall or blocked hex (both take `skid_collision_damage`) or has skidded `skid_max_hexes`; its live aimed intents turn to the skid direction. Monsters path around butter unless it is the only way to get closer to a hero. A moving summon that enters butter glides to the trail hex nearest the nearest monster. Heroes glide with their own Move. Butter melts after `butter_bells` Bells, under a hit of a `melts_butter` element and around a Vent.
 - `Unit` (`unit.gd`): heroes, monsters and summons alike: HP, Ward, Rind, statuses (`StatusInstance`), and either `hero` (`HeroState`), `enemy` (`EnemyData`) or `summon` (`SummonData`).
+- High Water floods street hexes into canal for a number of Bells (`Board.flood`); units on them are treated as pushed into the canal. Early Bell moves the next Bell earlier, and the Bells after it keep their 4 s rhythm.
 - `HeroState` (`hero_state.gd`): the Move and two dice group clocks (`GroupState`), the Tray (`Face` objects), the hand (`CardHand`), the class gauge, running Rites (a Rite ends when its statuses run out or, for a Rite that places an object such as Simmer's cauldron, when the object is gone), downed and ghost state, and per-hero statistics.
 - `GroupState` (`group_state.gd`): one cooldown clock. Remaining time is kept in hundredths of a tick so speed changes (Change-Ringing) stay exact integers. It also counts **idle time**: ticks spent ready but unused, which the sim runner reports as lost throughput.
 - `CardHand` (`card_hand.gd`): the hero's one hand of slots, the class deck and its discard. Each slot has its own `GroupState`. Playing a card empties its slot and locks it for that card's cooldown, or for `answer_cooldown_percent` of it when the play answers a live enemy intent (kills, cancels, delays, rotates or moves it off a hero; `Battle` compares a snapshot of threats on heroes before and after the play and emits `ANSWER`). When the slot unlocks it draws the top card of the deck (a keepsake slot gets its keepsake back). An empty deck reshuffles the discard with the fight's `SimRng`.
@@ -77,6 +79,70 @@ Monster behaviour (core rules 16.6) is in `Battle`: each monster moves, then dec
 ### Between fights
 
 `core/progression/run_deck.gd` (`RunDeck`) is a hero's deck during a night: keepsakes, the class deck and the Satchel. It adds drafted cards, swaps Satchel dice, removes and upgrades cards at Workshops, builds seeded draft offers, and validates the deck against the limits in `RulesData`. `to_class()` gives the `ClassData` for the next fight.
+
+## UI: menus and Codex
+
+`scenes/main.tscn` (the main scene) is `MenuApp` (`ui/app/menu_app.gd`), the root of every screen outside a fight. All UI code lives in `ui/`; it reads content from `data/` and calls `core/` only for `RunDeck` and the data classes. The flow follows [ui/menus.md](ui/menus.md).
+
+```
+MenuApp (scenes/main.tscn)
+  settings: GameSettings      user://settings.cfg
+  unlocks:  UnlockState       user://unlocks.tres
+  codex:    CodexIndex        built from data/ at start-up
+  session:  MenuSession       choices from Play to the end of a night
+  screen stack: MenuScreen nodes, push() / back() / return_to()
+```
+
+- **Screens.** Each screen is a script in `ui/screens/` extending `MenuScreen`, registered by id in `MenuApp.SCREENS`: title, play, campaign_slots, city_map, story_intro, endless, host, join, lobby, class_select, deck_view, fight, fight_result, reward_pick, workshop, night_summary, pause_menu, settings, credits, codex. Screens build plain Controls with `UiKit` (`ui/ui_kit.gd`) and set no colours, fonts or style boxes. `back()` lets the screen consume Back first (the Codex link trail, the pause menu) and asks to confirm when `has_unsaved_choice()` is true. The pause menu is an overlay: the screen below stays visible.
+- **Input.** `UiInput` (`ui/app/ui_input.gd`) adds the actions in code, so `project.godot` holds none: WASD alongside the arrows, `ui_tab_next`/`ui_tab_prev` (Tab, Shift+Tab, RB, LB), `open_codex` (F1, Select), `pause_menu` (P, Start), and the fight actions and hand slots 1 to 6. `MenuApp._input` turns Tab into tab switching and F1 into opening the Codex at the hovered or focused Control's `codex_key` meta (right-click does the same). Button prompts at the bottom follow the last device used.
+- **Flow to a fight.** Play > **Standard fight** sets `MenuSession.quick_fight` and opens class select; Confirm goes straight to the fight, and the result screen goes back to the title. In a night (Campaign, Endless, Host) Confirm opens the deck view first, and the result screen continues to the reward pick (win) or the night summary (loss). Which classes can be picked comes from the unlock data (starter classes in `data/progression/starter_unlocks.tres`), not from the fight code.
+- **Placeholders.** `NetStub` (`ui/app/net_stub.gd`) stands in for `net/`: Host shows this machine's IP and port, Join by IP always fails with "Networking is not built yet (stub)". It is labelled on screen.
+
+### Art swap points
+
+- **Theme.** `MenuApp.THEME_PATH` is `res://assets/ui/theme/bell_and_brine_theme.tres`, the one Theme for every screen. The app root uses it when the file exists, otherwise Godot's default theme, and scales its default font size by the Text size setting. Screens only use its type variations `TitleLabel`, `HeaderLabel`, `RulesText` and `DimLabel`.
+- **Title screen.** `MenuApp.TITLE_SCENE_PATH` is `res://scenes/ui/title_screen.tscn`, the art-dressed title. `title_screen.gd` in `ui/screens/` instances it and wires its unique-named nodes: `%PlayButton`, `%CodexButton`, `%SettingsButton`, `%CreditsButton`, `%QuitButton`, `%VersionLabel` and `%NoticeLabel`; it also sets the scene's `motion_enabled` from Reduced motion. The scene holds no navigation. Without it, a plain placeholder with the same node names is built.
+- **Icons.** Content Resources with an `icon` show it; until art exists, the Codex uses a round placeholder per category and logs a content warning.
+
+### Codex
+
+`CodexIndex.build(unlocks)` (`ui/codex/codex_index.gd`) scans every `.tres` under `data/` recursively and sorts each by its Resource class: `ClassData`, `CardData`, `DiceData`, `DiceGroupData`, `ElementData`, `StatusData`, `ComboData`, `EnemyData`, `EncounterData`, `ModifierData` and `LoreData` each become one `CodexEntry`. There is no entry list in code, so a new `.tres` appears with no code change.
+
+- Each entry has a key `<kind>/<id>` (for example `card/jab`), a tab (Classes, Cards, Dice, Elements and combos, Enemies, Omens and Easings, Lore), rules text built from the same fields the simulation reads, links (a card to its class, elements, statuses and related combos; a die back to its groups; a combo back to the cards and groups that set it up), filter facets and search text. Statuses, modifiers and class traits list every stored field that differs from its default, so new fields show without code changes. Dice groups show exact Doubles and Jackpot odds by enumerating every roll.
+- Two built-in pages: the 8 × 8 combo grid (rows primers, columns detonators) and Telegraphs. Enemy entries draw each intent with `IntentDiagram` in the player's telegraph colours.
+- A Resource with no `display_name` is left out and logged. Optional fields `codex_text`, `unlock_hint` and `keywords` are read when a Resource has them.
+- **Unlocks.** `UnlockState` (`ui/codex/unlock_state.gd`) is the local player's save: Renown unlocks, sightings, opened entries, Renown per class and best Long Night wave. `CodexIndex.state_of(key)` gives Known, Seen or Locked: starter classes with their decks and dice groups and the base dice (both listed in `data/progression/starter_unlocks.tres`, a `StarterUnlocks` Resource read fresh from data on every start, so opening a class is a data edit), elements and their statuses, modifiers and the built-in pages are always Known; other classes, cards, dice and lore need a Renown unlock; enemies, encounters, combos and other statuses are Seen after one sighting and Known after three. Locked entries show "???" and the icon drawn as a dark silhouette (`UiKit.SILHOUETTE`) with the unlock hint; search matches only their hint.
+
+### Settings
+
+`GameSettings` (`ui/settings/game_settings.gd`) keeps one section per Settings tab in a `ConfigFile` at `user://settings.cfg`, with typed defaults; values of the wrong type are refused and missing keys fall back to defaults. Every change is applied (audio buses, window, V-sync, frame cap, UI scale, key bindings) and saved at once. Key bindings are stored as strings per action (`key:<code>:<shift>`, `joyb:<button>`, `joya:<axis>:<sign>`).
+
+## Fight screen
+
+`ui/screens/fight_screen.gd` (`FightScreen`, screen id `fight`) is the fight. It is a pure view and input layer over one core `Battle`: input becomes tick-stamped `BattleCommand`s, and `BattleEvent`s become animations, numbers and sounds. It holds no rules: valid targets, Move destinations and refusal reasons all come from the core queries above, and a command is only submitted when `check_command()` accepts it.
+
+```
+FightScreen (MenuScreen)
+  session: FightSession      ui/fight/fight_session.gd: Battle, local hero, real time -> ticks, unseen events
+  SubViewportContainer > SubViewport
+    BoardView                ui/fight/board_view.gd: tiles, butter, highlights, telegraphs, units, numbers, VFX, Camera2D
+      UnitView per unit      ui/fight/unit_view.gd: sprite or shape, ring, HP, Ward, statuses
+  FightHud                   ui/fight/fight_hud.gd: hero panel, BellDial, dice groups, Move, Tray (FaceView), hand (SlotView)
+```
+
+- **Time.** `FightSession.advance(delta)` turns real frame time into whole ticks at the rules' tick rate and calls `Battle.step()` for each, at most 8 per frame. While the Battle is paused `step()` only runs the resume countdown, so pausing freezes every fight timer.
+- **Input.** Hand slots (click or keys 1 to n), dice groups (Q, E), the Move (Shift) and Tray faces (click) go through `press_slot()`, `press_roll()`, `press_move()` and `press_face()`; a board click goes to `click_hex()`. A card that needs no pick plays at once; otherwise the screen enters aiming mode, highlights `card_targeting().valid_hexes` and previews the hexes it would hit under the pointer, with allies inside the area outlined in Hostile red (friendly fire). A refused pick stays in aiming mode and the hint line explains the core's reason. Right-click cancels.
+- **Move.** The Move button and Shift ask `move_option()` for the hero's Move and its destinations, so the screen never assumes "move 1 hex". The Kitchen Witch's Butter Glide comes from `data/moves/butter_glide.tres`. The Stoker has no `MoveData` yet, so the core offers the rules' Step. **Swap point:** give a class a `MoveData` (Steam Dash for the Stoker, once the core has a dash verb) and the fight screen offers it with no UI change.
+- **Rendering.** Units, butter, terrain and telegraphs are drawn from Battle state every frame; one-off effects (damage and heal numbers, friendly fire, Volley badges on the shared target, impact flashes, VFX, sounds, the slot draw pop) are played from events. Telegraphs show the order badge, damage, speed (Standard, Slow, Snap) and time left, with a countdown ring and fill that grows over the delay. The Bell dial shows progress to the next Bell and the time until enemies act.
+- **Art.** `AssetLookup` (`ui/fight/asset_lookup.gd`) is the one lookup by path for sprites (`assets/sprites/heroes/<class_id>/`, `assets/sprites/enemies/<enemy_id>/`), telegraphs, tiles, HUD art, VFX and SFX. A missing file returns null and the caller draws a shape (or plays nothing). Sprites use scale 0.5 and offset (0, -84) so the feet sit on the hex centre. [art/asset-manifest.md](art/asset-manifest.md) lists which event uses which file.
+- **Camera.** The board lives in its own `SubViewport` with a `Camera2D`, so the camera never moves the HUD. `BoardView.fit_camera()` zooms and centres it so the whole arena fits between the HUD bands, and refits when the window size changes.
+- **Pause.** Esc or P sends the host's `PAUSE` and opens the pause menu over the fight. Its Resume sends `RESUME`; the core then holds the clock for the 1 s countdown, shown in the middle of the screen.
+- **End.** On `BATTLE_ENDED` the screen waits 1.5 s, records the encounter's enemies as Codex sightings on a win, and replaces itself with `fight_result` (time, HP lost, cards played, Volleys, damage, monsters defeated).
+- **Autoplay.** `FightAutoplay` (`ui/fight/fight_autoplay.gd`) asks the simulator's `BotPolicy` for each tick's commands and enters them through the same `press_*` and `click_hex` calls a player uses. `godot -- --autoplay [--seed N] [--class id]` (`FightLauncher`, checked by `MenuApp` at start-up) starts a fight this way, runs 30 ticks a frame, and quits when it ends: 0 on a win, loss or timeout, 2 when `ErrorWatch` (a `Logger`) saw a script or engine error, 3 when the fight stops changing for 10 s, 1 on bad arguments. A GUT test plays whole fights this way for both slice classes and checks the result equals `FightRunner.run_one()` on the same setup, which shows the screen adds no rules.
+
+## Export
+
+`export_presets.cfg` has one preset, **Windows Desktop** (x86_64, release, PCK embedded in the .exe, no console wrapper, `tests/`, `tools/`, `docs/` and `.claude/` left out). CI exports it with the 4.8-stable export templates and uploads `BellAndBrine.exe` as an artifact.
 
 ## Multiplayer: host-authoritative ENet (*planned*)
 
@@ -100,7 +166,7 @@ godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json \
   [--bot batch|keep1|asap]
 ```
 
-It calls `FightRunner.run_batch()` in `core/sim/fight_runner.gd`, which forks one seed per fight from the batch seed, builds a party against the standard encounter (`data/encounters/standard.tres`) and plays it out with `BotPolicy` (`core/sim/bot_policy.gd`). The bot dodges telegraphs it has had the rules' aim time to read (with Motion faces, the class Move or Step, else Ward), rolls dice groups as soon as they are ready, picks targets in reach without hitting allies, plays Rites as soon as they are drawn unless the same Rite is running, and steps towards the nearest monster when nothing is in reach. A class with a glide Move glides to a safe hex about 2 hexes from the nearest monster. Arts and Calls follow the chosen play policy:
+It calls `FightRunner.run_batch()` in `core/sim/fight_runner.gd`, which forks one seed per fight from the batch seed, builds a party against the standard encounter (`data/encounters/standard.tres`) and plays it out with `BotPolicy` (`core/sim/bot_policy.gd`). The bot dodges telegraphs it has had the rules' aim time to read (with Motion faces, the class Move or Step, else Ward), rolls dice groups as soon as they are ready, picks targets in reach without hitting allies, plays Rites as soon as they are drawn unless the same Rite is running, and steps towards the nearest monster when nothing is in reach. A class with a glide Move glides to a safe hex about 2 hexes from the nearest monster. Cards that need more than a target have their own simple plans: Whistle moves the flock in the direction that brings it closest to monsters, High Water floods the hex that drowns or soaks the most monsters without catching an ally, lamps go beside the most monsters, Pilot Flame and Flocking wait for lamps or 3 lambs, Adjust the Odds flips a Crack, else gifts to an ally, else rerolls a low face, Early Bell rings only when no hero stands in a monster telegraph, and Double or Nothing bets on the hero in range with the most Pips. Arts and Calls follow the chosen play policy:
 
 - `batch` (default, the section 16.3 play rule): Answers first, then openings on an Exposed target; otherwise hold until `bot_batch_cards` Arts or Calls are ready, a telegraph on the hero is `bot_batch_telegraph_seconds` from landing, or no locked slot is still coming back, then fire them together as a Volley on the monster most of them can reach (cards that move the target go last).
 - `keep1`: Answers and openings first; otherwise the best-value card while more than `bot_keep_ready` Arts or Calls are ready (one more from hand size `bot_keep_extra_from_hand`).

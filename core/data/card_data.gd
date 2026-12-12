@@ -12,6 +12,7 @@ enum Target {
 	RADIUS,        ## Every unit within `area` of the player.
 	ADJACENT,      ## Every unit adjacent to the player.
 	EMPTY_HEX,     ## An empty walkable hex within range (summons).
+	HEX,           ## Any hex within range, occupied or not (terrain).
 }
 
 @export var id: StringName = &""
@@ -34,6 +35,9 @@ enum Target {
 ## CALLS: summon placed on the target hex.
 @export var summon: SummonData
 ## The card's listed Workshop upgrade (null = use a generic upgrade).
+## Choices the player makes when playing (Adjust the Odds: Flip, Reroll,
+## Gift). Effects with a matching `option` apply.
+@export var options: PackedStringArray = PackedStringArray()
 ## Drawback keywords (core rules 5.8), at most 2.
 @export var drawbacks: Array[DrawbackData] = []
 @export var upgrade: CardData

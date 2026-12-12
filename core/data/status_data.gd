@@ -54,3 +54,22 @@ extends Resource
 @export var terrain_blocks_canal_born: bool = false
 ## Terrain statuses: units entering or starting a Bell on the hex gain this status.
 @export var terrain_applies_status: StringName = &""
+## On the player: their summons' `bell_status_radius` grows by this much...
+@export var summon_radius_bonus: int = 0
+## ...and monsters in range also gain this status each Bell.
+@export var summon_extra_status: StringName = &""
+@export var summon_extra_stacks: int = 0
+## On the player: units their cards damage gain this status.
+@export var hits_apply_status: StringName = &""
+@export var hits_apply_stacks: int = 0
+## On the player: heal when a unit carrying this status dies within the radius.
+@export var heal_on_death_of: StringName = &""
+@export var heal_on_death_radius: int = 0
+@export var heal_on_death_amount: int = 0
+## On the player: their summons with at least `flock_min_adjacent` adjacent
+## summons of the same kind take no Bump damage and attack for `flock_damage`
+## (0 = unchanged) with `flock_status_stacks` of their status (0 = unchanged).
+@export var flock_min_adjacent: int = 0
+@export var flock_damage: int = 0
+@export var flock_status_stacks: int = 0
+@export var flock_no_bump: bool = false

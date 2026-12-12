@@ -34,6 +34,11 @@ enum Kind {
 	LOAD_DIE,          ## `group`'s next roll rolls its first die twice, keeps the better.
 	STEP_TO_TARGET,    ## Actor moves up to `amount` hexes to end adjacent to the target.
 	BUTTER,            ## The actor lays butter on the target's hex (core rules 8.1).
+	EARLY_BELL,        ## The next Bell rings `amount` tenths of a second from now, if that is sooner.
+	DOUBLE_OR_NOTHING, ## Coin toss on the target hero's Pips faces (Double or Nothing); `radius` for the payout, `value` = Recoil on tails.
+	FLOOD,             ## Up to `amount` connected street hexes beside a canal, from the target hex, become canal for the card's Bells.
+	GAUGE_ADD,         ## The target's gauge rises by `amount`.
+	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -49,6 +54,8 @@ enum Kind {
 @export var die: DiceData
 ## Apply to the card's player instead of the units hit.
 @export var on_self: bool = false
+## Only when the player chose this option of the card (-1 = always).
+@export var option: int = -1
 ## Only when the play's socketed elements include one of these ("" list = always).
 @export var requires_elements: Array[StringName] = []
 ## Skip this effect on units of the actor's own team.

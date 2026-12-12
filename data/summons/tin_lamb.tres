@@ -8,6 +8,8 @@ script = ExtResource("2_x")
 id = &"tin_lamb_strike"
 damage = 1
 targets_monsters = true
+status = &"corroded"
+status_stacks = 1
 
 [resource]
 script = ExtResource("1_x")

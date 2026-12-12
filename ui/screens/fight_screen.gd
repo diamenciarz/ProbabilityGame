@@ -1,0 +1,618 @@
+class_name FightScreen
+extends MenuScreen
+## The fight (menus.md, Fight; docs/art/mockups/fight_hud.png). A view and
+## input layer over one core Battle: player input becomes tick-stamped
+## BattleCommands, and BattleEvents become animations, numbers and sounds.
+## Every rule, including which targets and destinations are valid, comes
+## from the core (Battle.check_command, card_targeting, move_option).
+##
+## Args: class_data (ClassData; default the session's deck or class),
+## seed (int), autoplay (bool: the batch bot plays through this screen's
+## input), quit_on_end (bool: --autoplay exits the game when the fight ends).
+
+enum Mode { IDLE, CARD, MOVE }
+
+## Real seconds between the end of the fight and the result screen.
+const END_DELAY: float = 1.5
+## Ticks run per frame while autoplaying.
+const AUTOPLAY_TICKS_PER_FRAME: int = 30
+## --autoplay gives up when nothing in the fight changes for this long.
+const WATCHDOG_SECONDS: float = 10.0
+const SFX_VOICES: int = 8
+
+var session: FightSession
+var board: BoardView
+var hud: FightHud
+var mode: Mode = Mode.IDLE
+var selected_slot: int = -1
+## Motion (or Star) face paying for the Move being aimed, or -1.
+var move_face: int = -1
+var autoplay: FightAutoplay
+var autoplay_ticks_per_frame: int = AUTOPLAY_TICKS_PER_FRAME
+var quit_on_end: bool = false
+var error_watch: ErrorWatch
+## Set once the result screen has been opened.
+var finished: bool = false
+## Sounds asked for, by file name, in order (tests read this).
+var sounds_played: PackedStringArray = PackedStringArray()
+
+var _box: SubViewportContainer
+var _sub: SubViewport
+var _end_wait: float = -1.0
+var _voices: Array[AudioStreamPlayer] = []
+var _voice: int = 0
+var _warned: Dictionary[int, bool] = {}
+var _watch_tick: int = -1
+var _watch_events: int = -1
+var _watch_ms: int = 0
+var _fitted_size: Vector2 = Vector2.ZERO
+
+
+func build() -> void:
+	var class_data: ClassData = args.get("class_data", null) as ClassData
+	if class_data == null:
+		var s: MenuSession = app.session
+		class_data = s.run_deck.to_class() if s.run_deck != null else s.chosen_class
+	if class_data == null:
+		class_data = load(FightRunner.CLASS_DIR.path_join("stoker.tres")) as ClassData
+	var rng_seed: int = int(args.get("seed", app.session.fight_seed if app.session.fight_seed >= 0 else randi()))
+	var mods: Array[ModifierData] = []
+	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods)
+	FightPalette.apply_settings(app.settings)
+	_box = SubViewportContainer.new()
+	_box.name = "BoardBox"
+	_box.stretch = true
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_box)
+	_sub = SubViewport.new()
+	_sub.name = "BoardViewport"
+	_sub.transparent_bg = false
+	_sub.handle_input_locally = false
+	_box.add_child(_sub)
+	board = BoardView.new()
+	_sub.add_child(board)
+	board.setup(session.battle, session.hero_id)
+	RenderingServer.set_default_clear_color(FightPalette.INK)
+	hud = FightHud.new()
+	add_child(hud)
+	hud.build(session.battle, session.hero(), app.codex)
+	hud.slot_pressed.connect(press_slot)
+	hud.roll_pressed.connect(press_roll)
+	hud.move_pressed.connect(func() -> void: press_move())
+	hud.face_pressed.connect(press_face)
+	for i: int in SFX_VOICES:
+		var p: AudioStreamPlayer = AudioStreamPlayer.new()
+		p.name = "Sfx%d" % i
+		add_child(p)
+		_voices.append(p)
+	if bool(args.get("autoplay", false)):
+		autoplay = FightAutoplay.new(self, BotPolicy.new(session.battle.rules, "batch"))
+	quit_on_end = bool(args.get("quit_on_end", false))
+	resized.connect(_fit)
+	_set_mode(Mode.IDLE)
+	_drain_events()
+
+
+func on_shown() -> void:
+	pass
+
+
+func _fit() -> void:
+	if size != _fitted_size and size.x > 0.0:
+		_fitted_size = size
+		board.fit_camera(size)
+
+
+# --- Frame loop ---------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if session == null:
+		return
+	_fit()
+	var b: Battle = session.battle
+	if autoplay != null:
+		for i: int in autoplay_ticks_per_frame:
+			if b.ended:
+				break
+			if not b.clock.paused:
+				autoplay.act()
+			b.step()
+	else:
+		session.advance(delta)
+	_drain_events()
+	board.refresh()
+	_update_highlights()
+	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, delta)
+	_telegraph_warnings()
+	if _end_wait >= 0.0 and not finished:
+		_end_wait -= delta if autoplay == null else END_DELAY
+		if _end_wait <= 0.0:
+			finish()
+	if quit_on_end:
+		_watchdog()
+
+
+## Runs `ticks` fight ticks at once (tests), with the same input and events
+## path as the frame loop.
+func run_ticks(ticks: int) -> void:
+	var b: Battle = session.battle
+	for i: int in ticks:
+		if b.ended:
+			break
+		if autoplay != null and not b.clock.paused:
+			autoplay.act()
+		b.step()
+		_drain_events()
+	board.refresh()
+	_update_highlights()
+	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, 0.0)
+
+
+# --- Input --------------------------------------------------------------------
+
+func _gui_input(event: InputEvent) -> void:
+	if not _accepts_input():
+		return
+	var mm: InputEventMouseMotion = event as InputEventMouseMotion
+	if mm != null:
+		board.set_hover(board.hex_at_screen(mm.position), true)
+		return
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb != null and mb.pressed:
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			click_hex(board.hex_at_screen(mb.position))
+			accept_event()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+			cancel()
+			accept_event()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _accepts_input() or not event.is_pressed() or event.is_echo():
+		return
+	for i: int in hud.slots.size():
+		if event.is_action_pressed(StringName("hand_slot_%d" % (i + 1))):
+			press_slot(i)
+			get_viewport().set_input_as_handled()
+			return
+	if event.is_action_pressed(&"roll_class_dice"):
+		press_roll(&"class_dice")
+	elif event.is_action_pressed(&"roll_satchel"):
+		press_roll(&"satchel")
+	elif event.is_action_pressed(&"step"):
+		press_move()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _accepts_input() -> bool:
+	return session != null and not finished and app != null and app.top() == self
+
+
+## Plays the card in slot `slot`, or starts aiming it.
+func press_slot(slot: int) -> void:
+	if mode == Mode.CARD and selected_slot == slot:
+		cancel()
+		return
+	var u: Unit = session.hero()
+	var t: CardTargeting = session.battle.card_targeting(u, slot)
+	if t.card == null:
+		_explain(t.reason if t.reason != "no such card" else "empty slot")
+		return
+	if not t.reason.is_empty():
+		_explain(t.reason, t.card)
+		return
+	if t.pick == CardTargeting.Pick.NONE:
+		_send(session.battle.play_command(u, slot, u.hex), t.card)
+		_set_mode(Mode.IDLE)
+		return
+	selected_slot = slot
+	_set_mode(Mode.CARD)
+
+
+## Starts aiming the hero's Move (paid by `face_uid` when given).
+func press_move(face_uid: int = -1) -> void:
+	if mode == Mode.MOVE and move_face == face_uid:
+		cancel()
+		return
+	var mo: MoveOption = session.battle.move_option(session.hero(), face_uid)
+	if not mo.reason.is_empty():
+		_explain(mo.reason)
+		return
+	move_face = face_uid
+	_set_mode(Mode.MOVE)
+
+
+func press_roll(group: StringName) -> void:
+	_send(BattleCommand.roll(session.battle.tick, session.hero_id, group))
+
+
+## A click on a Tray face: Motion moves, Ward and Star tap for Ward;
+## `alt` (right-click) on a Star moves with it instead.
+func press_face(uid: int, alt: bool) -> void:
+	var f: Face = session.hero().hero.find_face(uid)
+	if f == null:
+		return
+	if f.kind == Face.Kind.MOTION or (f.kind == Face.Kind.STAR and alt):
+		press_move(uid)
+		return
+	_send(BattleCommand.tap(session.battle.tick, session.hero_id, uid, Vector2i.ZERO, Face.Kind.WARD))
+
+
+## A click on the board while aiming.
+func click_hex(h: Vector2i) -> void:
+	var b: Battle = session.battle
+	var u: Unit = session.hero()
+	match mode:
+		Mode.CARD:
+			var card: CardData = u.hero.hand.slots[selected_slot]
+			if _send(b.play_command(u, selected_slot, h), card):
+				_set_mode(Mode.IDLE)
+		Mode.MOVE:
+			if _send(b.move_command(u, h, move_face)):
+				_set_mode(Mode.IDLE)
+		Mode.IDLE:
+			var v: Unit = b.board.unit_at(h)
+			if v != null and v.on_board():
+				hud.say(_describe(v), 3.0)
+
+
+func cancel() -> void:
+	_set_mode(Mode.IDLE)
+
+
+func _set_mode(m: Mode) -> void:
+	mode = m
+	if m != Mode.CARD:
+		selected_slot = -1
+	if m != Mode.MOVE:
+		move_face = -1
+	match m:
+		Mode.IDLE:
+			board.clear_highlights()
+			hud.say("Play a card (1-%d), roll dice (Q, E) or Move (Shift)." % hud.slots.size())
+		Mode.CARD:
+			var card: CardData = session.hero().hero.hand.slots[selected_slot]
+			var t: CardTargeting = session.battle.card_targeting(session.hero(), selected_slot)
+			var what: String = "a unit"
+			if t.pick == CardTargeting.Pick.HEX:
+				what = "an empty hex"
+			elif t.pick == CardTargeting.Pick.DIRECTION:
+				what = "a direction"
+			hud.say("%s: pick %s. Right-click cancels." % [card.display_name, what])
+		Mode.MOVE:
+			var mo: MoveOption = session.battle.move_option(session.hero(), move_face)
+			hud.say("%s%s: pick a highlighted hex. Right-click cancels." % [mo.display_name, " (paid by the tapped face)" if move_face >= 0 else ""])
+
+
+## Sends `cmd` through the core's check. Returns true if it was submitted.
+func _send(cmd: BattleCommand, card: CardData = null) -> bool:
+	var why: String = session.send(cmd)
+	if why.is_empty():
+		return true
+	_explain(why, card)
+	return false
+
+
+func _update_highlights() -> void:
+	var b: Battle = session.battle
+	var u: Unit = session.hero()
+	if mode == Mode.CARD:
+		var t: CardTargeting = b.card_targeting(u, selected_slot)
+		if t.card == null or not t.reason.is_empty():
+			_set_mode(Mode.IDLE)
+			return
+		var area: Array[Vector2i] = []
+		if board.has_hover:
+			match t.pick:
+				CardTargeting.Pick.DIRECTION:
+					if board.hover != u.hex:
+						var d: int = HexCoord.direction_between(u.hex, board.hover)
+						area.assign(t.area[d])
+				CardTargeting.Pick.UNIT, CardTargeting.Pick.HEX:
+					if t.valid_hexes.has(board.hover):
+						area.append(board.hover)
+		board.set_highlights(t.valid_hexes, area)
+	elif mode == Mode.MOVE:
+		var mo: MoveOption = b.move_option(u, move_face)
+		if not mo.reason.is_empty():
+			_set_mode(Mode.IDLE)
+			return
+		var path: Array[Vector2i] = []
+		if board.has_hover and mo.paths.has(board.hover):
+			path.assign(mo.paths[board.hover])
+		board.set_highlights(mo.destinations, path)
+
+
+## Turns a core refusal into a sentence for the player.
+func _explain(reason: String, card: CardData = null) -> void:
+	var u: Unit = session.hero()
+	var text: String = reason.capitalize()
+	if reason.begins_with("needs socket"):
+		var i: int = reason.get_slice(" ", 2).to_int()
+		var kind: String = "a matching"
+		if card != null and i < card.sockets.size():
+			kind = "a " + _socket_name(card.sockets[i])
+		elif card == null and u.hero.class_data.move != null and i < u.hero.class_data.move.sockets.size():
+			kind = "a " + _socket_name(u.hero.class_data.move.sockets[i])
+		text = "Needs %s face in the Tray. Roll your dice (Q, E)." % kind
+	else:
+		match reason:
+			"empty slot":
+				text = "That slot is empty: it draws a card when its cooldown ends."
+			"cooldown":
+				text = "Not ready yet: wait for the cooldown ring."
+			"gauge":
+				text = "Needs %s %d." % [u.hero.class_data.gauge.display_name if u.hero.class_data.gauge != null else "gauge", card.gauge_min if card != null else 0]
+			"out of range":
+				text = "Out of range%s." % ((": %s reaches %d hexes" % [card.display_name, card.range_hexes]) if card != null else "")
+			"no target":
+				text = "Pick a unit with this card."
+			"cannot target self":
+				text = "This card cannot target you."
+			"not an ally":
+				text = "Pick yourself or an ally."
+			"hex not free":
+				text = "Pick an empty street hex within range."
+			"summon cap":
+				text = "You already have as many of those as you can."
+			"cannot reach":
+				text = "No free hex beside that target to lunge to."
+			"blocked":
+				text = "Blocked: something is in the way."
+			"not in a line", "out of range ":
+				text = "Pick a hex in a straight line from you."
+			"nowhere to go":
+				text = "Nowhere to move to."
+			"cannot move":
+				text = "Something stops you moving."
+			"face cannot be tapped":
+				text = "Only Motion, Ward and Star faces can be tapped. Others fill card sockets."
+			"no dice":
+				text = "That group has no dice."
+			"paused":
+				text = "The fight is paused."
+			"downed":
+				text = "You are downed."
+	hud.say(text, 2.5)
+
+
+func _socket_name(s: SocketData) -> String:
+	match s.kind:
+		SocketData.Kind.PIPS:
+			return "Pips" + (" %d+" % s.min_pips if s.min_pips > 0 else "")
+		SocketData.Kind.ESSENCE:
+			return (String(s.element).capitalize() + " Essence") if s.element != &"" else "Essence"
+		SocketData.Kind.MOTION:
+			return "Motion"
+		SocketData.Kind.WARD:
+			return "Ward"
+		SocketData.Kind.STAR:
+			return "Star"
+		SocketData.Kind.CRACK:
+			return "Crack"
+	return "matching"
+
+
+func _describe(v: Unit) -> String:
+	var n: String = String(v.name).capitalize()
+	if v.enemy != null:
+		n = v.enemy.display_name
+	elif v.hero != null:
+		n = v.hero.class_data.display_name
+	elif v.summon != null:
+		n = v.summon.display_name
+	var text: String = "%s: %d / %d HP" % [n, v.hp, v.max_hp]
+	for it: Intent in session.battle.live_intents_of(v):
+		text += ", intent %d damage" % it.damage
+	return text
+
+
+# --- Events -------------------------------------------------------------------
+
+func _drain_events() -> void:
+	for e: BattleEvent in session.take_events():
+		_on_event(e)
+
+
+func _on_event(e: BattleEvent) -> void:
+	var T := BattleEvent.Type
+	var hero: int = session.hero_id
+	match e.type:
+		T.DAMAGE:
+			var target: Unit = session.battle.unit(e.target)
+			var source: Unit = session.battle.unit(e.actor)
+			var v: UnitView = board.view_of(e.target)
+			if v != null:
+				v.play(&"hit")
+			var friendly: bool = source != null and target != null and source != target and source.team == target.team and target.team == Unit.Team.HEROES
+			var text: String = "-%d" % e.amount
+			if e.detail.begins_with("absorbed="):
+				text += " (%s blocked)" % e.detail.trim_prefix("absorbed=")
+			if friendly:
+				text = "FRIENDLY FIRE " + text
+			var col: Color = FightPalette.HOSTILE if target != null and target.team == Unit.Team.HEROES else FightPalette.BONE
+			board.float_text(e.target, text, col, "damage_number_boosted" if friendly else "damage_number_plain", friendly)
+			board.vfx("hit_spark", board.unit_position(e.target))
+			if target != null and target.is_hero():
+				play_sfx("hero_hurt")
+			else:
+				play_sfx("hit_heavy" if e.amount >= 5 else "hit_light")
+		T.HEAL:
+			board.float_text(e.target, "+%d" % e.amount, FightPalette.HEAL)
+			board.vfx("heal_pop", board.unit_position(e.target))
+		T.WARD_GAINED:
+			board.float_text(e.target, "+%d Ward" % e.amount, FightPalette.WARD)
+		T.CARD_PLAYED:
+			var v: UnitView = board.view_of(e.actor)
+			if v != null:
+				v.play(&"attack")
+			board.vfx("card_play_flash", board.unit_position(e.actor))
+			play_sfx("card_play")
+		T.CARD_DRAWN:
+			if e.actor == hero and session.battle.tick > 0:
+				hud.pop_slot(e.amount)
+				play_sfx("slot_draw_pop")
+		T.VOLLEY:
+			board.volley_badge(e.target, e.detail.to_int(), e.amount)
+			play_sfx("volley_x3" if e.detail.to_int() >= 3 else "volley_x2")
+		T.DICE_ROLLED:
+			play_sfx("dice_roll")
+		T.FACE_ADDED:
+			if e.actor == hero:
+				play_sfx("dice_land")
+		T.MOVED:
+			board.vfx("step_dust", FightPalette.hex_center(e.hex))
+		T.CLASS_MOVE:
+			var dust: String = "butter_glide" if e.key == &"butter_glide" else "dash_trail"
+			for h: Vector2i in e.hexes:
+				board.vfx(dust, FightPalette.hex_center(h))
+		T.SKIDDED:
+			board.vfx("enemy_skid", FightPalette.hex_center(e.hex))
+		T.BUMPED:
+			board.vfx("skid_collision", board.unit_position(e.actor))
+		T.TELEGRAPH_RESOLVED:
+			board.impact(e.hexes)
+			var v: UnitView = board.view_of(e.actor)
+			if v != null:
+				v.play(&"attack")
+			play_sfx("enemy_strike")
+		T.STATUS_APPLIED:
+			var sd: StatusData = session.battle.rules.status(e.key)
+			board.vfx("status_puff", board.unit_position(e.target), FightPalette.element(sd.element if sd != null else &""))
+		T.UNIT_DIED:
+			board.vfx("death_puff", board.unit_position(e.target))
+			play_sfx("enemy_death")
+		T.SURFACED:
+			board.refresh()
+			board.vfx("teleport_blink_in", board.unit_position(e.target))
+		T.SUMMONED:
+			board.refresh()
+			board.vfx("swap_flash", board.unit_position(e.target))
+		T.DOWNED:
+			if e.target == hero:
+				hud.say("You are downed!", 3.0)
+		T.BELL:
+			play_sfx("bell_toll")
+		T.COMMAND_REJECTED:
+			if e.actor == hero:
+				_explain(e.detail)
+		T.BATTLE_ENDED:
+			play_sfx("win_sting" if e.key == &"win" else "lose_sting")
+			_set_mode(Mode.IDLE)
+			_end_wait = END_DELAY
+
+
+func _telegraph_warnings() -> void:
+	var b: Battle = session.battle
+	for it: Intent in b.intents:
+		if _warned.has(it.uid):
+			continue
+		var owner: Unit = b.unit(it.owner_id)
+		if owner == null or owner.team != Unit.Team.MONSTERS:
+			continue
+		if b.intent_due_tick(it) - b.tick <= b.rules.tick_rate:
+			_warned[it.uid] = true
+			play_sfx("enemy_telegraph_warn")
+
+
+func play_sfx(file: String) -> void:
+	sounds_played.append(file)
+	var stream: AudioStream = AssetLookup.sfx(file)
+	if stream == null or _voices.is_empty() or autoplay != null:
+		return
+	var p: AudioStreamPlayer = _voices[_voice]
+	_voice = (_voice + 1) % _voices.size()
+	p.stream = stream
+	p.play()
+
+
+# --- Pause --------------------------------------------------------------------
+
+## Esc and P/Start: freeze the fight (core PAUSE) and open the pause menu.
+func open_pause() -> void:
+	if finished or session.battle.ended:
+		return
+	if mode != Mode.IDLE:
+		cancel()
+		return
+	session.pause()
+	app.push(&"pause_menu", {"on_resume": resume_fight})
+
+
+## Called by the pause menu's Resume: the core counts the resume countdown
+## down while the clock stays frozen.
+func resume_fight() -> void:
+	session.resume()
+
+
+func on_pause_pressed() -> bool:
+	open_pause()
+	return true
+
+
+func handle_back() -> bool:
+	open_pause()
+	return true
+
+
+# --- End ----------------------------------------------------------------------
+
+## Opens the win or lose screen with the fight's stats.
+func finish() -> void:
+	if finished:
+		return
+	finished = true
+	var stats: Dictionary = session.stats()
+	var won: bool = stats["outcome"] == "win"
+	_record_sightings(won)
+	var result_args: Dictionary = {"stats": stats, "quick": app.session.quick_fight, "class_name": session.hero().hero.class_data.display_name}
+	app.pop()
+	app.push(&"fight_result", result_args)
+	if quit_on_end:
+		_quit(0)
+
+
+func _record_sightings(won: bool) -> void:
+	if not won:
+		return
+	var enc: CodexEntry = app.codex.get_entry("encounter/" + session.battle.setup.encounter.id)
+	var keys: PackedStringArray = PackedStringArray()
+	if enc != null:
+		keys.append(enc.key)
+		keys.append_array(enc.links.get("Enemies", PackedStringArray()))
+	for k: String in keys:
+		var before: UnlockState.State = app.codex.state_of(k)
+		app.unlocks.record_sighting(k)
+		if app.codex.state_of(k) != before and not app.session.unlocks_gained.has(k):
+			app.session.unlocks_gained.append(k)
+	if not keys.is_empty() and app.unlocks_path != "":
+		app.save_unlocks()
+
+
+func _watchdog() -> void:
+	var b: Battle = session.battle
+	var now: int = Time.get_ticks_msec()
+	if b.tick != _watch_tick or b.events.size() != _watch_events:
+		_watch_tick = b.tick
+		_watch_events = b.events.size()
+		_watch_ms = now
+	elif float(now - _watch_ms) / 1000.0 > WATCHDOG_SECONDS:
+		printerr("autoplay: no change in the fight for %d s at tick %d" % [int(WATCHDOG_SECONDS), b.tick])
+		_quit(3)
+	if error_watch != null and error_watch.errors > 0:
+		printerr("autoplay: script error: " + error_watch.first)
+		_quit(2)
+
+
+func _quit(code: int) -> void:
+	if code == 0 and error_watch != null and error_watch.errors > 0:
+		printerr("autoplay: %d error(s), first: %s" % [error_watch.errors, error_watch.first])
+		code = 2
+	if code == 0:
+		var s: Dictionary = session.stats()
+		print("autoplay: %s in %.1f s, HP lost %d, cards %d, Volleys %d" % [s["outcome"], float(s["seconds"]), int(s["hp_lost"]), int(s["cards_played"]), int(s["volleys"])])
+	quit_on_end = false
+	get_tree().quit(code)

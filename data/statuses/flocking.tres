@@ -7,3 +7,6 @@ script = ExtResource("1_x")
 id = &"flocking"
 display_name = "Flocking"
 harmful = false
+flock_min_adjacent = 2
+flock_damage = 2
+flock_no_bump = true

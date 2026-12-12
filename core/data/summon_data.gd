@@ -12,3 +12,8 @@ extends Resource
 @export var cap: int = 1
 ## Declared every Bell. Null for objects that do not attack.
 @export var intent: IntentData
+## Each Bell, every ally adjacent to it heals this much (Simmer's cauldron).
+@export var bell_heal_adjacent_allies: int = 0
+## Each Bell, every hero adjacent to it gains this many Essence faces of the
+## element socketed when it was placed.
+@export var bell_faces_adjacent_heroes: int = 0

@@ -11,6 +11,12 @@ var _units: Dictionary[Vector2i, Unit] = {}
 var terrain: Dictionary[Vector2i, StatusData] = {}
 var terrain_bells: Dictionary[Vector2i, int] = {}
 var _hex_list: Array[Vector2i] = []
+## Butter (core rules 8.1): hex -> Bells left, hex -> hero who laid it,
+## hex -> laying order (oldest melts first when a hero runs over the cap).
+var butter: Dictionary[Vector2i, int] = {}
+var butter_owner: Dictionary[Vector2i, int] = {}
+var butter_order: Dictionary[Vector2i, int] = {}
+var _parents: Dictionary[Vector2i, Vector2i] = {}
 
 
 func _init(p_arena: ArenaData) -> void:
@@ -86,20 +92,34 @@ func is_free(u: Unit, h: Vector2i) -> bool:
 
 
 ## Hexes `u` can reach within `steps` moves, with the step count, BFS order.
-func reachable(u: Unit, steps: int) -> Dictionary[Vector2i, int]:
+## `avoid_butter` keeps the search off butter hexes (monsters, core rules 8.1).
+## The search's parent links are kept for path_to().
+func reachable(u: Unit, steps: int, avoid_butter: bool = false) -> Dictionary[Vector2i, int]:
 	var seen: Dictionary[Vector2i, int] = {u.hex: 0}
+	_parents = {}
 	var frontier: Array[Vector2i] = [u.hex]
 	for d: int in range(1, steps + 1):
 		var next: Array[Vector2i] = []
 		for h: Vector2i in frontier:
 			for i: int in 6:
 				var n: Vector2i = h + HexCoord.DIRECTIONS[i]
-				if seen.has(n) or not is_free(u, n):
+				if seen.has(n) or not is_free(u, n) or (avoid_butter and butter.has(n)):
 					continue
 				seen[n] = d
+				_parents[n] = h
 				next.append(n)
 		frontier = next
 	return seen
+
+
+## Path from the last reachable() origin to `dest`, origin excluded.
+func path_to(dest: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var h: Vector2i = dest
+	while _parents.has(h):
+		out.push_front(h)
+		h = _parents[h]
+	return out
 
 
 ## Nearest free hex for `u` to stand on, searching outwards from `h`.
@@ -119,6 +139,33 @@ func nearest_free(u: Unit, h: Vector2i, want_street: bool) -> Vector2i:
 			best_d = d
 			best = c
 	return best
+
+
+## The butter trail connected to `h` (empty if `h` has none).
+func butter_trail(h: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if not butter.has(h):
+		return out
+	out.append(h)
+	var i: int = 0
+	while i < out.size():
+		for d: int in 6:
+			var n: Vector2i = out[i] + HexCoord.DIRECTIONS[d]
+			if butter.has(n) and not out.has(n):
+				out.append(n)
+		i += 1
+	return out
+
+
+## Direction 0..5 if `to` lies on a straight line from `from`, else -1.
+static func line_direction(from: Vector2i, to: Vector2i) -> int:
+	var dist: int = HexCoord.distance_v(from, to)
+	if dist == 0:
+		return -1
+	for d: int in 6:
+		if from + HexCoord.DIRECTIONS[d] * dist == to:
+			return d
+	return -1
 
 
 ## Hexes from `origin` along `direction` for up to `length`, stopping at walls.

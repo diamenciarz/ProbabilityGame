@@ -34,6 +34,8 @@ enum Target {
 ## CALLS: summon placed on the target hex.
 @export var summon: SummonData
 ## The card's listed Workshop upgrade (null = use a generic upgrade).
+## Drawback keywords (core rules 5.8), at most 2.
+@export var drawbacks: Array[DrawbackData] = []
 @export var upgrade: CardData
 @export var icon: Texture2D
 

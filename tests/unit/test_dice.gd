@@ -120,7 +120,7 @@ func test_tapping_motion_steps_without_using_step() -> void:
 	var f: Face = b.give_face(u, Face.Kind.MOTION)
 	BF.act(b, BattleCommand.tap(0, u.id, f.uid, Vector2i(0, 1)))
 	assert_eq(u.hex, Vector2i(0, 1))
-	assert_true(u.hero.group(&"step").is_ready())
+	assert_true(u.hero.group(&"move").is_ready())
 	assert_eq(u.hero.tray.size(), 0)
 
 

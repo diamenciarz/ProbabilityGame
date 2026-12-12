@@ -3,7 +3,7 @@ extends RefCounted
 ## A player intent sent into a Battle. `tick` is when it should resolve;
 ## commands stamped in the past resolve on the current tick.
 
-enum Type { ROLL_DICE, PLAY_CARD, STEP, TAP_FACE, REVIVE, PAUSE, RESUME }
+enum Type { ROLL_DICE, PLAY_CARD, STEP, TAP_FACE, REVIVE, PAUSE, RESUME, MOVE }
 
 var type: Type = Type.STEP
 var tick: int = 0
@@ -23,6 +23,7 @@ var direction: int = 0
 ## PLAY_CARD: explicit face per socket (-1 = leave empty). Empty array = auto-fill.
 var face_uids: PackedInt32Array = PackedInt32Array()
 ## TAP_FACE: the face, and for a Star which face it becomes.
+## MOVE: the face paying the Move's cost (-1 = pick one, else the fallback).
 var face_uid: int = -1
 var star_as: Face.Kind = Face.Kind.WARD
 ## PAUSE and RESUME: player id of the sender (checked against the host).
@@ -56,6 +57,18 @@ static func step_to(t: int, actor: int, hex: Vector2i) -> BattleCommand:
 	c.tick = t
 	c.actor_id = actor
 	c.target_hex = hex
+	return c
+
+
+## The class Move: `hex` is where the hero ends up (Butter Glide: any hex of
+## the line, which runs from the hero through `hex`).
+static func move(t: int, actor: int, hex: Vector2i, cost_face: int = -1) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.MOVE
+	c.tick = t
+	c.actor_id = actor
+	c.target_hex = hex
+	c.face_uid = cost_face
 	return c
 
 

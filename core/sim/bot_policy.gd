@@ -5,7 +5,8 @@ extends RefCounted
 ## Every tick, for each hero it controls: dodge telegraphs it has had time to
 ## see (aim time from the rules), roll ready dice groups at once, play cards
 ## by the simulation play rule (core rules 16.3) without hitting allies, and
-## step towards the nearest monster when nothing is in reach.
+## step towards the nearest monster when nothing is in reach. A class with its
+## own Move (core rules 3.1) uses it instead of the step.
 
 var aim_ticks: int = 30
 ## Play policies: batch (core rules 16.3, holds cards for Volleys), keep1
@@ -51,14 +52,29 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	var h: HeroState = u.hero
 	var t: int = b.tick
 	var moved: bool = false
-	if danger.has(u.hex):
+	var own_move: MoveData = h.class_data.move
+	if danger.has(u.hex) and own_move != null:
+		var motion_face: Face = _face_of(h, Face.Kind.MOTION)
+		if motion_face != null or h.group(&"move").is_ready():
+			var dest: Vector2i = _move_dest(b, u, own_move, danger, true)
+			if dest != u.hex:
+				if motion_face != null:
+					out.append(BattleCommand.tap(t, u.id, motion_face.uid, dest, Face.Kind.MOTION))
+				else:
+					out.append(BattleCommand.move(t, u.id, dest))
+				moved = true
+		if not moved:
+			var ward_face: Face = _face_of(h, Face.Kind.WARD)
+			if ward_face != null:
+				out.append(BattleCommand.tap(t, u.id, ward_face.uid))
+	elif danger.has(u.hex):
 		var safe: Vector2i = _safe_neighbor(b, u, danger)
 		if safe != u.hex:
 			var motion: Face = _face_of(h, Face.Kind.MOTION)
 			if motion != null:
 				out.append(BattleCommand.tap(t, u.id, motion.uid, safe, Face.Kind.MOTION))
 				moved = true
-			elif h.group(&"step").is_ready():
+			elif h.group(&"move").is_ready():
 				out.append(BattleCommand.step_to(t, u.id, safe))
 				moved = true
 		if not moved:
@@ -78,7 +94,13 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	var cards: Array[BattleCommand] = _best_cards(b, u)
 	var played: bool = not cards.is_empty()
 	out.append_array(cards)
-	if not played and h.group(&"step").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
+	if not played and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
+		if own_move != null:
+			if not _any_in_reach(b, u, 2):
+				var glide: Vector2i = _move_dest(b, u, own_move, danger, false)
+				if glide != u.hex:
+					out.append(BattleCommand.move(t, u.id, glide))
+			return
 		var dest: Vector2i = _step_toward_monsters(b, u, danger)
 		if dest != u.hex:
 			out.append(BattleCommand.step_to(t, u.id, dest))
@@ -110,6 +132,30 @@ func _safe_neighbor(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Ve
 		if d < best_d:
 			best_d = d
 			best = n
+	return best
+
+
+## Butter Glide destination: a free hex on one of the six lines, out of
+## danger, as close as possible to 2 hexes from the nearest monster (in
+## reach of Ladle Lob and Three-Course Supper). `escape` accepts any safe
+## hex; otherwise the hex must bring the hero closer.
+func _move_dest(b: Battle, u: Unit, md: MoveData, danger: Dictionary[Vector2i, int], escape: bool) -> Vector2i:
+	var foes: Array[Unit] = b.monsters()
+	if foes.is_empty():
+		return u.hex
+	var best: Vector2i = u.hex
+	var best_score: int = 1000000 if escape else absi(_nearest_distance(u.hex, foes) - 2)
+	for dir: int in 6:
+		for k: int in range(1, md.range_hexes + 1):
+			var h: Vector2i = u.hex + HexCoord.DIRECTIONS[dir] * k
+			if not b.board.is_free(u, h) or b.board.is_water(h):
+				break
+			if danger.has(h):
+				continue
+			var score: int = absi(_nearest_distance(h, foes) - 2)
+			if score < best_score:
+				best_score = score
+				best = h
 	return best
 
 
@@ -169,9 +215,14 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 		if not b.can_play(u, card):
 			continue
 		if card.group == CardData.Group.RITES:
-			if card.rite_status != null and u.has_status(card.rite_status.id):
+			if _rite_running(u, card):
 				continue
-			return [BattleCommand.play(b.tick, u.id, card.id, u.id)]
+			if card.target == CardData.Target.SELF:
+				return [BattleCommand.play(b.tick, u.id, card.id, u.id)]
+			var rite_plan: Array = _plan(b, u, card)
+			if not rite_plan.is_empty():
+				return [rite_plan[1]]
+			continue
 		ready.append(card)
 	if mode == "asap":
 		var all: Array[BattleCommand] = []
@@ -215,6 +266,19 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	if ready.size() < batch_cards and hand.locked_count() > 0 and not _telegraph_landing(b, u):
 		return []
 	return _volley(b, u, ready)
+
+
+func _tends_allies(card: CardData) -> bool:
+	return card.summon != null and (card.summon.bell_heal_adjacent_allies > 0 or card.summon.bell_faces_adjacent_heroes > 0)
+
+
+func _rite_running(u: Unit, card: CardData) -> bool:
+	if card.rite_status != null and u.has_status(card.rite_status.id):
+		return true
+	for rec: HeroState.RiteRecord in u.hero.rites:
+		if rec.card_id == card.id:
+			return true
+	return false
 
 
 ## True if a live intent covering the hero lands within the batch time.
@@ -371,6 +435,8 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 				if HexCoord.distance_v(u.hex, n) > card.range_hexes or b.board.cell(n) != Board.Cell.STREET or b.board.unit_at(n) != null:
 					continue
 				var d: int = _nearest_distance(n, foes)
+				if _tends_allies(card):
+					d = -d  # support objects go on the side away from monsters
 				if d < best_d:
 					best_d = d
 					best_hex = n

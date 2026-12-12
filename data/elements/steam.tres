@@ -8,3 +8,4 @@ script = ExtResource("1_r6kxv")
 id = &"steam"
 display_name = "Steam"
 status = ExtResource("2_jwqih")
+melts_butter = true

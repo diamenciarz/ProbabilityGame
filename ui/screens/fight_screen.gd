@@ -4,7 +4,8 @@ extends MenuScreen
 ## input layer over one core Battle: player input becomes tick-stamped
 ## BattleCommands, and BattleEvents become animations, numbers and sounds.
 ## Every rule, including which targets and destinations are valid, comes
-## from the core (Battle.check_command, card_targeting, move_option).
+## from the core (Battle.check_command, card_targeting, aim_preview,
+## move_option).
 ##
 ## Args: class_data (ClassData; default the session's deck or class),
 ## seed (int), autoplay (bool: the batch bot plays through this screen's
@@ -21,12 +22,20 @@ const WATCHDOG_SECONDS: float = 10.0
 const SFX_VOICES: int = 8
 
 var session: FightSession
+## The juice layer (docs/campaign/first-night.md section 1): hit-stop, shake,
+## numbers, pops and layered sound. Null only before build().
+var feel: GameFeel
 var board: BoardView
 var hud: FightHud
 var mode: Mode = Mode.IDLE
 var selected_slot: int = -1
 ## Motion (or Star) face paying for the Move being aimed, or -1.
 var move_face: int = -1
+## The core's preview of the card being aimed (or of a hovered card that
+## plays at once), or null.
+var preview: AimPreview
+var show_drawbacks: bool = true
+var show_ally_hits: bool = true
 var autoplay: FightAutoplay
 var autoplay_ticks_per_frame: int = AUTOPLAY_TICKS_PER_FRAME
 var quit_on_end: bool = false
@@ -57,8 +66,17 @@ func build() -> void:
 		class_data = load(FightRunner.CLASS_DIR.path_join("stoker.tres")) as ClassData
 	var rng_seed: int = int(args.get("seed", app.session.fight_seed if app.session.fight_seed >= 0 else randi()))
 	var mods: Array[ModifierData] = []
-	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods)
+	var encounter: EncounterData = null
+	var rules: RulesData = null
+	var run: CampaignRun = app.session.campaign
+	if run != null and run.phase == CampaignRun.Phase.TIDE:
+		encounter = run.current_encounter()
+		rules = run.adjusted_rules(load(FightSession.RULES_PATH) as RulesData)
+	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules)
 	FightPalette.apply_settings(app.settings)
+	if app.settings != null:
+		show_drawbacks = app.settings.get_bool("gameplay", "drawback_previews")
+		show_ally_hits = app.settings.get_bool("gameplay", "ally_hit_warnings")
 	_box = SubViewportContainer.new()
 	_box.name = "BoardBox"
 	_box.stretch = true
@@ -88,6 +106,11 @@ func build() -> void:
 		_voices.append(p)
 	if bool(args.get("autoplay", false)):
 		autoplay = FightAutoplay.new(self, BotPolicy.new(session.battle.rules, "batch"))
+	feel = GameFeel.new()
+	feel.name = "GameFeel"
+	add_child(feel)
+	feel.attach(board, hud, session.battle, session.hero_id, app.settings)
+	feel.muted = autoplay != null
 	quit_on_end = bool(args.get("quit_on_end", false))
 	resized.connect(_fit)
 	_set_mode(Mode.IDLE)
@@ -123,7 +146,7 @@ func _process(delta: float) -> void:
 	_drain_events()
 	board.refresh()
 	_update_highlights()
-	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, delta)
+	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, delta, preview if show_drawbacks else null)
 	_telegraph_warnings()
 	if _end_wait >= 0.0 and not finished:
 		_end_wait -= delta if autoplay == null else END_DELAY
@@ -146,7 +169,7 @@ func run_ticks(ticks: int) -> void:
 		_drain_events()
 	board.refresh()
 	_update_highlights()
-	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, 0.0)
+	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, 0.0, preview if show_drawbacks else null)
 
 
 # --- Input --------------------------------------------------------------------
@@ -296,25 +319,32 @@ func _send(cmd: BattleCommand, card: CardData = null) -> bool:
 	return false
 
 
+## Highlights and the aiming preview, all from core queries: card_targeting
+## for the hexes to pick, aim_preview for what the play at the pointer would
+## hit, the allies it would hurt and what its drawbacks would cost.
 func _update_highlights() -> void:
 	var b: Battle = session.battle
 	var u: Unit = session.hero()
+	preview = null
 	if mode == Mode.CARD:
 		var t: CardTargeting = b.card_targeting(u, selected_slot)
 		if t.card == null or not t.reason.is_empty():
 			_set_mode(Mode.IDLE)
 			return
-		var area: Array[Vector2i] = []
-		if board.has_hover:
-			match t.pick:
-				CardTargeting.Pick.DIRECTION:
-					if board.hover != u.hex:
-						var d: int = HexCoord.direction_between(u.hex, board.hover)
-						area.assign(t.area[d])
-				CardTargeting.Pick.UNIT, CardTargeting.Pick.HEX:
-					if t.valid_hexes.has(board.hover):
-						area.append(board.hover)
-		board.set_highlights(t.valid_hexes, area)
+		preview = b.aim_preview(u, selected_slot, board.hover if board.has_hover else u.hex)
+		board.set_preview(t.valid_hexes, preview, show_ally_hits, show_drawbacks)
+	elif mode == Mode.IDLE and hud.hovered_slot >= 0 and hud.hovered_slot < u.hero.hand.slots.size():
+		# A card that plays at once (self, radius, adjacent) is previewed
+		# while the pointer is on its slot.
+		var ht: CardTargeting = b.card_targeting(u, hud.hovered_slot)
+		if ht.card != null and ht.pick == CardTargeting.Pick.NONE:
+			preview = b.aim_preview(u, hud.hovered_slot, u.hex)
+			board.set_preview([], preview, show_ally_hits, show_drawbacks)
+		else:
+			board.clear_highlights()
+	elif mode == Mode.IDLE:
+		if not board.area_hexes.is_empty() or not board.kick_path.is_empty():
+			board.clear_highlights()
 	elif mode == Mode.MOVE:
 		var mo: MoveOption = b.move_option(u, move_face)
 		if not mo.reason.is_empty():
@@ -405,8 +435,12 @@ func _describe(v: Unit) -> String:
 	elif v.summon != null:
 		n = v.summon.display_name
 	var text: String = "%s: %d / %d HP" % [n, v.hp, v.max_hp]
+	if v.riposte != null:
+		text += ", Riposte (card hits are parried, you take %d)" % v.riposte.parry_damage
+	if v.shell > 0:
+		text += ", Barnacle shell %d" % v.shell
 	for it: Intent in session.battle.live_intents_of(v):
-		text += ", intent %d damage" % it.damage
+		text += ", %sintent %d damage" % ["Dread " if it.data.dread else "", it.damage]
 	return text
 
 
@@ -414,6 +448,8 @@ func _describe(v: Unit) -> String:
 
 func _drain_events() -> void:
 	for e: BattleEvent in session.take_events():
+		if feel != null:
+			feel.on_event(e)
 		_on_event(e)
 
 
@@ -434,7 +470,8 @@ func _on_event(e: BattleEvent) -> void:
 			if friendly:
 				text = "FRIENDLY FIRE " + text
 			var col: Color = FightPalette.HOSTILE if target != null and target.team == Unit.Team.HEROES else FightPalette.BONE
-			board.float_text(e.target, text, col, "damage_number_boosted" if friendly else "damage_number_plain", friendly)
+			if friendly or feel == null or not feel.show_damage(e):
+				board.float_text(e.target, text, col, "damage_number_boosted" if friendly else "damage_number_plain", friendly)
 			board.vfx("hit_spark", board.unit_position(e.target))
 			if target != null and target.is_hero():
 				play_sfx("hero_hurt")
@@ -473,12 +510,45 @@ func _on_event(e: BattleEvent) -> void:
 			board.vfx("enemy_skid", FightPalette.hex_center(e.hex))
 		T.BUMPED:
 			board.vfx("skid_collision", board.unit_position(e.actor))
+		T.TELEGRAPH_STARTED:
+			if e.detail.contains("dread"):
+				play_sfx("dread_warn")
+		T.PHASE_CHANGED:
+			board.float_text(e.actor, "Phase", FightPalette.BONE)
+		T.FLED:
+			board.float_text(e.target, "Fled", FightPalette.BONE)
 		T.TELEGRAPH_RESOLVED:
 			board.impact(e.hexes)
 			var v: UnitView = board.view_of(e.actor)
 			if v != null:
 				v.play(&"attack")
-			play_sfx("enemy_strike")
+			play_sfx("dread_impact" if e.detail == "dread" else "enemy_strike")
+		T.STAGGERED:
+			board.float_text(e.target, "STAGGERED +%.0f s" % (float(e.amount) / float(session.battle.rules.tick_rate)), FightPalette.HOSTILE, "damage_number_boosted", true)
+			play_sfx("dread/stagger")
+			if e.target == hero:
+				hud.say("Staggered! Your cards and dice are 2 s slower.", 3.0)
+		T.BRACED:
+			board.float_text(e.target, "Braced", FightPalette.WARD)
+			play_sfx("dread/brace")
+		T.RIPOSTE_RAISED:
+			board.float_text(e.actor, "Riposte", FightPalette.HOSTILE)
+			board.vfx("guards/riposte_raise", board.unit_position(e.actor))
+			play_sfx("guards/riposte_raise")
+		T.PARRIED:
+			board.float_text(e.actor, "Parried", FightPalette.HOSTILE, "damage_number_boosted", true)
+			board.vfx("guards/riposte_parry", board.unit_position(e.actor))
+			play_sfx("guards/riposte_parry")
+			if e.target == hero:
+				hud.say("Parried! Don't hit a monster in Riposte: move it or hit something else.", 3.0)
+		T.SHELL_ABSORBED:
+			board.float_text(e.target, "Shell -%d" % e.amount, FightPalette.BRASS)
+			board.vfx("guards/barnacle_absorb", board.unit_position(e.target))
+			play_sfx("guards/barnacle_absorb")
+		T.SHELL_BROKEN:
+			board.float_text(e.target, "Shell broken", FightPalette.LAMP, "damage_number_boosted", true)
+			board.vfx("guards/barnacle_break", board.unit_position(e.target))
+			play_sfx("guards/barnacle_break")
 		T.STATUS_APPLIED:
 			var sd: StatusData = session.battle.rules.status(e.key)
 			board.vfx("status_puff", board.unit_position(e.target), FightPalette.element(sd.element if sd != null else &""))
@@ -510,16 +580,18 @@ func _telegraph_warnings() -> void:
 	for it: Intent in b.intents:
 		if _warned.has(it.uid):
 			continue
-		var owner: Unit = b.unit(it.owner_id)
-		if owner == null or owner.team != Unit.Team.MONSTERS:
+		if not b.hostile(it):
 			continue
 		if b.intent_due_tick(it) - b.tick <= b.rules.tick_rate:
 			_warned[it.uid] = true
-			play_sfx("enemy_telegraph_warn")
+			play_sfx("dread_warn" if it.data.dread else "enemy_telegraph_warn")
 
 
 func play_sfx(file: String) -> void:
 	sounds_played.append(file)
+	if feel != null:
+		feel.play_sound(file)
+		return
 	var stream: AudioStream = AssetLookup.sfx(file)
 	if stream == null or _voices.is_empty() or autoplay != null:
 		return

@@ -38,11 +38,15 @@ const DEFAULTS: Dictionary = {
 		"high_contrast_hud": false, "subtitles": true, "reduced_motion": false,
 	},
 	"gameplay": {
-		"answer_volley_previews": true, "damage_numbers": true, "ally_hit_warnings": true,
+		"answer_volley_previews": true, "drawback_previews": true, "damage_numbers": true, "ally_hit_warnings": true,
 		"auto_fill_sockets": true,
 	},
 	"network": {
 		"default_port": 24600, "player_name": "Player", "recent_addresses": [],
+	},
+	## release_url "" means the public releases repo (docs/versioning.md).
+	"updates": {
+		"check_on_launch": true, "release_url": "",
 	},
 }
 

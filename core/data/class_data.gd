@@ -13,6 +13,11 @@ extends Resource
 @export var push_immune: bool = false
 ## May stand in canal hexes and takes no canal damage.
 @export var canal_walker: bool = false
+## Fine Print: hexes within which this class sees the intent a monster
+## plans to declare at the next Bell. 0 means the class has none.
+@export var fine_print_range: int = 0
+## Resonance: seconds removed from the Satchel cooldown at every Bell. 0 = off.
+@export var resonance_seconds: float = 0.0
 ## Hand slots (keepsakes included).
 @export var hand_size: int = 5
 ## Keepsake cards: each fills one hand slot permanently and returns to it
@@ -23,3 +28,42 @@ extends Resource
 ## The class's own Move (core rules 3.1). Without one the hero uses the
 ## rules' step.
 @export var move: MoveData
+
+## Hero clock ids. The Move clock is always present. A dice slot is present
+## only when this class has that group.
+const MOVE_GROUP: StringName = &"move"
+const CLASS_DICE_GROUP: StringName = &"class_dice"
+const SATCHEL_GROUP: StringName = &"satchel"
+
+
+## Move, then each dice group this class actually has.
+func group_ids() -> Array[StringName]:
+	var ids: Array[StringName] = [MOVE_GROUP]
+	ids.append_array(dice_group_ids())
+	return ids
+
+
+## Dice clocks for this class, class group then Satchel.
+func dice_group_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	if class_dice != null:
+		ids.append(CLASS_DICE_GROUP)
+	if satchel_dice != null:
+		ids.append(SATCHEL_GROUP)
+	return ids
+
+
+## What a Lantern Ghost may still roll: the Satchel, when the class has one.
+func ghost_dice_groups() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	if satchel_dice != null:
+		ids.append(SATCHEL_GROUP)
+	return ids
+
+
+func dice_group(group_id: StringName) -> DiceGroupData:
+	if group_id == CLASS_DICE_GROUP:
+		return class_dice
+	if group_id == SATCHEL_GROUP:
+		return satchel_dice
+	return null

@@ -65,8 +65,9 @@ func test_each_bot_mode_is_deterministic_per_seed() -> void:
 
 
 func test_batch_reaches_more_volleys_than_asap() -> void:
-	var batch: Dictionary = FightRunner.run_batch(3, 42, {"bot": "batch"})
-	var asap: Dictionary = FightRunner.run_batch(3, 42, {"bot": "asap"})
+	# 10 fights: over 3 the Volley counts differ by a single Volley either way.
+	var batch: Dictionary = FightRunner.run_batch(10, 42, {"bot": "batch"})
+	var asap: Dictionary = FightRunner.run_batch(10, 42, {"bot": "asap"})
 	assert_gt(int(batch["summary"]["volleys"]), int(asap["summary"]["volleys"]))
 
 
@@ -74,7 +75,7 @@ func test_summary_has_per_card_stats() -> void:
 	var r: Dictionary = FightRunner.run_batch(1, 42)
 	var cards: Dictionary = r["summary"]["cards"]
 	assert_true(cards.has("shovel"))
-	for key: String in ["plays", "damage", "volleys", "volley_bonus_damage"]:
+	for key: String in ["plays", "damage", "indirect_damage", "volleys", "volley_bonus_damage"]:
 		assert_true((cards["shovel"] as Dictionary).has(key), key)
 	var hero: Dictionary = r["results"][0]["heroes"][0]
 	assert_true(hero.has("cards"))

@@ -56,7 +56,7 @@ One standard fight, solo, as the Stoker or the Kitchen Witch: **Title > Play > S
 
 Two ways to play:
 
-1. **Windows build.** Open the repository's **Actions** tab, pick the latest green **CI** run, and download the **BellAndBrine-windows** artifact at the bottom of the run page (you must be signed in to GitHub). Unzip it and run `BellAndBrine.exe`. Windows may warn that the file is from an unknown publisher: choose **More info > Run anyway**.
+1. **Windows build.** Open the repository's **Actions** tab, pick the latest green **CI** run, and download the **BellAndBrine-windows** artifact at the bottom of the run page (you must be signed in to GitHub). Unzip it and run `BellAndBrine.exe`. Builds from `main` are also published to [BellAndBrine-releases](https://github.com/diamenciarz/BellAndBrine-releases/releases/latest), and the game updates itself from there (see [docs/versioning.md](docs/versioning.md)). Windows may warn that the file is from an unknown publisher: choose **More info > Run anyway**.
 2. **From the editor.** Install [Godot 4.8-stable](https://godotengine.org/download/archive/4.8-stable/), open this folder (see [Open the project](#open-the-project)) and press **F5**.
 
 ### Controls
@@ -86,11 +86,9 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 
 **Stoker**
 
-- **Steam Dash** (the class Move) is not built. The Stoker uses the rules' **Step** instead: 1 hex, 2.5 s cooldown, no other cost. Tapping a Motion face also steps 1 hex.
-- **Shovel**: its **Enrage** drawback is not applied.
-- **Blow the Valve**: its **Recoil 1** drawback is not applied.
-- **Heat** from the Stoker (Steam Dash path, Overheat) does not melt butter. Steam hits from cards do.
-- Boiler, Overheat and Banked Coals work as written.
+- **Steam Dash** (the class Move) works as written: up to 3 hexes in a line through units, 2 damage and 1 Pressure to each, 2 Boiler or 2 HP. Tapping a Motion face dashes at once and pays instead.
+- **Heat**: the Steam Dash path melts butter, and so do Steam hits from cards and Overheat.
+- Boiler, Overheat, Banked Coals, Shovel (Enrage) and Blow the Valve (Recoil 1, after the Boiler resets, so it feeds the next one) work as written.
 
 **Kitchen Witch**
 
@@ -98,10 +96,10 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 
 **Both classes and the fight**
 
-- **Difficulty**: fights feel easy for now on purpose, until the missing signature cards and the anti-spam rules (Dread intents, Guards, drawbacks) are in the core.
-- **Enemies**: Dread intents (Stagger, Brace) and the Riposte and Barnacle guards are not in the core yet, so no enemy uses them.
+- **Dread, Stagger, Brace, Riposte and Barnacle** are live. A Dread intent Staggers a hero who is not Braced.
+- **Drawbacks** are all in the core, and the aiming preview shows what each would cost before you commit (core rules 5.8).
+- **Enemies**: the Bell-Jar Abbess uses a Slow Dread flower and Riposte after her Snap; the Dredger uses Dread Undertow and Barnacle 4; the Drowned Citizen uses Riposte when no hero is in reach; the Lamprey uses Barnacle 3.
 - **Sockets** are filled by the core's auto-fill rule (core rules 5.3); the faces a card will use are ringed in the Tray while you aim. Picking faces by hand is not in the slice.
-- **Drawback preview** while aiming (the slot a Jam would lock, the faces a Spoil would take) is not shown yet.
 - A **Star** clicked in the Tray is tapped as Ward; right-click it to Move with it.
 
 ## Run the tests
@@ -143,7 +141,7 @@ Relative `--out` paths are resolved against the project folder. `sim_out/` is gi
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It downloads Godot 4.8-stable for Linux, imports the project, typechecks every script, runs the GUT suite headless, smoke-tests the simulator and autoplays one fight through the fight screen (`--autoplay --seed 1`). A second job installs the 4.8-stable export templates, exports the **Windows Desktop** preset from `export_presets.cfg` and uploads `BellAndBrine.exe` as the **BellAndBrine-windows** artifact. Any failure fails the build.
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It downloads Godot 4.8-stable for Linux, imports the project, typechecks every script, runs the GUT suite headless, smoke-tests the simulator and autoplays one fight through the fight screen (`--autoplay --seed 1`). A second job installs the 4.8-stable export templates, exports the **Windows Desktop** preset from `export_presets.cfg` and uploads `BellAndBrine.exe` as the **BellAndBrine-windows** artifact, with the build version stamped in. On pushes to `main` it also publishes the exe and its SHA-256 as a release ([docs/versioning.md](docs/versioning.md)). Any failure fails the build.
 
 ## Layout
 

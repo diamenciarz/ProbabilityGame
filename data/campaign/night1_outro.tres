@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "The basin, calm. The party pulls the drowned bell-ringer out of the water, alive and coughing."
+caption = "The ringer kept the old Bell once. Nobody knows how long he was down there."
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "The ringer, wrapped in a blanket, pointing upriver to the brewery chimneys."
+caption = "\"I wasn't ringing it,\" he says. \"I was trying to stop it. It was answering something.\""
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "Far upriver in the Brewery Wharves, a second dark ring opens in the water, and on a rooftop a hooded figure with a tentacle arm watches."
+caption = "Somewhere upriver, another bell has started to ring."
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night1_outro"
+display_name = "Upriver"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3")])

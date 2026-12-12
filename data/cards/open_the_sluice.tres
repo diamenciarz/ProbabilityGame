@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_sluice"]
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_sluice"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="3_sluice"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
 
 [sub_resource type="Resource" id="Resource_push"]
 script = ExtResource("1_sluice")
@@ -27,14 +28,19 @@ kind = 1
 element = &"brine"
 apply_face_element = true
 
+[sub_resource type="Resource" id="Resource_drawback"]
+script = ExtResource("db_x")
+kind = 6
+
 [resource]
 script = ExtResource("3_sluice")
 id = &"open_the_sluice"
 display_name = "Open the Sluice"
-description = "Push every unit in a line of 4 one hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born pushed 2+ hexes is knocked down (its live intent is cancelled). Each [M]: +1 push. [E:Brine]: Salted."
+description = "Push every unit in a line of 4 one hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born pushed 2+ hexes is knocked down (its live intent is cancelled). Each [M]: +1 push. [E:Brine]: Salted. Kick 1."
 cooldown_seconds = 4.0
 target = 3
 range_hexes = 0
 area = 4
 effects = Array[ExtResource("1_sluice")]([SubResource("Resource_push")])
 sockets = Array[ExtResource("2_sluice")]([SubResource("Resource_m1"), SubResource("Resource_m2"), SubResource("Resource_brine")])
+drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])

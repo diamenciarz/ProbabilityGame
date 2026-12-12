@@ -174,8 +174,10 @@ def tel_outline(anchor: str, cx: float, cy: float) -> str:
                        for x, y in _edge_points(cx, cy, R - 8, 6))
         return dots
     if anchor == "ally_danger":
-        return (f'<polygon points="{hex_pts(cx, cy, R - 6)}" fill="none" stroke="{HOSTILE}" stroke-width="6"/>'
-                f'<polygon points="{hex_pts(cx, cy, R - 22)}" fill="none" stroke="{HOSTILE}" stroke-width="6"/>')
+        # Ink-backed 7 px double outline: stays 2 px on screen at 0.6x zoom (first-night.md 1.8, check 11)
+        return "".join(f'<polygon points="{hex_pts(cx, cy, R - inset)}" fill="none" stroke="{INK}" stroke-width="12"/>'
+                       f'<polygon points="{hex_pts(cx, cy, R - inset)}" fill="none" stroke="{HOSTILE}" stroke-width="7"/>'
+                       for inset in (6, 24))
     raise ValueError(anchor)
 
 

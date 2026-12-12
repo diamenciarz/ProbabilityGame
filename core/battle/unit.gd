@@ -16,6 +16,8 @@ var ward: int = 0
 var rind: int = 0
 var alive: bool = true
 var canal_born: bool = false
+## Own steps stay on canal and wellspring hexes.
+var canal_bound: bool = false
 var push_immune: bool = false
 var canal_walker: bool = false
 var move: int = 0
@@ -38,6 +40,16 @@ var bump_stacks: int = 0
 ## Enrage: extra damage on this monster's next intent to resolve.
 var enrage: int = 0
 var last_snap_bell: int = -1000
+## Guards (core rules 6.5): Riposte held until the next Bell (null = none),
+## Riposte owed at the next Bell (AFTER_SNAP), and the Barnacle shell left.
+var riposte: GuardData
+var riposte_due: bool = false
+var shell: int = 0
+var shell_guard: GuardData
+## Alternating intents: true when the alternate intent is next.
+var alternate_next: bool = false
+## Index into EnemyData.phases. 0 for a monster with no phases.
+var phase_index: int = 0
 var facing: int = 0
 
 # Heroes

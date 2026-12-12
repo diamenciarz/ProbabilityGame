@@ -5,6 +5,7 @@ const DATA_DIRS: Array[String] = [
 	"res://data/dice", "res://data/dice_groups", "res://data/cards", "res://data/classes",
 	"res://data/enemies", "res://data/encounters", "res://data/elements", "res://data/statuses",
 	"res://data/combos", "res://data/summons", "res://data/modifiers", "res://data/arenas", "res://data/rules",
+	"res://data/campaign",
 ]
 
 
@@ -41,6 +42,7 @@ func test_rules_hold_section_16_numbers() -> void:
 	assert_eq(r.step_cooldown_seconds, 2.5)
 	assert_eq(r.volley_window_seconds, 1.5)
 	assert_eq(r.volley_percents, PackedInt32Array([100, 125, 175]))
+	assert_eq(r.building_hp, 12)
 	assert_not_null(r.combo_for(&"steam", &"milk"))
 	assert_eq(r.combo_for(&"steam", &"milk").id, &"froth")
 	assert_null(r.combo_for(&"brine", &"milk"))
@@ -75,7 +77,14 @@ func test_sample_enemies_match_tiers() -> void:
 	var hp: int = 0
 	for i: int in enc.enemies.size():
 		hp += enc.enemies[i].max_hp * enc.counts[i]
-	assert_eq(hp, 106, "standard encounter totals 106 HP")
-	assert_eq(abbess.intent.damage, 9)
+	assert_eq(hp, 102, "standard encounter totals 102 HP")
+	var shell: int = 0
+	for i: int in enc.enemies.size():
+		var g: GuardData = enc.enemies[i].guard(GuardData.Kind.BARNACLE)
+		if g != null:
+			shell += g.shell * enc.counts[i]
+	assert_eq(shell, 7, "plus 7 shell (Lamprey 3, Dredger 4)")
+	assert_eq(abbess.intent.damage, 10)
+	assert_true(abbess.intent.dread)
 	assert_eq(abbess.snap_intent.damage, 5)
 	assert_eq(enc.elites_by_players, PackedInt32Array([0, 0, 1, 1, 2, 2]))

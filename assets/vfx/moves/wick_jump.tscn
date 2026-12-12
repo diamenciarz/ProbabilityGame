@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/dot_soft.svg" id="tx_dot_soft"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/spark.svg" id="tx_spark"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.8235, 0.4784, 1, 0.7882, 0.5608, 0.2275, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.8235, 0.4784, 1, 0.7882, 0.5608, 0.2275, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="WickJump" type="Node2D"]
+
+[node name="Flame" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 14
+lifetime = 0.4
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_dot_soft")
+direction = Vector2(0, -1)
+spread = 40
+gravity = Vector2(0, -300)
+initial_velocity_min = 60
+initial_velocity_max = 140
+scale_amount_min = 1
+scale_amount_max = 1.8
+color_ramp = SubResource("grad_1")
+emission_shape = 1
+emission_sphere_radius = 24
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Embers" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 10
+lifetime = 0.5
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_spark")
+direction = Vector2(0, -1)
+spread = 60
+gravity = Vector2(0, 0)
+initial_velocity_min = 200
+initial_velocity_max = 320
+scale_amount_min = 0.3
+scale_amount_max = 0.6
+color_ramp = SubResource("grad_3")
+damping_min = 300
+damping_max = 400
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_4")

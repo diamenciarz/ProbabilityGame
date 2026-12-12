@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/streak.svg" id="tx_streak"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/droplet.svg" id="tx_droplet"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.6588, 0.4784, 0.2392, 1, 0.6588, 0.4784, 0.2392, 0)
+
+[sub_resource type="Gradient" id="grad_2"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.902, 0.8784, 0.8235, 1, 0.07059, 0.2039, 0.2314, 0)
+
+[sub_resource type="Curve" id="curve_3"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="OldGloamClapper" type="Node2D"]
+
+[node name="Arc" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 14
+lifetime = 0.35
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_streak")
+direction = Vector2(1, 0)
+spread = 25
+gravity = Vector2(0, 0)
+initial_velocity_min = 500
+initial_velocity_max = 700
+scale_amount_min = 1.4
+scale_amount_max = 2
+color_ramp = SubResource("grad_1")
+particle_flag_align_y = true
+
+[node name="Spray" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 16
+lifetime = 0.5
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_droplet")
+direction = Vector2(1, -0.4)
+spread = 40
+gravity = Vector2(0, 600)
+initial_velocity_min = 240
+initial_velocity_max = 360
+scale_amount_min = 0.5
+scale_amount_max = 0.9
+color_ramp = SubResource("grad_2")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_3")

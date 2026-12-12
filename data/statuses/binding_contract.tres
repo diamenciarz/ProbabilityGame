@@ -7,3 +7,4 @@ script = ExtResource("1_x")
 id = &"binding_contract"
 display_name = "Binding Contract"
 harmful = false
+shares_damage = true

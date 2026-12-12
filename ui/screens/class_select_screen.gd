@@ -87,7 +87,10 @@ func confirm() -> void:
 	s.chosen_class = selected
 	s.local_player()["class_id"] = selected.id
 	s.run_deck = RunDeck.from_class(selected, app.rules)
-	if s.quick_fight:
+	if s.campaign != null and s.campaign.phase == CampaignRun.Phase.INTRO:
+		s.campaign.party_size = maxi(s.players.size(), 1)
+		app.push(&"story_intro", {"sequence": "intro"})
+	elif s.quick_fight:
 		app.push(&"fight")
 	else:
 		app.push(&"deck_view", {"before_fight": true})

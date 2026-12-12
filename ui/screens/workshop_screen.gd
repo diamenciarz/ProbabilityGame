@@ -108,12 +108,19 @@ func _preview(c: CardData, kind: RunDeck.Upgrade) -> void:
 
 func _remove(card_id: StringName) -> void:
 	if app.session.run_deck.remove_card(card_id):
-		app.pop()
+		_leave()
 
 
 func _upgrade(card_id: StringName, kind: RunDeck.Upgrade) -> void:
 	if app.session.run_deck.upgrade_card(card_id, kind):
-		app.pop()
+		_leave()
+
+
+func _leave() -> void:
+	var run: CampaignRun = app.session.campaign
+	if run != null and run.phase == CampaignRun.Phase.WORKSHOP and app.session.hosting:
+		run.leave_workshop()
+	app.pop()
 
 
 func has_unsaved_choice() -> bool:

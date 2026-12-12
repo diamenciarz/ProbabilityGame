@@ -30,7 +30,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** support (healing, Rind, essence supply). **Elements:** Milk, Cheese, Ferment. **HP:** 22.
 - **Dice:** Pantry, Moon d12 (Milk) + Moon d12 (Cheese) + Moon d12 (Ferment), 5 s.
 - **Trait, Larder:** your Tray holds 8 faces instead of 6.
-- **Move, Butter Glide** (3 s; costs a Milk or Cheese face, else Jam 2): lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Allies who enter butter glide along it; monsters who enter it skid until they hit something, colliding for 2, and their aimed attacks turn with the skid (core rules 8.1). Butter melts after 3 Bells, or at once under heat such as Steam. [M]: 5 hexes.
+- **Move, Butter Glide** (3 s; costs a Milk or Cheese face, else Jam 2): lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Allies who enter butter glide along it; monsters who enter it, and heroes pushed onto it, skid until they hit something, colliding for 2, and monsters' aimed attacks turn with the skid (core rules 8.1). Butter melts after 3 Bells, or at once under heat such as Steam. [M]: 5 hexes.
 - **Hand:** 5 slots. Why: counter space: ingredients wait in hand for the right recipe.
 - **Keepsake:** Simmer (Rites). Why: the cauldron is always on the fire, and every meal depends on it.
 - **Active, Ladle Lob** (Arts, 3 s): throw stew at a unit up to 3 hexes away: 2 damage (an ally is not damaged). Up to two [E] sockets: applies each element in turn; a Milk or Cheese face also butters the target's hex. **If the first Essence is a combo's primer and the second its detonator, the combo fires from this single card.**
@@ -74,12 +74,12 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** intent control. **Elements:** Ink, Brine. **HP:** 18.
 - **Dice:** Seal, Moon d12 (Ink) × 2 + Brass d6 (Brine), 5 s. Chance of an Ink face or Star on a roll: 66%.
-- **Trait, Fine Print:** for monsters within 3 hexes you see, faintly, the intent they currently plan to declare at the next Bell. It can still change if the board changes before then.
+- **Trait, Fine Print:** for monsters within 3 hexes you see, faintly, the intent they currently plan to declare at the next Bell. It can still change if the board changes before then. The range is from you to where the monster stands now, and only while you can act. Nothing is shown when that monster will not declare: its live intent outlasts the next Bell, it will take Riposte, or no hero is free of its Dread. The faint picture is the declaration it would make on the hex it means to reach, with the damage it would declare. It does not play out a butter skid, and it does not apply the damage or push of an intent that resolves on that same Bell.
 - **Move, Substitution** (4 s; an Ink face, else Recoil 2): swap places with an ally, summon or object within 4, or a monster within 2. The other unit takes your place in every telegraph, so a monster swapped into another's attack is a Turnabout, and an ally swapped carelessly takes your hit. [M]: +2 range.
 - **Hand:** 4 slots. Why: a slim case, one clause always on top; the Notary wins with a few precise edits, not volume.
 - **Keepsake:** Amend the Clause (Arts). Why: redirecting an intent is the class; it must be there when the right telegraph appears.
 - **Active, Amend the Clause** (Arts, 5 s). Blot a monster within 4 hexes and choose the rotation (60° either way). The amended intent deals +2 damage to every monster it hits, and if it hits one the Notary gains a Star. [E:Ink] or [P] 4+: up to 120°; [E:Ink] also Exposes the target. **Enrage** (the Blotted monster).
-- **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]. Bind two monsters within 4 hexes: whenever one takes damage, the other takes the same (no chains). [E:Brine]: both are Salted. **Jam 3.**
+- **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]. Bind a monster within 4 hexes and the monster nearest it (also within 4): whenever one takes damage, the other takes the same (no chains). [E:Brine]: both are Salted. **Jam 3.**
 - **Combo, Countersigned** (Calls, 10 s). Needs [E:Ink] and [P]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). **Recoil 2.**
 - **Also in the pool:** Quill Flick (Arts, 3.5 s): 1 damage at range 3; [P] adds pips; [E] applies.
 - **Plays differently:** barely damages anything. Wins by editing telegraphs so the monsters fight each other, and is the party's Turnabout engine.
@@ -105,7 +105,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** tank and burst. **Elements:** Steam, Rust. **HP:** 32.
 - **Dice:** Firebox, Witchbone d10 (Steam) × 2 + Cog d4, 5 s.
-- **Trait, Boiler:** a gauge from 0 to 10. +1 per point of HP you lose (damage stopped by Ward does not count, nor does Overheat's own damage). Your Cracks add 2 to the Boiler instead of causing Backlash. At 10 you **Overheat**: 6 damage to every adjacent unit, 3 to yourself, Boiler to 0.
+- **Trait, Boiler:** a gauge from 0 to 10. +1 per point of HP you lose (damage stopped by Ward does not count, nor does Overheat's own damage). Your Cracks add 2 to the Boiler instead of causing Backlash. At 10 you **Overheat**: 6 damage to every adjacent unit, 3 to yourself, Boiler to 0. The blast melts the butter on your hex and the six adjacent hexes.
 - **Move, Steam Dash** (4 s; 2 Boiler, or 2 HP when the Boiler is below 2): dash up to 3 hexes in a straight line through units; each takes 2 damage and 1 Pressure, allies included. The dash melts butter. [E:Steam]: +1 Pressure.
 - **Hand:** 4 slots. Why: two hands and a shovel; short, brutal cards come back fast.
 - **Keepsakes:** Shovel (Arts) and Blow the Valve (Calls). Why: Boiler management needs a guaranteed hit and a guaranteed release valve, or the Stoker cooks the party.
@@ -135,13 +135,13 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** swarm summoner. **Elements:** Rust, Steam. **HP:** 18.
 - **Dice:** Flock, Cog d4 × 3 + Copper d8 (Rust), 6 s. Rich in Motion faces (expected 0.875 per roll).
-- **Trait, Flock:** you can have up to 5 lambs. When a lamb dies, a Motion face drops into your Tray.
+- **Trait, Flock:** you can have up to 5 lambs. When a lamb is killed, a Motion face drops into your Tray. A lamb that runs out of Bells does not, and a downed or ghost shepherd gains none.
 - **Move, Shepherd's Crook** (3 s; that lamb loses 1 Bell): swap places with one of your lambs within 5; the lamb takes your place in every telegraph. With no lamb: 1 hex and Spoil 1. [M]: range 7.
 - **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
 - **Keepsake:** Whistle (Arts). Why: the whistle hangs on a lanyard; the flock is chaos without it.
 - **Summon, Wind a Lamb** (Calls, 6 s): a tin lamb (3 HP, lasts 5 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units. **Spoil 1** (the lamb is built from scrap).
-- **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump.
-- **Passive, Flocking** (Rites, 10 s, lasts 3 Bells): lambs adjacent to 2 or more other lambs take no Bump damage and nibble for 2. [E:Rust]: nibbles apply Corroded 2. **Jam 3.**
+- **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 1 damage.
+- **Passive, Flocking** (Rites, 10 s, lasts 3 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 2. [E:Rust]: nibbles apply Corroded 2. **Jam 3.**
 - **Plays differently:** controls five bodies at once, body-blocks telegraphs with lambs, and stacks Corroded so the rest of the party hits harder.
 
 ## 9. Underwriter
@@ -165,7 +165,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** risk bruiser. **Elements:** Ink, Ferment. **HP:** 24.
 - **Dice:** Undertow, Witchbone d10 (Ink) + Witchbone d10 (Ferment) + Bent Coin, 5 s. At least one Crack on 68% of rolls.
-- **Trait, Corruption:** a gauge from 0 to 10. Each Crack you roll adds 1 Corruption instead of Backlash and stays in your Tray. Every 2 Corruption gives +1 damage on your Arts. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest unit, 6 damage, ally or enemy) and cannot act until it resolves. Then Corruption returns to 0.
+- **Trait, Corruption:** a gauge from 0 to 10. Each Crack you roll adds 1 Corruption instead of Backlash and stays in your Tray. Every 2 Corruption gives +1 damage on your Arts. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest enemy, 6 damage to enemies only) and cannot act until it resolves. Then Corruption returns to 0.
 - **Move, Drag Under** (3 s; Corruption +1): sink and surface on a free hex within 4 that is canal, beside the canal, or beside a Proving unit, which gains 1 Proving. [M]: range 6.
 - **Hand:** 4 slots. Why: the canal took half of them: fewer cards, harder hits.
 - **Keepsake:** none, fully drawn. Why: the deep gives what it wants, when it wants.

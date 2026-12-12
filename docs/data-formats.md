@@ -20,9 +20,11 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/combos/` | `ComboData` | Element combos. |
 | `data/moves/` | `MoveData` | Class Moves (core rules 3.1). |
 | `data/enemies/` | `EnemyData` | Monsters and elites. |
+| `data/guards/` | `GuardData` | Riposte and Barnacle guards (core rules 6.5). |
 | `data/summons/` | `SummonData` | Units and objects placed by cards. |
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
 | `data/arenas/` | `ArenaData` | Hex maps. |
+| `data/campaign/` | `NightData` and the resources it points at | A campaign night: district map, tide list, reward pool, story sequences. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
 | `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
@@ -36,7 +38,8 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 - **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent; `volley_window_seconds` (1.5) and `volley_percents` (100, 125, 175: damage and healing percent by position in a Volley, the last entry for every later card); the sim bot's play policies: `bot_batch_cards` and `bot_batch_telegraph_seconds` (batch), `bot_keep_ready` and `bot_keep_extra_from_hand` (keep1).
 - **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
 - **Pause**: `resume_countdown_seconds` (1.0).
-- **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers, `combo_detonation_damage` (2, dealt by every combo before its effect).
+- **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers, `combo_detonation_damage` (2, dealt by every combo before its effect), `building_hp` (12, the HP of each building hex).
+- **Dread** (core rules 6.4, 12.1): `stagger_seconds` (2.0), `brace_ward` (4) and `brace_damage_percent` (50); the Leviathan Surge: `surge_intent` (Slow Dread 7-hex flower, 8 damage), `surge_every_bells` (6) and `surge_from_fathom` (1).
 - **Butter** (core rules 8.1): `butter_bells` (3), `butter_max_hexes` (8 per hero; laying more melts the oldest), `skid_max_hexes` (5) and `skid_collision_damage` (2).
 - **Downed**: bleed-out Bells, revive time and HP, Ghost Satchel cooldown, Last Breath.
 - **Elements**: `elements`, `combos`, and `extra_statuses` (statuses not owned by an element).
@@ -79,6 +82,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `target` | `Target` | `SELF` (with a chosen direction for cards that need one, such as Whistle), `UNIT`, `ALLY_OR_SELF`, `LINE`, `RADIUS`, `ADJACENT`, `EMPTY_HEX` (for a 2-hex object, the second hex goes on the chosen side, preferring hexes beside the player) or `HEX` (any hex in range; a card that floods needs a street hex beside a canal). A Rite aimed at a hex runs on its player. |
 | `range_hexes` | `int` | Range in hexes. |
 | `area` | `int` | Line length or radius for `LINE` and `RADIUS`. |
+| `second_monster` | `bool` | `UNIT` cards: also target the monster nearest the chosen one within `range_hexes` of the player (lowest id on a tie). The card cannot be played without one (Binding Contract). |
 | `gauge_min` | `int` | Gauge needed to play. |
 | `effects` | `Array[EffectData]` | What the card does. |
 | `sockets` | `Array[SocketData]` | Dice sockets; how dice modify the card. |
@@ -113,16 +117,19 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 
 ### DrawbackData
 
-`core/data/drawback_data.gd`, embedded in cards and Moves: `kind` and `amount`.
+`core/data/drawback_data.gd`, embedded in cards and Moves: `kind`, `amount` and, for Exhaust, `element`. Recoil and Kick are paid after the card resolves; the others as it is played.
 
 | Kind | Effect |
 | --- | --- |
 | `SPOIL` | After the sockets are filled, the `amount` oldest Tray faces are discarded. |
 | `JAM` | The next hand slot to the right (the last slot jams the first) is locked for at least `amount` seconds; its card stays. A Move's Jam falls on the first slot. |
 | `ENRAGE` | Each monster the card hits gains `amount` on its next intent to resolve. A cancelled intent clears it. |
-| `RECOIL` | The player takes `amount` damage; Ward and Rind absorb it. |
+| `RECOIL` | The player takes `amount` damage; Ward and Rind absorb it, including Ward the card itself gave. |
 | `EXHAUST` | The class group's die attuned to `element` sits out that group's next roll. |
 | `CORRUPTION` | The player's gauge rises by `amount`. |
+| `KICK` | The player is pushed `amount` hexes directly away from the target: back along a line card's direction, or away from the unit or hex it was aimed at. Bump and canal rules apply. |
+
+Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its `DOUBLE_OR_NOTHING` effect), not a `DrawbackData`, because it only applies on tails.
 
 ### EffectData
 
@@ -139,10 +146,12 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 | `tray_size` | `int` | Tray size override (0 uses the rules value). |
 | `gauge` | `GaugeData` | Optional class gauge. |
 | `push_immune`, `canal_walker` | `bool` | Class trait flags. |
+| `fine_print_range` | `int` | Hexes within which the class sees the intent a monster plans to declare at the next Bell (0 = none). The Notary's is 3. |
+| `resonance_seconds` | `float` | Seconds removed from the Satchel cooldown at every Bell (Resonance). 0 means the trait is off. |
 | `hand_size` | `int` | Number of hand slots (4–6). |
 | `keepsakes` | `Array[CardData]` | Up to 2 cards that always return to their own slot. |
 | `deck` | `Array[CardData]` | The starting deck the other slots draw from. |
-| `move` | `MoveData` | The class's own Move. A class without one uses the rules' step. |
+| `move` | `MoveData` | The class's own Move. Every class in `data/classes/` has one; a class without one (test heroes) uses the rules' step. |
 
 ### MoveData
 
@@ -150,43 +159,88 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 
 | Field | Meaning |
 | --- | --- |
-| `verb` | `GLIDE`: lay a straight line of hexes starting at an adjacent hex and glide to any free hex of it. The line stops at walls and water, and the hexes up to the destination must be empty. |
-| `range_hexes` | Length of the line. A filled socket's `bonus_area` lengthens it. |
+| `verb` | The shape of the Move (below). |
+| `range_hexes` | Main reach. A filled socket's `bonus_area` adds to it (for `JUMP` and `CROOK` it adds to `anchor_range` instead). |
+| `fallback_range_hexes` | Reach by any free path when the verb's condition is not met: no anchor summon in reach, off the beat, or on the street for a swim. |
 | `cooldown_seconds` | The Move clock (hero group `move`). |
-| `cost_elements`, `cost_star` | The Move costs one Essence face of these elements. A Star pays only when the player picks it. |
-| `fallback_drawbacks` | Paid when no face pays. |
-| `lays_butter` | The line becomes butter (core rules 8.1). |
-| `sockets` | Sockets as on cards. Auto-fill never spends a Star on a Move. |
+| `cost_elements`, `cost_any_face`, `cost_star` | The Move costs one Essence face of these elements, or any face but a Blank. A Star pays only when the player picks it (`cost_any_face` also takes a Star when no other face is left). |
+| `fallback_drawbacks` | Paid when the Move has a face cost and no face pays, or when the verb falls back. |
+| `drawbacks` | Paid on every Move (Lock Swim's Jam, Drag Under's Corruption). |
+| `gauge_cost`, `hp_cost_if_gauge_short` | Gauge points spent, or this much HP when the gauge is short (Steam Dash). |
+| `anchor_summon`, `anchor_range` | The summon id the verb uses (lamp, cheese wheel, tin lamb) and how far it may be. |
+| `anchor_hp_cost`, `anchor_bells_cost` | What the anchor loses, after the Move. |
+| `costs_satchel_roll` | The Satchel group goes on its cooldown without rolling. |
+| `swap_monster_range` | `SWAP`: reach for monsters (`range_hexes` is for everything else). |
+| `beat_window_seconds` | `BEAT`: seconds after a Bell that count as on the beat. |
+| `lays_butter`, `melts_butter` | The path becomes butter, or its butter melts (core rules 8.1). |
+| `path_damage`, `path_status`, `path_status_stacks` | Hits every unit on the path, allies included, as a hero's card hit (Duet applies, allies take the friendly share). |
+| `strike_damage`, `strike_damage_per_hex`, `strike_damage_percent`, `strike_status` | `RIDE`: the struck unit takes (base + per hex rolled) × percent / 100 and gains the status. |
+| `landing_status` | `SINK`: may surface beside a unit with this status, and each such unit beside the landing hex gains 1 stack. |
+| `sockets` | Sockets as on cards. Auto-fill never spends a Star on a Move. A socket's `effects` land on every unit the Move hits; `waives_move_cost` skips the anchor cost and `drawbacks`. |
+
+| Verb | Shape |
+| --- | --- |
+| `GLIDE` | A straight line from an adjacent hex, stopping at walls and water; glide to any hex of it with empty hexes up to there. |
+| `JUMP` | A free hex beside one of your anchors; the path is the straight hex line crossed. |
+| `SWIM` | From a canal hex, through connected canal; Canal-born units on the way are pushed 1 aside (Bump applies). Otherwise the fallback reach. |
+| `SWAP` | Trade hexes with an ally, summon or object, or a monster in its own range. Two-hex objects cannot be swapped. A monster swapped into another monster's intent counts as redirected by you. |
+| `BEAT` | Any free path within the reach on the beat, else the fallback reach. |
+| `DASH` | A straight line through units, ending on a free hex. |
+| `RIDE` | An adjacent anchor rolls away from you until it would hit a unit, wall or water, or reaches its range; you end on the hex behind it. |
+| `CROOK` | Trade hexes with one of your anchors. |
+| `LEAP` | Any free hex within reach. Unless a Star paid, a coin toss on tails lands on a random free hex beside it. |
+| `SINK` | A free hex within reach that is canal, beside the canal, or beside a unit with `landing_status`. |
 
 A tapped Motion face makes the Move at once: it ignores the Move clock and pays instead of the cost.
 
 ### GaugeData
 
-`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit, hitting anyone, cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points.
+`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets; `at_max_melts_butter` also melts butter on the hero's hex and the six adjacent hexes, which is Overheat), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit, hitting anyone (the nearest enemy, and never hitting allies, when the intent has `spares_allies`), cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points.
 
 ## Elements, statuses and combos
 
 - **ElementData** (`data/elements/`): `status` (the status the element applies), `ally_heal` and `ally_rind` (the effect on an ally hero instead).
-- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell, and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction, cooldown speed, heal per Bell, damage dealt bonus and terrain rules. Statuses on a player can also change their summons (`summon_radius_bonus` and `summon_extra_status` for lamps, the `flock_*` fields for Flocking: summons beside enough of their own kind ignore Bumps and attack harder), add a status to every unit their cards damage (`hits_apply_status`), or heal them when a unit with a given status dies nearby (`heal_on_death_of`). Each flag is documented in the script.
+- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell, and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction, cooldown speed, heal per Bell, damage dealt bonus and terrain rules. Statuses on a player can also change their summons (`summon_radius_bonus` and `summon_extra_status` for lamps, the `flock_*` fields for Flocking: summons beside enough of their own kind ignore Bumps and attack harder), add a status to every unit their cards damage (`hits_apply_status`), or heal them when a unit with a given status dies nearby (`heal_on_death_of`). `shares_damage` binds the two units a Rite applies it to: damage dealt to one is dealt to the other, without chains (Binding Contract). Each flag is documented in the script.
 - **ElementData** also has `melts_butter` (heat: a hit of the element melts butter on the hex; Steam).
 - **ComboData** (`data/combos/`): `primer` (the element whose lasting status must be on the target), `detonator` (the element of the hit that fires it), `keeps` (statuses left after the combo) and `effects`. A detonator landing first just applies its status, and a primer landing after it fizzles (`COMBO_FIZZLED`).
 
 ## Enemies, summons and encounters
 
-- **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`, and a `status` with `status_stacks` applied to every unit hit (a lamb's Corroded). Objects that block lines stop aimed intents behind them.
-- **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `elite`, `intent` and `snap_intent`.
-- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed). Lamps use `bell_status_monsters` within `bell_status_radius` (applied after statuses tick, so it lasts to the next Bell) and `melts_butter_adjacent`. Objects can span 2 hexes with one HP pool (`span`), block lines (`blocks_lines`), hit adjacent monsters when placed (`land_damage_adjacent_monsters`), and punish units bumped into them (`bump_extra_damage`, `bump_status`, `bump_status_stacks`).
-- **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use.
-- **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `wellsprings`, `hero_spawns` and `monster_spawns`.
+- **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`, and a `status` with `status_stacks` applied to every unit hit (a lamb's Corroded). `dread` makes it a Dread intent (core rules 6.4): a hero it hits is Staggered unless braced, and a Dread intent is never placed over a hero another Dread intent already targets. `centre_on_hero` makes a marked intent centre on a hero's hex. Objects that block lines stop aimed intents behind them. A building hex stops an aimed intent and is hit. A wall does not stop a monster's aimed offsets.
+- **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `canal_bound` (own movement stays on canal and wellspring hexes), `elite`, `boss`, `intent`, `snap_intent`, an optional `alternate_intent` (the monster alternates `intent` and it, starting with `intent`; the Dredger's Rake and Undertow; if the alternate is a Dread intent with no free hero in range, it uses `intent` that Bell), `guards`, `start_statuses` with parallel `start_status_stacks` (applied when the monster is placed; the Brinebloat's Proving 2), and `phases` (bosses only; while set, each phase supplies the intent, alternate, snap and guards). A boss's `threat` is 0: it is not bought from the mix.
+- **BossPhaseData** (embedded on a boss): `hp_below_percent` (the phase is active once `hp * 100 < percent * max_hp`), `intent`, `alternate_intent`, `snap_intent`, `guards`, `opening_intent` (declared at the break, from the boss's current hex), `adds` and `seal_wellsprings`. A break cancels the live intent, replaces the guards (a phase with no Barnacle clears the shell), and plays every crossed notch in order. Damage past a notch is kept. A hit that reaches 0 HP kills the boss and does not open another phase. A Snap does not advance the alternation. A break on a Bell uses the intent's normal warning; a break between Bells is due one Bell later, so the warning stays at least that long. An opening Dread intent centres on the highest-HP hero who is not already under Dread, clamped into `marked_range`.
+- **BossAddsData** (embedded on a phase): `enemies`, `threat_percent` of the 1-player add budget, and either `every_bells` / `first_bell` / `batch` (Spawnlings: 2 at Bells 3, 6, 9, …) or `surface_bells` (spread from the phase break). One enemy type spends as many as its threat divides. Several types split the share into equal threat: the greatest total at most half the share that every type's threat divides. Threat that split does not spend rounds up to one Spawnling. The last phase that has adds receives whatever earlier phases did not take. That 1-player list is repeated once per player. At most 4 + 2N adds are alive at once; the rest stay queued until one dies. `seal_wellsprings` drops adds that have not surfaced.
+- **GuardData** (`data/guards/`): `kind` (`RIPOSTE` or `BARNACLE`). Riposte: `when` (`NO_HERO_IN_REACH`: taken at step 7 instead of an intent when no hero is in reach of the monster's intent after it moves; `AFTER_SNAP`: taken at the first Bell after its Snap resolves) and `parry_damage` (2). Barnacle: `shell` (shell points at spawn, or when a boss phase grants it), `reflect_damage` (1, for a hit the shell absorbs entirely) and `break_damage` (4, a single hit that breaks the whole shell). Pushes and pulls that move the monster, Bumps and skid collisions also break the shell. `riposte_unreached` (Drowned Citizen), `riposte_after_snap` (Bell-Jar Abbess and Old Gloam's last phase), `barnacle_3` (Lamprey), `barnacle_4` (Dredger) and `barnacle_6` (Old Gloam's Cracked phase).
+- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed). Lamps use `bell_status_monsters` within `bell_status_radius` (applied after statuses tick, so it lasts to the next Bell) and `melts_butter_adjacent`. Objects can span 2 hexes with one HP pool (`span`), block lines (`blocks_lines`), hit adjacent monsters when placed (`land_damage_adjacent_monsters`), and punish units bumped into them (`bump_extra_damage`, `bump_status`, `bump_status_stacks`). `on_death_faces` of kind `on_death_face` go to the owner's Tray when the summon is killed (once, even if it spans 2 hexes). Running out of Bells does not grant them, and a downed or ghost owner gains none. The tin lamb grants 1 Motion face.
+- **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use. `exact_mix`, when set, keeps `counts` as the 1-player mix and scales them only by the party threat multiplier and Fathom, instead of filling the standard threat budget. Campaign tides set it. A boss fight sets `boss` and `add_threat_percent` instead of the mix: the boss is on the board at Bell 0. That percent of the 1-player threat (Fathom applied, the party threat curve not applied) is spent on the adds named by its phases, and the resulting list is repeated once per player. `sim_runner` selects one with `--encounter id`.
+- **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `buildings`, `wellsprings`, `hero_spawns` and `monster_spawns`. A hex in `buildings` is a building even if it is also listed as a wall. Each building hex blocks movement and lines and starts the fight at `building_hp`. The three Lockhaven arenas each list a line of 3 building hexes on the rim behind the hero spawns.
 - **ModifierData** (`data/modifiers/`): `kind` (`OMEN`, `EASING`, `BURDEN`, `BOON`), `reward_percent`, and the rule overrides it applies (Bell length, game speed, cooldown percent, max HP percent, revive rules, friendly damage and others).
 
 ## Between-fight decks
 
-`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and Satchel die swaps go through it.
+`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and Satchel die swaps go through it. A campaign etching replaces one face on a Satchel die in this copy.
+
+## Campaign nights
+
+Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one night and points at the other resources, so adding a tide or a relic is a data edit.
+
+| Resource | Script | Role |
+| --- | --- | --- |
+| `DistrictMapData` | `district_map_data.gd` | The district. `nodes` play in order. |
+| `MapNodeData` | `map_node_data.gd` | A stop: `kind` (`FIGHT`, `WORKSHOP`, `BOSS`), `building`, `threat_percent`, `arena`, `tide_ids`, `blurb`. |
+| `TideListData` | `tide_list_data.gd` | The night's tides, plus `fallback_from` / `fallback_to` enemy ids. |
+| `TideData` | `tide_data.gd` | One tide at 1 player: `enemy_ids`, `counts`, `threat`, `max_bells`, `lesson`. |
+| `RewardPoolData` | `reward_pool_data.gd` | `bands`, `relics`, `etchings`. |
+| `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards, Satchel dice, etchings and relics are offered, and how many of each. |
+| `RelicData` | `relic_data.gd` | `effect` (`volley_window_seconds`, `answer_ward_face`, `turnabout_stars`, `first_crack_star`, `bump_bonus`, `duet_bonus`), `amount` or `seconds`, `party_only`. |
+| `EtchingData` | `etching_data.gd` | `remove_faces`, `add_face`, `allowed_dice` (empty means any Satchel die). |
+| `StorySequenceData` | `story_sequence_data.gd` | Intro, approach or outro. `panels` are `StoryPanelData` (`picture`, `caption`). |
+
+`tallow_reach.tres` is the Night 1 map. `night1_tides.tres` is the tide list. `night1_rewards.tres` is the reward pool. `night1.tres` ties them to `night1_intro.tres`, `night1_approach.tres` and `night1_outro.tres`.
 
 ## Tests
 
-`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid starter deck, and finishes a sim fight.
+`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid starter deck, and finishes a sim fight. `tests/unit/test_buildings.gd` checks building HP, intent damage, an aimed line stopping on a building and passing a wall, the marked tie-break, a loss felling standing buildings, and a win saving the ones still up.
 
 ## LoreData
 

@@ -18,6 +18,10 @@ var hero_hp_text: Label
 var hero_extra: Label
 var bell_dial: BellDial
 var hint: Label
+## Drawback lines for the card being aimed (Battle.aim_preview).
+var drawback_box: VBoxContainer
+## Hand slot under the pointer, or -1.
+var hovered_slot: int = -1
 var countdown: Label
 var deck_label: Label
 var move_button: Button
@@ -79,7 +83,7 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	left.position = Vector2(24, -430)
 	left.custom_minimum_size = Vector2(250, 0)
 	add_child(left)
-	for gid: StringName in HeroState.DICE_GROUPS:
+	for gid: StringName in h.dice_group_ids():
 		var dg: DiceGroupData = h.dice_group_data(gid)
 		if dg == null:
 			continue
@@ -125,6 +129,10 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 		sv.slot = i
 		sv.key_text = str(i + 1)
 		sv.pressed.connect(func() -> void: slot_pressed.emit(i))
+		sv.mouse_entered.connect(func() -> void: hovered_slot = i)
+		sv.mouse_exited.connect(func() -> void:
+			if hovered_slot == i:
+				hovered_slot = -1)
 		hand_row.add_child(sv)
 		slots.append(sv)
 	deck_label = UiKit.dim("")
@@ -141,6 +149,14 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hint)
+	drawback_box = UiKit.vbox(2)
+	drawback_box.name = "DrawbackPreview"
+	drawback_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	drawback_box.position = Vector2(-600, -380)
+	drawback_box.size = Vector2(1200, 80)
+	drawback_box.alignment = BoxContainer.ALIGNMENT_END
+	drawback_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(drawback_box)
 	countdown = UiKit.header("")
 	countdown.name = "Countdown"
 	countdown.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -197,7 +213,8 @@ func say(text: String, seconds: float = 0.0) -> void:
 
 
 ## Updates every widget from the Battle.
-func update_from(session: FightSession, selected_slot: int, move_mode: bool, move_face: int, delta: float) -> void:
+## `preview` is the aimed card's preview, or null when nothing is aimed.
+func update_from(session: FightSession, selected_slot: int, move_mode: bool, move_face: int, delta: float, preview: AimPreview = null) -> void:
 	_clock += delta
 	if _clock >= _hint_until and hint.text != _hint_sticky:
 		hint.text = _hint_sticky
@@ -245,6 +262,18 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		tray_box.add_child(fv)
 		faces.append(fv)
 	var targeting: CardTargeting = b.card_targeting(u, selected_slot) if selected_slot >= 0 else null
+	var spoil: Array[int] = []
+	var jam_slot: int = -1
+	var jam_secs: float = 0.0
+	if preview != null:
+		var sc: AimPreview.DrawbackCost = preview.cost_of(DrawbackData.Kind.SPOIL)
+		if sc != null:
+			spoil = sc.spoil_faces
+		var jc: AimPreview.DrawbackCost = preview.cost_of(DrawbackData.Kind.JAM)
+		if jc != null and not jc.free:
+			jam_slot = jc.jam_slot
+			jam_secs = jc.jam_seconds
+	show_drawbacks(preview)
 	for i: int in faces.size():
 		var fv: FaceView = faces[i]
 		fv.visible = i < h.tray.size()
@@ -253,7 +282,7 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		var f: Face = h.tray[i]
 		var life: float = clampf(float(f.expires_tick - b.tick) / float(maxi(f.expires_tick - f.added_tick, 1)), 0.0, 1.0)
 		var marked: bool = (targeting != null and targeting.fills.has(f)) or f.uid == move_face
-		fv.show_face(f, life, marked)
+		fv.show_face(f, life, marked, spoil.has(f.uid))
 		fv.tooltip_text = _face_tooltip(f)
 	# Hand.
 	for i: int in slots.size():
@@ -270,7 +299,7 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 				full = maxf(last.cooldown_seconds, secs)
 		var frac: float = clampf(secs / full, 0.0, 1.0) if full > 0.0 else 0.0
 		var playable: bool = card != null and g.is_ready()
-		slots[i].show_state(card, h.hand.keepsake_of[i] != null, secs, frac, playable, i == selected_slot)
+		slots[i].show_state(card, h.hand.keepsake_of[i] != null, secs, frac, playable, i == selected_slot, jam_secs if i == jam_slot else 0.0)
 		slots[i].tooltip_text = card_tooltip(card if card != null else h.hand.keepsake_of[i])
 	deck_label.text = "Deck %d   Discard %d" % [h.hand.pile.size(), h.hand.discard.size()]
 	# Resume countdown (the core holds the clock until it runs out).
@@ -304,6 +333,48 @@ func _on_face_input(event: InputEvent, fv: FaceView) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT:
 		face_pressed.emit(fv.uid, mb.button_index == MOUSE_BUTTON_RIGHT)
 		accept_event()
+
+
+## One line per drawback of the previewed card, with its keyword icon: red
+## when it would cost something now, green when it would cost nothing.
+func show_drawbacks(preview: AimPreview) -> void:
+	var lines: Array[AimPreview.DrawbackCost] = []
+	if preview != null:
+		lines = preview.drawbacks
+	var key: String = str(preview.reflected_damage) if preview != null else ""
+	for c: AimPreview.DrawbackCost in lines:
+		key += "%s|%s;" % [c.text, c.free]
+	if drawback_box.get_meta(&"key", "") == key:
+		return
+	drawback_box.set_meta(&"key", key)
+	for n: Node in drawback_box.get_children():
+		drawback_box.remove_child(n)
+		n.queue_free()
+	if preview != null and preview.reflected_damage > 0:
+		var g: Label = UiKit.label("Guard: you take %d back." % preview.reflected_damage)
+		g.name = "GuardReflect"
+		g.add_theme_color_override(&"font_color", FightPalette.HOSTILE.lightened(0.2))
+		g.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		drawback_box.add_child(g)
+	for c: AimPreview.DrawbackCost in lines:
+		var row: HBoxContainer = UiKit.hbox(8)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var word: String = String(DrawbackData.Kind.keys()[c.data.kind]).to_lower()
+		var tex: Texture2D = AssetLookup.hud("drawback_icon_" + word)
+		if tex != null:
+			var icon: TextureRect = TextureRect.new()
+			icon.texture = tex
+			icon.custom_minimum_size = Vector2(32, 32)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(icon)
+		var l: Label = UiKit.label(c.text)
+		l.name = "Drawback_" + word
+		l.add_theme_color_override(&"font_color", FightPalette.HEAL if c.free else FightPalette.HOSTILE.lightened(0.2))
+		row.add_child(l)
+		drawback_box.add_child(row)
 
 
 ## The draw pop on slot `i`.

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/move_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="4_x"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_x")
+kind = 2
+bonus_area = 2
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("2_x")
+kind = 0
+amount = 1
+
+[resource]
+script = ExtResource("3_x")
+id = &"shepherds_crook"
+display_name = "Shepherd's Crook"
+description = "Swap places with one of your lambs within 5; the lamb takes your place in every telegraph and loses 1 Bell. With no lamb: 1 hex and Spoil 1. [M]: range 7."
+verb = 7
+range_hexes = 1
+cooldown_seconds = 3.0
+fallback_drawbacks = Array[ExtResource("2_x")]([SubResource("Resource_2")])
+anchor_bells_cost = 1
+anchor_range = 5
+anchor_summon = &"tin_lamb"
+sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])

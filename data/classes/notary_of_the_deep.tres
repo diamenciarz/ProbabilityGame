@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/cards/jab.tres" id="9_x"]
 [ext_resource type="Resource" path="res://data/cards/lunge.tres" id="10_x"]
 [ext_resource type="Resource" path="res://data/cards/brace.tres" id="11_x"]
+[ext_resource type="Resource" path="res://data/moves/substitution.tres" id="90_move"]
 
 [resource]
 script = ExtResource("2_x")
@@ -20,5 +21,7 @@ max_hp = 18
 class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
 hand_size = 4
+fine_print_range = 3
 keepsakes = Array[ExtResource("1_x")]([ExtResource("5_x")])
 deck = Array[ExtResource("1_x")]([ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("11_x")])
+move = ExtResource("90_move")

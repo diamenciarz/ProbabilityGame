@@ -17,10 +17,15 @@ var player_index: int = 0
 var title: String = ""
 var hp: int = 1
 var max_hp: int = 1
+## Boss phase thresholds, as fractions of the HP bar (65% and 30% for Old Gloam).
+var phase_notches: PackedFloat32Array = PackedFloat32Array()
 var ward: int = 0
 var status_text: String = ""
 var downed: bool = false
 var dead: bool = false
+## Guards (core rules 6.5): Riposte held, Barnacle shell left.
+var riposte: bool = false
+var shell: int = 0
 var sprite: AnimatedSprite2D
 var _shape_colour: Color = FightPalette.BONE
 var _flash: float = 0.0
@@ -60,10 +65,17 @@ func setup(u: Unit, frames: SpriteFrames) -> void:
 
 ## Copies what the view shows from the unit.
 func sync(u: Unit) -> void:
-	var changed: bool = hp != u.hp or max_hp != u.max_hp or ward != u.ward
+	var changed: bool = hp != u.hp or max_hp != u.max_hp or ward != u.ward or riposte != (u.riposte != null) or shell != u.shell
+	riposte = u.riposte != null
+	shell = u.shell
 	hp = maxi(u.hp, 0)
 	max_hp = u.max_hp
 	ward = u.ward
+	phase_notches = PackedFloat32Array()
+	if u.enemy != null:
+		for phase: BossPhaseData in u.enemy.phases:
+			if phase.hp_below_percent < 100:
+				phase_notches.append(float(phase.hp_below_percent) / 100.0)
 	var parts: PackedStringArray = PackedStringArray()
 	for id: StringName in u.statuses:
 		var inst: StatusInstance = u.statuses[id]
@@ -147,6 +159,9 @@ func _draw() -> void:
 	draw_rect(bar.grow(3.0), FightPalette.INK)
 	var fill_col: Color = FightPalette.HEAL if is_hero or is_summon else FightPalette.HOSTILE
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), fill_col)
+	for notch: float in phase_notches:
+		var x: float = bar.position.x + bar.size.x * notch
+		draw_line(Vector2(x, bar.position.y - 2.0), Vector2(x, bar.position.y + bar.size.y + 2.0), FightPalette.BONE, 2.0)
 	var font: Font = ThemeDB.fallback_font
 	var text: String = "%d/%d" % [hp, max_hp]
 	if ward > 0:
@@ -156,8 +171,39 @@ func _draw() -> void:
 	if not status_text.is_empty():
 		draw_string_outline(font, Vector2(-BAR_WIDTH * 1.2, 34.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.4, 22, 6, FightPalette.INK)
 		draw_string(font, Vector2(-BAR_WIDTH * 1.2, 34.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.4, 22, FightPalette.LAMP)
+	_draw_guards(font)
 	if downed:
 		draw_string(font, Vector2(-BAR_WIDTH, -60.0), "DOWNED", HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 22, FightPalette.HOSTILE)
+
+
+## Guard icons beside the HP bar, so the danger shows before a card is aimed:
+## crossed blades for Riposte, a shell with its number for Barnacle.
+func _draw_guards(font: Font) -> void:
+	var at: Vector2 = Vector2(BAR_WIDTH / 2.0 + 26.0, BAR_Y + 6.0)
+	if riposte:
+		var tex: Texture2D = AssetLookup.icon("guard_riposte")
+		if tex != null:
+			draw_texture_rect(tex, Rect2(at - Vector2(20, 20), Vector2(40, 40)), false)
+		else:
+			draw_circle(at, 20.0, FightPalette.INK)
+			draw_line(at + Vector2(-12, -12), at + Vector2(12, 12), FightPalette.HOSTILE, 4.0)
+			draw_line(at + Vector2(12, -12), at + Vector2(-12, 12), FightPalette.HOSTILE, 4.0)
+			draw_line(at + Vector2(-14, 4), at + Vector2(-4, 14), FightPalette.BONE, 3.0)
+			draw_line(at + Vector2(14, 4), at + Vector2(4, 14), FightPalette.BONE, 3.0)
+		at.x += 44.0
+	if shell > 0:
+		var tex2: Texture2D = AssetLookup.icon("guard_barnacle")
+		if tex2 != null:
+			draw_texture_rect(tex2, Rect2(at - Vector2(20, 20), Vector2(40, 40)), false)
+		else:
+			var pts: PackedVector2Array = PackedVector2Array()
+			for i: int in 9:
+				var a: float = PI + PI * float(i) / 8.0
+				pts.append(at + Vector2(cos(a) * 20.0, sin(a) * 20.0 + 8.0))
+			draw_colored_polygon(pts, FightPalette.BRASS.darkened(0.3))
+			draw_polyline(pts, FightPalette.BONE, 2.0)
+		draw_string_outline(font, at + Vector2(-20, 14), str(shell), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 22, 5, FightPalette.INK)
+		draw_string(font, at + Vector2(-20, 14), str(shell), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 22, FightPalette.BONE)
 
 
 ## Shape fallback: a cloaked triangle for heroes, a dome for monsters, a

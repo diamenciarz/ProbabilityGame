@@ -1,7 +1,8 @@
-"""Placeholder hero and enemy sprites for the playable slice.
+"""Placeholder sprites: all ten heroes, the enemies and the Move summons.
 
 Run: python3 tools/art/gen_sprites.py && node tools/art/render_batch.js /tmp/bb_sprites/jobs.json
      python3 tools/art/gen_sprites.py --tres   (writes the SpriteFrames .tres files)
+     Add `--only stoker,lamp` to either command to redo only those characters.
 
 Each frame is an SVG drawn from a pose, rasterised to a 256 x 296 PNG (2x).
 The feet sit at (128, 232) in every frame, so an AnimatedSprite2D with
@@ -345,6 +346,437 @@ def bell_jar_abbess(P: Paint, q: dict) -> str:
     return '<g transform="scale(0.85)">' + "".join(out) + "</g>"
 
 
+# ------------------------------------------------------------------ heroes: the other seven classes
+
+def legs(P: Paint, q: dict, xs, top: float, w: float, c: str, boot: str, step: float = 8) -> str:
+    """Two straight legs with boots; feet on y = 0, stepping with q['step']."""
+    s = q["step"] * step
+    out = []
+    for x, dy in zip(xs, (s, -s)):
+        lift = min(dy, 0)
+        out.append(shape(P, f"M {f(x)} {f(top)} L {f(x + w)} {f(top)} L {f(x + w)} {f(-12 + lift)} L {f(x)} {f(-12 + lift)} Z", c))
+        out.append(shape(P, f"M {f(x - 3)} {f(-14 + lift)} L {f(x + w + 5)} {f(-14 + lift)} L {f(x + w + 5)} {f(lift)} L {f(x - 3)} {f(lift)} Z", boot, 2.5))
+    return "".join(out)
+
+
+def bellringer(P: Paint, q: dict) -> str:
+    cassock, bronze, amber, cloak, skin, wood = "#D6CCB5", "#A87A3D", "#C9963F", "#2C3550", "#C99A78", "#5A4630"
+    out = []
+    # night-blue cloak behind, small cassocked body
+    out.append(shape(P, "M -24 -112 L 24 -112 L 42 -6 L -42 -6 Z", cloak))
+    out.append(legs(P, q, (-16, 2), -30, 13, "#2A2620", "#1A1612", 5))
+    out.append(shape(P, "M -18 -110 L 18 -110 L 30 -22 L -30 -22 Z", cassock))
+    out.append(f'<path d="M 0 -108 L 0 -24" stroke="{amber}" stroke-width="4"/>')
+    out.append(f'<path d="M -30 -24 L 30 -24" stroke="{amber}" stroke-width="5"/>')
+    # pocket watch on a chain
+    out.append(f'<path d="M -6 -70 Q -14 -60 -16 -52" stroke="{bronze}" stroke-width="2" fill="none"/>' + circ(P, -16, -48, 5, bronze, 1.5))
+    out.append(circ(P, 0, -124, 14, skin))
+    # wooden yoke on the shoulders, posts up to a crossbar above the head
+    out.append(f'<path d="M -30 -106 L 30 -106" stroke="{wood}" stroke-width="8" stroke-linecap="round"/>')
+    out.append(f'<path d="M -26 -106 L -26 -214 M 26 -106 L 26 -214" stroke="{wood}" stroke-width="6"/>')
+    out.append(f'<path d="M -34 -214 L 34 -214" stroke="{wood}" stroke-width="8" stroke-linecap="round"/>')
+    # the bell, swinging slightly; rung on attack
+    swing = math.sin(q["wig"]) * 4 + (12 if q["reach"] > 0.5 else 0) * (1 if q["arm"] > 80 else -1)
+    bell = (shape(P, "M 0 -210 C 18 -210 20 -190 21 -176 L 30 -158 L -30 -158 L -21 -176 C -20 -190 -18 -210 0 -210 Z", bronze)
+            + f'<path d="M -30 -158 L 30 -158" stroke="{amber}" stroke-width="4"/>' + circ(P, 0, -152, 5, "#6A4A20", 2))
+    out.append(rot(swing, 0, -212, bell))
+    # left hand on a bell rope, right hand with the leather mallet
+    out.append(f'<path d="M -20 -100 Q -30 -130 -24 -160" stroke="#8A7A5A" stroke-width="3" fill="none"/>')
+    out.append(shape(P, "M -18 -104 L -34 -80 L -26 -74 L -12 -98 Z", cassock, 2.5) + circ(P, -32, -74, 6, skin, 2))
+    arm = (shape(P, "M 14 -104 L 36 -84 L 30 -76 L 10 -96 Z", cassock, 2.5) + circ(P, 34, -78, 6, skin, 2)
+           + f'<path d="M 34 -78 L 54 -104" stroke="{wood}" stroke-width="5" stroke-linecap="round"/>'
+           + shape(P, "M 48 -116 L 64 -104 L 58 -96 L 42 -108 Z", "#6A4A2A", 2))
+    out.append(rot(-q["arm"] * 0.9, 14, -100, arm))
+    if q["reach"] > 0.5:  # sound rings from the bell
+        for r in (40, 56, 72):
+            out.append(f'<circle cx="0" cy="-184" r="{r}" fill="none" stroke="{amber}" stroke-width="3" opacity="{f(0.9 - r / 90)}"/>')
+    return "".join(out)
+
+
+def lamplighter(P: Paint, q: dict) -> str:
+    coat, amber, soot, scarf, skin, brass = "#59636E", "#C98F3A", "#1E2128", "#A9B1B8", "#C4977A", "#B08D46"
+    out = []
+    # gas canister on the back with a hose
+    out.append(shape(P, "M -30 -142 L -14 -142 L -14 -96 L -30 -96 Z", "#4A3A28", 2.5))
+    out.append(legs(P, q, (-14, 2), -64, 11, soot, "#121418", 7))
+    # tall thin greatcoat with split tails
+    out.append(shape(P, "M -18 -150 L 18 -150 L 22 -48 L 4 -40 L 0 -56 L -4 -40 L -22 -48 Z", coat))
+    out.append(f'<path d="M 0 -146 L 0 -64" stroke="#3E454E" stroke-width="3"/>')
+    out.append(f'<path d="M -20 -150 Q 0 -140 20 -150 L 14 -136 Q 0 -130 -14 -136 Z" fill="{scarf}" stroke="#4E555C" stroke-width="2"/>')
+    out.append(f'<rect x="-18" y="-90" width="36" height="6" fill="{soot}"/>')
+    out.append(circ(P, -12, -84, 5, amber, 1.5))  # spare mantle on the belt
+    out.append(circ(P, 0, -162, 12, skin))
+    out.append(shape(P, "M -18 -170 L 18 -170 L 18 -166 L -18 -166 Z", soot, 2) + shape(P, "M -11 -194 L 11 -194 L 11 -170 L -11 -170 Z", soot, 2))
+    # the pole: 1.5x body height, flame at the tip; thrust forward on attack
+    fl = 1 + 0.15 * math.sin(q["wig"] * 2)
+    pole = (f'<path d="M -22 -132 Q -40 -128 -34 -110 Q -30 -100 18 -112" stroke="#2E2A24" stroke-width="3" fill="none"/>'
+            + f'<path d="M 24 -10 L 24 -206" stroke="{brass}" stroke-width="6" stroke-linecap="round"/>'
+            + f'<path d="M 24 -206 Q 34 -206 34 -214" stroke="{brass}" stroke-width="4" fill="none"/>'
+            + f'<path d="M 34 {f(-214 - 16 * fl)} C 40 -224 42 -214 34 -208 C 26 -214 28 -224 34 {f(-214 - 16 * fl)} Z" fill="#FFD27A" stroke="{amber}" stroke-width="2"/>'
+            + circ(P, 24, -112, 6, skin, 2))
+    out.append(rot(q["arm"] * 0.75, 24, -112, pole))
+    out.append(shape(P, "M 14 -146 L 26 -118 L 18 -112 L 8 -140 Z", coat, 2.5))
+    if q["reach"] > 0.5:  # flame racing out along the line
+        for k in range(5):
+            out.append(f'<circle cx="{f(120 + k * 22)}" cy="{f(-118 - k * 2)}" r="{f(9 - k)}" fill="#FFD27A" opacity="{f(0.9 - k * 0.15)}"/>')
+    return "".join(out)
+
+
+def lockkeeper(P: Paint, q: dict) -> str:
+    oil, rust, salt, tar, skin = "#3F7D63", "#6A3520", "#CFD6D0", "#1C2325", "#B88A6A"
+    out = []
+    # L-shaped windlass crank over the left shoulder (behind the body)
+    crank = (f'<path d="M -20 -132 L -78 -202" stroke="{rust}" stroke-width="10" stroke-linecap="round"/>'
+             + f'<path d="M -78 -202 L -104 -180" stroke="{rust}" stroke-width="10" stroke-linecap="round"/>'
+             + shape(P, "M -110 -186 L -98 -176 L -112 -160 L -124 -170 Z", "#4A2414", 2))
+    out.append(rot(-q["arm"] * 0.5, -20, -132, crank))
+    # chest waders and broad oilskin coat
+    out.append(legs(P, q, (-40, 6), -64, 32, tar, "#0E1214", 6))
+    out.append(shape(P, "M -52 -148 L 52 -148 L 52 -56 L -52 -56 Z", oil))
+    out.append(shape(P, "M -40 -96 L 40 -96 L 40 -40 L -40 -40 Z", tar, 2.5))
+    out.append(f'<path d="M -40 -96 L -30 -140 M 40 -96 L 30 -140" stroke="{tar}" stroke-width="6"/>')
+    # rope coil and key ring on the belt
+    out.append(f'<ellipse cx="30" cy="-74" rx="12" ry="9" fill="none" stroke="#9A8058" stroke-width="5"/>')
+    out.append(f'<path d="M -30 -80 l 0 14 M -24 -80 l 2 12 M -36 -80 l -2 12" stroke="#8A8A80" stroke-width="3"/>')
+    # salt crust on the boots
+    out.append(f'<path d="M -42 -6 l 8 -4 l 6 4 l 8 -3 M 8 -6 l 8 -4 l 6 4 l 8 -3" stroke="{salt}" stroke-width="3" fill="none"/>')
+    # arms: both hands on the crank handle in attack, else hanging
+    for sx in (-1, 1):
+        a = shape(P, f"M {sx * 46} -146 L {sx * 64} -146 L {sx * 62} -92 L {sx * 46} -92 Z", oil, 2.5) + circ(P, sx * 55, -88, 9, skin, 2)
+        out.append(rot(sx * q["arm"] * 0.3, sx * 55, -146, a))
+    # head with a wide sou'wester
+    out.append(circ(P, 0, -162, 16, skin))
+    out.append(shape(P, "M -46 -170 Q 0 -186 46 -170 Q 0 -160 -46 -170 Z", "#C9A23A", 2.5))
+    out.append(shape(P, "M -20 -176 Q -18 -198 0 -200 Q 18 -198 20 -176 Z", "#C9A23A", 2.5))
+    if q["reach"] > 0.5:  # surge of water ahead
+        out.append(f'<path d="M 60 -10 Q 90 -70 140 -50 Q 120 -30 128 -6 Z" fill="#3F7D63" opacity="0.8" stroke="{salt}" stroke-width="3"/>')
+    return "".join(out)
+
+
+def notary_of_the_deep(P: Paint, q: dict) -> str:
+    robe, parch, seal, ink, skin = "#262B5E", "#D9CDAE", "#4E8F79", "#121428", "#B4A896"
+    out = []
+    # scroll pooling at the feet (wavy, not a ring)
+    w = math.sin(q["wig"]) * 4
+    out.append(shape(P, f"M -14 -40 Q -40 -20 -58 -10 Q -40 {f(-2 + w)} -10 -6 Q 20 {f(2 - w)} 50 -8 Q 36 -18 14 -40 Z", parch, 2.5))
+    out.append(f'<path d="M -44 -10 Q -20 -14 0 -10 M 8 -12 Q 26 -14 40 -10" stroke="#8C7E60" stroke-width="2" fill="none"/>')
+    # narrow column robe
+    out.append(shape(P, "M -16 -172 L 16 -172 L 22 -24 L -22 -24 Z", robe))
+    out.append(f'<path d="M -16 -150 L 16 -150" stroke="{ink}" stroke-width="3"/>')
+    # wax seal on a chain
+    out.append(f'<path d="M -12 -160 Q 0 -128 12 -160" stroke="#B08D46" stroke-width="2" fill="none"/>' + circ(P, 0, -134, 7, seal, 2))
+    out.append(circ(P, 0, -180, 11, skin))
+    out.append(shape(P, "M -12 -188 L 12 -188 L 10 -218 L -10 -218 Z", ink, 2))
+    # left hand holds the inkwell with a small tentacle
+    out.append(shape(P, "M -14 -164 L -34 -120 L -26 -116 L -8 -156 Z", robe, 2.5) + circ(P, -30, -114, 5, skin, 2))
+    out.append(shape(P, "M -40 -112 L -22 -112 L -24 -98 L -38 -98 Z", "#1A1A22", 2))
+    out.append(tentacle(P, [((-32, -112), (-36, -124), (-28, -130), (-24, -126))], 5, 1.5, "#3A4A7A", False))
+    # right arm with a huge curved quill arcing over the head
+    quill_d, _ = tapered(polyline([((32, -116), (36, -190), (-10, -236), (-60, -214))], 30), 3, 16)
+    arm = (shape(P, "M 14 -164 L 34 -120 L 28 -114 L 8 -156 Z", robe, 2.5) + circ(P, 32, -116, 5, skin, 2)
+           + shape(P, quill_d, "#E6E0D2", 2) + f'<path d="M 32 -116 Q 36 -190 -10 -236" stroke="#8C8574" stroke-width="2" fill="none"/>')
+    out.append(rot(q["arm"] * 0.7, 32, -116, arm))
+    if q["reach"] > 0.5:  # ink slash
+        out.append(f'<path d="M 70 -170 Q 120 -120 150 -60" stroke="{ink}" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.85"/>')
+    return "".join(out)
+
+
+def scrap_shepherd(P: Paint, q: dict) -> str:
+    poncho, tin, wool, steam, skin, iron = "#8A4B2C", "#9EA6AD", "#3A3330", "#C9CED2", "#C09270", "#4E4A48"
+    out = []
+    # a small clockwork lamb at the feet (left)
+    hop = -4 if q["step"] else 0
+    out.append(shape(P, f"M -96 {-20 + hop} Q -100 {-44 + hop} -78 {-46 + hop} Q -60 {-48 + hop} -56 {-30 + hop} Q -58 {-16 + hop} -76 {-16 + hop} Q -94 {-14 + hop} -96 {-20 + hop} Z", tin, 2))
+    out.append(circ(P, -58, -44 + hop, 8, "#7E868D", 2))
+    out.append(f'<path d="M -88 {-18 + hop} l 0 14 M -66 {-18 + hop} l 0 14" stroke="{iron}" stroke-width="4"/>')
+    out.append(f'<path d="M -84 {-48 + hop} l -4 -10 l 8 0" stroke="#B08D46" stroke-width="3" fill="none"/>')
+    out.append(legs(P, q, (-18, 4), -50, 13, wool, "#1E1A18", 6))
+    # round poncho with fleecy shoulders
+    out.append(shape(P, "M -44 -128 Q -54 -60 -36 -42 L 36 -42 Q 54 -60 44 -128 Q 0 -150 -44 -128 Z", poncho))
+    for x, y in ((-40, -130), (-26, -140), (26, -140), (40, -130), (-48, -116), (48, -116)):
+        out.append(circ(P, x, y, 10, wool, 2))
+    # hood and face
+    out.append(shape(P, "M -22 -140 Q -24 -176 0 -178 Q 24 -176 22 -140 Q 0 -132 -22 -140 Z", poncho))
+    out.append(circ(P, 0, -150, 11, skin, 2))
+    out.append(f'<path d="M -30 -90 L 30 -90" stroke="{wool}" stroke-width="4"/>' + shape(P, "M 26 -90 L 44 -90 L 42 -64 L 28 -64 Z", "#5A3A24", 2))
+    # crook held diagonally, curled at the top with a winding key
+    crook = (f'<path d="M -30 -10 L 44 -196" stroke="{iron}" stroke-width="6" stroke-linecap="round"/>'
+             + f'<path d="M 44 -196 Q 54 -224 74 -214 Q 88 -204 76 -192 Q 66 -186 62 -196" stroke="{iron}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+             + f'<path d="M 40 -186 l -12 -6 M 40 -186 l -8 10" stroke="#B08D46" stroke-width="4" stroke-linecap="round"/>'
+             + circ(P, 14, -110, 7, skin, 2))
+    out.append(rot(q["arm"] * 0.6, 14, -110, crook))
+    if q["reach"] > 0.5:  # whistle arc
+        for r in (30, 46):
+            out.append(f'<path d="M {f(10 + r)} {f(-170 - r * 0.6)} A {r} {r} 0 0 1 {f(10 + r)} {f(-170 + r * 0.6)}" stroke="{tin}" stroke-width="4" fill="none" opacity="0.8"/>')
+    return "".join(out)
+
+
+def underwriter(P: Paint, q: dict) -> str:
+    suit, pin, paper, gold, skin = "#1D2140", "#5A5E6E", "#E4DCC8", "#D8C27A", "#C4A288"
+    out = []
+    # long coat tails behind, thin legs
+    out.append(shape(P, "M -20 -86 L 20 -86 L 34 -22 L 12 -30 L 0 -40 L -12 -30 L -34 -22 Z", suit))
+    out.append(legs(P, q, (-12, 3), -84, 9, "#15182E", "#0A0B12", 7))
+    # inverted triangle: padded shoulders, nipped waist
+    out.append(shape(P, "M -54 -156 L 54 -156 L 18 -82 L -18 -82 Z", suit))
+    for x in (-30, -14, 14, 30):
+        out.append(f'<path d="M {x} -154 L {f(x * 0.4)} -86" stroke="{pin}" stroke-width="1.5" opacity="0.8"/>')
+    out.append(f'<path d="M -10 -154 L 0 -128 L 10 -154" fill="{paper}" stroke="#6E6656" stroke-width="2"/>')
+    out.append(circ(P, 0, -168, 13, skin))
+    out.append(circ(P, 6, -170, 4, "none" if False else gold, 1.5))  # monocle
+    # bowler hat
+    out.append(shape(P, "M -20 -176 L 20 -176 L 20 -174 L -20 -174 Z", "#0E1020", 2) + shape(P, "M -13 -176 Q -14 -196 0 -196 Q 14 -196 13 -176 Z", "#0E1020", 2))
+    # open ledger held flat at the chest
+    out.append(shape(P, "M -44 -118 L 0 -112 L 44 -118 L 44 -108 L 0 -102 L -44 -108 Z", paper, 2.5))
+    out.append(f'<path d="M 0 -112 L 0 -102" stroke="#6E6656" stroke-width="2"/>')
+    out.append(circ(P, -40, -108, 6, skin, 2))
+    # coin over the right knuckle, flipped high on attack
+    cy = -122 - 70 * q["reach"]
+    arm = shape(P, "M 40 -150 L 54 -150 L 50 -110 L 38 -110 Z", suit, 2.5) + circ(P, 46, -106, 6, skin, 2)
+    out.append(rot(-q["arm"] * 0.4, 46, -150, arm))
+    out.append(f'<ellipse cx="54" cy="{f(cy)}" rx="{f(7 * abs(math.cos(q["wig"] * 1.7)) + 2)}" ry="7" fill="{gold}" stroke="#6A5A20" stroke-width="2"/>')
+    if q["reach"] > 0.5:
+        for k, (dx, dy) in enumerate(((-20, -10), (22, -16), (0, -30))):
+            out.append(f'<path d="M {f(54 + dx)} {f(cy + dy - 8)} l 3 6 l 6 2 l -6 2 l -3 6 l -3 -6 l -6 -2 l 6 -2 Z" fill="{gold}"/>')
+    return "".join(out)
+
+
+def the_half_drowned(P: Paint, q: dict) -> str:
+    indigo, olive, pale, weed = "#2A2F5A", "#59622A", "#B9BFB0", "#1E2A22"
+    out = []
+    lash = q["reach"]
+    # long tentacled right arm reaching to the ground; lashes out on attack
+    tx = 76 + 60 * lash
+    ph = math.sin(q["wig"]) * 6
+    out.append(tentacle(P, [((34, -128), (70 + ph, -110), (60, -50), (tx, -6 - 40 * lash))], 22, 5, "#3A3F78", True))
+    out.append(legs(P, q, (-24, 2), -62, 16, "#1A1C2A", "#0C0E14", 6))
+    # human half: straight pea coat; drowned half: swollen bulge
+    out.append(shape(P, "M -36 -146 L 4 -150 L 4 -54 L -34 -54 Z", indigo))
+    out.append(shape(P, "M 0 -150 Q 46 -156 50 -116 Q 56 -70 24 -54 L 0 -54 Z", "#3A3F6E"))
+    out.append(f'<path d="M -30 -120 L -6 -120 M -30 -100 L -6 -100" stroke="#14172E" stroke-width="3"/>')
+    for x, y, r in ((22, -120, 9), (36, -96, 7), (16, -80, 6), (34, -136, 5)):
+        out.append(circ(P, x, y, r, olive, 2))
+        out.append(f'<circle cx="{x}" cy="{y}" r="{f(r * 0.4)}" fill="{pale}" opacity="0.6"/>')
+    out.append(circ(P, -22, -130, 4, "#B08D46", 1.5))  # broken locket
+    # head leaning to the drowned side, weed trailing
+    out.append(circ(P, 6, -166, 15, pale))
+    out.append(f'<path d="M 10 -180 Q 30 -170 28 -140 M 16 -182 Q 40 -176 44 -150 M 2 -182 Q -4 -172 -2 -154" stroke="{weed}" stroke-width="4" fill="none" stroke-linecap="round"/>')
+    # human left arm hangs straight
+    out.append(shape(P, "M -40 -142 L -28 -142 L -30 -86 L -42 -86 Z", indigo, 2.5) + circ(P, -36, -82, 7, pale, 2))
+    return rot(-8 * (1 - q["down"]), 0, 0, "".join(out))
+
+
+# ------------------------------------------------------------------ summons and objects
+
+def lamp(P: Paint, q: dict) -> str:
+    iron, glass, flame = "#2E3238", "#D9B98A", "#FFD27A"
+    fl = 0.85 + 0.15 * math.sin(q["wig"] * 2.3)
+    out = [shape(P, "M -18 -10 L 18 -10 L 12 0 L -12 0 Z", iron),
+           f'<path d="M 0 -10 L 0 -128" stroke="{iron}" stroke-width="8"/>',
+           f'<path d="M -20 -128 L 20 -128" stroke="{iron}" stroke-width="5"/>',
+           f'<circle cx="0" cy="-150" r="{f(34 * fl)}" fill="{flame}" opacity="{f(0.25 * fl)}"/>',
+           shape(P, "M -16 -128 L 16 -128 L 20 -168 L -20 -168 Z", glass, 3),
+           f'<path d="M 0 {f(-136 - 20 * fl)} C 8 -150 6 -138 0 -134 C -6 -138 -8 -150 0 {f(-136 - 20 * fl)} Z" fill="{flame}"/>',
+           shape(P, "M -24 -168 L 24 -168 L 0 -188 Z", iron, 2.5)]
+    if q["reach"] > 0.5:
+        out.append(f'<circle cx="0" cy="-150" r="56" fill="none" stroke="{flame}" stroke-width="4" opacity="0.7"/>')
+    return "".join(out)
+
+
+def tin_lamb(P: Paint, q: dict) -> str:
+    tin, dark, brass = "#9EA6AD", "#4E4A48", "#B08D46"
+    hop = -10 if q["step"] else 0
+    lunge = 18 * q["reach"]
+    g = [f'<path d="M -22 -24 l -2 24 M -8 -24 l 0 24 M 14 -24 l 0 24 M 26 -24 l 2 24" stroke="{dark}" stroke-width="5" stroke-linecap="round"/>',
+         shape(P, "M -36 -30 Q -40 -64 -10 -66 Q 22 -70 30 -50 Q 40 -26 14 -22 L -22 -22 Q -36 -22 -36 -30 Z", tin)]
+    for x, y in ((-24, -56), (-8, -62), (8, -60), (-28, -38), (20, -48)):
+        g.append(f'<circle cx="{x}" cy="{y}" r="7" fill="none" stroke="#7E868D" stroke-width="2"/>')
+    g.append(shape(P, "M 26 -58 Q 48 -66 52 -48 Q 50 -36 32 -38 Z", "#7E868D", 2.5))
+    g.append('<circle cx="42" cy="-52" r="3" fill="#0E1420"/>')
+    g.append(f'<path d="M -30 -60 l -8 -14 M -38 -74 l -6 0 l 0 -8 l 6 0 Z" stroke="{brass}" stroke-width="3" fill="{brass}"/>')
+    k = math.sin(q["wig"]) * 15
+    g.append(rot(k, -34, -66, f'<path d="M -34 -66 l -14 -4 M -48 -70 l 0 -8 l 6 2 l -2 8 Z" stroke="{brass}" stroke-width="3" fill="{brass}"/>'))
+    return f'<g transform="translate({f(lunge)} {hop})">{"".join(g)}</g>'
+
+
+def rusted_lock_gate(P: Paint, q: dict) -> str:
+    rust, iron, salt = "#6A3520", "#3A3E44", "#CFD6D0"
+    shake = math.sin(q["wig"] * 3) * 2 if q["step"] or q["reach"] else 0
+    g = [shape(P, "M -78 -150 L -60 -150 L -60 0 L -78 0 Z", iron),
+         shape(P, "M 60 -150 L 78 -150 L 78 0 L 60 0 Z", iron),
+         shape(P, "M -82 -160 L -56 -160 L -56 -148 L -82 -148 Z", rust, 2),
+         shape(P, "M 56 -160 L 82 -160 L 82 -148 L 56 -148 Z", rust, 2)]
+    for x in range(-48, 56, 16):
+        g.append(f'<path d="M {x} -136 L {x} -8" stroke="{rust}" stroke-width="7"/>')
+    for y in (-130, -70, -14):
+        g.append(shape(P, f"M -60 {y - 5} L 60 {y - 5} L 60 {y + 5} L -60 {y + 5} Z", rust, 2))
+    g.append(shape(P, "M -10 -84 L 10 -84 L 10 -60 L -10 -60 Z", "#8A5A2A", 2))  # padlock
+    g.append(f'<path d="M -6 -84 Q 0 -96 6 -84" stroke="#8A5A2A" stroke-width="4" fill="none"/>')
+    g.append(f'<path d="M -60 -100 l 14 4 l 8 -6 M 30 -40 l 10 6 l 12 -4" stroke="{salt}" stroke-width="3" fill="none" opacity="0.7"/>')
+    return f'<g transform="translate({f(shake)} 0)">{"".join(g)}</g>'
+
+
+def cheese_wheel(P: Paint, q: dict) -> str:
+    rind = "#C9A93C"
+    roll = q["step"] * 10 + q["reach"] * 30
+    spin = q["wig"] * 30 if q["step"] or q["reach"] else 0
+    wheel = (circ(P, 0, -46, 44, rind)
+             + '<circle cx="0" cy="-46" r="30" fill="none" stroke="#8A7020" stroke-width="3"/>'
+             + '<path d="M -22 -56 l 12 6 M 6 -30 l 10 -4 M 10 -70 l 8 8" stroke="#8A7020" stroke-width="3"/>'
+             + '<path d="M -36 -72 Q -20 -88 4 -88" stroke="#F3E29A" stroke-width="4" fill="none" opacity="0.7"/>')
+    return f'<g transform="translate({f(roll)} 0)">{rot(spin, 0, -46, wheel)}</g>'
+
+
+# ------------------------------------------------------------------ enemy: Dredger (Barnacle 4, Undertow is Dread)
+
+def dredger(P: Paint, q: dict) -> str:
+    shell, flesh, bile = "#3A4636", "#5A4A42", "#4F8A3A"
+    w = q["wig"]
+    rake = q["reach"]
+    out = []
+    for k, sx in enumerate((-1, -0.5, 0.5, 1)):  # jointed legs
+        ph = math.sin(w + k) * 6 + q["step"] * 6 * sx
+        out.append(f'<path d="M {f(sx * 30)} -50 L {f(sx * 64 + ph)} -64 L {f(sx * 76 + ph)} 0" stroke="#2A2420" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>')
+    # hunched barnacled carapace
+    out.append(shape(P, "M -70 -60 Q -76 -150 -10 -168 Q 56 -170 70 -100 Q 74 -60 50 -46 L -50 -46 Q -70 -46 -70 -60 Z", shell))
+    for x, y, r in ((-40, -120, 8), (-20, -146, 7), (10, -150, 9), (34, -130, 7), (-52, -90, 6), (48, -104, 6), (-4, -118, 5)):
+        out.append(circ(P, x, y, r, "#C9B9A0", 2) + f'<circle cx="{x}" cy="{y}" r="{f(r * 0.4)}" fill="#2A2420"/>')
+    # small eyes on stalks and a dripping mouth
+    out.append(f'<path d="M 40 -80 L 54 -96 M 50 -76 L 66 -88" stroke="{flesh}" stroke-width="4"/>'
+               f'<circle cx="54" cy="-98" r="5" fill="#9DD07A"/><circle cx="66" cy="-90" r="5" fill="#9DD07A"/>')
+    out.append(f'<path d="M 40 -58 Q 56 -52 68 -60" stroke="#1A1010" stroke-width="6" fill="none"/>')
+    # the rake: a long jointed arm ending in a bucket claw
+    arm = (f'<path d="M 30 -120 L 92 -160 L 112 -60" stroke="{flesh}" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+           + shape(P, "M 96 -66 L 128 -66 L 122 -38 L 100 -38 Z", "#4A4A44", 2.5)
+           + "".join(f'<path d="M {100 + k * 7} -38 l 2 10" stroke="#C9B9A0" stroke-width="3"/>' for k in range(4)))
+    out.append(rot(-50 + rake * 60 + q["arm"] * 0.1, 30, -120, arm))
+    out.append(f'<circle cx="-30" cy="-60" r="5" fill="{bile}" opacity="0.8"/>')
+    return '<g transform="scale(0.92)">' + "".join(out) + "</g>"
+
+
+# ------------------------------------------------------------------ Night 1 enemies (docs/campaign/first-night.md 3.4, 3.5)
+
+def brinebloat(P: Paint, q: dict) -> str:
+    """Small Canal-born gas sac (half height), swelling as it breathes; bursts flat when it dies."""
+    sac, ferment, bile = "#2F5A4C", "#59622A", "#9DD07A"
+    swell = 1 + 0.05 * math.sin(q["wig"] * 1.5) + 0.12 * q["reach"]
+    lunge = q["reach"] * 18
+    out = []
+    for k, sx in enumerate((-1, -0.35, 0.35, 1)):  # stubby tentacle feet
+        ph = math.sin(q["wig"] + k) * 5 + q["step"] * 5 * sx
+        out.append(tentacle(P, [((sx * 16, -16), (sx * 26, -8), (sx * 34 + ph, -2), (sx * 38 + ph, 0))], 10, 3, "#1E3A36", False))
+    body = (circ(P, 0, -52, 40, sac)
+            + "".join(circ(P, x, y, r, ferment, 2) + f'<circle cx="{x - r * 0.3:.1f}" cy="{y - r * 0.3:.1f}" r="{r * 0.35:.1f}" fill="#C9D27A" opacity="0.7"/>'
+                      for x, y, r in ((-18, -70, 9), (14, -80, 7), (22, -52, 10), (-10, -40, 6), (-28, -50, 5)))
+            + f'<path d="M -20 -96 Q -12 -88 -16 -80 M 8 -94 Q 14 -86 8 -78" stroke="#16343A" stroke-width="3" fill="none"/>'
+            + f'<circle cx="4" cy="-58" r="7" fill="#0B1410"/><circle cx="4" cy="-58" r="4" fill="{bile}"/>'
+            + f'<path d="M -6 -30 Q 4 -24 14 -30" stroke="#0B1410" stroke-width="4" fill="none"/>')
+    out.append(f'<g transform="translate({f(lunge)} 0) translate(0 -52) scale({f(swell)}) translate(0 52)">{body}</g>')
+    if q["reach"] > 0.5:  # a puff of gas from the spit
+        out.append(f'<circle cx="{f(56 + lunge)}" cy="-54" r="14" fill="{ferment}" opacity="0.6"/><circle cx="{f(74 + lunge)}" cy="-60" r="9" fill="{ferment}" opacity="0.4"/>')
+    return "".join(out)
+
+
+def toll_taker(P: Paint, q: dict) -> str:
+    """Corrupted citizen: hunched toll collector, long brass toll-pole held forward with a coin box, coins dripping."""
+    coat, skin, bile, brass = "#3A3A2E", "#7F8F86", "#4F8A3A", "#B08D46"
+    s = q["step"] * 8
+    out = []
+    out.append(f'<path d="M -8 -70 L {f(-14 + s)} 0" stroke="#1C2026" stroke-width="11" stroke-linecap="round"/>')
+    out.append(f'<path d="M 12 -70 L {f(16 - s)} 0" stroke="#1C2026" stroke-width="11" stroke-linecap="round"/>')
+    # sodden hunched coat with a heavy collar
+    out.append(shape(P, "M -36 -76 L 30 -76 Q 46 -120 24 -150 Q -6 -166 -30 -146 Q -48 -116 -36 -76 Z", coat))
+    out.append(f'<path d="M -36 -76 L -40 -58 L -26 -72 L -18 -56 L -6 -74 L 4 -56 L 16 -74 L 30 -76" fill="{coat}" stroke="#14140F" stroke-width="2"/>')
+    out.append(shape(P, "M -34 -148 Q 0 -164 30 -150 L 26 -134 Q 0 -146 -30 -134 Z", "#2A2A20", 2.5))
+    # canal growth on the back
+    out.append(circ(P, -22, -132, 11, bile, 2) + circ(P, -32, -120, 7, bile, 2))
+    # head down under a peaked cap with a brass badge
+    out.append(circ(P, 26, -146, 13, skin))
+    out.append(shape(P, "M 12 -156 L 42 -158 L 40 -170 L 14 -168 Z", "#1C2026", 2) + f'<path d="M 36 -158 L 52 -154" stroke="#1C2026" stroke-width="4"/>')
+    out.append(circ(P, 26, -163, 3.5, brass, 1.5))
+    out.append(f'<circle cx="32" cy="-144" r="2.5" fill="{bile}"/>')
+    # the toll-pole: held forward and low, thrust down the line on attack
+    pole = (f'<path d="M 10 -112 L 128 -128" stroke="{brass}" stroke-width="6" stroke-linecap="round"/>'
+            + shape(P, "M 120 -142 L 140 -142 L 140 -118 L 120 -118 Z", "#8A6A2A", 2.5)
+            + f'<path d="M 124 -136 L 136 -136" stroke="#2B2010" stroke-width="3"/>'
+            + circ(P, 14, -112, 7, skin, 2) + circ(P, 52, -118, 7, skin, 2))
+    out.append(rot(-q["arm"] * 0.12, 14, -112, f'<g transform="translate({f(q["reach"] * 26)} 0)">{pole}</g>'))
+    for k in range(3):  # coins dripping from the pockets
+        y = -70 + ((q["puff"] * 50 + k * 17) % 50)
+        out.append(f'<ellipse cx="{-14 + k * 14}" cy="{f(y)}" rx="4" ry="3" fill="{brass}" stroke="#2B2010" stroke-width="1"/>')
+    return "".join(out)
+
+
+def _gloam(P: Paint, q: dict, phase: int) -> str:
+    """Old Gloam, the Sunken Bell: a cottage-sized barnacled bronze bell hanging from tentacles that rise
+    from the basin; its clapper is a drowned bell-ringer. Phase 2 cracks and grows a verdigris shell;
+    phase 3 is hauled half out of the water and the ringer's eyes open."""
+    bronze, dark, verd, bile = "#8A6A3A", "#4A3A24", "#5FA58E", "#9DD07A"
+    lift = {1: 0, 2: -12, 3: -60}[phase]
+    swing = math.sin(q["wig"]) * 3 + q["arm"] * 0.12
+    out = [f'<ellipse cx="0" cy="0" rx="230" ry="44" fill="#12343B" stroke="#0A1A1E" stroke-width="5"/>',
+           f'<ellipse cx="0" cy="-4" rx="190" ry="28" fill="#1E4A50"/>']
+    # rising tentacles that hold it
+    n_t = 5 if phase < 3 else 7
+    for k in range(n_t):
+        x0 = -180 + k * (360 / (n_t - 1))
+        ph = math.sin(q["wig"] + k * 1.1) * 12
+        top = -300 + lift
+        out.append(tentacle(P, [((x0, 0), (x0 * 0.9 + ph, -90), (x0 * 0.5 - ph, -200 + lift / 2), (x0 * 0.15, top))], 34, 10, "#2A3A30", True))
+    bell_y = -300 + lift
+    bell = []
+    body = "M 0 0 C 78 0 92 70 96 140 L 132 214 L -132 214 L -96 140 C -92 70 -78 0 0 0 Z"
+    bell.append(shape(P, body, bronze, 5))
+    bell.append(f'<path d="M -132 214 L 132 214 L 140 228 L -140 228 Z" fill="{dark}" stroke="#1A140C" stroke-width="4"/>')
+    bell.append(f'<path d="M -88 120 L 88 120 M -94 150 L 94 150" stroke="{dark}" stroke-width="5"/>')
+    if phase >= 2:  # verdigris shell and the crack
+        bell.append(f'<path d="{body}" fill="{verd}" opacity="0.55"/>')
+        for x, y, r in ((-60, 60, 14), (40, 40, 12), (70, 150, 16), (-80, 170, 13), (10, 100, 10), (-30, 190, 11)):
+            bell.append(circ(P, x, y, r, "#7FC0A8", 2.5) + f'<circle cx="{x}" cy="{y}" r="{r * 0.4:.1f}" fill="#2F6B5C"/>')
+        bell.append(f'<path d="M 18 4 L 4 60 L 30 96 L 8 150 L 26 214" stroke="#0E1420" stroke-width="7" fill="none" stroke-linejoin="round"/>'
+                    f'<path d="M 18 4 L 4 60 L 30 96 L 8 150 L 26 214" stroke="{bile}" stroke-width="2.5" fill="none" opacity="0.8"/>')
+    else:
+        for x, y, r in ((-50, 70, 10), (54, 110, 12), (-70, 170, 11), (30, 180, 9)):
+            bell.append(circ(P, x, y, r, "#C9B9A0", 2) + f'<circle cx="{x}" cy="{y}" r="{r * 0.4:.1f}" fill="#2A2420"/>')
+    bell.append(shape(P, "M -20 -16 L 20 -16 L 16 4 L -16 4 Z", dark, 3))
+    # the clapper: a drowned bell-ringer hanging by the rope
+    ringer_swing = math.sin(q["wig"] * 1.3) * 6 + q["reach"] * 30
+    eyes = (f'<circle cx="-5" cy="232" r="4" fill="{bile}"/><circle cx="7" cy="232" r="4" fill="{bile}"/>' if phase == 3
+            else '<path d="M -9 232 L -1 232 M 3 232 L 11 232" stroke="#1A1A1A" stroke-width="2.5"/>')
+    ringer = (f'<path d="M 0 0 L 0 210" stroke="#6A5A3A" stroke-width="5"/>'
+              + shape(P, "M -16 236 L 18 236 L 24 300 L -22 300 Z", "#2E3A44", 3)
+              + circ(P, 1, 228, 15, "#7F8F86", 3) + eyes
+              + f'<path d="M -6 300 L -10 330 M 10 300 L 14 330" stroke="#1C2026" stroke-width="7" stroke-linecap="round"/>')
+    bell.append(rot(ringer_swing, 0, 0, ringer))
+    out.append(f'<g transform="translate(0 {f(bell_y)}) rotate({f(swing)} 0 0)">{"".join(bell)}</g>')
+    if q["reach"] > 0.5:  # toll rings
+        for r in (150, 190):
+            out.append(f'<ellipse cx="0" cy="{f(bell_y + 140)}" rx="{r}" ry="{r * 0.55:.1f}" fill="none" stroke="#E6E0D2" stroke-width="5" opacity="{f(0.7 - r / 400)}"/>')
+    # water splashing around the base
+    for k in range(5):
+        x = -150 + k * 75 + math.sin(q["wig"] + k) * 8
+        out.append(f'<path d="M {f(x - 16)} -6 Q {f(x)} -24 {f(x + 16)} -6" stroke="#CFD6D0" stroke-width="4" fill="none" opacity="0.6"/>')
+    return "".join(out)
+
+
+def old_gloam(P: Paint, q: dict) -> str:
+    return _gloam(P, q, 1)
+
+
+def old_gloam_phase2(P: Paint, q: dict) -> str:
+    return _gloam(P, q, 2)
+
+
+def old_gloam_phase3(P: Paint, q: dict) -> str:
+    return _gloam(P, q, 3)
+
+
+# Bosses use a 2x bigger canvas (512 x 592). Feet sit 84 px below the canvas
+# centre, as for every sprite, so the same AnimatedSprite2D offset works.
+BIG = (512, 592, (256, 380))
+SINKERS = {"old_gloam", "old_gloam_phase2", "old_gloam_phase3"}
+
+
 CHARACTERS = {
     "heroes/stoker": (stoker, 11),
     "heroes/kitchen_witch": (kitchen_witch, 12),
@@ -354,10 +786,38 @@ CHARACTERS = {
     "enemies/lamprey": (lamprey, 23),
     "enemies/choir_singer": (choir_singer, 24),
     "enemies/bell_jar_abbess": (bell_jar_abbess, 25),
+    "enemies/dredger": (dredger, 26),
+    "heroes/bellringer": (bellringer, 14),
+    "heroes/lamplighter": (lamplighter, 15),
+    "heroes/lockkeeper": (lockkeeper, 16),
+    "heroes/notary_of_the_deep": (notary_of_the_deep, 17),
+    "heroes/scrap_shepherd": (scrap_shepherd, 18),
+    "heroes/the_half_drowned": (the_half_drowned, 19),
+    "heroes/underwriter": (underwriter, 20),
+    "summons/lamp": (lamp, 31),
+    "summons/tin_lamb": (tin_lamb, 32),
+    "summons/rusted_lock_gate": (rusted_lock_gate, 33),
+    "summons/cheese_wheel": (cheese_wheel, 34),
+    "enemies/brinebloat": (brinebloat, 27),
+    "enemies/toll_taker": (toll_taker, 28),
+    "enemies/old_gloam": (old_gloam, 41),
+    "enemies/old_gloam/old_gloam_phase2": (old_gloam_phase2, 42),
+    "enemies/old_gloam/old_gloam_phase3": (old_gloam_phase3, 43),
 }
 
 
-def frame_svg(draw, seed: int, q: dict) -> str:
+def split_key(key: str) -> tuple[str, str]:
+    """`group/id` or `group/id/frames_name` to (folder under assets/sprites, file name stem)."""
+    parts = key.split("/")
+    return "/".join(parts[:2]), parts[-1]
+
+
+def canvas(name: str) -> tuple[int, int, tuple[int, int]]:
+    return BIG if name in SINKERS else (W, H, FEET)
+
+
+def frame_svg(draw, seed: int, q: dict, size: tuple = (W, H, FEET), sink: bool = False) -> str:
+    w_, h_, feet = size
     P = Paint()
     body = draw(P, q)
     fl = q["flash"]
@@ -372,36 +832,50 @@ def frame_svg(draw, seed: int, q: dict) -> str:
              f'<feComposite in="grain" in2="d" operator="over" result="out"/>'
              f'<feColorMatrix in="out" type="matrix" values="{f(1 - fl)} 0 0 0 {f(fl)}  0 {f(1 - fl)} 0 0 {f(fl)}  0 0 {f(1 - fl)} 0 {f(fl)}  0 0 0 1 0" result="fl"/>'
              f'<feColorMatrix in="fl" type="saturate" values="{f(1 - 0.6 * d)}"/></filter>')
-    fx, fy = FEET
+    fx, fy = feet
     tr = f"translate({f(fx + q['knock'])} {f(fy + q['bob'])}) rotate({f(q['lean'] + 82 * d)})"
-    if d:
+    if d and sink:  # bosses sink into the basin instead of falling over
+        tr = f"translate({f(fx)} {f(fy + 160 * d)})"
+    elif d:
         tr = f"translate({f(fx - 30 * d)} {f(fy - 6 * d)}) rotate({f(82 * d)})"
-    shadow = f'<ellipse cx="{fx}" cy="{fy}" rx="{f(46 + 20 * d)}" ry="12" fill="#05070B" opacity="0.35"/>'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>{defs}</defs>{shadow}'
+    if sink:
+        tr = tr.replace(f"rotate({f(q['lean'])})", f"rotate({f(q['lean'] * 0.3)})")
+    shadow = f'<ellipse cx="{fx}" cy="{fy}" rx="{f(46 + 20 * d)}" ry="12" fill="#05070B" opacity="0.35"/>' if not sink else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_}" height="{h_}" viewBox="0 0 {w_} {h_}"><defs>{defs}</defs>{shadow}'
             f'<g opacity="{f(1 - 0.35 * d)}" filter="url(#paint)"><g transform="{tr}">{body}</g></g></svg>')
+
+
+def selected() -> list[str]:
+    """`--only a,b` limits the run to keys containing any of the given names."""
+    if "--only" in sys.argv:
+        names = sys.argv[sys.argv.index("--only") + 1].split(",")
+        return [k for k in CHARACTERS if any(n == split_key(k)[1] for n in names)]
+    return list(CHARACTERS)
 
 
 def jobs() -> list[dict]:
     TMP.mkdir(parents=True, exist_ok=True)
     out = []
-    for key, (draw, seed) in CHARACTERS.items():
-        name = key.split("/")[1]
+    for key in selected():
+        draw, seed = CHARACTERS[key]
+        folder, name = split_key(key)
+        size = canvas(name)
         for anim, (n, _, _) in ANIMS.items():
             for i in range(n):
-                svg = frame_svg(draw, seed, pose(anim, i))
+                svg = frame_svg(draw, seed, pose(anim, i), size, name in SINKERS)
                 src = TMP / f"{name}_{anim}_{i}.svg"
                 src.write_text(svg)
-                out.append({"in": str(src), "out": str(ROOT / f"assets/sprites/{key}/{name}_{anim}_{i}.png"), "w": W, "h": H})
+                out.append({"in": str(src), "out": str(ROOT / f"assets/sprites/{folder}/{name}_{anim}_{i}.png"), "w": size[0], "h": size[1]})
     return out
 
 
 def sprite_frames_tres(key: str) -> str:
-    name = key.split("/")[1]
+    folder, name = split_key(key)
     ext, anims, idx = [], [], 1
     for anim, (n, fps, loop) in ANIMS.items():
         frames = []
         for i in range(n):
-            ext.append(f'[ext_resource type="Texture2D" path="res://assets/sprites/{key}/{name}_{anim}_{i}.png" id="{idx}"]')
+            ext.append(f'[ext_resource type="Texture2D" path="res://assets/sprites/{folder}/{name}_{anim}_{i}.png" id="{idx}"]')
             frames.append(f'{{\n"duration": 1.0,\n"texture": ExtResource("{idx}")\n}}')
             idx += 1
         anims.append(f'{{\n"frames": [{", ".join(frames)}],\n"loop": {"true" if loop else "false"},\n"name": &"{anim}",\n"speed": {fps}\n}}')
@@ -411,9 +885,9 @@ def sprite_frames_tres(key: str) -> str:
 
 if __name__ == "__main__":
     if "--tres" in sys.argv:
-        for key in CHARACTERS:
-            name = key.split("/")[1]
-            p = ROOT / f"assets/sprites/{key}/{name}_frames.tres"
+        for key in selected():
+            folder, name = split_key(key)
+            p = ROOT / f"assets/sprites/{folder}/{name}_frames.tres"
             p.write_text(sprite_frames_tres(key))
         print("SpriteFrames written")
     else:

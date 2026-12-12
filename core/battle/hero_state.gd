@@ -1,13 +1,11 @@
 class_name HeroState
 extends RefCounted
 ## Hero-only state on a Unit: clocks, Tray, hand, gauge, downed state, stats.
-
-const GROUPS: Array[StringName] = [&"move", &"class_dice", &"satchel"]
-const DICE_GROUPS: Array[StringName] = [&"class_dice", &"satchel"]
+## Clock ids come from the hero's class (ClassData.group_ids).
 
 var class_data: ClassData
 var player_id: int = 0
-## The Move clock and the two dice groups.
+## Clocks keyed by ClassData.group_ids(): Move, then the class's dice groups.
 var groups: Dictionary[StringName, GroupState] = {}
 var hand: CardHand
 var tray: Array[Face] = []
@@ -36,6 +34,9 @@ var volley_units: Array[int] = []
 
 # Stats
 var damage_dealt: int = 0
+## Damage this hero's statuses and objects added to another hero's hits
+## (core rules 16.8 support), not counted in damage_dealt.
+var support_damage: int = 0
 var damage_taken: int = 0
 var healing_done: int = 0
 var cards_played: int = 0
@@ -46,13 +47,20 @@ var spoiled: int = 0
 var jams: int = 0
 var volley_bonus_cards: int = 0
 var volley_bonus_damage: int = 0
-## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage].
+## Dread and guards (core rules 6.4, 6.5).
+var staggered: int = 0
+var braced: int = 0
+var parried: int = 0
+var guard_damage_taken: int = 0
+## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage,
+## indirect damage]. Indirect damage is the part of damage dealt that came
+## after the play (statuses, redirects, Bumps, summons, Binding Contract).
 var card_stats: Dictionary[StringName, Array] = {}
 
 
 func card_stat(card_id: StringName) -> Array:
 	if not card_stats.has(card_id):
-		card_stats[card_id] = [0, 0, 0, 0]
+		card_stats[card_id] = [0, 0, 0, 0, 0]
 	return card_stats[card_id]
 var rolls: int = 0
 var faces_rolled: int = 0
@@ -64,8 +72,16 @@ func group(id: StringName) -> GroupState:
 	return groups[id]
 
 
+func group_ids() -> Array[StringName]:
+	return class_data.group_ids()
+
+
+func dice_group_ids() -> Array[StringName]:
+	return class_data.dice_group_ids()
+
+
 func dice_group_data(id: StringName) -> DiceGroupData:
-	return class_data.class_dice if id == &"class_dice" else class_data.satchel_dice
+	return class_data.dice_group(id)
 
 
 func find_face(uid: int) -> Face:

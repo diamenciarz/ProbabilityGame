@@ -4,17 +4,28 @@ extends SceneTree
 ## Usage:
 ##   godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json
 ##     [--players P] [--classes stoker,stoker] [--fathom F] [--modifiers id,id]
-##     [--bot batch|keep1|asap]
+##     [--bot batch|keep1|asap] [--encounter id]
 ##
 ## Runs N real fights (bot party against the standard encounter) through the
 ## deterministic core sim and writes a JSON summary.
-## Exit code 0 on success, 1 on bad arguments or a write failure.
+## Exit code 0 on success, 1 on bad arguments or a write failure, 2 when
+## ErrorWatch logged a script error or push_error during the run (warnings
+## do not count). Godot itself would still exit 0 after those errors.
 
 const FightRunnerScript := preload("res://core/sim/fight_runner.gd")
 
+var _watch: ErrorWatch
+
 
 func _init() -> void:
+	_watch = ErrorWatch.new()
+	OS.add_logger(_watch)
 	var code: int = _run(OS.get_cmdline_user_args())
+	if _watch.errors > 0:
+		printerr("sim_runner: %d script error(s), first: %s" % [_watch.errors, _watch.first])
+		if code == 0:
+			code = 2
+	OS.remove_logger(_watch)
 	quit(code)
 
 
@@ -64,13 +75,22 @@ func _run(args: PackedStringArray) -> int:
 					return _fail("--bot needs one of %s" % ", ".join(BotPolicy.MODES))
 				options["bot"] = value
 				i += 2
+			"--encounter":
+				if value.is_empty() or value.begins_with("--"):
+					return _fail("--encounter needs an id under data/encounters/")
+				options["encounter"] = value
+				i += 2
 			"-h", "--help":
-				print("Usage: godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--modifiers a,b] [--bot batch|keep1|asap]")
+				print("Usage: godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--modifiers a,b] [--bot batch|keep1|asap] [--encounter id]")
 				return 0
 			_:
 				return _fail("unknown argument: %s" % arg)
 	if out_path.is_empty():
 		return _fail("--out is required")
+	if options.has("encounter"):
+		var encounter_path: String = "res://data/encounters/%s.tres" % String(options["encounter"])
+		if load(encounter_path) == null:
+			return _fail("unknown encounter %s" % String(options["encounter"]))
 
 	var summary: Dictionary = FightRunnerScript.run_batch(fights, seed_value, options)
 	var json: String = JSON.stringify(summary, "  ")

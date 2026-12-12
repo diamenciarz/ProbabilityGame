@@ -2,7 +2,7 @@ class_name Board
 extends RefCounted
 ## Hex terrain, occupancy and timed terrain effects for one fight.
 
-enum Cell { NONE, STREET, CANAL, WELLSPRING, WALL }
+enum Cell { NONE, STREET, CANAL, WELLSPRING, WALL, BUILDING }
 
 var arena: ArenaData
 var _cells: Dictionary[Vector2i, Cell] = {}
@@ -15,10 +15,15 @@ var _hex_list: Array[Vector2i] = []
 ## hex -> laying order (oldest melts first when a hero runs over the cap).
 var butter: Dictionary[Vector2i, int] = {}
 var butter_owner: Dictionary[Vector2i, int] = {}
+## Card that laid each butter hex ("" for a Move).
+var butter_card: Dictionary[Vector2i, StringName] = {}
 var butter_order: Dictionary[Vector2i, int] = {}
 var _parents: Dictionary[Vector2i, Vector2i] = {}
 ## Flooded street hexes (High Water): hex -> Bells left. They are canal until then.
 var flood: Dictionary[Vector2i, int] = {}
+## Standing building hexes: current HP and the HP they started with.
+var building_hp: Dictionary[Vector2i, int] = {}
+var building_max_hp: Dictionary[Vector2i, int] = {}
 
 
 func _init(p_arena: ArenaData) -> void:
@@ -39,6 +44,9 @@ func _init(p_arena: ArenaData) -> void:
 	for h: Vector2i in arena.walls:
 		if _cells.has(h):
 			_cells[h] = Cell.WALL
+	for h: Vector2i in arena.buildings:
+		if _cells.has(h):
+			_cells[h] = Cell.BUILDING
 
 
 func cell(h: Vector2i) -> Cell:
@@ -54,16 +62,50 @@ func is_water(h: Vector2i) -> bool:
 	return c == Cell.CANAL or c == Cell.WELLSPRING
 
 
-## Blocks movement and lines (walls and off-map).
+## Blocks movement and lines (walls, buildings and off-map).
 func is_solid(h: Vector2i) -> bool:
 	var c: Cell = cell(h)
-	return c == Cell.NONE or c == Cell.WALL
+	return c == Cell.NONE or c == Cell.WALL or c == Cell.BUILDING
 
 
-## Changes a hex's terrain (flooding).
+func is_building(h: Vector2i) -> bool:
+	return cell(h) == Cell.BUILDING
+
+
+## Standing building hexes, in board order.
+func building_hexes() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for h: Vector2i in _hex_list:
+		if is_building(h):
+			out.append(h)
+	return out
+
+
+func building_hp_of(h: Vector2i) -> int:
+	var hp: int = building_hp.get(h, 0)
+	return hp
+
+
+## Gives every standing building `hp`. Called once when the fight starts.
+func arm_buildings(hp: int) -> void:
+	for h: Vector2i in building_hexes():
+		building_hp[h] = hp
+		building_max_hp[h] = hp
+
+
+## The building on `h` is gone. The hex becomes street.
+func fall_building(h: Vector2i) -> void:
+	set_cell(h, Cell.STREET)
+
+
+## Changes a hex's terrain (flooding, a building falling).
 func set_cell(h: Vector2i, c: Cell) -> void:
-	if _cells.has(h):
-		_cells[h] = c
+	if not _cells.has(h):
+		return
+	_cells[h] = c
+	if c != Cell.BUILDING:
+		building_hp.erase(h)
+		building_max_hp.erase(h)
 
 
 ## Whether an object on `h` blocks lines (Rusted Lock Gate, cheese wheel).
@@ -122,6 +164,8 @@ func can_stand(u: Unit, h: Vector2i) -> bool:
 		return false
 	if u.canal_born and terrain.has(h) and terrain[h].terrain_blocks_canal_born:
 		return false
+	if u.canal_bound and not is_water(h):
+		return false
 	return true
 
 
@@ -158,6 +202,21 @@ func path_to(dest: Vector2i) -> Array[Vector2i]:
 		out.push_front(h)
 		h = _parents[h]
 	return out
+
+
+## A copy of the path links reachable() stores, so a read-only query can
+## put them back.
+func copy_path_parents() -> Dictionary[Vector2i, Vector2i]:
+	var copy: Dictionary[Vector2i, Vector2i] = {}
+	for h: Vector2i in _parents:
+		copy[h] = _parents[h]
+	return copy
+
+
+func restore_path_parents(copy: Dictionary[Vector2i, Vector2i]) -> void:
+	_parents.clear()
+	for h: Vector2i in copy:
+		_parents[h] = copy[h]
 
 
 ## Nearest free hex for `u` to stand on, searching outwards from `h`.
@@ -207,7 +266,7 @@ static func line_direction(from: Vector2i, to: Vector2i) -> int:
 
 
 ## Hexes from `origin` along `direction` for up to `length`, stopping at walls
-## and after an object that blocks lines.
+## and buildings, and after an object that blocks lines.
 func line(origin: Vector2i, direction: int, length: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var h: Vector2i = origin
@@ -218,4 +277,17 @@ func line(origin: Vector2i, direction: int, length: int) -> Array[Vector2i]:
 		out.append(h)
 		if blocks_line(h):
 			break
+	return out
+
+
+## Hexes on the straight hex line from `from` to `to`, `from` excluded and
+## `to` included (cube interpolation, nudged so ties fall one way).
+static func hex_line(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var n: int = HexCoord.distance_v(from, to)
+	for i: int in range(1, n + 1):
+		var t: float = float(i) / float(n)
+		var q: float = lerpf(float(from.x) + 1e-6, float(to.x) + 1e-6, t)
+		var r: float = lerpf(float(from.y) + 2e-6, float(to.y) + 2e-6, t)
+		out.append(HexCoord.round_axial(q, r).to_vector())
 	return out

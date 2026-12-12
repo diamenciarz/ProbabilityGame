@@ -10,7 +10,8 @@ This document is the source of truth for the combat loop and its numbers. Elemen
   - **Street:** walkable.
   - **Canal:** water. Heroes cannot enter by moving. Monsters of the Canal-born family swim through it freely.
   - **Wellspring:** a canal hex where monsters surface. It bubbles one Bell before a monster emerges.
-  - **Wall / building:** blocks movement and lines. Buildings have HP and are objectives.
+  - **Wall:** blocks movement and lines.
+  - **Building:** blocks movement and lines. Each building hex has its own HP and is an objective (sections 6.2, 10 and 16.5).
 - One unit per hex. Units are heroes, monsters, summons and objects (lamps, wheels, gates).
 
 ## 2. Time
@@ -250,12 +251,13 @@ Many cards carry a **drawback**: a bold keyword after the card's text, with its 
 | **Enrage** | If the target is alive at the next Bell, its next intent deals +3 damage. A horned icon marks it. | the target dies, or its intent is answered, before that intent lands |
 | **Jam N** | The next slot to the right (the last slot jams the first) cannot be played for N s. A chain icon shows on it. | that slot is already locked for N s or more |
 | **Kick N** | After the card resolves you are pushed N hexes directly away from the target. Bump and canal rules apply. | the hexes behind you are clear of telegraphs, canal and walls |
-| **Spoil N** | After the card's sockets are filled, your N oldest Tray faces are discarded. | the Tray is empty or those faces were about to expire |
-| **Recoil N** | You take N damage. Ward and Rind absorb it. | you have Ward up that would be removed at the Bell anyway |
+| **Spoil N** | After the card's sockets are filled, your N oldest Tray faces are discarded. | the Tray is empty or those faces expire within 2 s anyway |
+| **Recoil N** | After the card resolves you take N damage. Ward and Rind absorb it. | you have Ward up that would be removed at the Bell anyway |
 | **Exhaust** | The named die of your class group sits out that group's next roll. | never: only on the strongest cards |
 | **Corruption +N** | The Half-Drowned gains N Corruption. | the gauge is low enough to absorb it |
 
-- While aiming, the card shows the drawback's cost right now: the slot that would jam and for how long, the hex a Kick would land on (red if it is in a telegraph), the faces a Spoil would take, and whether an Enraged target would survive to the next Bell.
+- While aiming, the card shows the drawback's cost right now: the slot that would jam and for how long, the hex a Kick would land on (red if its path is in a telegraph, the canal or blocked), the faces a Spoil would take, and whether an Enraged target would survive the hit. Each drawback line is green when it would cost nothing and red when it would cost something. A card that plays at once (self, radius or adjacent) shows the same preview while the pointer rests on its slot.
+- Kick pushes you straight back from a line card's direction, or away from the unit or hex the card was aimed at.
 - A card has at most 2 drawbacks. Keepsakes and cheap basic Arts rarely carry one. About two thirds of each class's signature cards do, each fitted to the class (see the [class overview](../classes/overview.md)).
 - The damage budget for a card with a drawback is raised (section 16.3), so a timed play is stronger than a plain card and a blind play is weaker.
 
@@ -283,6 +285,7 @@ Each monster has **at most one live intent**. A monster with a live intent (incl
 ### 6.2 Resolution
 
 - An intent hits **whatever is in its hexes when it resolves**: heroes, summons, objects, buildings and other monsters alike. Monster-on-monster damage is full damage.
+- A building hex in the area takes the intent's damage plus Enrage. It has no Ward and gains no status. At 0 HP it falls and the hex becomes street. An aimed intent includes the building it strikes and stops; it does not continue past a building. A wall blocks movement and card lines, and does not stop a monster's aimed offsets. Hero cards stop before a solid hex and do not damage buildings. A Bump or skid into a building stops like a wall and does not damage it.
 - If the monster is dead, the intent is cancelled. If the monster is Lulled, the intent is delayed one Bell (see elements).
 - Intents resolve in order number. Killing or moving monster #1 before it acts can change what #2 hits.
 
@@ -301,7 +304,7 @@ Some intents are **Dread**: heavy attacks that cripple a hero who has nothing re
 - Dread intents are always Slow or come from elites, so they give 8 s of warning, or 4 s when an elite's Standard intent is Dread.
 - **Readability:** a hero is targeted by at most one Dread intent at a time. Encounter rule: at most one Dread source per hero on the board at Fathom 0 to 2.
 
-Sources: the Dredger's Undertow, the Bell-Jar Abbess's flower (section 9.1) and, from Fathom 1, the **Leviathan Surge** (section 12.1).
+Sources: the Dredger's Undertow, the Bell-Jar Abbess's flower, Old Gloam's Undertoll (section 9.1) and, from Fathom 1, the **Leviathan Surge** (section 12.1).
 
 ### 6.5 Guards: Riposte and Barnacle
 
@@ -313,7 +316,7 @@ Some monsters punish blind hits. Each guard has its own icon over the monster, s
 ## 7. Friendly fire
 
 - Hero cards hit **every unit** in their area, allies included, for full damage and full status. Exceptions: Milk heals allies instead of Lulling them; Cheese gives allies Rind instead of Curdling them.
-- While aiming, hexes with allies in them are outlined red and show the damage the ally would take.
+- While aiming, hexes with allies the card would damage, push or pull are outlined red.
 - Summon intents follow the same rules and are drawn in teal.
 - The Gentle Fire easing halves friendly damage (section 12).
 
@@ -325,10 +328,11 @@ Some monsters punish blind hits. Each guard has its own icon over the monster, s
 
 ### 8.1 Butter
 
-The Kitchen Witch's butter (Butter Glide, and Ladle Lob fed Milk or Cheese) lies on hexes as a shining trail. It treats allies and monsters differently.
+The Kitchen Witch's butter (Butter Glide, and Ladle Lob fed Milk or Cheese) lies on hexes as a shining trail. It treats allies and monsters differently, and anything pushed onto it skids.
 
-- **Allies glide.** A hero or summon that enters a butter hex in any way (a Move, a push, a pull) may glide at once to any hex of the connected trail it is on, in one quick, controlled slide. Players pick the hex while aiming; summons glide to the trail hex nearest their target. Gliding out of a telegraph counts as moving out of it (an Answer when it was a card or Move that put them there).
+- **Allies glide.** A hero who enters a butter hex with their own Move, or a summon that enters one in any way, may glide at once to any hex of the connected trail it is on, in one quick, controlled slide. Players pick the hex while aiming; summons glide to the trail hex nearest their target. A pull moves a hero over butter like any other hex. Gliding out of a telegraph counts as moving out of it (an Answer when it was a card or Move that put them there).
 - **Monsters skid.** A monster that enters a butter hex skids out of control: it keeps moving in the same direction until it would enter a wall, object or occupied hex, or has skidded 5 hexes. Then it **collides**: it and whatever it hit take 2 damage. A skid into the canal follows the canal rules (section 8).
+- **Pushed heroes skid.** A hero pushed onto a butter hex skids along the push direction by the monster rules: no player choice, the same 5-hex limit, and a collision deals 2 damage to the hero and to whatever they hit, ally or monster.
 - **Skids re-aim.** A skidding monster's live aimed intent moves with it and turns to face the skid direction, so its attack can land on other monsters (a Turnabout). Marked intents stay where they were drawn. While a push is aimed at a monster that would skid, the preview draws the whole skid path, the collision and the re-aimed intent.
 - **Monsters avoid butter** when they move on their own, unless it is the only way to reach a hero; then they skid too. Butter works as denial, and as a launch ramp for the party's pushes and pulls.
 - **Laying is never free:** Butter Glide costs a Milk or Cheese face (or Jam 2), Ladle Lob costs its card cooldown. A Witch has at most 8 butter hexes; laying more melts the oldest first.
@@ -350,12 +354,15 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 
 | Monster | HP | Threat | Intent |
 |---|---|---|---|
-| Spawnling (Canal-born, small) | 5 | 1 | Aimed, 1 adjacent hex, 3 damage |
-| Drowned Citizen | 9 | 2 | Aimed, line of 2, 5 damage; Riposte when no hero is in reach |
+| Spawnling (Canal-born, small) | 5 | 1 | Aimed, 1 adjacent hex, 4 damage |
+| Drowned Citizen | 9 | 2 | Aimed, line of 2, 6 damage; Riposte when no hero is in reach |
 | Lamprey (Canal-born) | 14 | 3 | Aimed, line of 3, 6 damage, push 1; Barnacle 3 |
 | Dredger (Canal-born) | 16 | 4 | Alternates Rake (aimed, line of 2, 4 damage) and Undertow (Slow, **Dread**, marked 7-hex flower centred on a hero within 3, 9 damage); Barnacle 4 |
 | Choir Singer (Canal-born) | 10 | 3 | Marked, 3-hex cluster within 4, 4 damage |
 | Bell-Jar Abbess (elite) | 24 | 6 | Slow **Dread** marked 7-hex flower, 10 damage; Snap aimed adjacent 5; Riposte at the Bell after her Snap |
+| Brinebloat (Canal-born, small) | 6 | 1 | Aimed, 1 adjacent hex, 2 damage; spawns with Proving 2, so it bursts on death |
+| Toll-Taker (corrupted citizen) | 8 | 2 | Aimed, line of 4, 4 damage, push 1 |
+| Old Gloam, the Sunken Bell (Night 1 boss) | 90 | adds: 1-player list × N | Three phases; see [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell) |
 
 ## 10. Downed, revive and defeat
 
@@ -363,7 +370,7 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 - **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
 - If bleed-out ends, the hero becomes a **Lantern Ghost** for the rest of the fight: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift any of its faces to an ally. They return at 50% HP after the fight.
 - **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, every dice group, hand slot and the Move are ready at once, and adjacent units are pushed 1.
-- The fight is lost when every hero is Downed or a Ghost. The building it defended falls and the party may retry the fight.
+- The fight is lost when every hero is Downed or a Ghost. Every building still standing falls, and the party may retry the fight. Buildings still standing when the fight is won are saved. A timeout leaves them standing and saves none.
 
 ## 11. Player-count scaling
 
@@ -538,7 +545,7 @@ HP lost counts Last Breath, so a hero can lose more than their maximum HP before
 
 ### Example A: solo Lockkeeper, act now
 
-Bell 0 (t = 0.0). Two intents: Lamprey #1 aimed line of 3 through the Lockkeeper's hex (6 damage); Spawnling #2 adjacent to the west (3 damage). The canal is two hexes west.
+Bell 0 (t = 0.0). Two intents: Lamprey #1 aimed line of 3 through the Lockkeeper's hex (6 damage); Spawnling #2 adjacent to the west (4 damage). The canal is two hexes west.
 
 - t = 0.3: roll Sluice (5 s, ready at 5.3). Faces: 3, Brine, Motion.
 - t = 0.8: play **Open the Sluice** west (Arts, 4 s) with the Motion face in its [M] socket, so the push is 2, and its **Kick 1** shoves the Lockkeeper 1 hex east, which the aiming preview showed was clear. The Spawnling takes 1 damage for the first hex and is shoved into the canal, where it drowns. It had a live intent on the Lockkeeper, so this is an **Answer**: the slot unlocks after 2 s, at 2.8, and draws a new card. The Lockkeeper keeps the Brine face for later.
@@ -556,7 +563,7 @@ Bell 3 (t = 12.0). Lamprey #1 aims a line of 3 at the Affineur. A Choir Singer s
 
 ### Example C: three players, the Stoker's valve and the cost of waiting
 
-Bell 7 (t = 28.0). The Stoker's Boiler is at 7. Two Drowned Citizens and the Kitchen Witch are adjacent to the Stoker. Both Citizens' intents target the Kitchen Witch for 5 each.
+Bell 7 (t = 28.0). The Stoker's Boiler is at 7. Two Drowned Citizens and the Kitchen Witch are adjacent to the Stoker. Both Citizens' intents target the Kitchen Witch for 6 each.
 
 - Option 1, act now: at t = 28.3 the Stoker plays **Blow the Valve** (Calls, 8 s): 7 damage to every adjacent unit. The Citizen already on 6 HP dies; the other (9 HP) survives on 2 and its intent stays. The Kitchen Witch takes 7, of which 3 is absorbed by Rind.
 - Option 2, wait: the Kitchen Witch taps a Motion face at t = 28.6 and makes her **Butter Glide**, paying with the face: she lays 3 hexes of butter away from the Citizens and glides to the far end. The Stoker fires at t = 29.0. The Citizens take the same 7 each, the Witch takes nothing. Waiting cost 0.7 s of an 8 s slot, under a tenth of a play, and saved 4 HP of friendly fire.
@@ -654,13 +661,14 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Deck size limits | min 8, max 20 (keepsakes not counted) |
 | In-fight deck choices | none |
 | Target plays per second (keep-1 play) | 0.8 to 0.9 |
-| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 Satchel dice to swap into the Satchel group, or skip |
+| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 dice rewards (a Satchel die to swap into the Satchel group, or a face etching on a Satchel die), or 1 of 2 relics, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
+| Relics | passive rules that last the night; at most 3 per hero; reset with the deck each night |
 | Draft offer | 3 cards of random categories, never a duplicate of a keepsake |
 | Workshop | after fights 2 and 4 of each night (every 3rd wave in endless): remove 1 card **or** upgrade 1 card |
 | Upgrade | the card's listed upgrade, else one of: +1 base damage, −0.5 s cooldown, +1 Bell duration, +1 range |
 | New night | decks reset to the class starter deck; permanent unlocks stay |
 | Bot `asap` | Every tick: roll every ready dice group; play every ready card at once in slot order, each at the nearest legal target (attacks: the monster in range with the lowest HP; support: self, then the nearest ally), with auto-filled sockets; tap Ward faces at once; make the Move only to leave a telegraph. It ignores guards, primer order, drawback previews and ally outlines. Movement and dodging otherwise follow the batch bot, so the bots differ only in what they play and when. |
-| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. 2. Play any card that would be an Answer to a live intent on the hero. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target, primers before detonators. 5. Play a drawback card only when it costs nothing (section 5.8: jammed slot already locked, clear Kick hex, Spoil faces within 2 s of expiry or none, Enraged target will die or be answered, Recoil covered by Ward); after 4 s waiting, play it anyway if the hero is above half HP. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
+| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. 2. Play any card that would be an Answer to a live intent on the hero. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target, primers before detonators. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: jammed slot already locked, clear Kick path, Spoil faces within 2 s of expiry or none, Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption; Exhaust always costs); after 4 s waiting, play it anyway if the hero is above half HP. A held drawback card still joins a Volley fired under step 4. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
 
 **Starter decks for simulation:** 2 copies of each non-keepsake signature card, then placeholders added in this order until the deck has 10 cards: Jab, Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound, Second Wind, Flash Powder.
 
@@ -695,8 +703,8 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Affineur | Bowl | Arts | 5.0 | Adj wheel rolls up to 6 hexes | Struck unit: 4 + hexes travelled damage, Curdled | [P]: + value | Spoil 1 |
 | Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | Rind +4, then +1 per Bell (max 8) | [E:Brine]: cleanse all statuses | Exhaust (a Cheese die) |
 | Scrap Shepherd | Wind a Lamb | Calls | 6.0 | Adj hex; lamb 3 HP, 5 Bells, max 5 | Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [E:Steam]: bursts on death, 2 damage to adj | Spoil 1 |
-| Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction | [M]: +1 hex each | none |
-| Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 3 Bells | Lambs with 2+ adj lambs: no Bump damage, nibble 2 | [E:Rust]: nibble Corroded 2 | Jam 3 |
+| Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction; each lamb Bump on an enemy deals it 1 damage | [M]: +1 hex each | none |
+| Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 3 Bells | Lambs with 1+ adj lamb: no Bump damage, nibble 2 | [E:Rust]: nibble Corroded 2 | Jam 3 |
 | Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star also deals 3 damage to a monster within 4 (collecting the debt) | [P] 3+: 2 faces | none |
 | Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell | Exhaust (Ink die) |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6) and a monster within 4 takes damage equal to the Pips gained; 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
@@ -715,9 +723,9 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Bellringer | Satchel cooldown −1.0 s at every Bell |
 | Stoker | Boiler 0–10: +1 per damage taken, +2 per Crack (no Backlash). At 10: 6 damage to all adj, 3 to self, reset |
 | Affineur | Immune to push and pull |
-| Scrap Shepherd | Lamb cap 5; lamb death gives 1 Motion face |
+| Scrap Shepherd | Lamb cap 5; a killed lamb gives 1 Motion face. Running out of Bells does not. A downed or ghost shepherd gains none. |
 | Underwriter | Cracks: no Backlash, stay in Tray |
-| Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell, 3 hexes, 6 damage, then reset |
+| Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell at the nearest enemy, 3 hexes, 6 damage to enemies only, then reset |
 
 **Simulation placeholder cards.** Until each class has a full card pool, starter decks (section 16.3) are filled with these. Each has its own cooldown:
 
@@ -763,6 +771,10 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Revive | 2.0 s channel; returns at 6 HP |
 | Lantern Ghost | Satchel at 2× cooldown; can Gift faces |
 | Last Breath (solo) | once per fight; 8 HP, every dice group, hand slot and the Move ready, push adj 1 |
+| Building hex HP | 12, not scaled by player count or Fathom |
+| Building damage | the intent's damage plus Enrage; no Ward and no status |
+| Building falls | at 0 HP the hex becomes street; a loss fells every building still standing |
+| Buildings saved | building hexes still standing when the fight is won |
 
 ### 16.6 Enemy tiers
 
@@ -770,16 +782,16 @@ Three sample tiers for simulation. Move is hexes per Bell, taken at step 7 befor
 
 | Tier | Monster | HP | Threat | Move | Intent | Damage | Speed |
 |---|---|---|---|---|---|---|---|
-| 1, fodder | Spawnling (Canal-born) | 5 | 1 | 2 | Aimed, 1 adj hex | 3 | Standard |
+| 1, fodder | Spawnling (Canal-born) | 5 | 1 | 2 | Aimed, 1 adj hex | 4 | Standard |
 | 2, soldier | Lamprey (Canal-born), Barnacle 3 | 14 | 3 | 2 | Aimed, line of 3, push 1 | 6 | Standard |
 | 2, soldier | Dredger (Canal-born), Barnacle 4 | 16 | 4 | 1 | Alternates Rake (aimed, line of 2) and Undertow (Dread, marked 7-hex flower centred on a hero within 3) | 4 / 9 | Standard / Slow |
 | 3, elite | Bell-Jar Abbess | 24 | 6 | 1 | Slow Dread: marked 7-hex flower within 4 / Snap: aimed adj hex; Riposte at the Bell after her Snap | 10 / 5 | Slow + Snap |
 
-Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line of 2, 5 damage; Riposte when no hero is in reach) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 4 damage).
+Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line of 2, 6 damage; Riposte when no hero is in reach) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 4 damage). Night 1 uses the Brinebloat (Canal-born, 6 HP, threat 1, move 1, aimed adjacent hex, 2 damage, spawns with Proving 2), the Toll-Taker (not Canal-born, 8 HP, threat 2, move 1, aimed line of 4, 4 damage, push 1) and its boss, Old Gloam (90 HP at 1 player, scaled like an elite, three phases). Their data is in `data/enemies/`, and the tides and phase rules are in [the First Night](../campaign/first-night.md#3-the-night-1-arc).
 
-**Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes, ties broken towards buildings. Elites use Snap when a hero is adjacent and Snap is available.
+**Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes. When two placements cover the same number, the one that covers more building hexes wins, then the one that takes fewer steps. A placement that covers no hero is not used just to hit a building. Elites use Snap when a hero is adjacent and Snap is available.
 
-**Standard simulation encounter** (23 threat, 1 player): 7 Spawnlings, 3 Drowned Citizens, 1 Lamprey, 1 Dredger, 1 Choir Singer: 102 HP plus 7 shell, 109 in total. Larger parties scale the same mix by the threat multiplier, with Bell-Jar Abbesses added as in section 11 (each replacing 6 threat of the mix). 35% of the threat is present at Bell 0; the rest surfaces evenly over Bells 1 to 12, subject to the board's monster cap.
+**Standard simulation encounter** (23 threat, 1 player): 7 Spawnlings, 3 Drowned Citizens, 1 Lamprey, 1 Dredger, 1 Choir Singer: 102 HP plus 7 shell, 109 in total. Larger parties scale the same mix by the threat multiplier, with Bell-Jar Abbesses added as in section 11 (each replacing 6 threat of the mix). 35% of the threat is present at Bell 0; the rest surfaces evenly over Bells 1 to 12, subject to the board's monster cap. Each standard arena defends a line of 3 building hexes on the rim behind the hero spawns.
 
 ### 16.7 Scaling and difficulty
 
@@ -843,11 +855,11 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 | Field | Meaning |
 |---|---|
 | `verb` | `glide`, `jump`, `swim`, `swap`, `beat`, `dash`, `ride`, `crook`, `leap` or `sink` |
-| `range` | Hexes, and `fallback_range` when the verb's condition is not met (no lamp, no wheel, not in canal) |
+| `range` | Hexes, and a fallback range (1) when the verb's condition is not met (no lamp, wheel or lamb in reach, off the beat, on the street) |
 | `cooldown` | Seconds, 2.5 to 4.0 |
-| `cost` | Drawback keywords (section 5.8) or a class resource: `face:<element>`, `boiler:N`, `hp:N`, `summon_hp:N`, `summon_bells:N`, `satchel_roll`, `corruption:N` |
-| `fallback_cost` | Paid instead when the usual cost cannot be paid |
-| `path_effect` | Damage, status or terrain applied along the path or at the landing hex |
+| `cost` | A face, a class gauge (and HP when it is short), the anchor summon's HP or Bells, the Satchel roll, or drawback keywords (section 5.8) paid on every Move |
+| `fallback_cost` | Drawbacks paid instead when no face pays, or when the verb falls back |
+| `path_effect` | Damage, status or terrain applied along the path, at the struck unit, or beside the landing hex |
 | `sockets` | [M] and any element socket, as on cards |
 
 | Class | Move | Range and shape | Cooldown | Cost | Path and landing | Sockets |
@@ -858,7 +870,7 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 | Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2 | 4.0 | Ink face (or Star); else Recoil 2 | The swapped unit takes your place in every telegraph; a monster swapped into another's intent is a redirect (Turnabout, Answer) | [M]: +2 range |
 | Bellringer | Carry on the Peal | Up to 3 hexes, any path, within 1.0 s after a Bell; otherwise 1 hex | 2.5 | The Satchel group goes on its cooldown without rolling | none | [M]: +1 hex |
 | Stoker | Steam Dash | Straight line up to 3 hexes, through units, ending on a free hex | 4.0 | 2 Boiler; at Boiler 0 to 1, 2 HP instead (which feeds the Boiler) | Every unit passed through takes 2 damage and 1 Pressure, allies included; melts butter | [M]: +1 hex; [E:Steam]: +1 Pressure |
-| Affineur | Ride the Wheel | Step onto an adjacent wheel and ride it in a line until it strikes something, up to 6 hexes | 4.0 | The wheel loses 3 HP; with no wheel: 1 hex and Jam 2 | The struck unit takes Bowl damage halved (rounded down) and is Curdled; you end beside it | [M]: +2 hexes |
+| Affineur | Ride the Wheel | Step onto an adjacent wheel and ride it in a line until it strikes something, up to 6 hexes | 4.0 | The wheel loses 3 HP; with no wheel: 1 hex and Jam 2 | The struck unit takes (4 + hexes rolled) halved, rounded down, and is Curdled; the wheel stops beside it and you end on the hex behind the wheel | [M]: +2 hexes |
 | Scrap Shepherd | Shepherd's Crook | Swap places with one of your lambs within 5 | 3.0 | That lamb loses 1 Bell of duration; with no lamb: 1 hex and Spoil 1 | The lamb takes your place in every telegraph | [M]: range 7 |
 | Underwriter | Hedged Leap | Choose a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it | 2.5 | Any 1 face (a Crack counts) | A Star as the cost skips the toss | [M]: range 4 |
 | Half-Drowned | Drag Under | Sink and surface on a free hex within 4 that is canal, beside the canal, or beside a Proving unit | 3.0 | Corruption +1 | Surfacing beside a Proving unit gives it +1 Proving | [M]: range 6 |
@@ -866,8 +878,8 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 | Butter parameter | Value |
 |---|---|
 | Duration | 3 Bells; at most 8 hexes per Witch, oldest melts first |
-| Ally glide | to any hex of the connected trail, on entry |
-| Monster skid | same direction until blocked or 5 hexes; collision 2 damage to both |
+| Ally glide | to any hex of the connected trail, on entry by a hero's own Move or by a summon |
+| Skid (monsters, and heroes pushed onto butter) | same direction until blocked or 5 hexes; collision 2 damage to both |
 | Skid and intents | aimed intent moves with the monster and faces the skid direction; marked intents stay |
 | Monster pathing | avoids butter unless it is the only way to a hero |
 | Heat (melts at once) | Steam hits, Vents, Steam Dash path, Overheat, Arc the Wick flame, Wick Jump flash; lamps melt adjacent butter each Bell |

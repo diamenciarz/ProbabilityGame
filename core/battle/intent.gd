@@ -21,10 +21,18 @@ var push: int = 0
 var lulled: bool = false
 ## Hero who last redirected it (Blot, rotation); credited for monster-on-monster hits.
 var redirected_by: int = -1
+## Card that last redirected it, credited for those hits.
+var redirect_card: StringName = &""
 ## Extra damage to each monster hit, from an amending card.
 var bonus_vs_monsters: int = 0
 ## Stars given to the redirecting hero if the intent hits a monster.
 var reward_stars: int = 0
+## Declared by the canal itself (Leviathan Surge): no owner unit.
+var canal: bool = false
+
+
+func dread() -> bool:
+	return data.dread
 
 
 ## Hexes the intent hits now, given its owner's current hex.

@@ -9,9 +9,56 @@ extends Resource
 ## Hexes moved per Bell.
 @export var move: int = 1
 @export var canal_born: bool = false
+## Own movement stays on canal and wellspring hexes (Old Gloam's basin).
+@export var canal_bound: bool = false
 ## Elites and bosses get HP scaling and may use Snap intents.
 @export var elite: bool = false
+## Bosses use `phases` and elite HP scaling. The Codex labels them Boss.
+@export var boss: bool = false
 ## Main intent, declared every Bell (Slow ones block new declarations).
 @export var intent: IntentData
-## Optional Snap intent (elites only).
+## Optional Snap intent (elites only). Ignored while `phases` is set; each
+## phase has its own snap.
 @export var snap_intent: IntentData
+## Optional second intent: the monster alternates `intent` and this one,
+## starting with `intent` (Dredger: Rake, then Undertow).
+@export var alternate_intent: IntentData
+## Riposte and Barnacle guards (core rules 6.5). A phased boss uses the
+## current phase's guards instead.
+@export var guards: Array[GuardData] = []
+## Statuses applied as the monster is placed, parallel to `start_status_stacks`.
+@export var start_statuses: Array[StatusData] = []
+@export var start_status_stacks: PackedInt32Array = PackedInt32Array()
+## Boss phases, in order. The first is the starting phase. Empty for other monsters.
+@export var phases: Array[BossPhaseData] = []
+@export_multiline var codex_text: String = ""
+@export var keywords: PackedStringArray = PackedStringArray()
+
+
+func guard(kind: GuardData.Kind) -> GuardData:
+	for g: GuardData in guards:
+		if g.kind == kind:
+			return g
+	return null
+
+
+## Intents this monster can declare, each resource once. Phase intents included.
+func listed_intents() -> Array[IntentData]:
+	var out: Array[IntentData] = []
+	var seen: Array[IntentData] = []
+	_list_intent(out, seen, intent)
+	_list_intent(out, seen, alternate_intent)
+	_list_intent(out, seen, snap_intent)
+	for phase: BossPhaseData in phases:
+		_list_intent(out, seen, phase.intent)
+		_list_intent(out, seen, phase.alternate_intent)
+		_list_intent(out, seen, phase.snap_intent)
+		if phase.opening_intent != phase.intent and phase.opening_intent != phase.alternate_intent:
+			_list_intent(out, seen, phase.opening_intent)
+	return out
+
+
+func _list_intent(out: Array[IntentData], seen: Array[IntentData], data: IntentData) -> void:
+	if data != null and not seen.has(data):
+		seen.append(data)
+		out.append(data)

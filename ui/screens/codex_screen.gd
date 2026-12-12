@@ -270,7 +270,7 @@ func _show(key: String) -> void:
 	if e.resource is EnemyData:
 		var en: EnemyData = e.resource as EnemyData
 		var diagrams: HBoxContainer = UiKit.hbox()
-		for intent: IntentData in [en.intent, en.snap_intent]:
+		for intent: IntentData in en.listed_intents():
 			if intent != null:
 				var d: IntentDiagram = IntentDiagram.new()
 				d.setup(intent, app.settings)

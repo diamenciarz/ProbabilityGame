@@ -43,7 +43,8 @@ enum Kind {
 
 @export var kind: Kind = Kind.DAMAGE
 @export var amount: int = 0
-## Secondary number: Pips value for SET_FACE, damage per Crack for FLIP_FACE.
+## Secondary number: Pips value for SET_FACE, damage per Crack for FLIP_FACE,
+## damage each summon Bump deals to an enemy it runs into for MOVE_SUMMONS.
 @export var value: int = 0
 ## Radius for TERRAIN; range for FLIP_FACE's damage.
 @export var radius: int = 0

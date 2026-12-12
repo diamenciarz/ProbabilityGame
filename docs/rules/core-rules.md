@@ -68,16 +68,14 @@ Every hero has, at all times:
 | **Step** | Move 1 hex. | 1.5 s |
 | **Class dice group** | 2 to 4 dice fixed by class. | 4 to 6 s (by class) |
 | **Satchel dice group** | Swappable loot dice. Starting Satchel: 2 Cog d4. | 4 s for the starter |
-| **Arts** card group | 3 hand slots drawn from the Arts deck: active cards. | Set by the card played: 2.5 to 6 s |
-| **Rites** card group | 3 hand slots drawn from the Rites deck: passives, each with a duration. | Set by the card played: 6 to 12 s |
-| **Calls** card group | 3 hand slots drawn from the Calls deck: summons and combos. | Set by the card played: 6 to 16 s |
+| **Hand** | 4 to 6 card slots, set by class. Each slot holds one card or is locked. | Each slot locks for the cooldown of the card played from it |
 | **Tray** | Up to 6 rolled faces. | Each face lasts 8 s |
 
-That is six independent clocks per hero (Step, 2 dice groups, 3 card groups) plus the Tray.
+Every hero runs several independent clocks: Step, two dice groups, one per hand slot, and the Tray. None of them is tied to the Bell (the Bellringer's Resonance trait, which trims a dice cooldown, is the one exception); only monsters and summons act on the Bell.
 
-**Cooldown rule:** using anything in a group puts the **whole group** on cooldown. For card groups the length is the cooldown printed on the card you played, so a cheap card brings the group back fast and a big card locks it longer. Cooldowns start counting on the tick the action resolves. A group that is ready simply waits; it does not store extra charges.
+**Dice cooldown rule:** rolling a dice group puts that group on its cooldown. Cooldowns start counting on the tick the action resolves. A ready group simply waits; it does not store extra charges.
 
-**Cards in hand:** each card group holds 3 cards, drawn automatically from that group's own deck, except for class keepsakes that never leave the hand. See section 5.2.
+**Card cooldown rule:** every card has its own cooldown. Playing a card empties its hand slot and locks that slot for the card's cooldown. When the slot unlocks it draws the top card of the class deck at once. See section 5.2.
 
 ## 4. Dice
 
@@ -123,31 +121,49 @@ Reference figures for every class group are in [../classes/overview.md](../class
 
 ## 5. Cards
 
-### 5.1 Card groups
+### 5.1 Card categories
 
-| Group | Kind | Typical cooldown | Notes |
+Every card belongs to one of three categories. Categories set the cooldown range and the frame art; they do not share cooldowns or hands.
+
+| Category | Kind | Cooldown | Notes |
 |---|---|---|---|
 | **Arts** | Active: attacks, moves, spells | 2.5 to 6 s | Resolves instantly. |
 | **Rites** | Passive with a duration | 6 to 12 s | Lasts 1 to 4 Bells. A hero has at most 2 Rites running; playing a third ends the oldest. Replaying a running Rite refreshes it. |
 | **Calls** | Summons and combos | 6 to 16 s | Summons have HP and a duration in Bells. Combos need specific faces or board states. |
 
-### 5.2 Decks, hands and automatic draws
+### 5.2 Deck, hand and slots
 
-Each hero's deck is split into three **group decks**: Arts, Rites and Calls. Each group deck has its own draw pile, discard pile and hand.
+- **One deck per class.** Each hero has a single deck and a discard pile.
+- **One hand.** The hand has a fixed number of slots, set by class (4 to 6; see [the class overview](../classes/overview.md)).
+- **Fight start:** the deck is shuffled and every slot draws a card.
+- **Playing a card:** the card resolves, goes to the discard, and **its slot locks for that card's cooldown**. A locked slot shows the card's cooldown ring and holds nothing.
+- **Unlock and draw:** when a slot unlocks, it **draws the top card of the deck automatically**. It can be the same card again if it comes back round.
+- **Reshuffle:** when the deck is empty and a slot needs a card, the discard is shuffled to form a new deck.
+- **Keepsakes:** some classes have 1 or 2 keepsake cards. A keepsake has its own slot (counted in the hand size), never enters the deck or discard, and comes back to the same slot when its cooldown ends.
+- **No in-fight deck choices.** There is no discard, burn or mulligan. The only card choice in a fight is **which card in hand to play, and when**.
+- **Players are not on the Bell.** Slots unlock and draw on their own timers, whenever their cooldown ends.
 
-- **Hand:** each group has **3 hand slots**.
-- **Keepsakes:** some classes have 1 or 2 keepsake cards (listed per class in [the class overview](../classes/overview.md)). A keepsake sits permanently in one hand slot of its group: it never goes to the discard and is never drawn. Every other slot holds a drawn card.
-- **Fight start:** each draw pile is shuffled and every non-keepsake slot is filled.
-- **Playing a card:** the group goes on that card's cooldown as usual. A played drawn card goes to the group's discard and its slot stays empty.
-- **Automatic refill:** **when the group comes off cooldown, its empty slot is filled from the top of its draw pile.** The new card appears at the same moment the group becomes usable.
-- **Reshuffle:** when a draw pile is empty and a slot needs a card, the group's discard is shuffled to form a new draw pile.
-- There is no discard, burn or mulligan choice in a fight. The only in-fight choice is **which card in hand to play, and when**.
+### 5.3 Answers
 
-**Why draws keep the clock trade-off:** a group only cycles cards when it is used. Over a 90 s fight, a 4 s group can play at most 23 cards and so draw at most 26 (3 at the start plus 1 per play, fewer with keepsakes). Waiting with a ready group holds the same hand and sees no new cards; playing early brings a new card the moment the cooldown ends, but leaves the group empty-handed against the next telegraph until then.
+A card played as an **Answer** unlocks its slot after **half** its cooldown. A card is an Answer if, as it resolves, it does any of these to a live intent that would hit a hero:
+
+- kills the monster that declared it, or cancels the intent;
+- delays it (Lulled) or rotates it (Blotted);
+- moves the monster so that the intent no longer covers any hero;
+- moves a hero out of every hex of that intent.
+
+The game marks Answer-able plays while aiming, so the player can see the refund before committing. Answers are what make a held card worth more than a card played at nothing.
+
+### 5.4 Why the timing choice is real
+
+- **Playing early gets more done.** Each slot can play at most one card per cooldown, so a slot that sits ready for I seconds loses I / C plays.
+- **Playing early can leave you empty.** A locked slot cannot answer the telegraph that appears at the next Bell, and the card it will draw is unknown.
+- **Holding pays through Answers and openings.** An Answer refunds half the cooldown; Exposed, Duet, combos and Turnabout Stars all reward the card played at the right moment.
+- The expected-value check in section 14 shows that keeping 1 or 2 ready cards beats both playing everything at once and holding everything.
 
 **Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a Satchel die after each fight, and removing or upgrading a card at Workshops.
 
-### 5.3 Sockets: dice modify cards
+### 5.5 Sockets: dice modify cards
 
 Cards list sockets. A socket marked **needs** must be filled or the card cannot be played. Other sockets are optional boosts.
 
@@ -162,7 +178,7 @@ Cards list sockets. A socket marked **needs** must be filled or the card cannot 
 
 When a card is aimed, the game auto-fills sockets from the Tray: highest Pips first, matching Essence first, and among equals the face nearest to expiring. The player can tap a socket to swap or empty it before releasing.
 
-### 5.4 How the pieces feed each other
+### 5.6 How the pieces feed each other
 
 ```mermaid
 flowchart LR
@@ -171,12 +187,15 @@ flowchart LR
   T -->|tap Motion / Ward / Star| H[Hero]
   C -->|Reroll, Flip, Set, Attune, Gift| T
   C -->|Hasten, Add die, Load| DG
+  C -->|played: slot locks for its cooldown| S[Hand slot]
+  S -->|unlocks: draws top of deck| C
+  I[Telegraph] -->|Answer: slot locks for half| S
   C -->|damage, push, status| U[Units]
   U -->|combos, Turnabout, Duet| T
   DG -->|Doubles, Jackpot| T
 ```
 
-### 5.5 Card verbs on dice: cards modify dice
+### 5.7 Card verbs on dice: cards modify dice
 
 | Verb | Effect |
 |---|---|
@@ -184,9 +203,9 @@ flowchart LR
 | Flip | Turn a face to its opposite: Pips v becomes (lowest + highest pip on that die − v); Crack becomes Star; Blank becomes Essence; Motion and Ward swap. |
 | Set | Choose a face's value. |
 | Attune | Change an Essence face to another element. |
-| Hasten | Cut a group's remaining cooldown by the stated seconds. |
-| Add die | Add a die to a group's next roll only. |
-| Load | The next roll of a group rolls one chosen die twice and keeps the better. |
+| Hasten | Cut the remaining cooldown of a dice group or a locked hand slot by the stated seconds. |
+| Add die | Add a die to a dice group's next roll only. |
+| Load | The next roll of a dice group rolls one chosen die twice and keeps the better. |
 | Gift | Move a face from one Tray to another hero's Tray. |
 
 ## 6. Monsters and telegraphs
@@ -256,9 +275,9 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 ## 10. Downed, revive and defeat
 
 - At 0 HP a hero is **Downed**: cannot act, Tray emptied, bleeds out after **3 Bells**.
-- **Revive:** an adjacent ally channels for **2 s** (no group cooldown used, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
+- **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
 - If bleed-out ends, the hero becomes a **Lantern Ghost** for the rest of the fight: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift any of its faces to an ally. They return at 50% HP after the fight.
-- **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, all groups come off cooldown, and adjacent units are pushed 1.
+- **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, every dice group and hand slot is ready at once, and adjacent units are pushed 1.
 - The fight is lost when every hero is Downed or a Ghost. The building it defended falls and the party may retry the fight.
 
 ## 11. Player-count scaling
@@ -319,27 +338,49 @@ Lets mixed-skill groups play together. Each affects only that player and that pl
 
 ## 14. Act now or wait: the clock economy
 
-Every group trades **reaction** against **throughput**.
+Every hand slot and dice group trades **reaction** against **throughput**.
 
-**Waiting costs throughput.** A ready group that sits idle for I seconds loses I / C uses, where C is its cooldown. Over a 90 s fight a 4 s Arts group can be used at most 23 times; every second spent holding it costs a quarter of a use.
+**Waiting costs throughput.** A ready card that sits in its slot for I seconds costs I / C plays from that slot, where C is the card's cooldown. Over a 90 s fight, a slot cycling 4 s cards can play at most 23 cards.
 
-**Acting early costs reaction.** Telegraphs are declared on the Bell and resolve on the next one. If you use a group t seconds after a Bell, it is ready again at t + C. To answer the telegraphs declared on the next Bell, a hero needs about 1 s to aim, so the group must be ready by 7 s after the current Bell.
+**Acting early costs reaction.** Telegraphs are declared on the Bell and resolve on the next one. A card played t seconds after a Bell locks its slot until t + C. To answer the telegraphs declared on the next Bell a hero needs about 1 s to aim, so the slot must unlock by 7 s after the current Bell, and even then the card it draws is unknown.
 
-| Cooldown C | Latest use after a Bell that still answers the next Bell's telegraphs |
-|---|---|
-| 2.5 to 3 s | Any time in the window |
-| 4 s | Within 3.0 s |
-| 5 s | Within 2.0 s |
-| 6 s | Within 1.0 s |
-| 8 s | Cannot cover the next Bell; covers the one after if used within 3.0 s |
-| 12 s | Covers every third Bell at best |
+| Card cooldown C | Latest play after a Bell whose slot is back for the next Bell's telegraphs | Same, if the play was an Answer (C / 2) |
+|---|---|---|
+| 3 s | Within 4.0 s (any time) | Any time |
+| 4 s | Within 3.0 s | Any time |
+| 5 s | Within 2.0 s | Any time |
+| 6 s | Within 1.0 s | Within 4.0 s |
+| 8 s | Misses the next Bell | Within 3.0 s |
+| 12 s | Misses the next two Bells | Misses the next Bell |
 
-**The Tray adds a second clock:** faces last 8 s, so a roll made early in a window feeds this window and the next, while a roll made late is still useful but overlaps the group's next roll. With a 5 s dice group, a hero who rolls immediately every time has about 1.6 rolls' worth of faces alive at once, which is what lets the Kitchen Witch's three-ingredient recipe come together about 37% of the time across two rolls (7% on a single roll).
+**The Tray adds a second clock:** faces last 8 s, so a roll made early feeds this window and the next. With a 5 s dice group, a hero who rolls immediately every time has about 1.6 rolls' worth of faces alive at once, which is what lets the Kitchen Witch's three-ingredient recipe come together about 37% of the time across two rolls (7% on a single roll).
+
+### 14.1 Expected-value check: locked slots over time
+
+A Monte Carlo model (30 seeds of 900 s each) of one hero against 1.2 answerable threats per Bell, each dealing 4 damage if unanswered. Cards are worth 0.8 × cooldown in value (Rites half), Answers are worth 1.5× and refund half the cooldown, and an opening (Exposed, Duet or combo) appears about every 4 s for 2 s and makes a card worth 1.75×. HP lost counts double, because HP is what loses fights. Four play styles: **spam** (play every ready card at once), **keep 1** and **keep 2** (play freely but keep that many ready Arts or Calls for Answers), and **hold** (play Arts and Calls only to answer or into openings).
+
+| Class shape | Style | Plays per s | Slots locked | Threats answered | Net value per s |
+|---|---|---|---|---|---|
+| Fast: hand 4, mostly 3–4 s Arts, 2 keepsakes | spam | 0.94 | 100% | 91% | 4.64 |
+| | **keep 1** | 0.88 | 91% | 95% | **4.86** |
+| | keep 2 | 0.81 | 84% | 95% | 4.66 |
+| | hold | 0.75 | 78% | 94% | 4.45 |
+| Slow: hand 6, 4–5 s Arts and 10–12 s Rites and Calls, 1 keepsake | spam | 0.89 | 100% | 78% | 6.21 |
+| | keep 1 | 0.86 | 95% | 85% | 6.65 |
+| | **keep 2** | 0.83 | 91% | 86% | **6.66** |
+| | hold | 0.78 | 86% | 85% | 6.53 |
+
+What the check shows:
+
+- Neither extreme wins. Spam loses on Answers and HP; hold loses on throughput. The best style keeps 1 or 2 cards ready, and the margins (3 to 7%) are small enough that reading the board matters more than a fixed rule.
+- **Hand size must follow card speed.** Given 6 slots, the fast deck played about 1.2 to 1.3 cards per second, far above the target. Given 4 slots, the slow deck's slots were locked 88% of the time even when holding, and it managed only about 0.6 plays per second. Classes built on short cards therefore get small hands and classes built on long cards get large ones. The target is about 0.8 to 0.9 plays per second under keep-1 play.
+- **The Answer refund is load-bearing.** Without it, spam came within 2% of the best style for the fast class (the choice nearly vanished) and holding everything became the best style for the slow class. With it, the styles separate by 5 to 13%.
 
 **Measured in telemetry:**
 
-- **Uptime:** share of fight time each group spends on cooldown. Target 70 to 85% for skilled players.
-- **Coverage:** share of intents aimed at a hero where that hero had a ready answer (a ready Arts card, Step, Motion or Ward face). Target 80%+ at Fathom 0.
+- **Locked share:** share of fight time hand slots spend locked. Target 85 to 93% for skilled players. Near 100% means spamming; under 80% means hoarding.
+- **Coverage:** share of intents aimed at a hero where that hero had a ready answer (a ready card that would be an Answer, Step, or a Motion or Ward face). Target 80%+ at Fathom 0.
+- **Answer rate:** share of plays that were Answers. Expected 15 to 30%.
 - **Expired faces:** faces lost to expiry or overflow. Target under 20% of faces rolled.
 
 ## 15. Worked examples
@@ -349,9 +390,9 @@ Every group trades **reaction** against **throughput**.
 Bell 0 (t = 0.0). Two intents: Lamprey #1 aimed line of 3 through the Lockkeeper's hex (4 damage); Spawnling #2 adjacent to the west (2 damage). The canal is two hexes west.
 
 - t = 0.3: roll Sluice (5 s, ready at 5.3). Faces: 3, Brine, Motion.
-- t = 0.8: play **Open the Sluice** west (Arts, 4 s, ready at 4.8) with the Motion face in its [M] socket, so the push is 2. The Spawnling is shoved into the canal and drowns. The Lockkeeper keeps the Brine face for later.
+- t = 0.8: play **Open the Sluice** west (Arts, 4 s) with the Motion face in its [M] socket, so the push is 2. The Spawnling is shoved into the canal and drowns. It had a live intent on the Lockkeeper, so this is an **Answer**: the slot unlocks after 2 s, at 2.8, and draws a new card. The Lockkeeper keeps the Brine face for later.
 - t = 1.2: use **Step** (ready at 2.7) to leave the Lamprey's line, which comes from the north-east.
-- Bell 1 (t = 4.0): the Lamprey hits an empty line. New intents appear. Arts is ready at 4.8 and dice at 5.3, both inside the new window. Had the Lockkeeper waited until t = 3.5 to push, Arts would be back only at 7.5, too late to answer Bell 1's telegraphs.
+- Bell 1 (t = 4.0): the Lamprey hits an empty line. New intents appear. The Sluice slot has held a fresh card since 2.8 and the dice are back at 5.3. Had the Lockkeeper pushed at t = 3.5 instead, the slot would still have unlocked in time (5.5), but the Step would have come too late to clear the Lamprey's line before the Bell.
 
 ### Example B: two players, Notary and Affineur, Turnabout
 
@@ -359,15 +400,16 @@ Bell 3 (t = 12.0). Lamprey #1 aims a line of 3 at the Affineur. A Choir Singer s
 
 - t = 12.4: Notary plays **Amend the Clause** (needs [E:Ink]) and rotates the Lamprey's aim 60° onto the Singer.
 - Bell 4 (t = 16.0): Lamprey #1 hits the Singer for 4, pushing it 1. **Turnabout**: both heroes gain a Star. The Singer's own marked intent (#2) still resolves where it was drawn: the Affineur had already stepped clear.
-- t = 16.5: Affineur plays **Bowl** with the Star as Pips 4: the wheel rolls 3 hexes into the Lamprey for 3 + 3 + 4 = 10 damage and Curdles it.
-- t = 16.9: Notary plays **Quill Flick** (Arts, 2.5 s, 2 damage at range 3) on the same Lamprey 0.4 s later: **Duet**, +2. The Lamprey (14 HP) falls.
+- t = 16.5: Affineur plays **Bowl** with the Star as Pips 4: the wheel rolls 3 hexes into the Lamprey for 2 + 3 + 4 = 9 damage and Curdles it.
+- t = 16.9: Notary plays **Quill Flick** (Arts, 3.5 s, 2 damage at range 3) with a Pips 1 face on the same Lamprey 0.4 s later: **Duet**, +2. The Lamprey (14 HP) falls. Its new intent was aimed at the Affineur, so the kill is an Answer and the Quill Flick slot unlocks after 1.75 s.
 
 ### Example C: three players, the Stoker's valve and the cost of waiting
 
 Bell 7 (t = 28.0). The Stoker's Boiler is at 7. Two Drowned Citizens and the Kitchen Witch are adjacent to the Stoker. Both Citizens' intents target the Kitchen Witch for 3 each.
 
 - Option 1, act now: at t = 28.3 the Stoker plays **Blow the Valve** (Calls, 8 s): 7 damage to every adjacent unit. The Citizen already on 6 HP dies; the other (9 HP) survives on 2 and its intent stays. The Kitchen Witch takes 7, of which 3 is absorbed by Rind.
-- Option 2, wait: the Kitchen Witch taps a Motion face at t = 28.6 and steps away. The Stoker fires at t = 29.0. The Citizens take the same 7 each, the Witch takes nothing. Waiting cost 0.7 s of an 8 s cooldown, under a tenth of a use, and saved 4 HP of friendly fire.
+- Option 2, wait: the Kitchen Witch taps a Motion face at t = 28.6 and steps away. The Stoker fires at t = 29.0. The Citizens take the same 7 each, the Witch takes nothing. Waiting cost 0.7 s of an 8 s slot, under a tenth of a play, and saved 4 HP of friendly fire.
+- Either way the vent kills a Citizen whose intent targeted the Witch, so the play is an Answer and the Valve slot unlocks after 4 s instead of 8.
 - The right call depends on whether the Witch has a Motion face; the Tray shows that to the whole party.
 
 ## 16. Starting numbers
@@ -433,43 +475,43 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Jackpot (3 matching) | +2 Stars, dice group cooldown reset to 0 |
 | Socket auto-fill priority | Needs sockets first; highest Pips; matching Essence; nearest to expiry |
 
-### 16.3 Card groups
+### 16.3 Cards, hand and deck
 
-| Group | Hand slots | Cooldown range | Other limits |
-|---|---|---|---|
-| Arts | 3 | 2.5 to 6.0 s | Resolves instantly |
-| Rites | 3 | 6.0 to 12.0 s | Max 2 Rites running per hero; durations 1 to 4 Bells |
-| Calls | 3 | 6.0 to 16.0 s | Summon caps per card (below) |
-
-**Decks, draws and deck building:**
+| Category | Cooldown range |
+|---|---|
+| Arts | 2.5 to 6.0 s |
+| Rites | 6.0 to 12.0 s (max 2 running per hero; durations 1 to 4 Bells) |
+| Calls | 6.0 to 16.0 s (summon caps per card, below) |
 
 | Parameter | Value |
 |---|---|
-| Hand slots per group | 3, including any keepsakes |
-| Keepsakes | 0 to 2 per class (see class overview); each fills one slot permanently |
-| Starting draw pile per group | 6 cards (keepsakes not counted) |
-| Draw pile size limits per group | min 4, max 10 (keepsakes not counted) |
-| Refill | 1 card into the empty slot when the group comes off cooldown |
-| Fight start | shuffle each pile; fill every non-keepsake slot |
-| Reshuffle | discard shuffled into a new pile when a draw is needed and the pile is empty |
+| Hand size | 4 to 6 slots by class (class overview), keepsake slots included |
+| Keepsakes | 0 to 2 per class; each has its own slot and returns after its cooldown |
+| Slot lock | the played card's cooldown |
+| Answer | slot lock is half the card's cooldown |
+| Unlock | the slot draws the top card of the deck at once |
+| Fight start | shuffle the deck; every non-keepsake slot draws |
+| Reshuffle | discard becomes the new deck when a draw is needed and the deck is empty |
+| Starting deck | 10 cards (keepsakes not counted) |
+| Deck size limits | min 8, max 20 (keepsakes not counted) |
 | In-fight deck choices | none |
-| Maximum plays per group in a 90 s fight (4 s cooldown) | 23 |
-| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool (it joins its own group's deck), or 1 of 2 Satchel dice to swap into the Satchel group, or skip |
-| Draft offer | 3 cards, each from a random group, never a duplicate of a keepsake |
+| Target plays per second (keep-1 play) | 0.8 to 0.9 |
+| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 Satchel dice to swap into the Satchel group, or skip |
+| Draft offer | 3 cards of random categories, never a duplicate of a keepsake |
 | Workshop | after fights 2 and 4 of each night (every 3rd wave in endless): remove 1 card **or** upgrade 1 card |
 | Upgrade | the card's listed upgrade, else one of: +1 base damage, −0.5 s cooldown, +1 Bell duration, +1 range |
-| New night | decks reset to the class starter decks; permanent unlocks stay |
-| Simulation play rule | when a group is ready, bots play the best card in hand for the current telegraphs; if none helps, they hold for up to 2.0 s, then play the highest-value card |
+| New night | decks reset to the class starter deck; permanent unlocks stay |
+| Simulation play rule (keep-1) | 1. Play any card that would be an Answer to a live intent on a hero. 2. Play any card into an opening (Exposed target, Duet window, combo). 3. Otherwise play ready cards, best value first, but keep 1 ready Arts or Calls card (keep 2 for hands of 6). Rites are played as soon as they are drawn unless the same Rite is already running. |
 
-**Starter decks for simulation:** each group's starting draw pile is 6 cards. If the class's signature card for that group is a keepsake, it sits in hand and the pile is 2 × the basic placeholder + 2 × each advanced placeholder. Otherwise the pile is 2 × the signature card + 2 × the basic placeholder + 1 × each advanced placeholder.
+**Starter decks for simulation:** 2 copies of each non-keepsake signature card, then placeholders added in this order until the deck has 10 cards: Jab, Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound, Second Wind, Flash Powder.
 
-**Damage budget for new cards:** a single-target Arts card deals about **0.8 base damage per second of cooldown** before sockets (a 4 s card deals about 3). An area card deals about half that per unit hit. A [P] socket adds the face's value; expect +2.5 on average when the socket is filled.
+**Damage budget for new cards:** a single-target Arts card deals about **0.6 base damage per second of cooldown** before sockets (a 5 s card deals 3). An area card deals about half that per unit hit. A [P] socket adds the face's value; expect +2.5 on average when the socket is filled.
 
 ### 16.4 Signature card values
 
 Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 
-| Class | Card | Group | Cooldown | Range / area | Base effect | Sockets |
+| Class | Card | Category | Cooldown | Range / area | Base effect | Sockets |
 |---|---|---|---|---|---|---|
 | Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies) | [E] ×2: apply each; a combo pair fires the combo |
 | Kitchen Witch | Simmer | Rites | 10.0 | Cauldron on adj hex, 6 HP, 3 Bells | Each Bell: adj allies heal 2 and gain 1 Essence face | needs [E]: sets the element |
@@ -480,18 +522,18 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Lockkeeper | Open the Sluice | Arts | 4.0 | Line of 4 from you | Push every unit 1 along the line | [M]: +1 push each; [E:Brine]: Salted |
 | Lockkeeper | High Water | Rites | 10.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [P] 4+: 5 hexes |
 | Lockkeeper | Rusted Lock Gate | Calls | 12.0 | 2 adj hexes; 10 HP, 4 Bells | Blocks; units bumped into it +1 Bump damage, Corroded 1 | [E:Rust]: Corroded 2 |
-| Notary | Quill Flick | Arts | 2.5 | 1 unit, range 3 | 2 damage | [E]: apply |
+| Notary | Quill Flick | Arts | 3.5 | 1 unit, range 3 | 2 damage | [E]: apply |
 | Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way | needs [E:Ink]; [P] 4+: up to 120° |
 | Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | Damage to one is dealt to the other (no chains) | needs [Any]; [E:Brine]: both Salted |
 | Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [E:Ink], [P] |
 | Bellringer | Toll | Arts | 5.0 | Radius 2 | 1 damage to every monster | [E:Milk]: Lulled; [P] 4+: radius 3 |
 | Bellringer | Change-Ringing | Rites | 12.0 | Allies within 3 and self, 2 Bells | Cooldowns tick 1.25× as fast | [E:Gaslight]: next Bell, monsters adj to allies Exposed |
 | Bellringer | Early Bell | Calls | 16.0 | Global | Next Bell rings 1.5 s from now | needs [Any] ×2 |
-| Stoker | Shovel | Arts | 3.0 | 1 adj unit | 3 damage, push 1 | [P]: + value; [E:Steam]: Pressure +2 |
+| Stoker | Shovel | Arts | 5.0 | 1 adj unit | 3 damage, push 1 | [P]: + value; [E:Steam]: Pressure +2 |
 | Stoker | Banked Coals | Rites | 10.0 | Self, 3 Bells | −1 damage per hit taken; +1 extra Boiler per hit | [E:Rust]: attacker Corroded 1 |
 | Stoker | Blow the Valve | Calls | 8.0 | All adj units | Damage = Boiler, push 1, Boiler to 0 | needs Boiler 4+; [E:Steam]: Pressure +2 to all hit |
 | Affineur | Roll Out a Wheel | Calls | 8.0 | Adj hex; wheel 8 HP, max 2, permanent | Blocks movement and lines | [E:Cheese]: 12 HP |
-| Affineur | Bowl | Arts | 4.0 | Adj wheel rolls up to 6 hexes | Struck unit: 3 + hexes travelled damage, Curdled | [P]: + value |
+| Affineur | Bowl | Arts | 5.0 | Adj wheel rolls up to 6 hexes | Struck unit: 2 + hexes travelled damage, Curdled | [P]: + value |
 | Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | Rind +4, then +1 per Bell (max 8) | [E:Brine]: cleanse all statuses |
 | Scrap Shepherd | Wind a Lamb | Calls | 6.0 | Adj hex; lamb 3 HP, 8 Bells, max 5 | Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [E:Steam]: bursts on death, 2 damage to adj |
 | Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction | [M]: +1 hex each |
@@ -499,7 +541,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face | [P] 3+: 2 faces |
 | Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6); 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) |
-| Half-Drowned | Grasp of the Deep | Arts | 4.0 | 1 unit in line, range 3 | Pull to adj hex, 3 damage | [P]: + value; [E:Ink]: Blotted |
+| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 3 damage | [P]: + value; [E:Ink]: Blotted |
 | Half-Drowned | Let It In | Rites | 10.0 | Self, 2 Bells | +2 Corruption; hits apply Proving 1; heal 1 per Proving death within 2 | none |
 | Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | Every monster bursts its Proving (survives, Proving removed) | needs [E:Ferment]; [Crack]: radius 3 |
 
@@ -518,15 +560,15 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Underwriter | Cracks: no Backlash, stay in Tray |
 | Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell, 3 hexes, 6 damage, then reset |
 
-**Simulation placeholder cards.** Until each class has a full card pool, starter decks (section 16.3) are filled with these:
+**Simulation placeholder cards.** Until each class has a full card pool, starter decks (section 16.3) are filled with these. Each has its own cooldown:
 
-| Placeholder | Group | Kind | Cooldown | Effect |
+| Placeholder | Category | Kind | Cooldown | Effect |
 |---|---|---|---|---|
-| Jab | Arts | basic | 3.0 | 2 damage, range 2; [P]: + value |
+| Jab | Arts | basic | 3.5 | 2 damage, range 2; [P]: + value |
 | Brace | Rites | basic | 8.0 | 2 Bells: −1 damage per hit taken |
 | Construct | Calls | basic | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
-| Lunge | Arts | advanced | 3.0 | Step 1 hex, then 3 damage to an adj unit; [P]: + value |
-| Heavy Swing | Arts | advanced | 5.0 | 5 damage to 1 adj unit, push 1; [P]: + value |
+| Lunge | Arts | advanced | 5.0 | Step 1 hex, then 3 damage to an adj unit; [P]: + value |
+| Heavy Swing | Arts | advanced | 6.0 | 4 damage to 1 adj unit, push 1; [P]: + value |
 | Second Wind | Rites | advanced | 8.0 | 2 Bells: heal 1 at each Bell, −1 damage per hit taken |
 | Keen Eye | Rites | advanced | 10.0 | 2 Bells: your hits deal +1 damage |
 | Brass Hound | Calls | advanced | 10.0 | Summon, 8 HP, 3 Bells; each Bell move 2 and 3 damage to 1 adj monster |
@@ -557,7 +599,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Downed bleed-out | 3 Bells |
 | Revive | 2.0 s channel; returns at 6 HP |
 | Lantern Ghost | Satchel at 2× cooldown; can Gift faces |
-| Last Breath (solo) | once per fight; 8 HP, all groups ready, push adj 1 |
+| Last Breath (solo) | once per fight; 8 HP, every dice group and hand slot ready, push adj 1 |
 
 ### 16.6 Enemy tiers
 

@@ -1,23 +1,23 @@
 # Classes
 
-Ten classes defend Lockhaven. Each one is a trade of the city turned into a way of fighting, and each has one rule that no other class has (its **trait**). Card names below are the class's signature cards; each is in the class's starter deck, and every class has a larger pool to draft from. Some classes have **keepsakes**: cards that sit permanently in hand and are never drawn or discarded (see core rules section 5.2). The others draw every card.
+Ten classes defend Lockhaven. Each one is a trade of the city turned into a way of fighting, and each has one rule that no other class has (its **trait**). Card names below are the class's signature cards; each is in the class's starter deck, and every class has a larger pool to draft from. Each class has one hand with a fixed number of slots, sized to the speed of its cards: classes built on short cards get small hands, classes built on long cards get large ones (see core rules sections 5.2 and 14.1). Some classes have **keepsakes**: cards with their own slot that never enter the deck and return to that slot after their cooldown. The others draw every card.
 
 Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W] Ward, [Any] any face, [Star] only a Star, [Crack] a Crack face (only classes whose trait keeps Cracks in the Tray can fill it). "Needs" means the socket must be filled. See [core rules](../rules/core-rules.md) and [elements](../rules/elements.md).
 
 ## At a glance
 
-| Class | Role | Elements | HP | Keepsakes | Trait in one line |
-|---|---|---|---|---|---|
-| Kitchen Witch | Support: sustain and buffs | Milk, Cheese, Ferment | 22 | 1 | Bigger Tray; cooks three-ingredient recipes |
-| Lamplighter | Zone control | Gaslight, Steam | 18 | 1 | Damage runs only along lines between lamps |
-| Lockkeeper | Displacement and terrain | Brine, Rust | 22 | 0 | Walks in the canal; floods the streets |
-| Notary of the Deep | Intent control | Ink, Brine | 18 | 1 | Sees monsters' next intents a Bell early; rewrites them |
-| Bellringer | Tempo and cooldown support | Milk, Gaslight | 20 | 0 | The only hero who touches the Bell |
-| Stoker | Tank and burst | Steam, Rust | 28 | 2 | Boiler gauge fills when hit; vents on everyone nearby |
-| Affineur | Defender | Cheese, Brine | 24 | 1 | Rolls cheese wheels as cover and bowling balls |
-| Scrap Shepherd | Swarm summoner | Rust, Steam | 18 | 1 | Herds up to five clockwork lambs |
-| Underwriter | Dice support | Ink, Stars | 18 | 0 | Keeps Cracks and turns them into Stars for others |
-| The Half-Drowned | Risk bruiser | Ink, Ferment | 24 | 0 | Cracks feed Corruption; at full, the deep takes control |
+| Class | Role | Elements | HP | Hand | Keepsakes | Trait in one line |
+|---|---|---|---|---|---|---|
+| Kitchen Witch | Support: sustain and buffs | Milk, Cheese, Ferment | 22 | 5 | 1 | Bigger Tray; cooks three-ingredient recipes |
+| Lamplighter | Zone control | Gaslight, Steam | 18 | 5 | 1 | Damage runs only along lines between lamps |
+| Lockkeeper | Displacement and terrain | Brine, Rust | 22 | 5 | 0 | Walks in the canal; floods the streets |
+| Notary of the Deep | Intent control | Ink, Brine | 18 | 6 | 1 | Sees monsters' next intents a Bell early; rewrites them |
+| Bellringer | Tempo and cooldown support | Milk, Gaslight | 20 | 6 | 0 | The only hero who touches the Bell |
+| Stoker | Tank and burst | Steam, Rust | 28 | 4 | 2 | Boiler gauge fills when hit; vents on everyone nearby |
+| Affineur | Defender | Cheese, Brine | 24 | 5 | 1 | Rolls cheese wheels as cover and bowling balls |
+| Scrap Shepherd | Swarm summoner | Rust, Steam | 18 | 5 | 1 | Herds up to five clockwork lambs |
+| Underwriter | Dice support | Ink, Stars | 18 | 5 | 0 | Keeps Cracks and turns them into Stars for others |
+| The Half-Drowned | Risk bruiser | Ink, Ferment | 24 | 4 | 0 | Cracks feed Corruption; at full, the deep takes control |
 
 Every element appears in two or three classes. Roles never repeat.
 
@@ -30,6 +30,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** support (healing, Rind, essence supply). **Elements:** Milk, Cheese, Ferment. **HP:** 22.
 - **Dice:** Pantry, Moon d12 (Milk) + Moon d12 (Cheese) + Moon d12 (Ferment), 5 s.
 - **Trait, Larder:** your Tray holds 8 faces instead of 6.
+- **Hand:** 5 slots. Why: counter space: ingredients wait in hand for the right recipe.
 - **Keepsake:** Simmer (Rites). Why: the cauldron is always on the fire, and every meal depends on it.
 - **Active, Ladle Lob** (Arts, 3 s): throw stew at a unit up to 3 hexes away: 2 damage (an ally is not damaged). Up to two [E] sockets: applies each element in turn. **If the two Essences form a combo, the combo fires from this single card.**
 - **Passive, Simmer** (Rites, 10 s, lasts 3 Bells). Needs [E]. Set a cauldron (6 HP object) on an adjacent hex. Each Bell, every ally adjacent to it heals 2 and gains one Essence face of the socketed element.
@@ -43,6 +44,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** zone control. **Elements:** Gaslight, Steam. **HP:** 18.
 - **Dice:** Wick, Brass d6 (Gaslight) × 2 + Copper d8 (Steam), 5 s.
 - **Trait, Lamp Network:** your lamps are objects (4 HP, last 6 Bells, max 3). At each Bell, every monster adjacent to a lamp becomes Exposed.
+- **Hand:** 5 slots. Why: lamps and lines run on medium-length cards; enough slots to answer while a lamp burns.
 - **Keepsake:** Light a Lamp (Calls). Why: every other card needs lamps on the board, so the lamp is never out of reach.
 - **Summon, Light a Lamp** (Calls, 10 s): place a lamp on an empty hex within 3. [E:Gaslight]: the lamp has 8 HP.
 - **Active, Arc the Wick** (Arts, 4 s): flame runs along a straight line between you and a lamp, or between two lamps (up to 6 hexes): 2 damage to every unit on it, allies included. [P] adds pips to the damage. [E:Gaslight]: applies Exposed (which the next lamp-adjacent hit cashes in).
@@ -56,6 +58,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** displacement and terrain. **Elements:** Brine, Rust. **HP:** 22.
 - **Dice:** Sluice, Copper d8 (Brine) + Copper d8 (Rust) + Cog d4, 5 s.
 - **Trait, Waterborn:** you can Step into and stand in canal hexes, and being pushed into the canal deals you no damage.
+- **Hand:** 5 slots. Why: terrain cards are slow to come back, so a few must wait ready for the right push.
 - **Keepsake:** none, fully drawn. Why: the canal gives what it gives; terrain cards come and go with the tide.
 - **Active, Open the Sluice** (Arts, 4 s): choose a direction; push every unit in the 4 hexes of that line 1 hex along it. Each [M] adds 1 to the push. [E:Brine]: every pushed unit is Salted.
 - **Passive, High Water** (Rites, 10 s, lasts 3 Bells): up to 3 connected street hexes beside a canal flood and become canal. Units on them are treated as pushed into the canal (small monsters drown). [P] 4+: flood 5 hexes.
@@ -69,11 +72,12 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** intent control. **Elements:** Ink, Brine. **HP:** 18.
 - **Dice:** Seal, Moon d12 (Ink) × 2 + Brass d6 (Brine), 5 s. Chance of an Ink face or Star on a roll: 66%.
 - **Trait, Fine Print:** for monsters within 3 hexes you see, faintly, the intent they currently plan to declare at the next Bell. It can still change if the board changes before then.
+- **Hand:** 6 slots. Why: a full briefcase of clauses: the class lives on holding the right answer, and its Rites and Calls are long.
 - **Keepsake:** Amend the Clause (Arts). Why: redirecting an intent is the class; it must be there when the right telegraph appears.
 - **Active, Amend the Clause** (Arts, 5 s). Needs [E:Ink]. Blot a monster within 4 hexes and choose the rotation (60° either way). [P] 4+: up to 120°.
 - **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]. Bind two monsters within 4 hexes: whenever one takes damage, the other takes the same (no chains). [E:Brine]: both are Salted.
 - **Combo, Countersigned** (Calls, 10 s). Needs [E:Ink] and [P]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage).
-- **Also in the pool:** Quill Flick (Arts, 2.5 s): 2 damage at range 3; [E] applies.
+- **Also in the pool:** Quill Flick (Arts, 3.5 s): 2 damage at range 3; [E] applies.
 - **Plays differently:** barely damages anything. Wins by editing telegraphs so the monsters fight each other, and is the party's Turnabout engine.
 
 ## 5. Bellringer
@@ -83,6 +87,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** tempo and cooldown support. **Elements:** Milk, Gaslight. **HP:** 20.
 - **Dice:** Carillon, Brass d6 (Milk) × 2 + Brass d6 (Gaslight) + Cog d4, 6 s.
 - **Trait, Resonance:** every time the Bell rings, your Satchel group's remaining cooldown drops by 1 s.
+- **Hand:** 6 slots. Why: six bells in the tower; long tempo cards need more slots to stay responsive.
 - **Keepsake:** none, fully drawn. Why: change-ringing is a sequence that never repeats; the deck cycles through peals.
 - **Active, Toll** (Arts, 5 s): 1 damage to every monster within 2 hexes. [E:Milk]: they are all Lulled. [P] 4+: radius 3.
 - **Passive, Change-Ringing** (Rites, 12 s, lasts 2 Bells): allies within 3 hexes (and you) have every cooldown run 25% faster. [E:Gaslight]: at the next Bell, every monster adjacent to an ally becomes Exposed.
@@ -96,8 +101,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** tank and burst. **Elements:** Steam, Rust. **HP:** 28.
 - **Dice:** Firebox, Witchbone d10 (Steam) × 2 + Cog d4, 5 s.
 - **Trait, Boiler:** a gauge from 0 to 10. +1 per point of damage you take. Your Cracks add 2 to the Boiler instead of causing Backlash. At 10 you **Overheat**: 6 damage to every adjacent unit, 3 to yourself, Boiler to 0.
+- **Hand:** 4 slots. Why: two hands and a shovel; short, brutal cards come back fast.
 - **Keepsakes:** Shovel (Arts) and Blow the Valve (Calls). Why: Boiler management needs a guaranteed hit and a guaranteed release valve, or the Stoker cooks the party.
-- **Active, Shovel** (Arts, 3 s): 3 damage to an adjacent unit and push 1. [P] adds pips. [E:Steam]: +2 Pressure.
+- **Active, Shovel** (Arts, 5 s): 3 damage to an adjacent unit and push 1. [P] adds pips. [E:Steam]: +2 Pressure.
 - **Passive, Banked Coals** (Rites, 10 s, lasts 3 Bells): take 1 less damage from every hit; every hit adds 1 extra to the Boiler. [E:Rust]: anything that damages you gains Corroded 1.
 - **Combo, Blow the Valve** (Calls, 8 s). Needs Boiler 4+. Deal damage equal to the Boiler to every adjacent unit and push them 1; Boiler to 0. [E:Steam]: everything hit gains 2 Pressure.
 - **Plays differently:** walks into telegraphs on purpose. A walking bomb the party must give space to, and the only class that wants its own Cracks (36% of rolls).
@@ -109,9 +115,10 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** defender. **Elements:** Cheese, Brine. **HP:** 24.
 - **Dice:** Cellar, Copper d8 (Cheese) × 2 + Brass d6 (Brine), 5 s.
 - **Trait, Heavy:** you cannot be pushed or pulled.
+- **Hand:** 5 slots. Why: wheels and Rind take time to age, so the cellar keeps a few in reserve.
 - **Keepsake:** Roll Out a Wheel (Calls). Why: Bowl and the class's cover game need a wheel to exist.
 - **Summon, Roll Out a Wheel** (Calls, 8 s): place a cheese wheel object (8 HP, max 2, stays until destroyed) on an adjacent hex. It blocks movement and lines. [E:Cheese]: 12 HP.
-- **Active, Bowl** (Arts, 4 s): push an adjacent wheel away from you; it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 3 + hexes travelled damage and is Curdled; the wheel stops beside it. [P] adds pips. Allies in the path get bowled too.
+- **Active, Bowl** (Arts, 5 s): push an adjacent wheel away from you; it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 2 + hexes travelled damage and is Curdled; the wheel stops beside it. [P] adds pips. Allies in the path get bowled too.
 - **Passive, Aged Rind** (Rites, 12 s, lasts 4 Bells): an ally within 3 (or you) gains Rind 4, and +1 Rind each Bell (max 8). [E:Brine]: also removes all statuses from them.
 - **Plays differently:** moves cover around the board and does more damage the further the wheel travels, so positioning is the damage stat.
 
@@ -122,6 +129,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** swarm summoner. **Elements:** Rust, Steam. **HP:** 18.
 - **Dice:** Flock, Cog d4 × 3 + Copper d8 (Rust), 6 s. Rich in Motion faces (expected 0.875 per roll).
 - **Trait, Flock:** you can have up to 5 lambs. When a lamb dies, a Motion face drops into your Tray.
+- **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
 - **Keepsake:** Whistle (Arts). Why: the whistle hangs on a lanyard; the flock is chaos without it.
 - **Summon, Wind a Lamb** (Calls, 6 s): a tin lamb (3 HP, lasts 8 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units.
 - **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump.
@@ -135,6 +143,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** dice support. **Elements:** Ink and Stars. **HP:** 18.
 - **Dice:** Ledger, Bent Coin × 2 + Moon d12 (Ink), 5 s. At least one Star on 77% of rolls, at least one Crack on 77%.
 - **Trait, Bad Debt:** your Cracks cause no Backlash. They stay in your Tray (expiring normally) and a Flip turns them into Stars.
+- **Hand:** 5 slots. Why: a five-card poker hand.
 - **Keepsake:** none, fully drawn. Why: a gambler's hand is never the same twice.
 - **Active, Adjust the Odds** (Arts, 3 s): Flip, Reroll or Gift one face in your Tray or in an ally's Tray within 4 hexes. [P] 3+: two faces.
 - **Passive, Policy** (Rites, 10 s, lasts 3 Bells): insure an ally within 4. Once per Bell, when they take damage, they gain a Star and you gain an Ink face. [E:Ink]: lasts 1 more Bell.
@@ -148,8 +157,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** risk bruiser. **Elements:** Ink, Ferment. **HP:** 24.
 - **Dice:** Undertow, Witchbone d10 (Ink) + Witchbone d10 (Ferment) + Bent Coin, 5 s. At least one Crack on 68% of rolls.
 - **Trait, Corruption:** a gauge from 0 to 10. Each Crack you roll adds 1 Corruption instead of Backlash and stays in your Tray. Every 2 Corruption gives +1 damage on your Arts. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest unit, 6 damage, ally or enemy) and cannot act until it resolves. Then Corruption returns to 0.
+- **Hand:** 4 slots. Why: the canal took half of them: fewer cards, harder hits.
 - **Keepsake:** none, fully drawn. Why: the deep gives what it wants, when it wants.
-- **Active, Grasp of the Deep** (Arts, 4 s): pull a unit up to 3 hexes away in a line to the hex next to you; 3 damage. [P] adds pips. [E:Ink]: Blot it.
+- **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 3 damage. [P] adds pips. [E:Ink]: Blot it.
 - **Passive, Let It In** (Rites, 10 s, lasts 2 Bells): gain 2 Corruption now. Your hits apply 1 Proving. Heal 1 whenever a Proving unit within 2 hexes dies.
 - **Combo, Spore Bloom** (Calls, 10 s). Needs [E:Ferment]. Every monster within 2 hexes bursts its Proving now as if it had died (they survive; Proving is removed). [Crack]: radius 3.
 - **Plays differently:** manages a meter that rises with bad luck. Hits harder the closer it gets to losing control, and its bursts hurt anyone standing too close. The serious heart of the cast.
@@ -160,7 +170,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 Calculated by full enumeration of every face combination. "Doubles" uses the rule in core rules (same Essence, or same Pips value of 3+).
 
-| Group | Cooldown | Avg pips | P(1+ Essence) | P(1+ Star) | P(1+ Crack) | P(Doubles) | P(Jackpot) |
+| Dice group | Cooldown | Avg pips | P(1+ Essence) | P(1+ Star) | P(1+ Crack) | P(Doubles) | P(Jackpot) |
 |---|---|---|---|---|---|---|---|
 | Satchel (starter): 2 Cog d4 | 4 s | 1.50 | 0% | 0% | 0% | 0.0% | 0.00% |
 | Kitchen Witch, Pantry: Moon d12 (Milk), Moon d12 (Cheese), Moon d12 (Ferment) | 5 s | 5.25 | 70% | 23% | 23% | 7.9% | 0.23% |
@@ -174,4 +184,4 @@ Calculated by full enumeration of every face combination. "Doubles" uses the rul
 | Underwriter, Ledger: 2 Bent Coin, Moon d12 (Ink) | 5 s | 1.75 | 33% | 77% | 77% | 0.0% | 0.00% |
 | Half-Drowned, Undertow: Witchbone d10 (Ink), Witchbone d10 (Ferment), Bent Coin | 5 s | 4.00 | 36% | 60% | 68% | 4.0% | 0.00% |
 
-Reading the table: the Stoker, Underwriter and Half-Drowned roll the most Cracks, and all three have a trait that turns Cracks into something useful. The safest groups (Satchel, Bellringer) roll no Cracks at all. The Scrap Shepherd and Underwriter never roll Doubles; their reward comes from Motion faces and Stars instead.
+Reading the table: the Stoker, Underwriter and Half-Drowned roll the most Cracks, and all three have a trait that turns Cracks into something useful. The safest dice groups (Satchel, Bellringer) roll no Cracks at all. The Scrap Shepherd and Underwriter never roll Doubles; their reward comes from Motion faces and Stars instead.

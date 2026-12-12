@@ -8,9 +8,9 @@ extends Resource
 @export_multiline var description: String = ""
 ## Dice rolled when the card is played.
 @export var dice: Array[DiceData] = []
-## Cards in the same group share one cooldown.
-@export var cooldown_group: StringName = &""
-## Seconds the cooldown group is locked after this card executes.
+## Card category: &"arts", &"rites" or &"calls". Categories do not share cooldowns.
+@export var category: StringName = &""
+## Seconds this card's hand slot stays locked after the card executes.
 @export_range(0.0, 60.0, 0.1, "or_greater") var cooldown_seconds: float = 0.0
 ## Seconds between the telegraph and the effect.
 @export_range(0.0, 10.0, 0.1, "or_greater") var telegraph_seconds: float = 0.0

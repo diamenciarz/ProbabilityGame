@@ -29,8 +29,8 @@ Sample: `data/dice/d6.tres`.
 | `display_name` | `String` | Name shown to players. |
 | `description` | `String` | Rules text. |
 | `dice` | `Array[DiceData]` | Dice rolled when the card is played. |
-| `cooldown_group` | `StringName` | Cards with the same group share one cooldown. |
-| `cooldown_seconds` | `float` | How long the group is locked after the card executes. |
+| `category` | `StringName` | `arts`, `rites` or `calls`. Sets the frame and rules hooks; categories do not share cooldowns. |
+| `cooldown_seconds` | `float` | How long the card's hand slot stays locked after the card executes. |
 | `telegraph_seconds` | `float` | Delay between the telegraph and the effect. |
 | `range_hexes` | `int` | Range in hexes; 0 means self only. |
 | `icon` | `Texture2D` | Optional icon. |

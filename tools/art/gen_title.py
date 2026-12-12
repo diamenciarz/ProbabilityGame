@@ -31,8 +31,8 @@ def sky() -> str:
     mx, my = 1720, 220
     b.append(f'<circle cx="{mx}" cy="{my}" r="300" fill="url(#moonhalo)"/>')
     b.append(f'<circle cx="{mx}" cy="{my}" r="74" fill="url(#moon)"/>')
-    for cx, cy, cr in ((1532, 212, 14), (1584, 254, 10), (1560, 196, 7), (1600, 220, 6)):
-        b.append(f'<circle cx="{cx}" cy="{cy}" r="{cr}" fill="#A7A08F" opacity="0.35"/>')
+    for dx, dy, cr in ((-28, -18, 14), (24, 24, 10), (0, -34, 7), (40, -10, 6)):
+        b.append(f'<circle cx="{mx + dx}" cy="{my + dy}" r="{cr}" fill="#A7A08F" opacity="0.35"/>')
     # thin plum clouds across the moon
     for cx, cy, rx, ry, a in ((1420, 260, 260, 18, 0.55), (1700, 300, 300, 14, 0.5), (500, 180, 380, 16, 0.35),
                               (900, 330, 420, 20, 0.3), (1180, 140, 260, 12, 0.3)):

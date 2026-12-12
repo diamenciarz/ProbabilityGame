@@ -721,7 +721,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Bellringer | Satchel cooldown −1.0 s at every Bell |
 | Stoker | Boiler 0–10: +1 per damage taken, +2 per Crack (no Backlash). At 10: 6 damage to all adj, 3 to self, reset |
 | Affineur | Immune to push and pull |
-| Scrap Shepherd | Lamb cap 5; lamb death gives 1 Motion face |
+| Scrap Shepherd | Lamb cap 5; a killed lamb gives 1 Motion face. Running out of Bells does not. A downed or ghost shepherd gains none. |
 | Underwriter | Cracks: no Backlash, stay in Tray |
 | Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell, 3 hexes, 6 damage, then reset |
 

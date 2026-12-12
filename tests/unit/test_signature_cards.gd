@@ -89,6 +89,94 @@ func test_flocking_lambs_nibble_harder_and_ignore_bumps() -> void:
 	assert_eq(m.stacks(&"corroded"), 1, "Corroded 2 from the nibble, less 1 decay at the Bell")
 
 
+func test_killed_lamb_drops_one_motion_face() -> void:
+	var data: SummonData = load("res://data/summons/tin_lamb.tres") as SummonData
+	assert_eq(data.on_death_faces, 1)
+	assert_eq(data.on_death_face, Face.Kind.MOTION)
+	assert_eq(data.cap, 5)
+	var b: Battle = _battle([_card("wind_a_lamb")])
+	var u: Unit = b.heroes()[0]
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
+	var lamb: Unit = b.board.unit_at(Vector2i(1, 0))
+	assert_eq(u.hero.tray.size(), 0, "Spoil 1 on an empty Tray adds nothing")
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	b._deal_damage(m, lamb, lamb.hp, m.id, false, &"bite")
+	assert_false(lamb.alive)
+	assert_eq(u.hero.tray.size(), 1, "the owner gains the face, whoever struck the lamb")
+	var f: Face = u.hero.tray[0]
+	assert_eq(f.kind, Face.Kind.MOTION)
+	assert_null(f.die, "a dropped Motion face has no die")
+	assert_eq(f.expires_tick, b.tick + b.face_life_ticks, "it lasts as long as any Tray face")
+	assert_eq(BF.last_of(b, BattleEvent.Type.FACE_ADDED).key, &"motion")
+	var lamb2: Unit = b.spawn_summon(u, data, Vector2i(0, 1))
+	b._deal_damage(m, lamb2, lamb2.hp, m.id, false, &"bite")
+	assert_eq(u.hero.tray.size(), 2)
+	assert_eq(u.hero.tray[1].kind, Face.Kind.MOTION)
+
+
+func test_full_tray_discards_the_oldest_face_for_a_lamb() -> void:
+	var b: Battle = _battle([_card("wind_a_lamb")])
+	var u: Unit = b.heroes()[0]
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
+	var lamb: Unit = b.board.unit_at(Vector2i(1, 0))
+	var oldest: Face = b.give_face(u, Face.Kind.WARD)
+	while u.hero.tray.size() < u.hero.tray_size:
+		b.give_face(u, Face.Kind.PIPS, 1)
+	b._deal_damage(u, lamb, lamb.hp, u.id, false, &"test")
+	assert_null(u.hero.find_face(oldest.uid), "a full Tray discards the oldest face")
+	assert_eq(u.hero.tray.size(), u.hero.tray_size)
+	assert_eq(u.hero.tray[u.hero.tray.size() - 1].kind, Face.Kind.MOTION)
+
+
+func test_lamb_timeout_and_other_summons_drop_no_face() -> void:
+	var b: Battle = _battle([_card("wind_a_lamb")])
+	var u: Unit = b.heroes()[0]
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
+	var lamb: Unit = b.board.unit_at(Vector2i(1, 0))
+	lamb.bells_left = 1
+	BF.advance_to(b, 121)
+	assert_false(lamb.alive)
+	assert_eq(BF.last_of(b, BattleEvent.Type.SUMMON_EXPIRED).target, lamb.id)
+	assert_eq(u.hero.tray.size(), 0, "running out of Bells is not a death")
+	var wheel: SummonData = load("res://data/summons/cheese_wheel.tres") as SummonData
+	assert_eq(wheel.on_death_faces, 0)
+	var w: Unit = b.spawn_summon(u, wheel, Vector2i(-1, 0))
+	b._deal_damage(u, w, w.hp, u.id, false, &"test")
+	assert_false(w.alive)
+	assert_eq(u.hero.tray.size(), 0, "a summon without on_death_faces drops nothing")
+	var again: Unit = b.spawn_summon(u, load("res://data/summons/tin_lamb.tres") as SummonData, Vector2i(1, 0))
+	u.hero.last_breath = false
+	b._deal_damage(null, u, u.hp, -1, false, &"test")
+	assert_true(u.hero.downed)
+	b._deal_damage(null, again, again.hp, -1, false, &"test")
+	assert_false(again.alive)
+	assert_eq(u.hero.tray.size(), 0, "a downed shepherd gains none")
+	u.hero.downed = false
+	u.hero.ghost = true
+	var ghost_lamb: Unit = b.spawn_summon(u, load("res://data/summons/tin_lamb.tres") as SummonData, Vector2i(1, 0))
+	b._deal_damage(null, ghost_lamb, ghost_lamb.hp, -1, false, &"test")
+	assert_eq(u.hero.tray.size(), 0, "a ghost shepherd gains none")
+
+
+func test_spanning_summon_drops_its_death_face_once() -> void:
+	var b: Battle = _battle([])
+	var u: Unit = b.heroes()[0]
+	var loaded: SummonData = load("res://data/summons/cheese_wheel.tres") as SummonData
+	var data: SummonData = loaded.duplicate() as SummonData
+	data.on_death_faces = 1
+	data.on_death_face = Face.Kind.WARD
+	assert_eq(loaded.on_death_faces, 0, "the shipped wheel is unchanged")
+	var a: Unit = b.spawn_summon(u, data, Vector2i(1, 0))
+	var c: Unit = b.spawn_summon(u, data, Vector2i(2, 0))
+	a.link_id = c.id
+	c.link_id = a.id
+	b._deal_damage(u, a, a.hp, u.id, false, &"test")
+	assert_false(a.alive)
+	assert_false(c.alive)
+	assert_eq(u.hero.tray.size(), 1, "a 2-hex object grants the face once")
+	assert_eq(u.hero.tray[0].kind, Face.Kind.WARD, "the face kind comes from the summon")
+
+
 # --- Bellringer --------------------------------------------------------------
 
 func test_early_bell_rings_the_next_bell_early() -> void:

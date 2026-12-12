@@ -135,7 +135,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** swarm summoner. **Elements:** Rust, Steam. **HP:** 18.
 - **Dice:** Flock, Cog d4 × 3 + Copper d8 (Rust), 6 s. Rich in Motion faces (expected 0.875 per roll).
-- **Trait, Flock:** you can have up to 5 lambs. When a lamb dies, a Motion face drops into your Tray.
+- **Trait, Flock:** you can have up to 5 lambs. When a lamb is killed, a Motion face drops into your Tray. A lamb that runs out of Bells does not, and a downed or ghost shepherd gains none.
 - **Move, Shepherd's Crook** (3 s; that lamb loses 1 Bell): swap places with one of your lambs within 5; the lamb takes your place in every telegraph. With no lamb: 1 hex and Spoil 1. [M]: range 7.
 - **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
 - **Keepsake:** Whistle (Arts). Why: the whistle hangs on a lanyard; the flock is chaos without it.

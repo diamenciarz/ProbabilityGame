@@ -2922,7 +2922,7 @@ func _make_ghost(u: Unit) -> void:
 	_emit(T.GHOST, -1, u.id)
 
 
-func _kill(u: Unit, credit: int) -> void:
+func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 	u.alive = false
 	board.remove(u)
 	if u.link_id >= 0:
@@ -2931,7 +2931,9 @@ func _kill(u: Unit, credit: int) -> void:
 		if partner != null and partner.alive:
 			partner.link_id = -1
 			partner.hp = 0
-			_kill(partner, credit)
+			_kill(partner, credit, true)
+	if not from_link:
+		_summon_death_face(u)
 	_heal_on_death(u)
 	if u.kind == Unit.Kind.MONSTER:
 		monsters_killed += 1
@@ -2942,6 +2944,21 @@ func _kill(u: Unit, credit: int) -> void:
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.burst_on_death and inst.stacks > 0:
 			_burst(u, inst.stacks, credit)
+
+
+## Flock: a killed summon drops `on_death_faces` into its owner's Tray.
+## A downed or ghost owner gains none. Timer expiry does not come through here.
+func _summon_death_face(dead: Unit) -> void:
+	var s: SummonData = dead.summon
+	if s == null or s.on_death_faces <= 0:
+		return
+	var owner: Unit = unit(dead.owner_id)
+	if owner == null or owner.hero == null or owner.hero.downed or owner.hero.ghost:
+		return
+	var left: int = s.on_death_faces
+	while left > 0:
+		give_face(owner, s.on_death_face)
+		left -= 1
 
 
 ## Let It In: heroes with a heal_on_death_of status heal when a unit carrying

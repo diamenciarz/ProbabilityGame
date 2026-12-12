@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_ixi5d"]
 script = ExtResource("1_47yyr")
-amount = 3
+amount = 2
 
 [sub_resource type="Resource" id="Resource_sp4mb"]
 script = ExtResource("1_47yyr")
@@ -34,6 +34,6 @@ script = ExtResource("2_gthko")
 id = &"shovel"
 cooldown_seconds = 5.0
 display_name = "Shovel"
-description = "3 damage to an adjacent unit and push 1. [P]: + value. [E:Steam]: Pressure +2."
+description = "2 damage to an adjacent unit and push 1. [P]: + value. [E:Steam]: Pressure +2."
 effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_ixi5d"), SubResource("Resource_sp4mb")])
 sockets = Array[ExtResource("3_4yqpv")]([SubResource("Resource_x04bs"), SubResource("Resource_5nkgv")])

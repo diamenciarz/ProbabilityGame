@@ -21,6 +21,10 @@ var push: int = 0
 var lulled: bool = false
 ## Hero who last redirected it (Blot, rotation); credited for monster-on-monster hits.
 var redirected_by: int = -1
+## Extra damage to each monster hit, from an amending card.
+var bonus_vs_monsters: int = 0
+## Stars given to the redirecting hero if the intent hits a monster.
+var reward_stars: int = 0
 
 
 ## Hexes the intent hits now, given its owner's current hex.

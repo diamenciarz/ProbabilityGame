@@ -77,7 +77,7 @@ func test_shovel_from_data_pushes_and_takes_steam() -> void:
 	b.give_face(u, Face.Kind.ESSENCE, 0, &"steam")
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, u.id, &"shovel", m.id))
-	assert_eq(m.hp, 27)
+	assert_eq(m.hp, 28)
 	assert_eq(m.hex, Vector2i(2, 0), "pushed 1 away")
 	assert_eq(m.stacks(&"pressure"), 2)
 
@@ -278,3 +278,99 @@ func test_answer_by_stepping_the_hero_out() -> void:
 	BF.act(b, BattleCommand.play(0, hero.id, &"lunge", target.id))
 	assert_ne(hero.hex, Vector2i(0, 0))
 	assert_eq(BF.events_of(b, BattleEvent.Type.ANSWER).size(), 1, "moving out of the telegraph is an Answer")
+
+
+func test_open_the_sluice_pushes_damages_and_knocks_down() -> void:
+	var sluice: CardData = load("res://data/cards/open_the_sluice.tres") as CardData
+	var b: Battle = BF.make([BF.hero_class([sluice])], 1, BF.arena(6))
+	var walker: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+	var swimmer: Unit = b.spawn_monster(BF.enemy(20, null, 0, true), Vector2i(2, 0))
+	var u: Unit = b.heroes()[0]
+	BF.advance_to(b, 10)
+	assert_eq(b.live_intents_of(walker).size(), 1)
+	b.give_face(u, Face.Kind.MOTION)
+	BF.act(b, BattleCommand.play(0, u.id, &"open_the_sluice", -1, Vector2i.ZERO, 0))
+	assert_eq(swimmer.hex, Vector2i(4, 0), "pushed 2 with the Motion face")
+	assert_eq(walker.hex, Vector2i(3, 0))
+	assert_eq(swimmer.hp, 18, "1 damage per hex moved")
+	assert_eq(walker.hp, 18)
+	assert_eq(b.live_intents_of(walker).size(), 0, "not Canal-born, pushed 2: knocked down")
+	assert_eq(BF.last_of(b, BattleEvent.Type.TELEGRAPH_CANCELLED).key, &"knocked down")
+
+
+func test_amend_the_clause_turns_the_intent_onto_a_monster() -> void:
+	var amend: CardData = load("res://data/cards/amend_the_clause.tres") as CardData
+	var b: Battle = BF.make([BF.hero_class([amend])])
+	var lamprey: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+	var other: Unit = b.spawn_monster(BF.enemy(30), Vector2i(0, 1))
+	var u: Unit = b.heroes()[0]
+	BF.advance_to(b, 10)
+	BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
+	BF.advance_to(b, 121)
+	assert_eq(u.hp, u.max_hp)
+	assert_eq(other.hp, 25, "3 + 2 for the amended intent")
+	var stars: int = 0
+	for f: Face in u.hero.tray:
+		if f.kind == Face.Kind.STAR:
+			stars += 1
+	assert_gte(stars, 1, "a Star for hitting a monster")
+
+
+func test_amend_the_clause_turns_120_degrees_only_with_a_socket() -> void:
+	var amend: CardData = load("res://data/cards/amend_the_clause.tres") as CardData
+	for with_ink: bool in [false, true]:
+		var b: Battle = BF.make([BF.hero_class([amend])])
+		var lamprey: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
+		var other: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, -1))
+		var u: Unit = b.heroes()[0]
+		BF.advance_to(b, 10)
+		if with_ink:
+			b.give_face(u, Face.Kind.ESSENCE, 0, &"ink")
+		BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
+		assert_eq(lamprey.has_status(&"exposed"), with_ink)
+		BF.advance_to(b, 121)
+		assert_eq(other.hp, 25 if with_ink else 30)
+
+
+func test_flip_takes_a_crack_first_and_collects_the_debt() -> void:
+	var odds: CardData = load("res://data/cards/adjust_the_odds.tres") as CardData
+	var b: Battle = BF.make([BF.hero_class([odds])])
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	var u: Unit = b.heroes()[0]
+	BF.advance_to(b, 1)
+	var pips: Face = b.give_face(u, Face.Kind.PIPS, 2)
+	var crack: Face = b.give_face(u, Face.Kind.CRACK)
+	BF.act(b, BattleCommand.play(0, u.id, &"adjust_the_odds", u.id))
+	assert_eq(crack.kind, Face.Kind.STAR)
+	assert_eq(pips.pips, 2, "only one face flipped")
+	assert_eq(m.hp, 27, "debt collected: 3 damage")
+
+
+func test_flip_takes_the_lowest_pips_and_leaves_essence() -> void:
+	var odds: CardData = load("res://data/cards/adjust_the_odds.tres") as CardData
+	var b: Battle = BF.make([BF.hero_class([odds])])
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	var u: Unit = b.heroes()[0]
+	BF.advance_to(b, 1)
+	var essence: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"ink")
+	var low: Face = b.give_face(u, Face.Kind.PIPS, 1)
+	BF.act(b, BattleCommand.play(0, u.id, &"adjust_the_odds", u.id))
+	assert_eq(low.pips, 6)
+	assert_eq(essence.kind, Face.Kind.ESSENCE)
+	assert_eq(m.hp, 30)
+
+
+func test_auto_fill_uses_a_star_only_when_nothing_else_fits() -> void:
+	var s: SocketData = SocketData.new()
+	s.kind = SocketData.Kind.PIPS
+	s.add_pips_to_damage = true
+	var card: CardData = BF.card(&"poke", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 3, [BF.effect(K.DAMAGE, 1)], [s])
+	var b: Battle = BF.make([BF.hero_class([card])])
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	var u: Unit = b.heroes()[0]
+	BF.advance_to(b, 1)
+	var star: Face = b.give_face(u, Face.Kind.STAR)
+	b.give_face(u, Face.Kind.PIPS, 1)
+	BF.act(b, BattleCommand.play(0, u.id, &"poke", m.id))
+	assert_eq(m.hp, 28, "the Pips 1 face was used")
+	assert_true(u.hero.tray.has(star))

@@ -7,8 +7,9 @@ extends Resource
 ## Parallel arrays: monster type and count in the base mix.
 @export var enemies: Array[EnemyData] = []
 @export var counts: PackedInt32Array = PackedInt32Array()
-## From this many players up, one elite replaces its threat in the mix.
+## Elite added to the mix; each one replaces its threat in the mix.
 @export var elite: EnemyData
-@export var elite_from_players: int = 3
+## Elites by player count; index 0 is 1 player. The last entry covers larger parties.
+@export var elites_by_players: PackedInt32Array = PackedInt32Array([0, 0, 1, 1, 2, 2])
 ## Arena by player count; index 0 is 1 player. The last entry covers larger parties.
 @export var arenas: Array[ArenaData] = []

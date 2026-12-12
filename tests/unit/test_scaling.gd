@@ -36,7 +36,7 @@ func _threat(b: Battle) -> int:
 
 
 func test_threat_budget_follows_player_count() -> void:
-	var expected: Array[int] = [18, 31, 45, 58, 72, 85]
+	var expected: Array[int] = [23, 57, 92, 126, 161, 195]
 	for n: int in range(1, 7):
 		var b: Battle = _standard(n)
 		assert_eq(b.threat_budget, expected[n - 1], "%d players" % n)
@@ -48,23 +48,42 @@ func test_solo_fight_is_the_standard_mix() -> void:
 	var hp: int = 0
 	for e: EnemyData in _roster(b):
 		hp += e.max_hp
-	assert_eq(hp, 82)
-	assert_eq(b.heroes()[0].max_hp, 35, "solo hero HP x1.25")
+	assert_eq(hp, 106)
+	assert_eq(b.heroes()[0].max_hp, 40, "solo hero HP x1.25")
 	assert_true(b.heroes()[0].hero.last_breath)
 	assert_eq(b.wellspring_count, 2)
 
 
-func test_forty_percent_present_at_bell_zero() -> void:
+func test_thirty_five_percent_present_at_bell_zero() -> void:
 	var b: Battle = _standard(1)
 	var present: int = 0
 	for m: Unit in b.monsters():
 		present += m.enemy.threat
-	assert_gte(present, ceili(18 * 0.4))
-	assert_lt(present, 18)
+	assert_gte(present, ceili(23 * 0.35))
+	assert_lt(present, 23)
 
 
-func test_elite_joins_from_three_players_with_scaled_hp() -> void:
+func test_monster_cap_holds_back_surfacing() -> void:
+	var s: BattleSetup = BattleSetup.new()
+	s.rules = BF.rules()
+	s.rules.monster_cap_base = 3
+	s.rules.monster_cap_per_player = 0
+	s.encounter = load("res://data/encounters/standard.tres") as EncounterData
+	s.rng_seed = 3
+	s.add_hero(load("res://data/classes/stoker.tres") as ClassData)
+	var b: Battle = Battle.new(s)
+	assert_eq(b.monster_cap(), 3)
+	assert_lte(b.monsters().size(), 3)
+	for bell: int in range(1, 14):
+		BF.advance_to(b, bell * 120 + 1)
+		assert_lte(b.monsters().size(), 3, "Bell %d" % bell)
+	assert_false(b.pending_spawns().is_empty(), "the rest waits to surface")
+	assert_eq(_standard(4).monster_cap(), 20, "8 + 3N")
+
+
+func test_elites_join_by_player_count_with_scaled_hp() -> void:
 	assert_false(_roster(_standard(2)).any(func(e: EnemyData) -> bool: return e.elite))
+	assert_eq(_roster(_standard(5)).filter(func(e: EnemyData) -> bool: return e.elite).size(), 2, "2 elites at 5 players")
 	var b: Battle = _standard(3)
 	var elites: Array[EnemyData] = _roster(b).filter(func(e: EnemyData) -> bool: return e.elite)
 	assert_eq(elites.size(), 1)
@@ -74,12 +93,12 @@ func test_elite_joins_from_three_players_with_scaled_hp() -> void:
 	assert_eq(abbess.max_hp, 48)
 	var spawnling: Unit = b.spawn_monster(load("res://data/enemies/spawnling.tres") as EnemyData, Vector2i(0, 0))
 	assert_eq(spawnling.max_hp, 5, "regular monster HP is not scaled by players")
-	assert_eq(_standard(4).heroes()[0].max_hp, 28, "no solo bonus in a party")
+	assert_eq(_standard(4).heroes()[0].max_hp, 32, "no solo bonus in a party")
 
 
 func test_fathom_scales_threat_hp_and_damage() -> void:
 	var b: Battle = _standard(1, 2)
-	assert_eq(b.threat_budget, 21)
+	assert_eq(b.threat_budget, 27)
 	assert_eq(b.intent_damage_bonus, 1)
 	assert_eq(b.reward_percent, 130)
 	var s: Unit = b.spawn_monster(load("res://data/enemies/spawnling.tres") as EnemyData, Vector2i(0, 0))

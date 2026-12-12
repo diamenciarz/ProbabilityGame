@@ -68,6 +68,11 @@ var _last_card_hit: Dictionary[int, Vector2i] = {}
 var _vent_status: StatusData
 
 
+## Card being resolved and its player's state, for per-card stats.
+var _card_in_play: StringName = &""
+var _card_hero: HeroState
+
+
 class Spawn:
 	var bell: int = 0
 	var enemy: EnemyData
@@ -88,6 +93,9 @@ class PlayContext:
 	var area_bonus: int = 0
 	var bells_bonus: int = 0
 	var summon_hp_bonus: int = 0
+	var rotation_up_to: int = 0
+	## Volley percent for this card's damage and healing (core rules 13).
+	var volley_percent: int = 100
 	var elements: Array[StringName] = []
 	var extra: Array[EffectData] = []
 	var self_extra: Array[EffectData] = []
@@ -294,6 +302,10 @@ func result() -> Dictionary:
 			"healing_done": h.healing_done,
 			"cards_played": h.cards_played,
 			"answers": h.answers,
+			"volleys": h.volleys,
+			"volley_bonus_cards": h.volley_bonus_cards,
+			"volley_bonus_damage": h.volley_bonus_damage,
+			"cards": _card_rows(h),
 			"rolls": h.rolls,
 			"faces_rolled": h.faces_rolled,
 			"faces_expired": h.faces_expired,
@@ -318,6 +330,17 @@ func result() -> Dictionary:
 			"damage_dealt": monster_damage_dealt,
 		},
 	}
+
+
+## Per card id: plays, damage, Volley bonus cards and Volley bonus damage.
+static func _card_rows(h: HeroState) -> Dictionary:
+	var ids: Array[StringName] = h.card_stats.keys()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	var out: Dictionary = {}
+	for id: StringName in ids:
+		var st: Array = h.card_stats[id]
+		out[String(id)] = {"plays": st[0], "damage": st[1], "volleys": st[2], "volley_bonus_damage": st[3]}
+	return out
 
 
 # --- Setup ------------------------------------------------------------------
@@ -395,9 +418,11 @@ func _build_encounter() -> void:
 	threat_budget = floori(float(rules.base_threat) * mult * fathom_mult + 1e-6)
 	var mix_budget: int = threat_budget
 	var roster: Array[EnemyData] = []
-	if enc.elite != null and n >= enc.elite_from_players:
-		roster.append(enc.elite)
-		mix_budget -= enc.elite.threat
+	if enc.elite != null and not enc.elites_by_players.is_empty():
+		var elites: int = enc.elites_by_players[mini(n, enc.elites_by_players.size()) - 1]
+		for k: int in elites:
+			roster.append(enc.elite)
+			mix_budget -= enc.elite.threat
 	var base: int = 0
 	var cheapest: EnemyData = null
 	for i: int in enc.enemies.size():
@@ -428,7 +453,8 @@ func _build_encounter() -> void:
 	var present: int = 0
 	var idx: int = 0
 	var spawns: Array[Vector2i] = board.arena.monster_spawns
-	while idx < roster.size() and present < start_threat:
+	var cap: int = monster_cap()
+	while idx < roster.size() and present < start_threat and idx < cap:
 		var want: Vector2i = spawns[idx] if idx < spawns.size() else Vector2i.ZERO
 		_spawn_monster(roster[idx], want)
 		present += roster[idx].threat
@@ -792,9 +818,10 @@ func _terrain_enter(u: Unit) -> void:
 		_apply_status(u, rules.status(applies), 1, null)
 
 
-func _push(target: Unit, dir: int, n: int, credit: int) -> void:
+## Pushes and returns the hexes actually moved.
+func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 	if n <= 0 or not target.on_board() or target.push_immune:
-		return
+		return 0
 	var start: Vector2i = target.hex
 	for k: int in n:
 		var nxt: Vector2i = target.hex + HexCoord.DIRECTIONS[posmod(dir, 6)]
@@ -812,11 +839,13 @@ func _push(target: Unit, dir: int, n: int, credit: int) -> void:
 			var pe: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, nxt))
 			pe.hex = nxt
 			_enter_canal(target, credit)
-			return
-	if target.alive and target.hex != start:
-		var e: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, target.hex))
+			return HexCoord.distance_v(start, nxt)
+	var moved: int = HexCoord.distance_v(start, target.hex)
+	if target.alive and moved > 0:
+		var e: BattleEvent = _emit(T.PUSHED, target.id, credit, moved)
 		e.hex = target.hex
 		_terrain_enter(target)
+	return moved
 
 
 func _pull(target: Unit, toward: Unit, n: int) -> void:
@@ -842,6 +871,8 @@ func _enter_canal(u: Unit, credit: int) -> void:
 		var hero_u: Unit = unit(credit)
 		if hero_u != null and hero_u.hero != null and u.team == Unit.Team.MONSTERS:
 			hero_u.hero.damage_dealt += u.hp
+			if hero_u.hero == _card_hero:
+				_card_hero.card_stat(_card_in_play)[1] += u.hp
 		u.hp = 0
 		_kill(u, credit)
 		return
@@ -915,6 +946,9 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	hand.take(slot)
 	_refill_hands(u)
 	h.cards_played += 1
+	h.card_stat(card.id)[0] += 1
+	_card_in_play = card.id
+	_card_hero = h
 	var played: BattleEvent = _emit(T.CARD_PLAYED, u.id, cmd.target_id, slot, card.id, category_name(card))
 	played.hex = ctx.hex
 	played.hexes = ctx.hexes
@@ -926,6 +960,10 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		_start_rite(u, card, ctx, targets)
 	if card.summon != null:
 		_summon(u, card, ctx)
+	_volley(u, card, targets, ctx)
+	if card.target == CardData.Target.LINE and _effect_of(card, EffectData.Kind.PUSH) != null:
+		# Push the far end of the line first so near units are not blocked by it.
+		targets.reverse()
 	for target: Unit in targets:
 		_apply_card_to(u, card, ctx, target)
 	for e: EffectData in card.effects:
@@ -933,12 +971,57 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 			_apply_effect(e, u, u, ctx)
 	for e: EffectData in ctx.self_extra:
 		_apply_effect(e, u, u, ctx)
+	_card_in_play = &""
+	_card_hero = null
 	if _answered(threats):
 		h.answers += 1
 		var ticks: int = roundi(card.cooldown_seconds * float(rules.tick_rate) * float(h.cooldown_percent * rules.answer_cooldown_percent) / 10000.0)
 		if not g.is_ready():
 			g.remaining = maxi(ticks, 0) * GroupState.SCALE
 		_emit(T.ANSWER, u.id, -1, ticks, card.id)
+
+
+## Core rules 13: one hero's Arts or Calls cards within the Volley window
+## of the Volley's first card, every one hitting a unit all the earlier
+## cards hit. A card that shares no unit starts a new Volley.
+func _volley(u: Unit, card: CardData, targets: Array[Unit], ctx: PlayContext) -> void:
+	if card.group == CardData.Group.RITES:
+		return
+	var h: HeroState = u.hero
+	var hits: Array[int] = []
+	for v: Unit in targets:
+		if v != u and v.on_board() and not hits.has(v.id):
+			hits.append(v.id)
+	var shared: Array[int] = []
+	if h.volley_count > 0 and tick - h.volley_start <= rules.seconds_to_ticks(rules.volley_window_seconds):
+		for id: int in h.volley_units:
+			if hits.has(id):
+				shared.append(id)
+	if shared.is_empty():
+		h.volley_start = tick
+		h.volley_count = 0 if hits.is_empty() else 1
+		h.volley_units = hits
+		return
+	h.volley_count += 1
+	h.volley_units = shared
+	var p: PackedInt32Array = rules.volley_percents
+	ctx.volley_percent = p[mini(h.volley_count, p.size()) - 1] if not p.is_empty() else 100
+	if h.volley_count == 2:
+		h.volleys += 1
+	h.volley_bonus_cards += 1
+	h.card_stat(card.id)[2] += 1
+	_emit(T.VOLLEY, u.id, shared[0], ctx.volley_percent, card.id, str(h.volley_count))
+
+
+## Applies a card's Volley percent, rounding halves up, and records the bonus.
+func _scaled(ctx: PlayContext, amount: int) -> int:
+	if ctx == null or ctx.volley_percent == 100 or amount <= 0:
+		return amount
+	var out: int = (amount * ctx.volley_percent + 50) / 100
+	if _card_hero != null:
+		_card_hero.volley_bonus_damage += out - amount
+		_card_hero.card_stat(_card_in_play)[3] += out - amount
+	return out
 
 
 func _heroes_in(hexes: Array[Vector2i]) -> Array[int]:
@@ -976,7 +1059,7 @@ func _answered(threats: Array[ThreatSnapshot]) -> bool:
 		var owner: Unit = unit(it.owner_id)
 		if not intents.has(it) or owner == null or not owner.alive:
 			return true
-		if it.due_bell != snap.due_bell or it.facing != snap.facing:
+		if it.due_bell != snap.due_bell:
 			return true
 		var now: Array[int] = _heroes_in(intent_hexes(it))
 		for id: int in snap.heroes:
@@ -999,6 +1082,7 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:
 	ctx.area_bonus += s.bonus_area
 	ctx.bells_bonus += s.bonus_bells
 	ctx.summon_hp_bonus += s.bonus_summon_hp
+	ctx.rotation_up_to = maxi(ctx.rotation_up_to, s.rotation_up_to)
 	if s.rite_status_override != null:
 		ctx.rite_status = s.rite_status_override
 	if s.kind == SocketData.Kind.WARD:
@@ -1047,7 +1131,7 @@ func _face_rank(f: Face, s: SocketData) -> int:
 	var primary: int = 0
 	match s.kind:
 		SocketData.Kind.PIPS:
-			primary = rules.star_pips if f.kind == Face.Kind.STAR else f.pips
+			primary = -1 if f.kind == Face.Kind.STAR else f.pips
 		SocketData.Kind.ESSENCE, SocketData.Kind.MOTION, SocketData.Kind.WARD:
 			primary = 0 if f.kind == Face.Kind.STAR else 1
 		SocketData.Kind.ANY:
@@ -1180,7 +1264,7 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 			has_damage = true
 	if has_damage:
 		dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
-		_deal_damage(u, target, dmg, u.id, true, card.id)
+		_deal_damage(u, target, _scaled(ctx, dmg), u.id, true, card.id)
 	if not target.on_board():
 		return
 	for el: StringName in ctx.elements:
@@ -1231,6 +1315,7 @@ func _summon(u: Unit, card: CardData, ctx: PlayContext) -> void:
 	var v: Unit = _new_unit(Unit.Kind.SUMMON, u.team, s.id)
 	v.summon = s
 	v.owner_id = u.id
+	v.summon_card = card.id
 	v.max_hp = s.max_hp + ctx.summon_hp_bonus
 	v.hp = v.max_hp
 	v.move = s.move
@@ -1299,6 +1384,10 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		var ch: HeroState = _credit_hero(credit)
 		if ch != null:
 			ch.damage_dealt += lost
+			if ch == _card_hero:
+				ch.card_stat(_card_in_play)[1] += lost
+			elif source != null and source.summon_card != &"":
+				ch.card_stat(source.summon_card)[1] += lost
 	if target.hero != null:
 		target.hero.damage_taken += lost
 		if source != null and source.team == Unit.Team.MONSTERS:
@@ -1523,25 +1612,37 @@ func _vent(u: Unit, push: int, pushed_status: StringName, credit: int) -> void:
 			_apply_status(around[k], rules.status(pushed_status), 1, unit(credit))
 
 
-func _rotate_intents(target: Unit, steps: int, source: Unit) -> void:
+func _rotate_intents(target: Unit, steps: int, source: Unit, max_steps: int = 0) -> Array[Intent]:
+	var out: Array[Intent] = []
 	for it: Intent in live_intents_of(target):
 		if it.data.anchor != IntentData.Anchor.AIMED:
 			continue
+		out.append(it)
 		if steps == 0:
-			it.facing = _best_redirect(target, it)
+			it.facing = _best_redirect(target, it, max_steps)
 		else:
 			it.facing = posmod(it.facing + steps, 6)
 		if source != null and source.is_hero():
 			it.redirected_by = source.id
 		var e: BattleEvent = _emit(T.TELEGRAPH_ROTATED, source.id if source != null else -1, target.id, it.uid)
 		e.hexes = intent_hexes(it)
+	return out
 
 
-## Facing that hits the most monsters and fewest heroes (Shadowplay).
-func _best_redirect(owner: Unit, it: Intent) -> int:
+## Facing that hits the most monsters and fewest heroes (Shadowplay). With
+## max_steps > 0 only facings 1 to max_steps steps either way are allowed.
+func _best_redirect(owner: Unit, it: Intent, max_steps: int = 0) -> int:
 	var best: int = it.facing
 	var best_score: int = -1000000
-	for f: int in 6:
+	var facings: Array[int] = []
+	if max_steps <= 0:
+		facings.assign(range(6))
+	else:
+		for k: int in range(1, mini(max_steps, 3) + 1):
+			for f: int in [posmod(it.facing + k, 6), posmod(it.facing - k, 6)]:
+				if not facings.has(f):
+					facings.append(f)
+	for f: int in facings:
 		var score: int = 0
 		for o: Vector2i in it.data.offsets:
 			var v: Unit = board.unit_at(owner.hex + HexCoord.rotate_v(o, f))
@@ -1557,12 +1658,12 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 	var credit: int = source.id if source != null else -1
 	match e.kind:
 		EffectData.Kind.DAMAGE:
-			_deal_damage(source, target, e.amount, credit, false, &"effect")
+			_deal_damage(source, target, _scaled(ctx, e.amount), credit, false, &"effect")
 		EffectData.Kind.DAMAGE_FROM_GAUGE:
 			if source != null and source.hero != null:
-				_deal_damage(source, target, source.hero.gauge, credit, false, &"effect")
+				_deal_damage(source, target, _scaled(ctx, source.hero.gauge), credit, false, &"effect")
 		EffectData.Kind.HEAL:
-			_heal(target, e.amount, source)
+			_heal(target, _scaled(ctx, e.amount), source)
 		EffectData.Kind.WARD:
 			_gain_ward(target, e.amount)
 		EffectData.Kind.RIND:
@@ -1570,7 +1671,13 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 		EffectData.Kind.PUSH:
 			var n: int = e.amount + (ctx.push_bonus if ctx != null else 0)
 			var dir: int = ctx.direction if ctx != null and ctx.direction >= 0 else HexCoord.direction_between(source.hex, target.hex)
-			_push(target, dir, n, credit)
+			var moved: int = _push(target, dir, n, credit)
+			if e.per_hex_damage > 0 and moved > 0 and target.on_board():
+				_deal_damage(source, target, _scaled(ctx, moved * e.per_hex_damage), credit, false, &"effect")
+			if e.knockdown_min_hexes > 0 and moved >= e.knockdown_min_hexes and target.alive and not target.canal_born:
+				for it: Intent in live_intents_of(target):
+					intents.erase(it)
+					_emit(T.TELEGRAPH_CANCELLED, credit, target.id, it.uid, &"knocked down")
 		EffectData.Kind.PULL:
 			_pull(target, source, e.amount)
 		EffectData.Kind.APPLY_ELEMENT:
@@ -1607,9 +1714,12 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 					_burst(target, st, credit)
 					break
 		EffectData.Kind.DAMAGE_PER_STACK:
-			_deal_damage(source, target, maxi(target.stacks(e.status), e.amount), credit, false, &"effect")
+			_deal_damage(source, target, _scaled(ctx, maxi(target.stacks(e.status), e.amount)), credit, false, &"effect")
 		EffectData.Kind.ROTATE_INTENTS:
-			_rotate_intents(target, e.amount, source)
+			var max_steps: int = maxi(e.max_rotation, ctx.rotation_up_to) if ctx != null and e.max_rotation > 0 else e.max_rotation
+			for it: Intent in _rotate_intents(target, e.amount, source, max_steps):
+				it.bonus_vs_monsters += e.bonus_vs_monsters
+				it.reward_stars = maxi(it.reward_stars, e.reward_stars)
 		EffectData.Kind.ADJACENT_MONSTERS_STATUS:
 			for i: int in 6:
 				var v: Unit = board.unit_at(target.hex + HexCoord.DIRECTIONS[i])
@@ -1645,7 +1755,7 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 			if target.hero != null:
 				target.hero.group(e.group).load_next = true
 		EffectData.Kind.REROLL_FACE, EffectData.Kind.FLIP_FACE, EffectData.Kind.SET_FACE, EffectData.Kind.ATTUNE_FACE:
-			_change_faces(e, target)
+			_change_faces(e, target, source)
 		EffectData.Kind.GIFT_FACE:
 			_gift_faces(source, target, e.amount)
 		EffectData.Kind.STEP_TO_TARGET:
@@ -1654,7 +1764,7 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 
 ## Card verbs on dice (core rules 5.5). Faces are picked automatically:
 ## the least valuable faces first (Attune picks Essence of another element).
-func _change_faces(e: EffectData, target: Unit) -> void:
+func _change_faces(e: EffectData, target: Unit, source: Unit = null) -> void:
 	if target.hero == null:
 		return
 	var pool: Array[Face] = []
@@ -1666,10 +1776,21 @@ func _change_faces(e: EffectData, target: Unit) -> void:
 			EffectData.Kind.ATTUNE_FACE:
 				if f.kind == Face.Kind.ESSENCE and f.element != e.element:
 					pool.append(f)
+			EffectData.Kind.FLIP_FACE:
+				# Essence and Star faces do not change when flipped.
+				if f.kind != Face.Kind.ESSENCE and f.kind != Face.Kind.STAR:
+					pool.append(f)
 			_:
 				pool.append(f)
-	pool.sort_custom(func(a: Face, b: Face) -> bool:
-		return a.uid < b.uid if a.worth() == b.worth() else a.worth() < b.worth())
+	if e.kind == EffectData.Kind.FLIP_FACE:
+		# Core rules 5.5: with no pick, a Crack first, then the lowest Pips.
+		pool.sort_custom(func(a: Face, b: Face) -> bool:
+			var ra: int = _flip_rank(a)
+			var rb: int = _flip_rank(b)
+			return a.uid < b.uid if ra == rb else ra < rb)
+	else:
+		pool.sort_custom(func(a: Face, b: Face) -> bool:
+			return a.uid < b.uid if a.worth() == b.worth() else a.worth() < b.worth())
 	for i: int in mini(maxi(e.amount, 1), pool.size()):
 		var f: Face = pool[i]
 		match e.kind:
@@ -1677,7 +1798,10 @@ func _change_faces(e: EffectData, target: Unit) -> void:
 				var nf: Face = Face.from_token(f.die.faces[f.die.roll_index(rng)], f.die_element)
 				f.copy_from(nf)
 			EffectData.Kind.FLIP_FACE:
+				var was_crack: bool = f.kind == Face.Kind.CRACK
 				_flip(f)
+				if was_crack and e.value > 0 and source != null:
+					_collect_debt(source, e.value, e.radius)
 			EffectData.Kind.SET_FACE:
 				f.kind = Face.Kind.PIPS
 				f.pips = e.value
@@ -1685,6 +1809,25 @@ func _change_faces(e: EffectData, target: Unit) -> void:
 			EffectData.Kind.ATTUNE_FACE:
 				f.element = e.element
 		_emit(T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))
+
+
+static func _flip_rank(f: Face) -> int:
+	match f.kind:
+		Face.Kind.CRACK:
+			return 0
+		Face.Kind.PIPS:
+			return f.pips
+	return 100
+
+
+## Damage to the lowest-HP monster within range of the source.
+func _collect_debt(source: Unit, amount: int, reach: int) -> void:
+	var best: Unit = null
+	for m: Unit in monsters():
+		if HexCoord.distance_v(source.hex, m.hex) <= reach and (best == null or m.hp < best.hp):
+			best = m
+	if best != null:
+		_deal_damage(source, best, amount, source.id, false, &"effect")
 
 
 func _flip(f: Face) -> void:
@@ -1834,7 +1977,15 @@ func _resolve_intent(it: Intent) -> void:
 			credit = owner.owner_id
 		elif v.team == Unit.Team.MONSTERS:
 			credit = it.redirected_by
-		var lost: int = _deal_damage(owner, v, it.damage, credit, false, it.data.id)
+		var dmg: int = it.damage
+		if v.team == Unit.Team.MONSTERS:
+			dmg += it.bonus_vs_monsters
+			if it.reward_stars > 0 and it.redirected_by >= 0:
+				var rh: Unit = unit(it.redirected_by)
+				if rh != null and rh.hero != null and rh.alive:
+					_add_stars(rh, it.reward_stars)
+				it.reward_stars = 0
+		var lost: int = _deal_damage(owner, v, dmg, credit, false, it.data.id)
 		if owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
 			_turnabout()
 		if it.push > 0 and v.on_board():
@@ -1937,7 +2088,13 @@ func _surface() -> void:
 	_bubbling.clear()
 
 
+## Most monsters on the board at once (core rules 11).
+func monster_cap() -> int:
+	return rules.monster_cap_base + rules.monster_cap_per_player * setup.heroes.size()
+
+
 func _bubble() -> void:
+	var room: int = monster_cap() - monsters().size() - _bubbling.size()
 	var active: Array[Vector2i] = []
 	for i: int in mini(wellspring_count, board.arena.wellsprings.size()):
 		active.append(board.arena.wellsprings[i])
@@ -1947,7 +2104,7 @@ func _bubble() -> void:
 	for s: Spawn in _spawn_queue.duplicate():
 		if s.bell > bell_index + 1:
 			continue
-		if used >= active.size():
+		if used >= active.size() or used >= room:
 			s.bell = bell_index + 2
 			continue
 		s.hex = active[_ws_cursor % active.size()]

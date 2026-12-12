@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_ur5gp"]
 script = ExtResource("1_tpx1a")
 id = &"spawnling_bite"
-damage = 2
+damage = 3
 
 [resource]
 script = ExtResource("2_3do8h")

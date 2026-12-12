@@ -7,7 +7,7 @@
 script = ExtResource("1_w07nu")
 id = &"lamprey_lunge"
 offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
-damage = 4
+damage = 6
 push = 1
 
 [resource]

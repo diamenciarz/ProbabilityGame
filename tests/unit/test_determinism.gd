@@ -54,3 +54,32 @@ func test_fight_runner_reports_the_required_fields() -> void:
 	for key: String in ["damage_dealt", "dps", "cooldown_idle_seconds", "cooldown_idle_by_group", "damage_taken"]:
 		assert_has(hero, key)
 	assert_true(String(row["outcome"]) in ["win", "loss", "timeout"])
+
+
+func test_each_bot_mode_is_deterministic_per_seed() -> void:
+	for mode: String in BotPolicy.MODES:
+		var a: Dictionary = FightRunner.run_batch(2, 42, {"bot": mode})
+		var b: Dictionary = FightRunner.run_batch(2, 42, {"bot": mode})
+		assert_eq(a["bot"], mode)
+		assert_eq(JSON.stringify(a), JSON.stringify(b), mode)
+
+
+func test_batch_reaches_more_volleys_than_asap() -> void:
+	var batch: Dictionary = FightRunner.run_batch(3, 42, {"bot": "batch"})
+	var asap: Dictionary = FightRunner.run_batch(3, 42, {"bot": "asap"})
+	assert_gt(int(batch["summary"]["volleys"]), int(asap["summary"]["volleys"]))
+
+
+func test_summary_has_per_card_stats() -> void:
+	var r: Dictionary = FightRunner.run_batch(1, 42)
+	var cards: Dictionary = r["summary"]["cards"]
+	assert_true(cards.has("shovel"))
+	for key: String in ["plays", "damage", "volleys", "volley_bonus_damage"]:
+		assert_true((cards["shovel"] as Dictionary).has(key), key)
+	var hero: Dictionary = r["results"][0]["heroes"][0]
+	assert_true(hero.has("cards"))
+	assert_true(hero.has("volley_bonus_damage"))
+	var plays: int = 0
+	for id: String in hero["cards"]:
+		plays += int(hero["cards"][id]["plays"])
+	assert_eq(plays, int(hero["cards_played"]), "per-card plays add up")

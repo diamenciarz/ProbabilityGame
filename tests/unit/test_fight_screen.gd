@@ -65,6 +65,18 @@ func test_full_fight_through_the_screen_matches_the_core() -> void:
 		assert_eq(app.stack_ids(), PackedStringArray(["title"]), "back to the menu")
 
 
+func test_lockkeeper_autoplay_seeds_finish() -> void:
+	for rng_seed: int in [1, 2]:
+		var screen: FightScreen = _fight("lockkeeper", true, rng_seed)
+		_play_out(screen)
+		assert_true(screen.session.battle.ended, "seed %d finished" % rng_seed)
+		assert_eq(screen.autoplay.unsent, 0, "seed %d: every command entered" % rng_seed)
+		screen.finish()
+		var back: Button = app.top().find_child("BackToMenu", true, false) as Button
+		assert_not_null(back, "seed %d result" % rng_seed)
+		back.pressed.emit()
+
+
 func test_pause_freezes_every_timer_and_resumes_after_the_countdown() -> void:
 	var screen: FightScreen = _fight("stoker")
 	screen.press_roll(&"class_dice")

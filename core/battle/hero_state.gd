@@ -25,6 +25,11 @@ var turnabout_this_bell: int = 0
 ## Revive channel: target id and tick it completes (-1 = none).
 var channel_target: int = -1
 var channel_end: int = -1
+## Volley in progress (core rules 13): tick of its first card, cards so far,
+## and the units every card so far has hit.
+var volley_start: int = -1000000
+var volley_count: int = 0
+var volley_units: Array[int] = []
 
 # Stats
 var damage_dealt: int = 0
@@ -32,6 +37,17 @@ var damage_taken: int = 0
 var healing_done: int = 0
 var cards_played: int = 0
 var answers: int = 0
+var volleys: int = 0
+var volley_bonus_cards: int = 0
+var volley_bonus_damage: int = 0
+## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage].
+var card_stats: Dictionary[StringName, Array] = {}
+
+
+func card_stat(card_id: StringName) -> Array:
+	if not card_stats.has(card_id):
+		card_stats[card_id] = [0, 0, 0, 0]
+	return card_stats[card_id]
 var rolls: int = 0
 var faces_rolled: int = 0
 var faces_expired: int = 0

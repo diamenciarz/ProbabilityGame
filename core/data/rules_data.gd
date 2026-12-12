@@ -13,7 +13,7 @@ extends Resource
 @export var slow_delay_bells: int = 2
 @export var snap_every_bells: int = 3
 @export var bot_aim_seconds: float = 1.0
-@export var step_cooldown_seconds: float = 1.5
+@export var step_cooldown_seconds: float = 2.5
 @export var step_distance: int = 1
 
 @export_group("Dice and Tray")
@@ -32,10 +32,21 @@ extends Resource
 @export var max_rites_running: int = 2
 ## An Answer locks the slot for this percent of the card's cooldown.
 @export var answer_cooldown_percent: int = 50
-## Simulation play rule: ready Arts or Calls cards the bot keeps for Answers.
+## Volley: one hero's Arts or Calls cards resolving within this many seconds
+## of the Volley's first card, all hitting a shared unit.
+@export var volley_window_seconds: float = 1.5
+## Damage and healing percent by position in a Volley: index 0 is the 1st
+## card, 1 the 2nd; the last entry applies to every later card.
+@export var volley_percents: PackedInt32Array = PackedInt32Array([100, 125, 175])
+## keep1 bot: ready Arts or Calls cards kept for Answers...
 @export var bot_keep_ready: int = 1
-## Hands at least this big keep one more.
+## ...one more from this hand size.
 @export var bot_keep_extra_from_hand: int = 6
+## Simulation play rule (batch): the bot holds Arts and Calls until this many
+## are ready, then fires them together as a Volley.
+@export var bot_batch_cards: int = 3
+## ...or until a telegraph on the hero is this close to landing.
+@export var bot_batch_telegraph_seconds: float = 1.5
 
 @export_group("Decks")
 @export var max_keepsakes: int = 2
@@ -85,12 +96,16 @@ extends Resource
 @export var extra_statuses: Array[StatusData] = []
 
 @export_group("Scaling")
-@export var base_threat: int = 18
-@export var start_threat_percent: int = 40
-@export var surfacing_bells: int = 10
+@export var base_threat: int = 23
+@export var start_threat_percent: int = 35
+## The rest of the threat surfaces evenly over Bells 1 to this.
+@export var surfacing_bells: int = 12
 ## Threat budget multiplier = threat_base + threat_per_player * N.
-@export var threat_base: float = 0.25
-@export var threat_per_player: float = 0.75
+@export var threat_base: float = -0.5
+@export var threat_per_player: float = 1.5
+## Monsters on the board at once: max monster_cap_base + monster_cap_per_player * N.
+@export var monster_cap_base: int = 8
+@export var monster_cap_per_player: int = 3
 ## Elite HP multiplier = elite_hp_base + elite_hp_per_player * N.
 @export var elite_hp_base: float = 0.5
 @export var elite_hp_per_player: float = 0.5

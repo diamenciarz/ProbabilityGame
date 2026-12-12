@@ -340,7 +340,7 @@ Lets mixed-skill groups play together. Each affects only that player and that pl
 
 ## 13. Co-op bonuses
 
-- **Volley:** when 2 or more of one hero's Arts or Calls resolve within 1.5 s of each other and every one of them hits at least one shared unit, the Volley pays: the 2nd card deals ×1.25 damage and healing, and the 3rd and later cards ×1.75. A card that misses the shared unit ends the Volley and gets no bonus. A counter over the hero shows the Volley building.
+- **Volley:** when 2 or more of one hero's Arts or Calls resolve within 1.5 s of each other and every one of them hits at least one shared unit, the Volley pays: the 2nd card deals ×1.25 damage and healing, and the 3rd and later cards ×1.75. A card that misses the shared unit ends the Volley and gets no bonus. A badge on the shared target shows the Volley building (×1.25, then ×1.75).
 - **Duet:** when two different heroes' cards hit the same monster within 1.0 s of each other, the second hit deals +2 damage. Duets stack with Volleys.
 - **Combos:** when an element hits a unit carrying a matching status, a named combo fires (see elements.md).
 - **Turnabout:** section 6.3.

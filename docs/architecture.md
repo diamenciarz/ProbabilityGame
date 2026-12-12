@@ -62,11 +62,14 @@ BattleSetup (rules, encounter, heroes, Fathom, modifiers, seed)
 - `HeroState` (`hero_state.gd`): the Step and two dice group clocks (`GroupState`), the Tray (`Face` objects), the hand (`CardHand`), the class gauge, running Rites, downed and ghost state, and per-hero statistics.
 - `GroupState` (`group_state.gd`): one cooldown clock. Remaining time is kept in hundredths of a tick so speed changes (Change-Ringing) stay exact integers. It also counts **idle time**: ticks spent ready but unused, which the sim runner reports as lost throughput.
 - `CardHand` (`card_hand.gd`): the hero's one hand of slots, the class deck and its discard. Each slot has its own `GroupState`. Playing a card empties its slot and locks it for that card's cooldown, or for `answer_cooldown_percent` of it when the play answers a live enemy intent (kills, cancels, delays, rotates or moves it off a hero; `Battle` compares a snapshot of threats on heroes before and after the play and emits `ANSWER`). When the slot unlocks it draws the top card of the deck (a keepsake slot gets its keepsake back). An empty deck reshuffles the discard with the fight's `SimRng`.
+- **Volley** (core rules 13): `HeroState` remembers the tick of the current Volley's first card, how many cards it has, and the units every card so far has hit. An Arts or Calls card that resolves within `volley_window_seconds` of the first card and hits one of those units joins the Volley, and its damage and healing are multiplied by `volley_percents` for its position (rounded half up, before the target's own bonuses such as Exposed or Duet). Any other Arts or Calls card starts a new Volley; Rites neither join nor break one. Each Volley card emits `VOLLEY`.
 - `Intent` (`intent.gd`): a declared telegraph with its order number, due Bell, facing or marked hexes, damage and push.
 
 ### Rules as data
 
 Every number comes from Resources (see [data-formats.md](data-formats.md)): `RulesData` holds section 16 of the core rules, elements and combos; statuses, cards, effects, sockets, dice, monsters, summons, gauges, encounters, arenas and modifiers each have their own Resource. Behaviour is chosen by data fields (for example a status with `vent_at_stacks` vents, one with `burst_on_death` bursts) and card, socket and combo effects are lists of `EffectData`, so most rule changes are data edits.
+
+The encounter (core rules 11, 16.6) spends the threat budget on the encounter's mix, with `elites_by_players` elites each replacing their threat. `start_threat_percent` of it is on the board at Bell 0 and the rest surfaces evenly over Bells 1 to `surfacing_bells`, never past the monster cap of `monster_cap_base + monster_cap_per_player × N`; extra monsters wait and surface as others die.
 
 Monster behaviour (core rules 16.6) is in `Battle`: each monster moves, then declares an intent aimed at the lowest-HP hero it can hit, or moves towards the nearest hero; marked intents pick the placement covering the most heroes; elites Snap when a hero is adjacent and their Snap is available. Summons move towards and strike adjacent monsters.
 
@@ -128,12 +131,17 @@ Each player has their own local `Camera2D` with its own zoom and position. Camer
 
 ```sh
 godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json \
-  [--players P] [--classes stoker,stoker] [--fathom F] [--modifiers quick_bells,gentle_fire]
+  [--players P] [--classes stoker,stoker] [--fathom F] [--modifiers quick_bells,gentle_fire] \
+  [--bot batch|keep1|asap]
 ```
 
-It calls `FightRunner.run_batch()` in `core/sim/fight_runner.gd`, which forks one seed per fight from the batch seed, builds a party against the standard encounter (`data/encounters/standard.tres`) and plays it out with `BotPolicy` (`core/sim/bot_policy.gd`). The bot dodges telegraphs it has had the rules' aim time to read (with Motion faces or Step, else Ward), rolls dice groups as soon as they are ready, picks targets in reach without hitting allies, follows the section 16 play rule (Answers first, then openings on an Exposed target, otherwise the best value while keeping `bot_keep_ready` Arts or Calls cards ready, one more from hand size `bot_keep_extra_from_hand`; Rites are played when drawn unless one is already running), and steps towards the nearest monster when nothing is in reach.
+It calls `FightRunner.run_batch()` in `core/sim/fight_runner.gd`, which forks one seed per fight from the batch seed, builds a party against the standard encounter (`data/encounters/standard.tres`) and plays it out with `BotPolicy` (`core/sim/bot_policy.gd`). The bot dodges telegraphs it has had the rules' aim time to read (with Motion faces or Step, else Ward), rolls dice groups as soon as they are ready, picks targets in reach without hitting allies, plays Rites as soon as they are drawn unless the same Rite is running, and steps towards the nearest monster when nothing is in reach. Arts and Calls follow the chosen play policy:
 
-The output JSON has the batch settings, a summary (win rate, mean fight length) and per fight: seed, outcome (`win`, `loss` or `timeout`), ticks, seconds, Bells, threat budget, reward percent, monsters spawned, killed and their damage, and per hero: damage dealt, DPS, damage taken, healing, cards played, Answers, draws, rolls, faces rolled and expired, times downed, and cooldown idle seconds in total and by clock (`class_dice`, `satchel`, `hand_slots` summed over slots). Batches are deterministic per seed. CI runs it twice with the same seed and checks the files are identical.
+- `batch` (default, the section 16.3 play rule): Answers first, then openings on an Exposed target; otherwise hold until `bot_batch_cards` Arts or Calls are ready, a telegraph on the hero is `bot_batch_telegraph_seconds` from landing, or no locked slot is still coming back, then fire them together as a Volley on the monster most of them can reach (cards that move the target go last).
+- `keep1`: Answers and openings first; otherwise the best-value card while more than `bot_keep_ready` Arts or Calls are ready (one more from hand size `bot_keep_extra_from_hand`).
+- `asap`: every card the moment it is ready.
+
+The output JSON has the batch settings (including the bot policy), a summary and per fight. The summary has win rate, mean fight length, mean length of won fights, mean HP lost per hero, cards per second per hero, Volleys, Volley bonus damage, and per card id: plays, damage, Volley cards and Volley bonus damage. Per fight: seed, outcome (`win`, `loss` or `timeout`), ticks, seconds, Bells, threat budget, reward percent, monsters spawned, killed and their damage, and per hero: damage dealt, DPS, damage taken, healing, cards played, Answers, Volleys, Volley cards and bonus damage, the same per-card table, draws, rolls, faces rolled and expired, times downed, and cooldown idle seconds in total and by clock (`class_dice`, `satchel`, `hand_slots` summed over slots). Batches are deterministic per seed. CI runs it twice with the same seed and checks the files are identical.
 
 ## Code conventions
 

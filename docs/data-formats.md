@@ -31,13 +31,13 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 
 - **Time**: `tick_rate` (30), `bell_seconds` (4.0), `half_bell_seconds`, intent delays in Bells (`standard_delay_bells`, `slow_delay_bells`, `snap_every_bells`), `step_cooldown_seconds`, `step_distance`, `bot_aim_seconds`.
 - **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `star_pips`, `ward_tap`, `socket_ward`, Backlash numbers, Doubles and Jackpot rewards.
-- **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent; `bot_keep_ready` and `bot_keep_extra_from_hand`, the sim bot's play rule.
+- **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent; `volley_window_seconds` (1.5) and `volley_percents` (100, 125, 175: damage and healing percent by position in a Volley, the last entry for every later card); the sim bot's play policies: `bot_batch_cards` and `bot_batch_telegraph_seconds` (batch), `bot_keep_ready` and `bot_keep_extra_from_hand` (keep1).
 - **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
 - **Pause**: `resume_countdown_seconds` (1.0).
 - **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers.
 - **Downed**: bleed-out Bells, revive time and HP, Ghost Satchel cooldown, Last Breath.
 - **Elements**: `elements`, `combos`, and `extra_statuses` (statuses not owned by an element).
-- **Scaling**: threat budget (`base_threat`, `threat_base`, `threat_per_player`), elite HP (`elite_hp_base`, `elite_hp_per_player`), `wellsprings_by_players`, solo HP and Last Breath, start threat and Surfacing timing.
+- **Scaling**: threat budget (`base_threat` × (`threat_base` + `threat_per_player` × N)), monster cap (`monster_cap_base` + `monster_cap_per_player` × N), elite HP (`elite_hp_base`, `elite_hp_per_player`), `wellsprings_by_players`, solo HP and Last Breath, start threat and Surfacing timing.
 - **Fathom**: maximum level and per-level threat, HP, reward and intent damage steps.
 
 Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(seconds)`.
@@ -98,12 +98,13 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 | `add_pips_to_damage` | Pips add to the card's damage. |
 | `apply_face_element` | The face's element is applied to targets. |
 | `bonus_push`, `bonus_area`, `bonus_bells`, `bonus_summon_hp` | Bonuses when filled. |
+| `rotation_up_to` | Raises a chosen rotation's limit to at least this many steps. |
 | `rite_status_override` | A different Rite status when filled. |
 | `effects` | Extra effects when filled. |
 
 ### EffectData
 
-`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, or `hand` for every hand slot), `die`, `on_self` and `monsters_only`.
+`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, or `hand` for every hand slot), `die`, `on_self` and `monsters_only`. Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped.
 
 ## ClassData
 
@@ -135,7 +136,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 - **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`.
 - **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `elite`, `intent` and `snap_intent`.
 - **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap` and an optional `intent`.
-- **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elite_from_players`, and the `arenas` it can use.
+- **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use.
 - **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `wellsprings`, `hero_spawns` and `monster_spawns`.
 - **ModifierData** (`data/modifiers/`): `kind` (`OMEN`, `EASING`, `BURDEN`, `BOON`), `reward_percent`, and the rule overrides it applies (Bell length, game speed, cooldown percent, max HP percent, revive rules, friendly damage and others).
 
@@ -145,7 +146,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 
 ## Tests
 
-`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter.
+`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`.
 
 ## LoreData
 

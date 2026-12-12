@@ -26,6 +26,8 @@ var damaged_since_bell: bool = false
 var enemy: EnemyData
 var summon: SummonData
 var owner_id: int = -1
+## Summons: id of the card that created it (per-card damage stats).
+var summon_card: StringName = &""
 var bells_left: int = 0
 var last_snap_bell: int = -1000
 var facing: int = 0

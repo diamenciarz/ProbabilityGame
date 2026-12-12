@@ -443,7 +443,8 @@ func _card_entry(card: CardData) -> CodexEntry:
 		var pct: int = rules.answer_cooldown_percent if rules != null else 50
 		e.rules.append("Answers: can %s an intent. When it takes a live intent off a hero, its slot locks for %d%% of the cooldown." % [", ".join(answers), pct])
 	if card.group == CardData.Group.ARTS or card.group == CardData.Group.CALLS:
-		e.rules.append("Volley: can join a Volley.")
+		var window: float = rules.volley_window_seconds if rules != null else 1.5
+		e.rules.append("Volley: can join a Volley (your Arts and Calls hitting a shared unit within %s s)." % _num(window))
 	if owner != null:
 		e.add_link("Class", "class/" + owner.id)
 		e.sort_class = owner.display_name
@@ -632,7 +633,10 @@ func _encounter_entry(enc: EncounterData) -> CodexEntry:
 		e.rules.append("%d × %s" % [n, title_of("enemy/" + en.id)])
 		e.add_link("Enemies", "enemy/" + en.id)
 	if enc.elite != null:
-		e.rules.append("Elite from %d players: %s" % [enc.elite_from_players, title_of("enemy/" + enc.elite.id)])
+		var counts: PackedStringArray = PackedStringArray()
+		for n: int in enc.elites_by_players:
+			counts.append(str(n))
+		e.rules.append("Elite: %s; elites for 1 to %d players: %s" % [title_of("enemy/" + enc.elite.id), enc.elites_by_players.size(), ", ".join(counts)])
 		e.add_link("Enemies", "enemy/" + enc.elite.id)
 	return e
 
@@ -699,6 +703,10 @@ static func _num(v: float) -> String:
 	if is_equal_approx(v, roundf(v)):
 		return str(roundi(v))
 	return str(snappedf(v, 0.01))
+
+
+static func _steps(n: int) -> String:
+	return "%d step%s (%d degrees)" % [n, "" if n == 1 else "s", n * 60]
 
 
 static func _face_kind(face: String) -> String:
@@ -806,7 +814,12 @@ func effect_text(fx: EffectData) -> String:
 		EffectData.Kind.HEAL: t = "Heal %d" % fx.amount
 		EffectData.Kind.WARD: t = "Gain %d Ward" % fx.amount
 		EffectData.Kind.RIND: t = "Gain %d Rind" % fx.amount
-		EffectData.Kind.PUSH: t = "Push %d" % fx.amount
+		EffectData.Kind.PUSH:
+			t = "Push %d" % fx.amount
+			if fx.per_hex_damage > 0:
+				t += ", %d damage per hex moved" % fx.per_hex_damage
+			if fx.knockdown_min_hexes > 0:
+				t += ", knocks down (cancels its intents) if moved %d+ hexes" % fx.knockdown_min_hexes
 		EffectData.Kind.PULL: t = "Pull %d" % fx.amount
 		EffectData.Kind.APPLY_ELEMENT: t = "Hit with %s%s" % [element_name(fx.element), " ×%d" % fx.amount if fx.amount > 1 else ""]
 		EffectData.Kind.APPLY_STATUS: t = "Apply %s%s" % [st, " ×%d" % fx.amount if fx.amount > 1 else ""]
@@ -817,13 +830,21 @@ func effect_text(fx: EffectData) -> String:
 		EffectData.Kind.VENT: t = "Vent now, pushing %d" % fx.amount
 		EffectData.Kind.BURST_PROVING: t = "Burst Proving"
 		EffectData.Kind.DAMAGE_PER_STACK: t = "Damage equal to %s stacks (at least %d)" % [st, fx.amount]
-		EffectData.Kind.ROTATE_INTENTS: t = "Rotate aimed intents %s" % ("%d steps" % fx.amount if fx.amount > 0 else "(you choose)")
+		EffectData.Kind.ROTATE_INTENTS:
+			t = "Rotate aimed intents %s" % (_steps(fx.amount) if fx.amount > 0 else ("up to %s either way" % _steps(fx.max_rotation) if fx.max_rotation > 0 else "(you choose)"))
+			if fx.bonus_vs_monsters > 0:
+				t += ", +%d damage to monsters it hits" % fx.bonus_vs_monsters
+			if fx.reward_stars > 0:
+				t += ", gain %d Star%s if it hits a monster" % [fx.reward_stars, "" if fx.reward_stars == 1 else "s"]
 		EffectData.Kind.ADJACENT_MONSTERS_STATUS: t = "Apply %s to monsters next to the target" % st
 		EffectData.Kind.TERRAIN: t = "Lay %s for %d Bells, radius %d" % [st, fx.amount, fx.radius]
 		EffectData.Kind.ADD_STARS: t = "Gain %d Star%s" % [fx.amount, "" if fx.amount == 1 else "s"]
 		EffectData.Kind.HASTEN: t = "Cut the %s cooldown by %s s" % [fx.group, _num(fx.amount / 10.0)]
 		EffectData.Kind.REROLL_FACE: t = "Reroll %d face%s" % [fx.amount, "" if fx.amount == 1 else "s"]
-		EffectData.Kind.FLIP_FACE: t = "Flip %d face%s" % [fx.amount, "" if fx.amount == 1 else "s"]
+		EffectData.Kind.FLIP_FACE:
+			t = "Flip %d face%s" % [fx.amount, "" if fx.amount == 1 else "s"]
+			if fx.value > 0:
+				t += "; each Crack flipped deals %d damage to a monster within %d" % [fx.value, fx.radius]
 		EffectData.Kind.SET_FACE: t = "Set %d face%s to Pips %d" % [fx.amount, "" if fx.amount == 1 else "s", fx.value]
 		EffectData.Kind.ATTUNE_FACE: t = "Attune %d Essence face%s to %s" % [fx.amount, "" if fx.amount == 1 else "s", element_name(fx.element)]
 		EffectData.Kind.GIFT_FACE: t = "Give %d face%s to the target" % [fx.amount, "" if fx.amount == 1 else "s"]
@@ -888,6 +909,8 @@ func answer_verbs(card: CardData) -> PackedStringArray:
 				_add_verb(verbs, "rotate")
 			EffectData.Kind.PUSH, EffectData.Kind.PULL, EffectData.Kind.VENT:
 				pushes = true
+				if fx.knockdown_min_hexes > 0:
+					_add_verb(verbs, "cancel")
 		var st: StatusData = find_status(fx.status) if fx.status != &"" else null
 		if fx.kind == EffectData.Kind.APPLY_ELEMENT:
 			for el: ElementData in elements:

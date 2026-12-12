@@ -120,10 +120,11 @@ func scaling_text(players: int) -> String:
 	var mult: float = r.threat_base + r.threat_per_player * players
 	var elites: int = 0
 	for enc: EncounterData in app.codex.encounters:
-		if enc.elite != null and players >= enc.elite_from_players:
-			elites = maxi(elites, 1 + (players - enc.elite_from_players) / 2)
+		if enc.elite != null and not enc.elites_by_players.is_empty():
+			elites = maxi(elites, enc.elites_by_players[clampi(players - 1, 0, enc.elites_by_players.size() - 1)])
 	var wells: int = r.wellsprings_by_players[clampi(players - 1, 0, r.wellsprings_by_players.size() - 1)]
-	return "%d player%s · threat ×%s · elites %d · Wellsprings %d" % [players, "" if players == 1 else "s", str(snappedf(mult, 0.01)), elites, wells]
+	var cap: int = r.monster_cap_base + r.monster_cap_per_player * players
+	return "%d player%s · threat ×%s · elites %d · Wellsprings %d · up to %d monsters on the board" % [players, "" if players == 1 else "s", str(snappedf(mult, 0.01)), elites, wells, cap]
 
 
 func _refresh() -> void:

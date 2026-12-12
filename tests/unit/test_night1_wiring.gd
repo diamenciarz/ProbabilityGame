@@ -219,3 +219,21 @@ func test_push_path_art_loads_and_survives_zoom() -> void:
 		assert_gte(widest, 7.0, "path_step_%s line width" % v)
 	for marker: String in ["canal_splash", "canal_drowned"]:
 		assert_not_null(AssetLookup.telegraph("paths/" + marker), marker)
+
+
+func test_path_overlay_theme_matches_the_svgs() -> void:
+	var theme: Theme = load("res://assets/ui/theme/path_overlay_theme.tres") as Theme
+	assert_not_null(theme)
+	for v: String in ["enemy", "player", "ally_hit"]:
+		assert_true(theme.has_color(StringName(v), &"PathOverlay"), v)
+		var hex: String = "#" + theme.get_color(StringName(v), &"PathOverlay").to_html(false).to_upper()
+		var svg: String = FileAccess.get_file_as_string("res://assets/ui/telegraphs/paths/path_step_%s.svg" % v).to_upper()
+		assert_true(svg.contains(hex), "%s colour %s in its step SVG" % [v, hex])
+		for part: String in ["step_", "arrow_", "bump_"]:
+			assert_not_null(theme.get_icon(StringName(part + v), &"PathOverlay"), part + v)
+	for c: String in ["outline", "splash_ring", "splash_water"]:
+		assert_true(theme.has_color(StringName(c), &"PathOverlay"), c)
+	var water: String = "#" + theme.get_color(&"splash_water", &"PathOverlay").to_html(false).to_upper()
+	assert_true(FileAccess.get_file_as_string("res://assets/ui/telegraphs/paths/canal_splash.svg").to_upper().contains(water))
+	for m: String in ["canal_splash", "canal_drowned"]:
+		assert_not_null(theme.get_icon(StringName(m), &"PathOverlay"), m)

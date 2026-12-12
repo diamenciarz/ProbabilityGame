@@ -638,6 +638,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/telegraphs/paths/bump_ally_hit.svg` | SVG | 128 × 128 | centre | The path stops against a unit, wall or object: starburst on the shared edge; bump damage `+N` as a Label in the slot at (104, 22) |
 | `res://assets/ui/telegraphs/paths/canal_splash.svg` | SVG | 160 × 160 | centre | The path ends in the canal: the unit climbs out (3 damage) |
 | `res://assets/ui/telegraphs/paths/canal_drowned.svg` | SVG | 160 × 160 | centre | The path ends in the canal and the unit drowns (max HP 6 or less, not Canal-born) |
+| `res://assets/ui/theme/path_overlay_theme.tres` | Theme | - | - | Path overlay colours and textures under the theme type `PathOverlay` (see the art guide, Push and skid paths) |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |

@@ -452,12 +452,41 @@ def path_files() -> dict[str, str]:
     return out
 
 
+PATH_THEME = "assets/ui/theme/path_overlay_theme.tres"
+PATH_THEME_TYPE = "PathOverlay"
+CANAL_WATER = "#1E5560"
+
+
+def _godot_colour(hex_: str) -> str:
+    r, g, b = (int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return f"Color({r:.6g}, {g:.6g}, {b:.6g}, 1)"
+
+
+def path_theme() -> str:
+    """A Godot Theme holding the path overlay colours and textures, so overlay code reads them by name:
+    theme.get_color(&"enemy", &"PathOverlay"), theme.get_icon(&"step_enemy", &"PathOverlay")."""
+    colours = {v: c for v, (c, _, _) in PATH_VARIANTS.items()}
+    colours.update({"outline": INK, "splash_ring": BONE, "splash_water": CANAL_WATER})
+    icons = {}
+    for v in PATH_VARIANTS:
+        for part, name in (("path_step_", "step_"), ("path_arrow_", "arrow_"), ("bump_", "bump_")):
+            icons[name + v] = f"res://{TEL}/paths/{part}{v}.svg"
+    icons["canal_splash"] = f"res://{TEL}/paths/canal_splash.svg"
+    icons["canal_drowned"] = f"res://{TEL}/paths/canal_drowned.svg"
+    ext = "".join(f'[ext_resource type="Texture2D" path="{path}" id="{i + 1}"]\n' for i, path in enumerate(icons.values()))
+    lines = [f'{PATH_THEME_TYPE}/colors/{k} = {_godot_colour(c)}' for k, c in sorted(colours.items())]
+    lines += [f'{PATH_THEME_TYPE}/icons/{k} = ExtResource("{i + 1}")' for i, k in enumerate(icons)]
+    return (f'[gd_resource type="Theme" load_steps={len(icons) + 1} format=3]\n\n{ext}\n[resource]\n'
+            + "\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     files = {}
     files.update(telegraphs())
     files.update(hud())
     files.update(intent_hexes())
     files.update(path_files())
+    files[PATH_THEME] = path_theme()
     for p, t in files.items():
         write(p, t)
     sc = scenes()

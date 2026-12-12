@@ -79,6 +79,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `target` | `Target` | `SELF` (with a chosen direction for cards that need one, such as Whistle), `UNIT`, `ALLY_OR_SELF`, `LINE`, `RADIUS`, `ADJACENT`, `EMPTY_HEX` (for a 2-hex object, the second hex goes on the chosen side, preferring hexes beside the player) or `HEX` (any hex in range; a card that floods needs a street hex beside a canal). A Rite aimed at a hex runs on its player. |
 | `range_hexes` | `int` | Range in hexes. |
 | `area` | `int` | Line length or radius for `LINE` and `RADIUS`. |
+| `second_monster` | `bool` | `UNIT` cards: also target the monster nearest the chosen one within `range_hexes` of the player (lowest id on a tie). The card cannot be played without one (Binding Contract). |
 | `gauge_min` | `int` | Gauge needed to play. |
 | `effects` | `Array[EffectData]` | What the card does. |
 | `sockets` | `Array[SocketData]` | Dice sockets; how dice modify the card. |
@@ -167,7 +168,7 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 ## Elements, statuses and combos
 
 - **ElementData** (`data/elements/`): `status` (the status the element applies), `ally_heal` and `ally_rind` (the effect on an ally hero instead).
-- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell, and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction, cooldown speed, heal per Bell, damage dealt bonus and terrain rules. Statuses on a player can also change their summons (`summon_radius_bonus` and `summon_extra_status` for lamps, the `flock_*` fields for Flocking: summons beside enough of their own kind ignore Bumps and attack harder), add a status to every unit their cards damage (`hits_apply_status`), or heal them when a unit with a given status dies nearby (`heal_on_death_of`). Each flag is documented in the script.
+- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell, and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction, cooldown speed, heal per Bell, damage dealt bonus and terrain rules. Statuses on a player can also change their summons (`summon_radius_bonus` and `summon_extra_status` for lamps, the `flock_*` fields for Flocking: summons beside enough of their own kind ignore Bumps and attack harder), add a status to every unit their cards damage (`hits_apply_status`), or heal them when a unit with a given status dies nearby (`heal_on_death_of`). `shares_damage` binds the two units a Rite applies it to: damage dealt to one is dealt to the other, without chains (Binding Contract). Each flag is documented in the script.
 - **ElementData** also has `melts_butter` (heat: a hit of the element melts butter on the hex; Steam).
 - **ComboData** (`data/combos/`): `primer` (the element whose lasting status must be on the target), `detonator` (the element of the hit that fires it), `keeps` (statuses left after the combo) and `effects`. A detonator landing first just applies its status, and a primer landing after it fizzles (`COMBO_FIZZLED`).
 

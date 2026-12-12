@@ -36,6 +36,9 @@ var volley_units: Array[int] = []
 
 # Stats
 var damage_dealt: int = 0
+## Damage this hero's statuses and objects added to another hero's hits
+## (core rules 16.8 support), not counted in damage_dealt.
+var support_damage: int = 0
 var damage_taken: int = 0
 var healing_done: int = 0
 var cards_played: int = 0

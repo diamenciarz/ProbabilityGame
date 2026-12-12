@@ -633,6 +633,7 @@ func result() -> Dictionary:
 			"player": h.player_id,
 			"class": String(h.class_data.id),
 			"damage_dealt": h.damage_dealt,
+			"support_damage": h.support_damage,
 			"dps": _round2(float(h.damage_dealt) / seconds) if seconds > 0.0 else 0.0,
 			"damage_taken": h.damage_taken,
 			"healing_done": h.healing_done,
@@ -2266,13 +2267,17 @@ func _resolve_card(credit: int, source: Unit, card: StringName = AUTO_CARD) -> S
 	return &""
 
 
-## Adds `amount` HP removed from a monster to the credited hero and card.
-## False if `credit` leads to no hero.
-func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool) -> bool:
+## Adds `amount` HP removed from a monster to the credited hero and card,
+## as the hero's own damage or, with `support`, as support damage. False if
+## `credit` leads to no hero.
+func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, support: bool = false) -> bool:
 	var ch: HeroState = _credit_hero(credit)
 	if ch == null:
 		return false
-	ch.damage_dealt += amount
+	if support:
+		ch.support_damage += amount
+	else:
+		ch.damage_dealt += amount
 	if card != &"":
 		var st: Array = ch.card_stat(card)
 		st[1] += amount
@@ -2367,9 +2372,20 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 			credited.append(Share.new(x.credit, x.card, part, x.indirect))
 	main_lost += left
 	if target.team == Unit.Team.MONSTERS:
-		_credit_damage(credit, main_card, main_lost, main_indirect)
+		# Core rules 16.8: a share for another hero than the one who hit is
+		# that hero's support; the hitter keeps the whole hit as their own.
+		var main_hero: HeroState = _credit_hero(credit)
+		var own: int = main_lost
 		for x: Share in credited:
-			_credit_damage(x.credit, x.card, x.amount, x.indirect)
+			var xh: HeroState = _credit_hero(x.credit)
+			if main_hero == null or xh == main_hero:
+				_credit_damage(x.credit, x.card, x.amount, x.indirect)
+			else:
+				own += x.amount
+				_credit_damage(x.credit, x.card, x.amount, x.indirect, true)
+		_credit_damage(credit, main_card, main_lost, main_indirect)
+		if main_hero != null:
+			main_hero.damage_dealt += own - main_lost
 	if not credited.is_empty():
 		ev.shares = _share_rows(credit, main_card, main_lost, credited)
 	if target.hero != null:

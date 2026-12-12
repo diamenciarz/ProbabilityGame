@@ -9,6 +9,7 @@ script = ExtResource("1_x")
 kind = 34
 amount = 2
 on_self = true
+per_bump_damage = 1
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("2_x")
@@ -19,7 +20,7 @@ bonus_push = 1
 script = ExtResource("3_x")
 id = &"whistle"
 display_name = "Whistle"
-description = "Every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump."
+description = "Every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump. Each Bump deals 1 damage to the unit the lamb hits."
 group = 0
 cooldown_seconds = 3.0
 target = 0

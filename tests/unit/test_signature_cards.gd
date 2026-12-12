@@ -59,7 +59,7 @@ func test_whistle_moves_every_lamb_and_bumps() -> void:
 	assert_eq(lambs[0].hex, Vector2i(3, 0), "moves 2 east")
 	assert_eq(lambs[1].hex, Vector2i(1, 1), "runs into the monster after 1")
 	assert_eq(lambs[1].hp, 2, "Bump 1 for the hex it could not move")
-	assert_eq(wall.hp, 29)
+	assert_eq(wall.hp, 28, "Bump 1 plus 1 damage from the Whistle")
 	b.give_face(u, Face.Kind.MOTION)
 	_play(b, &"whistle", -1, Vector2i.ZERO, 3)
 	assert_eq(lambs[1].hex, Vector2i(-2, 1), "[M]: 3 hexes west")
@@ -83,10 +83,44 @@ func test_flocking_lambs_nibble_harder_and_ignore_bumps() -> void:
 	assert_eq(flocked.hp, 3, "no Bump damage while flocked")
 	var alone: Unit = b.board.unit_at(Vector2i(1, -1))
 	b._bump(alone, null, 1, u.id, &"bump")
-	assert_eq(alone.hp, 2, "a lamb beside only 1 other still Bumps")
+	assert_eq(alone.hp, 3, "a lamb beside 1 other lamb flocks")
 	BF.advance_to(b, 121)
 	assert_eq(m.hp, 28, "the lamb beside 2 others nibbles for 2")
 	assert_eq(m.stacks(&"corroded"), 1, "Corroded 2 from the nibble, less 1 decay at the Bell")
+
+
+func test_whistle_deals_one_damage_per_bump() -> void:
+	var b: Battle = _battle([_card("whistle"), _card("wind_a_lamb")])
+	_play(b, &"wind_a_lamb", -1, Vector2i(0, 1))
+	_play(b, &"wind_a_lamb", -1, Vector2i(0, -1))
+	var east: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 1))
+	var west: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, -1))
+	var bystander: Unit = b.spawn_monster(BF.enemy(30), Vector2i(0, 2))
+	_play(b, &"whistle", -1, Vector2i.ZERO, 0)
+	assert_eq(east.hp, 28, "Bump 1 plus 1 Whistle damage")
+	assert_eq(west.hp, 28, "a second Bump deals another 1")
+	assert_eq(bystander.hp, 30, "a lamb that does not Bump deals none")
+
+
+func test_flocking_triggers_at_two_adjacent_lambs() -> void:
+	var b: Battle = _battle([_card("wind_a_lamb"), _card("flocking")])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	_play(b, &"flocking")
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, -1))
+	var pair_a: Unit = b.board.unit_at(Vector2i(1, 0))
+	var pair_b: Unit = b.board.unit_at(Vector2i(1, -1))
+	b._bump(pair_a, null, 2, u.id, &"bump")
+	b._bump(pair_b, null, 2, u.id, &"bump")
+	assert_eq(pair_a.hp, 3, "exactly 2 adjacent lambs flock")
+	assert_eq(pair_b.hp, 3, "the other of the pair flocks")
+	_play(b, &"wind_a_lamb", -1, Vector2i(-1, 0))
+	var alone: Unit = b.board.unit_at(Vector2i(-1, 0))
+	b._bump(alone, null, 1, u.id, &"bump")
+	assert_eq(alone.hp, 2, "a lamb with no adjacent lamb still Bumps")
+	BF.advance_to(b, 121)
+	assert_eq(m.hp, 28, "the flocked lamb nibbles for 2")
 
 
 # --- Bellringer --------------------------------------------------------------
@@ -340,3 +374,29 @@ func test_corruption_adds_arts_damage_and_takes_hold() -> void:
 	assert_eq(m.hp, 20, "its intent hits the nearest unit for 6")
 	assert_eq(u.hero.held_by, -1)
 	assert_eq(u.hero.gauge, 0)
+
+
+func test_take_hold_skips_allies_and_hits_enemies() -> void:
+	var drowned: ClassData = BF.hero_class([BF.strike(&"strike", 2)])
+	drowned.gauge = (load("res://data/classes/the_half_drowned.tres") as ClassData).gauge
+	var ally_class: ClassData = BF.hero_class([], [], 1)
+	var b: Battle = BF.make([drowned, ally_class], 1, BF.arena(6))
+	var far: Unit = b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	b.board.place(ally, Vector2i(1, 0))
+	var ally_hp: int = ally.hp
+	b._gain_gauge(u, 9)
+	assert_eq(u.hero.held_by, -1, "9 Corruption does not take hold")
+	assert_eq(u.hero.gauge, 9, "the threshold stays at 10")
+	b._gain_gauge(u, 1)
+	assert_eq(u.hero.held_by, 0, "at 10 the deep takes hold")
+	BF.advance_to(b, 241)
+	assert_eq(ally.hp, ally_hp, "an ally in the line is not hit")
+	assert_eq(ally.hero.damage_taken, 0, "an ally in the line is not affected")
+	assert_eq(m.hp, 24, "the enemy in the line takes 6")
+	assert_eq(far.hp, 99, "an enemy outside the line is not hit")
+	assert_eq(u.hero.gauge, 0)
+	assert_eq(u.hero.held_by, -1)

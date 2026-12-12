@@ -609,7 +609,8 @@ func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	if card.rite_status != null and card.rite_status.summon_radius_bonus > 0:
 		return [3, BattleCommand.play(t, u.id, card.id, u.id), none] if not _own_summons(b, u, true).is_empty() else []
 	if card.rite_status != null and card.rite_status.flock_min_adjacent > 0:
-		return [3, BattleCommand.play(t, u.id, card.id, u.id), none] if _own_summons(b, u, false).size() >= 3 else []
+		var need: int = card.rite_status.flock_min_adjacent + 1
+		return [3, BattleCommand.play(t, u.id, card.id, u.id), none] if _own_summons(b, u, false).size() >= need else []
 	if card.summon != null:
 		# Lamps: the free street hex in range beside the most monsters.
 		var best_hex: Vector2i = u.hex

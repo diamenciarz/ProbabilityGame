@@ -38,7 +38,7 @@ enum Kind {
 	DOUBLE_OR_NOTHING, ## Coin toss on the target hero's Pips faces (Double or Nothing); `radius` for the payout, `value` = Recoil on tails.
 	FLOOD,             ## Up to `amount` connected street hexes beside a canal, from the target hex, become canal for the card's Bells.
 	GAUGE_ADD,         ## The target's gauge rises by `amount`.
-	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
+	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump. `per_bump_damage` hits the unit bumped, once per Bump.
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -64,6 +64,8 @@ enum Kind {
 @export var allies_only: bool = false
 ## PUSH: damage per hex the unit actually moves.
 @export var per_hex_damage: int = 0
+## MOVE_SUMMONS: damage the card deals to the unit a summon Bumps into, once per Bump.
+@export var per_bump_damage: int = 0
 ## PUSH: a unit that is not Canal-born moved this many hexes or more is
 ## knocked down (its live intents are cancelled). 0 = never.
 @export var knockdown_min_hexes: int = 0

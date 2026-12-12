@@ -17,6 +17,8 @@ enum Anchor { AIMED, MARKED }
 @export var push: int = 0
 ## Only monsters are valid targets (summon intents).
 @export var targets_monsters: bool = false
+## Units on the owner's team are not hit or affected (Corruption taking hold).
+@export var ignores_allies: bool = false
 ## Status applied to every unit hit (a lamb's nibble: Corroded).
 @export var status: StringName = &""
 @export var status_stacks: int = 1

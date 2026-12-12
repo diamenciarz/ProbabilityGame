@@ -701,8 +701,8 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Affineur | Bowl | Arts | 5.0 | Adj wheel rolls up to 6 hexes | Struck unit: 4 + hexes travelled damage, Curdled | [P]: + value | Spoil 1 |
 | Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | Rind +4, then +1 per Bell (max 8) | [E:Brine]: cleanse all statuses | Exhaust (a Cheese die) |
 | Scrap Shepherd | Wind a Lamb | Calls | 6.0 | Adj hex; lamb 3 HP, 5 Bells, max 5 | Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [E:Steam]: bursts on death, 2 damage to adj | Spoil 1 |
-| Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction | [M]: +1 hex each | none |
-| Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 3 Bells | Lambs with 2+ adj lambs: no Bump damage, nibble 2 | [E:Rust]: nibble Corroded 2 | Jam 3 |
+| Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction; each Bump deals 1 damage to the unit hit | [M]: +1 hex each | none |
+| Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 3 Bells | Lambs adjacent to another lamb: no Bump damage, nibble 2 | [E:Rust]: nibble Corroded 2 | Jam 3 |
 | Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star also deals 3 damage to a monster within 4 (collecting the debt) | [P] 3+: 2 faces | none |
 | Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell | Exhaust (Ink die) |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6) and a monster within 4 takes damage equal to the Pips gained; 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
@@ -723,7 +723,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Affineur | Immune to push and pull |
 | Scrap Shepherd | Lamb cap 5; lamb death gives 1 Motion face |
 | Underwriter | Cracks: no Backlash, stay in Tray |
-| Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell, 3 hexes, 6 damage, then reset |
+| Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell, 3 hexes, 6 damage to enemies only (allies in the line are not hit), then reset |
 
 **Simulation placeholder cards.** Until each class has a full card pool, starter decks (section 16.3) are filled with these. Each has its own cooldown:
 

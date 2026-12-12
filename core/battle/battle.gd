@@ -2982,7 +2982,8 @@ func _gain_rind(u: Unit, amount: int) -> void:
 
 
 ## At the Bell after a take-hold gauge maxes, the hero declares its intent
-## towards the nearest unit and is held until it resolves.
+## towards the nearest unit and is held until it resolves. An intent that
+## ignores allies hits only enemies.
 func _declare_holds() -> void:
 	for u: Unit in heroes():
 		var h: HeroState = u.hero
@@ -3329,7 +3330,7 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 		EffectData.Kind.GAUGE_ADD:
 			_gain_gauge(target, e.amount)
 		EffectData.Kind.MOVE_SUMMONS:
-			_move_summons(source, ctx.direction if ctx != null and ctx.direction >= 0 else 0, e.amount + (ctx.push_bonus if ctx != null else 0))
+			_move_summons(source, ctx.direction if ctx != null and ctx.direction >= 0 else 0, e.amount + (ctx.push_bonus if ctx != null else 0), e.per_bump_damage, ctx)
 
 
 ## Double or Nothing: toss (1 + extra) coins, keep the best. Heads doubles
@@ -3372,7 +3373,8 @@ func credit_of(u: Unit) -> int:
 
 ## Whistle: each of `owner`'s moving summons moves up to `n` hexes in `dir`,
 ## the farthest along first. One that runs into a unit or wall Bumps; water stops it.
-func _move_summons(owner: Unit, dir: int, n: int) -> void:
+## `per_bump` is card damage to the unit bumped, once per Bump.
+func _move_summons(owner: Unit, dir: int, n: int, per_bump: int, ctx: PlayContext) -> void:
 	if owner == null:
 		return
 	var flock: Array[Unit] = []
@@ -3394,6 +3396,9 @@ func _move_summons(owner: Unit, dir: int, n: int) -> void:
 			if board.is_solid(nxt) or blocker != null:
 				_emit(T.BUMPED, v.id, blocker.id if blocker != null else -1, n - k)
 				_bump(v, blocker, (n - k) * rules.bump_damage_per_hex, owner.id, &"bump")
+				if per_bump > 0 and blocker != null and blocker.on_board():
+					var cause: StringName = _card_in_play if _card_in_play != &"" else &"bump"
+					_deal_damage(owner, blocker, _scaled(ctx, per_bump), owner.id, true, cause)
 				break
 			if not board.can_stand(v, nxt):
 				break
@@ -3628,6 +3633,8 @@ func _resolve_intent(it: Intent) -> void:
 	for h: Vector2i in hexes:
 		var v: Unit = board.unit_at(h)
 		if v != null and v != owner and v.on_board():
+			if it.data.ignores_allies and owner != null and v.team == owner.team:
+				continue
 			victims.append(v)
 	for v: Unit in victims:
 		var credit: int = owner.id if owner != null else -1

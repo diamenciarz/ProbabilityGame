@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_u6vus"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_g8rp7"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_v67y5"]
+
+[sub_resource type="Resource" id="Resource_c85jo"]
+script = ExtResource("1_u6vus")
+kind = 22
+amount = 1
+
+[sub_resource type="Resource" id="Resource_ovoww"]
+script = ExtResource("1_u6vus")
+kind = 22
+amount = 1
+
+[sub_resource type="Resource" id="Resource_olklv"]
+script = ExtResource("3_v67y5")
+min_pips = 3
+effects = Array[ExtResource("1_u6vus")]([SubResource("Resource_ovoww")])
+
+[resource]
+script = ExtResource("2_g8rp7")
+id = &"adjust_the_odds"
+display_name = "Adjust the Odds"
+description = "Flip 1 face in your Tray or an ally's within 4. [P] 3+: two faces."
+target = 2
+range_hexes = 4
+effects = Array[ExtResource("1_u6vus")]([SubResource("Resource_c85jo")])
+sockets = Array[ExtResource("3_v67y5")]([SubResource("Resource_olklv")])

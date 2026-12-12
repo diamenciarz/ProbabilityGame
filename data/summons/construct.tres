@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SummonData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_7rst2"]
+[ext_resource type="Script" path="res://core/data/summon_data.gd" id="2_5nlw3"]
+
+[sub_resource type="Resource" id="Resource_gva6j"]
+script = ExtResource("1_7rst2")
+id = &"construct_strike"
+damage = 2
+targets_monsters = true
+
+[resource]
+script = ExtResource("2_5nlw3")
+id = &"construct"
+display_name = "Construct"
+max_hp = 6
+duration_bells = 3
+intent = SubResource("Resource_gva6j")

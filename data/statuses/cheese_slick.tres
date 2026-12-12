@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/data/status_data.gd" id="1_o0tlf"]
+
+[resource]
+script = ExtResource("1_o0tlf")
+id = &"cheese_slick"
+display_name = "Cheese Slick"
+terrain_applies_status = &"curdled"

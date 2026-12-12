@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_mu3bu"]
+[ext_resource type="Resource" path="res://data/statuses/banked_coals.tres" id="2_dsysc"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_4gtr4"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="4_l07jd"]
+[ext_resource type="Resource" path="res://data/statuses/banked_coals_rust.tres" id="5_7b8bb"]
+
+[sub_resource type="Resource" id="Resource_tifxw"]
+script = ExtResource("4_l07jd")
+kind = 1
+element = &"rust"
+rite_status_override = ExtResource("5_7b8bb")
+
+[resource]
+script = ExtResource("3_4gtr4")
+id = &"banked_coals"
+display_name = "Banked Coals"
+description = "3 Bells: take 1 less damage per hit; +1 extra Boiler per hit. [E:Rust]: attackers gain Corroded 1."
+group = 1
+cooldown_seconds = 10.0
+target = 0
+range_hexes = 0
+sockets = Array[ExtResource("4_l07jd")]([SubResource("Resource_tifxw")])
+rite_status = ExtResource("2_dsysc")
+duration_bells = 3

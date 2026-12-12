@@ -1,0 +1,2150 @@
+class_name Battle
+extends RefCounted
+## One fight, as a pure deterministic simulation (core rules 1 to 13).
+##
+## Commands go in through submit(), stamped with the tick they resolve on.
+## step() advances the master clock by one tick and appends BattleEvents to
+## `events`. The same setup (including seed) and the same command list always
+## give the same event log.
+
+const T := BattleEvent.Type
+
+var rules: RulesData
+var setup: BattleSetup
+var rng: SimRng
+## The master clock. Pausing it freezes every timer in the fight.
+var clock: SimClock
+var board: Board
+var units: Array[Unit] = []
+var intents: Array[Intent] = []
+var events: Array[BattleEvent] = []
+var ended: bool = false
+## "win", "loss" or "timeout" once ended.
+var outcome: String = ""
+var bell_index: int = -1
+var next_bell_tick: int = 0
+var half_bell_tick: int = -1
+var last_bell_tick: int = 0
+## Ticks the resume countdown still has to run (clock stays frozen meanwhile).
+var resume_countdown: int = 0
+## step() calls made while paused, for reporting.
+var paused_steps: int = 0
+
+## Fight-wide numbers after Fathom and modifiers.
+var bell_ticks: int = 120
+var half_ticks: int = 60
+var face_life_ticks: int = 240
+var backlash_damage: int = 1
+var friendly_percent: int = 100
+var no_harmful_ally_status: bool = false
+var no_revive: bool = false
+var revive_ticks: int = 60
+var revive_hp: int = 6
+var undamaged_heal: int = 0
+var wellspring_count: int = 2
+var intent_damage_bonus: int = 0
+var max_ticks: int = 9000
+var threat_budget: int = 0
+var reward_percent: int = 100
+var monster_damage_dealt: int = 0
+var monsters_killed: int = 0
+
+var tick: int:
+	get:
+		return clock.tick
+
+var _by_id: Dictionary[int, Unit] = {}
+var _pending: Array[BattleCommand] = []
+var _seq: int = 0
+var _next_id: int = 1
+var _next_uid: int = 1
+var _status_order: int = 0
+var _order_counter: int = 0
+var _spawn_queue: Array[Spawn] = []
+var _bubbling: Array[Spawn] = []
+var _ws_cursor: int = 0
+## Monster id -> (hero id, tick) of the last card hit, for Duet.
+var _last_card_hit: Dictionary[int, Vector2i] = {}
+var _vent_status: StatusData
+
+
+class Spawn:
+	var bell: int = 0
+	var enemy: EnemyData
+	var hex: Vector2i = Vector2i.ZERO
+
+
+## A live monster intent that would hit a hero, as it was before a card resolved.
+class ThreatSnapshot:
+	var intent: Intent
+	var due_bell: int = 0
+	var facing: int = 0
+	var heroes: Array[int] = []
+
+
+class PlayContext:
+	var damage_bonus: int = 0
+	var push_bonus: int = 0
+	var area_bonus: int = 0
+	var bells_bonus: int = 0
+	var summon_hp_bonus: int = 0
+	var elements: Array[StringName] = []
+	var extra: Array[EffectData] = []
+	var self_extra: Array[EffectData] = []
+	var rite_status: StatusData
+	var direction: int = -1
+	var hex: Vector2i = Vector2i.ZERO
+	var hexes: Array[Vector2i] = []
+	var lunge_to: Vector2i = Vector2i.ZERO
+	var lunge: bool = false
+	var error: String = ""
+
+
+func _init(p_setup: BattleSetup) -> void:
+	setup = p_setup
+	rules = setup.rules
+	rng = SimRng.new(setup.rng_seed)
+	clock = SimClock.new(rules.tick_rate)
+	for s: StatusData in _all_statuses():
+		if s.vent_at_stacks > 0:
+			_vent_status = s
+			break
+	_apply_party_settings()
+	var n: int = setup.heroes.size()
+	var arenas: Array[ArenaData] = setup.encounter.arenas
+	board = Board.new(arenas[mini(n, arenas.size()) - 1])
+	for i: int in n:
+		_spawn_hero(setup.heroes[i], i)
+	_build_encounter()
+	_emit(T.BATTLE_STARTED, -1, -1, n, setup.encounter.id)
+	for u: Unit in heroes():
+		_refill_hands(u)
+
+
+# --- Public API -------------------------------------------------------------
+
+## Queues a command. Pause and resume act at once; anything else is rejected
+## while the clock is paused.
+func submit(cmd: BattleCommand) -> void:
+	if cmd.type == BattleCommand.Type.PAUSE or cmd.type == BattleCommand.Type.RESUME:
+		_handle_pause(cmd)
+		return
+	if clock.paused:
+		_reject(cmd, "paused")
+		return
+	if ended:
+		_reject(cmd, "ended")
+		return
+	cmd.seq = _seq
+	_seq += 1
+	if cmd.tick < tick:
+		cmd.tick = tick
+	_pending.append(cmd)
+
+
+## Runs one tick. While paused only the resume countdown moves.
+func step() -> void:
+	if ended:
+		return
+	if clock.paused:
+		paused_steps += 1
+		if resume_countdown > 0:
+			resume_countdown -= 1
+			if resume_countdown == 0:
+				clock.resume()
+				_emit(T.RESUMED)
+		return
+	var t: int = tick
+	_advance_clocks(t)
+	_resolve_commands(t)
+	_update_channels(t)
+	if t == next_bell_tick:
+		_ring_bell(t)
+	elif t == half_bell_tick:
+		_half_bell(t)
+	_check_end(t)
+	clock.step()
+
+
+func run_ticks(count: int) -> void:
+	for i: int in count:
+		if ended:
+			return
+		step()
+
+
+func unit(id: int) -> Unit:
+	return _by_id.get(id, null)
+
+
+func heroes() -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in units:
+		if u.is_hero():
+			out.append(u)
+	return out
+
+
+func monsters() -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in units:
+		if u.kind == Unit.Kind.MONSTER and u.alive:
+			out.append(u)
+	return out
+
+
+func live_intents_of(u: Unit) -> Array[Intent]:
+	var out: Array[Intent] = []
+	for it: Intent in intents:
+		if it.owner_id == u.id:
+			out.append(it)
+	return out
+
+
+## Tick an intent will resolve on, assuming no Early Bell.
+func intent_due_tick(it: Intent) -> int:
+	var bell_tick: int = next_bell_tick + (it.due_bell - bell_index - 1) * bell_ticks
+	if it.snap:
+		return bell_tick - bell_ticks + half_ticks
+	return bell_tick
+
+
+## Current hexes of an intent.
+func intent_hexes(it: Intent) -> Array[Vector2i]:
+	var owner: Unit = unit(it.owner_id)
+	return it.hexes(owner.hex if owner != null else Vector2i.ZERO)
+
+
+## Whether `u` could play `card` right now (cooldown, gauge, required sockets).
+func can_play(u: Unit, card: CardData) -> bool:
+	if u.hero == null or not u.active():
+		return false
+	if u.hero.hand.find_slot(card.id) < 0:
+		return false
+	if card.gauge_min > 0 and u.hero.gauge < card.gauge_min:
+		return false
+	var fills: Array[Face] = _fill_sockets(u, card, PackedInt32Array())
+	for i: int in card.sockets.size():
+		if card.sockets[i].required and fills[i] == null:
+			return false
+	return true
+
+
+## Monsters still waiting to surface, in order.
+func pending_spawns() -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	for s: Spawn in _bubbling:
+		out.append(s.enemy)
+	for s: Spawn in _spawn_queue:
+		out.append(s.enemy)
+	return out
+
+
+## Places a monster directly (scripted encounters and tests).
+func spawn_monster(e: EnemyData, h: Vector2i) -> Unit:
+	return _spawn_monster(e, h)
+
+
+## Puts a face straight into a hero's Tray (scripted fights and tests).
+func give_face(u: Unit, kind: Face.Kind, pips: int = 0, element: StringName = &"") -> Face:
+	var f: Face = Face.new()
+	f.kind = kind
+	f.pips = pips
+	f.element = element
+	_add_face(u, f)
+	return f
+
+
+static func category_name(card: CardData) -> String:
+	return String(CardData.Group.keys()[card.group]).to_lower()
+
+
+func event_log() -> Array:
+	var out: Array = []
+	for e: BattleEvent in events:
+		out.append(e.to_dict())
+	return out
+
+
+## JSON-friendly summary of the fight.
+func result() -> Dictionary:
+	var seconds: float = float(tick) / float(rules.tick_rate)
+	var hero_rows: Array = []
+	for u: Unit in heroes():
+		var h: HeroState = u.hero
+		var idle: Dictionary = {}
+		var idle_total: int = 0
+		for gid: StringName in HeroState.DICE_GROUPS:
+			var it: int = h.group(gid).total_idle(tick)
+			idle[String(gid)] = _round2(float(it) / float(rules.tick_rate))
+			idle_total += it
+		var slot_idle: int = 0
+		for g: GroupState in h.hand.clocks:
+			slot_idle += g.total_idle(tick)
+		idle["hand_slots"] = _round2(float(slot_idle) / float(rules.tick_rate))
+		idle_total += slot_idle
+		var draws: int = h.hand.draws
+		hero_rows.append({
+			"id": u.id,
+			"player": h.player_id,
+			"class": String(h.class_data.id),
+			"damage_dealt": h.damage_dealt,
+			"dps": _round2(float(h.damage_dealt) / seconds) if seconds > 0.0 else 0.0,
+			"damage_taken": h.damage_taken,
+			"healing_done": h.healing_done,
+			"cards_played": h.cards_played,
+			"answers": h.answers,
+			"rolls": h.rolls,
+			"faces_rolled": h.faces_rolled,
+			"faces_expired": h.faces_expired,
+			"times_downed": h.times_downed,
+			"draws": draws,
+			"cooldown_idle_seconds": _round2(float(idle_total) / float(rules.tick_rate)),
+			"cooldown_idle_by_group": idle,
+			"end_hp": u.hp,
+		})
+	return {
+		"outcome": outcome,
+		"win": outcome == "win",
+		"ticks": tick,
+		"seconds": _round2(seconds),
+		"bells": bell_index,
+		"threat_budget": threat_budget,
+		"reward_percent": reward_percent,
+		"heroes": hero_rows,
+		"monsters": {
+			"spawned": _count_monsters_spawned(),
+			"killed": monsters_killed,
+			"damage_dealt": monster_damage_dealt,
+		},
+	}
+
+
+# --- Setup ------------------------------------------------------------------
+
+func _apply_party_settings() -> void:
+	var bell_secs: float = rules.bell_seconds
+	var life: float = rules.face_lifetime_seconds
+	backlash_damage = rules.backlash_damage
+	revive_hp = rules.revive_hp
+	var revive_secs: float = rules.revive_seconds
+	var extra_ws: int = 0
+	reward_percent = 100 + setup.fathom * rules.fathom_reward_percent
+	for m: ModifierData in setup.modifiers:
+		reward_percent += m.reward_percent
+		if m.bell_seconds > 0.0:
+			bell_secs = m.bell_seconds
+		if m.face_lifetime_seconds > 0.0:
+			life = m.face_lifetime_seconds
+		if m.backlash_damage >= 0:
+			backlash_damage = m.backlash_damage
+		if m.revive_seconds > 0.0:
+			revive_secs = m.revive_seconds
+		if m.revive_hp > 0:
+			revive_hp = m.revive_hp
+		friendly_percent = mini(friendly_percent, m.friendly_damage_percent)
+		no_harmful_ally_status = no_harmful_ally_status or m.no_harmful_ally_status
+		no_revive = no_revive or m.no_revive
+		undamaged_heal = maxi(undamaged_heal, m.undamaged_monster_heal)
+		extra_ws += m.extra_wellsprings
+	bell_ticks = rules.seconds_to_ticks(bell_secs)
+	half_ticks = roundi(float(bell_ticks) * rules.half_bell_seconds / rules.bell_seconds)
+	face_life_ticks = rules.seconds_to_ticks(life)
+	revive_ticks = rules.seconds_to_ticks(revive_secs)
+	max_ticks = rules.seconds_to_ticks(setup.max_seconds)
+	var n: int = setup.heroes.size()
+	var ws: PackedInt32Array = rules.wellsprings_by_players
+	wellspring_count = ws[clampi(n - 1, 0, ws.size() - 1)] + extra_ws
+	if rules.fathom_damage_step > 0:
+		intent_damage_bonus = setup.fathom / rules.fathom_damage_step
+
+
+func _spawn_hero(hs: HeroSetup, index: int) -> void:
+	var c: ClassData = hs.class_data
+	var u: Unit = _new_unit(Unit.Kind.HERO, Unit.Team.HEROES, c.id)
+	var h: HeroState = HeroState.new()
+	u.hero = h
+	h.class_data = c
+	h.player_id = hs.player_id
+	var hp_percent: int = 100
+	if setup.heroes.size() == 1:
+		hp_percent = rules.solo_hp_percent
+		h.last_breath = rules.solo_last_breath
+	for m: ModifierData in hs.modifiers:
+		hp_percent = hp_percent * m.max_hp_percent / 100
+		h.cooldown_percent = h.cooldown_percent * m.cooldown_percent / 100
+		h.blanks_are_cracks = h.blanks_are_cracks or m.blanks_are_cracks
+	u.max_hp = maxi(1, roundi(float(c.max_hp * hp_percent) / 100.0))
+	u.hp = u.max_hp
+	u.push_immune = c.push_immune
+	u.canal_walker = c.canal_walker
+	h.tray_size = c.tray_size if c.tray_size > 0 else rules.tray_size
+	for gid: StringName in HeroState.GROUPS:
+		h.groups[gid] = GroupState.new(gid)
+	h.hand = CardHand.new(c, rng)
+	var spawns: Array[Vector2i] = board.arena.hero_spawns
+	var want: Vector2i = spawns[index] if index < spawns.size() else Vector2i.ZERO
+	_place_new(u, want)
+
+
+func _build_encounter() -> void:
+	var enc: EncounterData = setup.encounter
+	var n: int = setup.heroes.size()
+	var mult: float = rules.threat_base + rules.threat_per_player * float(n)
+	var fathom_mult: float = 1.0 + float(setup.fathom * rules.fathom_threat_percent) / 100.0
+	threat_budget = floori(float(rules.base_threat) * mult * fathom_mult + 1e-6)
+	var mix_budget: int = threat_budget
+	var roster: Array[EnemyData] = []
+	if enc.elite != null and n >= enc.elite_from_players:
+		roster.append(enc.elite)
+		mix_budget -= enc.elite.threat
+	var base: int = 0
+	var cheapest: EnemyData = null
+	for i: int in enc.enemies.size():
+		base += enc.enemies[i].threat * enc.counts[i]
+		if cheapest == null or enc.enemies[i].threat < cheapest.threat:
+			cheapest = enc.enemies[i]
+	var used: int = 0
+	if base > 0:
+		var scale: float = float(mix_budget) / float(base)
+		for i: int in enc.enemies.size():
+			var count: int = floori(float(enc.counts[i]) * scale + 1e-6)
+			for k: int in count:
+				roster.append(enc.enemies[i])
+				used += enc.enemies[i].threat
+	while cheapest != null and mix_budget - used >= cheapest.threat:
+		roster.append(cheapest)
+		used += cheapest.threat
+	# Seeded shuffle so each fight surfaces in a different order.
+	for i: int in range(roster.size() - 1, 0, -1):
+		var j: int = rng.range_int(0, i)
+		var tmp: EnemyData = roster[i]
+		roster[i] = roster[j]
+		roster[j] = tmp
+	var total: int = 0
+	for e: EnemyData in roster:
+		total += e.threat
+	var start_threat: int = ceili(float(total * rules.start_threat_percent) / 100.0)
+	var present: int = 0
+	var idx: int = 0
+	var spawns: Array[Vector2i] = board.arena.monster_spawns
+	while idx < roster.size() and present < start_threat:
+		var want: Vector2i = spawns[idx] if idx < spawns.size() else Vector2i.ZERO
+		_spawn_monster(roster[idx], want)
+		present += roster[idx].threat
+		idx += 1
+	var rest: int = roster.size() - idx
+	for k: int in rest:
+		var s: Spawn = Spawn.new()
+		s.enemy = roster[idx + k]
+		s.bell = 1 + (k * rules.surfacing_bells) / maxi(rest, 1)
+		_spawn_queue.append(s)
+
+
+func _new_unit(kind: Unit.Kind, team: Unit.Team, unit_name: StringName) -> Unit:
+	var u: Unit = Unit.new()
+	u.id = _next_id
+	_next_id += 1
+	u.kind = kind
+	u.team = team
+	u.name = unit_name
+	units.append(u)
+	_by_id[u.id] = u
+	return u
+
+
+func _place_new(u: Unit, want: Vector2i) -> void:
+	var h: Vector2i = want
+	if not board.is_free(u, h):
+		h = board.nearest_free(u, want, false)
+	board.place(u, h)
+
+
+func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
+	var u: Unit = _new_unit(Unit.Kind.MONSTER, Unit.Team.MONSTERS, e.id)
+	u.enemy = e
+	var hp: float = float(e.max_hp) * (1.0 + float(setup.fathom * rules.fathom_hp_percent) / 100.0)
+	if e.elite:
+		hp *= rules.elite_hp_base + rules.elite_hp_per_player * float(setup.heroes.size())
+	u.max_hp = maxi(1, roundi(hp))
+	u.hp = u.max_hp
+	u.move = e.move
+	u.canal_born = e.canal_born
+	_place_new(u, want)
+	return u
+
+
+func _count_monsters_spawned() -> int:
+	var n: int = 0
+	for u: Unit in units:
+		if u.kind == Unit.Kind.MONSTER:
+			n += 1
+	return n
+
+
+func _all_statuses() -> Array[StatusData]:
+	var out: Array[StatusData] = []
+	for e: ElementData in rules.elements:
+		if e.status != null:
+			out.append(e.status)
+	out.append_array(rules.extra_statuses)
+	return out
+
+
+# --- Events and commands ----------------------------------------------------
+
+func _emit(type: BattleEvent.Type, actor: int = -1, target: int = -1, amount: int = 0, key: StringName = &"", detail: String = "") -> BattleEvent:
+	var e: BattleEvent = BattleEvent.new()
+	e.type = type
+	e.tick = tick
+	e.actor = actor
+	e.target = target
+	e.amount = amount
+	e.key = key
+	e.detail = detail
+	events.append(e)
+	return e
+
+
+func _reject(cmd: BattleCommand, reason: String) -> void:
+	_emit(T.COMMAND_REJECTED, cmd.actor_id, cmd.target_id, 0, StringName(str(BattleCommand.Type.keys()[cmd.type]).to_lower()), reason)
+
+
+func _handle_pause(cmd: BattleCommand) -> void:
+	if cmd.player_id != setup.host_player_id:
+		_reject(cmd, "not host")
+		return
+	if cmd.type == BattleCommand.Type.PAUSE:
+		if clock.paused and resume_countdown == 0:
+			_reject(cmd, "already paused")
+			return
+		clock.pause()
+		resume_countdown = 0
+		_emit(T.PAUSED, -1, -1, cmd.player_id)
+		return
+	if not clock.paused or resume_countdown > 0:
+		_reject(cmd, "not paused")
+		return
+	resume_countdown = rules.seconds_to_ticks(rules.resume_countdown_seconds)
+	_emit(T.RESUME_COUNTDOWN, -1, -1, resume_countdown)
+	if resume_countdown == 0:
+		clock.resume()
+		_emit(T.RESUMED)
+
+
+func _resolve_commands(t: int) -> void:
+	if _pending.is_empty():
+		return
+	var due: Array[BattleCommand] = []
+	var keep: Array[BattleCommand] = []
+	for c: BattleCommand in _pending:
+		if c.tick <= t:
+			due.append(c)
+		else:
+			keep.append(c)
+	_pending = keep
+	due.sort_custom(func(a: BattleCommand, b: BattleCommand) -> bool:
+		return a.seq < b.seq if a.tick == b.tick else a.tick < b.tick)
+	for c: BattleCommand in due:
+		if ended:
+			return
+		_execute(c)
+
+
+func _execute(cmd: BattleCommand) -> void:
+	var u: Unit = unit(cmd.actor_id)
+	if u == null or u.hero == null or not u.alive:
+		_reject(cmd, "no such hero")
+		return
+	var h: HeroState = u.hero
+	if h.downed:
+		_reject(cmd, "downed")
+		return
+	if h.ghost and cmd.type != BattleCommand.Type.ROLL_DICE:
+		_reject(cmd, "ghost")
+		return
+	match cmd.type:
+		BattleCommand.Type.ROLL_DICE:
+			_cmd_roll(u, cmd)
+		BattleCommand.Type.PLAY_CARD:
+			_cmd_play(u, cmd)
+		BattleCommand.Type.STEP:
+			_cmd_step(u, cmd)
+		BattleCommand.Type.TAP_FACE:
+			_cmd_tap(u, cmd)
+		BattleCommand.Type.REVIVE:
+			_cmd_revive(u, cmd)
+
+
+# --- Clocks -----------------------------------------------------------------
+
+func _advance_clocks(t: int) -> void:
+	for u: Unit in units:
+		if u.hero == null or not u.alive or u.hero.downed:
+			continue
+		var h: HeroState = u.hero
+		var speed: int = GroupState.SCALE + u.status_sum(&"cooldown_speed_percent")
+		for gid: StringName in HeroState.GROUPS:
+			if h.group(gid).advance(speed, t):
+				_emit(T.COOLDOWN_READY, u.id, -1, 0, gid)
+		for i: int in h.hand.clocks.size():
+			if h.hand.clocks[i].advance(speed, t):
+				_emit(T.COOLDOWN_READY, u.id, -1, i, h.hand.clocks[i].id)
+				_fill_slot(u, i)
+		var i: int = 0
+		while i < h.tray.size():
+			var f: Face = h.tray[i]
+			if f.expires_tick <= t:
+				h.tray.remove_at(i)
+				h.faces_expired += 1
+				_emit(T.FACE_EXPIRED, u.id, -1, f.uid, StringName(f.label()))
+			else:
+				i += 1
+
+
+func _start_cooldown(u: Unit, g: GroupState, seconds: float) -> void:
+	var ticks: int = roundi(seconds * float(rules.tick_rate) * float(u.hero.cooldown_percent) / 100.0)
+	g.start(ticks, tick)
+	_emit(T.COOLDOWN_STARTED, u.id, -1, ticks, g.id)
+
+
+# --- Dice -------------------------------------------------------------------
+
+func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
+	var h: HeroState = u.hero
+	if not HeroState.DICE_GROUPS.has(cmd.group):
+		_reject(cmd, "not a dice group")
+		return
+	if h.ghost and cmd.group != &"satchel":
+		_reject(cmd, "ghost")
+		return
+	var g: GroupState = h.group(cmd.group)
+	if not g.is_ready():
+		_reject(cmd, "cooldown")
+		return
+	var dg: DiceGroupData = h.dice_group_data(cmd.group)
+	if dg == null or dg.dice.is_empty():
+		_reject(cmd, "no dice")
+		return
+	_interrupt_channel(u)
+	var rolled: Array[Face] = []
+	for i: int in dg.dice.size():
+		rolled.append(_roll_die(dg.dice[i], dg.attunement(i), g.load_next and i == 0))
+	for i: int in g.extra_dice.size():
+		rolled.append(_roll_die(g.extra_dice[i], g.extra_elements[i], false))
+	g.extra_dice.clear()
+	g.extra_elements.clear()
+	g.load_next = false
+	var secs: float = dg.cooldown_seconds
+	if h.ghost:
+		secs *= float(rules.ghost_satchel_cooldown_percent) / 100.0
+	_start_cooldown(u, g, secs)
+	h.rolls += 1
+	h.faces_rolled += rolled.size()
+	var labels: PackedStringArray = PackedStringArray()
+	for f: Face in rolled:
+		labels.append(f.label())
+	_emit(T.DICE_ROLLED, u.id, -1, rolled.size(), cmd.group, ",".join(labels))
+	var counts: Dictionary[String, int] = {}
+	for f: Face in rolled:
+		var k: String = f.match_key(rules.doubles_min_pips)
+		if not k.is_empty():
+			counts[k] = counts.get(k, 0) + 1
+	for f: Face in rolled:
+		if f.kind == Face.Kind.BLANK and h.blanks_are_cracks:
+			f.kind = Face.Kind.CRACK
+		match f.kind:
+			Face.Kind.BLANK:
+				_emit(T.FACE_DISCARDED, u.id, -1, 0, &"blank")
+			Face.Kind.CRACK:
+				_crack(u, g, f)
+			_:
+				_add_face(u, f)
+	var best: int = 0
+	for k: String in counts:
+		best = maxi(best, counts[k])
+	if best >= 3:
+		_emit(T.JACKPOT, u.id, -1, rules.jackpot_stars, cmd.group)
+		_add_stars(u, rules.jackpot_stars)
+		g.reset(tick)
+		_emit(T.COOLDOWN_READY, u.id, -1, 0, cmd.group)
+	elif best == 2:
+		_emit(T.DOUBLES, u.id, -1, rules.doubles_stars, cmd.group)
+		_add_stars(u, rules.doubles_stars)
+
+
+func _roll_die(die: DiceData, element: StringName, loaded: bool) -> Face:
+	var f: Face = Face.from_token(die.faces[die.roll_index(rng)], element)
+	if loaded:
+		var second: Face = Face.from_token(die.faces[die.roll_index(rng)], element)
+		if second.worth() > f.worth():
+			f = second
+	f.die = die
+	f.die_element = element
+	return f
+
+
+func _crack(u: Unit, g: GroupState, f: Face) -> void:
+	var gauge: GaugeData = u.hero.class_data.gauge
+	if gauge != null and gauge.per_crack > 0:
+		_gain_gauge(u, gauge.per_crack)
+	if gauge != null and gauge.cracks_skip_backlash:
+		if gauge.cracks_stay_in_tray:
+			_add_face(u, f)
+		else:
+			_emit(T.FACE_DISCARDED, u.id, -1, 0, &"crack")
+		return
+	var extra: int = rules.seconds_to_ticks(rules.backlash_cooldown_seconds)
+	g.add_ticks(extra, tick)
+	_emit(T.BACKLASH, u.id, u.id, backlash_damage, g.id)
+	_deal_damage(u, u, backlash_damage, -1, false, &"backlash")
+
+
+func _add_face(u: Unit, f: Face) -> void:
+	var h: HeroState = u.hero
+	f.uid = _next_uid
+	_next_uid += 1
+	f.added_tick = tick
+	f.expires_tick = tick + face_life_ticks
+	while h.tray.size() >= h.tray_size:
+		var old: Face = h.tray.pop_front()
+		h.faces_expired += 1
+		_emit(T.FACE_DISCARDED, u.id, -1, old.uid, &"overflow")
+	h.tray.append(f)
+	_emit(T.FACE_ADDED, u.id, -1, f.uid, StringName(f.label()))
+
+
+func _add_stars(u: Unit, count: int) -> void:
+	if u.hero == null or u.hero.downed or u.hero.ghost:
+		return
+	for i: int in count:
+		var f: Face = Face.new()
+		f.kind = Face.Kind.STAR
+		_add_face(u, f)
+
+
+func _spend_face(u: Unit, f: Face) -> void:
+	u.hero.tray.erase(f)
+	_emit(T.FACE_SPENT, u.id, -1, f.uid, StringName(f.label()))
+
+
+func _cmd_tap(u: Unit, cmd: BattleCommand) -> void:
+	var f: Face = u.hero.find_face(cmd.face_uid)
+	if f == null:
+		_reject(cmd, "no such face")
+		return
+	var as_kind: Face.Kind = f.kind
+	if f.kind == Face.Kind.STAR:
+		as_kind = cmd.star_as
+	if as_kind == Face.Kind.MOTION:
+		if not _can_step_to(u, cmd.target_hex):
+			_reject(cmd, "blocked")
+			return
+		_spend_face(u, f)
+		_interrupt_channel(u)
+		_move(u, cmd.target_hex)
+	elif as_kind == Face.Kind.WARD:
+		_spend_face(u, f)
+		_gain_ward(u, rules.ward_tap)
+	else:
+		_reject(cmd, "face cannot be tapped")
+
+
+# --- Movement ---------------------------------------------------------------
+
+func _can_step_to(u: Unit, h: Vector2i) -> bool:
+	if HexCoord.distance_v(u.hex, h) != rules.step_distance:
+		return false
+	if u.status_sum(&"blocks_own_movement") > 0:
+		return false
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.blocks_own_movement:
+			return false
+	return board.is_free(u, h)
+
+
+func _cmd_step(u: Unit, cmd: BattleCommand) -> void:
+	var g: GroupState = u.hero.group(&"step")
+	if not g.is_ready():
+		_reject(cmd, "cooldown")
+		return
+	if not _can_step_to(u, cmd.target_hex):
+		_reject(cmd, "blocked")
+		return
+	_interrupt_channel(u)
+	_move(u, cmd.target_hex)
+	_start_cooldown(u, g, rules.step_cooldown_seconds)
+
+
+func _move(u: Unit, to: Vector2i) -> void:
+	var from: Vector2i = u.hex
+	board.place(u, to)
+	var e: BattleEvent = _emit(T.MOVED, u.id, -1, HexCoord.distance_v(from, to))
+	e.hex = to
+	_terrain_enter(u)
+
+
+func _terrain_enter(u: Unit) -> void:
+	if not board.terrain.has(u.hex):
+		return
+	var applies: StringName = board.terrain[u.hex].terrain_applies_status
+	if applies != &"":
+		_apply_status(u, rules.status(applies), 1, null)
+
+
+func _push(target: Unit, dir: int, n: int, credit: int) -> void:
+	if n <= 0 or not target.on_board() or target.push_immune:
+		return
+	var start: Vector2i = target.hex
+	for k: int in n:
+		var nxt: Vector2i = target.hex + HexCoord.DIRECTIONS[posmod(dir, 6)]
+		var blocker: Unit = board.unit_at(nxt)
+		if board.is_solid(nxt) or blocker != null:
+			var rem: int = n - k
+			_emit(T.BUMPED, target.id, blocker.id if blocker != null else -1, rem)
+			var dmg: int = rem * rules.bump_damage_per_hex
+			_deal_damage(null, target, dmg, credit, false, &"bump")
+			if blocker != null:
+				_deal_damage(null, blocker, dmg, credit, false, &"bump")
+			break
+		board.place(target, nxt)
+		if board.is_water(nxt) and not target.canal_born:
+			var pe: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, nxt))
+			pe.hex = nxt
+			_enter_canal(target, credit)
+			return
+	if target.alive and target.hex != start:
+		var e: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, target.hex))
+		e.hex = target.hex
+		_terrain_enter(target)
+
+
+func _pull(target: Unit, toward: Unit, n: int) -> void:
+	if n <= 0 or not target.on_board() or target.push_immune:
+		return
+	var start: Vector2i = target.hex
+	for k: int in n:
+		var dir: int = HexCoord.direction_between(target.hex, toward.hex)
+		var nxt: Vector2i = target.hex + HexCoord.DIRECTIONS[dir]
+		if not board.is_free(target, nxt):
+			break
+		board.place(target, nxt)
+	if target.hex != start:
+		var e: BattleEvent = _emit(T.PUSHED, target.id, toward.id, -HexCoord.distance_v(start, target.hex))
+		e.hex = target.hex
+
+
+func _enter_canal(u: Unit, credit: int) -> void:
+	if u.canal_walker:
+		return
+	if not u.is_hero() and u.max_hp <= rules.drown_max_hp:
+		_emit(T.DROWNED, u.id, credit, u.hp)
+		var hero_u: Unit = unit(credit)
+		if hero_u != null and hero_u.hero != null and u.team == Unit.Team.MONSTERS:
+			hero_u.hero.damage_dealt += u.hp
+		u.hp = 0
+		_kill(u, credit)
+		return
+	_deal_damage(null, u, rules.canal_damage, credit, false, &"canal")
+	if u.alive and board.unit_at(u.hex) == u:
+		board.place(u, board.nearest_free(u, u.hex, true))
+
+
+# --- Cards ------------------------------------------------------------------
+
+## Fills every empty, unlocked hand slot (fight start, or after a play
+## when a slot found nothing to draw).
+func _refill_hands(u: Unit) -> void:
+	if u.hero == null or u.hero.ghost:
+		return
+	for i: int in u.hero.hand.slots.size():
+		_fill_slot(u, i)
+
+
+func _fill_slot(u: Unit, i: int) -> void:
+	var c: CardData = u.hero.hand.fill(i, rng)
+	if c != null:
+		_emit(T.CARD_DRAWN, u.id, -1, i, c.id, category_name(c))
+
+
+func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
+	var h: HeroState = u.hero
+	var hand: CardHand = h.hand
+	var slot: int = cmd.slot if cmd.slot >= 0 else hand.find_slot(cmd.card_id)
+	if slot < 0 or slot >= hand.slots.size() or hand.slots[slot] == null:
+		_reject(cmd, "no such card")
+		return
+	if not hand.clocks[slot].is_ready():
+		_reject(cmd, "cooldown")
+		return
+	var card: CardData = hand.slots[slot]
+	if cmd.card_id != &"" and card.id != cmd.card_id:
+		_reject(cmd, "slot holds another card")
+		return
+	var g: GroupState = hand.clocks[slot]
+	if card.gauge_min > 0 and h.gauge < card.gauge_min:
+		_reject(cmd, "gauge")
+		return
+	var fills: Array[Face] = _fill_sockets(u, card, cmd.face_uids)
+	var ctx: PlayContext = PlayContext.new()
+	for i: int in card.sockets.size():
+		var s: SocketData = card.sockets[i]
+		if fills[i] == null:
+			if s.required:
+				_reject(cmd, "needs socket %d" % i)
+				return
+			continue
+		_apply_socket(u, s, fills[i], ctx)
+	var blot: StatusInstance = null
+	if card.target == CardData.Target.LINE:
+		for inst: StatusInstance in u.statuses.values():
+			if inst.data.rotates_aimed_steps != 0:
+				blot = inst
+				break
+	var targets: Array[Unit] = _card_targets(u, card, cmd, ctx, blot)
+	if not ctx.error.is_empty():
+		_reject(cmd, ctx.error)
+		return
+	# Commit.
+	for f: Face in fills:
+		if f != null:
+			_spend_face(u, f)
+	_interrupt_channel(u)
+	var threats: Array[ThreatSnapshot] = _threat_snapshot()
+	_start_cooldown(u, g, card.cooldown_seconds)
+	hand.take(slot)
+	_refill_hands(u)
+	h.cards_played += 1
+	var played: BattleEvent = _emit(T.CARD_PLAYED, u.id, cmd.target_id, slot, card.id, category_name(card))
+	played.hex = ctx.hex
+	played.hexes = ctx.hexes
+	if blot != null:
+		_remove_status(u, blot.data.id)
+	if ctx.lunge:
+		_move(u, ctx.lunge_to)
+	if card.group == CardData.Group.RITES and (card.rite_status != null or ctx.rite_status != null):
+		_start_rite(u, card, ctx, targets)
+	if card.summon != null:
+		_summon(u, card, ctx)
+	for target: Unit in targets:
+		_apply_card_to(u, card, ctx, target)
+	for e: EffectData in card.effects:
+		if e.on_self:
+			_apply_effect(e, u, u, ctx)
+	for e: EffectData in ctx.self_extra:
+		_apply_effect(e, u, u, ctx)
+	if _answered(threats):
+		h.answers += 1
+		var ticks: int = roundi(card.cooldown_seconds * float(rules.tick_rate) * float(h.cooldown_percent * rules.answer_cooldown_percent) / 10000.0)
+		if not g.is_ready():
+			g.remaining = maxi(ticks, 0) * GroupState.SCALE
+		_emit(T.ANSWER, u.id, -1, ticks, card.id)
+
+
+func _heroes_in(hexes: Array[Vector2i]) -> Array[int]:
+	var out: Array[int] = []
+	for h: Vector2i in hexes:
+		var v: Unit = board.unit_at(h)
+		if v != null and v.is_hero() and v.active():
+			out.append(v.id)
+	return out
+
+
+func _threat_snapshot() -> Array[ThreatSnapshot]:
+	var out: Array[ThreatSnapshot] = []
+	for it: Intent in intents:
+		var owner: Unit = unit(it.owner_id)
+		if owner == null or owner.team != Unit.Team.MONSTERS:
+			continue
+		var covered: Array[int] = _heroes_in(intent_hexes(it))
+		if covered.is_empty():
+			continue
+		var snap: ThreatSnapshot = ThreatSnapshot.new()
+		snap.intent = it
+		snap.due_bell = it.due_bell
+		snap.facing = it.facing
+		snap.heroes = covered
+		out.append(snap)
+	return out
+
+
+## Core rules 5.3: the play killed or cancelled, delayed, rotated, or moved
+## a threat off a hero (or moved a hero out of it).
+func _answered(threats: Array[ThreatSnapshot]) -> bool:
+	for snap: ThreatSnapshot in threats:
+		var it: Intent = snap.intent
+		var owner: Unit = unit(it.owner_id)
+		if not intents.has(it) or owner == null or not owner.alive:
+			return true
+		if it.due_bell != snap.due_bell or it.facing != snap.facing:
+			return true
+		var now: Array[int] = _heroes_in(intent_hexes(it))
+		for id: int in snap.heroes:
+			if not now.has(id):
+				return true
+	return false
+
+
+func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:
+	var pips: int = f.pips if f.kind == Face.Kind.PIPS else (rules.star_pips if f.kind == Face.Kind.STAR else 0)
+	if s.add_pips_to_damage:
+		ctx.damage_bonus += pips
+	if s.apply_face_element:
+		var el: StringName = f.element
+		if f.kind != Face.Kind.ESSENCE:
+			el = s.element if s.element != &"" else _default_element(u)
+		if el != &"":
+			ctx.elements.append(el)
+	ctx.push_bonus += s.bonus_push
+	ctx.area_bonus += s.bonus_area
+	ctx.bells_bonus += s.bonus_bells
+	ctx.summon_hp_bonus += s.bonus_summon_hp
+	if s.rite_status_override != null:
+		ctx.rite_status = s.rite_status_override
+	if s.kind == SocketData.Kind.WARD:
+		_gain_ward(u, rules.socket_ward)
+	for e: EffectData in s.effects:
+		if e.on_self:
+			ctx.self_extra.append(e)
+		else:
+			ctx.extra.append(e)
+
+
+## Element a Star becomes in a generic [E] socket: the class's first attunement.
+func _default_element(u: Unit) -> StringName:
+	var dg: DiceGroupData = u.hero.class_data.class_dice
+	if dg != null:
+		for el: StringName in dg.attunements:
+			if el != &"":
+				return el
+	return &""
+
+
+func _face_fits(f: Face, s: SocketData) -> bool:
+	match s.kind:
+		SocketData.Kind.PIPS:
+			if f.kind == Face.Kind.STAR:
+				return rules.star_pips >= s.min_pips
+			return f.kind == Face.Kind.PIPS and f.pips >= s.min_pips
+		SocketData.Kind.ESSENCE:
+			return f.kind == Face.Kind.STAR or (f.kind == Face.Kind.ESSENCE and (s.element == &"" or f.element == s.element))
+		SocketData.Kind.MOTION:
+			return f.kind == Face.Kind.MOTION or f.kind == Face.Kind.STAR
+		SocketData.Kind.WARD:
+			return f.kind == Face.Kind.WARD or f.kind == Face.Kind.STAR
+		SocketData.Kind.ANY:
+			return f.kind != Face.Kind.BLANK
+		SocketData.Kind.STAR:
+			return f.kind == Face.Kind.STAR
+		SocketData.Kind.CRACK:
+			return f.kind == Face.Kind.CRACK
+	return false
+
+
+## Auto-fill priority (core rules 5.3): needs sockets first; highest Pips;
+## matching Essence; then the face nearest to expiring.
+func _face_rank(f: Face, s: SocketData) -> int:
+	var primary: int = 0
+	match s.kind:
+		SocketData.Kind.PIPS:
+			primary = rules.star_pips if f.kind == Face.Kind.STAR else f.pips
+		SocketData.Kind.ESSENCE, SocketData.Kind.MOTION, SocketData.Kind.WARD:
+			primary = 0 if f.kind == Face.Kind.STAR else 1
+		SocketData.Kind.ANY:
+			primary = -f.worth()
+	return primary * 100000 - f.expires_tick
+
+
+func _fill_sockets(u: Unit, card: CardData, explicit: PackedInt32Array) -> Array[Face]:
+	var out: Array[Face] = []
+	out.resize(card.sockets.size())
+	var used: Array[Face] = []
+	if not explicit.is_empty():
+		for i: int in card.sockets.size():
+			var uid: int = explicit[i] if i < explicit.size() else -1
+			if uid < 0:
+				continue
+			var f: Face = u.hero.find_face(uid)
+			if f != null and not used.has(f) and _face_fits(f, card.sockets[i]):
+				out[i] = f
+				used.append(f)
+		return out
+	var order: Array[int] = []
+	for i: int in card.sockets.size():
+		if card.sockets[i].required:
+			order.append(i)
+	for i: int in card.sockets.size():
+		if not card.sockets[i].required:
+			order.append(i)
+	for i: int in order:
+		var s: SocketData = card.sockets[i]
+		var best: Face = null
+		var best_rank: int = 0
+		for f: Face in u.hero.tray:
+			if used.has(f) or not _face_fits(f, s):
+				continue
+			var r: int = _face_rank(f, s)
+			if best == null or r > best_rank:
+				best = f
+				best_rank = r
+		if best != null:
+			out[i] = best
+			used.append(best)
+	return out
+
+
+func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: PlayContext, blot: StatusInstance) -> Array[Unit]:
+	var out: Array[Unit] = []
+	var area: int = card.area + ctx.area_bonus
+	match card.target:
+		CardData.Target.SELF:
+			out.append(u)
+		CardData.Target.UNIT, CardData.Target.ALLY_OR_SELF:
+			var t: Unit = unit(cmd.target_id)
+			if t == null or not t.on_board():
+				ctx.error = "no target"
+				return out
+			if card.target == CardData.Target.UNIT and t == u:
+				ctx.error = "cannot target self"
+				return out
+			if card.target == CardData.Target.ALLY_OR_SELF and t.team != u.team:
+				ctx.error = "not an ally"
+				return out
+			if HexCoord.distance_v(u.hex, t.hex) > card.range_hexes:
+				ctx.error = "out of range"
+				return out
+			var lunge: EffectData = _effect_of(card, EffectData.Kind.STEP_TO_TARGET)
+			if lunge != null and HexCoord.distance_v(u.hex, t.hex) > 1:
+				var reach: Dictionary[Vector2i, int] = board.reachable(u, lunge.amount)
+				var found: bool = false
+				for h: Vector2i in reach:
+					if h != u.hex and HexCoord.distance_v(h, t.hex) == 1:
+						ctx.lunge_to = h
+						ctx.lunge = true
+						found = true
+						break
+				if not found:
+					ctx.error = "cannot reach"
+					return out
+			ctx.hex = t.hex
+			out.append(t)
+		CardData.Target.LINE:
+			var dir: int = posmod(cmd.direction, 6)
+			if blot != null:
+				dir = posmod(dir + blot.data.rotates_aimed_steps, 6)
+			ctx.direction = dir
+			ctx.hexes = board.line(u.hex, dir, area)
+			for h: Vector2i in ctx.hexes:
+				var v: Unit = board.unit_at(h)
+				if v != null:
+					out.append(v)
+		CardData.Target.RADIUS, CardData.Target.ADJACENT:
+			var rad: int = 1 if card.target == CardData.Target.ADJACENT else area
+			for v: Unit in units:
+				if v != u and v.on_board() and HexCoord.distance_v(u.hex, v.hex) <= rad:
+					out.append(v)
+		CardData.Target.EMPTY_HEX:
+			var h: Vector2i = cmd.target_hex
+			if HexCoord.distance_v(u.hex, h) > card.range_hexes or board.cell(h) != Board.Cell.STREET or board.unit_at(h) != null:
+				ctx.error = "hex not free"
+				return out
+			ctx.hex = h
+	if card.summon != null:
+		var alive: int = 0
+		for v: Unit in units:
+			if v.alive and v.owner_id == u.id and v.summon == card.summon:
+				alive += 1
+		if alive >= card.summon.cap:
+			ctx.error = "summon cap"
+	return out
+
+
+func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
+	for e: EffectData in card.effects:
+		if e.kind == kind:
+			return e
+	return null
+
+
+func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> void:
+	var dmg: int = 0
+	var has_damage: bool = false
+	for e: EffectData in card.effects:
+		if e.on_self or (e.monsters_only and target.team == u.team):
+			continue
+		if e.kind == EffectData.Kind.DAMAGE:
+			dmg += e.amount
+			has_damage = true
+		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
+			dmg += u.hero.gauge
+			has_damage = true
+	if has_damage:
+		dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
+		_deal_damage(u, target, dmg, u.id, true, card.id)
+	if not target.on_board():
+		return
+	for el: StringName in ctx.elements:
+		_apply_element(u, target, el, 1)
+	for e: EffectData in ctx.extra:
+		if target.on_board() and not (e.monsters_only and target.team == u.team):
+			_apply_effect(e, u, target, ctx)
+	for e: EffectData in card.effects:
+		if e.on_self or e.kind == EffectData.Kind.DAMAGE or e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE or e.kind == EffectData.Kind.STEP_TO_TARGET:
+			continue
+		if e.monsters_only and target.team == u.team:
+			continue
+		if target.on_board():
+			_apply_effect(e, u, target, ctx)
+
+
+func _start_rite(u: Unit, card: CardData, ctx: PlayContext, targets: Array[Unit]) -> void:
+	var h: HeroState = u.hero
+	var status: StatusData = ctx.rite_status if ctx.rite_status != null else card.rite_status
+	# Replaying a running Rite refreshes it; a third Rite ends the oldest.
+	for i: int in range(h.rites.size() - 1, -1, -1):
+		if h.rites[i].card_id == card.id:
+			_end_rite(u, h.rites[i])
+			h.rites.remove_at(i)
+	while h.rites.size() >= rules.max_rites_running:
+		_end_rite(u, h.rites[0])
+		h.rites.remove_at(0)
+	var rec: HeroState.RiteRecord = HeroState.RiteRecord.new()
+	rec.card_id = card.id
+	rec.status_id = status.id
+	for t: Unit in targets:
+		_apply_status(t, status, 1, u, card.duration_bells + ctx.bells_bonus)
+		rec.target_ids.append(t.id)
+	h.rites.append(rec)
+	_emit(T.RITE_STARTED, u.id, -1, card.duration_bells + ctx.bells_bonus, card.id)
+
+
+func _end_rite(u: Unit, rec: HeroState.RiteRecord) -> void:
+	for id: int in rec.target_ids:
+		var t: Unit = unit(id)
+		if t != null and t.has_status(rec.status_id):
+			_remove_status(t, rec.status_id)
+	_emit(T.RITE_ENDED, u.id, -1, 0, rec.card_id)
+
+
+func _summon(u: Unit, card: CardData, ctx: PlayContext) -> void:
+	var s: SummonData = card.summon
+	var v: Unit = _new_unit(Unit.Kind.SUMMON, u.team, s.id)
+	v.summon = s
+	v.owner_id = u.id
+	v.max_hp = s.max_hp + ctx.summon_hp_bonus
+	v.hp = v.max_hp
+	v.move = s.move
+	v.bells_left = s.duration_bells
+	board.place(v, ctx.hex)
+	var e: BattleEvent = _emit(T.SUMMONED, u.id, v.id, v.max_hp, s.id)
+	e.hex = ctx.hex
+	_summon_declare(v)
+
+
+# --- Damage, healing, protection --------------------------------------------
+
+func _credit_hero(credit: int) -> HeroState:
+	var c: Unit = unit(credit)
+	if c == null:
+		return null
+	if c.hero != null:
+		return c.hero
+	if c.owner_id >= 0:
+		var o: Unit = unit(c.owner_id)
+		return o.hero if o != null else null
+	return null
+
+
+func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true) -> int:
+	if amount <= 0 or not target.on_board() or (target.hero != null and target.hero.downed):
+		return 0
+	var dmg: int = amount
+	if from_card and source != null and source.is_hero() and target.team == Unit.Team.MONSTERS:
+		if _last_card_hit.has(target.id):
+			var last: Vector2i = _last_card_hit[target.id]
+			if last.x != source.id and tick - last.y <= rules.seconds_to_ticks(rules.duet_window_seconds):
+				dmg += rules.duet_bonus
+				_emit(T.DUET, source.id, target.id, rules.duet_bonus)
+		_last_card_hit[target.id] = Vector2i(source.id, tick)
+	var spent: Array[StringName] = []
+	for inst: StatusInstance in target.statuses.values():
+		dmg += inst.data.extra_damage_taken_per_stack * inst.stacks
+		if target.canal_born:
+			dmg += inst.data.extra_damage_if_canal_born
+		if inst.data.next_hit_bonus > 0:
+			dmg += inst.data.next_hit_bonus
+			spent.append(inst.data.id)
+	for id: StringName in spent:
+		_remove_status(target, id)
+	dmg -= target.status_sum(&"damage_taken_reduction")
+	if from_card and source != null and source != target and source.team == target.team:
+		dmg = dmg * friendly_percent / 100
+	dmg = maxi(dmg, 0)
+	var absorbed: int = 0
+	var w: int = mini(target.ward, dmg)
+	target.ward -= w
+	dmg -= w
+	absorbed += w
+	var r: int = mini(target.rind, dmg)
+	target.rind -= r
+	dmg -= r
+	absorbed += r
+	var lost: int = mini(dmg, target.hp)
+	target.hp -= dmg
+	target.damaged_since_bell = true
+	var ev: BattleEvent = _emit(T.DAMAGE, source.id if source != null else -1, target.id, lost, cause)
+	if absorbed > 0:
+		ev.detail = "absorbed=%d" % absorbed
+	if target.team == Unit.Team.MONSTERS:
+		var ch: HeroState = _credit_hero(credit)
+		if ch != null:
+			ch.damage_dealt += lost
+	if target.hero != null:
+		target.hero.damage_taken += lost
+		if source != null and source.team == Unit.Team.MONSTERS:
+			monster_damage_dealt += lost
+		_interrupt_channel(target)
+	if source != null and source != target:
+		for inst: StatusInstance in target.statuses.values():
+			if inst.data.attacker_status != &"":
+				_apply_status(source, rules.status(inst.data.attacker_status), maxi(inst.data.attacker_stacks, 1), target)
+	if target.hero != null and target.hero.class_data.gauge != null and gauge_gain:
+		var gain: int = lost * target.hero.class_data.gauge.per_damage_taken + target.status_sum(&"gauge_per_hit_taken")
+		if gain > 0:
+			_gain_gauge(target, gain)
+	if target.hp <= 0 and target.alive and not (target.hero != null and target.hero.downed):
+		_on_zero_hp(target, credit)
+	return lost
+
+
+func _on_zero_hp(u: Unit, credit: int) -> void:
+	if u.hero == null:
+		_kill(u, credit)
+		return
+	var h: HeroState = u.hero
+	if h.last_breath:
+		h.last_breath = false
+		u.hp = rules.last_breath_hp
+		for gid: StringName in HeroState.GROUPS:
+			h.group(gid).reset(tick)
+		for g: GroupState in h.hand.clocks:
+			g.reset(tick)
+		_refill_hands(u)
+		_emit(T.LAST_BREATH, u.id, -1, u.hp)
+		for i: int in 6:
+			var v: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
+			if v != null:
+				_push(v, i, rules.last_breath_push, u.id)
+		return
+	u.hp = 0
+	h.downed = true
+	h.times_downed += 1
+	h.tray.clear()
+	h.bleed_bells = rules.bleed_out_bells
+	h.channel_target = -1
+	_emit(T.DOWNED, credit, u.id)
+	if no_revive:
+		_make_ghost(u)
+
+
+func _make_ghost(u: Unit) -> void:
+	u.hero.downed = false
+	u.hero.ghost = true
+	board.remove(u)
+	_emit(T.GHOST, -1, u.id)
+
+
+func _kill(u: Unit, credit: int) -> void:
+	u.alive = false
+	board.remove(u)
+	if u.kind == Unit.Kind.MONSTER:
+		monsters_killed += 1
+	_emit(T.UNIT_DIED, credit, u.id, 0, u.name)
+	for it: Intent in live_intents_of(u):
+		intents.erase(it)
+		_emit(T.TELEGRAPH_CANCELLED, u.id, -1, it.uid, &"owner died")
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.burst_on_death and inst.stacks > 0:
+			_burst(u, inst.stacks, credit)
+
+
+func _burst(u: Unit, stacks: int, credit: int) -> void:
+	_emit(T.BURST, credit, u.id, stacks)
+	for i: int in 6:
+		var v: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
+		if v != null and v != u:
+			_deal_damage(null, v, stacks, credit, false, &"burst")
+
+
+func _heal(u: Unit, amount: int, source: Unit) -> void:
+	if amount <= 0 or not u.on_board():
+		return
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.blocks_healing:
+			return
+	var healed: int = mini(amount, u.max_hp - u.hp)
+	if healed <= 0:
+		return
+	u.hp += healed
+	var ch: HeroState = _credit_hero(source.id) if source != null else null
+	if ch != null and u.team == Unit.Team.HEROES:
+		ch.healing_done += healed
+	_emit(T.HEAL, source.id if source != null else -1, u.id, healed)
+
+
+func _gain_ward(u: Unit, amount: int) -> void:
+	u.ward += amount
+	_emit(T.WARD_GAINED, u.id, u.id, amount)
+
+
+func _gain_rind(u: Unit, amount: int) -> void:
+	var before: int = u.rind
+	u.rind = mini(u.rind + amount, rules.rind_max)
+	_emit(T.RIND_GAINED, u.id, u.id, u.rind - before)
+
+
+func _gain_gauge(u: Unit, amount: int) -> void:
+	var h: HeroState = u.hero
+	var gd: GaugeData = h.class_data.gauge
+	if gd == null:
+		return
+	h.gauge = mini(h.gauge + amount, gd.max_value)
+	_emit(T.GAUGE_CHANGED, u.id, -1, h.gauge, gd.id)
+	if h.gauge >= gd.max_value:
+		h.gauge = 0
+		_emit(T.GAUGE_MAXED, u.id, -1, gd.max_value, gd.id)
+		for i: int in 6:
+			var v: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
+			if v != null:
+				_deal_damage(u, v, gd.at_max_adjacent_damage, u.id, false, gd.id)
+		_deal_damage(u, u, gd.at_max_self_damage, -1, false, gd.id, false)
+
+
+# --- Elements and statuses --------------------------------------------------
+
+func _apply_element(source: Unit, target: Unit, element_id: StringName, stacks: int) -> void:
+	if not target.on_board():
+		return
+	var el: ElementData = rules.element(element_id)
+	if el == null:
+		return
+	var ally: bool = source != null and source.team == target.team
+	if ally and (el.ally_heal > 0 or el.ally_rind > 0):
+		if el.ally_heal > 0:
+			_heal(target, el.ally_heal, source)
+		if el.ally_rind > 0:
+			_gain_rind(target, el.ally_rind)
+		return
+	if ally and no_harmful_ally_status and el.status != null and el.status.harmful:
+		return
+	var best: StatusInstance = null
+	var best_combo: ComboData = null
+	for inst: StatusInstance in target.statuses.values():
+		var other: StringName = inst.data.element
+		if other == &"" or other == element_id:
+			continue
+		var c: ComboData = rules.combo_for(other, element_id)
+		if c != null and (best == null or inst.order > best.order):
+			best = inst
+			best_combo = c
+	if best_combo != null:
+		_emit(T.COMBO, source.id if source != null else -1, target.id, 0, best_combo.id)
+		if not best_combo.keeps.has(best.data.id):
+			_remove_status(target, best.data.id)
+		if el.status != null and best_combo.keeps.has(el.status.id):
+			_apply_status(target, el.status, stacks, source)
+		for e: EffectData in best_combo.effects:
+			if target.on_board():
+				_apply_effect(e, source, target, null)
+		return
+	if el.status != null:
+		_apply_status(target, el.status, stacks, source)
+
+
+func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, bells: int = -1) -> void:
+	if data == null or not target.on_board():
+		return
+	if source != null and source != target and source.team == target.team and no_harmful_ally_status and data.harmful:
+		return
+	var sid: int = source.id if source != null else -1
+	if data.delays_intents_bells > 0:
+		for it: Intent in live_intents_of(target):
+			if not it.lulled:
+				it.lulled = true
+				it.due_bell += data.delays_intents_bells
+				_emit(T.TELEGRAPH_DELAYED, sid, target.id, it.uid, data.id)
+		_emit(T.STATUS_APPLIED, sid, target.id, 1, data.id)
+		return
+	if data.rotates_aimed_steps != 0 and not target.is_hero():
+		_emit(T.STATUS_APPLIED, sid, target.id, 1, data.id)
+		_rotate_intents(target, data.rotates_aimed_steps, source)
+		return
+	if data.instant:
+		_emit(T.STATUS_APPLIED, sid, target.id, 1, data.id)
+		return
+	var inst: StatusInstance = target.statuses.get(data.id, null)
+	if inst == null:
+		inst = StatusInstance.new()
+		inst.data = data
+		inst.stacks = 0
+		target.statuses[data.id] = inst
+	inst.stacks = mini(inst.stacks + maxi(stacks, 1), maxi(data.max_stacks, 1))
+	inst.bells_left = bells if bells >= 0 else data.duration_bells
+	_status_order += 1
+	inst.order = _status_order
+	inst.source_id = sid
+	_emit(T.STATUS_APPLIED, sid, target.id, inst.stacks, data.id)
+	if data.vent_at_stacks > 0 and inst.stacks >= data.vent_at_stacks:
+		_vent(target, data.vent_push, &"", sid)
+
+
+func _remove_status(u: Unit, id: StringName) -> void:
+	if u.statuses.erase(id):
+		_emit(T.STATUS_REMOVED, -1, u.id, 0, id)
+
+
+func _vent(u: Unit, push: int, pushed_status: StringName, credit: int) -> void:
+	if _vent_status == null:
+		return
+	_emit(T.VENT, credit, u.id, _vent_status.vent_damage)
+	_remove_status(u, _vent_status.id)
+	var center: Vector2i = u.hex
+	var around: Array[Unit] = []
+	var dirs: Array[int] = []
+	for i: int in 6:
+		var v: Unit = board.unit_at(center + HexCoord.DIRECTIONS[i])
+		if v != null:
+			around.append(v)
+			dirs.append(i)
+	_deal_damage(null, u, _vent_status.vent_damage, credit, false, &"vent")
+	for k: int in around.size():
+		_push(around[k], dirs[k], push, credit)
+		if pushed_status != &"" and around[k].on_board():
+			_apply_status(around[k], rules.status(pushed_status), 1, unit(credit))
+
+
+func _rotate_intents(target: Unit, steps: int, source: Unit) -> void:
+	for it: Intent in live_intents_of(target):
+		if it.data.anchor != IntentData.Anchor.AIMED:
+			continue
+		if steps == 0:
+			it.facing = _best_redirect(target, it)
+		else:
+			it.facing = posmod(it.facing + steps, 6)
+		if source != null and source.is_hero():
+			it.redirected_by = source.id
+		var e: BattleEvent = _emit(T.TELEGRAPH_ROTATED, source.id if source != null else -1, target.id, it.uid)
+		e.hexes = intent_hexes(it)
+
+
+## Facing that hits the most monsters and fewest heroes (Shadowplay).
+func _best_redirect(owner: Unit, it: Intent) -> int:
+	var best: int = it.facing
+	var best_score: int = -1000000
+	for f: int in 6:
+		var score: int = 0
+		for o: Vector2i in it.data.offsets:
+			var v: Unit = board.unit_at(owner.hex + HexCoord.rotate_v(o, f))
+			if v != null and v != owner:
+				score += 10 if v.team == Unit.Team.MONSTERS else -11
+		if score > best_score:
+			best_score = score
+			best = f
+	return best
+
+
+func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) -> void:
+	var credit: int = source.id if source != null else -1
+	match e.kind:
+		EffectData.Kind.DAMAGE:
+			_deal_damage(source, target, e.amount, credit, false, &"effect")
+		EffectData.Kind.DAMAGE_FROM_GAUGE:
+			if source != null and source.hero != null:
+				_deal_damage(source, target, source.hero.gauge, credit, false, &"effect")
+		EffectData.Kind.HEAL:
+			_heal(target, e.amount, source)
+		EffectData.Kind.WARD:
+			_gain_ward(target, e.amount)
+		EffectData.Kind.RIND:
+			_gain_rind(target, e.amount)
+		EffectData.Kind.PUSH:
+			var n: int = e.amount + (ctx.push_bonus if ctx != null else 0)
+			var dir: int = ctx.direction if ctx != null and ctx.direction >= 0 else HexCoord.direction_between(source.hex, target.hex)
+			_push(target, dir, n, credit)
+		EffectData.Kind.PULL:
+			_pull(target, source, e.amount)
+		EffectData.Kind.APPLY_ELEMENT:
+			_apply_element(source, target, e.element, maxi(e.amount, 1))
+		EffectData.Kind.APPLY_STATUS:
+			_apply_status(target, rules.status(e.status), maxi(e.amount, 1), source, e.value if e.value > 0 else -1)
+		EffectData.Kind.EXTEND_STATUS:
+			if target.statuses.has(e.status):
+				target.statuses[e.status].bells_left += e.amount
+		EffectData.Kind.REMOVE_STATUS:
+			if e.status == &"":
+				for id: StringName in target.statuses.keys():
+					_remove_status(target, id)
+			else:
+				_remove_status(target, e.status)
+		EffectData.Kind.GAUGE_SET:
+			if target.hero != null and target.hero.class_data.gauge != null:
+				target.hero.gauge = e.amount
+				_emit(T.GAUGE_CHANGED, target.id, -1, e.amount, target.hero.class_data.gauge.id)
+		EffectData.Kind.CANCEL_NEXT_INTENT:
+			var its: Array[Intent] = live_intents_of(target)
+			if not its.is_empty():
+				its.sort_custom(func(a: Intent, b: Intent) -> bool: return a.due_bell < b.due_bell)
+				intents.erase(its[0])
+				_emit(T.TELEGRAPH_CANCELLED, credit, target.id, its[0].uid, &"cancelled")
+		EffectData.Kind.VENT:
+			_vent(target, e.amount, e.status, credit)
+		EffectData.Kind.BURST_PROVING:
+			for inst: StatusInstance in target.statuses.values():
+				if inst.data.burst_on_death:
+					var st: int = inst.stacks
+					var id: StringName = inst.data.id
+					_remove_status(target, id)
+					_burst(target, st, credit)
+					break
+		EffectData.Kind.DAMAGE_PER_STACK:
+			_deal_damage(source, target, maxi(target.stacks(e.status), e.amount), credit, false, &"effect")
+		EffectData.Kind.ROTATE_INTENTS:
+			_rotate_intents(target, e.amount, source)
+		EffectData.Kind.ADJACENT_MONSTERS_STATUS:
+			for i: int in 6:
+				var v: Unit = board.unit_at(target.hex + HexCoord.DIRECTIONS[i])
+				if v != null and v.team == Unit.Team.MONSTERS:
+					_apply_status(v, rules.status(e.status), 1, source)
+		EffectData.Kind.TERRAIN:
+			var td: StatusData = rules.status(e.status)
+			var set_hexes: Array[Vector2i] = []
+			for h: Vector2i in board.hexes():
+				if HexCoord.distance_v(h, target.hex) <= e.radius:
+					board.terrain[h] = td
+					board.terrain_bells[h] = e.amount
+					set_hexes.append(h)
+			var te: BattleEvent = _emit(T.TERRAIN_SET, credit, target.id, e.amount, e.status)
+			te.hexes = set_hexes
+		EffectData.Kind.ADD_STARS:
+			_add_stars(target, e.amount)
+		EffectData.Kind.HASTEN:
+			if target.hero != null:
+				var cut: int = roundi(float(e.amount * rules.tick_rate) / 10.0)
+				if e.group == &"hand":
+					for i: int in target.hero.hand.clocks.size():
+						if target.hero.hand.clocks[i].cut_ticks(cut, tick):
+							_emit(T.COOLDOWN_READY, target.id, -1, i, target.hero.hand.clocks[i].id)
+							_fill_slot(target, i)
+				elif target.hero.group(e.group).cut_ticks(cut, tick):
+					_emit(T.COOLDOWN_READY, target.id, -1, 0, e.group)
+		EffectData.Kind.ADD_DIE:
+			if target.hero != null:
+				target.hero.group(e.group).extra_dice.append(e.die)
+				target.hero.group(e.group).extra_elements.append(e.element)
+		EffectData.Kind.LOAD_DIE:
+			if target.hero != null:
+				target.hero.group(e.group).load_next = true
+		EffectData.Kind.REROLL_FACE, EffectData.Kind.FLIP_FACE, EffectData.Kind.SET_FACE, EffectData.Kind.ATTUNE_FACE:
+			_change_faces(e, target)
+		EffectData.Kind.GIFT_FACE:
+			_gift_faces(source, target, e.amount)
+		EffectData.Kind.STEP_TO_TARGET:
+			pass
+
+
+## Card verbs on dice (core rules 5.5). Faces are picked automatically:
+## the least valuable faces first (Attune picks Essence of another element).
+func _change_faces(e: EffectData, target: Unit) -> void:
+	if target.hero == null:
+		return
+	var pool: Array[Face] = []
+	for f: Face in target.hero.tray:
+		match e.kind:
+			EffectData.Kind.REROLL_FACE:
+				if f.die != null:
+					pool.append(f)
+			EffectData.Kind.ATTUNE_FACE:
+				if f.kind == Face.Kind.ESSENCE and f.element != e.element:
+					pool.append(f)
+			_:
+				pool.append(f)
+	pool.sort_custom(func(a: Face, b: Face) -> bool:
+		return a.uid < b.uid if a.worth() == b.worth() else a.worth() < b.worth())
+	for i: int in mini(maxi(e.amount, 1), pool.size()):
+		var f: Face = pool[i]
+		match e.kind:
+			EffectData.Kind.REROLL_FACE:
+				var nf: Face = Face.from_token(f.die.faces[f.die.roll_index(rng)], f.die_element)
+				f.copy_from(nf)
+			EffectData.Kind.FLIP_FACE:
+				_flip(f)
+			EffectData.Kind.SET_FACE:
+				f.kind = Face.Kind.PIPS
+				f.pips = e.value
+				f.element = &""
+			EffectData.Kind.ATTUNE_FACE:
+				f.element = e.element
+		_emit(T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))
+
+
+func _flip(f: Face) -> void:
+	match f.kind:
+		Face.Kind.PIPS:
+			var pr: Vector2i = f.die.pip_range() if f.die != null else Vector2i(1, 6)
+			f.pips = pr.x + pr.y - f.pips
+		Face.Kind.CRACK:
+			f.kind = Face.Kind.STAR
+		Face.Kind.BLANK:
+			f.kind = Face.Kind.ESSENCE
+			f.element = f.die_element
+		Face.Kind.MOTION:
+			f.kind = Face.Kind.WARD
+		Face.Kind.WARD:
+			f.kind = Face.Kind.MOTION
+
+
+func _gift_faces(source: Unit, target: Unit, count: int) -> void:
+	if source == null or source.hero == null or target.hero == null or source == target:
+		return
+	var pool: Array[Face] = source.hero.tray.duplicate()
+	pool.sort_custom(func(a: Face, b: Face) -> bool:
+		return a.uid < b.uid if a.worth() == b.worth() else a.worth() > b.worth())
+	for i: int in mini(maxi(count, 1), pool.size()):
+		var f: Face = pool[i]
+		source.hero.tray.erase(f)
+		var expires: int = f.expires_tick
+		_add_face(target, f)
+		f.expires_tick = expires
+
+
+# --- Revive -----------------------------------------------------------------
+
+func _cmd_revive(u: Unit, cmd: BattleCommand) -> void:
+	var t: Unit = unit(cmd.target_id)
+	if no_revive or t == null or t.hero == null or not t.hero.downed or HexCoord.distance_v(u.hex, t.hex) != 1:
+		_reject(cmd, "cannot revive")
+		return
+	u.hero.channel_target = t.id
+	u.hero.channel_end = tick + revive_ticks
+	_emit(T.REVIVE_STARTED, u.id, t.id, revive_ticks)
+
+
+func _interrupt_channel(u: Unit) -> void:
+	if u.hero != null and u.hero.channel_target >= 0:
+		u.hero.channel_target = -1
+		u.hero.channel_end = -1
+
+
+func _update_channels(t: int) -> void:
+	for u: Unit in units:
+		if u.hero == null or u.hero.channel_target < 0 or t < u.hero.channel_end:
+			continue
+		var target: Unit = unit(u.hero.channel_target)
+		u.hero.channel_target = -1
+		if target != null and target.hero.downed and HexCoord.distance_v(u.hex, target.hex) == 1:
+			target.hero.downed = false
+			target.hp = mini(revive_hp, target.max_hp)
+			_emit(T.REVIVED, u.id, target.id, target.hp)
+
+
+# --- The Bell ---------------------------------------------------------------
+
+func _ring_bell(t: int) -> void:
+	bell_index += 1
+	last_bell_tick = t
+	next_bell_tick = t + bell_ticks
+	half_bell_tick = t + half_ticks
+	_emit(T.BELL, -1, -1, bell_index)
+	for u: Unit in units:
+		if u.hero != null:
+			u.hero.turnabout_this_bell = 0
+	# 1. Hero actions on this tick already resolved. 2-3. Due intents.
+	_resolve_due(Unit.Team.HEROES, false)
+	_resolve_due(Unit.Team.MONSTERS, false)
+	if undamaged_heal > 0:
+		for m: Unit in monsters():
+			if not m.damaged_since_bell:
+				_heal(m, undamaged_heal, null)
+	for u: Unit in units:
+		u.damaged_since_bell = false
+	# 4. Ward is removed.
+	for u: Unit in units:
+		u.ward = 0
+	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
+	_tick_statuses()
+	_tick_rites()
+	_tick_summons()
+	_tick_downed()
+	_tick_terrain()
+	# 6. Surfacing.
+	_surface()
+	# 7. Monsters move and declare; summons declare.
+	_order_counter = 0
+	for m: Unit in monsters():
+		_monster_act(m)
+	for v: Unit in units:
+		if v.kind == Unit.Kind.SUMMON and v.alive:
+			_summon_act(v)
+	# 8. Wellsprings for the next Bell start bubbling.
+	_bubble()
+
+
+func _half_bell(_t: int) -> void:
+	_emit(T.HALF_BELL, -1, -1, bell_index)
+	_resolve_due(Unit.Team.MONSTERS, true)
+
+
+func _resolve_due(team: Unit.Team, half: bool) -> void:
+	var due: Array[Intent] = []
+	for it: Intent in intents:
+		var owner: Unit = unit(it.owner_id)
+		if owner == null or owner.team != team:
+			continue
+		var ready: bool
+		if half:
+			ready = it.snap and it.due_bell == bell_index
+		else:
+			ready = (not it.snap and it.due_bell <= bell_index) or (it.snap and it.due_bell < bell_index)
+		if ready:
+			due.append(it)
+	due.sort_custom(func(a: Intent, b: Intent) -> bool:
+		return a.order < b.order if a.declared_tick == b.declared_tick else a.declared_tick < b.declared_tick)
+	for it: Intent in due:
+		if intents.has(it):
+			_resolve_intent(it)
+
+
+func _resolve_intent(it: Intent) -> void:
+	intents.erase(it)
+	var owner: Unit = unit(it.owner_id)
+	if owner == null or not owner.alive:
+		_emit(T.TELEGRAPH_CANCELLED, it.owner_id, -1, it.uid, &"owner died")
+		return
+	var hexes: Array[Vector2i] = it.hexes(owner.hex)
+	var e: BattleEvent = _emit(T.TELEGRAPH_RESOLVED, owner.id, -1, it.uid, it.data.id)
+	e.hexes = hexes
+	var victims: Array[Unit] = []
+	for h: Vector2i in hexes:
+		var v: Unit = board.unit_at(h)
+		if v != null and v != owner and v.on_board():
+			victims.append(v)
+	for v: Unit in victims:
+		var credit: int = owner.id
+		if owner.kind == Unit.Kind.SUMMON:
+			credit = owner.owner_id
+		elif v.team == Unit.Team.MONSTERS:
+			credit = it.redirected_by
+		var lost: int = _deal_damage(owner, v, it.damage, credit, false, it.data.id)
+		if owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
+			_turnabout()
+		if it.push > 0 and v.on_board():
+			var dir: int = it.facing if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
+			_push(v, dir, it.push, credit)
+
+
+func _turnabout() -> void:
+	for u: Unit in heroes():
+		if u.active() and u.hero.turnabout_this_bell < rules.turnabout_max_per_bell:
+			u.hero.turnabout_this_bell += 1
+			_emit(T.TURNABOUT, -1, u.id, rules.turnabout_stars)
+			_add_stars(u, rules.turnabout_stars)
+
+
+func _tick_statuses() -> void:
+	for u: Unit in units:
+		if not u.on_board():
+			continue
+		var heal: int = u.status_sum(&"heal_per_bell")
+		if heal > 0:
+			_heal(u, heal, u)
+		for id: StringName in u.statuses.keys():
+			if not u.statuses.has(id):
+				continue
+			var inst: StatusInstance = u.statuses[id]
+			var frozen: bool = false
+			for other: StatusInstance in u.statuses.values():
+				if other.data.freezes_status == id:
+					frozen = true
+			if not frozen:
+				inst.stacks = mini(inst.stacks - inst.data.decay_per_bell + inst.data.growth_per_bell, maxi(inst.data.max_stacks, 1))
+			if inst.bells_left > 0:
+				inst.bells_left -= 1
+				if inst.bells_left == 0:
+					_remove_status(u, id)
+					continue
+			if inst.stacks <= 0:
+				_remove_status(u, id)
+		for id: StringName in u.statuses.keys():
+			var link: StringName = u.statuses[id].data.ends_with
+			if link != &"" and not u.statuses.has(link):
+				_remove_status(u, id)
+		if board.terrain.has(u.hex):
+			_terrain_enter(u)
+
+
+func _tick_rites() -> void:
+	for u: Unit in heroes():
+		var h: HeroState = u.hero
+		for i: int in range(h.rites.size() - 1, -1, -1):
+			var rec: HeroState.RiteRecord = h.rites[i]
+			var live: bool = false
+			for id: int in rec.target_ids:
+				var t: Unit = unit(id)
+				if t != null and t.has_status(rec.status_id):
+					live = true
+			if not live:
+				h.rites.remove_at(i)
+				_emit(T.RITE_ENDED, u.id, -1, 0, rec.card_id)
+
+
+func _tick_summons() -> void:
+	for v: Unit in units:
+		if v.kind != Unit.Kind.SUMMON or not v.alive or v.bells_left <= 0:
+			continue
+		v.bells_left -= 1
+		if v.bells_left == 0:
+			v.alive = false
+			board.remove(v)
+			for it: Intent in live_intents_of(v):
+				intents.erase(it)
+			_emit(T.SUMMON_EXPIRED, v.owner_id, v.id, 0, v.name)
+
+
+func _tick_downed() -> void:
+	for u: Unit in heroes():
+		if u.hero.downed:
+			u.hero.bleed_bells -= 1
+			if u.hero.bleed_bells <= 0:
+				_make_ghost(u)
+
+
+func _tick_terrain() -> void:
+	for h: Vector2i in board.terrain_bells.keys():
+		board.terrain_bells[h] -= 1
+		if board.terrain_bells[h] <= 0:
+			board.terrain_bells.erase(h)
+			board.terrain.erase(h)
+
+
+func _surface() -> void:
+	for s: Spawn in _bubbling:
+		var occupant: Unit = board.unit_at(s.hex)
+		if occupant != null:
+			_deal_damage(null, occupant, rules.surfacing_damage, -1, false, &"surfacing")
+		var m: Unit = _spawn_monster(s.enemy, s.hex)
+		var e: BattleEvent = _emit(T.SURFACED, -1, m.id, m.hp, m.name)
+		e.hex = m.hex
+	_bubbling.clear()
+
+
+func _bubble() -> void:
+	var active: Array[Vector2i] = []
+	for i: int in mini(wellspring_count, board.arena.wellsprings.size()):
+		active.append(board.arena.wellsprings[i])
+	if active.is_empty():
+		return
+	var used: int = 0
+	for s: Spawn in _spawn_queue.duplicate():
+		if s.bell > bell_index + 1:
+			continue
+		if used >= active.size():
+			s.bell = bell_index + 2
+			continue
+		s.hex = active[_ws_cursor % active.size()]
+		_ws_cursor += 1
+		used += 1
+		_spawn_queue.erase(s)
+		_bubbling.append(s)
+		var e: BattleEvent = _emit(T.WELLSPRING_BUBBLING, -1, -1, 0, s.enemy.id)
+		e.hex = s.hex
+
+
+# --- Monster and summon behaviour (core rules 16.6) -------------------------
+
+func _blocks_own_move(u: Unit) -> bool:
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.blocks_own_movement:
+			return true
+	return false
+
+
+func _monster_act(m: Unit) -> void:
+	if not live_intents_of(m).is_empty():
+		return
+	var targets: Array[Unit] = []
+	for u: Unit in heroes():
+		if u.active():
+			targets.append(u)
+	if targets.is_empty():
+		return
+	var e: EnemyData = m.enemy
+	if e.snap_intent != null and bell_index - m.last_snap_bell >= rules.snap_every_bells:
+		var adj: Unit = null
+		for u: Unit in targets:
+			if HexCoord.distance_v(u.hex, m.hex) == 1 and (adj == null or u.hp < adj.hp):
+				adj = u
+		if adj != null:
+			m.last_snap_bell = bell_index
+			_declare(m, e.snap_intent, HexCoord.direction_between(m.hex, adj.hex), [], true)
+			return
+	var reach: Dictionary[Vector2i, int] = board.reachable(m, 0 if _blocks_own_move(m) else m.move)
+	var data: IntentData = e.intent
+	if data.anchor == IntentData.Anchor.AIMED:
+		var best_hex: Vector2i = m.hex
+		var best_face: int = -1
+		var best_hp: int = 1000000
+		var best_steps: int = 1000000
+		for dest: Vector2i in reach:
+			var steps: int = reach[dest]
+			for f: int in 6:
+				for o: Vector2i in data.offsets:
+					var v: Unit = board.unit_at(dest + HexCoord.rotate_v(o, f))
+					if v == null or v == m or not targets.has(v):
+						continue
+					if v.hp < best_hp or (v.hp == best_hp and steps < best_steps):
+						best_hp = v.hp
+						best_steps = steps
+						best_hex = dest
+						best_face = f
+		if best_face < 0:
+			best_hex = _toward(reach, targets)
+			best_face = HexCoord.direction_between(best_hex, _nearest(best_hex, targets).hex)
+		_monster_move(m, best_hex)
+		_declare(m, data, best_face, [], false)
+	else:
+		var best_hex: Vector2i = m.hex
+		var best_center: Vector2i = m.hex
+		var best_count: int = 0
+		var best_steps: int = 1000000
+		for dest: Vector2i in reach:
+			for c: Vector2i in board.hexes():
+				if HexCoord.distance_v(c, dest) > data.marked_range:
+					continue
+				var count: int = 0
+				for o: Vector2i in data.offsets:
+					var v: Unit = board.unit_at(c + o)
+					if v != null and targets.has(v):
+						count += 1
+				if count > best_count or (count == best_count and count > 0 and reach[dest] < best_steps):
+					best_count = count
+					best_steps = reach[dest]
+					best_hex = dest
+					best_center = c
+		if best_count == 0:
+			best_hex = _toward(reach, targets)
+			var near: Unit = _nearest(best_hex, targets)
+			best_center = near.hex
+			var guard: int = 0
+			while HexCoord.distance_v(best_center, best_hex) > data.marked_range and guard < 32:
+				best_center += HexCoord.DIRECTIONS[HexCoord.direction_between(best_center, best_hex)]
+				guard += 1
+		_monster_move(m, best_hex)
+		var hexes: Array[Vector2i] = []
+		for o: Vector2i in data.offsets:
+			hexes.append(best_center + o)
+		_declare(m, data, 0, hexes, false)
+
+
+func _nearest(from: Vector2i, candidates: Array[Unit]) -> Unit:
+	var best: Unit = null
+	var best_d: int = 1000000
+	for u: Unit in candidates:
+		var d: int = HexCoord.distance_v(from, u.hex)
+		if d < best_d:
+			best_d = d
+			best = u
+	return best
+
+
+## Reachable hex closest to any candidate (ties: fewer steps, BFS order).
+func _toward(reach: Dictionary[Vector2i, int], candidates: Array[Unit]) -> Vector2i:
+	var best: Vector2i = Vector2i.ZERO
+	var best_d: int = 1000000
+	var best_steps: int = 1000000
+	for h: Vector2i in reach:
+		var near: Unit = _nearest(h, candidates)
+		var d: int = HexCoord.distance_v(h, near.hex)
+		if d < best_d or (d == best_d and reach[h] < best_steps):
+			best_d = d
+			best_steps = reach[h]
+			best = h
+	return best
+
+
+func _monster_move(m: Unit, to: Vector2i) -> void:
+	if to != m.hex:
+		_move(m, to)
+
+
+func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i], snap: bool) -> void:
+	var it: Intent = Intent.new()
+	it.uid = _next_uid
+	_next_uid += 1
+	it.owner_id = owner.id
+	it.data = data
+	_order_counter += 1
+	it.order = _order_counter
+	it.declared_tick = tick
+	it.declared_bell = bell_index
+	it.snap = snap or data.speed == IntentData.Speed.SNAP
+	if it.snap:
+		it.due_bell = bell_index
+	elif data.speed == IntentData.Speed.SLOW:
+		it.due_bell = bell_index + rules.slow_delay_bells
+	else:
+		it.due_bell = bell_index + rules.standard_delay_bells
+	it.facing = posmod(facing + owner.status_sum(&"rotates_declared_steps"), 6)
+	it.marked_hexes = marked
+	it.damage = data.damage + (intent_damage_bonus if owner.team == Unit.Team.MONSTERS else 0)
+	it.push = data.push
+	intents.append(it)
+	var e: BattleEvent = _emit(T.TELEGRAPH_STARTED, owner.id, -1, it.damage, data.id, it.speed_name())
+	e.hexes = it.hexes(owner.hex)
+
+
+func _summon_act(v: Unit) -> void:
+	var foes: Array[Unit] = monsters()
+	if foes.is_empty():
+		return
+	if v.move > 0 and live_intents_of(v).is_empty() and not _blocks_own_move(v):
+		_monster_move(v, _toward(board.reachable(v, v.move), foes))
+	_summon_declare(v)
+
+
+func _summon_declare(v: Unit) -> void:
+	var data: IntentData = v.summon.intent
+	if data == null or not live_intents_of(v).is_empty():
+		return
+	var best_face: int = -1
+	var best_hp: int = 1000000
+	for f: int in 6:
+		for o: Vector2i in data.offsets:
+			var t: Unit = board.unit_at(v.hex + HexCoord.rotate_v(o, f))
+			if t != null and t.team == Unit.Team.MONSTERS and t.alive and t.hp < best_hp:
+				best_hp = t.hp
+				best_face = f
+	if best_face >= 0:
+		_declare(v, data, best_face, [], false)
+
+
+func _check_end(t: int) -> void:
+	var any_hero: bool = false
+	for u: Unit in heroes():
+		if u.active():
+			any_hero = true
+	if not any_hero:
+		_finish("loss")
+	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty():
+		_finish("win")
+	elif t >= max_ticks:
+		_finish("timeout")
+
+
+func _finish(result_name: String) -> void:
+	ended = true
+	outcome = result_name
+	_emit(T.BATTLE_ENDED, -1, -1, tick, StringName(result_name))
+
+
+static func _round2(v: float) -> float:
+	return roundf(v * 100.0) / 100.0

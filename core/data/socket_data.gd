@@ -1,0 +1,25 @@
+class_name SocketData
+extends Resource
+## A socket on a card (core rules 5.2). Faces from the Tray fill sockets.
+
+enum Kind { PIPS, ESSENCE, MOTION, WARD, ANY, STAR, CRACK }
+
+@export var kind: Kind = Kind.PIPS
+## For ESSENCE: a specific element ("" = any Essence).
+@export var element: StringName = &""
+## A "needs" socket must be filled or the card cannot be played.
+@export var required: bool = false
+## For PIPS: the boost only applies when the face shows at least this value.
+@export var min_pips: int = 0
+## PIPS: add the face's value to the card's damage.
+@export var add_pips_to_damage: bool = false
+## ESSENCE: hit every unit with the face's element.
+@export var apply_face_element: bool = false
+@export var bonus_push: int = 0
+@export var bonus_area: int = 0
+@export var bonus_bells: int = 0
+@export var bonus_summon_hp: int = 0
+## Replaces the Rite's status while this socket is filled.
+@export var rite_status_override: StatusData
+## Extra effects applied to each unit hit (or self if on_self).
+@export var effects: Array[EffectData] = []

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_u4khv"]
+[ext_resource type="Script" path="res://core/data/combo_data.gd" id="2_u5dhq"]
+
+[sub_resource type="Resource" id="Resource_de4yk"]
+script = ExtResource("1_u4khv")
+kind = 13
+amount = 1
+status = &"exposed"
+
+[resource]
+script = ExtResource("2_u5dhq")
+id = &"limelight"
+display_name = "Limelight"
+element_a = &"steam"
+element_b = &"gaslight"
+effects = Array[ExtResource("1_u4khv")]([SubResource("Resource_de4yk")])

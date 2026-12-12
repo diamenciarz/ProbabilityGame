@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/arena_data.gd" id="1_qi8ss"]
+[ext_resource type="Resource" path="res://data/arenas/lockhaven_small.tres" id="2_4n62f"]
+[ext_resource type="Resource" path="res://data/arenas/lockhaven_medium.tres" id="3_e8ol5"]
+[ext_resource type="Resource" path="res://data/arenas/lockhaven_large.tres" id="4_3w8ks"]
+[ext_resource type="Resource" path="res://data/enemies/bell_jar_abbess.tres" id="5_31gq0"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="6_wkkpx"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="7_m6fq8"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="8_mrqi0"]
+[ext_resource type="Resource" path="res://data/enemies/lamprey.tres" id="9_2dunl"]
+[ext_resource type="Resource" path="res://data/enemies/choir_singer.tres" id="10_n3tk0"]
+[ext_resource type="Script" path="res://core/data/encounter_data.gd" id="11_6obcx"]
+
+[resource]
+script = ExtResource("11_6obcx")
+id = &"standard"
+display_name = "Standard simulation encounter"
+enemies = Array[ExtResource("6_wkkpx")]([ExtResource("7_m6fq8"), ExtResource("8_mrqi0"), ExtResource("9_2dunl"), ExtResource("10_n3tk0")])
+counts = PackedInt32Array(8, 2, 1, 1)
+elite = ExtResource("5_31gq0")
+arenas = Array[ExtResource("1_qi8ss")]([ExtResource("2_4n62f"), ExtResource("2_4n62f"), ExtResource("3_e8ol5"), ExtResource("3_e8ol5"), ExtResource("4_3w8ks"), ExtResource("4_3w8ks")])

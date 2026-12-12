@@ -1,0 +1,22 @@
+class_name ClassData
+extends Resource
+## A hero class (classes/overview.md). Saved under res://data/classes/.
+
+@export var id: StringName = &""
+@export var display_name: String = ""
+@export var max_hp: int = 20
+@export var class_dice: DiceGroupData
+@export var satchel_dice: DiceGroupData
+## 0 = rules default.
+@export var tray_size: int = 0
+@export var gauge: GaugeData
+@export var push_immune: bool = false
+## May stand in canal hexes and takes no canal damage.
+@export var canal_walker: bool = false
+## Hand slots (keepsakes included).
+@export var hand_size: int = 5
+## Keepsake cards: each fills one hand slot permanently and returns to it
+## after its cooldown. Never in the deck.
+@export var keepsakes: Array[CardData] = []
+## Starter deck (keepsakes not counted). Arts, Rites and Calls mixed.
+@export var deck: Array[CardData] = []

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/data/status_data.gd" id="1_3rw58"]
+
+[resource]
+script = ExtResource("1_3rw58")
+id = &"iron_gall"
+display_name = "Iron Gall"
+rotates_declared_steps = 1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_fim4p"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_dj3kk"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_agden"]
+[ext_resource type="Resource" path="res://data/summons/construct.tres" id="4_dn74r"]
+
+[resource]
+script = ExtResource("2_dj3kk")
+id = &"construct"
+display_name = "Construct"
+description = "Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adjacent monster."
+group = 2
+cooldown_seconds = 10.0
+target = 6
+summon = ExtResource("4_dn74r")

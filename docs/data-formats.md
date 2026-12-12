@@ -2,7 +2,44 @@
 
 Game content is stored as Godot `Resource` files (`.tres`). Each kind of content has a typed Resource class in `core/data/`, so designers can create and edit content in the inspector without writing code: in the FileSystem dock, right-click a folder under `data/`, choose **New > Resource**, and pick the class.
 
-Every content type has an `id` (`StringName`). Ids are stable keys used in saves, network messages and references from other data, so do not rename one after it has shipped. File names should match the id (`data/dice/d6.tres` has id `d6`).
+Every content type has an `id` (`StringName`). Ids are stable keys used in saves, network messages and references from other data, so do not rename one after it has shipped. File names match the id (`data/dice/brass_d6.tres` has id `brass_d6`).
+
+Every rule number lives in data. The simulation in `core/battle/` reads numbers only from these resources; changing balance means editing `.tres` files, not code.
+
+## Folders
+
+| Folder | Class | Contents |
+| --- | --- | --- |
+| `data/rules/` | `RulesData` | `core_rules.tres`, the starting numbers from core rules section 16. |
+| `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12). |
+| `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
+| `data/cards/` | `CardData` | Cards. |
+| `data/classes/` | `ClassData` | Classes. The sample is the Stoker. |
+| `data/elements/` | `ElementData` | The 8 elements. |
+| `data/statuses/` | `StatusData` | Element statuses, other statuses and terrain. |
+| `data/combos/` | `ComboData` | Element combos. |
+| `data/enemies/` | `EnemyData` | Monsters and elites. |
+| `data/summons/` | `SummonData` | Units created by Calls cards. |
+| `data/encounters/` | `EncounterData` | Monster pools for a fight. |
+| `data/arenas/` | `ArenaData` | Hex maps. |
+| `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
+
+## RulesData
+
+`core/data/rules_data.gd`, stored as `data/rules/core_rules.tres`. One resource holds every global number, grouped in the inspector:
+
+- **Time**: `tick_rate` (30), `bell_seconds` (4.0), `half_bell_seconds`, intent delays in Bells (`standard_delay_bells`, `slow_delay_bells`, `snap_every_bells`), `step_cooldown_seconds`, `step_distance`, `bot_aim_seconds`.
+- **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `star_pips`, `ward_tap`, `socket_ward`, Backlash numbers, Doubles and Jackpot rewards.
+- **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent; `bot_keep_ready` and `bot_keep_extra_from_hand`, the sim bot's play rule.
+- **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
+- **Pause**: `resume_countdown_seconds` (1.0).
+- **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers.
+- **Downed**: bleed-out Bells, revive time and HP, Ghost Satchel cooldown, Last Breath.
+- **Elements**: `elements`, `combos`, and `extra_statuses` (statuses not owned by an element).
+- **Scaling**: threat budget (`base_threat`, `threat_base`, `threat_per_player`), elite HP (`elite_hp_base`, `elite_hp_per_player`), `wellsprings_by_players`, solo HP and Last Breath, start threat and Surfacing timing.
+- **Fathom**: maximum level and per-level threat, HP, reward and intent damage steps.
+
+Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(seconds)`.
 
 ## DiceData
 
@@ -10,14 +47,21 @@ Every content type has an `id` (`StringName`). Ids are stable keys used in saves
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | `StringName` | Stable id. |
-| `display_name` | `String` | Name shown to players. |
-| `faces` | `PackedInt32Array` | Value on each face, in face order. A standard d6 is `[1, 2, 3, 4, 5, 6]`. Faces can repeat or be any integer. |
+| `id`, `display_name` | | Id and name. |
+| `faces` | `PackedStringArray` | One token per face, in face order. `"1"`–`"6"` are Pips, `"X"` is an Essence of the die's attuned element, and `"motion"`, `"ward"`, `"star"`, `"blank"`, `"crack"` are the other face categories. Any number of faces is allowed. |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll(rng: SimRng) -> int` picks a face uniformly using the simulation RNG and returns its value.
+`roll_index(rng)` picks a face uniformly with the simulation RNG. `pip_range()` returns the lowest and highest Pips on the die.
 
-Sample: `data/dice/d6.tres`.
+## DiceGroupData
+
+`core/data/dice_group_data.gd`, stored in `data/dice_groups/`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `dice` | `Array[DiceData]` | Dice rolled together. |
+| `attunements` | `Array[StringName]` | Element of each die's Essence faces, by index. |
+| `cooldown_seconds` | `float` | Group cooldown after a roll. Dice groups keep their own timers; cards do not share them. |
 
 ## CardData
 
@@ -25,22 +69,79 @@ Sample: `data/dice/d6.tres`.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | `StringName` | Stable id. |
-| `display_name` | `String` | Name shown to players. |
-| `description` | `String` | Rules text. |
-| `dice` | `Array[DiceData]` | Dice rolled when the card is played. |
-| `category` | `StringName` | `arts`, `rites` or `calls`. Sets the frame and rules hooks; categories do not share cooldowns. |
-| `cooldown_seconds` | `float` | How long the card's hand slot stays locked after the card executes. |
-| `telegraph_seconds` | `float` | Delay between the telegraph and the effect. |
-| `range_hexes` | `int` | Range in hexes; 0 means self only. |
+| `id`, `display_name`, `description` | | Id, name and rules text. |
+| `group` | `Group` | Category: `ARTS`, `RITES` or `CALLS`. Sets the frame and rules hooks; categories do not share cooldowns. |
+| `cooldown_seconds` | `float` | The card's own cooldown. Playing it locks its hand slot for this long (half as long when it answers a live intent), then the slot draws again. |
+| `target` | `Target` | `SELF`, `UNIT`, `ALLY_OR_SELF`, `LINE`, `RADIUS`, `ADJACENT` or `EMPTY_HEX`. |
+| `range_hexes` | `int` | Range in hexes. |
+| `area` | `int` | Line length or radius for `LINE` and `RADIUS`. |
+| `gauge_min` | `int` | Gauge needed to play. |
+| `effects` | `Array[EffectData]` | What the card does. |
+| `sockets` | `Array[SocketData]` | Dice sockets; how dice modify the card. |
+| `rite_status` | `StatusData` | Rites: the status the Rite applies while it runs. |
+| `duration_bells` | `int` | Rites: how many Bells it runs. |
+| `summon` | `SummonData` | Calls: the unit created. |
+| `upgrade` | `CardData` | Optional hand-made upgraded version used by the Workshop. |
 | `icon` | `Texture2D` | Optional icon. |
 
-Sample: `data/cards/strike.tres`.
+### SocketData
 
-## Folders without classes yet
+`core/data/socket_data.gd`, embedded in cards.
 
-`data/classes/`, `data/enemies/` and `data/encounters/` exist for the content types that come next. Each will get a Resource class in `core/data/` and a section here when it is added.
+| Field | Meaning |
+| --- | --- |
+| `kind` | `PIPS`, `ESSENCE`, `MOTION`, `WARD`, `ANY`, `STAR` or `CRACK`. |
+| `element` | Required element for an `ESSENCE` socket (empty means any). |
+| `required` | The card cannot be played without filling it. |
+| `min_pips` | Lowest Pips accepted. |
+| `add_pips_to_damage` | Pips add to the card's damage. |
+| `apply_face_element` | The face's element is applied to targets. |
+| `bonus_push`, `bonus_area`, `bonus_bells`, `bonus_summon_hp` | Bonuses when filled. |
+| `rite_status_override` | A different Rite status when filled. |
+| `effects` | Extra effects when filled. |
+
+### EffectData
+
+`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, or `hand` for every hand slot), `die`, `on_self` and `monsters_only`.
+
+## ClassData
+
+`core/data/class_data.gd`, stored in `data/classes/`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `max_hp` | `int` | Starting HP. |
+| `class_dice`, `satchel_dice` | `DiceGroupData` | The class dice group and the starting Satchel. |
+| `tray_size` | `int` | Tray size override (0 uses the rules value). |
+| `gauge` | `GaugeData` | Optional class gauge. |
+| `push_immune`, `canal_walker` | `bool` | Class trait flags. |
+| `hand_size` | `int` | Number of hand slots (4–6). |
+| `keepsakes` | `Array[CardData]` | Up to 2 cards that always return to their own slot. |
+| `deck` | `Array[CardData]` | The starting deck the other slots draw from. |
+
+### GaugeData
+
+`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and the damage dealt when the gauge is full.
+
+## Elements, statuses and combos
+
+- **ElementData** (`data/elements/`): `status` (the status the element applies), `ally_heal` and `ally_rind` (the effect on an ally hero instead).
+- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell, and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction, cooldown speed, heal per Bell, damage dealt bonus and terrain rules. Each flag is documented in the script.
+- **ComboData** (`data/combos/`): `element_a`, `element_b`, `keeps` (statuses left after the combo) and `effects`.
+
+## Enemies, summons and encounters
+
+- **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`.
+- **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `elite`, `intent` and `snap_intent`.
+- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap` and an optional `intent`.
+- **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elite_from_players`, and the `arenas` it can use.
+- **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `wellsprings`, `hero_spawns` and `monster_spawns`.
+- **ModifierData** (`data/modifiers/`): `kind` (`OMEN`, `EASING`, `BURDEN`, `BOON`), `reward_percent`, and the rule overrides it applies (Bell length, game speed, cooldown percent, max HP percent, revive rules, friendly damage and others).
+
+## Between-fight decks
+
+`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and Satchel die swaps go through it.
 
 ## Tests
 
-`tests/unit/test_data_resources.gd` loads the sample files and checks their fields, and loads every `.tres` in `data/dice/` and `data/cards/` so a broken content file fails CI.
+`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter.

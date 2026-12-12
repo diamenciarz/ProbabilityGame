@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_w07nu"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_xtapd"]
+
+[sub_resource type="Resource" id="Resource_elotp"]
+script = ExtResource("1_w07nu")
+id = &"lamprey_lunge"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+damage = 4
+push = 1
+
+[resource]
+script = ExtResource("2_xtapd")
+id = &"lamprey"
+display_name = "Lamprey"
+max_hp = 14
+threat = 3
+move = 2
+canal_born = true
+intent = SubResource("Resource_elotp")

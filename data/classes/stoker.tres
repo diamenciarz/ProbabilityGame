@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Script" path="res://core/data/class_data.gd" id="1_class"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_card"]
+[ext_resource type="Script" path="res://core/data/gauge_data.gd" id="3_gauge"]
+[ext_resource type="Resource" path="res://data/dice_groups/firebox.tres" id="4_firebox"]
+[ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="5_satchel"]
+[ext_resource type="Resource" path="res://data/cards/shovel.tres" id="6_shovel"]
+[ext_resource type="Resource" path="res://data/cards/blow_the_valve.tres" id="7_valve"]
+[ext_resource type="Resource" path="res://data/cards/banked_coals.tres" id="8_coals"]
+[ext_resource type="Resource" path="res://data/cards/jab.tres" id="9_jab"]
+[ext_resource type="Resource" path="res://data/cards/brace.tres" id="10_brace"]
+[ext_resource type="Resource" path="res://data/cards/construct.tres" id="11_construct"]
+[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="12_lunge"]
+[ext_resource type="Resource" path="res://data/cards/heavy_swing.tres" id="13_swing"]
+[ext_resource type="Resource" path="res://data/cards/keen_eye.tres" id="15_eye"]
+[ext_resource type="Resource" path="res://data/cards/brass_hound.tres" id="16_hound"]
+
+[sub_resource type="Resource" id="Resource_boiler"]
+script = ExtResource("3_gauge")
+id = &"boiler"
+display_name = "Boiler"
+per_damage_taken = 1
+per_crack = 2
+cracks_skip_backlash = true
+at_max_adjacent_damage = 6
+at_max_self_damage = 3
+
+[resource]
+script = ExtResource("1_class")
+id = &"stoker"
+display_name = "Stoker"
+max_hp = 28
+class_dice = ExtResource("4_firebox")
+satchel_dice = ExtResource("5_satchel")
+gauge = SubResource("Resource_boiler")
+hand_size = 4
+keepsakes = Array[ExtResource("2_card")]([ExtResource("6_shovel"), ExtResource("7_valve")])
+deck = Array[ExtResource("2_card")]([ExtResource("8_coals"), ExtResource("8_coals"), ExtResource("9_jab"), ExtResource("9_jab"), ExtResource("12_lunge"), ExtResource("10_brace"), ExtResource("11_construct"), ExtResource("13_swing"), ExtResource("15_eye"), ExtResource("16_hound")])

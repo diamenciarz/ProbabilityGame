@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ElementData" format=3]
+
+[ext_resource type="Script" path="res://core/data/element_data.gd" id="1_aext6"]
+[ext_resource type="Resource" path="res://data/statuses/exposed.tres" id="2_lylay"]
+
+[resource]
+script = ExtResource("1_aext6")
+id = &"gaslight"
+display_name = "Gaslight"
+status = ExtResource("2_lylay")

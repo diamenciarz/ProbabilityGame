@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_4e6fg"]
+[ext_resource type="Script" path="res://core/data/combo_data.gd" id="2_3xvnr"]
+
+[sub_resource type="Resource" id="Resource_3gdl3"]
+script = ExtResource("1_4e6fg")
+kind = 8
+amount = 3
+status = &"corroded"
+
+[sub_resource type="Resource" id="Resource_0kqaa"]
+script = ExtResource("1_4e6fg")
+kind = 9
+amount = 1
+status = &"curdled"
+
+[resource]
+script = ExtResource("2_3xvnr")
+id = &"blue_vein"
+display_name = "Blue Vein"
+element_a = &"cheese"
+element_b = &"rust"
+keeps = Array[StringName]([&"curdled"])
+effects = Array[ExtResource("1_4e6fg")]([SubResource("Resource_3gdl3"), SubResource("Resource_0kqaa")])

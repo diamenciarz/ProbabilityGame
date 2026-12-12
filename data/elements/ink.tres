@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ElementData" format=3]
+
+[ext_resource type="Script" path="res://core/data/element_data.gd" id="1_lkygb"]
+[ext_resource type="Resource" path="res://data/statuses/blotted.tres" id="2_kmjpo"]
+
+[resource]
+script = ExtResource("1_lkygb")
+id = &"ink"
+display_name = "Ink"
+status = ExtResource("2_kmjpo")

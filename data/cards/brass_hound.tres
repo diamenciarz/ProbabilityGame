@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_48tve"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_uocsf"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_v5qsw"]
+[ext_resource type="Resource" path="res://data/summons/brass_hound.tres" id="4_jvrqc"]
+
+[resource]
+script = ExtResource("2_uocsf")
+id = &"brass_hound"
+display_name = "Brass Hound"
+description = "Summon, 8 HP, 3 Bells; each Bell move 2 and 3 damage to 1 adjacent monster."
+group = 2
+cooldown_seconds = 10.0
+target = 6
+summon = ExtResource("4_jvrqc")

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ElementData" format=3]
+
+[ext_resource type="Script" path="res://core/data/element_data.gd" id="1_s50yp"]
+[ext_resource type="Resource" path="res://data/statuses/lulled.tres" id="2_rakfu"]
+
+[resource]
+script = ExtResource("1_s50yp")
+id = &"milk"
+display_name = "Milk"
+status = ExtResource("2_rakfu")
+ally_heal = 2

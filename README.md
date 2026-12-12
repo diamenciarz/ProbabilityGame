@@ -98,6 +98,7 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 
 **Both classes and the fight**
 
+- **Difficulty**: fights feel easy for now on purpose, until the missing signature cards and the anti-spam rules (Dread intents, Guards, drawbacks) are in the core.
 - **Enemies**: Dread intents (Stagger, Brace) and the Riposte and Barnacle guards are not in the core yet, so no enemy uses them.
 - **Sockets** are filled by the core's auto-fill rule (core rules 5.3); the faces a card will use are ringed in the Tray while you aim. Picking faces by hand is not in the slice.
 - **Drawback preview** while aiming (the slot a Jam would lock, the faces a Spoil would take) is not shown yet.

@@ -5,6 +5,11 @@ extends MenuScreen
 
 func build() -> void:
 	var c: VBoxContainer = layout("Play")
+	c.add_child(_option("Standard fight", "One fight against the standard encounter, then back to the menu.", func() -> void:
+		app.session.start_lobby(app.settings.get_string("network", "player_name"))
+		app.session.hosting = true
+		app.session.quick_fight = true
+		app.push(&"class_select")))
 	c.add_child(_option("Campaign", "Pick a save slot, then a night on the city map.", func() -> void:
 		app.session.hosting = true
 		app.session.mode = MenuSession.Mode.CAMPAIGN

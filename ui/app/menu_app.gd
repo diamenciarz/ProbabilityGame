@@ -28,7 +28,8 @@ const SCREENS: Dictionary = {
 	&"lobby": "res://ui/screens/lobby_screen.gd",
 	&"class_select": "res://ui/screens/class_select_screen.gd",
 	&"deck_view": "res://ui/screens/deck_view_screen.gd",
-	&"fight": "res://ui/screens/fight_placeholder_screen.gd",
+	&"fight": "res://ui/screens/fight_screen.gd",
+	&"fight_result": "res://ui/screens/fight_result_screen.gd",
 	&"reward_pick": "res://ui/screens/reward_pick_screen.gd",
 	&"workshop": "res://ui/screens/workshop_screen.gd",
 	&"night_summary": "res://ui/screens/night_summary_screen.gd",
@@ -91,7 +92,7 @@ func _ready() -> void:
 			_confirm_action.call())
 	add_child(_confirm)
 	_update_prompts()
-	if auto_start:
+	if auto_start and not FightLauncher.start_from_cmdline(self):
 		push(&"title")
 
 

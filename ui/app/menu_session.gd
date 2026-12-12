@@ -26,6 +26,10 @@ var pause_requests: bool = false
 var chat: PackedStringArray = PackedStringArray()
 
 var chosen_class: ClassData
+## True for Play > Standard fight: one fight, then back to the menu.
+var quick_fight: bool = false
+## Seed for the next fight (-1 = a new random seed each fight).
+var fight_seed: int = -1
 var run_deck: RunDeck
 ## Fights finished this night (1-based number of the last one).
 var fight_number: int = 0

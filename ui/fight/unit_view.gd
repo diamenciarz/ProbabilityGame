@@ -4,8 +4,8 @@ extends Node2D
 ## player ring, HP bar, Ward and statuses. It only shows state the Battle
 ## already has and plays animations the fight screen asks for.
 
-const BAR_WIDTH: float = 84.0
-const BAR_Y: float = -164.0
+const BAR_WIDTH: float = 100.0
+const BAR_Y: float = -168.0
 ## Height of the drawn shape when there is no sprite.
 const SHAPE_HEIGHT: float = 120.0
 
@@ -143,17 +143,19 @@ func _draw() -> void:
 		sprite.modulate = Color(0.6, 0.6, 0.6) if downed else Color.WHITE
 	# HP bar.
 	var frac: float = float(hp) / float(maxi(max_hp, 1))
-	var bar: Rect2 = Rect2(-BAR_WIDTH / 2.0, BAR_Y, BAR_WIDTH, 9.0)
-	draw_rect(bar.grow(2.0), FightPalette.INK)
+	var bar: Rect2 = Rect2(-BAR_WIDTH / 2.0, BAR_Y, BAR_WIDTH, 12.0)
+	draw_rect(bar.grow(3.0), FightPalette.INK)
 	var fill_col: Color = FightPalette.HEAL if is_hero or is_summon else FightPalette.HOSTILE
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), fill_col)
 	var font: Font = ThemeDB.fallback_font
 	var text: String = "%d/%d" % [hp, max_hp]
 	if ward > 0:
 		text += "  +%d Ward" % ward
-	draw_string(font, Vector2(-BAR_WIDTH / 2.0, BAR_Y - 6.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, FightPalette.BONE)
+	draw_string_outline(font, Vector2(-BAR_WIDTH, BAR_Y - 8.0), text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 26, 6, FightPalette.INK)
+	draw_string(font, Vector2(-BAR_WIDTH, BAR_Y - 8.0), text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 26, FightPalette.BONE)
 	if not status_text.is_empty():
-		draw_string(font, Vector2(-BAR_WIDTH, 26.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 15, FightPalette.LAMP)
+		draw_string_outline(font, Vector2(-BAR_WIDTH * 1.2, 34.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.4, 22, 6, FightPalette.INK)
+		draw_string(font, Vector2(-BAR_WIDTH * 1.2, 34.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.4, 22, FightPalette.LAMP)
 	if downed:
 		draw_string(font, Vector2(-BAR_WIDTH, -60.0), "DOWNED", HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 22, FightPalette.HOSTILE)
 
@@ -179,4 +181,4 @@ func _draw_shape() -> void:
 	else:
 		draw_rect(Rect2(-28, -60, 56, 56), col.darkened(0.5))
 		draw_rect(Rect2(-28, -60, 56, 56), col, false, 3.0)
-	draw_string(ThemeDB.fallback_font, Vector2(-80, 20), title, HORIZONTAL_ALIGNMENT_CENTER, 160.0, 15, FightPalette.BONE)
+	draw_string(ThemeDB.fallback_font, Vector2(-90, 24), title, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 20, FightPalette.BONE)

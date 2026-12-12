@@ -1,0 +1,86 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/droplet.svg" id="tx_droplet"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/streak.svg" id="tx_streak"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.2275, 0.2902, 0.6039, 1, 0.149, 0.1686, 0.3686, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.149, 0.1686, 0.3686, 0.9, 0.0549, 0.07843, 0.1255, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_5"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.902, 0.8784, 0.8235, 1, 0.902, 0.8784, 0.8235, 0)
+
+[node name="Substitution" type="Node2D"]
+
+[node name="Ink" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 14
+lifetime = 0.45
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_droplet")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 400)
+initial_velocity_min = 160
+initial_velocity_max = 260
+scale_amount_min = 0.5
+scale_amount_max = 1
+color_ramp = SubResource("grad_1")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Blot" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 6
+lifetime = 0.6
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 20
+initial_velocity_max = 60
+scale_amount_min = 1
+scale_amount_max = 1.6
+color_ramp = SubResource("grad_3")
+emission_shape = 1
+emission_sphere_radius = 18
+angular_velocity_min = -60
+angular_velocity_max = 60
+scale_amount_curve = SubResource("curve_4")
+
+[node name="Quill" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 6
+lifetime = 0.3
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_streak")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 220
+initial_velocity_max = 300
+scale_amount_min = 0.6
+scale_amount_max = 1
+color_ramp = SubResource("grad_5")
+particle_flag_align_y = true

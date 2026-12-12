@@ -1,0 +1,60 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/star4.svg" id="tx_star4"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/spark.svg" id="tx_spark"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(0.902, 0.8784, 0.8235, 1, 0.902, 0.8784, 0.8235, 1, 0.902, 0.8784, 0.8235, 0)
+
+[sub_resource type="Gradient" id="grad_2"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.898, 0.2824, 0.302, 1, 0.898, 0.2824, 0.302, 0)
+
+[sub_resource type="Curve" id="curve_3"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Staggered" type="Node2D"]
+
+[node name="Daze" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 6
+lifetime = 0.9
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_star4")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, -20)
+initial_velocity_min = 0
+initial_velocity_max = 0
+scale_amount_min = 0.5
+scale_amount_max = 0.7
+color_ramp = SubResource("grad_1")
+emission_shape = 1
+emission_sphere_radius = 36
+angular_velocity_min = 180
+angular_velocity_max = 240
+
+[node name="Crack" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.3
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_spark")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 200
+initial_velocity_max = 280
+scale_amount_min = 0.4
+scale_amount_max = 0.7
+color_ramp = SubResource("grad_2")
+damping_min = 400
+damping_max = 500
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_3")

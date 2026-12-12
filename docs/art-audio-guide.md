@@ -217,9 +217,8 @@ Mix: telegraph ticks, the Bell and cooldown-ready cues always sit above combat n
 - **Audio:** procedural or code-generated SFX (for example Python synthesis) where it reaches the bar, recorded or licensed sounds where it does not. Music stems as OGG, SFX as WAV.
 - **Formats and paths:** PNG at 2× on a 256 × 296 canvas per hex footprint, anchored at the hex centre, in `res://assets/<type>/` (`sprites/`, `tiles/`, `ui/`, `sfx/`, `music/`). Scenes are `.tscn`.
 - **Rendering from events:** visuals and sounds react to simulation events (roll, hit, status, combo, intent declared, intent resolved, Bell). Effects never change game state.
-- **Outside services:** for AI image generation or an illustrator, Claude proposes one or two options to Stan with price and commercial licence terms. No sign-up or payment without Stan's yes.
+- **Outside services:** whether to pay for AI image generation (or an illustrator) is decided after a playable slice exists. Until then, placeholder and concept art comes from free sources or from Claude. When the choice comes up, Claude proposes one or two options to Stan with price and commercial licence terms. No sign-up or payment without Stan's yes.
 
 ## 13. Open questions for Stan
 
-- Which source produces the painterly raster art: an AI image service (and which), or an illustrator?
 - Player ring colours: accept a colour-blind pass that replaces the purple ring and moves the blue ring away from Signal teal?

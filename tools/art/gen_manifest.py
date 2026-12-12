@@ -11,8 +11,10 @@ from pathlib import Path
 
 from svgkit import ROOT
 
-HEROES = ["stoker", "kitchen_witch", "affineur"]
-ENEMIES = ["spawnling", "drowned_citizen", "lamprey", "choir_singer", "bell_jar_abbess"]
+HEROES = ["stoker", "kitchen_witch", "affineur", "bellringer", "lamplighter", "lockkeeper", "notary_of_the_deep",
+          "scrap_shepherd", "the_half_drowned", "underwriter"]
+ENEMIES = ["spawnling", "drowned_citizen", "lamprey", "choir_singer", "bell_jar_abbess", "dredger"]
+SUMMONS = ["lamp", "tin_lamb", "rusted_lock_gate", "cheese_wheel"]
 ANIM_EVENT = {
     "idle": "Default loop (4 fps)",
     "move": "Unit moves a hex or slides (8 fps loop)",
@@ -60,7 +62,116 @@ SFX_EVENT = {
     "enemy_telegraph_warn": "Last 1 s before an intent resolves", "enemy_strike": "Enemy intent resolves",
     "hero_hurt": "Hero takes damage", "enemy_death": "Enemy dies", "bell_toll": "Every Bell (4 s)",
     "win_sting": "Fight won", "lose_sting": "Fight lost", "volley_x2": "Volley reaches x2", "volley_x3": "Volley reaches x3 or more",
+    "dread_warn": "Dread intent declared, and again in its last 1 s (low drum)", "dread_impact": "Dread intent resolves",
 }
+
+
+MOVE_EVENT = {
+    "butter_glide": "Kitchen Witch, Butter Glide: butter splat where the trail is laid (the glide uses `vfx/butter_glide.tscn`)",
+    "wick_jump": "Lamplighter, Wick Jump: flame vanish at the start hex",
+    "wick_jump_flash": "Wick Jump: flame flash on each hex of the crossed line",
+    "wick_jump_arrive": "Wick Jump: landing beside the lamp",
+    "lock_swim": "Lockkeeper, Lock Swim: dive splash (canal); on the street use `vfx/step_dust.tscn`",
+    "lock_swim_arrive": "Lock Swim: surface splash at the end hex",
+    "substitution": "Notary, Substitution: ink swap, one at each of the two hexes",
+    "carry_on_the_peal": "Bellringer, Carry on the Peal: chime ring at the feet (off the beat, 1 hex)",
+    "carry_on_the_peal_beat": "Carry on the Peal on the beat (up to 3 hexes): gold ring and a wake",
+    "steam_dash": "Stoker, Steam Dash: valve burst at the start hex",
+    "steam_dash_trail": "Steam Dash: steam trail while dashing",
+    "steam_dash_hit": "Steam Dash: scald on each unit passed through",
+    "ride_the_wheel": "Affineur, Ride the Wheel: crumbs kicked up at the start",
+    "ride_the_wheel_trail": "Ride the Wheel: crumb streak while riding",
+    "ride_the_wheel_hit": "Ride the Wheel: the wheel strikes something",
+    "shepherds_crook": "Scrap Shepherd, Shepherd's Crook: tin swap, one at each of the two hexes",
+    "hedged_leap": "Underwriter, Hedged Leap: coin glint at take-off",
+    "hedged_leap_arrive": "Hedged Leap: landing (on the target hex, or the neighbour the coin chose)",
+    "drag_under": "Half-Drowned, Drag Under: sink into an ink swirl",
+    "drag_under_arrive": "Drag Under: surface by the canal or the Proving unit",
+}
+MOVE_OVERLAY = {
+    "move_path_hex": "Line Moves (Steam Dash, Butter Glide, Lock Swim, Ride the Wheel): each hex of the path; chevrons face east, rotate to the direction",
+    "move_path_end": "Line Moves: the end hex",
+    "move_hit_hex": "Hexes the Move will damage (Steam Dash, Wick Jump flash, Ride the Wheel); add `ally_danger_hex_outline.svg` on allies",
+    "move_jump_target": "Jump Moves (Wick Jump, Hedged Leap, Drag Under): the chosen destination",
+    "move_leap_scatter": "Hedged Leap: each neighbour the coin toss can slip her to",
+    "move_lamp_anchor": "Wick Jump: lamps that can be jumped to",
+    "move_swap_end": "Swap Moves (Substitution, Shepherd's Crook): both hexes",
+    "move_swap_link": "Swap Moves: tileable link texture for a Line2D between the two hexes (texture_mode tile)",
+    "move_reach_hex": "Step-like reach (Bellringer off the beat, Lock Swim on the street)",
+    "move_reach_hex_beat": "Bellringer reach on the beat (1 s after a Bell)",
+}
+DREAD_EVENT = {
+    "dread_hex_outline": "Dread intent: on each hex, over the normal outline, from `TELEGRAPH_STARTED` (detail has dread)",
+    "dread_hex_fill": "Dread intent: over the normal fill, grows 0 to 1 with it",
+    "dread_badge": "Dread order badge (skull); the order number is a Label on top",
+    "dread_marked_flower7_outline": "Pre-composed Dread marked flower (Undertow, Abbess flower, Leviathan Surge), anchor included",
+    "dread_marked_flower7_fill": "Pre-composed Dread flower fill",
+    "dread_warning_ring_under": "Dread countdown ring track (toothed)",
+    "dread_warning_ring_fill": "Dread countdown ring fill (radial TextureProgressBar)",
+}
+ICON_EVENT = {
+    "guard_riposte": "Riposte guard over the monster (`RIPOSTE_RAISED` until the next Bell)",
+    "guard_barnacle": "Barnacle guard over the monster; draw the shell value as a Label in the dark window",
+    "guard_reflect": "While aiming at a guarded monster: beside the red reflected damage",
+    "status_staggered": "Hero is Staggered (`STAGGERED`)",
+    "status_braced": "Hero braced a Dread hit (`BRACED`)",
+}
+GUARD_EVENT = {
+    "riposte_aura": "Ground aura under a monster in Riposte (hex centre)",
+    "barnacle_aura": "Ground aura under a monster with a Barnacle shell (hex centre)",
+    "riposte_raise": "`RIPOSTE_RAISED`: blades cross over the monster (origin at the feet)",
+    "riposte_parry": "`PARRIED`: counter-flash; sparks fly towards -x, rotate to face the hitter",
+    "barnacle_absorb": "`SHELL_ABSORBED`: chips and a reflected sting towards -x",
+    "barnacle_break": "`SHELL_BROKEN`: the whole shell bursts",
+    "dread_impact": "Dread intent resolves: heavy shockwave on each hit hex",
+    "staggered": "`STAGGERED`: daze over the hero",
+    "braced": "`BRACED`: shield flash on the hero",
+}
+HUD_EVENT = {
+    "drawback_badge": "Corner badge on any card with a drawback",
+    "drawback_self_hex": "While aiming: hexes where the drawback hurts you (e.g. a Kick path into danger)",
+    "drawback_ally_hex": "While aiming: allies the card or its drawback would hit",
+    "drawback_kick_landing": "While aiming: the hex a Kick would land you on",
+    "drawback_jam_slot": "While aiming: overlay on the hand slot a Jam would lock (sized like `hand_slot_frame.svg`)",
+    "drawback_spoil_face": "While aiming: each Tray face a Spoil would discard (sized like `tray_face_frame.svg`)",
+}
+SFX_SUB = {
+    "moves": "Class Move resolves (one per Move; `carry_on_the_peal_beat` on the beat)",
+    "dread/stagger": "`STAGGERED`", "dread/brace": "`BRACED`",
+    "guards/riposte_raise": "`RIPOSTE_RAISED`", "guards/riposte_parry": "`PARRIED`",
+    "guards/barnacle_absorb": "`SHELL_ABSORBED`", "guards/barnacle_break": "`SHELL_BROKEN`",
+}
+
+
+def extra_rows() -> list[str]:
+    L = []
+    for p in sorted((ROOT / "assets/vfx/moves").glob("*.tscn")):
+        L.append(f"| `res://assets/vfx/moves/{p.name}` | Scene (CPUParticles2D) | about 1× hex | origin | {MOVE_EVENT[p.stem]} |")
+    for p in sorted((ROOT / "assets/sfx/moves").glob("*.wav")):
+        L.append(f"| `res://assets/sfx/moves/{p.name}` | WAV, {wav_len(p)} | - | - | {SFX_SUB['moves']}: {p.stem.replace('_', ' ')} |")
+    for p in sorted((ROOT / "assets/ui/telegraphs/moves").glob("*.svg")):
+        piv = "hex centre (128, 148)" if svg_size(p) == "256 × 296" else "left edge, centre line"
+        L.append(f"| `res://assets/ui/telegraphs/moves/{p.name}` | SVG | {svg_size(p)} | {piv} | {MOVE_OVERLAY[p.stem]} |")
+    for p in sorted((ROOT / "assets/ui/telegraphs/dread").glob("*.svg")):
+        piv = "hex centre (128, 148)" if svg_size(p) == "256 × 296" else ("axial (0, 0), see note" if "flower" in p.stem else "centre")
+        L.append(f"| `res://assets/ui/telegraphs/dread/{p.name}` | SVG | {svg_size(p)} | {piv} | {DREAD_EVENT[p.stem]} |")
+    L.append("| `res://assets/ui/telegraphs/dread/dread_pulse.tscn` | Scene (Sprite2D + looping AnimationPlayer) | 1× hex | hex centre | Last 1 s of a Dread intent: on each hex, 2 pulses a second |")
+    for stem, ev in ICON_EVENT.items():
+        L.append(f"| `res://assets/ui/icons/{stem}.svg` | SVG | 64 × 64 | centre | {ev} |")
+    for folder in ("guards", "dread"):
+        for p in sorted((ROOT / f"assets/vfx/{folder}").glob("*")):
+            if p.suffix == ".svg":
+                L.append(f"| `res://assets/vfx/{folder}/{p.name}` | SVG | {svg_size(p)} | hex centre (128, 148) | {GUARD_EVENT[p.stem]} |")
+            elif p.suffix == ".tscn":
+                L.append(f"| `res://assets/vfx/{folder}/{p.name}` | Scene (CPUParticles2D) | about 1× hex | origin | {GUARD_EVENT[p.stem]} |")
+    for folder in ("dread", "guards"):
+        for p in sorted((ROOT / f"assets/sfx/{folder}").glob("*.wav")):
+            L.append(f"| `res://assets/sfx/{folder}/{p.name}` | WAV, {wav_len(p)} | - | - | {SFX_SUB[f'{folder}/{p.stem}']} |")
+    for p in sorted((ROOT / "assets/ui/hud").glob("drawback_*.svg")):
+        kw = p.stem.removeprefix("drawback_icon_")
+        ev = HUD_EVENT.get(p.stem, f"Keyword icon on the card frame and in the aiming preview: {kw.capitalize()}")
+        L.append(f"| `res://assets/ui/hud/{p.name}` | SVG | {svg_size(p)} | centre | {ev} |")
+    return L
 
 
 def svg_size(p: Path) -> str:
@@ -74,8 +185,8 @@ def wav_len(p: Path) -> str:
 
 
 def main() -> None:
-    L = ["# Asset manifest: playable slice placeholders", "",
-         "Every placeholder asset for the first playable slice, with the event that should trigger it. "
+    L = ["# Asset manifest: placeholder art and sound", "",
+         "Every placeholder asset (all ten classes, the enemies, Move summons, class Moves, Dread intents, guards and card drawbacks), with the event that should trigger it. "
          "All art is placeholder and generated by scripts in `tools/art/` (see the [art and audio guide](../art-audio-guide.md#14-placeholder-slice-assets)).", "",
          "## Conventions", "",
          "- **Sprites** are PNG at 2× on a 256 × 296 canvas. The feet are at (128, 232) in every frame. Use an `AnimatedSprite2D` with `centered = true`, "
@@ -88,10 +199,13 @@ def main() -> None:
          "(the monster's hex for Aimed shapes, the anchor hex for Marked ones). Offsets match `IntentData.offsets` facing east.",
          "- **VFX** scenes are `CPUParticles2D` (GL Compatibility safe), with no scripts. One-shot effects emit when added to the tree; free them after about 1 s. "
          "Trail effects (`dash_trail`, `butter_glide`, `enemy_skid`) emit while `emitting` is true and use world coordinates.",
+         "- **Summons and objects** (`sprites/summons/`) use the hero sprite conventions: same canvas, feet and five animations. For objects that never walk (lamp, gate), `move` is a short shudder.",
+         "- **Move effects** (`vfx/moves/<move_id>.tscn`) play at the hero's start hex when the Move resolves. Variants: `_arrive` at the end hex, `_trail` while moving (emits while `emitting` is true, world coordinates), `_hit` or `_flash` on each unit or hex the Move hits, `_beat` for the Bellringer's on-beat version. Line effects face east (+x): rotate the node to the move direction. Swaps (Substitution, Shepherd's Crook) play the same scene at both hexes.",
+         "- **Dread overlays** (`ui/telegraphs/dread/`) draw ON TOP of the normal aimed or marked hex files, so the anchor colour still shows: a heavier triple band with inward teeth, a cross-hatch fill and a skull badge. Dread never relies on hue alone.",
          "- **SFX** are 44.1 kHz 16-bit mono WAV. Put the Bell toll, telegraph warning and cooldown cues on a bus that sits above combat noise (guide section 11).", ""]
 
     L += ["## Files", "", "| File | Type | Size | Pivot | Used for |", "|---|---|---|---|---|"]
-    for group, names in (("heroes", HEROES), ("enemies", ENEMIES)):
+    for group, names in (("heroes", HEROES), ("enemies", ENEMIES), ("summons", SUMMONS)):
         for n in names:
             d = f"assets/sprites/{group}/{n}"
             L.append(f"| `res://{d}/{n}_frames.tres` | SpriteFrames | 5 animations | feet (128, 232) | `AnimatedSprite2D.sprite_frames` for {n.replace('_', ' ')} |")
@@ -99,6 +213,7 @@ def main() -> None:
                 for fr in sorted((ROOT / d).glob(f"{n}_{anim}_*.png")):
                     k = fr.stem.rsplit("_", 1)[1]
                     L.append(f"| `res://{d}/{fr.name}` | PNG, {anim} frame {k} | 256 × 296 | feet (128, 232) | {ev} |")
+    L += extra_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
         stem = p.stem
         anchor = next((a for a in TEL_EVENT if stem.startswith(a)), None)
@@ -126,8 +241,9 @@ def main() -> None:
     for p in sorted((ROOT / "assets/sfx").glob("*.wav")):
         L.append(f"| `res://assets/sfx/{p.name}` | WAV, {wav_len(p)} | - | - | {SFX_EVENT[p.stem]} |")
     L += ["", "Shape origins (pixel position of axial (0, 0) in the 2× file): " + "; ".join(
-        f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×.", ""]
-    L += FIGHT_WIRING
+        f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. "
+          "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers.", ""]
+    L += FIGHT_WIRING + SIGNAL_WIRING
     (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
     print("manifest written")
 
@@ -166,6 +282,29 @@ FIGHT_WIRING = [
     "| HUD | `ui/hud/card_frame_arts.svg`, `card_frame_rites.svg`, `card_frame_calls.svg`, `hand_slot_empty.svg`, `bell_dial_frame.svg` |",
     "",
     "Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), the pre-composed shape telegraphs, `order_badge.svg`, `push_arrow.svg`, `warning_ring_*.svg` and the HUD art not listed above; the screen draws those parts itself.",
+    "",
+]
+
+
+# Events from the Moves, Dread and guards rules layers (core/battle) and the files for each.
+SIGNAL_WIRING = [
+    "## Moves, Dread, guards and drawbacks wiring", "",
+    "| Trigger (BattleEvent or state) | Files |",
+    "|---|---|",
+    "| `CLASS_MOVE` (key = move id, hexes = path) | `vfx/moves/<move id>.tscn` at the first hex, `sfx/moves/<move id>.wav`; `<move id>_trail.tscn` along the path where it exists; `<move id>_arrive.tscn` at the last hex where it exists; `wick_jump_flash.tscn` on each crossed hex; `steam_dash_hit.tscn` and `ride_the_wheel_hit.tscn` on each unit hit; `carry_on_the_peal_beat.tscn` and `.wav` instead when the Bellringer moves on the beat |",
+    "| `SWAPPED` (actor = hero, target = swapped unit, hexes = both hexes) | `vfx/moves/substitution.tscn` or `shepherds_crook.tscn` (by the hero's Move) at both hexes |",
+    "| Aiming a Move | `ui/telegraphs/moves/`: `move_path_hex` and `move_path_end` for line Moves, `move_jump_target` (plus `move_leap_scatter` on the neighbours for Hedged Leap and `move_lamp_anchor` on lamps for Wick Jump), `move_swap_end` and `move_swap_link` for swaps, `move_reach_hex` or `move_reach_hex_beat` for step-like reach, `move_hit_hex` where the Move will hit |",
+    "| `TELEGRAPH_STARTED` with dread in the detail | `ui/telegraphs/dread/dread_hex_outline.svg` and `dread_hex_fill.svg` over the normal hex files, `dread_badge.svg`, `dread_warning_ring_*`; `sfx/dread_warn.wav` |",
+    "| Last 1 s of a Dread intent | `ui/telegraphs/dread/dread_pulse.tscn` on each hex; `sfx/dread_warn.wav` |",
+    "| Dread intent resolves | `vfx/dread/dread_impact.tscn` on each hit hex; `sfx/dread_impact.wav` |",
+    "| `STAGGERED`, `BRACED` | `vfx/dread/staggered.tscn` or `braced.tscn`, `ui/icons/status_staggered.svg` or `status_braced.svg`, `sfx/dread/stagger.wav` or `brace.wav` |",
+    "| `RIPOSTE_RAISED` until the next Bell | `ui/icons/guard_riposte.svg` over the monster, `vfx/guards/riposte_aura.svg` under it, `vfx/guards/riposte_raise.tscn`, `sfx/guards/riposte_raise.wav` |",
+    "| `PARRIED` | `vfx/guards/riposte_parry.tscn` turned towards the hitter, `sfx/guards/riposte_parry.wav` |",
+    "| Barnacle shell up | `ui/icons/guard_barnacle.svg` (value as a Label), `vfx/guards/barnacle_aura.svg` |",
+    "| `SHELL_ABSORBED`, `SHELL_BROKEN` | `vfx/guards/barnacle_absorb.tscn` or `barnacle_break.tscn`, `sfx/guards/barnacle_absorb.wav` or `barnacle_break.wav` |",
+    "| Aiming at a guarded monster | `ui/icons/guard_reflect.svg` beside the reflected damage in Hostile red |",
+    "| Card with a drawback | `ui/hud/drawback_badge.svg` on the frame and `drawback_icon_<keyword>.svg` per drawback |",
+    "| Aiming a card with a drawback | `ui/hud/drawback_self_hex.svg`, `drawback_ally_hex.svg`, `drawback_kick_landing.svg`, `drawback_jam_slot.svg`, `drawback_spoil_face.svg` |",
     "",
 ]
 

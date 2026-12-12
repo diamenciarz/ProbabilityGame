@@ -1,0 +1,100 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/droplet.svg" id="tx_droplet"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/streak.svg" id="tx_streak"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/ring.svg" id="tx_ring"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.902, 0.8784, 0.8235, 1, 0.1647, 0.1843, 0.3529, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.349, 0.3843, 0.1647, 1, 0.1176, 0.1647, 0.1333, 0)
+
+[sub_resource type="Animation" id="anim_4"]
+resource_name = "surface"
+length = 0.45
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Ring:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.2, 0.2), Vector2(1.1, 1.1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Ring:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.2275, 0.2471, 0.4706, 1), Color(0.2275, 0.2471, 0.4706, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_5"]
+_data = {
+&"surface": SubResource("anim_4")
+}
+
+[node name="DragUnderArrive" type="Node2D"]
+
+[node name="Splash" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_droplet")
+direction = Vector2(0, -1)
+spread = 40
+gravity = Vector2(0, 700)
+initial_velocity_min = 220
+initial_velocity_max = 320
+scale_amount_min = 0.5
+scale_amount_max = 0.9
+color_ramp = SubResource("grad_1")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Weed" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 6
+lifetime = 0.6
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_streak")
+direction = Vector2(0, -1)
+spread = 50
+gravity = Vector2(0, 300)
+initial_velocity_min = 120
+initial_velocity_max = 200
+scale_amount_min = 0.5
+scale_amount_max = 0.8
+color_ramp = SubResource("grad_3")
+particle_flag_align_y = true
+
+[node name="Ring" type="Sprite2D" parent="."]
+texture = ExtResource("tx_ring")
+scale = Vector2(0.2, 0.2)
+modulate = Color(0.2275, 0.2471, 0.4706, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib_5")
+}
+autoplay = &"surface"

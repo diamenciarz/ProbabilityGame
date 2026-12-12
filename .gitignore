@@ -7,3 +7,6 @@ export_presets.cfg
 # OS
 .DS_Store
 Thumbs.db
+# Local test and sim output
+/sim_out/
+*.sim.json

@@ -23,7 +23,7 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 ## Progression
 
 - **Permanent unlocks.** Heroes earn Renown across all nights. Renown unlocks new cards into each class's pool and new Satchel dice, permanently. The game suggests a Fathom from the party's average Renown.
-- **A draft each night.** Each night starts from the class's starter draw piles. After every fight, each hero drafts cards and dice for the rest of that night (numbers in core rules section 16). Endless mode drafts the same way after every wave.
+- **A draft each night.** Each night starts from the class's starter deck. After every fight, each hero adds 1 of 3 new cards to their deck or takes a Satchel die, and Workshops let them remove or upgrade a card (numbers in core rules section 16). Endless mode drafts the same way after every wave.
 
 ## Player fantasy
 
@@ -40,7 +40,7 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 
 - Not an action game. There is no aiming skill, no dodge-roll, no twitch reflex test beyond acting within a 4-second window.
 - Not a puzzle game. No lever puzzles, keys or riddles. Every map is a fight.
-- Not a deck-cycling card game. Each card group is mostly a fixed core with a single draw slot; most variance comes from dice.
+- Not a hand-management game. Draws are automatic; in a fight the only card choice is which card in hand to play and when. Deck choices happen between fights.
 - Not built on fire, water, earth and air, and not built on fireballs and sword slashes.
 - Not a pause-and-plan tactics game. The host can pause at any time, but every number is balanced for play in real time.
 - Not grimdark misery. The city is worth saving and the heroes are funny people doing a terrible job.

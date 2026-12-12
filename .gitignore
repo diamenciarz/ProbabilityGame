@@ -10,3 +10,6 @@ Thumbs.db
 # Local test and sim output
 /sim_out/
 *.sim.json
+
+# Python bytecode
+__pycache__/

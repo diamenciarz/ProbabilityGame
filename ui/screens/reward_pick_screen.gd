@@ -14,8 +14,12 @@ func build() -> void:
 	var d: RunDeck = s.run_deck
 	var pool: Array[CardData] = []
 	for card: CardData in app.codex.cards:
-		var owner: ClassData = app.codex.owner_of(card.id)
-		if not app.codex.is_locked("card/" + card.id) and (owner == null or owner.id == d.class_data.id):
+		var owners: Array[ClassData] = app.codex.owners_of(card.id)
+		var mine: bool = owners.is_empty()
+		for o: ClassData in owners:
+			if o.id == d.class_data.id:
+				mine = true
+		if not app.codex.is_locked("card/" + card.id) and mine:
 			pool.append(card)
 	offers = d.draft_offer(pool, s.rng)
 	c.add_child(UiKit.header("Cards"))

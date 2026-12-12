@@ -56,7 +56,7 @@ var modifiers: Array[ModifierData] = []
 var lore: Array[LoreData] = []
 
 var _icons: Dictionary = {}           # category -> placeholder Texture2D
-var _card_owner: Dictionary = {}      # card id -> ClassData
+var _card_owners: Dictionary = {}     # card id -> Array[ClassData]
 var _class_elements: Dictionary = {}  # class id -> PackedStringArray
 var _card_elements: Dictionary = {}   # card id -> PackedStringArray
 
@@ -211,8 +211,24 @@ func find_class(id: StringName) -> ClassData:
 	return null
 
 
+## The class a card belongs to. A card shared by several classes reports a
+## starter class first, so starter decks stay Known.
 func owner_of(card_id: StringName) -> ClassData:
-	return _card_owner.get(card_id)
+	var list: Array[ClassData] = owners_of(card_id)
+	for c: ClassData in list:
+		if _is_starter_class(c):
+			return c
+	return list[0] if not list.is_empty() else null
+
+
+## Every class whose deck or keepsakes hold the card.
+func owners_of(card_id: StringName) -> Array[ClassData]:
+	var out: Array[ClassData] = []
+	var list: Array = _card_owners.get(card_id, [])
+	for c: Variant in list:
+		if c is ClassData:
+			out.append(c)
+	return out
 
 
 func elements_of_class(class_id: StringName) -> PackedStringArray:
@@ -237,8 +253,12 @@ func combos_for_elements(els: PackedStringArray) -> Array[ComboData]:
 func _derive() -> void:
 	for c: ClassData in classes:
 		for card: CardData in c.keepsakes + c.deck:
-			if card != null and not _card_owner.has(card.id):
-				_card_owner[card.id] = c
+			if card == null:
+				continue
+			var list: Array = _card_owners.get(card.id, [])
+			if not list.has(c):
+				list.append(c)
+			_card_owners[card.id] = list
 	for card: CardData in cards:
 		var els: PackedStringArray = PackedStringArray()
 		for e: EffectData in card.effects:
@@ -261,15 +281,13 @@ func _derive() -> void:
 		_class_elements[c.id] = els
 	# A plain [E] socket hits with whatever Essence the class rolls.
 	for card: CardData in cards:
-		var owner: ClassData = owner_of(card.id)
-		if owner == null:
-			continue
-		for s: SocketData in card.sockets:
-			if s.kind == SocketData.Kind.ESSENCE and s.element == &"" and s.apply_face_element:
-				var els: PackedStringArray = _card_elements[card.id]
-				for el: String in elements_of_class(owner.id):
-					_add_el(els, StringName(el))
-				_card_elements[card.id] = els
+		for owner: ClassData in owners_of(card.id):
+			for s: SocketData in card.sockets:
+				if s.kind == SocketData.Kind.ESSENCE and s.element == &"" and s.apply_face_element:
+					var els: PackedStringArray = _card_elements[card.id]
+					for el: String in elements_of_class(owner.id):
+						_add_el(els, StringName(el))
+					_card_elements[card.id] = els
 
 
 static func _add_el(els: PackedStringArray, el: StringName) -> void:
@@ -446,10 +464,11 @@ func _card_entry(card: CardData) -> CodexEntry:
 		var window: float = rules.volley_window_seconds if rules != null else 1.5
 		e.rules.append("Volley: can join a Volley (your Arts and Calls hitting a shared unit within %s s)." % _num(window))
 	if owner != null:
-		e.add_link("Class", "class/" + owner.id)
 		e.sort_class = owner.display_name
-		e.add_facet("Class", owner.display_name)
-		e.add_facet("Keepsake", "Keepsake" if owner.keepsakes.has(card) else "Deck card")
+	for c: ClassData in owners_of(card.id):
+		e.add_link("Class" if owners_of(card.id).size() == 1 else "Classes", "class/" + c.id)
+		e.add_facet("Class", c.display_name)
+		e.add_facet("Keepsake", "Keepsake" if c.keepsakes.has(card) else "Deck card")
 	e.add_facet("Category", group_name)
 	var els: PackedStringArray = elements_of_card(card.id)
 	for el: String in els:

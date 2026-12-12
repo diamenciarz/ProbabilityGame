@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="1_x"]
+[ext_resource type="Resource" path="res://data/statuses/let_it_in.tres" id="2_x"]
+
+[resource]
+script = ExtResource("1_x")
+id = &"let_it_in"
+display_name = "Let It In"
+description = "2 Bells: +2 Corruption; your hits apply Proving 1; heal 1 for each Proving death within 2."
+group = 1
+cooldown_seconds = 10.0
+target = 0
+range_hexes = 0
+rite_status = ExtResource("2_x")
+duration_bells = 2

@@ -1,0 +1,11 @@
+[gd_resource type="LabelSettings" load_steps=2 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/atkinson_hyperlegible/AtkinsonHyperlegible-Bold.ttf" id="1_font"]
+
+[resource]
+font = ExtResource("1_font")
+font_size = 40
+font_color = Color(1, 1, 1, 1)
+outline_size = 10
+outline_color = Color(0.0549, 0.07843, 0.1255, 1)
+shadow_size = 0

@@ -50,6 +50,8 @@ enum Kind {
 @export var on_self: bool = false
 ## Skip this effect on units of the actor's own team.
 @export var monsters_only: bool = false
+## Skip this effect on units of the other team.
+@export var allies_only: bool = false
 ## PUSH: damage per hex the unit actually moves.
 @export var per_hex_damage: int = 0
 ## PUSH: a unit that is not Canal-born moved this many hexes or more is

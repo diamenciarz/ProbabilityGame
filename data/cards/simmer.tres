@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
+[ext_resource type="Resource" path="res://data/statuses/simmer.tres" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_x")
+kind = 1
+element = ""
+required = true
+
+[resource]
+script = ExtResource("2_x")
+id = &"simmer"
+display_name = "Simmer"
+description = "Needs [E]. Set a cauldron beside you for 3 Bells: each Bell, allies beside it heal 2 and gain one Essence face of the socketed element."
+group = 1
+cooldown_seconds = 10.0
+target = 0
+range_hexes = 0
+sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
+rite_status = ExtResource("3_x")
+duration_bells = 3

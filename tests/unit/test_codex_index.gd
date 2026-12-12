@@ -32,6 +32,9 @@ func test_every_content_resource_has_an_entry() -> void:
 	assert_eq(index.combos.size(), 13)
 	assert_eq(index.order.size(), total + 2, "every resource plus the combo grid and telegraph pages")
 	assert_not_null(index.rules)
+	assert_eq(index.classes.size(), 10, "all ten classes from data/classes")
+	for c: ClassData in index.classes:
+		assert_eq(index.get_entry("class/" + c.id).category, &"classes")
 	for key: String in ["card/amend_the_clause", "card/open_the_sluice", "card/adjust_the_odds"]:
 		assert_not_null(index.get_entry(key), "%s from the balance pass is listed" % key)
 

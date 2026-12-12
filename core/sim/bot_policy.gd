@@ -169,9 +169,14 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 		if not b.can_play(u, card):
 			continue
 		if card.group == CardData.Group.RITES:
-			if card.rite_status != null and u.has_status(card.rite_status.id):
+			if _rite_running(u, card):
 				continue
-			return [BattleCommand.play(b.tick, u.id, card.id, u.id)]
+			if card.target == CardData.Target.SELF:
+				return [BattleCommand.play(b.tick, u.id, card.id, u.id)]
+			var rite_plan: Array = _plan(b, u, card)
+			if not rite_plan.is_empty():
+				return [rite_plan[1]]
+			continue
 		ready.append(card)
 	if mode == "asap":
 		var all: Array[BattleCommand] = []
@@ -215,6 +220,19 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	if ready.size() < batch_cards and hand.locked_count() > 0 and not _telegraph_landing(b, u):
 		return []
 	return _volley(b, u, ready)
+
+
+func _tends_allies(card: CardData) -> bool:
+	return card.summon != null and (card.summon.bell_heal_adjacent_allies > 0 or card.summon.bell_faces_adjacent_heroes > 0)
+
+
+func _rite_running(u: Unit, card: CardData) -> bool:
+	if card.rite_status != null and u.has_status(card.rite_status.id):
+		return true
+	for rec: HeroState.RiteRecord in u.hero.rites:
+		if rec.card_id == card.id:
+			return true
+	return false
 
 
 ## True if a live intent covering the hero lands within the batch time.
@@ -371,6 +389,8 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 				if HexCoord.distance_v(u.hex, n) > card.range_hexes or b.board.cell(n) != Board.Cell.STREET or b.board.unit_at(n) != null:
 					continue
 				var d: int = _nearest_distance(n, foes)
+				if _tends_allies(card):
+					d = -d  # support objects go on the side away from monsters
 				if d < best_d:
 					best_d = d
 					best_hex = n

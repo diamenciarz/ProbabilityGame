@@ -33,3 +33,4 @@ target = 1
 range_hexes = 3
 effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 sockets = Array[ExtResource("2_x")]([SubResource("Resource_2"), SubResource("Resource_3")])
+socket_combo = true

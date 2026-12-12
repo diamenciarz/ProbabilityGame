@@ -34,6 +34,9 @@ enum Target {
 ## CALLS: summon placed on the target hex.
 @export var summon: SummonData
 ## The card's listed Workshop upgrade (null = use a generic upgrade).
+## Two socketed elements that form a combo fire it from this one card
+## (Ladle Lob) instead of being applied one after the other.
+@export var socket_combo: bool = false
 @export var upgrade: CardData
 @export var icon: Texture2D
 

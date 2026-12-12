@@ -73,3 +73,5 @@ class RiteRecord:
 	var card_id: StringName
 	var status_id: StringName
 	var target_ids: Array[int] = []
+	## Objects the Rite placed; the Rite lasts while they stand.
+	var summon_ids: Array[int] = []

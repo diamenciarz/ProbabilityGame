@@ -93,6 +93,8 @@ class PlayContext:
 	var area_bonus: int = 0
 	var bells_bonus: int = 0
 	var summon_hp_bonus: int = 0
+	## Element of the first filled Essence socket (Simmer's cauldron).
+	var socket_element: StringName = &""
 	var rotation_up_to: int = 0
 	## Volley percent for this card's damage and healing (core rules 13).
 	var volley_percent: int = 100
@@ -956,10 +958,11 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		_remove_status(u, blot.data.id)
 	if ctx.lunge:
 		_move(u, ctx.lunge_to)
-	if card.group == CardData.Group.RITES and (card.rite_status != null or ctx.rite_status != null):
-		_start_rite(u, card, ctx, targets)
+	var placed: Unit = null
 	if card.summon != null:
-		_summon(u, card, ctx)
+		placed = _summon(u, card, ctx)
+	if card.group == CardData.Group.RITES and (card.rite_status != null or ctx.rite_status != null or placed != null):
+		_start_rite(u, card, ctx, targets, placed)
 	_volley(u, card, targets, ctx)
 	if card.target == CardData.Target.LINE and _effect_of(card, EffectData.Kind.PUSH) != null:
 		# Push the far end of the line first so near units are not blocked by it.
@@ -1069,6 +1072,8 @@ func _answered(threats: Array[ThreatSnapshot]) -> bool:
 
 
 func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:
+	if s.kind == SocketData.Kind.ESSENCE and ctx.socket_element == &"":
+		ctx.socket_element = f.element if f.kind == Face.Kind.ESSENCE else (s.element if s.element != &"" else _default_element(u))
 	var pips: int = f.pips if f.kind == Face.Kind.PIPS else (rules.star_pips if f.kind == Face.Kind.STAR else 0)
 	if s.add_pips_to_damage:
 		ctx.damage_bonus += pips
@@ -1267,8 +1272,16 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 		_deal_damage(u, target, _scaled(ctx, dmg), u.id, true, card.id)
 	if not target.on_board():
 		return
-	for el: StringName in ctx.elements:
-		_apply_element(u, target, el, 1)
+	var combo: ComboData = null
+	if card.socket_combo and ctx.elements.size() >= 2 and target.team != u.team:
+		combo = rules.combo_for(ctx.elements[0], ctx.elements[1])
+	if combo != null:
+		_fire_combo(u, target, combo, [ctx.elements[0], ctx.elements[1]])
+		for k: int in range(2, ctx.elements.size()):
+			_apply_element(u, target, ctx.elements[k], 1)
+	else:
+		for el: StringName in ctx.elements:
+			_apply_element(u, target, el, 1)
 	for e: EffectData in ctx.extra:
 		if target.on_board() and not (e.monsters_only and target.team == u.team) and not (e.allies_only and target.team != u.team):
 			_apply_effect(e, u, target, ctx)
@@ -1281,7 +1294,7 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 			_apply_effect(e, u, target, ctx)
 
 
-func _start_rite(u: Unit, card: CardData, ctx: PlayContext, targets: Array[Unit]) -> void:
+func _start_rite(u: Unit, card: CardData, ctx: PlayContext, targets: Array[Unit], placed: Unit = null) -> void:
 	var h: HeroState = u.hero
 	var status: StatusData = ctx.rite_status if ctx.rite_status != null else card.rite_status
 	# Replaying a running Rite refreshes it; a third Rite ends the oldest.
@@ -1294,10 +1307,15 @@ func _start_rite(u: Unit, card: CardData, ctx: PlayContext, targets: Array[Unit]
 		h.rites.remove_at(0)
 	var rec: HeroState.RiteRecord = HeroState.RiteRecord.new()
 	rec.card_id = card.id
-	rec.status_id = status.id
-	for t: Unit in targets:
-		_apply_status(t, status, 1, u, card.duration_bells + ctx.bells_bonus)
-		rec.target_ids.append(t.id)
+	rec.status_id = status.id if status != null else &""
+	if status != null:
+		for t: Unit in targets:
+			_apply_status(t, status, 1, u, card.duration_bells + ctx.bells_bonus)
+			rec.target_ids.append(t.id)
+	if placed != null:
+		# A Rite that places an object lasts as long as the object.
+		placed.bells_left = card.duration_bells + ctx.bells_bonus
+		rec.summon_ids.append(placed.id)
 	h.rites.append(rec)
 	_emit(T.RITE_STARTED, u.id, -1, card.duration_bells + ctx.bells_bonus, card.id)
 
@@ -1307,15 +1325,22 @@ func _end_rite(u: Unit, rec: HeroState.RiteRecord) -> void:
 		var t: Unit = unit(id)
 		if t != null and t.has_status(rec.status_id):
 			_remove_status(t, rec.status_id)
+	for id: int in rec.summon_ids:
+		var v: Unit = unit(id)
+		if v != null and v.alive:
+			v.alive = false
+			board.remove(v)
+			_emit(T.SUMMON_EXPIRED, v.owner_id, v.id, 0, v.name)
 	_emit(T.RITE_ENDED, u.id, -1, 0, rec.card_id)
 
 
-func _summon(u: Unit, card: CardData, ctx: PlayContext) -> void:
+func _summon(u: Unit, card: CardData, ctx: PlayContext) -> Unit:
 	var s: SummonData = card.summon
 	var v: Unit = _new_unit(Unit.Kind.SUMMON, u.team, s.id)
 	v.summon = s
 	v.owner_id = u.id
 	v.summon_card = card.id
+	v.summon_element = ctx.socket_element
 	v.max_hp = s.max_hp + ctx.summon_hp_bonus
 	v.hp = v.max_hp
 	v.move = s.move
@@ -1324,6 +1349,27 @@ func _summon(u: Unit, card: CardData, ctx: PlayContext) -> void:
 	var e: BattleEvent = _emit(T.SUMMONED, u.id, v.id, v.max_hp, s.id)
 	e.hex = ctx.hex
 	_summon_declare(v)
+	return v
+
+
+## Each Bell: objects such as Simmer's cauldron heal and feed adjacent allies.
+func _summons_tend() -> void:
+	for v: Unit in units.duplicate():
+		if v.kind != Unit.Kind.SUMMON or not v.alive or v.summon == null:
+			continue
+		var s: SummonData = v.summon
+		if s.bell_heal_adjacent_allies <= 0 and s.bell_faces_adjacent_heroes <= 0:
+			continue
+		var owner: Unit = unit(v.owner_id)
+		for i: int in 6:
+			var a: Unit = board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
+			if a == null or a.team != v.team or not a.active():
+				continue
+			if s.bell_heal_adjacent_allies > 0:
+				_heal(a, s.bell_heal_adjacent_allies, owner)
+			if a.hero != null and v.summon_element != &"":
+				for k: int in s.bell_faces_adjacent_heroes:
+					give_face(a, Face.Kind.ESSENCE, 0, v.summon_element)
 
 
 # --- Damage, healing, protection --------------------------------------------
@@ -1548,6 +1594,19 @@ func _apply_element(source: Unit, target: Unit, element_id: StringName, stacks: 
 		return
 	if el.status != null:
 		_apply_status(target, el.status, stacks, source)
+
+
+## Fires a combo directly from two elements (Ladle Lob): the combo's kept
+## statuses are applied, then its effects.
+func _fire_combo(source: Unit, target: Unit, combo: ComboData, elements: Array[StringName]) -> void:
+	_emit(T.COMBO, source.id if source != null else -1, target.id, 0, combo.id)
+	for id: StringName in elements:
+		var el: ElementData = rules.element(id)
+		if el != null and el.status != null and combo.keeps.has(el.status.id):
+			_apply_status(target, el.status, 1, source)
+	for e: EffectData in combo.effects:
+		if target.on_board():
+			_apply_effect(e, source, target, null)
 
 
 func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, bells: int = -1) -> void:
@@ -1914,9 +1973,10 @@ func _ring_bell(t: int) -> void:
 	for u: Unit in units:
 		u.ward = 0
 	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
+	_summons_tend()
 	_tick_statuses()
-	_tick_rites()
 	_tick_summons()
+	_tick_rites()
 	_tick_downed()
 	_tick_terrain()
 	# 6. Surfacing.
@@ -2042,6 +2102,10 @@ func _tick_rites() -> void:
 			for id: int in rec.target_ids:
 				var t: Unit = unit(id)
 				if t != null and t.has_status(rec.status_id):
+					live = true
+			for id: int in rec.summon_ids:
+				var v: Unit = unit(id)
+				if v != null and v.alive:
 					live = true
 			if not live:
 				h.rites.remove_at(i)

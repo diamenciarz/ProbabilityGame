@@ -140,8 +140,8 @@ Every element appears in two or three classes. Roles never repeat.
 - **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
 - **Keepsake:** Whistle (Arts). Why: the whistle hangs on a lanyard; the flock is chaos without it.
 - **Summon, Wind a Lamb** (Calls, 6 s): a tin lamb (3 HP, lasts 5 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units. **Spoil 1** (the lamb is built from scrap).
-- **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump.
-- **Passive, Flocking** (Rites, 10 s, lasts 3 Bells): lambs adjacent to 2 or more other lambs take no Bump damage and nibble for 2. [E:Rust]: nibbles apply Corroded 2. **Jam 3.**
+- **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 1 damage.
+- **Passive, Flocking** (Rites, 10 s, lasts 3 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 2. [E:Rust]: nibbles apply Corroded 2. **Jam 3.**
 - **Plays differently:** controls five bodies at once, body-blocks telegraphs with lambs, and stacks Corroded so the rest of the party hits harder.
 
 ## 9. Underwriter
@@ -165,7 +165,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** risk bruiser. **Elements:** Ink, Ferment. **HP:** 24.
 - **Dice:** Undertow, Witchbone d10 (Ink) + Witchbone d10 (Ferment) + Bent Coin, 5 s. At least one Crack on 68% of rolls.
-- **Trait, Corruption:** a gauge from 0 to 10. Each Crack you roll adds 1 Corruption instead of Backlash and stays in your Tray. Every 2 Corruption gives +1 damage on your Arts. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest unit, 6 damage, ally or enemy) and cannot act until it resolves. Then Corruption returns to 0.
+- **Trait, Corruption:** a gauge from 0 to 10. Each Crack you roll adds 1 Corruption instead of Backlash and stays in your Tray. Every 2 Corruption gives +1 damage on your Arts. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest enemy, 6 damage to enemies only) and cannot act until it resolves. Then Corruption returns to 0.
 - **Move, Drag Under** (3 s; Corruption +1): sink and surface on a free hex within 4 that is canal, beside the canal, or beside a Proving unit, which gains 1 Proving. [M]: range 6.
 - **Hand:** 4 slots. Why: the canal took half of them: fewer cards, harder hits.
 - **Keepsake:** none, fully drawn. Why: the deep gives what it wants, when it wants.

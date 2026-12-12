@@ -3283,6 +3283,8 @@ func _declare_holds() -> void:
 		var gd: GaugeData = h.class_data.gauge
 		var near: Unit = null
 		for v: Unit in units:
+			if gd.take_hold_intent.spares_allies and v.team == u.team:
+				continue
 			if v != u and v.on_board() and (near == null or HexCoord.distance_v(u.hex, v.hex) < HexCoord.distance_v(u.hex, near.hex)):
 				near = v
 		var facing: int = HexCoord.direction_between(u.hex, near.hex) if near != null else 0
@@ -3701,7 +3703,7 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 		EffectData.Kind.GAUGE_ADD:
 			_gain_gauge(target, e.amount)
 		EffectData.Kind.MOVE_SUMMONS:
-			_move_summons(source, ctx.direction if ctx != null and ctx.direction >= 0 else 0, e.amount + (ctx.push_bonus if ctx != null else 0))
+			_move_summons(source, ctx.direction if ctx != null and ctx.direction >= 0 else 0, e.amount + (ctx.push_bonus if ctx != null else 0), e.value)
 
 
 ## Double or Nothing: toss (1 + extra) coins, keep the best. Heads doubles
@@ -3744,7 +3746,8 @@ func credit_of(u: Unit) -> int:
 
 ## Whistle: each of `owner`'s moving summons moves up to `n` hexes in `dir`,
 ## the farthest along first. One that runs into a unit or wall Bumps; water stops it.
-func _move_summons(owner: Unit, dir: int, n: int) -> void:
+## Each Bump into an enemy unit also deals it `bump_hit` damage from `owner`'s card.
+func _move_summons(owner: Unit, dir: int, n: int, bump_hit: int = 0) -> void:
 	if owner == null:
 		return
 	var flock: Array[Unit] = []
@@ -3766,6 +3769,8 @@ func _move_summons(owner: Unit, dir: int, n: int) -> void:
 			if board.is_solid(nxt) or blocker != null:
 				_emit(T.BUMPED, v.id, blocker.id if blocker != null else -1, n - k)
 				_bump(v, blocker, (n - k) * rules.bump_damage_per_hex, owner.id, &"bump")
+				if bump_hit > 0 and blocker != null and blocker.team != owner.team:
+					_deal_damage(owner, blocker, bump_hit, owner.id, true, &"whistle")
 				break
 			if not board.can_stand(v, nxt):
 				break
@@ -3999,7 +4004,7 @@ func _resolve_intent(it: Intent) -> void:
 	var victims: Array[Unit] = []
 	for h: Vector2i in hexes:
 		var v: Unit = board.unit_at(h)
-		if v != null and v != owner and v.on_board():
+		if v != null and v != owner and v.on_board() and not (it.data.spares_allies and v.team == owner.team):
 			victims.append(v)
 	var prev: StringName = _card_override
 	for v: Unit in victims:

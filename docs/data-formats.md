@@ -194,7 +194,7 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 
 ### GaugeData
 
-`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets; `at_max_melts_butter` also melts butter on the hero's hex and the six adjacent hexes, which is Overheat), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit, hitting anyone, cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points.
+`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets; `at_max_melts_butter` also melts butter on the hero's hex and the six adjacent hexes, which is Overheat), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit, hitting anyone (the nearest enemy, and never hitting allies, when the intent has `spares_allies`), cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points.
 
 ## Elements, statuses and combos
 

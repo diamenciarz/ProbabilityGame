@@ -1,0 +1,49 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/dread/dread_hex_outline.svg" id="tx_dread"]
+
+[sub_resource type="Animation" id="anim_1"]
+resource_name = "pulse"
+loop_mode = 1
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Outline:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.5, 0.5), Vector2(0.53, 0.53), Vector2(0.5, 0.5)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Outline:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0.45), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_2"]
+_data = {
+&"pulse": SubResource("anim_1")
+}
+
+[node name="DreadPulse" type="Node2D"]
+
+[node name="Outline" type="Sprite2D" parent="."]
+texture = ExtResource("tx_dread")
+scale = Vector2(0.5, 0.5)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib_2")
+}
+autoplay = &"pulse"

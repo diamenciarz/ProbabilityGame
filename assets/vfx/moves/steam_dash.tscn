@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/spark.svg" id="tx_spark"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.7882, 0.8078, 0.8235, 0.9, 0.7882, 0.8078, 0.8235, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.7098, 0.3373, 0.1647, 1, 0.7098, 0.3373, 0.1647, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="SteamDash" type="Node2D"]
+
+[node name="Steam" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 14
+lifetime = 0.7
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(-1, 0)
+spread = 50
+gravity = Vector2(0, 0)
+initial_velocity_min = 120
+initial_velocity_max = 220
+scale_amount_min = 1
+scale_amount_max = 1.8
+color_ramp = SubResource("grad_1")
+angular_velocity_min = -90
+angular_velocity_max = 90
+damping_min = 120
+damping_max = 180
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Rust" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.4
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_spark")
+direction = Vector2(-1, 0)
+spread = 60
+gravity = Vector2(0, 0)
+initial_velocity_min = 200
+initial_velocity_max = 300
+scale_amount_min = 0.3
+scale_amount_max = 0.6
+color_ramp = SubResource("grad_3")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_4")

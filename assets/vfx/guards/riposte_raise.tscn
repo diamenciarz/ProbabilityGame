@@ -1,0 +1,112 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/blade.svg" id="tx_blade"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/star4.svg" id="tx_star4"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.7882, 0.8235, 0.8549, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Animation" id="anim_3"]
+resource_name = "raise"
+length = 0.35
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BladeA:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [-1.6, -0.785]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("BladeB:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.6, 0.785]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("BladeA:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.35),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(0.7882, 0.8235, 0.8549, 1), Color(0.7882, 0.8235, 0.8549, 1), Color(0.7882, 0.8235, 0.8549, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("BladeB:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.35),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(0.7882, 0.8235, 0.8549, 1), Color(0.7882, 0.8235, 0.8549, 1), Color(0.7882, 0.8235, 0.8549, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_4"]
+_data = {
+&"raise": SubResource("anim_3")
+}
+
+[node name="RiposteRaise" type="Node2D"]
+
+[node name="BladeA" type="Sprite2D" parent="."]
+texture = ExtResource("tx_blade")
+position = Vector2(0, -120)
+rotation = -1.6
+modulate = Color(0.7882, 0.8235, 0.8549, 1)
+
+[node name="BladeB" type="Sprite2D" parent="."]
+texture = ExtResource("tx_blade")
+position = Vector2(0, -120)
+rotation = 1.6
+modulate = Color(0.7882, 0.8235, 0.8549, 1)
+
+[node name="Glint" type="CPUParticles2D" parent="."]
+position = Vector2(0, -120)
+emitting = true
+amount = 4
+lifetime = 0.4
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_star4")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 0
+initial_velocity_max = 30
+scale_amount_min = 0.8
+scale_amount_max = 1.3
+color_ramp = SubResource("grad_1")
+emission_shape = 1
+emission_sphere_radius = 10
+angular_velocity_min = -90
+angular_velocity_max = 90
+scale_amount_curve = SubResource("curve_2")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib_4")
+}
+autoplay = &"raise"

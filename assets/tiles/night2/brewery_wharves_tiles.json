@@ -1,0 +1,252 @@
+{
+ "tile_size": [
+  256,
+  296
+ ],
+ "sources": [
+  {
+   "id": 0,
+   "kind": "ground",
+   "texture": "res://assets/tiles/night2/brewery_wharves_ground_atlas.png",
+   "region": [
+    256,
+    296
+   ],
+   "tiles": [
+    {
+     "name": "wharf_planks_a",
+     "coords": [
+      0,
+      0
+     ],
+     "cell": "street"
+    },
+    {
+     "name": "wharf_planks_b",
+     "coords": [
+      1,
+      0
+     ],
+     "cell": "street"
+    },
+    {
+     "name": "wharf_planks_wet",
+     "coords": [
+      2,
+      0
+     ],
+     "cell": "street"
+    },
+    {
+     "name": "brewery_cobbles_a",
+     "coords": [
+      3,
+      0
+     ],
+     "cell": "street"
+    },
+    {
+     "name": "brewery_cobbles_b",
+     "coords": [
+      0,
+      1
+     ],
+     "cell": "street"
+    },
+    {
+     "name": "brewery_cobbles_drain",
+     "coords": [
+      1,
+      1
+     ],
+     "cell": "street"
+    },
+    {
+     "name": "canal_water",
+     "coords": [
+      2,
+      1
+     ],
+     "cell": "canal"
+    },
+    {
+     "name": "canal_wellspring",
+     "coords": [
+      3,
+      1
+     ],
+     "cell": "wellspring"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "kind": "obstacle",
+   "texture": "res://assets/tiles/night2/brewery_wharves_obstacle_atlas.png",
+   "region": [
+    256,
+    296
+   ],
+   "tiles": [
+    {
+     "name": "vat",
+     "coords": [
+      0,
+      0
+     ],
+     "cell": "wall"
+    },
+    {
+     "name": "barrels",
+     "coords": [
+      1,
+      0
+     ],
+     "cell": "wall"
+    },
+    {
+     "name": "mooring_post",
+     "coords": [
+      2,
+      0
+     ],
+     "cell": "wall"
+    },
+    {
+     "name": "gas_lamp",
+     "coords": [
+      3,
+      0
+     ],
+     "cell": "wall"
+    },
+    {
+     "name": "brazier",
+     "coords": [
+      4,
+      0
+     ],
+     "cell": "wall"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "overlay",
+   "texture": "res://assets/tiles/night2/brewery_wharves_overlay_atlas.png",
+   "region": [
+    256,
+    296
+   ],
+   "tiles": [
+    {
+     "name": "overlay_beer_spill",
+     "coords": [
+      0,
+      0
+     ],
+     "cell": "hazard"
+    },
+    {
+     "name": "overlay_foam",
+     "coords": [
+      1,
+      0
+     ],
+     "cell": "hazard"
+    },
+    {
+     "name": "quay_edge_ne",
+     "coords": [
+      2,
+      0
+     ],
+     "cell": "edge"
+    },
+    {
+     "name": "quay_edge_e",
+     "coords": [
+      3,
+      0
+     ],
+     "cell": "edge"
+    },
+    {
+     "name": "quay_edge_se",
+     "coords": [
+      0,
+      1
+     ],
+     "cell": "edge"
+    },
+    {
+     "name": "quay_edge_sw",
+     "coords": [
+      1,
+      1
+     ],
+     "cell": "edge"
+    },
+    {
+     "name": "quay_edge_w",
+     "coords": [
+      2,
+      1
+     ],
+     "cell": "edge"
+    },
+    {
+     "name": "quay_edge_nw",
+     "coords": [
+      3,
+      1
+     ],
+     "cell": "edge"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "prop",
+   "texture": "res://assets/tiles/night2/brewery_wharves_prop_atlas.png",
+   "region": [
+    512,
+    592
+   ],
+   "tiles": [
+    {
+     "name": "prop_crane",
+     "coords": [
+      0,
+      0
+     ],
+     "cell": "prop"
+    },
+    {
+     "name": "prop_warehouse",
+     "coords": [
+      1,
+      0
+     ],
+     "cell": "prop"
+    },
+    {
+     "name": "light_gas_lamp",
+     "coords": [
+      0,
+      1
+     ],
+     "cell": "light"
+    },
+    {
+     "name": "light_brazier",
+     "coords": [
+      1,
+      1
+     ],
+     "cell": "light"
+    }
+   ]
+  }
+ ]
+}

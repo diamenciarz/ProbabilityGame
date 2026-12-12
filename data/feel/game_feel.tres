@@ -178,6 +178,12 @@ sound_layers = Dictionary[String, int]({
 "bosses/old_gloam_clapper_snap": 3,
 "enemies/brinebloat_spit": 3,
 "feel/heartbeat": 1,
+"bosses/old_gloam_creak": 3,
+"bosses/old_gloam_rise": 1,
+"bosses/old_gloam_toll_ring_peal": 3,
+"enemies/brinebloat_surface": 3,
+"enemies/brinebloat_swell": 3,
+"enemies/toll_taker_coins": 3,
 "win_sting": 1,
 "lose_sting": 1
 })

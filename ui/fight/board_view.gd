@@ -505,7 +505,43 @@ static func draw_skull(canvas: CanvasItem, at: Vector2, r: float, col: Color) ->
 	canvas.draw_circle(at + Vector2(r * 0.4, 0.0), r * 0.28, FightPalette.INK)
 
 
+## A night table's telegraph file for `key`, or the anchor's `fallback` file.
+func _night_tel(art: Dictionary, key: String, fallback: String) -> Texture2D:
+	var tex: Texture2D = NightArt.find(key, String(art.get(key, ""))) as Texture2D
+	if tex != null or fallback.is_empty():
+		return tex
+	return AssetLookup.telegraph(fallback)
+
+
+## The safe hex a ring of marked hexes surrounds (Old Gloam's Toll Ring).
+func _draw_ring_centre(art: Dictionary, hexes: Array[Vector2i]) -> void:
+	var tex: Texture2D = NightArt.find("centre", String(art["centre"])) as Texture2D
+	if tex == null:
+		return
+	var sum: Vector2i = Vector2i.ZERO
+	for h: Vector2i in hexes:
+		sum += h
+	if sum.x % hexes.size() != 0 or sum.y % hexes.size() != 0:
+		return
+	var centre: Vector2i = sum / hexes.size()
+	if is_board_hex(centre) and not hexes.has(centre):
+		_draw_hex_art(_telegraphs, tex, centre)
+
+
+## Marks the one hex a big boss holds; its sprite leans over the neighbours.
+func _draw_footprints() -> void:
+	for u: Unit in battle.units:
+		if u.enemy == null or not u.alive or not u.on_board():
+			continue
+		var art: Dictionary = NightArt.enemy_art(u.enemy.id)
+		if art.has("footprint"):
+			var tex: Texture2D = NightArt.find("footprint", String(art["footprint"])) as Texture2D
+			if tex != null:
+				_draw_hex_art(_telegraphs, tex, u.hex)
+
+
 func _draw_telegraphs() -> void:
+	_draw_footprints()
 	_draw_fine_print()
 	var font: Font = ThemeDB.fallback_font
 	for it: Intent in battle.intents:
@@ -522,8 +558,10 @@ func _draw_telegraphs() -> void:
 		var due: int = battle.intent_due_tick(it)
 		var span: int = maxi(due - it.declared_tick, 1)
 		var progress: float = clampf(float(battle.tick - it.declared_tick) / float(span), 0.0, 1.0)
-		var outline: Texture2D = AssetLookup.telegraph(prefix + "_hex_outline")
-		var fill: Texture2D = AssetLookup.telegraph(prefix + "_hex_fill")
+		# Per-monster telegraph art from the night tables (NightArt), else the anchor's own.
+		var art: Dictionary = {} if summon else NightArt.intent_art(it.data.id)
+		var outline: Texture2D = _night_tel(art, "hex_outline", prefix + "_hex_outline")
+		var fill: Texture2D = _night_tel(art, "hex_fill", prefix + "_hex_fill")
 		for h: Vector2i in hexes:
 			if not is_board_hex(h):
 				continue
@@ -540,6 +578,8 @@ func _draw_telegraphs() -> void:
 				_telegraphs.draw_polyline(pts, col, 4.0)
 			if it.data.dread:
 				_draw_dread_hex(h, progress)
+		if art.has("centre"):
+			_draw_ring_centre(art, hexes)
 		var anchor: Vector2 = FightPalette.hex_center(hexes[0])
 		if aimed and not summon and owner != null:
 			_telegraphs.draw_line(unit_position(owner.id) + Vector2(0, -40), anchor, col, 3.0)
@@ -552,6 +592,10 @@ func _draw_telegraphs() -> void:
 		_telegraphs.draw_arc(badge, 20.0, 0.0, TAU, 24, col, 3.0)
 		if it.data.dread:
 			_draw_dread_badge(badge)
+		var ring: Texture2D = _night_tel(art, "badge_ring", "")
+		if ring != null:
+			var rs: Vector2 = ring.get_size() * 0.9
+			_telegraphs.draw_texture_rect(ring, Rect2(badge - rs / 2.0, rs), false)
 		_telegraphs.draw_arc(badge, 26.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - progress), 24, Color(col, 0.9), 4.0)
 		_telegraphs.draw_string(font, badge + Vector2(-20, 9), str(it.order), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 24, FightPalette.BONE)
 		var secs: float = maxf(float(due - battle.tick) / float(battle.rules.tick_rate), 0.0)

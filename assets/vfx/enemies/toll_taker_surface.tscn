@@ -1,0 +1,61 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/droplet.svg" id="tx_droplet"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/star4.svg" id="tx_star4"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.0549, 0.07843, 0.1255, 1, 0.07059, 0.2039, 0.2314, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.6902, 0.5529, 0.2745, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="TollTakerSurface" type="Node2D"]
+
+[node name="BlackWater" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 20
+lifetime = 0.8
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_droplet")
+direction = Vector2(0, -1)
+spread = 60
+gravity = Vector2(0, 700)
+initial_velocity_min = 180
+initial_velocity_max = 300
+scale_amount_min = 0.5
+scale_amount_max = 0.9
+color_ramp = SubResource("grad_1")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Glint" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.6
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_star4")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 80
+initial_velocity_max = 160
+scale_amount_min = 0.4
+scale_amount_max = 0.7
+color_ramp = SubResource("grad_3")
+damping_min = 120
+damping_max = 200
+scale_amount_curve = SubResource("curve_4")

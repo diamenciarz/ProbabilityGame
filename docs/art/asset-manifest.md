@@ -602,6 +602,31 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sfx/feel/citizen_saved.wav` | WAV, 1.60 s | - | - | A citizen is saved |
 | `res://assets/sfx/feel/room_clear_chord.wav` | WAV, 2.80 s | - | - | Room clear: the city Bell's major chord |
 | `res://assets/sfx/feel/heartbeat.wav` | WAV, 0.80 s | - | - | Your hero is hit below 25% HP |
+| `res://assets/ui/telegraphs/night1/brinebloat_bite_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | `brinebloat_bite`: per-hex outline (the anchor outline plus a small mark naming the attack) |
+| `res://assets/ui/telegraphs/night1/gloam_clapper_snap_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | `gloam_clapper_snap`: per-hex outline (the anchor outline plus a small mark naming the attack) |
+| `res://assets/ui/telegraphs/night1/gloam_clapper_swing_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | `gloam_clapper_swing`: per-hex outline (the anchor outline plus a small mark naming the attack) |
+| `res://assets/ui/telegraphs/night1/gloam_toll_ring_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | `gloam_toll_ring`: per-hex outline (the anchor outline plus a small mark naming the attack) |
+| `res://assets/ui/telegraphs/night1/gloam_toll_ring_peal_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | `gloam_toll_ring_peal`: per-hex outline (the anchor outline plus a small mark naming the attack) |
+| `res://assets/ui/telegraphs/night1/gloam_undertoll_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | `gloam_undertoll`: per-hex outline (the anchor outline plus a small mark naming the attack) |
+| `res://assets/ui/telegraphs/night1/toll_taker_line_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | `toll_taker_line`: per-hex outline (the anchor outline plus a small mark naming the attack) |
+| `res://assets/vfx/enemies/brinebloat_bite.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | `brinebloat_bite` resolves: gas puff along +x, turned down the line |
+| `res://assets/vfx/enemies/brinebloat_surface.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | A Brinebloat add surfaces: gas bubbles break the water |
+| `res://assets/vfx/enemies/toll_taker_surface.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | A Toll-Taker add surfaces: black water and coin glints |
+| `res://assets/vfx/bosses/old_gloam_rise.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Old Gloam on the board (phase Muffled): a dome of canal water and a bronze ring |
+| `res://assets/vfx/bosses/old_gloam_undertoll.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | `gloam_undertoll` resolves: the canal heaves up through the flower |
+| `res://assets/vfx/bosses/old_gloam_toll_ring_peal.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | `gloam_toll_ring_peal` resolves: two bright rings and notes |
+| `res://assets/sfx/bosses/old_gloam_creak.wav` | WAV, 1.40 s | - | - | Old Gloam declares Clapper Swing or Toll Ring: a low groan |
+| `res://assets/sfx/bosses/old_gloam_rise.wav` | WAV, 3.20 s | - | - | Old Gloam on the board |
+| `res://assets/sfx/bosses/old_gloam_toll_ring_peal.wav` | WAV, 2.20 s | - | - | `gloam_toll_ring_peal` resolves |
+| `res://assets/sfx/enemies/brinebloat_surface.wav` | WAV, 0.80 s | - | - | A Brinebloat add surfaces |
+| `res://assets/music/night1/ambience.ogg` | OGG Vorbis stereo, 100.0 s | - | - | Bed for the whole night: canal water, wind, creaks and drips. Plays alone in a phase break and after the room clears |
+| `res://assets/music/night1/night.ogg` | OGG Vorbis stereo, 100.0 s | - | - | Night 1 loop: drone, plucked bass, clockwork ticks, soft brass, the witch voice, a tubular bell on each Bell downbeat |
+| `res://assets/music/night1/boss.ogg` | OGG Vorbis stereo, 100.0 s | - | - | On top of night while Old Gloam is up: toms, brass stabs, a cracked low bell on each Bell |
+| `res://assets/music/night1/peal.ogg` | OGG Vorbis stereo, 100.0 s | - | - | On top of boss in phase Last Peal: fast bell arpeggios and tremolo strings |
+| `res://assets/music/night1/sting_cracked.ogg` | OGG Vorbis stereo, 4.0 s | - | - | Phase break into Cracked |
+| `res://assets/music/night1/sting_last_peal.ogg` | OGG Vorbis stereo, 4.0 s | - | - | Phase break into Last Peal |
+| `res://assets/music/night1/sting_defeated.ogg` | OGG Vorbis stereo, 5.5 s | - | - | Old Gloam dies |
+| `res://data/art/night1_art.tres` | NightArt | - | - | The Night 1 art table (see Night 1 wiring) |
 | `res://assets/tiles/night2/brewery_wharves_tileset.tres` | TileSet (hexagon, pointy-top, 256 × 296) | - | - | Night 2 Brewery Wharves tiles for `TileMapLayer`s at scale 0.5 (see Night 2 tileset) |
 | `res://assets/tiles/night2/brewery_wharves_ground_atlas.png` | PNG atlas, source 0 (ground) | 256 × 296 per tile | - | Atlas for the TileSet |
 | `res://assets/tiles/night2/wharf_planks_a.png` | PNG, atlas 0 (0, 0) | 256 × 296 | hex centre (128, 148) | Street cell (walkable): wharf planks a |
@@ -781,7 +806,7 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | Card with a drawback | `ui/hud/drawback_badge.svg` on the frame and `drawback_icon_<keyword>.svg` per drawback |
 | Aiming a card with a drawback | `ui/hud/drawback_self_hex.svg`, `drawback_ally_hex.svg`, `drawback_kick_landing.svg`, `drawback_jam_slot.svg`, `drawback_spoil_face.svg` |
 
-## Game feel and Night 1 wiring
+## Game feel wiring
 
 `GameFeel` (`ui/feel/game_feel.gd`) is a node the fight screen creates. It reads every number from `data/feel/game_feel.tres` (`GameFeelTuning`), which holds exactly the values in [The First Night](../campaign/first-night.md) section 1. Sounds go through its five priority layers (voice limits, ducking, the repeat rule); `sound_layers` in the tuning file names the layer of each file, and unnamed files are layer 2 (yours) or 4 (others').
 
@@ -793,12 +818,40 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | `ENRAGED`, `SLOT_JAMMED`; `COMMAND_REJECTED` | `sfx/feel/drawback_paid.wav`; `sfx/feel/card_reject.wav` |
 | `UNIT_DIED` | by tier: `vfx/feel/kill_fodder.tscn`, `kill_standard.tscn`, `kill_elite.tscn`, or `citizen_saved.tscn` for citizens; `sfx/feel/kill_fodder.wav`, `kill_elite.wav`, `citizen_saved.wav` |
 | `BATTLE_ENDED` win | room-clear steps (section 1.9), `sfx/feel/room_clear_chord.wav` |
-| Old Gloam on the board | `sprites/enemies/old_gloam/<phase>_frames.tres` (swap the SpriteFrames at each phase break), `ui/telegraphs/old_gloam/boss_footprint.svg` under it, `ui/hud/boss_phase_icon_<n>.svg` and `boss_hp_notch.svg` on the boss bar |
-| Old Gloam phase break | `vfx/bosses/old_gloam_phase2.tscn` or `old_gloam_phase3.tscn`, `sfx/bosses/old_gloam_phase2.wav` or `old_gloam_phase3.wav`; `GameFeel.boss_phase_break(id)` (80 ms hit-stop, tier 3 shake) |
+| Old Gloam on the board | `sprites/enemies/old_gloam/<phase>_frames.tres` (`NightArtDirector` swaps the SpriteFrames on `PHASE_CHANGED`), `ui/telegraphs/old_gloam/boss_footprint.svg` under it, `ui/hud/boss_phase_icon_<n>.svg` and `boss_hp_notch.svg` on the boss bar |
+| `PHASE_CHANGED` (Old Gloam's phase break) | `vfx/bosses/old_gloam_phase2.tscn` or `old_gloam_phase3.tscn`, `sfx/bosses/old_gloam_phase2.wav` or `old_gloam_phase3.wav`; GameFeel's 80 ms hit-stop on the boss and tier 3 shake |
 | Toll Ring, Clapper Swing, Clapper Snap, Undertoll | `ui/telegraphs/old_gloam/toll_ring_*` (safe centre drawn with `toll_ring_safe_centre.svg`), `clapper_swing_*` (aimed line of 3), `warning_ring_snap.svg` on the Snap badge, `dread_marked_flower7_*` with `warning_ring_slow_outer.svg` for the Undertoll; `vfx/bosses/old_gloam_toll_ring.tscn`, `old_gloam_clapper.tscn`; `sfx/bosses/old_gloam_*.wav` |
 | Old Gloam dies | `vfx/bosses/old_gloam_death.tscn`, `sfx/bosses/old_gloam_death.wav`; the room clear runs 1.0 s of slow motion first |
 | Brinebloat | `vfx/enemies/brinebloat_swell.tscn` and `sfx/enemies/brinebloat_swell.wav` while it swells, `brinebloat_burst` (VFX and SFX) when it bursts, `sfx/enemies/brinebloat_spit.wav` on its adjacent attack |
 | Toll-Taker | `sfx/enemies/toll_taker_coins.wav` on declare, `vfx/enemies/toll_taker_strike.tscn` and `sfx/enemies/toll_taker_strike.wav` when its line of 4 resolves |
+
+## Night 1 wiring
+
+`data/art/night1_art.tres` (`NightArt`, `ui/fight/night_art.gd`) maps every intent id and boss phase id in `data/enemies/brinebloat.tres`, `toll_taker.tres` and `old_gloam.tres` to its files. The board draws an intent's `hex_outline` and `hex_fill` instead of the anchor's own files, the `centre` file on the hex a ring surrounds and the `badge_ring` file around the order badge. `NightArtDirector` (`ui/fight/night_art_director.gd`) plays the rest from the fight's events. Names are relative to `ui/telegraphs/`, `vfx/`, `sfx/` and `ui/hud/`; a missing entry or file falls back to the generic art. A test checks that every id in the enemy data has an entry and that every file exists.
+
+| Intent id | Telegraph | Declare | Resolve |
+|---|---|---|---|
+| `brinebloat_bite` | `night1/brinebloat_bite_hex_outline`, `aimed_hex_fill` | generic | `vfx/enemies/brinebloat_bite` (at the monster, turned down the line), `sfx/enemies/brinebloat_spit` |
+| `toll_taker_line` | `night1/toll_taker_line_hex_outline`, `aimed_hex_fill` | `sfx/enemies/toll_taker_coins` | `vfx/enemies/toll_taker_strike` (at the monster, turned down the line), `sfx/enemies/toll_taker_strike` |
+| `gloam_clapper_swing` | `night1/gloam_clapper_swing_hex_outline`, `aimed_hex_fill` | `sfx/bosses/old_gloam_creak` | `vfx/bosses/old_gloam_clapper` (at the monster, turned down the line), `sfx/bosses/old_gloam_clapper_swing` |
+| `gloam_toll_ring` | `night1/gloam_toll_ring_hex_outline`, `marked_hex_fill`, centre `old_gloam/toll_ring_safe_centre` | `sfx/bosses/old_gloam_creak` | `vfx/bosses/old_gloam_toll_ring` (at the middle of the hexes), `sfx/bosses/old_gloam_toll_ring` |
+| `gloam_undertoll` | `night1/gloam_undertoll_hex_outline`, `marked_hex_fill`, badge `warning_ring_slow_outer` | `sfx/bosses/old_gloam_undertoll` | `vfx/bosses/old_gloam_undertoll` (at the middle of the hexes), `sfx/dread_impact` |
+| `gloam_toll_ring_peal` | `night1/gloam_toll_ring_peal_hex_outline`, `marked_hex_fill`, centre `old_gloam/toll_ring_safe_centre` | `sfx/bosses/old_gloam_creak` | `vfx/bosses/old_gloam_toll_ring_peal` (at the middle of the hexes), `sfx/bosses/old_gloam_toll_ring_peal` |
+| `gloam_clapper_snap` | `night1/gloam_clapper_snap_hex_outline`, `aimed_hex_fill`, badge `warning_ring_snap` | `sfx/bosses/old_gloam_clapper_snap` | `vfx/bosses/old_gloam_clapper` (at the monster, turned down the line), `sfx/bosses/old_gloam_clapper_snap` |
+
+| Phase id (`PHASE_CHANGED` key) | Sprite | Effect and sound | Music |
+|---|---|---|---|
+| `muffled` | `sprites/enemies/old_gloam/old_gloam_frames.tres`, HUD `boss_phase_icon_1` | `vfx/bosses/old_gloam_rise`, `sfx/bosses/old_gloam_rise` | `boss` layer |
+| `cracked` | `sprites/enemies/old_gloam/old_gloam_phase2_frames.tres`, HUD `boss_phase_icon_2` | `vfx/bosses/old_gloam_phase2`, `sfx/bosses/old_gloam_phase2` | `boss` layer, sting `music/night1/sting_cracked.ogg` |
+| `last_peal` | `sprites/enemies/old_gloam/old_gloam_phase3_frames.tres`, HUD `boss_phase_icon_3` | `vfx/bosses/old_gloam_phase3`, `sfx/bosses/old_gloam_phase3` | `peal` layer, sting `music/night1/sting_last_peal.ogg` |
+
+| Monster | Events and files |
+|---|---|
+| `brinebloat` | `SURFACED`: `vfx/enemies/brinebloat_surface`, `sfx/enemies/brinebloat_surface`; `BURST`: `vfx/enemies/brinebloat_burst`, `sfx/enemies/brinebloat_burst`; Proving applied: `vfx/enemies/brinebloat_swell`, `sfx/enemies/brinebloat_swell` |
+| `toll_taker` | `SURFACED`: `vfx/enemies/toll_taker_surface`, `sfx/enemies/toll_taker_coins` |
+| `old_gloam` | `SURFACED`: `vfx/bosses/old_gloam_rise`, `sfx/bosses/old_gloam_rise`; `UNIT_DIED`: `vfx/bosses/old_gloam_death`, `sfx/bosses/old_gloam_death`, `music/night1/sting_defeated.ogg`; under it while alive: `old_gloam/boss_footprint` |
+
+**Music.** `NightMusic` (`ui/audio/night_music.gd`) plays the four stems together on the Music bus (its own volume in Settings, Audio). They are 96 BPM, so one Bell (5 s) is 8 beats, 2 bars of 4/4, and the loop is 20 Bells (100 s); `NightMusic.BELL_SECONDS` and `BPM` hold the timing. Ambience and night play all night; the boss layer fades in while Old Gloam is up and the peal layer in its Last Peal phase. A phase break plays the phase's sting, cuts to the ambience, and brings the layers back on the first Bell downbeat at least one Bell later. GameFeel's layer-5 ducking (a Dread declare ducks music 6 dB for 500 ms, warnings 4 dB, your own sounds 2 dB) is applied on top.
 
 ## Night 2 tileset
 

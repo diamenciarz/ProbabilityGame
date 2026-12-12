@@ -15,3 +15,15 @@ extends Resource
 @export var intent: IntentData
 ## Optional Snap intent (elites only).
 @export var snap_intent: IntentData
+## Optional second intent: the monster alternates `intent` and this one,
+## starting with `intent` (Dredger: Rake, then Undertow).
+@export var alternate_intent: IntentData
+## Riposte and Barnacle guards (core rules 6.5).
+@export var guards: Array[GuardData] = []
+
+
+func guard(kind: GuardData.Kind) -> GuardData:
+	for g: GuardData in guards:
+		if g.kind == kind:
+			return g
+	return null

@@ -252,6 +252,23 @@ func live_intents_of(u: Unit) -> Array[Intent]:
 	return out
 
 
+## True for an intent that threatens heroes: a monster's or the canal's.
+func hostile(it: Intent) -> bool:
+	if it.canal:
+		return true
+	var owner: Unit = unit(it.owner_id)
+	return owner != null and owner.team == Unit.Team.MONSTERS
+
+
+## Live Dread intents covering hero `u` now.
+func dread_on(u: Unit) -> Array[Intent]:
+	var out: Array[Intent] = []
+	for it: Intent in intents:
+		if it.data.dread and hostile(it) and intent_hexes(it).has(u.hex):
+			out.append(it)
+	return out
+
+
 ## Tick an intent will resolve on, assuming no Early Bell.
 func intent_due_tick(it: Intent) -> int:
 	var bell_tick: int = next_bell_tick + (it.due_bell - bell_index - 1) * bell_ticks
@@ -262,6 +279,8 @@ func intent_due_tick(it: Intent) -> int:
 
 ## Current hexes of an intent.
 func intent_hexes(it: Intent) -> Array[Vector2i]:
+	if it.canal:
+		return it.marked_hexes.duplicate()
 	var owner: Unit = unit(it.owner_id)
 	var from: Vector2i = owner.hex if owner != null else Vector2i.ZERO
 	var hexes: Array[Vector2i] = it.hexes(from)
@@ -310,6 +329,17 @@ func pending_spawns() -> Array[EnemyData]:
 ## Places a monster directly (scripted encounters and tests).
 func spawn_monster(e: EnemyData, h: Vector2i) -> Unit:
 	return _spawn_monster(e, h)
+
+
+## Places `owner`'s summon or object `s` on `h` as a Calls card would
+## (scripted fights and tests).
+func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:
+	var card: CardData = CardData.new()
+	card.id = s.id
+	card.summon = s
+	var ctx: PlayContext = PlayContext.new()
+	ctx.hex = h
+	return _summon(owner, card, ctx)
 
 
 ## Puts a face straight into a hero's Tray (scripted fights and tests).
@@ -459,19 +489,13 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 		elif _blocks_own_move(u):
 			o.reason = "cannot move"
 		var fills: Array[Face] = _fill_socket_list(u, md.sockets, PackedInt32Array(), paid, false)
-		var bonus: int = 0
 		for i: int in md.sockets.size():
-			if fills[i] != null:
-				bonus += md.sockets[i].bonus_area
-			elif md.sockets[i].required and o.reason.is_empty():
+			if fills[i] == null and md.sockets[i].required and o.reason.is_empty():
 				o.reason = "needs socket %d" % i
-		for dir: int in 6:
-			var line: Array[Vector2i] = _move_line(u, md, dir, bonus)
-			for k: int in line.size():
-				if board.unit_at(line[k]) != null:
-					break
-				o.destinations.append(line[k])
-				o.paths[line[k]] = line
+		for c: MoveChoice in _move_choices(u, md, _move_bonus(md, fills)):
+			if not o.paths.has(c.dest):
+				o.destinations.append(c.dest)
+				o.paths[c.dest] = c.path
 	else:
 		o.id = &"step"
 		o.display_name = "Step"
@@ -495,12 +519,27 @@ func _move_cost_text(md: MoveData) -> String:
 		for el: StringName in md.cost_elements:
 			names.append(String(el).capitalize())
 		parts.append(" or ".join(names) + " face")
-	if md.cost_star:
+	if md.cost_any_face:
+		parts.append("any face")
+	if md.cost_star and (not md.cost_elements.is_empty() or md.cost_any_face):
 		parts.append("a chosen Star")
 	var text: String = ", or ".join(parts)
+	var extra: PackedStringArray = PackedStringArray()
+	if md.gauge_cost > 0:
+		extra.append("%d gauge, or %d HP when short" % [md.gauge_cost, md.hp_cost_if_gauge_short])
+	if md.anchor_hp_cost > 0:
+		extra.append("the %s loses %d HP" % [String(md.anchor_summon).replace("_", " "), md.anchor_hp_cost])
+	if md.anchor_bells_cost > 0:
+		extra.append("the %s loses %d Bell" % [String(md.anchor_summon).replace("_", " "), md.anchor_bells_cost])
+	if md.costs_satchel_roll:
+		extra.append("the Satchel goes on cooldown")
+	for d: DrawbackData in md.drawbacks:
+		extra.append("%s %d" % [String(DrawbackData.Kind.keys()[d.kind]).capitalize(), d.amount])
+	if not extra.is_empty():
+		text = "; ".join(extra) if text.is_empty() else text + "; " + "; ".join(extra)
 	for d: DrawbackData in md.fallback_drawbacks:
 		text += "; else %s %d" % [String(DrawbackData.Kind.keys()[d.kind]).capitalize(), d.amount]
-	return text + "; %s s cooldown" % str(md.cooldown_seconds)
+	return text.trim_prefix("; ") + "; %s s cooldown" % str(md.cooldown_seconds)
 
 
 ## The command that makes `u`'s Move to `hex` (class Move, Step, or a tapped
@@ -599,6 +638,177 @@ func play_command(u: Unit, slot: int, hex: Vector2i) -> BattleCommand:
 	return c
 
 
+## What playing slot `slot` aimed at `hex` would do right now, for the
+## aiming preview (core rules 5.8): the hexes it would hit, the allies it
+## would hurt, and what each drawback would cost. Uses the same targeting,
+## socket and push code as the play itself. Pure.
+func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
+	var p: AimPreview = AimPreview.new()
+	p.slot = slot
+	p.hex = hex
+	var t: CardTargeting = card_targeting(u, slot)
+	p.card = t.card
+	if t.card == null:
+		p.reason = t.reason
+		return p
+	var card: CardData = t.card
+	var cmd: BattleCommand = play_command(u, slot, hex)
+	p.reason = check_command(cmd)
+	match t.pick:
+		CardTargeting.Pick.NONE:
+			p.aimed = true
+			p.hit_hexes.assign(t.area[0])
+		CardTargeting.Pick.DIRECTION:
+			p.aimed = hex != u.hex and t.valid_hexes.has(hex)
+			if p.aimed:
+				p.hit_hexes.assign(t.area[HexCoord.direction_between(u.hex, hex)])
+		_:
+			p.aimed = t.valid_hexes.has(hex)
+			if p.aimed:
+				p.hit_hexes.append(hex)
+	var fills: Array[Face] = _fill_sockets(u, card, PackedInt32Array())
+	var ctx: PlayContext = PlayContext.new()
+	for i: int in card.sockets.size():
+		if fills[i] != null:
+			_apply_socket(u, card.sockets[i], fills[i], ctx)
+	var targets: Array[Unit] = []
+	var kick_dir: int = -1
+	if p.aimed:
+		targets = _card_targets(u, card, cmd, ctx, _line_blot(u, card))
+		if ctx.error.is_empty():
+			kick_dir = _kick_direction(u, card, ctx, targets)
+		else:
+			targets = []
+	for v: Unit in targets:
+		if v != u and v.team == u.team and _harms_ally(u, card, ctx, v):
+			p.friendly_hexes.append(v.hex)
+	for v: Unit in targets:
+		var back: int = _reflected(u, card, ctx, v)
+		if back > 0:
+			p.guard_hexes.append(v.hex)
+			p.reflected_damage += back
+	for d: DrawbackData in card.drawbacks:
+		p.drawbacks.append(_drawback_cost(u, card, slot, d, fills, ctx, targets, p.aimed, kick_dir))
+	return p
+
+
+## Damage a guard on `v` would deal `u` back if the card hit it (core rules
+## 6.5): a Riposte parries any hit; a Barnacle shell reflects a hit it absorbs
+## whole. Before Volley and status bonuses. Pure.
+func _reflected(u: Unit, card: CardData, ctx: PlayContext, v: Unit) -> int:
+	if parries(u, v):
+		return v.riposte.parry_damage
+	if v.shell <= 0 or v.team == u.team or v.shell_guard == null:
+		return 0
+	var dmg: int = _card_damage(u, card, ctx, v)
+	if dmg <= 0 or dmg >= v.shell_guard.break_damage or dmg > v.shell:
+		return 0
+	return v.shell_guard.reflect_damage
+
+
+## Whether the card would damage, push or pull ally `v`.
+func _harms_ally(u: Unit, card: CardData, ctx: PlayContext, v: Unit) -> bool:
+	if friendly_percent > 0 and _card_damage(u, card, ctx, v) > 0:
+		return true
+	var all: Array[EffectData] = card.effects.duplicate()
+	all.append_array(ctx.extra)
+	for e: EffectData in all:
+		if e.on_self or e.monsters_only or e.allies_only:
+			continue
+		if e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL or e.kind == EffectData.Kind.DAMAGE_PER_STACK:
+			return true
+	return false
+
+
+## Hexes covered by live intents of `u`'s enemies.
+func _hostile_hexes(u: Unit) -> Dictionary[Vector2i, bool]:
+	var out: Dictionary[Vector2i, bool] = {}
+	for it: Intent in intents:
+		var owner: Unit = unit(it.owner_id)
+		if owner == null or owner.team == u.team:
+			continue
+		for h: Vector2i in intent_hexes(it):
+			out[h] = true
+	return out
+
+
+## What drawback `d` would cost if the card in `slot` were played now
+## (core rules 5.8, "Costs nothing when").
+func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: Array[Face], ctx: PlayContext, targets: Array[Unit], aimed: bool, kick_dir: int) -> AimPreview.DrawbackCost:
+	var c: AimPreview.DrawbackCost = AimPreview.DrawbackCost.new()
+	c.data = d
+	var h: HeroState = u.hero
+	match d.kind:
+		DrawbackData.Kind.SPOIL:
+			var soon: int = tick + rules.seconds_to_ticks(rules.spoil_free_seconds)
+			c.free = true
+			for f: Face in h.tray:
+				if c.spoil_faces.size() >= d.amount:
+					break
+				if fills.has(f):
+					continue
+				c.spoil_faces.append(f.uid)
+				if f.expires_tick > soon:
+					c.free = false
+			if c.spoil_faces.is_empty():
+				c.text = "Spoil %d: nothing in the Tray to lose." % d.amount
+			else:
+				c.text = "Spoil %d: discards %d Tray face%s%s." % [d.amount, c.spoil_faces.size(), "" if c.spoil_faces.size() == 1 else "s", " about to expire anyway" if c.free else ""]
+		DrawbackData.Kind.JAM:
+			var n: int = h.hand.slots.size()
+			if n > 0:
+				c.jam_slot = (slot + 1) % n
+				c.jam_seconds = float(d.amount)
+				var need: int = rules.seconds_to_ticks(float(d.amount)) * GroupState.SCALE
+				var have: int = h.hand.clocks[c.jam_slot].remaining
+				if c.jam_slot == slot:
+					have = roundi(card.cooldown_seconds * float(rules.tick_rate) * float(h.cooldown_percent) / 100.0) * GroupState.SCALE
+				c.free = have >= need
+				c.text = "Jam %d: slot %d %s." % [d.amount, c.jam_slot + 1, "is already locked that long" if c.free else "locks for %d s" % d.amount]
+			else:
+				c.free = true
+				c.text = "Jam %d: no slot to lock." % d.amount
+		DrawbackData.Kind.ENRAGE:
+			var hit: int = 0
+			for v: Unit in targets:
+				if v.team != Unit.Team.MONSTERS or not v.on_board():
+					continue
+				hit += 1
+				if v.hp + v.ward + v.rind > _card_damage(u, card, ctx, v):
+					c.enraged_survivors.append(v.hex)
+			c.free = aimed and c.enraged_survivors.is_empty()
+			if not aimed or hit == 0:
+				c.text = "Enrage: a target alive at the next Bell deals +%d with its next intent." % d.amount
+			elif c.free:
+				c.text = "Enrage: the target dies, so it costs nothing."
+			else:
+				c.text = "Enrage: the target survives; its next intent deals +%d." % d.amount
+		DrawbackData.Kind.RECOIL:
+			c.free = u.ward >= d.amount
+			c.text = "Recoil %d: %s." % [d.amount, "your Ward takes it" if c.free else "you take %d damage" % d.amount]
+		DrawbackData.Kind.EXHAUST:
+			c.text = "Exhaust: your %s die sits out the next class roll." % String(d.element).capitalize()
+		DrawbackData.Kind.CORRUPTION:
+			var gd: GaugeData = h.class_data.gauge
+			c.free = gd != null and h.gauge + d.amount < gd.max_value
+			c.text = "Corruption +%d: %s." % [d.amount, "the gauge absorbs it" if c.free else "the gauge fills"]
+		DrawbackData.Kind.KICK:
+			if not aimed or kick_dir < 0:
+				c.text = "Kick %d: pushed %d hex%s away from the target." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
+			else:
+				var from: Vector2i = ctx.lunge_to if ctx.lunge else u.hex
+				var pp: PushPlan = _plan_push(u, from, kick_dir, d.amount)
+				c.kick_path = pp.path
+				var hostile: Dictionary[Vector2i, bool] = _hostile_hexes(u)
+				c.kick_danger = pp.bump > 0 or pp.water
+				for kh: Vector2i in pp.path:
+					if hostile.has(kh):
+						c.kick_danger = true
+				c.free = not c.kick_danger
+				c.text = "Kick %d: %s." % [d.amount, "you land clear" if c.free else ("you land in the canal" if pp.water else ("you hit something behind you" if pp.bump > 0 else "you land in a telegraph"))]
+	return c
+
+
 static func category_name(card: CardData) -> String:
 	return String(CardData.Group.keys()[card.group]).to_lower()
 
@@ -633,6 +843,7 @@ func result() -> Dictionary:
 			"player": h.player_id,
 			"class": String(h.class_data.id),
 			"damage_dealt": h.damage_dealt,
+			"support_damage": h.support_damage,
 			"dps": _round2(float(h.damage_dealt) / seconds) if seconds > 0.0 else 0.0,
 			"damage_taken": h.damage_taken,
 			"healing_done": h.healing_done,
@@ -644,6 +855,10 @@ func result() -> Dictionary:
 			"moves": h.moves,
 			"faces_spoiled": h.spoiled,
 			"jams": h.jams,
+			"staggered": h.staggered,
+			"braced": h.braced,
+			"parried": h.parried,
+			"guard_damage_taken": h.guard_damage_taken,
 			"cards": _card_rows(h),
 			"rolls": h.rolls,
 			"faces_rolled": h.faces_rolled,
@@ -653,6 +868,7 @@ func result() -> Dictionary:
 			"cooldown_idle_seconds": _round2(float(idle_total) / float(rules.tick_rate)),
 			"cooldown_idle_by_group": idle,
 			"end_hp": u.hp,
+			"max_hp": u.max_hp,
 		})
 	return {
 		"outcome": outcome,
@@ -840,6 +1056,10 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	u.hp = u.max_hp
 	u.move = e.move
 	u.canal_born = e.canal_born
+	var shell: GuardData = e.guard(GuardData.Kind.BARNACLE)
+	if shell != null and shell.shell > 0:
+		u.shell = shell.shell
+		u.shell_guard = shell
 	_place_new(u, want)
 	return u
 
@@ -1165,8 +1385,9 @@ func _cmd_step(u: Unit, cmd: BattleCommand) -> void:
 	_start_cooldown(u, g, rules.step_cooldown_seconds)
 
 
-## Drawback keywords (core rules 5.8). `slot` is the played card's slot, or
-## -1 for a Move (its Jam falls on the first slot).
+## Drawback keywords paid as the card is played (core rules 5.8). `slot` is
+## the played card's slot, or -1 for a Move (its Jam falls on the first slot).
+## Recoil and Kick wait until the card has resolved (_apply_drawbacks_after).
 func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Array[Unit] = []) -> void:
 	var h: HeroState = u.hero
 	for d: DrawbackData in list:
@@ -1191,8 +1412,6 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Ar
 					if t.team == Unit.Team.MONSTERS and t.on_board():
 						t.enrage += d.amount
 						_emit(T.ENRAGED, u.id, t.id, d.amount)
-			DrawbackData.Kind.RECOIL:
-				_deal_damage(null, u, d.amount, -1, false, &"recoil")
 			DrawbackData.Kind.EXHAUST:
 				h.group(&"class_dice").exhausted.append(d.element)
 				_emit(T.DIE_EXHAUSTED, u.id, -1, 0, d.element)
@@ -1200,13 +1419,63 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Ar
 				_gain_gauge(u, d.amount)
 
 
+## Recoil and Kick, paid once the card has resolved (core rules 5.8). Kick
+## pushes the player along `kick_dir` (-1: nothing to be kicked away from).
+func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], kick_dir: int) -> void:
+	for d: DrawbackData in list:
+		if not u.on_board():
+			return
+		match d.kind:
+			DrawbackData.Kind.RECOIL:
+				_deal_damage(null, u, d.amount, -1, false, &"recoil")
+			DrawbackData.Kind.KICK:
+				if kick_dir >= 0:
+					_emit(T.KICKED, u.id, -1, d.amount)
+					_push(u, kick_dir, d.amount, u.id)
+
+
+## Direction a Kick pushes the player: straight back from a line card's
+## direction, or away from the unit or hex it was aimed at. -1 for a card
+## with nothing to be kicked away from (self, radius).
+func _kick_direction(u: Unit, card: CardData, ctx: PlayContext, targets: Array[Unit]) -> int:
+	match card.target:
+		CardData.Target.LINE:
+			return posmod(ctx.direction + 3, 6)
+		CardData.Target.UNIT, CardData.Target.ALLY_OR_SELF:
+			if not targets.is_empty() and targets[0] != u:
+				var from: Vector2i = ctx.lunge_to if ctx.lunge else u.hex
+				return HexCoord.direction_between(targets[0].hex, from)
+		CardData.Target.EMPTY_HEX, CardData.Target.HEX:
+			if ctx.hex != u.hex:
+				return HexCoord.direction_between(ctx.hex, u.hex)
+	return -1
+
+
+## One place a class Move can take the hero, worked out without changing state.
+class MoveChoice:
+	var dest: Vector2i = Vector2i.ZERO
+	## Hexes passed over on the way, destination included (Butter Glide: the
+	## whole buttered line; Ride the Wheel: the wheel's roll).
+	var path: Array[Vector2i] = []
+	## The verb's condition was not met (no anchor, off the beat, on the
+	## street): fallback reach and fallback cost.
+	var fallback: bool = false
+	## Summon used (lamp, wheel, lamb) or unit swapped with; -1 = none.
+	var other_id: int = -1
+	## Ride the Wheel: where the wheel stops, how far it rolled, what it hits.
+	var wheel_to: Vector2i = Vector2i.ZERO
+	var travelled: int = 0
+	var strike_id: int = -1
+
+
 ## Everything a class Move would do, worked out without changing any state.
 class MovePlan:
 	var error: String = ""
 	var fills: Array[Face] = []
-	var line: Array[Vector2i] = []
-	var dest_at: int = -1
+	var choice: MoveChoice
 	var cost: Face
+	## A filled socket skips the anchor cost and the always-paid drawbacks.
+	var waived: bool = false
 
 
 ## Plans the class Move in `cmd` (core rules 3.1). Pure: changes no state.
@@ -1225,27 +1494,26 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> MovePlan:
 		p.error = "cannot move"
 		return p
 	p.fills = _fill_socket_list(u, md.sockets, cmd.face_uids, paid_by, false)
-	var area_bonus: int = 0
 	for i: int in md.sockets.size():
 		if p.fills[i] == null:
 			if md.sockets[i].required:
 				p.error = "needs socket %d" % i
 				return p
-			continue
-		area_bonus += md.sockets[i].bonus_area
-	var dir: int = Board.line_direction(u.hex, cmd.target_hex)
-	if dir < 0:
+		elif md.sockets[i].waives_move_cost:
+			p.waived = true
+	var bonus: int = _move_bonus(md, p.fills)
+	if md.verb == MoveData.Verb.GLIDE and Board.line_direction(u.hex, cmd.target_hex) < 0:
 		p.error = "not in a line"
 		return p
-	p.line = _move_line(u, md, dir, area_bonus)
-	p.dest_at = p.line.find(cmd.target_hex)
-	if p.dest_at < 0:
+	for c: MoveChoice in _move_choices(u, md, bonus):
+		if c.dest == cmd.target_hex:
+			p.choice = c
+			break
+	if p.choice == null:
 		p.error = "out of range"
-		return p
-	for k: int in p.dest_at + 1:
-		if board.unit_at(p.line[k]) != null:
+		if md.verb == MoveData.Verb.GLIDE and _move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):
 			p.error = "blocked"
-			return p
+		return p
 	# Cost: the tapped face, a chosen face, the oldest fitting face, or the fallback.
 	p.cost = paid_by
 	if p.cost == null and cmd.face_uid >= 0:
@@ -1253,24 +1521,223 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> MovePlan:
 		if p.cost == null or p.fills.has(p.cost) or not _pays_move(p.cost, md, true):
 			p.error = "face cannot pay"
 			return p
-	if p.cost == null:
+	if p.cost == null and _has_face_cost(md):
 		for f: Face in h.tray:
 			if not p.fills.has(f) and _pays_move(f, md, false):
 				p.cost = f
 				break
+		if p.cost == null and md.cost_any_face:
+			for f: Face in h.tray:
+				if not p.fills.has(f) and f.kind == Face.Kind.STAR:
+					p.cost = f
+					break
+		if p.cost == null and md.fallback_drawbacks.is_empty():
+			p.error = "no face to pay"
 	return p
 
 
-## The hexes of a glide line from `u` in `dir`, up to the Move's reach.
-func _move_line(u: Unit, md: MoveData, dir: int, area_bonus: int) -> Array[Vector2i]:
+func _has_face_cost(md: MoveData) -> bool:
+	return not md.cost_elements.is_empty() or md.cost_any_face
+
+
+func _pays_move(f: Face, md: MoveData, chosen: bool) -> bool:
+	if f.kind == Face.Kind.STAR:
+		return chosen and md.cost_star and _has_face_cost(md)
+	if md.cost_any_face:
+		return f.kind != Face.Kind.BLANK
+	if f.kind == Face.Kind.ESSENCE:
+		return md.cost_elements.has(f.element)
+	return false
+
+
+## Extra reach from filled sockets ([M]).
+func _move_bonus(md: MoveData, fills: Array[Face]) -> int:
+	var bonus: int = 0
+	for i: int in md.sockets.size():
+		if i < fills.size() and fills[i] != null:
+			bonus += md.sockets[i].bonus_area
+	return bonus
+
+
+## The hexes of a straight line from `u` in `dir`, up to the Move's reach,
+## stopping at walls and water.
+func _move_line(u: Unit, md: MoveData, dir: int, bonus: int) -> Array[Vector2i]:
 	var line: Array[Vector2i] = []
-	var reach: int = md.range_hexes + area_bonus
-	for k: int in range(1, reach + 1):
+	if dir < 0:
+		return line
+	for k: int in range(1, md.range_hexes + bonus + 1):
 		var c: Vector2i = u.hex + HexCoord.DIRECTIONS[dir] * k
 		if board.is_solid(c) or board.is_water(c):
 			break
 		line.append(c)
 	return line
+
+
+## Every place `u`'s class Move can take it now, by verb (core rules 16.9).
+## `bonus` is the reach added by sockets.
+func _move_choices(u: Unit, md: MoveData, bonus: int) -> Array[MoveChoice]:
+	var out: Array[MoveChoice] = []
+	var reach: int = md.range_hexes + bonus
+	match md.verb:
+		MoveData.Verb.GLIDE:
+			for dir: int in 6:
+				var line: Array[Vector2i] = _move_line(u, md, dir, bonus)
+				for k: int in line.size():
+					if board.unit_at(line[k]) != null:
+						break
+					out.append(_choice(line[k], line))
+		MoveData.Verb.DASH:
+			for dir: int in 6:
+				var path: Array[Vector2i] = []
+				for k: int in range(1, reach + 1):
+					var c: Vector2i = u.hex + HexCoord.DIRECTIONS[dir] * k
+					if not board.can_stand(u, c):
+						break
+					path.append(c)
+					if board.unit_at(c) == null:
+						out.append(_choice(c, path.duplicate()))
+		MoveData.Verb.JUMP:
+			var lamps: Array[Unit] = _own_summons(u, md.anchor_summon, md.anchor_range + bonus)
+			lamps.sort_custom(func(a: Unit, b: Unit) -> bool: return a.hp > b.hp or (a.hp == b.hp and a.id < b.id))
+			var seen: Dictionary[Vector2i, bool] = {}
+			for lamp: Unit in lamps:
+				for d: int in 6:
+					var n: Vector2i = lamp.hex + HexCoord.DIRECTIONS[d]
+					if seen.has(n) or not board.is_free(u, n):
+						continue
+					seen[n] = true
+					var c: MoveChoice = _choice(n, Board.hex_line(u.hex, n))
+					c.other_id = lamp.id
+					out.append(c)
+			if lamps.is_empty():
+				out = _fallback_choices(u, md.fallback_range_hexes)
+		MoveData.Verb.CROOK:
+			for lamb: Unit in _own_summons(u, md.anchor_summon, md.anchor_range + bonus):
+				if board.can_stand(u, lamb.hex) and board.can_stand(lamb, u.hex):
+					var c: MoveChoice = _choice(lamb.hex, [lamb.hex])
+					c.other_id = lamb.id
+					out.append(c)
+			if out.is_empty():
+				out = _fallback_choices(u, md.fallback_range_hexes)
+		MoveData.Verb.SWAP:
+			for v: Unit in units:
+				if v == u or not v.on_board() or v.link_id >= 0:
+					continue
+				var r: int = (md.swap_monster_range if v.team == Unit.Team.MONSTERS else md.range_hexes) + bonus
+				if HexCoord.distance_v(u.hex, v.hex) <= r and board.can_stand(u, v.hex) and board.can_stand(v, u.hex):
+					var c: MoveChoice = _choice(v.hex, [v.hex])
+					c.other_id = v.id
+					out.append(c)
+		MoveData.Verb.RIDE:
+			for d: int in 6:
+				var wheel: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[d])
+				if wheel == null or not wheel.alive or wheel.owner_id != u.id or wheel.summon == null or wheel.summon.id != md.anchor_summon:
+					continue
+				var c: MoveChoice = MoveChoice.new()
+				c.other_id = wheel.id
+				var pos: Vector2i = wheel.hex
+				c.path.append(pos)
+				for k: int in reach:
+					var nxt: Vector2i = pos + HexCoord.DIRECTIONS[d]
+					var hit: Unit = board.unit_at(nxt)
+					if hit != null:
+						c.strike_id = hit.id
+						break
+					if board.is_solid(nxt) or board.is_water(nxt):
+						break
+					pos = nxt
+					c.path.append(pos)
+				c.travelled = c.path.size() - 1
+				c.wheel_to = pos
+				c.dest = pos - HexCoord.DIRECTIONS[d]
+				if c.travelled > 0:
+					out.append(c)
+			if out.is_empty() and _own_summons(u, md.anchor_summon, 1).is_empty():
+				out = _fallback_choices(u, md.fallback_range_hexes)
+		MoveData.Verb.SWIM:
+			if board.is_water(u.hex):
+				var parent: Dictionary[Vector2i, Vector2i] = {u.hex: u.hex}
+				var frontier: Array[Vector2i] = [u.hex]
+				for step: int in reach:
+					var nxt_frontier: Array[Vector2i] = []
+					for h: Vector2i in frontier:
+						for d: int in 6:
+							var n: Vector2i = h + HexCoord.DIRECTIONS[d]
+							var v: Unit = board.unit_at(n)
+							if parent.has(n) or not board.is_water(n) or not board.can_stand(u, n) or (v != null and not v.canal_born):
+								continue
+							parent[n] = h
+							nxt_frontier.append(n)
+							if v == null:
+								var path: Array[Vector2i] = [n]
+								while parent[path[0]] != u.hex:
+									path.push_front(parent[path[0]])
+								out.append(_choice(n, path))
+					frontier = nxt_frontier
+			for c: MoveChoice in _fallback_choices(u, md.fallback_range_hexes):
+				if not board.is_water(u.hex) or not board.is_water(c.dest):
+					out.append(c)
+		MoveData.Verb.BEAT:
+			if tick - last_bell_tick <= rules.seconds_to_ticks(md.beat_window_seconds):
+				var reachable: Dictionary[Vector2i, int] = board.reachable(u, reach)
+				for h: Vector2i in reachable:
+					if h != u.hex:
+						out.append(_choice(h, board.path_to(h)))
+			else:
+				out = _fallback_choices(u, md.fallback_range_hexes)
+		MoveData.Verb.LEAP:
+			for h: Vector2i in board.hexes():
+				var dist: int = HexCoord.distance_v(u.hex, h)
+				if dist >= 1 and dist <= reach and board.is_free(u, h):
+					out.append(_choice(h, [h]))
+		MoveData.Verb.SINK:
+			for h: Vector2i in board.hexes():
+				var dist: int = HexCoord.distance_v(u.hex, h)
+				if dist < 1 or dist > reach or not board.is_free(u, h):
+					continue
+				if board.is_water(h) or board.beside_canal(h) or not _beside_status(h, md.landing_status).is_empty():
+					out.append(_choice(h, [h]))
+	return out
+
+
+func _choice(dest: Vector2i, path: Array[Vector2i]) -> MoveChoice:
+	var c: MoveChoice = MoveChoice.new()
+	c.dest = dest
+	c.path = path
+	return c
+
+
+## Free hexes within `steps` by any free path: the verb's fallback.
+func _fallback_choices(u: Unit, steps: int) -> Array[MoveChoice]:
+	var out: Array[MoveChoice] = []
+	var reachable: Dictionary[Vector2i, int] = board.reachable(u, steps)
+	for h: Vector2i in reachable:
+		if h != u.hex:
+			var c: MoveChoice = _choice(h, board.path_to(h))
+			c.fallback = true
+			out.append(c)
+	return out
+
+
+## `u`'s living summons with id `summon_id` within `reach` hexes.
+func _own_summons(u: Unit, summon_id: StringName, reach: int) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for v: Unit in units:
+		if v.alive and v.kind == Unit.Kind.SUMMON and v.owner_id == u.id and v.summon != null and v.summon.id == summon_id and HexCoord.distance_v(u.hex, v.hex) <= reach:
+			out.append(v)
+	return out
+
+
+## Units beside `h` that have status `status_id`.
+func _beside_status(h: Vector2i, status_id: StringName) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if status_id == &"":
+		return out
+	for d: int in 6:
+		var v: Unit = board.unit_at(h + HexCoord.DIRECTIONS[d])
+		if v != null and v.on_board() and v.has_status(status_id):
+			out.append(v)
+	return out
 
 
 ## The class Move (core rules 3.1). `paid_by` is a tapped Motion face: it
@@ -1286,36 +1753,142 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 	for i: int in md.sockets.size():
 		if p.fills[i] != null:
 			_apply_socket(u, md.sockets[i], p.fills[i], ctx)
-	var line: Array[Vector2i] = p.line
-	var dest_at: int = p.dest_at
-	var cost: Face = p.cost
+	var c: MoveChoice = p.choice
+	var pays_own_cost: bool = paid_by == null
+	var toss: bool = md.verb == MoveData.Verb.LEAP and (p.cost == null or p.cost.kind != Face.Kind.STAR)
 	# Commit.
 	for f: Face in p.fills:
 		if f != null:
 			_spend_face(u, f)
-	if cost != null:
-		_spend_face(u, cost)
-	else:
+	_gain_socket_ward(u, md.sockets, p.fills)
+	if p.cost != null:
+		_spend_face(u, p.cost)
+	elif _has_face_cost(md) or c.fallback:
 		_apply_drawbacks(u, md.fallback_drawbacks, -1)
+		_apply_drawbacks_after(u, md.fallback_drawbacks, -1)
+	if pays_own_cost:
+		if not p.waived:
+			_apply_drawbacks(u, md.drawbacks, -1)
+			_apply_drawbacks_after(u, md.drawbacks, -1)
+		if md.gauge_cost > 0:
+			if h.gauge >= md.gauge_cost:
+				h.gauge -= md.gauge_cost
+				_emit(T.GAUGE_CHANGED, u.id, -1, h.gauge, h.class_data.gauge.id if h.class_data.gauge != null else &"")
+			else:
+				_deal_damage(null, u, md.hp_cost_if_gauge_short, -1, false, md.id)
+		if md.costs_satchel_roll and h.class_data.satchel_dice != null:
+			_start_cooldown(u, h.group(&"satchel"), h.class_data.satchel_dice.cooldown_seconds)
 	_interrupt_channel(u)
-	if paid_by == null:
+	if pays_own_cost:
 		_start_cooldown(u, h.group(&"move"), md.cooldown_seconds)
 	h.moves += 1
-	var ev: BattleEvent = _emit(T.CLASS_MOVE, u.id, -1, dest_at + 1, md.id, "paid" if cost != null else "fallback")
-	ev.hex = cmd.target_hex
-	ev.hexes = line
-	if md.lays_butter:
-		lay_butter(u, line)
-	board.place(u, cmd.target_hex)
-	var e: BattleEvent = _emit(T.GLIDED, u.id, -1, dest_at + 1)
-	e.hex = u.hex
+	var ev: BattleEvent = _emit(T.CLASS_MOVE, u.id, c.other_id, c.path.size(), md.id, "fallback" if p.cost == null and (_has_face_cost(md) or c.fallback) else "paid")
+	ev.hex = c.dest
+	ev.hexes = c.path
+	if not u.active():
+		return
+	var other: Unit = unit(c.other_id)
+	match md.verb:
+		MoveData.Verb.GLIDE:
+			if md.lays_butter:
+				lay_butter(u, c.path)
+			board.place(u, c.dest)
+			var e: BattleEvent = _emit(T.GLIDED, u.id, -1, c.path.find(c.dest) + 1)
+			e.hex = u.hex
+			_terrain_enter(u)
+		MoveData.Verb.SWAP, MoveData.Verb.CROOK:
+			if c.fallback:
+				_move(u, c.dest)
+			else:
+				_swap(u, other)
+		MoveData.Verb.RIDE:
+			if c.fallback:
+				_move(u, c.dest)
+			else:
+				board.place(other, c.wheel_to)
+				var we: BattleEvent = _emit(T.MOVED, other.id, -1, c.travelled)
+				we.hex = c.wheel_to
+				_move(u, c.dest)
+				var struck: Unit = unit(c.strike_id)
+				if struck != null and struck.on_board():
+					var dmg: int = (md.strike_damage + md.strike_damage_per_hex * c.travelled) * md.strike_damage_percent / 100
+					_move_hit(u, md, struck, dmg, ctx)
+					if md.strike_status != &"" and struck.on_board() and not parries(u, struck):
+						_apply_status(struck, rules.status(md.strike_status), 1, u)
+		_:
+			var from: Vector2i = u.hex
+			if md.melts_butter:
+				_melt_butter(c.path)
+			if not c.fallback:
+				for hx: Vector2i in c.path:
+					var v: Unit = board.unit_at(hx)
+					if v == null or v == u or not v.on_board():
+						continue
+					if md.verb == MoveData.Verb.SWIM and v.canal_born:
+						var travel: int = HexCoord.direction_between(from, hx)
+						_push(v, travel + 1, 1, u.id)
+					elif md.path_damage > 0 or md.path_status != &"":
+						_move_hit(u, md, v, md.path_damage, ctx)
+			var land: Vector2i = c.dest
+			if toss:
+				var heads: bool = rng.range_int(0, 1) == 1
+				_emit(T.COIN_TOSSED, u.id, u.id, 1 if heads else 0, md.id)
+				if not heads:
+					var spots: Array[Vector2i] = []
+					for d: int in 6:
+						var n: Vector2i = c.dest + HexCoord.DIRECTIONS[d]
+						if board.is_free(u, n):
+							spots.append(n)
+					if not spots.is_empty():
+						land = spots[rng.pick_index(spots.size())]
+			if u.active():
+				_move(u, land)
+				for v: Unit in _beside_status(land, md.landing_status):
+					_apply_status(v, rules.status(md.landing_status), 1, u)
+	# The anchor pays last, so a lamp or wheel at its last HP still carries you.
+	if pays_own_cost and not p.waived and other != null and other.alive and not c.fallback:
+		if md.anchor_hp_cost > 0:
+			_deal_damage(null, other, md.anchor_hp_cost, -1, false, md.id)
+		if md.anchor_bells_cost > 0 and other.bells_left > 0:
+			other.bells_left = maxi(other.bells_left - md.anchor_bells_cost, 0)
+			if other.bells_left == 0:
+				_expire_summon(other)
+
+
+## A Move that hits counts as a hero's card hit (core rules 3.1): Duet
+## applies and allies take the friendly share.
+func _move_hit(u: Unit, md: MoveData, v: Unit, dmg: int, ctx: PlayContext) -> void:
+	if parries(u, v):
+		# Riposte (core rules 6.5): a Move that hits it is parried too.
+		_parry(u, v, md.id)
+		return
+	if dmg > 0:
+		_deal_damage(u, v, dmg, u.id, true, md.id)
+	if md.path_status != &"" and v.on_board():
+		_apply_status(v, rules.status(md.path_status), md.path_status_stacks, u)
+	for e: EffectData in ctx.extra:
+		if v.on_board():
+			_apply_effect(e, u, v, ctx)
+
+
+## `u` and `v` trade hexes. Every telegraph on a hex now falls on whoever
+## stands there; a monster swapped into another monster's intent is a
+## redirect credited to `u` (a Turnabout when it lands).
+func _swap(u: Unit, v: Unit) -> void:
+	var a: Vector2i = u.hex
+	var b: Vector2i = v.hex
+	board.place(u, b)
+	board.place(v, a)
+	var e: BattleEvent = _emit(T.SWAPPED, u.id, v.id, HexCoord.distance_v(a, b))
+	e.hex = b
+	e.hexes = [a, b]
+	if v.team == Unit.Team.MONSTERS:
+		for it: Intent in intents:
+			var owner: Unit = unit(it.owner_id)
+			if owner != null and owner != v and owner.team == Unit.Team.MONSTERS and intent_hexes(it).has(a):
+				it.redirected_by = u.id
 	_terrain_enter(u)
-
-
-func _pays_move(f: Face, md: MoveData, chosen: bool) -> bool:
-	if f.kind == Face.Kind.ESSENCE:
-		return md.cost_elements.has(f.element)
-	return chosen and md.cost_star and f.kind == Face.Kind.STAR
+	_terrain_enter(v)
 
 
 # --- Butter (core rules 8.1) --------------------------------------------------
@@ -1399,17 +1972,17 @@ func _tick_butter() -> void:
 	_melt_butter(gone)
 
 
-## Called when `u` enters a butter hex moving in `dir`. Monsters skid,
-## moving summons glide; heroes stay (they glide with their own Move).
-## Returns true if the unit's movement was taken over.
-func _enter_butter(u: Unit, dir: int, credit: int) -> bool:
+## Called when `u` enters a butter hex moving in `dir`. Monsters, and heroes
+## that were pushed, skid; moving summons glide; other heroes stay (they glide
+## with their own Move). Returns true if the unit's movement was taken over.
+func _enter_butter(u: Unit, dir: int, credit: int, pushed: bool = false) -> bool:
 	if not u.on_board() or not board.butter.has(u.hex):
 		return false
-	if u.team == Unit.Team.MONSTERS:
+	if _skids_on_butter(u, pushed):
 		if credit >= 0:
 			_skid(u, dir, credit)
 		else:
-			# A monster that walked onto butter: the butter's layer and card.
+			# A unit that walked onto butter: the butter's layer and card.
 			var prev: StringName = _card_override
 			_card_override = board.butter_card.get(u.hex, &"")
 			_skid(u, dir, board.butter_owner.get(u.hex, -1))
@@ -1434,14 +2007,23 @@ func _enter_butter(u: Unit, dir: int, credit: int) -> bool:
 	return false
 
 
-## A monster skids in `dir` until it would hit something or has skidded the
-## rules' maximum. A collision hurts it and what it hit. Its live aimed
-## intents move with it and turn to the skid direction.
+## True if `u` skids when it enters butter: every monster, and a hero moved
+## by a push.
+func _skids_on_butter(u: Unit, pushed: bool) -> bool:
+	return u.team == Unit.Team.MONSTERS or (pushed and u.is_hero())
+
+
+## A unit (a monster, or a pushed hero) skids in `dir` until it would hit
+## something or has skidded the rules' maximum. A collision hurts it and what
+## it hit, allies included. Its live aimed intents move with it and turn to
+## the skid direction. The skid counters count monsters only.
 func _skid(m: Unit, dir: int, credit: int) -> void:
 	var start: Vector2i = m.hex
 	var blocker: Unit = null
 	var collided: bool = false
-	skids += 1
+	var counted: bool = m.team == Unit.Team.MONSTERS
+	if counted:
+		skids += 1
 	for k: int in rules.skid_max_hexes:
 		var nxt: Vector2i = m.hex + HexCoord.DIRECTIONS[dir]
 		blocker = board.unit_at(nxt)
@@ -1461,7 +2043,8 @@ func _skid(m: Unit, dir: int, credit: int) -> void:
 			it.facing = dir
 			_emit(T.TELEGRAPH_ROTATED, credit, m.id, it.uid, it.data.id)
 	if collided:
-		skid_collisions += 1
+		if counted:
+			skid_collisions += 1
 		_emit(T.BUMPED, m.id, blocker.id if blocker != null else -1, 0, &"skid")
 		_bump(m, blocker, rules.skid_collision_damage, credit, &"skid")
 	if m.on_board():
@@ -1490,6 +2073,8 @@ func _terrain_enter(u: Unit) -> void:
 ## The pusher's credit and card take the Bump; an object's extra damage
 ## and status are credited to the object's owner and card.
 func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName) -> void:
+	_break_shell(mover, cause)
+	_break_shell(blocker, cause)
 	var mover_dmg: int = dmg
 	var extra: Array[Share] = []
 	if blocker != null and blocker.summon != null and blocker.summon.bump_extra_damage > 0:
@@ -1525,33 +2110,60 @@ func _flock(v: Unit) -> StatusData:
 	return null
 
 
+## Where a push of `n` hexes along `dir` from `from` would take `target`. Pure.
+class PushPlan:
+	## Hexes entered, in order (the last is where it ends).
+	var path: Array[Vector2i] = []
+	## Hexes of push left when it hit something (0 = no Bump).
+	var bump: int = 0
+	var blocker: Unit
+	## True if it ends in the canal.
+	var water: bool = false
+
+
+func _plan_push(target: Unit, from: Vector2i, dir: int, n: int) -> PushPlan:
+	var p: PushPlan = PushPlan.new()
+	if n <= 0 or not target.on_board() or target.push_immune:
+		return p
+	var at: Vector2i = from
+	for k: int in n:
+		var nxt: Vector2i = at + HexCoord.DIRECTIONS[posmod(dir, 6)]
+		var blocker: Unit = board.unit_at(nxt)
+		if board.is_solid(nxt) or (blocker != null and blocker != target):
+			p.bump = n - k
+			p.blocker = blocker
+			break
+		at = nxt
+		p.path.append(nxt)
+		if board.is_water(nxt) and not target.canal_born:
+			p.water = true
+			break
+		if board.butter.has(nxt) and _skids_on_butter(target, true):
+			break
+	return p
+
+
 ## Pushes and returns the hexes actually moved.
 func _push(target: Unit, dir: int, n: int, credit: int) -> int:
-	if n <= 0 or not target.on_board() or target.push_immune:
-		return 0
+	var p: PushPlan = _plan_push(target, target.hex, dir, n)
 	var start: Vector2i = target.hex
-	for k: int in n:
-		var nxt: Vector2i = target.hex + HexCoord.DIRECTIONS[posmod(dir, 6)]
-		var blocker: Unit = board.unit_at(nxt)
-		if board.is_solid(nxt) or blocker != null:
-			var rem: int = n - k
-			_emit(T.BUMPED, target.id, blocker.id if blocker != null else -1, rem)
-			_bump(target, blocker, rem * rules.bump_damage_per_hex, credit, &"bump")
-			break
-		board.place(target, nxt)
-		if board.is_water(nxt) and not target.canal_born:
-			var pe: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, nxt))
-			pe.hex = nxt
-			_enter_canal(target, credit)
-			return HexCoord.distance_v(start, nxt)
-		if board.butter.has(nxt) and target.team == Unit.Team.MONSTERS:
-			break
+	if not p.path.is_empty():
+		board.place(target, p.path.back())
+		_break_shell(target, &"push")
+	if p.water:
+		var pe: BattleEvent = _emit(T.PUSHED, target.id, credit, HexCoord.distance_v(start, target.hex))
+		pe.hex = target.hex
+		_enter_canal(target, credit)
+		return HexCoord.distance_v(start, target.hex)
+	if p.bump > 0:
+		_emit(T.BUMPED, target.id, p.blocker.id if p.blocker != null else -1, p.bump)
+		_bump(target, p.blocker, p.bump * rules.bump_damage_per_hex, credit, &"bump")
 	var moved: int = HexCoord.distance_v(start, target.hex)
 	if target.alive and moved > 0:
 		var e: BattleEvent = _emit(T.PUSHED, target.id, credit, moved)
 		e.hex = target.hex
 		_terrain_enter(target)
-		_enter_butter(target, posmod(dir, 6), credit)
+		_enter_butter(target, posmod(dir, 6), credit, true)
 	return moved
 
 
@@ -1566,6 +2178,7 @@ func _pull(target: Unit, toward: Unit, n: int) -> void:
 		if not board.is_free(target, nxt):
 			break
 		board.place(target, nxt)
+		_break_shell(target, &"pull")
 		last_dir = dir
 		if board.butter.has(nxt) and target.team == Unit.Team.MONSTERS:
 			break
@@ -1654,10 +2267,12 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if not ctx.error.is_empty():
 		_reject(cmd, ctx.error)
 		return
+	var kick_dir: int = _kick_direction(u, card, ctx, targets)
 	# Commit.
 	for f: Face in fills:
 		if f != null:
 			_spend_face(u, f)
+	_gain_socket_ward(u, card.sockets, fills)
 	_interrupt_channel(u)
 	var threats: Array[ThreatSnapshot] = _threat_snapshot()
 	_start_cooldown(u, g, card.cooldown_seconds)
@@ -1691,6 +2306,8 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 			_apply_effect(e, u, u, ctx)
 	for e: EffectData in ctx.self_extra:
 		_apply_effect(e, u, u, ctx)
+	# A Kick's collision is still this card's.
+	_apply_drawbacks_after(u, card.drawbacks, kick_dir)
 	_card_in_play = &""
 	_card_hero = null
 	if _answered(threats):
@@ -1756,8 +2373,7 @@ func _heroes_in(hexes: Array[Vector2i]) -> Array[int]:
 func _threat_snapshot() -> Array[ThreatSnapshot]:
 	var out: Array[ThreatSnapshot] = []
 	for it: Intent in intents:
-		var owner: Unit = unit(it.owner_id)
-		if owner == null or owner.team != Unit.Team.MONSTERS:
+		if not hostile(it):
 			continue
 		var covered: Array[int] = _heroes_in(intent_hexes(it))
 		if covered.is_empty():
@@ -1777,7 +2393,7 @@ func _answered(threats: Array[ThreatSnapshot]) -> bool:
 	for snap: ThreatSnapshot in threats:
 		var it: Intent = snap.intent
 		var owner: Unit = unit(it.owner_id)
-		if not intents.has(it) or owner == null or not owner.alive:
+		if not intents.has(it) or (not it.canal and (owner == null or not owner.alive)):
 			return true
 		if it.due_bell != snap.due_bell:
 			return true
@@ -1788,6 +2404,8 @@ func _answered(threats: Array[ThreatSnapshot]) -> bool:
 	return false
 
 
+## What a filled socket adds to the play. Pure: a Ward socket's Ward is
+## gained when the play commits (_gain_socket_ward).
 func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:
 	if s.kind == SocketData.Kind.ESSENCE:
 		var se: StringName = f.element if f.kind == Face.Kind.ESSENCE else (s.element if s.element != &"" else _default_element(u))
@@ -1812,13 +2430,17 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:
 	ctx.rotation_up_to = maxi(ctx.rotation_up_to, s.rotation_up_to)
 	if s.rite_status_override != null:
 		ctx.rite_status = s.rite_status_override
-	if s.kind == SocketData.Kind.WARD:
-		_gain_ward(u, rules.socket_ward)
 	for e: EffectData in s.effects:
 		if e.on_self:
 			ctx.self_extra.append(e)
 		else:
 			ctx.extra.append(e)
+
+
+func _gain_socket_ward(u: Unit, sockets: Array[SocketData], fills: Array[Face]) -> void:
+	for i: int in sockets.size():
+		if fills[i] != null and sockets[i].kind == SocketData.Kind.WARD:
+			_gain_ward(u, rules.socket_ward)
 
 
 ## Element a Star becomes in a generic [E] socket: the class's first attunement.
@@ -2037,7 +2659,9 @@ func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
 	return null
 
 
-func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> void:
+## Damage the card's own damage effects deal `target` before the Volley
+## percent, or -1 if they do not hit it. Pure.
+func _card_damage(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> int:
 	var dmg: int = 0
 	var has_damage: bool = false
 	for e: EffectData in card.effects:
@@ -2049,11 +2673,25 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 			dmg += u.hero.gauge
 			has_damage = true
-	if has_damage:
-		dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
-		var gd: GaugeData = u.hero.class_data.gauge
-		if card.group == CardData.Group.ARTS and gd != null and gd.arts_damage_per > 0:
-			dmg += u.hero.gauge / gd.arts_damage_per
+	if not has_damage:
+		return -1
+	dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
+	var gd: GaugeData = u.hero.class_data.gauge
+	if card.group == CardData.Group.ARTS and gd != null and gd.arts_damage_per > 0:
+		dmg += u.hero.gauge / gd.arts_damage_per
+	return dmg
+
+
+func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> void:
+	if parries(u, target):
+		# Riposte (core rules 6.5): no damage, no status; pushes and pulls still land.
+		_parry(u, target, card.id)
+		for e: EffectData in card.effects + ctx.extra:
+			if (e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL) and not e.on_self and not e.allies_only and target.on_board():
+				_apply_effect(e, u, target, ctx)
+		return
+	var dmg: int = _card_damage(u, card, ctx, target)
+	if dmg >= 0:
 		_deal_damage(u, target, _scaled(ctx, dmg), u.id, true, card.id)
 		if target.on_board() and target.team != u.team:
 			for inst: StatusInstance in u.statuses.values():
@@ -2266,13 +2904,17 @@ func _resolve_card(credit: int, source: Unit, card: StringName = AUTO_CARD) -> S
 	return &""
 
 
-## Adds `amount` HP removed from a monster to the credited hero and card.
-## False if `credit` leads to no hero.
-func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool) -> bool:
+## Adds `amount` HP removed from a monster to the credited hero and card,
+## as the hero's own damage or, with `support`, as support damage. False if
+## `credit` leads to no hero.
+func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, support: bool = false) -> bool:
 	var ch: HeroState = _credit_hero(credit)
 	if ch == null:
 		return false
-	ch.damage_dealt += amount
+	if support:
+		ch.support_damage += amount
+	else:
+		ch.damage_dealt += amount
 	if card != &"":
 		var st: Array = ch.card_stat(card)
 		st[1] += amount
@@ -2331,6 +2973,7 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		dmg = dmg * friendly_percent / 100
 	dmg = maxi(dmg, 0)
 	var dealt: int = dmg
+	dmg = _shell_hit(source, target, dmg, cause)
 	var absorbed: int = 0
 	var w: int = mini(target.ward, dmg)
 	target.ward -= w
@@ -2367,9 +3010,20 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 			credited.append(Share.new(x.credit, x.card, part, x.indirect))
 	main_lost += left
 	if target.team == Unit.Team.MONSTERS:
-		_credit_damage(credit, main_card, main_lost, main_indirect)
+		# Core rules 16.8: a share for another hero than the one who hit is
+		# that hero's support; the hitter keeps the whole hit as their own.
+		var main_hero: HeroState = _credit_hero(credit)
+		var own: int = main_lost
 		for x: Share in credited:
-			_credit_damage(x.credit, x.card, x.amount, x.indirect)
+			var xh: HeroState = _credit_hero(x.credit)
+			if main_hero == null or xh == main_hero:
+				_credit_damage(x.credit, x.card, x.amount, x.indirect)
+			else:
+				own += x.amount
+				_credit_damage(x.credit, x.card, x.amount, x.indirect, true)
+		_credit_damage(credit, main_card, main_lost, main_indirect)
+		if main_hero != null:
+			main_hero.damage_dealt += own - main_lost
 	if not credited.is_empty():
 		ev.shares = _share_rows(credit, main_card, main_lost, credited)
 	if target.hero != null:
@@ -3168,6 +3822,7 @@ func _ring_bell(t: int) -> void:
 	next_bell_tick = t + bell_ticks
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
+	_end_ripostes()
 	for u: Unit in units:
 		if u.hero != null:
 			u.hero.turnabout_this_bell = 0
@@ -3202,6 +3857,7 @@ func _ring_bell(t: int) -> void:
 	for v: Unit in units:
 		if v.kind == Unit.Kind.SUMMON and v.alive:
 			_summon_act(v)
+	_leviathan_surge()
 	_declare_holds()
 	# 8. Wellsprings for the next Bell start bubbling.
 	_bubble()
@@ -3216,7 +3872,8 @@ func _resolve_due(team: Unit.Team, half: bool) -> void:
 	var due: Array[Intent] = []
 	for it: Intent in intents:
 		var owner: Unit = unit(it.owner_id)
-		if owner == null or owner.team != team:
+		var it_team: Unit.Team = Unit.Team.MONSTERS if it.canal else (owner.team if owner != null else team)
+		if (owner == null and not it.canal) or it_team != team:
 			continue
 		var ready: bool
 		if half:
@@ -3235,16 +3892,19 @@ func _resolve_due(team: Unit.Team, half: bool) -> void:
 func _resolve_intent(it: Intent) -> void:
 	intents.erase(it)
 	var owner: Unit = unit(it.owner_id)
-	if owner == null or not owner.alive:
+	if not it.canal and (owner == null or not owner.alive):
 		_emit(T.TELEGRAPH_CANCELLED, it.owner_id, -1, it.uid, &"owner died")
 		return
 	var hexes: Array[Vector2i] = intent_hexes(it)
-	var enrage: int = owner.enrage
-	owner.enrage = 0
-	var flock: StatusData = _flock(owner)
-	if owner.hero != null and owner.hero.held_by == it.uid:
-		_release_hold(owner)
-	var e: BattleEvent = _emit(T.TELEGRAPH_RESOLVED, owner.id, -1, it.uid, it.data.id)
+	var enrage: int = 0
+	var flock: StatusData = null
+	if owner != null:
+		enrage = owner.enrage
+		owner.enrage = 0
+		flock = _flock(owner)
+		if owner.hero != null and owner.hero.held_by == it.uid:
+			_release_hold(owner)
+	var e: BattleEvent = _emit(T.TELEGRAPH_RESOLVED, owner.id if owner != null else -1, -1, it.uid, it.data.id, "dread" if it.data.dread else "")
 	e.hexes = hexes
 	var victims: Array[Unit] = []
 	for h: Vector2i in hexes:
@@ -3253,9 +3913,9 @@ func _resolve_intent(it: Intent) -> void:
 			victims.append(v)
 	var prev: StringName = _card_override
 	for v: Unit in victims:
-		var credit: int = owner.id
+		var credit: int = owner.id if owner != null else -1
 		_card_override = prev
-		if owner.kind == Unit.Kind.SUMMON:
+		if owner != null and owner.kind == Unit.Kind.SUMMON:
 			credit = owner.owner_id
 			_card_override = owner.summon_card
 		elif v.team == Unit.Team.MONSTERS:
@@ -3272,16 +3932,108 @@ func _resolve_intent(it: Intent) -> void:
 				if rh != null and rh.hero != null and rh.alive:
 					_add_stars(rh, it.reward_stars)
 				it.reward_stars = 0
+		# Dread (core rules 6.4): 4+ Ward braces for half damage and no Stagger.
+		var dread_hero: bool = it.data.dread and v.hero != null
+		var braced: bool = dread_hero and v.ward >= rules.brace_ward
+		if braced:
+			dmg = dmg * rules.brace_damage_percent / 100
+			v.hero.braced += 1
+			_emit(T.BRACED, owner.id if owner != null else -1, v.id, dmg, it.data.id)
 		var lost: int = _deal_damage(owner, v, dmg, credit, false, it.data.id)
-		if owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
+		if dread_hero and not braced and v.on_board() and not v.hero.downed:
+			_stagger(v, it)
+		if owner != null and owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
 			_turnabout()
 		if it.data.status != &"" and v.on_board():
 			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
 			_apply_status(v, rules.status(it.data.status), st, unit(credit) if credit >= 0 else owner)
-		if it.push > 0 and v.on_board():
+		if it.push > 0 and v.on_board() and owner != null:
 			var dir: int = it.facing if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
 			_push(v, dir, it.push, credit)
 	_card_override = prev
+	if it.snap and owner != null and owner.alive and owner.enemy != null:
+		var g: GuardData = owner.enemy.guard(GuardData.Kind.RIPOSTE)
+		if g != null and g.when == GuardData.When.AFTER_SNAP:
+			owner.riposte_due = true
+
+
+## Core rules 6.4: every locked hand slot and dice group on cooldown gains
+## the Stagger time, and every ready slot locks for it (its card stays).
+func _stagger(u: Unit, it: Intent) -> void:
+	var h: HeroState = u.hero
+	var ticks: int = rules.seconds_to_ticks(rules.stagger_seconds)
+	for g: GroupState in h.hand.clocks:
+		if g.is_ready():
+			g.lock_at_least(ticks, tick)
+		else:
+			g.add_ticks(ticks, tick)
+	for gid: StringName in HeroState.DICE_GROUPS:
+		var dg: GroupState = h.group(gid)
+		if not dg.is_ready():
+			dg.add_ticks(ticks, tick)
+	h.staggered += 1
+	_emit(T.STAGGERED, it.owner_id, u.id, ticks, it.data.id)
+
+
+# --- Guards (core rules 6.5) -------------------------------------------------
+
+## Raises Riposte on `m` in place of an intent; it lasts until the next Bell.
+func _raise_riposte(m: Unit, g: GuardData) -> void:
+	m.riposte = g
+	m.riposte_due = false
+	_emit(T.RIPOSTE_RAISED, m.id, -1, g.parry_damage, g.id)
+
+
+func _end_ripostes() -> void:
+	for m: Unit in units:
+		if m.riposte != null:
+			m.riposte = null
+			_emit(T.RIPOSTE_ENDED, m.id, -1, 0, &"riposte")
+
+
+## True when a hero card or Move by `hero_u` hitting `target` is parried.
+func parries(hero_u: Unit, target: Unit) -> bool:
+	return target.riposte != null and hero_u != null and hero_u.is_hero() and target.team != hero_u.team and target.on_board()
+
+
+## A parried hit: the target takes nothing and the hero takes the parry damage.
+func _parry(hero_u: Unit, target: Unit, cause: StringName) -> void:
+	var dmg: int = target.riposte.parry_damage
+	_emit(T.PARRIED, target.id, hero_u.id, dmg, cause)
+	hero_u.hero.parried += 1
+	var lost: int = _deal_damage(target, hero_u, dmg, target.id, false, &"riposte")
+	if hero_u.hero != null:
+		hero_u.hero.guard_damage_taken += lost
+
+
+## A push, pull, Bump or skid collision breaks the whole Barnacle shell.
+func _break_shell(u: Unit, cause: StringName) -> void:
+	if u == null or u.shell <= 0:
+		return
+	var had: int = u.shell
+	u.shell = 0
+	_emit(T.SHELL_BROKEN, -1, u.id, had, cause)
+
+
+## Barnacle shell on `target` against a hit of `dmg` from `source`. Returns
+## the damage left over for Ward and HP.
+func _shell_hit(source: Unit, target: Unit, dmg: int, cause: StringName) -> int:
+	if target.shell <= 0 or dmg <= 0:
+		return dmg
+	var g: GuardData = target.shell_guard
+	if dmg >= g.break_damage:
+		_break_shell(target, cause)
+		return dmg
+	var absorbed: int = mini(target.shell, dmg)
+	target.shell -= absorbed
+	_emit(T.SHELL_ABSORBED, source.id if source != null else -1, target.id, absorbed, cause, str(target.shell))
+	if target.shell == 0:
+		_emit(T.SHELL_BROKEN, -1, target.id, 0, cause)
+	if absorbed == dmg and source != null and source != target and source.on_board() and g.reflect_damage > 0 and cause != &"barnacle" and cause != &"riposte":
+		var lost: int = _deal_damage(target, source, g.reflect_damage, target.id, false, &"barnacle")
+		if source.hero != null:
+			source.hero.guard_damage_taken += lost
+	return dmg - absorbed
 
 
 func _turnabout() -> void:
@@ -3350,11 +4102,15 @@ func _tick_summons() -> void:
 			continue
 		v.bells_left -= 1
 		if v.bells_left == 0:
-			v.alive = false
-			board.remove(v)
-			for it: Intent in live_intents_of(v):
-				intents.erase(it)
-			_emit(T.SUMMON_EXPIRED, v.owner_id, v.id, 0, v.name)
+			_expire_summon(v)
+
+
+func _expire_summon(v: Unit) -> void:
+	v.alive = false
+	board.remove(v)
+	for it: Intent in live_intents_of(v):
+		intents.erase(it)
+	_emit(T.SUMMON_EXPIRED, v.owner_id, v.id, 0, v.name)
 
 
 func _tick_downed() -> void:
@@ -3431,6 +4187,9 @@ func _monster_act(m: Unit) -> void:
 	if targets.is_empty():
 		return
 	var e: EnemyData = m.enemy
+	if m.riposte_due:
+		_raise_riposte(m, e.guard(GuardData.Kind.RIPOSTE))
+		return
 	if e.snap_intent != null and bell_index - m.last_snap_bell >= rules.snap_every_bells:
 		var adj: Unit = null
 		for u: Unit in targets:
@@ -3454,6 +4213,16 @@ func _monster_act(m: Unit) -> void:
 				reach = full
 				through_butter = true
 	var data: IntentData = e.intent
+	var alternating: bool = e.alternate_intent != null
+	if alternating and m.alternate_next:
+		data = e.alternate_intent
+	var plan: Array = []
+	if data.anchor == IntentData.Anchor.MARKED:
+		plan = _marked_plan(m, data, reach, targets)
+		if plan.is_empty() and data != e.intent:
+			# No hero free of Dread in range: use the main intent this Bell.
+			data = e.intent
+			alternating = false
 	if data.anchor == IntentData.Anchor.AIMED:
 		var best_hex: Vector2i = m.hex
 		var best_face: int = -1
@@ -3471,33 +4240,31 @@ func _monster_act(m: Unit) -> void:
 						best_steps = steps
 						best_hex = dest
 						best_face = f
+		var riposte: GuardData = e.guard(GuardData.Kind.RIPOSTE)
 		if best_face < 0:
 			best_hex = _toward(reach, targets)
 			best_face = HexCoord.direction_between(best_hex, _nearest(best_hex, targets).hex)
+			if riposte != null and riposte.when == GuardData.When.NO_HERO_IN_REACH:
+				# No hero in reach: close in and take Riposte instead of an intent.
+				_monster_move(m, best_hex, through_butter)
+				if m.on_board():
+					m.facing = best_face
+					_raise_riposte(m, riposte)
+				return
 		_monster_move(m, best_hex, through_butter)
 		if not m.on_board():
 			return
 		_declare(m, data, best_face, [], false)
 	else:
+		if plan.is_empty():
+			plan = _marked_plan(m, data, reach, targets)
 		var best_hex: Vector2i = m.hex
 		var best_center: Vector2i = m.hex
-		var best_count: int = 0
-		var best_steps: int = 1000000
-		for dest: Vector2i in reach:
-			for c: Vector2i in board.hexes():
-				if HexCoord.distance_v(c, dest) > data.marked_range:
-					continue
-				var count: int = 0
-				for o: Vector2i in data.offsets:
-					var v: Unit = board.unit_at(c + o)
-					if v != null and targets.has(v):
-						count += 1
-				if count > best_count or (count == best_count and count > 0 and reach[dest] < best_steps):
-					best_count = count
-					best_steps = reach[dest]
-					best_hex = dest
-					best_center = c
-		if best_count == 0:
+		if plan.is_empty() and data.dread:
+			# Every hero in range is already under Dread: close in, declare nothing.
+			_monster_move(m, _toward(reach, targets), through_butter)
+			return
+		if plan.is_empty():
 			best_hex = _toward(reach, targets)
 			var near: Unit = _nearest(best_hex, targets)
 			best_center = near.hex
@@ -3505,6 +4272,9 @@ func _monster_act(m: Unit) -> void:
 			while HexCoord.distance_v(best_center, best_hex) > data.marked_range and guard < 32:
 				best_center += HexCoord.DIRECTIONS[HexCoord.direction_between(best_center, best_hex)]
 				guard += 1
+		else:
+			best_hex = plan[0]
+			best_center = plan[1]
 		_monster_move(m, best_hex, through_butter)
 		if not m.on_board():
 			return
@@ -3512,6 +4282,49 @@ func _monster_act(m: Unit) -> void:
 		for o: Vector2i in data.offsets:
 			hexes.append(best_center + o)
 		_declare(m, data, 0, hexes, false)
+	if alternating:
+		m.alternate_next = not m.alternate_next
+
+
+## Best placement of a marked intent: [hex to move to, centre], or [] when it
+## covers no hero. A Dread intent never covers a hero another Dread intent
+## already targets (core rules 6.4); `centre_on_hero` centres it on a hero.
+func _marked_plan(m: Unit, data: IntentData, reach: Dictionary[Vector2i, int], targets: Array[Unit]) -> Array:
+	var taken: Array[Unit] = []
+	if data.dread:
+		for u: Unit in targets:
+			if not dread_on(u).is_empty():
+				taken.append(u)
+	var centres: Array[Vector2i] = []
+	if data.centre_on_hero:
+		for u: Unit in targets:
+			if not taken.has(u):
+				centres.append(u.hex)
+	else:
+		centres = board.hexes()
+	var best_hex: Vector2i = m.hex
+	var best_center: Vector2i = m.hex
+	var best_count: int = 0
+	var best_steps: int = 1000000
+	for dest: Vector2i in reach:
+		for c: Vector2i in centres:
+			if HexCoord.distance_v(c, dest) > data.marked_range:
+				continue
+			var count: int = 0
+			for o: Vector2i in data.offsets:
+				var v: Unit = board.unit_at(c + o)
+				if v != null and targets.has(v):
+					if taken.has(v):
+						count = -1000
+					count += 1
+			if count > best_count or (count == best_count and count > 0 and reach[dest] < best_steps):
+				best_count = count
+				best_steps = reach[dest]
+				best_hex = dest
+				best_center = c
+	if best_count <= 0:
+		return []
+	return [best_hex, best_center]
 
 
 func _nearest(from: Vector2i, candidates: Array[Unit]) -> Unit:
@@ -3567,11 +4380,13 @@ func _monster_move(m: Unit, to: Vector2i, through_butter: bool = false) -> void:
 	_terrain_enter(m)
 
 
+## `owner` null declares for the canal (Leviathan Surge).
 func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i], snap: bool) -> void:
 	var it: Intent = Intent.new()
 	it.uid = _next_uid
 	_next_uid += 1
-	it.owner_id = owner.id
+	it.canal = owner == null
+	it.owner_id = owner.id if owner != null else -1
 	it.data = data
 	_order_counter += 1
 	it.order = _order_counter
@@ -3584,13 +4399,31 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 		it.due_bell = bell_index + rules.slow_delay_bells
 	else:
 		it.due_bell = bell_index + rules.standard_delay_bells
-	it.facing = posmod(facing + owner.status_sum(&"rotates_declared_steps"), 6)
+	it.facing = posmod(facing + (owner.status_sum(&"rotates_declared_steps") if owner != null else 0), 6)
 	it.marked_hexes = marked
-	it.damage = data.damage + (intent_damage_bonus if owner.team == Unit.Team.MONSTERS else 0)
+	it.damage = data.damage + (intent_damage_bonus if owner == null or owner.team == Unit.Team.MONSTERS else 0)
 	it.push = data.push
 	intents.append(it)
-	var e: BattleEvent = _emit(T.TELEGRAPH_STARTED, owner.id, -1, it.damage, data.id, it.speed_name())
-	e.hexes = it.hexes(owner.hex)
+	var detail: String = it.speed_name() + (",dread" if data.dread else "")
+	var e: BattleEvent = _emit(T.TELEGRAPH_STARTED, it.owner_id, -1, it.damage, data.id, detail)
+	e.hexes = it.hexes(owner.hex if owner != null else Vector2i.ZERO)
+
+
+## Core rules 12.1: from the surge Fathom, every few Bells the canal
+## declares a Dread intent centred on each hero not already under Dread.
+func _leviathan_surge() -> void:
+	var data: IntentData = rules.surge_intent
+	if data == null or setup.fathom < rules.surge_from_fathom or rules.surge_every_bells <= 0:
+		return
+	if bell_index <= 0 or bell_index % rules.surge_every_bells != 0:
+		return
+	for u: Unit in heroes():
+		if not u.active() or not dread_on(u).is_empty():
+			continue
+		var hexes: Array[Vector2i] = []
+		for o: Vector2i in data.offsets:
+			hexes.append(u.hex + o)
+		_declare(null, data, 0, hexes, false)
 
 
 func _summon_act(v: Unit) -> void:

@@ -25,6 +25,9 @@ enum Kind { PIPS, ESSENCE, MOTION, WARD, ANY, STAR, CRACK }
 @export var bonus_bump_stacks: int = 0
 ## Raises a chosen intent rotation's limit to at least this many steps.
 @export var rotation_up_to: int = 0
+## Moves: the anchor's cost and the Move's always-paid drawbacks are skipped
+## (Wick Jump's [E:Gaslight], Lock Swim's [E:Brine]).
+@export var waives_move_cost: bool = false
 ## Replaces the Rite's status while this socket is filled.
 @export var rite_status_override: StatusData
 ## Extra effects applied to each unit hit (or self if on_self).

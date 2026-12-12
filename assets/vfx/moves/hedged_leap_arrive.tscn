@@ -1,0 +1,105 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/ring.svg" id="tx_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/star4.svg" id="tx_star4"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+
+[sub_resource type="Animation" id="anim_1"]
+resource_name = "land"
+length = 0.35
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Ring:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.35),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.15, 0.15), Vector2(0.95, 0.95)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Ring:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.35),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.8471, 0.7608, 0.4784, 1), Color(0.8471, 0.7608, 0.4784, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_2"]
+_data = {
+&"land": SubResource("anim_1")
+}
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8471, 0.7608, 0.4784, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_5"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.5412, 0.5608, 0.6039, 0.6, 0.5412, 0.5608, 0.6039, 0)
+
+[sub_resource type="Curve" id="curve_6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="HedgedLeapArrive" type="Node2D"]
+
+[node name="Ring" type="Sprite2D" parent="."]
+texture = ExtResource("tx_ring")
+scale = Vector2(0.15, 0.15)
+modulate = Color(0.8471, 0.7608, 0.4784, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib_2")
+}
+autoplay = &"land"
+
+[node name="Stars" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.5
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_star4")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 120
+initial_velocity_max = 200
+scale_amount_min = 0.4
+scale_amount_max = 0.7
+color_ramp = SubResource("grad_3")
+damping_min = 200
+damping_max = 300
+scale_amount_curve = SubResource("curve_4")
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 6
+lifetime = 0.4
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 60
+initial_velocity_max = 110
+scale_amount_min = 0.5
+scale_amount_max = 0.8
+color_ramp = SubResource("grad_5")
+scale_amount_curve = SubResource("curve_6")

@@ -59,7 +59,7 @@ func _wire(root: Node, button_name: String, action: Callable) -> void:
 
 
 static func version_text() -> String:
-	var v: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	var v: String = BuildVersion.current()
 	return "Build %s" % (v if v != "" else "dev") + " · Godot %s" % str(Engine.get_version_info().get("string", "?"))
 
 

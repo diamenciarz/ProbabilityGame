@@ -16,6 +16,21 @@ extends Resource
 @export var step_cooldown_seconds: float = 2.5
 @export var step_distance: int = 1
 
+@export_group("Dread")
+## A hero hit by a Dread intent is Staggered: locked hand slots and dice
+## groups on cooldown gain this many seconds, and ready slots lock for it.
+@export var stagger_seconds: float = 2.0
+## A hero with at least this much Ward when a Dread intent resolves braces:
+## damage times brace_damage_percent (rounded down) and no Stagger.
+@export var brace_ward: int = 4
+@export var brace_damage_percent: int = 50
+## Leviathan Surge (core rules 12.1): from this Fathom, every surge_every_bells
+## Bells the canal declares surge_intent centred on each hero not already
+## targeted by a Dread intent.
+@export var surge_from_fathom: int = 1
+@export var surge_every_bells: int = 6
+@export var surge_intent: IntentData
+
 @export_group("Dice and Tray")
 @export var tray_size: int = 6
 @export var face_lifetime_seconds: float = 8.0
@@ -47,6 +62,9 @@ extends Resource
 @export var bot_batch_cards: int = 3
 ## ...or until a telegraph on the hero is this close to landing.
 @export var bot_batch_telegraph_seconds: float = 1.5
+## batch bot: a card whose drawback would cost something waits for a free
+## moment, up to this long, then is played anyway above half HP.
+@export var bot_drawback_wait_seconds: float = 4.0
 
 @export_group("Decks")
 @export var max_keepsakes: int = 2
@@ -82,6 +100,9 @@ extends Resource
 @export var turnabout_max_per_bell: int = 2
 ## A combo deals this much damage to the target before its effect.
 @export var combo_detonation_damage: int = 2
+## Spoil costs nothing when the faces it takes expire within this long anyway
+## (core rules 5.8; drawback preview only).
+@export var spoil_free_seconds: float = 2.0
 
 @export_group("Butter")
 ## Butter melts after this many Bells.

@@ -458,6 +458,8 @@ func _card_entry(card: CardData) -> CodexEntry:
 	for s: SocketData in card.sockets:
 		e.rules.append("Socket " + socket_text(s))
 		e.add_facet("Socket", String(FACE_LETTERS.get(s.kind, "?")))
+	for d: DrawbackData in card.drawbacks:
+		e.rules.append("Drawback: " + drawback_text(d))
 	var answers: PackedStringArray = answer_verbs(card)
 	if answers.is_empty():
 		e.rules.append("Answers: none.")
@@ -880,6 +882,26 @@ func effect_text(fx: EffectData) -> String:
 	if fx.monsters_only:
 		t += " (monsters only)"
 	return t
+
+
+## A drawback keyword with its rule and when it costs nothing (core rules 5.8).
+static func drawback_text(d: DrawbackData) -> String:
+	match d.kind:
+		DrawbackData.Kind.SPOIL:
+			return "Spoil %d. After the sockets are filled, your %d oldest Tray faces are discarded. Free when the Tray is empty or they expire within 2 s." % [d.amount, d.amount]
+		DrawbackData.Kind.JAM:
+			return "Jam %d. The next slot to the right cannot be played for %d s. Free when it is already locked that long." % [d.amount, d.amount]
+		DrawbackData.Kind.ENRAGE:
+			return "Enrage. If the target is alive at the next Bell, its next intent deals +%d. Free when it dies or its intent is answered first." % d.amount
+		DrawbackData.Kind.RECOIL:
+			return "Recoil %d. After the card resolves you take %d damage; Ward and Rind absorb it. Free when Ward you would lose at the Bell covers it." % [d.amount, d.amount]
+		DrawbackData.Kind.EXHAUST:
+			return "Exhaust. Your %s die sits out the class group's next roll. Never free." % String(d.element).capitalize()
+		DrawbackData.Kind.CORRUPTION:
+			return "Corruption +%d. Your Corruption gauge rises by %d. Free when the gauge has room." % [d.amount, d.amount]
+		DrawbackData.Kind.KICK:
+			return "Kick %d. After the card resolves you are pushed %d hex%s directly away from the target. Free when the hexes behind you are clear of telegraphs, canal and walls." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
+	return ""
 
 
 func socket_text(s: SocketData) -> String:

@@ -38,6 +38,14 @@ var bump_stacks: int = 0
 ## Enrage: extra damage on this monster's next intent to resolve.
 var enrage: int = 0
 var last_snap_bell: int = -1000
+## Guards (core rules 6.5): Riposte held until the next Bell (null = none),
+## Riposte owed at the next Bell (AFTER_SNAP), and the Barnacle shell left.
+var riposte: GuardData
+var riposte_due: bool = false
+var shell: int = 0
+var shell_guard: GuardData
+## Alternating intents: true when the alternate intent is next.
+var alternate_next: bool = false
 var facing: int = 0
 
 # Heroes

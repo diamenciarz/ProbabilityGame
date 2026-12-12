@@ -51,6 +51,8 @@ var unlocks: UnlockState
 var codex: CodexIndex
 var rules: RulesData
 var session: MenuSession = MenuSession.new()
+## Checks for and installs new Windows builds (docs/versioning.md).
+var updates: UpdateFlow
 ## True when the last input came from a controller (button prompts follow it).
 var using_pad: bool = false
 
@@ -91,9 +93,12 @@ func _ready() -> void:
 		if _confirm_action.is_valid():
 			_confirm_action.call())
 	add_child(_confirm)
+	updates = UpdateFlow.new(self)
+	add_child(updates)
 	_update_prompts()
 	if auto_start and not FightLauncher.start_from_cmdline(self):
 		push(&"title")
+		updates.on_launch()
 
 
 ## Theme with the player's text size applied. Without the art Theme, a blank

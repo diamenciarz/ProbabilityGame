@@ -30,7 +30,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** support (healing, Rind, essence supply). **Elements:** Milk, Cheese, Ferment. **HP:** 22.
 - **Dice:** Pantry, Moon d12 (Milk) + Moon d12 (Cheese) + Moon d12 (Ferment), 5 s.
 - **Trait, Larder:** your Tray holds 8 faces instead of 6.
-- **Move, Butter Glide** (3 s; costs a Milk or Cheese face, else Jam 2): lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Allies who enter butter glide along it; monsters who enter it skid until they hit something, colliding for 2, and their aimed attacks turn with the skid (core rules 8.1). Butter melts after 3 Bells, or at once under heat such as Steam. [M]: 5 hexes.
+- **Move, Butter Glide** (3 s; costs a Milk or Cheese face, else Jam 2): lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Allies who enter butter glide along it; monsters who enter it, and heroes pushed onto it, skid until they hit something, colliding for 2, and monsters' aimed attacks turn with the skid (core rules 8.1). Butter melts after 3 Bells, or at once under heat such as Steam. [M]: 5 hexes.
 - **Hand:** 5 slots. Why: counter space: ingredients wait in hand for the right recipe.
 - **Keepsake:** Simmer (Rites). Why: the cauldron is always on the fire, and every meal depends on it.
 - **Active, Ladle Lob** (Arts, 3 s): throw stew at a unit up to 3 hexes away: 2 damage (an ally is not damaged). Up to two [E] sockets: applies each element in turn; a Milk or Cheese face also butters the target's hex. **If the first Essence is a combo's primer and the second its detonator, the combo fires from this single card.**
@@ -79,7 +79,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Hand:** 4 slots. Why: a slim case, one clause always on top; the Notary wins with a few precise edits, not volume.
 - **Keepsake:** Amend the Clause (Arts). Why: redirecting an intent is the class; it must be there when the right telegraph appears.
 - **Active, Amend the Clause** (Arts, 5 s). Blot a monster within 4 hexes and choose the rotation (60° either way). The amended intent deals +2 damage to every monster it hits, and if it hits one the Notary gains a Star. [E:Ink] or [P] 4+: up to 120°; [E:Ink] also Exposes the target. **Enrage** (the Blotted monster).
-- **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]. Bind two monsters within 4 hexes: whenever one takes damage, the other takes the same (no chains). [E:Brine]: both are Salted. **Jam 3.**
+- **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]. Bind a monster within 4 hexes and the monster nearest it (also within 4): whenever one takes damage, the other takes the same (no chains). [E:Brine]: both are Salted. **Jam 3.**
 - **Combo, Countersigned** (Calls, 10 s). Needs [E:Ink] and [P]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). **Recoil 2.**
 - **Also in the pool:** Quill Flick (Arts, 3.5 s): 1 damage at range 3; [P] adds pips; [E] applies.
 - **Plays differently:** barely damages anything. Wins by editing telegraphs so the monsters fight each other, and is the party's Turnabout engine.

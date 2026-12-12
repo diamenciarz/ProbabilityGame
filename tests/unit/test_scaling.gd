@@ -48,7 +48,7 @@ func test_solo_fight_is_the_standard_mix() -> void:
 	var hp: int = 0
 	for e: EnemyData in _roster(b):
 		hp += e.max_hp
-	assert_eq(hp, 106)
+	assert_eq(hp, 102)
 	assert_eq(b.heroes()[0].max_hp, 40, "solo hero HP x1.25")
 	assert_true(b.heroes()[0].hero.last_breath)
 	assert_eq(b.wellspring_count, 2)

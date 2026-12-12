@@ -1368,13 +1368,13 @@ func _tick_butter() -> void:
 	_melt_butter(gone)
 
 
-## Called when `u` enters a butter hex moving in `dir`. Monsters skid,
-## moving summons glide; heroes stay (they glide with their own Move).
-## Returns true if the unit's movement was taken over.
-func _enter_butter(u: Unit, dir: int, credit: int) -> bool:
+## Called when `u` enters a butter hex moving in `dir`. Monsters, and heroes
+## that were pushed, skid; moving summons glide; other heroes stay (they glide
+## with their own Move). Returns true if the unit's movement was taken over.
+func _enter_butter(u: Unit, dir: int, credit: int, pushed: bool = false) -> bool:
 	if not u.on_board() or not board.butter.has(u.hex):
 		return false
-	if u.team == Unit.Team.MONSTERS:
+	if _skids_on_butter(u, pushed):
 		_skid(u, dir, credit if credit >= 0 else board.butter_owner.get(u.hex, -1))
 		return true
 	if u.kind == Unit.Kind.SUMMON and u.move > 0:
@@ -1396,14 +1396,23 @@ func _enter_butter(u: Unit, dir: int, credit: int) -> bool:
 	return false
 
 
-## A monster skids in `dir` until it would hit something or has skidded the
-## rules' maximum. A collision hurts it and what it hit. Its live aimed
-## intents move with it and turn to the skid direction.
+## True if `u` skids when it enters butter: every monster, and a hero moved
+## by a push.
+func _skids_on_butter(u: Unit, pushed: bool) -> bool:
+	return u.team == Unit.Team.MONSTERS or (pushed and u.is_hero())
+
+
+## A unit (a monster, or a pushed hero) skids in `dir` until it would hit
+## something or has skidded the rules' maximum. A collision hurts it and what
+## it hit, allies included. Its live aimed intents move with it and turn to
+## the skid direction. The skid counters count monsters only.
 func _skid(m: Unit, dir: int, credit: int) -> void:
 	var start: Vector2i = m.hex
 	var blocker: Unit = null
 	var collided: bool = false
-	skids += 1
+	var counted: bool = m.team == Unit.Team.MONSTERS
+	if counted:
+		skids += 1
 	for k: int in rules.skid_max_hexes:
 		var nxt: Vector2i = m.hex + HexCoord.DIRECTIONS[dir]
 		blocker = board.unit_at(nxt)
@@ -1423,7 +1432,8 @@ func _skid(m: Unit, dir: int, credit: int) -> void:
 			it.facing = dir
 			_emit(T.TELEGRAPH_ROTATED, credit, m.id, it.uid, it.data.id)
 	if collided:
-		skid_collisions += 1
+		if counted:
+			skid_collisions += 1
 		_emit(T.BUMPED, m.id, blocker.id if blocker != null else -1, 0, &"skid")
 		_bump(m, blocker, rules.skid_collision_damage, credit, &"skid")
 	if m.on_board():
@@ -1502,14 +1512,14 @@ func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 			pe.hex = nxt
 			_enter_canal(target, credit)
 			return HexCoord.distance_v(start, nxt)
-		if board.butter.has(nxt) and target.team == Unit.Team.MONSTERS:
+		if board.butter.has(nxt) and _skids_on_butter(target, true):
 			break
 	var moved: int = HexCoord.distance_v(start, target.hex)
 	if target.alive and moved > 0:
 		var e: BattleEvent = _emit(T.PUSHED, target.id, credit, moved)
 		e.hex = target.hex
 		_terrain_enter(target)
-		_enter_butter(target, posmod(dir, 6), credit)
+		_enter_butter(target, posmod(dir, 6), credit, true)
 	return moved
 
 

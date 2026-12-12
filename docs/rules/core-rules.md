@@ -68,16 +68,16 @@ Every hero has, at all times:
 | **Step** | Move 1 hex. | 1.5 s |
 | **Class dice group** | 2 to 4 dice fixed by class. | 4 to 6 s (by class) |
 | **Satchel dice group** | Swappable loot dice. Starting Satchel: 2 Cog d4. | 4 s for the starter |
-| **Arts** card group | 2 core cards + 1 draw slot: active cards. | Set by the card played: 2.5 to 6 s |
-| **Rites** card group | 2 core cards + 1 draw slot: passives, each with a duration. | Set by the card played: 6 to 12 s |
-| **Calls** card group | 2 core cards + 1 draw slot: summons and combos. | Set by the card played: 6 to 16 s |
+| **Arts** card group | 3 hand slots drawn from the Arts deck: active cards. | Set by the card played: 2.5 to 6 s |
+| **Rites** card group | 3 hand slots drawn from the Rites deck: passives, each with a duration. | Set by the card played: 6 to 12 s |
+| **Calls** card group | 3 hand slots drawn from the Calls deck: summons and combos. | Set by the card played: 6 to 16 s |
 | **Tray** | Up to 6 rolled faces. | Each face lasts 8 s |
 
 That is six independent clocks per hero (Step, 2 dice groups, 3 card groups) plus the Tray.
 
 **Cooldown rule:** using anything in a group puts the **whole group** on cooldown. For card groups the length is the cooldown printed on the card you played, so a cheap card brings the group back fast and a big card locks it longer. Cooldowns start counting on the tick the action resolves. A group that is ready simply waits; it does not store extra charges.
 
-**Cards in hand:** each card group shows at most 3 cards: 2 fixed core cards and 1 draw slot. How core cards are chosen and how draws work is in section 5.2.
+**Cards in hand:** each card group holds 3 cards, drawn automatically from that group's own deck, except for class keepsakes that never leave the hand. See section 5.2.
 
 ## 4. Dice
 
@@ -131,25 +131,21 @@ Reference figures for every class group are in [../classes/overview.md](../class
 | **Rites** | Passive with a duration | 6 to 12 s | Lasts 1 to 4 Bells. A hero has at most 2 Rites running; playing a third ends the oldest. Replaying a running Rite refreshes it. |
 | **Calls** | Summons and combos | 6 to 16 s | Summons have HP and a duration in Bells. Combos need specific faces or board states. |
 
-### 5.2 Core cards and draws
+### 5.2 Decks, hands and automatic draws
 
-Each card group is a small hand of at most **3 cards**:
+Each hero's deck is split into three **group decks**: Arts, Rites and Calls. Each group deck has its own draw pile, discard pile and hand.
 
-- **2 core cards**, always available. Before each fight a hero picks them from every card of that group type they have unlocked. A class's signature card for that group is always a legal core pick.
-- **1 draw slot**, fed from that group's **draw pile**.
+- **Hand:** each group has **3 hand slots**.
+- **Keepsakes:** some classes have 1 or 2 keepsake cards (listed per class in [the class overview](../classes/overview.md)). A keepsake sits permanently in one hand slot of its group: it never goes to the discard and is never drawn. Every other slot holds a drawn card.
+- **Fight start:** each draw pile is shuffled and every non-keepsake slot is filled.
+- **Playing a card:** the group goes on that card's cooldown as usual. A played drawn card goes to the group's discard and its slot stays empty.
+- **Automatic refill:** **when the group comes off cooldown, its empty slot is filled from the top of its draw pile.** The new card appears at the same moment the group becomes usable.
+- **Reshuffle:** when a draw pile is empty and a slot needs a card, the group's discard is shuffled to form a new draw pile.
+- There is no discard, burn or mulligan choice in a fight. The only in-fight choice is **which card in hand to play, and when**.
 
-**Draw piles:**
+**Why draws keep the clock trade-off:** a group only cycles cards when it is used. Over a 90 s fight, a 4 s group can play at most 23 cards and so draw at most 26 (3 at the start plus 1 per play, fewer with keepsakes). Waiting with a ready group holds the same hand and sees no new cards; playing early brings a new card the moment the cooldown ends, but leaves the group empty-handed against the next telegraph until then.
 
-- Each group has its own draw pile of 4 to 6 cards. A night starts with the class's 4 starter cards for that group; the nightly draft adds more (section 16.3).
-- At the start of a fight each pile is shuffled and each draw slot is filled.
-- **The draw slot refills only on the Bell** (step 7, as new telegraphs appear), and only if it is empty. A drawn card stays until it is played or burned.
-- **Burn:** a hero may discard the drawn card for free (no cooldown). The slot stays empty until the next Bell.
-- Played and burned cards go to the group's discard. When the pile is empty, the discard is shuffled to form a new pile.
-- A drawn card follows the group cooldown rule like any other card. The slot refills on the Bell even while the group is on cooldown, so a hero can hold a fresh card while waiting for the group to come back.
-
-**Why draws keep the clock trade-off:** a drawn card that is still in the slot when the Bell rings blocks that Bell's draw. Over a 90 s fight a group can see at most 23 draws (one at the start, one per Bell); every Bell a card sits unplayed or unburned costs one draw. Playing or burning early refreshes the hand but may leave the group on cooldown when the next threat lands.
-
-**Draw cards versus core cards:** cards that appear in draw piles are tuned about 20% stronger than a core card of the same cooldown, because they cannot be relied on.
+**Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a Satchel die after each fight, and removing or upgrading a card at Workshops.
 
 ### 5.3 Sockets: dice modify cards
 
@@ -439,27 +435,33 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 
 ### 16.3 Card groups
 
-| Group | Core cards | Draw slots | Cooldown range | Other limits |
-|---|---|---|---|---|
-| Arts | 2 | 1 | 2.5 to 6.0 s | Resolves instantly |
-| Rites | 2 | 1 | 6.0 to 12.0 s | Max 2 Rites running per hero; durations 1 to 4 Bells |
-| Calls | 2 | 1 | 6.0 to 16.0 s | Summon caps per card (below) |
+| Group | Hand slots | Cooldown range | Other limits |
+|---|---|---|---|
+| Arts | 3 | 2.5 to 6.0 s | Resolves instantly |
+| Rites | 3 | 6.0 to 12.0 s | Max 2 Rites running per hero; durations 1 to 4 Bells |
+| Calls | 3 | 6.0 to 16.0 s | Summon caps per card (below) |
 
-**Draws and the nightly draft:**
+**Decks, draws and deck building:**
 
 | Parameter | Value |
 |---|---|
-| Hand limit per group | 3 (2 core + 1 drawn) |
-| Draw pile size per group | 4 at the start of a night; max 6 |
-| Draw slot refill | at each Bell (step 7), only if empty; also at fight start |
-| Burn | free, no cooldown; slot stays empty until next Bell |
-| Reshuffle | discard becomes the new pile when the pile is empty |
-| Maximum draws per group in a 90 s fight | 23 |
-| Draw card power | about 1.2× a core card of the same cooldown |
-| Draft after each fight, cards | choose 1 of 3 cards from the hero's unlocked pool; add it to that card's group pile (at 6, replace one) |
-| Draft after each fight, dice | instead of a card, may choose 1 of 2 Satchel dice to swap into the Satchel group |
-| Core card change | before any fight, from all unlocked cards of that group type |
-| Simulation draw rule | bots play the drawn card if it is the best play, otherwise burn it 1.0 s before the Bell |
+| Hand slots per group | 3, including any keepsakes |
+| Keepsakes | 0 to 2 per class (see class overview); each fills one slot permanently |
+| Starting draw pile per group | 6 cards (keepsakes not counted) |
+| Draw pile size limits per group | min 4, max 10 (keepsakes not counted) |
+| Refill | 1 card into the empty slot when the group comes off cooldown |
+| Fight start | shuffle each pile; fill every non-keepsake slot |
+| Reshuffle | discard shuffled into a new pile when a draw is needed and the pile is empty |
+| In-fight deck choices | none |
+| Maximum plays per group in a 90 s fight (4 s cooldown) | 23 |
+| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool (it joins its own group's deck), or 1 of 2 Satchel dice to swap into the Satchel group, or skip |
+| Draft offer | 3 cards, each from a random group, never a duplicate of a keepsake |
+| Workshop | after fights 2 and 4 of each night (every 3rd wave in endless): remove 1 card **or** upgrade 1 card |
+| Upgrade | the card's listed upgrade, else one of: +1 base damage, −0.5 s cooldown, +1 Bell duration, +1 range |
+| New night | decks reset to the class starter decks; permanent unlocks stay |
+| Simulation play rule | when a group is ready, bots play the best card in hand for the current telegraphs; if none helps, they hold for up to 2.0 s, then play the highest-value card |
+
+**Starter decks for simulation:** each group's starting draw pile is 6 cards. If the class's signature card for that group is a keepsake, it sits in hand and the pile is 2 × the basic placeholder + 2 × each advanced placeholder. Otherwise the pile is 2 × the signature card + 2 × the basic placeholder + 1 × each advanced placeholder.
 
 **Damage budget for new cards:** a single-target Arts card deals about **0.8 base damage per second of cooldown** before sockets (a 4 s card deals about 3). An area card deals about half that per unit hit. A [P] socket adds the face's value; expect +2.5 on average when the socket is filled.
 
@@ -516,19 +518,19 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Underwriter | Cracks: no Backlash, stay in Tray |
 | Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell, 3 hexes, 6 damage, then reset |
 
-**Simulation placeholder cards.** Until each class has a full pool, simulations use the class's signature card plus one core placeholder as the 2 core cards of each group, and a draw pile of 4 draw placeholders (2 copies each of the two draw cards listed for that group):
+**Simulation placeholder cards.** Until each class has a full card pool, starter decks (section 16.3) are filled with these:
 
-| Placeholder | Group | Use | Cooldown | Effect |
+| Placeholder | Group | Kind | Cooldown | Effect |
 |---|---|---|---|---|
-| Jab | Arts | core | 3.0 | 2 damage, range 2; [P]: + value |
-| Brace | Rites | core | 8.0 | 2 Bells: −1 damage per hit taken |
-| Construct | Calls | core | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
-| Lunge | Arts | draw | 3.0 | Step 1 hex, then 3 damage to an adj unit; [P]: + value |
-| Heavy Swing | Arts | draw | 5.0 | 5 damage to 1 adj unit, push 1; [P]: + value |
-| Second Wind | Rites | draw | 8.0 | 2 Bells: heal 1 at each Bell, −1 damage per hit taken |
-| Keen Eye | Rites | draw | 10.0 | 2 Bells: your hits deal +1 damage |
-| Brass Hound | Calls | draw | 10.0 | Summon, 8 HP, 3 Bells; each Bell move 2 and 3 damage to 1 adj monster |
-| Flash Powder | Calls | draw | 8.0 | Every monster within 2 hexes: 1 damage and Exposed |
+| Jab | Arts | basic | 3.0 | 2 damage, range 2; [P]: + value |
+| Brace | Rites | basic | 8.0 | 2 Bells: −1 damage per hit taken |
+| Construct | Calls | basic | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
+| Lunge | Arts | advanced | 3.0 | Step 1 hex, then 3 damage to an adj unit; [P]: + value |
+| Heavy Swing | Arts | advanced | 5.0 | 5 damage to 1 adj unit, push 1; [P]: + value |
+| Second Wind | Rites | advanced | 8.0 | 2 Bells: heal 1 at each Bell, −1 damage per hit taken |
+| Keen Eye | Rites | advanced | 10.0 | 2 Bells: your hits deal +1 damage |
+| Brass Hound | Calls | advanced | 10.0 | Summon, 8 HP, 3 Bells; each Bell move 2 and 3 damage to 1 adj monster |
+| Flash Powder | Calls | advanced | 8.0 | Every monster within 2 hexes: 1 damage and Exposed |
 
 ### 16.5 Statuses and combat values
 

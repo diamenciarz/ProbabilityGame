@@ -30,6 +30,25 @@ extends Resource
 
 @export_group("Cards")
 @export var max_rites_running: int = 2
+## Bots holding a ready group with no useful play wait this long, then play anyway.
+@export var bot_hold_seconds: float = 2.0
+
+@export_group("Decks")
+@export var max_keepsakes: int = 2
+@export var hand_size_min: int = 4
+@export var hand_size_max: int = 6
+@export var deck_min: int = 10
+@export var deck_max: int = 24
+@export var draft_card_choices: int = 3
+@export var draft_dice_choices: int = 2
+## Fight numbers within a night after which a Workshop opens.
+@export var workshop_after_fights: PackedInt32Array = PackedInt32Array([2, 4])
+## In endless mode a Workshop opens every this many waves.
+@export var workshop_every_waves: int = 3
+@export var upgrade_damage: int = 1
+@export var upgrade_cooldown_seconds: float = 0.5
+@export var upgrade_bells: int = 1
+@export var upgrade_range: int = 1
 
 @export_group("Pause")
 ## After the host resumes, the clock stays frozen this long (a visible countdown).

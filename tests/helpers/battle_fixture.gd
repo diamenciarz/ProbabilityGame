@@ -39,24 +39,17 @@ static func dice_group(dice: Array[DiceData], cooldown: float, attune: Array[Str
 	return g
 
 
-static func card_group(group: CardData.Group, core: Array[CardData], pile: Array[CardData] = [], slots: int = 0) -> CardGroupData:
-	var g: CardGroupData = CardGroupData.new()
-	g.group = group
-	g.core = core
-	g.draw_pile = pile
-	g.hand_slots = slots
-	return g
-
-
-static func hero_class(arts: Array[CardData] = [], rites: Array[CardData] = [], calls: Array[CardData] = [], class_dice: DiceGroupData = null, hp: int = 20) -> ClassData:
+## A hero whose hand holds `keepsakes` (always back after cooldown) plus
+## `hand_size - keepsakes` slots drawn from `deck`.
+static func hero_class(keepsakes: Array[CardData] = [], deck: Array[CardData] = [], hand_size: int = 0, class_dice: DiceGroupData = null, hp: int = 20) -> ClassData:
 	var c: ClassData = ClassData.new()
 	c.id = &"test_hero"
 	c.max_hp = hp
 	c.class_dice = class_dice if class_dice != null else dice_group([die(["1"]), die(["1"])], 5.0)
 	c.satchel_dice = dice_group([die(["motion"]), die(["ward"])], 4.0)
-	c.arts = card_group(CardData.Group.ARTS, arts)
-	c.rites = card_group(CardData.Group.RITES, rites)
-	c.calls = card_group(CardData.Group.CALLS, calls)
+	c.keepsakes = keepsakes
+	c.deck = deck
+	c.hand_size = hand_size if hand_size > 0 else keepsakes.size()
 	return c
 
 

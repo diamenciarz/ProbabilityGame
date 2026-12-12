@@ -1,34 +1,73 @@
 extends GutTest
+## Criterion 4: sample content loads and matches the docs.
 
-
-func test_sample_die_loads() -> void:
-	var die: DiceData = load("res://data/dice/d6.tres") as DiceData
-	assert_not_null(die)
-	assert_eq(die.id, &"d6")
-	assert_eq(die.face_count(), 6)
-	assert_eq(Array(die.faces), [1, 2, 3, 4, 5, 6])
-
-
-func test_sample_die_rolls_a_face() -> void:
-	var die: DiceData = load("res://data/dice/d6.tres") as DiceData
-	var rng: SimRng = SimRng.new(3)
-	for i: int in 50:
-		assert_has(Array(die.faces), die.roll(rng))
-
-
-func test_sample_card_loads_with_dice() -> void:
-	var card: CardData = load("res://data/cards/strike.tres") as CardData
-	assert_not_null(card)
-	assert_eq(card.id, &"strike")
-	assert_eq(card.cooldown_group, &"attack")
-	assert_gt(card.cooldown_seconds, 0.0)
-	assert_eq(card.dice.size(), 1)
-	assert_eq(card.dice[0].id, &"d6")
+const DATA_DIRS: Array[String] = [
+	"res://data/dice", "res://data/dice_groups", "res://data/cards", "res://data/classes",
+	"res://data/enemies", "res://data/encounters", "res://data/elements", "res://data/statuses",
+	"res://data/combos", "res://data/summons", "res://data/modifiers", "res://data/arenas", "res://data/rules",
+]
 
 
 func test_every_data_file_loads() -> void:
-	for dir_path: String in ["res://data/dice", "res://data/cards"]:
+	var count: int = 0
+	for dir_path: String in DATA_DIRS:
 		for file_name: String in ResourceLoader.list_directory(dir_path):
 			if file_name.ends_with(".tres"):
 				var res: Resource = load(dir_path.path_join(file_name))
 				assert_not_null(res, file_name)
+				count += 1
+	assert_gt(count, 80)
+
+
+func test_dice_match_core_rules() -> void:
+	var d8: DiceData = load("res://data/dice/copper_d8.tres") as DiceData
+	assert_eq(Array(d8.faces), ["1", "2", "3", "4", "X", "X", "motion", "crack"])
+	assert_eq(d8.pip_range(), Vector2i(1, 4))
+	var firebox: DiceGroupData = load("res://data/dice_groups/firebox.tres") as DiceGroupData
+	assert_eq(firebox.cooldown_seconds, 5.0)
+	assert_eq(firebox.dice.size(), 3)
+	assert_eq(firebox.attunement(0), &"steam")
+
+
+func test_rules_hold_section_16_numbers() -> void:
+	var r: RulesData = load("res://data/rules/core_rules.tres") as RulesData
+	assert_eq(r.tick_rate, 30)
+	assert_eq(r.bell_seconds, 4.0)
+	assert_eq(r.tray_size, 6)
+	assert_eq(r.face_lifetime_seconds, 8.0)
+	assert_eq(r.elements.size(), 8)
+	assert_eq(r.combos.size(), 13)
+	assert_eq(r.base_threat, 18)
+	assert_not_null(r.combo_for(&"steam", &"milk"))
+	assert_eq(r.combo_for(&"steam", &"milk").id, &"froth")
+	assert_null(r.combo_for(&"brine", &"milk"))
+
+
+func test_sample_class_is_the_stoker() -> void:
+	var c: ClassData = load("res://data/classes/stoker.tres") as ClassData
+	assert_eq(c.max_hp, 28)
+	assert_eq(c.class_dice.id, &"firebox")
+	assert_eq(c.gauge.max_value, 10)
+	assert_eq(c.keepsakes.size(), 2)
+	assert_gt(c.deck.size(), 9)
+	var shovel: CardData = c.keepsakes[0]
+	assert_eq(shovel.id, &"shovel")
+	assert_eq(shovel.cooldown_seconds, 3.0)
+	assert_eq(shovel.base_damage(), 3)
+
+
+func test_sample_enemies_match_tiers() -> void:
+	var lamprey: EnemyData = load("res://data/enemies/lamprey.tres") as EnemyData
+	assert_eq(lamprey.max_hp, 14)
+	assert_eq(lamprey.intent.damage, 4)
+	assert_eq(lamprey.intent.push, 1)
+	assert_eq(lamprey.intent.offsets.size(), 3)
+	var abbess: EnemyData = load("res://data/enemies/bell_jar_abbess.tres") as EnemyData
+	assert_true(abbess.elite)
+	assert_eq(abbess.intent.speed, IntentData.Speed.SLOW)
+	assert_eq(abbess.snap_intent.speed, IntentData.Speed.SNAP)
+	var enc: EncounterData = load("res://data/encounters/standard.tres") as EncounterData
+	var hp: int = 0
+	for i: int in enc.enemies.size():
+		hp += enc.enemies[i].max_hp * enc.counts[i]
+	assert_eq(hp, 82, "standard encounter totals 82 HP")

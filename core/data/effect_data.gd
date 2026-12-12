@@ -24,7 +24,7 @@ enum Kind {
 	ADJACENT_MONSTERS_STATUS, ## Apply `status` to every monster adjacent to the target.
 	TERRAIN,           ## Lay terrain `status` (terrain id) for `amount` Bells, radius `radius`.
 	ADD_STARS,         ## Actor gains `amount` Star faces.
-	HASTEN,            ## Cut the actor's `group` cooldown by `amount` tenths of a second.
+	HASTEN,            ## Cut the target's `group` cooldown by `amount` tenths of a second ("hand" = every hand slot).
 	REROLL_FACE,       ## Reroll `amount` faces in the target hero's Tray.
 	FLIP_FACE,         ## Flip `amount` faces.
 	SET_FACE,          ## Set `amount` faces to Pips `value`.
@@ -42,7 +42,7 @@ enum Kind {
 @export var radius: int = 0
 @export var element: StringName = &""
 @export var status: StringName = &""
-## Group id for HASTEN, ADD_DIE, LOAD_DIE: class_dice, satchel, arts, rites, calls, step.
+## Group id for HASTEN, ADD_DIE, LOAD_DIE: class_dice, satchel, step, or hand (HASTEN only).
 @export var group: StringName = &""
 @export var die: DiceData
 ## Apply to the card's player instead of the units hit.

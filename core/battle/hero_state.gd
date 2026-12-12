@@ -1,19 +1,19 @@
 class_name HeroState
 extends RefCounted
-## Hero-only state on a Unit: clocks, Tray, hands, gauge, downed state, stats.
+## Hero-only state on a Unit: clocks, Tray, hand, gauge, downed state, stats.
 
-const GROUPS: Array[StringName] = [&"step", &"class_dice", &"satchel", &"arts", &"rites", &"calls"]
+const GROUPS: Array[StringName] = [&"step", &"class_dice", &"satchel"]
 const DICE_GROUPS: Array[StringName] = [&"class_dice", &"satchel"]
-const CARD_GROUPS: Array[StringName] = [&"arts", &"rites", &"calls"]
 
 var class_data: ClassData
 var player_id: int = 0
+## Step and the two dice groups.
 var groups: Dictionary[StringName, GroupState] = {}
-var hands: Dictionary[StringName, CardHand] = {}
+var hand: CardHand
 var tray: Array[Face] = []
 var tray_size: int = 6
 var gauge: int = 0
-## Running Rites, oldest first: card id -> status id is kept on the rite record.
+## Running Rites, oldest first.
 var rites: Array[RiteRecord] = []
 var cooldown_percent: int = 100
 var blanks_are_cracks: bool = false
@@ -39,10 +39,6 @@ var times_downed: int = 0
 
 func group(id: StringName) -> GroupState:
 	return groups[id]
-
-
-func hand(id: StringName) -> CardHand:
-	return hands[id]
 
 
 func dice_group_data(id: StringName) -> DiceGroupData:

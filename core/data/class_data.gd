@@ -13,6 +13,10 @@ extends Resource
 @export var push_immune: bool = false
 ## May stand in canal hexes and takes no canal damage.
 @export var canal_walker: bool = false
-@export var arts: CardGroupData
-@export var rites: CardGroupData
-@export var calls: CardGroupData
+## Hand slots (keepsakes included).
+@export var hand_size: int = 5
+## Keepsake cards: each fills one hand slot permanently and returns to it
+## after its cooldown. Never in the deck.
+@export var keepsakes: Array[CardData] = []
+## Starter deck (keepsakes not counted). Arts, Rites and Calls mixed.
+@export var deck: Array[CardData] = []

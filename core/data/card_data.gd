@@ -2,6 +2,7 @@ class_name CardData
 extends Resource
 ## A card (core rules 5, 16.4). Saved as .tres under res://data/cards/.
 
+## Card category. Rites are passives (at most 2 running), Calls are summons and combos.
 enum Group { ARTS, RITES, CALLS }
 enum Target {
 	SELF,          ## The player.
@@ -17,7 +18,7 @@ enum Target {
 @export var display_name: String = ""
 @export_multiline var description: String = ""
 @export var group: Group = Group.ARTS
-## Cooldown the whole group takes when this card is played.
+## The card's own cooldown: its hand slot stays locked this long after it is played.
 @export_range(0.0, 60.0, 0.5, "or_greater") var cooldown_seconds: float = 3.0
 @export var target: Target = Target.UNIT
 @export_range(0, 20, 1, "or_greater") var range_hexes: int = 1
@@ -32,6 +33,8 @@ enum Target {
 @export var duration_bells: int = 0
 ## CALLS: summon placed on the target hex.
 @export var summon: SummonData
+## The card's listed Workshop upgrade (null = use a generic upgrade).
+@export var upgrade: CardData
 @export var icon: Texture2D
 
 

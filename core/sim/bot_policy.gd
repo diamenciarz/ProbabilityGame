@@ -8,10 +8,12 @@ extends RefCounted
 ## towards the nearest monster when nothing is in reach.
 
 var aim_ticks: int = 30
+var hold_ticks: int = 60
 
 
 func _init(rules: RulesData) -> void:
 	aim_ticks = rules.seconds_to_ticks(rules.bot_aim_seconds)
+	hold_ticks = rules.seconds_to_ticks(rules.bot_hold_seconds)
 
 
 ## Commands for this tick, for every hero in the battle.
@@ -59,14 +61,10 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	for gid: StringName in HeroState.DICE_GROUPS:
 		if h.group(gid).is_ready() and h.dice_group_data(gid) != null:
 			out.append(BattleCommand.roll(t, u.id, gid))
-	var played: bool = false
-	for gid: StringName in [&"calls", &"arts", &"rites"]:
-		if not h.group(gid).is_ready():
-			continue
-		var cmd: BattleCommand = _best_card(b, u, gid)
-		if cmd != null:
-			out.append(cmd)
-			played = true
+	var cmd: BattleCommand = _best_card(b, u)
+	var played: bool = cmd != null
+	if played:
+		out.append(cmd)
 	if not played and h.group(&"step").is_ready() and not _any_in_reach(b, u):
 		var dest: Vector2i = _step_toward_monsters(b, u, danger)
 		if dest != u.hex:
@@ -143,25 +141,40 @@ func _any_in_reach(b: Battle, u: Unit) -> bool:
 	return false
 
 
-## Best play in a card group, or null.
-func _best_card(b: Battle, u: Unit, gid: StringName) -> BattleCommand:
+## Best play in hand (simulation play rule, core rules 16.3): the best card
+## for the current board; with nothing useful, hold up to the hold time, then
+## play the highest-value card that has any legal target.
+func _best_card(b: Battle, u: Unit) -> BattleCommand:
 	var best: BattleCommand = null
 	var best_score: int = 0
-	for card: CardData in u.hero.hand(gid).playable():
-		if not b.can_play(u, card):
+	var hand: CardHand = u.hero.hand
+	var held_long: bool = false
+	for i: int in hand.slots.size():
+		var card: CardData = hand.slots[i]
+		if card == null or not hand.clocks[i].is_ready() or not b.can_play(u, card):
 			continue
-		var scored: Array = _plan(b, u, card)
+		if b.tick - hand.clocks[i].ready_since >= hold_ticks:
+			held_long = true
+		var scored: Array = _plan(b, u, card, false)
 		if scored.is_empty():
 			continue
 		var score: int = scored[0]
 		if score > best_score:
 			best_score = score
 			best = scored[1]
+	if best == null and held_long:
+		for card: CardData in hand.playable():
+			if not b.can_play(u, card):
+				continue
+			var forced: Array = _plan(b, u, card, true)
+			if not forced.is_empty() and int(forced[0]) > best_score:
+				best_score = forced[0]
+				best = forced[1]
 	return best
 
 
 ## [score, command] for a card, or [] if there is no good target.
-func _plan(b: Battle, u: Unit, card: CardData) -> Array:
+func _plan(b: Battle, u: Unit, card: CardData, forced: bool) -> Array:
 	var t: int = b.tick
 	var dmg: int = maxi(card.base_damage(), 1)
 	if card.effects.size() > 0 and card.effects[0].kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
@@ -169,7 +182,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 	var foes: Array[Unit] = b.monsters()
 	match card.target:
 		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
-			if _nearest_distance(u.hex, foes) <= 3:
+			if forced or _nearest_distance(u.hex, foes) <= 3:
 				return [1, BattleCommand.play(t, u.id, card.id, u.id)]
 		CardData.Target.UNIT:
 			var reach: int = card.range_hexes
@@ -210,7 +223,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 			if best_dir >= 0:
 				return [dmg * 10 * best_hits, BattleCommand.play(t, u.id, card.id, -1, Vector2i.ZERO, best_dir)]
 		CardData.Target.EMPTY_HEX:
-			if foes.is_empty() or _nearest_distance(u.hex, foes) > 3:
+			if foes.is_empty() or (not forced and _nearest_distance(u.hex, foes) > 3):
 				return []
 			var best_hex: Vector2i = u.hex
 			var best_d: int = 1000000

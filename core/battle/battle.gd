@@ -211,8 +211,7 @@ func intent_hexes(it: Intent) -> Array[Vector2i]:
 func can_play(u: Unit, card: CardData) -> bool:
 	if u.hero == null or not u.active():
 		return false
-	var gid: StringName = group_id_of(card)
-	if not u.hero.group(gid).is_ready():
+	if u.hero.hand.find_slot(card.id) < 0:
 		return false
 	if card.gauge_min > 0 and u.hero.gauge < card.gauge_min:
 		return false
@@ -221,6 +220,16 @@ func can_play(u: Unit, card: CardData) -> bool:
 		if card.sockets[i].required and fills[i] == null:
 			return false
 	return true
+
+
+## Monsters still waiting to surface, in order.
+func pending_spawns() -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	for s: Spawn in _bubbling:
+		out.append(s.enemy)
+	for s: Spawn in _spawn_queue:
+		out.append(s.enemy)
+	return out
 
 
 ## Places a monster directly (scripted encounters and tests).
@@ -238,13 +247,8 @@ func give_face(u: Unit, kind: Face.Kind, pips: int = 0, element: StringName = &"
 	return f
 
 
-static func group_id_of(card: CardData) -> StringName:
-	match card.group:
-		CardData.Group.RITES:
-			return &"rites"
-		CardData.Group.CALLS:
-			return &"calls"
-	return &"arts"
+static func category_name(card: CardData) -> String:
+	return String(CardData.Group.keys()[card.group]).to_lower()
 
 
 func event_log() -> Array:
@@ -262,13 +266,16 @@ func result() -> Dictionary:
 		var h: HeroState = u.hero
 		var idle: Dictionary = {}
 		var idle_total: int = 0
-		for gid: StringName in HeroState.DICE_GROUPS + HeroState.CARD_GROUPS:
+		for gid: StringName in HeroState.DICE_GROUPS:
 			var it: int = h.group(gid).total_idle(tick)
 			idle[String(gid)] = _round2(float(it) / float(rules.tick_rate))
 			idle_total += it
-		var draws: int = 0
-		for gid: StringName in HeroState.CARD_GROUPS:
-			draws += h.hand(gid).draws
+		var slot_idle: int = 0
+		for g: GroupState in h.hand.clocks:
+			slot_idle += g.total_idle(tick)
+		idle["hand_slots"] = _round2(float(slot_idle) / float(rules.tick_rate))
+		idle_total += slot_idle
+		var draws: int = h.hand.draws
 		hero_rows.append({
 			"id": u.id,
 			"player": h.player_id,
@@ -365,9 +372,7 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	h.tray_size = c.tray_size if c.tray_size > 0 else rules.tray_size
 	for gid: StringName in HeroState.GROUPS:
 		h.groups[gid] = GroupState.new(gid)
-	h.hands[&"arts"] = CardHand.new(c.arts, rng)
-	h.hands[&"rites"] = CardHand.new(c.rites, rng)
-	h.hands[&"calls"] = CardHand.new(c.calls, rng)
+	h.hand = CardHand.new(c, rng)
 	var spawns: Array[Vector2i] = board.arena.hero_spawns
 	var want: Vector2i = spawns[index] if index < spawns.size() else Vector2i.ZERO
 	_place_new(u, want)
@@ -573,7 +578,10 @@ func _advance_clocks(t: int) -> void:
 		for gid: StringName in HeroState.GROUPS:
 			if h.group(gid).advance(speed, t):
 				_emit(T.COOLDOWN_READY, u.id, -1, 0, gid)
-				_refill_ready(u, gid)
+		for i: int in h.hand.clocks.size():
+			if h.hand.clocks[i].advance(speed, t):
+				_emit(T.COOLDOWN_READY, u.id, -1, i, h.hand.clocks[i].id)
+				_fill_slot(u, i)
 		var i: int = 0
 		while i < h.tray.size():
 			var f: Face = h.tray[i]
@@ -835,45 +843,36 @@ func _enter_canal(u: Unit, credit: int) -> void:
 
 # --- Cards ------------------------------------------------------------------
 
-func _find_card(u: Unit, cmd: BattleCommand) -> StringName:
-	for gid: StringName in HeroState.CARD_GROUPS:
-		if cmd.group != &"" and cmd.group != gid:
-			continue
-		if u.hero.hand(gid).find(cmd.card_id) != null:
-			return gid
-	return &""
-
-
-## Fills empty hand slots in every group (fight start).
+## Fills every empty, unlocked hand slot (fight start, or after a play
+## when a slot found nothing to draw).
 func _refill_hands(u: Unit) -> void:
 	if u.hero == null or u.hero.ghost:
 		return
-	for gid: StringName in HeroState.CARD_GROUPS:
-		_refill_group(u, gid)
+	for i: int in u.hero.hand.slots.size():
+		_fill_slot(u, i)
 
 
-func _refill_ready(u: Unit, gid: StringName) -> void:
-	if u.hero.hands.has(gid) and u.hero.hand(gid).data != null and u.hero.hand(gid).data.refill_when_ready:
-		_refill_group(u, gid)
-
-
-func _refill_group(u: Unit, gid: StringName) -> void:
-	for c: CardData in u.hero.hand(gid).refill(rng):
-		_emit(T.CARD_DRAWN, u.id, -1, 0, c.id, String(gid))
+func _fill_slot(u: Unit, i: int) -> void:
+	var c: CardData = u.hero.hand.fill(i, rng)
+	if c != null:
+		_emit(T.CARD_DRAWN, u.id, -1, i, c.id, category_name(c))
 
 
 func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	var h: HeroState = u.hero
-	var gid: StringName = _find_card(u, cmd)
-	if gid == &"":
+	var hand: CardHand = h.hand
+	var slot: int = cmd.slot if cmd.slot >= 0 else hand.find_slot(cmd.card_id)
+	if slot < 0 or slot >= hand.slots.size() or hand.slots[slot] == null:
 		_reject(cmd, "no such card")
 		return
-	var hand: CardHand = h.hand(gid)
-	var card: CardData = hand.find(cmd.card_id)
-	var g: GroupState = h.group(gid)
-	if not g.is_ready():
+	if not hand.clocks[slot].is_ready():
 		_reject(cmd, "cooldown")
 		return
+	var card: CardData = hand.slots[slot]
+	if cmd.card_id != &"" and card.id != cmd.card_id:
+		_reject(cmd, "slot holds another card")
+		return
+	var g: GroupState = hand.clocks[slot]
 	if card.gauge_min > 0 and h.gauge < card.gauge_min:
 		_reject(cmd, "gauge")
 		return
@@ -903,12 +902,10 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 			_spend_face(u, f)
 	_interrupt_channel(u)
 	_start_cooldown(u, g, card.cooldown_seconds)
-	if hand.is_drawn(card):
-		hand.remove_drawn(card)
-		if not hand.data.refill_when_ready:
-			_refill_group(u, gid)
+	hand.take(slot)
+	_refill_hands(u)
 	h.cards_played += 1
-	var played: BattleEvent = _emit(T.CARD_PLAYED, u.id, cmd.target_id, targets.size(), card.id, String(gid))
+	var played: BattleEvent = _emit(T.CARD_PLAYED, u.id, cmd.target_id, slot, card.id, category_name(card))
 	played.hex = ctx.hex
 	played.hexes = ctx.hexes
 	if blot != null:
@@ -1270,7 +1267,9 @@ func _on_zero_hp(u: Unit, credit: int) -> void:
 		u.hp = rules.last_breath_hp
 		for gid: StringName in HeroState.GROUPS:
 			h.group(gid).reset(tick)
-			_refill_ready(u, gid)
+		for g: GroupState in h.hand.clocks:
+			g.reset(tick)
+		_refill_hands(u)
 		_emit(T.LAST_BREATH, u.id, -1, u.hp)
 		for i: int in 6:
 			var v: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
@@ -1570,10 +1569,14 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 			_add_stars(target, e.amount)
 		EffectData.Kind.HASTEN:
 			if target.hero != null:
-				var g: GroupState = target.hero.group(e.group)
-				if g.cut_ticks(roundi(float(e.amount * rules.tick_rate) / 10.0), tick):
+				var cut: int = roundi(float(e.amount * rules.tick_rate) / 10.0)
+				if e.group == &"hand":
+					for i: int in target.hero.hand.clocks.size():
+						if target.hero.hand.clocks[i].cut_ticks(cut, tick):
+							_emit(T.COOLDOWN_READY, target.id, -1, i, target.hero.hand.clocks[i].id)
+							_fill_slot(target, i)
+				elif target.hero.group(e.group).cut_ticks(cut, tick):
 					_emit(T.COOLDOWN_READY, target.id, -1, 0, e.group)
-					_refill_ready(target, e.group)
 		EffectData.Kind.ADD_DIE:
 			if target.hero != null:
 				target.hero.group(e.group).extra_dice.append(e.die)

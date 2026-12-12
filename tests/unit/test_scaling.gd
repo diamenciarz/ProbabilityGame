@@ -1,0 +1,113 @@
+extends GutTest
+## Criterion 5: player-count scaling and chosen difficulty from data
+## (core rules 11, 12, 16.7).
+
+const BF := preload("res://tests/helpers/battle_fixture.gd")
+
+
+func _standard(players: int, fathom: int = 0, mods: Array[String] = []) -> Battle:
+	var s: BattleSetup = BattleSetup.new()
+	s.rules = BF.rules()
+	s.encounter = load("res://data/encounters/standard.tres") as EncounterData
+	s.fathom = fathom
+	s.rng_seed = 3
+	for m: String in mods:
+		s.modifiers.append(load("res://data/modifiers/%s.tres" % m) as ModifierData)
+	var stoker: ClassData = load("res://data/classes/stoker.tres") as ClassData
+	for i: int in players:
+		s.add_hero(stoker)
+	return Battle.new(s)
+
+
+func _roster(b: Battle) -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	for u: Unit in b.units:
+		if u.enemy != null:
+			out.append(u.enemy)
+	out.append_array(b.pending_spawns())
+	return out
+
+
+func _threat(b: Battle) -> int:
+	var t: int = 0
+	for e: EnemyData in _roster(b):
+		t += e.threat
+	return t
+
+
+func test_threat_budget_follows_player_count() -> void:
+	var expected: Array[int] = [18, 31, 45, 58, 72, 85]
+	for n: int in range(1, 7):
+		var b: Battle = _standard(n)
+		assert_eq(b.threat_budget, expected[n - 1], "%d players" % n)
+		assert_eq(_threat(b), b.threat_budget, "roster spends the whole budget")
+
+
+func test_solo_fight_is_the_standard_mix() -> void:
+	var b: Battle = _standard(1)
+	var hp: int = 0
+	for e: EnemyData in _roster(b):
+		hp += e.max_hp
+	assert_eq(hp, 82)
+	assert_eq(b.heroes()[0].max_hp, 35, "solo hero HP x1.25")
+	assert_true(b.heroes()[0].hero.last_breath)
+	assert_eq(b.wellspring_count, 2)
+
+
+func test_forty_percent_present_at_bell_zero() -> void:
+	var b: Battle = _standard(1)
+	var present: int = 0
+	for m: Unit in b.monsters():
+		present += m.enemy.threat
+	assert_gte(present, ceili(18 * 0.4))
+	assert_lt(present, 18)
+
+
+func test_elite_joins_from_three_players_with_scaled_hp() -> void:
+	assert_false(_roster(_standard(2)).any(func(e: EnemyData) -> bool: return e.elite))
+	var b: Battle = _standard(3)
+	var elites: Array[EnemyData] = _roster(b).filter(func(e: EnemyData) -> bool: return e.elite)
+	assert_eq(elites.size(), 1)
+	assert_eq(b.wellspring_count, 3)
+	# Elite HP x(0.5 + 0.5N): spawn one directly to read its HP.
+	var abbess: Unit = b.spawn_monster(elites[0], Vector2i(0, 0))
+	assert_eq(abbess.max_hp, 48)
+	var spawnling: Unit = b.spawn_monster(load("res://data/enemies/spawnling.tres") as EnemyData, Vector2i(0, 0))
+	assert_eq(spawnling.max_hp, 5, "regular monster HP is not scaled by players")
+	assert_eq(_standard(4).heroes()[0].max_hp, 28, "no solo bonus in a party")
+
+
+func test_fathom_scales_threat_hp_and_damage() -> void:
+	var b: Battle = _standard(1, 2)
+	assert_eq(b.threat_budget, 21)
+	assert_eq(b.intent_damage_bonus, 1)
+	assert_eq(b.reward_percent, 130)
+	var s: Unit = b.spawn_monster(load("res://data/enemies/spawnling.tres") as EnemyData, Vector2i(0, 0))
+	assert_eq(s.max_hp, 6)
+	assert_eq(_standard(1, 8).intent_damage_bonus, 4)
+
+
+func test_omens_and_easings_change_the_fight() -> void:
+	var quick: Battle = _standard(1, 0, ["quick_bells", "spring_tide", "bitter_cracks"])
+	assert_eq(quick.bell_ticks, 105)
+	assert_eq(quick.half_ticks, 53, "1.75 s rounds to the nearest tick")
+	assert_eq(quick.wellspring_count, 3)
+	assert_eq(quick.backlash_damage, 2)
+	assert_eq(quick.reward_percent, 160)
+	var easy: Battle = _standard(1, 0, ["long_tray", "second_wind_easing", "gentle_fire"])
+	assert_eq(easy.face_life_ticks, 360)
+	assert_eq(easy.revive_ticks, 30)
+	assert_eq(easy.revive_hp, 10)
+	assert_eq(easy.friendly_percent, 50)
+
+
+func test_burdens_and_boons_are_personal() -> void:
+	var s: BattleSetup = BF.setup([BF.hero_class(), BF.hero_class()])
+	s.heroes[0].modifiers.append(load("res://data/modifiers/glass.tres") as ModifierData)
+	s.heroes[0].modifiers.append(load("res://data/modifiers/heavy_hands.tres") as ModifierData)
+	var b: Battle = Battle.new(s)
+	b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	assert_eq(b.heroes()[0].max_hp, 14)
+	assert_eq(b.heroes()[1].max_hp, 20)
+	BF.act(b, BattleCommand.roll(0, b.heroes()[0].id, &"class_dice"))
+	assert_eq(BF.last_of(b, BattleEvent.Type.COOLDOWN_STARTED).amount, 173, "5 s x 1.15, rounded to the nearest tick")

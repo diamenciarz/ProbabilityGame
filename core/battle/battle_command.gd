@@ -11,10 +11,11 @@ var tick: int = 0
 var actor_id: int = -1
 ## Submission order, set by Battle.
 var seq: int = 0
-## ROLL_DICE: class_dice or satchel. PLAY_CARD: arts, rites or calls (optional).
+## ROLL_DICE: class_dice or satchel.
 var group: StringName = &""
-## PLAY_CARD: card id.
+## PLAY_CARD: card id (the first unlocked slot holding it), and/or a slot index.
 var card_id: StringName = &""
+var slot: int = -1
 var target_id: int = -1
 var target_hex: Vector2i = Vector2i.ZERO
 ## LINE cards: direction 0..5.

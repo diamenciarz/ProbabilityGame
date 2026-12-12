@@ -349,6 +349,7 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 ## batch play rule 5 (core rules 16.3): play a drawback card only when every
 ## drawback would cost nothing (Battle.aim_preview); after waiting
 ## drawback_wait_ticks, play it anyway above half HP. Other modes ignore it.
+## A missing preview, or one with no costs, is not free.
 func _drawback_ok(b: Battle, u: Unit, card: CardData, cmd: BattleCommand) -> bool:
 	if mode != "batch" or card.drawbacks.is_empty():
 		return true
@@ -362,13 +363,19 @@ func _drawback_ok(b: Battle, u: Unit, card: CardData, cmd: BattleCommand) -> boo
 	elif card.target == CardData.Target.EMPTY_HEX or card.target == CardData.Target.HEX:
 		hex = cmd.target_hex
 	var key: String = "%d:%s" % [u.id, card.id]
-	var free: bool = true
-	for c: AimPreview.DrawbackCost in b.aim_preview(u, slot, hex).drawbacks:
-		if c.data.kind == DrawbackData.Kind.ENRAGE and not c.free and target != null:
-			# The target also dies if the ready cards together kill it.
-			free = free and _ready_damage(u) >= target.hp
-		else:
-			free = free and c.free
+	var preview: AimPreview = b.aim_preview(u, slot, hex)
+	var free: bool = false
+	if preview != null and preview.drawbacks.size() == card.drawbacks.size():
+		free = true
+		for c: AimPreview.DrawbackCost in preview.drawbacks:
+			if c == null or c.data == null:
+				free = false
+				continue
+			if c.data.kind == DrawbackData.Kind.ENRAGE and not c.free and target != null:
+				# The target also dies if the ready cards together kill it.
+				free = free and _ready_damage(u) >= target.hp
+			else:
+				free = free and c.free
 	if free:
 		_drawback_held.erase(key)
 		return true

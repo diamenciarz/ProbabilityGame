@@ -60,6 +60,7 @@ jobs:
           fi
 
       - name: Sim runner smoke test
+        # sim_runner exits 2 when ErrorWatch logs a script error or push_error.
         run: |
           godot --headless -s tools/sim_runner.gd -- --fights 3 --seed 42 --out "$RUNNER_TEMP/a.json"
           godot --headless -s tools/sim_runner.gd -- --fights 3 --seed 42 --out "$RUNNER_TEMP/b.json"

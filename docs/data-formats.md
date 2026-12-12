@@ -23,6 +23,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
 | `data/arenas/` | `ArenaData` | Hex maps. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
+| `data/lore/` | `LoreData` | Codex lore entries. |
 
 ## RulesData
 
@@ -145,3 +146,21 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 ## Tests
 
 `tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter.
+
+## LoreData
+
+`core/data/lore_data.gd`, stored in `data/lore/`. A Codex lore entry of at most about 150 words.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id`, `display_name` | | Id and title. |
+| `codex_text` | `String` | The lore text. |
+| `place` | `String` | District or place, used by the Lore filter. |
+| `night` | `int` | Campaign night that unlocks it (0 for none). |
+| `unlock_hint` | `String` | Shown while Locked. |
+| `always_known` | `bool` | Known from the start. |
+| `icon` | `Texture2D` | Optional icon. |
+
+## Codex fields
+
+The Codex reads every content Resource above (see [ui/codex.md](ui/codex.md)). Any Resource may also have optional `codex_text` (flavour shown once Known), `unlock_hint` (shown while Locked) and `keywords` (`PackedStringArray`, matched by search) fields; the Codex uses them when present. A Resource with no `display_name` is left out of the Codex and logged as a content warning.

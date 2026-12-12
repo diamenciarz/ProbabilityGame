@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LoreData" format=3]
+
+[ext_resource type="Script" path="res://core/data/lore_data.gd" id="1_lore"]
+
+[resource]
+script = ExtResource("1_lore")
+id = &"lockhaven"
+display_name = "Lockhaven"
+codex_text = "A canal city of brass locks, gas lamps, cheese cellars, breweries and bell towers. Every night something climbs out of the canals: drowned things, singing things, things with too many joints. The city's working witches and engineers meet them with what Lockhaven runs on: salt, steam, milk, ink, rust, cheese, gaslight and yeast. The great Bell keeps time for all of them."
+place = "Lockhaven"
+always_known = true

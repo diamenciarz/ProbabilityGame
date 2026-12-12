@@ -1,0 +1,265 @@
+class_name MenuApp
+extends Control
+## Root of the game (scenes/main.tscn). Owns the settings, the local
+## UnlockState, the Codex index and a stack of MenuScreens. Every screen in
+## docs/ui/menus.md is pushed from here; Back pops.
+##
+## Swap points for art (docs/architecture.md, UI):
+## - THEME_PATH: the one Theme that styles every screen. Used when the file
+##   exists, otherwise Godot's default theme.
+## - TITLE_SCENE_PATH: the art-dressed title scene. TitleScreen instances it
+##   and wires its buttons by unique name; without it a plain placeholder.
+
+const THEME_PATH: String = "res://assets/ui/theme/bell_and_brine_theme.tres"
+const TITLE_SCENE_PATH: String = "res://scenes/ui/title_screen.tscn"
+const RULES_PATH: String = "res://data/rules/core_rules.tres"
+const GAME_TITLE: String = "Bell & Brine"
+
+## Screen id -> script. Loaded on demand.
+const SCREENS: Dictionary = {
+	&"title": "res://ui/screens/title_screen.gd",
+	&"play": "res://ui/screens/play_screen.gd",
+	&"campaign_slots": "res://ui/screens/campaign_slots_screen.gd",
+	&"city_map": "res://ui/screens/city_map_screen.gd",
+	&"story_intro": "res://ui/screens/story_intro_screen.gd",
+	&"endless": "res://ui/screens/endless_screen.gd",
+	&"host": "res://ui/screens/host_screen.gd",
+	&"join": "res://ui/screens/join_screen.gd",
+	&"lobby": "res://ui/screens/lobby_screen.gd",
+	&"class_select": "res://ui/screens/class_select_screen.gd",
+	&"deck_view": "res://ui/screens/deck_view_screen.gd",
+	&"fight": "res://ui/screens/fight_placeholder_screen.gd",
+	&"reward_pick": "res://ui/screens/reward_pick_screen.gd",
+	&"workshop": "res://ui/screens/workshop_screen.gd",
+	&"night_summary": "res://ui/screens/night_summary_screen.gd",
+	&"pause_menu": "res://ui/screens/pause_menu_screen.gd",
+	&"settings": "res://ui/screens/settings_screen.gd",
+	&"credits": "res://ui/screens/credits_screen.gd",
+	&"codex": "res://ui/screens/codex_screen.gd",
+}
+
+## Where settings and unlocks are saved. Tests point these elsewhere before
+## adding the app to the tree.
+var settings_path: String = GameSettings.DEFAULT_PATH
+var unlocks_path: String = UnlockState.DEFAULT_PATH
+## False in tests: skip the title screen on _ready.
+var auto_start: bool = true
+
+var settings: GameSettings = GameSettings.new()
+var unlocks: UnlockState
+var codex: CodexIndex
+var rules: RulesData
+var session: MenuSession = MenuSession.new()
+## True when the last input came from a controller (button prompts follow it).
+var using_pad: bool = false
+
+var _stack: Array[MenuScreen] = []
+var _layer: Control
+var _prompts: Label
+var _confirm: ConfirmationDialog
+var _confirm_action: Callable = Callable()
+var _base_theme: Theme
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_title(GAME_TITLE)
+	UiInput.setup()
+	settings.load_from(settings_path)
+	settings.apply(get_tree())
+	unlocks = UnlockState.load_or_new(unlocks_path)
+	codex = CodexIndex.build(unlocks)
+	for w: String in codex.warnings:
+		print_verbose(w)
+	rules = codex.rules if codex.rules != null else load(RULES_PATH) as RulesData
+	if ResourceLoader.exists(THEME_PATH):
+		_base_theme = load(THEME_PATH) as Theme
+	apply_text_size()
+	_layer = Control.new()
+	_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_layer)
+	_prompts = UiKit.dim("")
+	_prompts.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_prompts.offset_top = -36
+	_prompts.offset_left = 24
+	_prompts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_prompts)
+	_confirm = ConfirmationDialog.new()
+	_confirm.confirmed.connect(func() -> void:
+		if _confirm_action.is_valid():
+			_confirm_action.call())
+	add_child(_confirm)
+	_update_prompts()
+	if auto_start:
+		push(&"title")
+
+
+## Theme with the player's text size applied. Without the art Theme, a blank
+## Theme so Godot's defaults apply.
+func apply_text_size() -> void:
+	var t: Theme = _base_theme.duplicate() as Theme if _base_theme != null else Theme.new()
+	var base: int = t.default_font_size if t.has_default_font_size() else ThemeDB.fallback_font_size
+	t.default_font_size = roundi(base * settings.get_int("accessibility", "text_size") / 100.0)
+	theme = t
+
+
+# --- Screen stack -------------------------------------------------------------
+
+func push(screen_id: StringName, screen_args: Dictionary = {}) -> MenuScreen:
+	var path: String = SCREENS.get(screen_id, "")
+	assert(path != "", "unknown screen %s" % screen_id)
+	var script: GDScript = load(path) as GDScript
+	var screen: MenuScreen = script.new()
+	screen.name = String(screen_id)
+	screen.app = self
+	screen.args = screen_args
+	if not _stack.is_empty() and not screen.is_overlay:
+		_stack.back().visible = false
+	_stack.append(screen)
+	_layer.add_child(screen)
+	screen.build()
+	if not screen.is_overlay:
+		for s: MenuScreen in _stack:
+			s.visible = s == screen
+	screen.on_shown()
+	_update_prompts()
+	return screen
+
+
+func top() -> MenuScreen:
+	return _stack.back() if not _stack.is_empty() else null
+
+
+func stack_ids() -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for s: MenuScreen in _stack:
+		out.append(String(s.name))
+	return out
+
+
+## Removes the top screen without asking.
+func pop() -> void:
+	if _stack.size() <= 1:
+		return
+	var s: MenuScreen = _stack.pop_back()
+	_layer.remove_child(s)
+	s.queue_free()
+	var t: MenuScreen = top()
+	t.visible = true
+	# Show screens under overlays again.
+	if t.is_overlay and _stack.size() >= 2:
+		_stack[_stack.size() - 2].visible = true
+	t.on_shown()
+	_update_prompts()
+
+
+## Pops screens until `screen_id` is on top (or only the title is left).
+func return_to(screen_id: StringName) -> void:
+	while _stack.size() > 1 and top().name != String(screen_id):
+		pop()
+
+
+## Pops everything above the title screen and forgets the session.
+func to_title() -> void:
+	while _stack.size() > 1:
+		pop()
+	session = MenuSession.new()
+
+
+## Back: the screen may consume it; a pending choice asks to confirm first.
+func back() -> void:
+	var t: MenuScreen = top()
+	if t == null or _confirm.visible:
+		return
+	if t.handle_back():
+		return
+	if _stack.size() <= 1:
+		return
+	if t.has_unsaved_choice():
+		ask_confirm("Leave this screen? Your choice here will be lost.", pop)
+	else:
+		pop()
+
+
+func ask_confirm(text: String, on_yes: Callable) -> void:
+	_confirm.dialog_text = text
+	_confirm_action = on_yes
+	if is_inside_tree():
+		_confirm.popup_centered()
+
+
+## Opens the Codex, at `key` if given. Inside the Codex it follows the link.
+func open_codex(key: String = "") -> void:
+	var t: MenuScreen = top()
+	if t != null and t.name == "codex":
+		t.call(&"open_key", key)
+		return
+	push(&"codex", {"key": key})
+
+
+func save_settings() -> void:
+	settings.set_value("controls", "bindings", UiInput.current_bindings())
+	settings.save(settings_path)
+
+
+func save_unlocks() -> void:
+	unlocks.save_to(unlocks_path)
+
+
+# --- Input --------------------------------------------------------------------
+
+func _input(event: InputEvent) -> void:
+	var pad: bool = event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5)
+	var kbm: bool = event is InputEventKey or event is InputEventMouseButton
+	if (pad and not using_pad) or (kbm and using_pad):
+		using_pad = pad
+		_update_prompts()
+	if not event.is_pressed() or event.is_echo():
+		return
+	var t: MenuScreen = top()
+	if t == null:
+		return
+	# Tab / Shift+Tab are read before the GUI so they switch tabs instead of
+	# moving focus.
+	if event.is_action_pressed(UiInput.TAB_NEXT) or event.is_action_pressed(UiInput.TAB_PREV):
+		var key: InputEventKey = event as InputEventKey
+		var dir: int = 1 if event.is_action_pressed(UiInput.TAB_NEXT) else -1
+		if key != null:
+			dir = -1 if key.shift_pressed else 1
+		if t.on_tab(dir):
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(UiInput.OPEN_CODEX):
+		open_codex(_codex_key_under_focus())
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		back()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(UiInput.PAUSE_MENU):
+		var t: MenuScreen = top()
+		if t != null and t.on_pause_pressed():
+			get_viewport().set_input_as_handled()
+
+
+## Codex key of the hovered or focused Control (or a parent of it).
+func _codex_key_under_focus() -> String:
+	var vp: Viewport = get_viewport()
+	for c: Control in [vp.gui_get_hovered_control(), vp.gui_get_focus_owner()]:
+		var n: Node = c
+		while n != null and n != self:
+			if n.has_meta(UiKit.CODEX_META):
+				return str(n.get_meta(UiKit.CODEX_META))
+			n = n.get_parent()
+	return ""
+
+
+func _update_prompts() -> void:
+	if _prompts == null:
+		return
+	if using_pad:
+		_prompts.text = "A Confirm   B Back   LB/RB Switch tab   Select Codex   Start Pause"
+	else:
+		_prompts.text = "Enter Confirm   Esc Back   Tab Switch tab   F1 Codex"

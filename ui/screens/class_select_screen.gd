@@ -1,0 +1,94 @@
+extends MenuScreen
+## Class select (menus.md, Class select): one tile per ClassData in data/
+## (locked ones as silhouettes with their unlock hint), the selected class's
+## panel, and Confirm, which locks the class for this night.
+
+var selected: ClassData
+var confirm_button: Button
+var _tiles: GridContainer
+var _panel: VBoxContainer
+
+
+func build() -> void:
+	layout("Choose your class")
+	var cols: HBoxContainer = UiKit.hbox(32)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(cols)
+	_tiles = GridContainer.new()
+	_tiles.columns = 5
+	_tiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(_tiles)
+	_panel = UiKit.vbox(8)
+	var sc: ScrollContainer = UiKit.scroll(_panel)
+	sc.custom_minimum_size.x = 720
+	cols.add_child(sc)
+	confirm_button = UiKit.button("Confirm", confirm)
+	confirm_button.name = "Confirm"
+	confirm_button.disabled = true
+	footer.add_child(confirm_button)
+	footer.add_child(UiKit.button("Codex", func() -> void: app.open_codex()))
+	for c: ClassData in app.codex.classes:
+		_tiles.add_child(_tile(c))
+	_show(null)
+
+
+func _tile(c: ClassData) -> Button:
+	var key: String = "class/" + c.id
+	var locked: bool = app.codex.is_locked(key)
+	var e: CodexEntry = app.codex.get_entry(key)
+	var b: Button = Button.new()
+	b.name = String(c.id)
+	b.custom_minimum_size = Vector2(160, 180)
+	b.icon = e.icon if e != null else null
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	var picks: int = app.session.class_pick_count(c.id)
+	b.text = "???" if locked else c.display_name + (" ×%d" % picks if picks > 0 else "")
+	if locked:
+		b.add_theme_color_override(&"icon_normal_color", UiKit.SILHOUETTE)
+		b.add_theme_color_override(&"icon_focus_color", UiKit.SILHOUETTE)
+		b.add_theme_color_override(&"icon_hover_color", UiKit.SILHOUETTE)
+		b.tooltip_text = e.unlock_hint if e != null else ""
+	b.pressed.connect(_show.bind(c))
+	UiKit.tag_codex(b, key, app)
+	return b
+
+
+func _show(c: ClassData) -> void:
+	selected = c
+	UiKit.clear(_panel)
+	if c == null:
+		_panel.add_child(UiKit.dim("Pick a class to see its details. Two players may pick the same class."))
+		confirm_button.disabled = true
+		return
+	var key: String = "class/" + c.id
+	var e: CodexEntry = app.codex.get_entry(key)
+	if app.codex.is_locked(key):
+		_panel.add_child(UiKit.header("???"))
+		_panel.add_child(UiKit.label(e.unlock_hint))
+		confirm_button.disabled = true
+		return
+	_panel.add_child(UiKit.header(c.display_name))
+	_panel.add_child(UiKit.dim(e.summary))
+	for line: String in e.rules:
+		_panel.add_child(UiKit.para(line))
+	_panel.add_child(UiKit.header("Signature cards (keepsakes)"))
+	for card: CardData in c.keepsakes:
+		_panel.add_child(UiKit.codex_link(card.display_name, "card/" + card.id, app))
+	_panel.add_child(UiKit.codex_link("Open in Codex", key, app))
+	confirm_button.disabled = false
+
+
+func confirm() -> void:
+	if selected == null or app.codex.is_locked("class/" + selected.id):
+		return
+	var s: MenuSession = app.session
+	s.chosen_class = selected
+	s.local_player()["class_id"] = selected.id
+	s.run_deck = RunDeck.from_class(selected, app.rules)
+	app.push(&"deck_view", {"before_fight": true})
+
+
+func has_unsaved_choice() -> bool:
+	return selected != null

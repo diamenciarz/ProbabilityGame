@@ -29,19 +29,50 @@ Content (dice, cards, classes, enemies, encounters) is defined as custom `Resour
 - Hex `(0, 0)` is centred on the pixel origin. `to_pixel()` returns a hex's centre; `from_pixel()` returns the hex containing a point, using cube rounding.
 - `neighbors()` returns the six adjacent hexes clockwise from east, and `distance_to()` is the step count between two hexes.
 
-## Time: clock and scheduler
+## Time: the master clock
 
-Combat is **time-based**, not turn-by-turn. Time only moves through the simulation clock.
+Combat is **time-based**, not turn-by-turn. Time only moves through one master clock per fight.
 
 - `core/sim/sim_clock.gd` (`SimClock`) is a fixed-step clock, 30 ticks per second by default. Its owner injects time: `advance(delta)` turns a real frame delta into whole ticks (carrying the remainder), and `step()` advances exactly one tick. Time is an integer tick count, so it never drifts and two machines that step the same number of times agree exactly.
+- **Pause.** `pause()` and `resume()` freeze the clock. Every timer in a fight is measured in ticks of this one clock (the Bell, card slot and dice group cooldowns, telegraphs, Tray faces, status and Rite durations, revive channels, bleed-out), so pausing it freezes all of them at once.
 - `core/sim/rng.gd` (`SimRng`) wraps a seeded `RandomNumberGenerator`. All randomness in `core/` goes through it. Its state can be saved and restored, and `fork()` derives independent child streams (for example one per fight).
 
-*Planned:* a scheduler in `core/` that runs on top of the clock.
+## The combat simulation
 
-- **Time-based turns.** Every actor acts when its own timers allow, not in a fixed turn order.
-- **Per-card cooldowns.** Each hero has one hand of slots. Playing a card locks its slot for that card's cooldown; when the slot unlocks it draws the top card of the hero's deck. Dice groups keep their own cooldowns. Player timers are independent of the Bell.
-- **Telegraph, then execute.** An action is first scheduled as a telegraph event (shown to every player, for example a highlighted target area), then resolves after its telegraph time as an execute event. Players react in the gap.
-- The scheduler emits plain event records (telegraphed, executed, damaged, died and so on). Scenes animate from those events; the network layer forwards them.
+`core/battle/` holds the rules engine. `Battle` (`battle.gd`) is one fight.
+
+```
+BattleSetup (rules, encounter, heroes, Fathom, modifiers, seed)
+      |
+   Battle.new(setup)
+      |
+  submit(BattleCommand) ---> step() once per tick ---> events: Array[BattleEvent]
+```
+
+- **Command in, events out.** Players and bots only call `submit()` with a `BattleCommand` stamped with the tick it should resolve on: roll a dice group, play a card (by id or hand slot, with a target unit, hex or direction and optional explicit socket faces), Step, tap a face, revive, and the host's pause and resume. A command stamped in the past resolves on the current tick. Commands on one tick resolve in submission order. Anything invalid is refused with a `COMMAND_REJECTED` event and changes nothing.
+- `step()` runs one tick: advance every hero cooldown and expire Tray faces, resolve the commands due, finish revive channels, then run the Bell sequence (core rules 2.2) on Bell ticks or resolve Snap intents on half-Bell ticks, then check for a win, loss or timeout.
+- Every state change appends a `BattleEvent` (`battle_event.gd`): a type such as `DAMAGE`, `STATUS_APPLIED`, `TELEGRAPH_STARTED`, `TELEGRAPH_RESOLVED`, `COOLDOWN_READY`, `CARD_DRAWN` or `BELL`, the tick, actor and target unit ids, an amount, a key (card, status, group or element id), hexes and a short detail string. Scenes will animate from these; the network layer will forward them. `event_log()` turns them into plain dictionaries.
+- **Determinism.** A Battle reads no wall time and no global randomness. The same `BattleSetup` (including `rng_seed`) and the same command list always give the same event log; tests check this.
+- **Pause.** A `PAUSE` command from the host (`player_id == setup.host_player_id`) pauses the master clock at once. While paused, `step()` does no game work, the tick does not advance, and every other command is rejected with reason `paused`. `RESUME` starts a countdown (`resume_countdown_seconds` in the rules, 1.0 s) during which the clock stays frozen; when it runs out the clock unfreezes. A paused fight therefore ends with the same result and event ticks as an unpaused one.
+
+### State
+
+- `Board` (`board.gd`): terrain per hex (street, canal, Wellspring, wall), one unit per hex, timed terrain effects (Salt Ground, Cheese Slick), reachability and lines.
+- `Unit` (`unit.gd`): heroes, monsters and summons alike: HP, Ward, Rind, statuses (`StatusInstance`), and either `hero` (`HeroState`), `enemy` (`EnemyData`) or `summon` (`SummonData`).
+- `HeroState` (`hero_state.gd`): the Step and two dice group clocks (`GroupState`), the Tray (`Face` objects), the hand (`CardHand`), the class gauge, running Rites, downed and ghost state, and per-hero statistics.
+- `GroupState` (`group_state.gd`): one cooldown clock. Remaining time is kept in hundredths of a tick so speed changes (Change-Ringing) stay exact integers. It also counts **idle time**: ticks spent ready but unused, which the sim runner reports as lost throughput.
+- `CardHand` (`card_hand.gd`): the hero's one hand of slots, the class deck and its discard. Each slot has its own `GroupState`. Playing a card empties its slot and locks it for that card's cooldown, or for `answer_cooldown_percent` of it when the play answers a live enemy intent (kills, cancels, delays, rotates or moves it off a hero; `Battle` compares a snapshot of threats on heroes before and after the play and emits `ANSWER`). When the slot unlocks it draws the top card of the deck (a keepsake slot gets its keepsake back). An empty deck reshuffles the discard with the fight's `SimRng`.
+- `Intent` (`intent.gd`): a declared telegraph with its order number, due Bell, facing or marked hexes, damage and push.
+
+### Rules as data
+
+Every number comes from Resources (see [data-formats.md](data-formats.md)): `RulesData` holds section 16 of the core rules, elements and combos; statuses, cards, effects, sockets, dice, monsters, summons, gauges, encounters, arenas and modifiers each have their own Resource. Behaviour is chosen by data fields (for example a status with `vent_at_stacks` vents, one with `burst_on_death` bursts) and card, socket and combo effects are lists of `EffectData`, so most rule changes are data edits.
+
+Monster behaviour (core rules 16.6) is in `Battle`: each monster moves, then declares an intent aimed at the lowest-HP hero it can hit, or moves towards the nearest hero; marked intents pick the placement covering the most heroes; elites Snap when a hero is adjacent and their Snap is available. Summons move towards and strike adjacent monsters.
+
+### Between fights
+
+`core/progression/run_deck.gd` (`RunDeck`) is a hero's deck during a night: keepsakes, the class deck and the Satchel. It adds drafted cards, swaps Satchel dice, removes and upgrades cards at Workshops, builds seeded draft offers, and validates the deck against the limits in `RulesData`. `to_class()` gives the `ClassData` for the next fight.
 
 ## Multiplayer: host-authoritative ENet (*planned*)
 
@@ -57,16 +88,19 @@ Each player has their own local `Camera2D` with its own zoom and position. Camer
 
 ## Headless simulation runner
 
-`tools/sim_runner.gd` runs batches of fights with no window:
+`tools/sim_runner.gd` runs batches of real fights with no window:
 
 ```sh
-godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json
+godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json \
+  [--players P] [--classes stoker,stoker] [--fathom F] [--modifiers quick_bells,gentle_fire]
 ```
 
-It calls `FightRunner.run_batch()` in `core/sim/fight_runner.gd`, which forks one RNG stream per fight from the batch seed and gives each fight its own `SimClock`. The output JSON lists the batch seed, tick rate, and per fight its seed, tick count, simulated seconds, an RNG checksum and an outcome. Today every fight is empty (it ticks for 10 simulated seconds and draws one random number per tick). When combat exists, the runner will play real encounters for balance testing. CI runs it twice with the same seed and checks the files are identical.
+It calls `FightRunner.run_batch()` in `core/sim/fight_runner.gd`, which forks one seed per fight from the batch seed, builds a party against the standard encounter (`data/encounters/standard.tres`) and plays it out with `BotPolicy` (`core/sim/bot_policy.gd`). The bot dodges telegraphs it has had the rules' aim time to read (with Motion faces or Step, else Ward), rolls dice groups as soon as they are ready, picks targets in reach without hitting allies, follows the section 16 play rule (Answers first, then openings on an Exposed target, otherwise the best value while keeping `bot_keep_ready` Arts or Calls cards ready, one more from hand size `bot_keep_extra_from_hand`; Rites are played when drawn unless one is already running), and steps towards the nearest monster when nothing is in reach.
+
+The output JSON has the batch settings, a summary (win rate, mean fight length) and per fight: seed, outcome (`win`, `loss` or `timeout`), ticks, seconds, Bells, threat budget, reward percent, monsters spawned, killed and their damage, and per hero: damage dealt, DPS, damage taken, healing, cards played, Answers, draws, rolls, faces rolled and expired, times downed, and cooldown idle seconds in total and by clock (`class_dice`, `satchel`, `hand_slots` summed over slots). Batches are deterministic per seed. CI runs it twice with the same seed and checks the files are identical.
 
 ## Code conventions
 
 - Typed GDScript everywhere. `project.godot` makes untyped declarations an error, and CI runs `tools/check_scripts.sh` to fail on any script that does not parse cleanly.
 - Core classes use `class_name` so tests and other scripts can refer to them directly. Scripts run with `-s` (such as `sim_runner.gd`) `preload` what they need.
-- Tests live in `tests/` and extend `GutTest`.
+- Tests live in `tests/unit/` and extend `GutTest`. `tests/helpers/battle_fixture.gd` builds small, fully controlled battles (custom arenas, dice with fixed faces, monsters placed by hand).

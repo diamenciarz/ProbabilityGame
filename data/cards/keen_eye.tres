@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_ci5pe"]
+[ext_resource type="Resource" path="res://data/statuses/keen_eye.tres" id="2_gxl0p"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_0qrjn"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="4_rlv8x"]
+
+[resource]
+script = ExtResource("3_0qrjn")
+id = &"keen_eye"
+display_name = "Keen Eye"
+description = "2 Bells: your hits deal +1 damage."
+group = 1
+cooldown_seconds = 10.0
+target = 0
+range_hexes = 0
+rite_status = ExtResource("2_gxl0p")
+duration_bells = 2

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_mi3gn"]
+[ext_resource type="Script" path="res://core/data/combo_data.gd" id="2_j1qwk"]
+
+[sub_resource type="Resource" id="Resource_vqara"]
+script = ExtResource("1_mi3gn")
+kind = 14
+
+[resource]
+script = ExtResource("2_j1qwk")
+id = &"spirit_flare"
+display_name = "Spirit Flare"
+element_a = &"gaslight"
+element_b = &"ferment"
+keeps = Array[StringName]([&"proving"])
+effects = Array[ExtResource("1_mi3gn")]([SubResource("Resource_vqara")])

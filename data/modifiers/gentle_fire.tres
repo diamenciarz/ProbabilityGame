@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ModifierData" format=3]
+
+[ext_resource type="Script" path="res://core/data/modifier_data.gd" id="1_eo34u"]
+
+[resource]
+script = ExtResource("1_eo34u")
+id = &"gentle_fire"
+display_name = "Gentle Fire"
+kind = 1
+reward_percent = -20
+friendly_damage_percent = 50
+no_harmful_ally_status = true

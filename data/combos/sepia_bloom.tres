@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_pv7d4"]
+[ext_resource type="Script" path="res://core/data/combo_data.gd" id="2_on6dx"]
+
+[sub_resource type="Resource" id="Resource_iajyg"]
+script = ExtResource("1_pv7d4")
+kind = 17
+status = &"blotted"
+
+[resource]
+script = ExtResource("2_on6dx")
+id = &"sepia_bloom"
+display_name = "Sepia Bloom"
+element_a = &"ink"
+element_b = &"ferment"
+effects = Array[ExtResource("1_pv7d4")]([SubResource("Resource_iajyg")])

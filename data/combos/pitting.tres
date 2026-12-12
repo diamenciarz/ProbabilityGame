@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_aoxhr"]
+[ext_resource type="Script" path="res://core/data/combo_data.gd" id="2_kjax3"]
+
+[sub_resource type="Resource" id="Resource_72yph"]
+script = ExtResource("1_aoxhr")
+kind = 8
+amount = 3
+status = &"corroded"
+
+[sub_resource type="Resource" id="Resource_y70yh"]
+script = ExtResource("1_aoxhr")
+kind = 8
+status = &"pitted"
+
+[resource]
+script = ExtResource("2_kjax3")
+id = &"pitting"
+display_name = "Pitting"
+element_a = &"brine"
+element_b = &"rust"
+keeps = Array[StringName]([&"salted"])
+effects = Array[ExtResource("1_aoxhr")]([SubResource("Resource_72yph"), SubResource("Resource_y70yh")])

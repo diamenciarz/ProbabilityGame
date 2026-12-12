@@ -104,5 +104,38 @@ static func round_axial(fq: float, fr: float) -> HexCoord:
 	return HexCoord.new(int(rq), int(rr))
 
 
+## Distance between two axial hexes given as Vector2i.
+static func distance_v(a: Vector2i, b: Vector2i) -> int:
+	var dq: int = a.x - b.x
+	var dr: int = a.y - b.y
+	return (absi(dq) + absi(dr) + absi(dq + dr)) / 2
+
+
+## Rotates an axial offset by `steps` direction indices (one step turns
+## DIRECTIONS[i] into DIRECTIONS[i + 1]).
+static func rotate_v(offset: Vector2i, steps: int) -> Vector2i:
+	var v: Vector2i = offset
+	for i: int in posmod(steps, 6):
+		v = Vector2i(v.x + v.y, -v.x)
+	return v
+
+
+## Index of the direction (0..5) that best points from `from` to `to`.
+## Returns 0 when the hexes are equal.
+static func direction_between(from: Vector2i, to: Vector2i) -> int:
+	if from == to:
+		return 0
+	var delta: Vector2 = HexCoord.from_vector(to).to_pixel() - HexCoord.from_vector(from).to_pixel()
+	var best: int = 0
+	var best_dot: float = -INF
+	for i: int in 6:
+		var d: Vector2 = HexCoord.from_vector(DIRECTIONS[i]).to_pixel()
+		var dot: float = d.normalized().dot(delta.normalized())
+		if dot > best_dot + 1e-6:
+			best_dot = dot
+			best = i
+	return best
+
+
 func _to_string() -> String:
 	return "Hex(%d, %d)" % [q, r]

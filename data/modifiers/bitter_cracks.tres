@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModifierData" format=3]
+
+[ext_resource type="Script" path="res://core/data/modifier_data.gd" id="1_fsxup"]
+
+[resource]
+script = ExtResource("1_fsxup")
+id = &"bitter_cracks"
+display_name = "Bitter Cracks"
+reward_percent = 20
+backlash_damage = 2

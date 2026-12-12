@@ -1,0 +1,19 @@
+class_name IntentData
+extends Resource
+## A telegraphed attack (core rules 6). Monsters and summons declare these.
+
+enum Speed { STANDARD, SLOW, SNAP }
+enum Anchor { AIMED, MARKED }
+
+@export var id: StringName = &""
+@export var speed: Speed = Speed.STANDARD
+@export var anchor: Anchor = Anchor.AIMED
+## AIMED: offsets relative to the owner, facing direction 0 (east).
+## MARKED: offsets relative to the chosen centre hex.
+@export var offsets: Array[Vector2i] = [Vector2i(1, 0)]
+## MARKED: the centre must be within this many hexes of the owner.
+@export var marked_range: int = 0
+@export var damage: int = 0
+@export var push: int = 0
+## Only monsters are valid targets (summon intents).
+@export var targets_monsters: bool = false

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ModifierData" format=3]
+
+[ext_resource type="Script" path="res://core/data/modifier_data.gd" id="1_y48b8"]
+
+[resource]
+script = ExtResource("1_y48b8")
+id = &"thick_skin"
+display_name = "Thick Skin"
+kind = 3
+reward_percent = -25
+max_hp_percent = 130

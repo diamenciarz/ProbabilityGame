@@ -1,0 +1,65 @@
+class_name Unit
+extends RefCounted
+## Anything that stands on a hex: hero, monster, summon or object.
+
+enum Team { HEROES, MONSTERS }
+enum Kind { HERO, MONSTER, SUMMON }
+
+var id: int = 0
+var team: Team = Team.HEROES
+var kind: Kind = Kind.HERO
+var name: StringName = &""
+var hex: Vector2i = Vector2i.ZERO
+var hp: int = 1
+var max_hp: int = 1
+var ward: int = 0
+var rind: int = 0
+var alive: bool = true
+var canal_born: bool = false
+var push_immune: bool = false
+var canal_walker: bool = false
+var move: int = 0
+var statuses: Dictionary[StringName, StatusInstance] = {}
+var damaged_since_bell: bool = false
+
+# Monsters and summons
+var enemy: EnemyData
+var summon: SummonData
+var owner_id: int = -1
+var bells_left: int = 0
+var last_snap_bell: int = -1000
+var facing: int = 0
+
+# Heroes
+var hero: HeroState
+
+
+func is_hero() -> bool:
+	return kind == Kind.HERO
+
+
+## On the board and targetable (not dead, not a Lantern Ghost).
+func on_board() -> bool:
+	return alive and (hero == null or not hero.ghost)
+
+
+## Can act and be targeted by monster AI.
+func active() -> bool:
+	return alive and (hero == null or (not hero.downed and not hero.ghost))
+
+
+func has_status(status_id: StringName) -> bool:
+	return statuses.has(status_id)
+
+
+func stacks(status_id: StringName) -> int:
+	return statuses[status_id].stacks if statuses.has(status_id) else 0
+
+
+## Sum of a numeric StatusData field over all statuses.
+func status_sum(field: StringName) -> int:
+	var total: int = 0
+	for inst: StatusInstance in statuses.values():
+		var v: int = inst.data.get(field)
+		total += v
+	return total

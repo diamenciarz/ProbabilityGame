@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DiceGroupData" format=3]
+
+[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_8fxgd"]
+[ext_resource type="Resource" path="res://data/dice/moon_d12.tres" id="2_qj5qa"]
+[ext_resource type="Resource" path="res://data/dice/brass_d6.tres" id="3_3wi3l"]
+[ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_57ks6"]
+
+[resource]
+script = ExtResource("4_57ks6")
+id = &"seal"
+display_name = "Seal"
+dice = Array[ExtResource("1_8fxgd")]([ExtResource("2_qj5qa"), ExtResource("2_qj5qa"), ExtResource("3_3wi3l")])
+attunements = Array[StringName]([&"ink", &"ink", &"brine"])
+cooldown_seconds = 5.0

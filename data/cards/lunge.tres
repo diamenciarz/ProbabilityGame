@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_catd2"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_85wsf"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_3cgue"]
+
+[sub_resource type="Resource" id="Resource_a8h0o"]
+script = ExtResource("1_catd2")
+kind = 28
+amount = 1
+
+[sub_resource type="Resource" id="Resource_nxufl"]
+script = ExtResource("1_catd2")
+amount = 3
+
+[sub_resource type="Resource" id="Resource_xjip8"]
+script = ExtResource("3_3cgue")
+add_pips_to_damage = true
+
+[resource]
+script = ExtResource("2_85wsf")
+id = &"lunge"
+cooldown_seconds = 5.0
+display_name = "Lunge"
+description = "Step 1 hex, then 3 damage to an adjacent unit. [P]: + value."
+range_hexes = 2
+effects = Array[ExtResource("1_catd2")]([SubResource("Resource_a8h0o"), SubResource("Resource_nxufl")])
+sockets = Array[ExtResource("3_3cgue")]([SubResource("Resource_xjip8")])

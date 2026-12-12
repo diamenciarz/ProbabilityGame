@@ -1,0 +1,136 @@
+class_name RulesData
+extends Resource
+## Every tunable rule number (core rules section 16). The simulation reads
+## these and nothing else, so design can retune without code changes.
+## The live file is res://data/rules/core_rules.tres.
+
+@export_group("Time")
+@export var tick_rate: int = 30
+@export var bell_seconds: float = 4.0
+@export var half_bell_seconds: float = 2.0
+## Telegraph delays in Bells (Standard 1 = 4 s, Slow 2 = 8 s). Snap uses the half-Bell.
+@export var standard_delay_bells: int = 1
+@export var slow_delay_bells: int = 2
+@export var snap_every_bells: int = 3
+@export var bot_aim_seconds: float = 1.0
+@export var step_cooldown_seconds: float = 1.5
+@export var step_distance: int = 1
+
+@export_group("Dice and Tray")
+@export var tray_size: int = 6
+@export var face_lifetime_seconds: float = 8.0
+@export var star_pips: int = 4
+@export var ward_tap: int = 2
+@export var socket_ward: int = 2
+@export var backlash_damage: int = 1
+@export var backlash_cooldown_seconds: float = 1.0
+@export var doubles_min_pips: int = 3
+@export var doubles_stars: int = 1
+@export var jackpot_stars: int = 2
+
+@export_group("Cards")
+@export var max_rites_running: int = 2
+## An Answer locks the slot for this percent of the card's cooldown.
+@export var answer_cooldown_percent: int = 50
+## Simulation play rule: ready Arts or Calls cards the bot keeps for Answers.
+@export var bot_keep_ready: int = 1
+## Hands at least this big keep one more.
+@export var bot_keep_extra_from_hand: int = 6
+
+@export_group("Decks")
+@export var max_keepsakes: int = 2
+@export var hand_size_min: int = 4
+@export var hand_size_max: int = 6
+@export var starting_deck: int = 10
+@export var deck_min: int = 8
+@export var deck_max: int = 20
+@export var draft_card_choices: int = 3
+@export var draft_dice_choices: int = 2
+## Fight numbers within a night after which a Workshop opens.
+@export var workshop_after_fights: PackedInt32Array = PackedInt32Array([2, 4])
+## In endless mode a Workshop opens every this many waves.
+@export var workshop_every_waves: int = 3
+@export var upgrade_damage: int = 1
+@export var upgrade_cooldown_seconds: float = 0.5
+@export var upgrade_bells: int = 1
+@export var upgrade_range: int = 1
+
+@export_group("Pause")
+## After the host resumes, the clock stays frozen this long (a visible countdown).
+@export var resume_countdown_seconds: float = 1.0
+
+@export_group("Combat")
+@export var rind_max: int = 8
+@export var bump_damage_per_hex: int = 1
+@export var drown_max_hp: int = 6
+@export var canal_damage: int = 3
+@export var surfacing_damage: int = 2
+@export var duet_window_seconds: float = 1.0
+@export var duet_bonus: int = 2
+@export var turnabout_stars: int = 1
+@export var turnabout_max_per_bell: int = 2
+
+@export_group("Downed")
+@export var bleed_out_bells: int = 3
+@export var revive_seconds: float = 2.0
+@export var revive_hp: int = 6
+@export var ghost_satchel_cooldown_percent: int = 200
+@export var last_breath_hp: int = 8
+@export var last_breath_push: int = 1
+
+@export_group("Elements")
+@export var elements: Array[ElementData] = []
+@export var combos: Array[ComboData] = []
+## Statuses not owned by an element (combo and terrain helpers).
+@export var extra_statuses: Array[StatusData] = []
+
+@export_group("Scaling")
+@export var base_threat: int = 18
+@export var start_threat_percent: int = 40
+@export var surfacing_bells: int = 10
+## Threat budget multiplier = threat_base + threat_per_player * N.
+@export var threat_base: float = 0.25
+@export var threat_per_player: float = 0.75
+## Elite HP multiplier = elite_hp_base + elite_hp_per_player * N.
+@export var elite_hp_base: float = 0.5
+@export var elite_hp_per_player: float = 0.5
+## Wellsprings by player count; index 0 is 1 player.
+@export var wellsprings_by_players: PackedInt32Array = PackedInt32Array([2, 2, 3, 3, 4, 4])
+@export var solo_hp_percent: int = 125
+@export var solo_last_breath: bool = true
+
+@export_group("Fathom")
+@export var fathom_max: int = 8
+@export var fathom_threat_percent: int = 10
+@export var fathom_hp_percent: int = 10
+@export var fathom_reward_percent: int = 15
+## Every this many Fathom levels, monster intents deal +1 damage.
+@export var fathom_damage_step: int = 2
+
+
+func element(element_id: StringName) -> ElementData:
+	for e: ElementData in elements:
+		if e.id == element_id:
+			return e
+	return null
+
+
+func status(status_id: StringName) -> StatusData:
+	for e: ElementData in elements:
+		if e.status != null and e.status.id == status_id:
+			return e.status
+	for s: StatusData in extra_statuses:
+		if s.id == status_id:
+			return s
+	return null
+
+
+func combo_for(a: StringName, b: StringName) -> ComboData:
+	for c: ComboData in combos:
+		if c.matches(a, b):
+			return c
+	return null
+
+
+func seconds_to_ticks(seconds: float) -> int:
+	return roundi(seconds * float(tick_rate))

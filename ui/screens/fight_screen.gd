@@ -22,6 +22,9 @@ const WATCHDOG_SECONDS: float = 10.0
 const SFX_VOICES: int = 8
 
 var session: FightSession
+## The juice layer (docs/campaign/first-night.md section 1): hit-stop, shake,
+## numbers, pops and layered sound. Null only before build().
+var feel: GameFeel
 var board: BoardView
 var hud: FightHud
 var mode: Mode = Mode.IDLE
@@ -97,6 +100,11 @@ func build() -> void:
 		_voices.append(p)
 	if bool(args.get("autoplay", false)):
 		autoplay = FightAutoplay.new(self, BotPolicy.new(session.battle.rules, "batch"))
+	feel = GameFeel.new()
+	feel.name = "GameFeel"
+	add_child(feel)
+	feel.attach(board, hud, session.battle, session.hero_id, app.settings)
+	feel.muted = autoplay != null
 	quit_on_end = bool(args.get("quit_on_end", false))
 	resized.connect(_fit)
 	_set_mode(Mode.IDLE)
@@ -434,6 +442,8 @@ func _describe(v: Unit) -> String:
 
 func _drain_events() -> void:
 	for e: BattleEvent in session.take_events():
+		if feel != null:
+			feel.on_event(e)
 		_on_event(e)
 
 
@@ -454,7 +464,8 @@ func _on_event(e: BattleEvent) -> void:
 			if friendly:
 				text = "FRIENDLY FIRE " + text
 			var col: Color = FightPalette.HOSTILE if target != null and target.team == Unit.Team.HEROES else FightPalette.BONE
-			board.float_text(e.target, text, col, "damage_number_boosted" if friendly else "damage_number_plain", friendly)
+			if friendly or feel == null or not feel.show_damage(e):
+				board.float_text(e.target, text, col, "damage_number_boosted" if friendly else "damage_number_plain", friendly)
 			board.vfx("hit_spark", board.unit_position(e.target))
 			if target != null and target.is_hero():
 				play_sfx("hero_hurt")
@@ -568,6 +579,9 @@ func _telegraph_warnings() -> void:
 
 func play_sfx(file: String) -> void:
 	sounds_played.append(file)
+	if feel != null:
+		feel.play_sound(file)
+		return
 	var stream: AudioStream = AssetLookup.sfx(file)
 	if stream == null or _voices.is_empty() or autoplay != null:
 		return

@@ -123,22 +123,22 @@ func request_hitstop(id: int, ms: int) -> int:
 		return 0
 	var now: int = now_ms()
 	ms = mini(ms, tuning.hitstop_cap_ms)
-	var log: Array = _freeze_log.get(id, [])
-	log = log.filter(func(x: Array) -> bool: return now - int(x[0]) < tuning.hitstop_window_ms)
+	var entries: Array = _freeze_log.get(id, [])
+	entries = entries.filter(func(x: Array) -> bool: return now - int(x[0]) < tuning.hitstop_window_ms)
 	var used: int = 0
-	for x: Array in log:
+	for x: Array in entries:
 		used += int(x[1])
 	var until: int = _frozen_until.get(id, 0)
 	var new_end: int = maxi(until, now + ms)
 	var extra: int = new_end - maxi(until, now)
 	if extra <= 0:
-		_freeze_log[id] = log
+		_freeze_log[id] = entries
 		return 0
 	if used + extra > tuning.hitstop_window_max_ms:
-		_freeze_log[id] = log
+		_freeze_log[id] = entries
 		return 0
-	log.append([now, extra])
-	_freeze_log[id] = log
+	entries.append([now, extra])
+	_freeze_log[id] = entries
 	_frozen_until[id] = new_end
 	_freeze_view(id, true)
 	return extra
@@ -230,7 +230,7 @@ func _dread_on_me() -> bool:
 	if me == null:
 		return false
 	for it: Intent in battle.intents:
-		if it.data.dread and battle.hostile(it) and it.hexes.has(me.hex):
+		if it.data.dread and battle.hostile(it) and battle.intent_hexes(it).has(me.hex):
 			return true
 	return false
 
@@ -279,6 +279,17 @@ func add_number(id: int, amount: int, style: StringName, at: Vector2 = Vector2.Z
 	_numbers.append(d)
 	_style_label(d, tint)
 	return d
+
+
+## Raises the style of the live number on `id` that changed this instant
+## (a Volley, Duet or combo lands on the same tick as its damage).
+func upgrade_number(id: int, style: StringName, tint: Color = Color(0, 0, 0, 0)) -> void:
+	var now: int = now_ms()
+	for d: Dictionary in _numbers:
+		if int(d["unit"]) == id and now - int(d["last"]) <= tuning.number_merge_ms:
+			if tuning.number_rank.get(style, 0) > tuning.number_rank.get(d["style"], 0):
+				d["style"] = style
+				_style_label(d, tint)
 
 
 func live_numbers() -> int:
@@ -418,7 +429,7 @@ func _clear_of_telegraphs(pos: Vector2) -> Vector2:
 	var hexes: Dictionary[Vector2i, bool] = _telegraph_hexes()
 	var centre: Vector2 = pos + Vector2(260, 40)
 	for i: int in 6:
-		if not hexes.has(HexCoord.pixel_to_hex(centre)):
+		if not hexes.has(HexCoord.from_pixel(centre).to_vector()):
 			break
 		centre.y -= HexCoord.HEX_HEIGHT * 0.75
 	return centre - Vector2(260, 40)
@@ -429,7 +440,7 @@ func _telegraph_hexes() -> Dictionary[Vector2i, bool]:
 	if battle == null:
 		return out
 	for it: Intent in battle.intents:
-		for h: Vector2i in it.hexes:
+		for h: Vector2i in battle.intent_hexes(it):
 			out[h] = true
 	return out
 
@@ -536,12 +547,14 @@ func on_event(e: BattleEvent) -> void:
 			if e.detail == "dread":
 				_dread_tick = e.tick
 		T.COMBO:
+			upgrade_number(e.target, &"boosted")
 			hitstop(&"combo", e.target)
 			_pop(&"combo", String(e.key).capitalize().to_upper(), e.target, e.actor == hero_id)
 			_play_own("feel/combo_sting", e.actor == hero_id)
 			if e.actor == hero_id:
 				request_shake(2, _dir(e.actor, e.target))
 		T.VOLLEY:
+			upgrade_number(e.target, &"boosted")
 			if e.detail.to_int() >= 3:
 				hitstop(&"volley_late", e.target, e.actor)
 				if e.actor == hero_id:
@@ -549,7 +562,13 @@ func on_event(e: BattleEvent) -> void:
 			var info: Dictionary = push_pop(&"volley_x3" if e.detail.to_int() >= 3 else &"volley_x2", "", _pos(e.target), e.actor == hero_id)
 			for f: String in ["volley_x2", "volley_x3"]:
 				pitch_next(f, info["semitones"])
+		T.STATUS_APPLIED:
+			if battle != null:
+				var sd: StatusData = battle.rules.status(e.key)
+				if sd != null and sd.element != &"":
+					upgrade_number(e.target, &"element", FightPalette.element(sd.element))
 		T.DUET:
+			upgrade_number(e.target, &"boosted")
 			_pop(&"duet", "DUET", e.target, e.actor == hero_id)
 			_play_own("feel/duet", e.actor == hero_id)
 		T.TURNABOUT:
@@ -831,7 +850,7 @@ func _fade_over_telegraphs() -> void:
 			if ci == null:
 				continue
 			var p: Vector2 = (c as Node2D).position if c is Node2D else (c as Control).position + (c as Control).size / 2.0
-			ci.self_modulate.a = tuning.over_telegraph_opacity if hexes.has(HexCoord.pixel_to_hex(p)) else 1.0
+			ci.self_modulate.a = tuning.over_telegraph_opacity if hexes.has(HexCoord.from_pixel(p).to_vector()) else 1.0
 
 
 ## Full-screen flashes stay under flashes_per_second_below per second, and

@@ -19,7 +19,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/statuses/` | `StatusData` | Element statuses, other statuses and terrain. |
 | `data/combos/` | `ComboData` | Element combos. |
 | `data/enemies/` | `EnemyData` | Monsters and elites. |
-| `data/summons/` | `SummonData` | Units created by Calls cards. |
+| `data/summons/` | `SummonData` | Units and objects placed by cards. |
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
 | `data/arenas/` | `ArenaData` | Hex maps. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
@@ -80,7 +80,8 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 | `sockets` | `Array[SocketData]` | Dice sockets; how dice modify the card. |
 | `rite_status` | `StatusData` | Rites: the status the Rite applies while it runs. |
 | `duration_bells` | `int` | Rites: how many Bells it runs. |
-| `summon` | `SummonData` | Calls: the unit created. |
+| `summon` | `SummonData` | The unit or object placed (Calls, or a Rite such as Simmer, which then lasts while its object stands). |
+| `socket_combo` | `bool` | Two socketed elements that form a combo fire it from this one card (Ladle Lob). |
 | `upgrade` | `CardData` | Optional hand-made upgraded version used by the Workshop. |
 | `icon` | `Texture2D` | Optional icon. |
 
@@ -134,7 +135,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(a, b)` and `seconds_to_ticks(se
 
 - **IntentData** (embedded): `speed` (`STANDARD`, `SLOW`, `SNAP`), `anchor` (`AIMED`, `MARKED`), area `offsets`, `marked_range`, `damage`, `push`, `targets_monsters`.
 - **EnemyData** (`data/enemies/`): `max_hp`, `threat`, `move`, `canal_born`, `elite`, `intent` and `snap_intent`.
-- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap` and an optional `intent`.
+- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed).
 - **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use.
 - **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `wellsprings`, `hero_spawns` and `monster_spawns`.
 - **ModifierData** (`data/modifiers/`): `kind` (`OMEN`, `EASING`, `BURDEN`, `BOON`), `reward_percent`, and the rule overrides it applies (Bell length, game speed, cooldown percent, max HP percent, revive rules, friendly damage and others).

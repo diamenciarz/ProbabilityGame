@@ -105,7 +105,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** tank and burst. **Elements:** Steam, Rust. **HP:** 32.
 - **Dice:** Firebox, Witchbone d10 (Steam) × 2 + Cog d4, 5 s.
-- **Trait, Boiler:** a gauge from 0 to 10. +1 per point of HP you lose (damage stopped by Ward does not count, nor does Overheat's own damage). Your Cracks add 2 to the Boiler instead of causing Backlash. At 10 you **Overheat**: 6 damage to every adjacent unit, 3 to yourself, Boiler to 0.
+- **Trait, Boiler:** a gauge from 0 to 10. +1 per point of HP you lose (damage stopped by Ward does not count, nor does Overheat's own damage). Your Cracks add 2 to the Boiler instead of causing Backlash. At 10 you **Overheat**: 6 damage to every adjacent unit, 3 to yourself, Boiler to 0. The blast melts the butter on your hex and the six adjacent hexes.
 - **Move, Steam Dash** (4 s; 2 Boiler, or 2 HP when the Boiler is below 2): dash up to 3 hexes in a straight line through units; each takes 2 damage and 1 Pressure, allies included. The dash melts butter. [E:Steam]: +1 Pressure.
 - **Hand:** 4 slots. Why: two hands and a shovel; short, brutal cards come back fast.
 - **Keepsakes:** Shovel (Arts) and Blow the Valve (Calls). Why: Boiler management needs a guaranteed hit and a guaranteed release valve, or the Stoker cooks the party.

@@ -87,7 +87,7 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 **Stoker**
 
 - **Steam Dash** (the class Move) works as written: up to 3 hexes in a line through units, 2 damage and 1 Pressure to each, 2 Boiler or 2 HP. Tapping a Motion face dashes at once and pays instead.
-- **Heat**: the Steam Dash path melts butter, and so do Steam hits from cards. Overheat does not melt butter yet.
+- **Heat**: the Steam Dash path melts butter, and so do Steam hits from cards and Overheat.
 - Boiler, Overheat, Banked Coals, Shovel (Enrage) and Blow the Valve (Recoil 1, after the Boiler resets, so it feeds the next one) work as written.
 
 **Kitchen Witch**

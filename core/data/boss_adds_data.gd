@@ -1,12 +1,14 @@
 class_name BossAddsData
 extends Resource
-## Adds one boss phase spends a share of the encounter's add budget on.
-## Several enemy types split that share into equal threat. One type spends
-## as much of the share as its threat divides.
+## Adds one boss phase spends a share of the 1-player add budget on.
+## That roster is repeated once per player. Several enemy types split the
+## share into equal threat. One type spends as much as its threat divides.
+## Threat the split does not spend rounds up to one Spawnling.
 
 @export var enemies: Array[EnemyData] = []
-## Percent of the encounter's add budget this phase spends. The last phase
-## that has adds receives whatever the earlier phases did not take.
+## Percent of the 1-player add budget this phase spends. The last phase
+## that has adds receives whatever the earlier phases did not take. The
+## resulting list is repeated once per player.
 @export var threat_percent: int = 100
 ## Surface `batch` monsters every this many Bells, starting at `first_bell`.
 ## 0 means the phase queues them when it begins (see `surface_bells`).

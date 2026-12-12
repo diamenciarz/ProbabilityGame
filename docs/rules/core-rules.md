@@ -362,7 +362,7 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 | Bell-Jar Abbess (elite) | 24 | 6 | Slow **Dread** marked 7-hex flower, 10 damage; Snap aimed adjacent 5; Riposte at the Bell after her Snap |
 | Brinebloat (Canal-born, small) | 6 | 1 | Aimed, 1 adjacent hex, 2 damage; spawns with Proving 2, so it bursts on death |
 | Toll-Taker (corrupted citizen) | 8 | 2 | Aimed, line of 4, 4 damage, push 1 |
-| Old Gloam, the Sunken Bell (Night 1 boss) | 90 | 50% of the budget | Three phases; see [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell) |
+| Old Gloam, the Sunken Bell (Night 1 boss) | 90 | adds: 1-player list × N | Three phases; see [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell) |
 
 ## 10. Downed, revive and defeat
 

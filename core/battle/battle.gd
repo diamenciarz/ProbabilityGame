@@ -4288,10 +4288,25 @@ func monster_cap() -> int:
 	return rules.monster_cap_base + rules.monster_cap_per_player * setup.heroes.size()
 
 
+## Boss adds on the board at once. Further adds stay queued until one dies.
+func add_alive_cap() -> int:
+	return 4 + 2 * setup.heroes.size()
+
+
+func _adds_alive() -> int:
+	var n: int = 0
+	for m: Unit in monsters():
+		if m.enemy == null or not m.enemy.boss:
+			n += 1
+	return n
+
+
 func _bubble() -> void:
 	if wellsprings_sealed:
 		return
 	var room: int = monster_cap() - monsters().size() - _bubbling.size()
+	if setup.encounter != null and setup.encounter.boss != null:
+		room = mini(room, add_alive_cap() - _adds_alive() - _bubbling.size())
 	var active: Array[Vector2i] = []
 	for i: int in mini(wellspring_count, board.arena.wellsprings.size()):
 		active.append(board.arena.wellsprings[i])
@@ -4320,16 +4335,23 @@ func _build_boss_encounter(enc: EncounterData) -> void:
 	var spawns: Array[Vector2i] = board.arena.monster_spawns
 	var want: Vector2i = spawns[0] if not spawns.is_empty() else Vector2i.ZERO
 	_spawn_monster(boss, want)
-	var add_threat: int = (threat_budget * enc.add_threat_percent) / 100
-	_add_shares = _add_shares_for(boss, add_threat)
+	# 1-player add budget. The party threat curve is not applied; each phase's
+	# list is repeated once per player in `_scaled_roster`.
+	_add_shares = _add_shares_for(boss, _solo_add_threat(enc))
 	for i: int in boss.phases.size():
 		var adds: BossAddsData = boss.phases[i].adds
 		if adds != null and adds.every_bells > 0:
 			_queue_batched(adds, _add_shares[i])
 
 
-## Share of `add_threat` for each phase. Earlier phases take their percent,
-## floored. The last phase that has adds takes what is left.
+## Add threat at 1 player. Fathom scales it; party size does not.
+func _solo_add_threat(enc: EncounterData) -> int:
+	var fathom_num: int = 100 + setup.fathom * rules.fathom_threat_percent
+	return (rules.base_threat * fathom_num * enc.add_threat_percent) / 10000
+
+
+## Share of the 1-player add threat for each phase. Earlier phases take their
+## percent, floored. The last phase that has adds takes what is left.
 func _add_shares_for(boss: EnemyData, add_threat: int) -> Array[int]:
 	var shares: Array[int] = []
 	shares.resize(boss.phases.size())
@@ -4389,11 +4411,30 @@ func _adds_roster(adds: BossAddsData, budget: int) -> Array[EnemyData]:
 				out.append(adds.enemies[i])
 				remaining -= 1
 		row += 1
+	var spent: int = 0
+	for i: int in adds.enemies.size():
+		spent += counts[i] * maxi(adds.enemies[i].threat, 1)
+	# Indivisible threat rounds up to one Spawnling, not a Spawnling per point.
+	if budget > spent:
+		var extra: EnemyData = load("res://data/enemies/spawnling.tres") as EnemyData
+		if extra != null:
+			out.append(extra)
+	return out
+
+
+## The 1-player roster, repeated once per player.
+func _scaled_roster(adds: BossAddsData, solo_share: int) -> Array[EnemyData]:
+	var one: Array[EnemyData] = _adds_roster(adds, solo_share)
+	var out: Array[EnemyData] = []
+	var players: int = maxi(setup.heroes.size(), 1)
+	for _n: int in players:
+		for e: EnemyData in one:
+			out.append(e)
 	return out
 
 
 func _queue_batched(adds: BossAddsData, budget: int) -> void:
-	var roster: Array[EnemyData] = _adds_roster(adds, budget)
+	var roster: Array[EnemyData] = _scaled_roster(adds, budget)
 	var idx: int = 0
 	var bell: int = adds.first_bell
 	var batch: int = maxi(adds.batch, 1)
@@ -4409,7 +4450,7 @@ func _queue_batched(adds: BossAddsData, budget: int) -> void:
 
 
 func _queue_spread(adds: BossAddsData, budget: int) -> void:
-	var roster: Array[EnemyData] = _adds_roster(adds, budget)
+	var roster: Array[EnemyData] = _scaled_roster(adds, budget)
 	var span: int = maxi(adds.surface_bells, 1)
 	# s.bell is the Bell the add surfaces on. Between Bells the next bubble
 	# already passed, so the first one waits for the bubble after this one.

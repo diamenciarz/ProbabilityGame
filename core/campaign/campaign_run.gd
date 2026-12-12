@@ -172,6 +172,9 @@ func finish_outro() -> Phase:
 
 
 ## Encounter for the current tide. Counts are the authored mix (`exact_mix`).
+## A tide whose id resolves to a boss uses that boss's phases. The other ids
+## on that tide are the stand-in mix, used only when the id falls back to a
+## monster that is not a boss.
 func current_encounter() -> EncounterData:
 	var tide := current_tide()
 	var node := current_node()
@@ -181,7 +184,6 @@ func current_encounter() -> EncounterData:
 		return enc
 	enc.id = tide.id
 	enc.display_name = tide.display_name
-	enc.exact_mix = true
 	enc.elite = null
 	enc.elites_by_players = PackedInt32Array([0, 0, 0, 0, 0, 0])
 	var arena: ArenaData = node.arena if node != null and node.arena != null else content.catalog.fallback_arena()
@@ -191,15 +193,36 @@ func current_encounter() -> EncounterData:
 		enc.arenas = arenas
 	var roster: Array[EnemyData] = []
 	var counts := PackedInt32Array()
+	var boss_enemy: EnemyData = null
 	for i: int in tide.enemy_ids.size():
 		var resolved: EnemyData = content.resolve_enemy(StringName(tide.enemy_ids[i]))
 		if resolved == null:
 			continue
+		if resolved.boss:
+			boss_enemy = resolved
+			continue
 		roster.append(resolved)
 		counts.append(tide.counts[i] if i < tide.counts.size() else 1)
+	if boss_enemy != null:
+		enc.boss = boss_enemy
+		enc.add_threat_percent = _boss_add_percent(boss_enemy)
+		enc.exact_mix = false
+		return enc
+	enc.exact_mix = true
 	enc.enemies = roster
 	enc.counts = counts
 	return enc
+
+
+## Add share authored on `data/encounters/<id>.tres`, or 50 when that file
+## does not name one.
+func _boss_add_percent(boss_enemy: EnemyData) -> int:
+	var path := "res://data/encounters/%s.tres" % String(boss_enemy.id)
+	if ResourceLoader.exists(path):
+		var authored := load(path) as EncounterData
+		if authored != null and authored.add_threat_percent > 0:
+			return authored.add_threat_percent
+	return 50
 
 
 ## Rules for the next fight. A Brass Metronome widens the Volley window.

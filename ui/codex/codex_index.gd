@@ -688,7 +688,7 @@ func _encounter_entry(enc: EncounterData) -> CodexEntry:
 		e.rules.append("%d × %s" % [n, title_of("enemy/" + en.id)])
 		e.add_link("Enemies", "enemy/" + en.id)
 	if enc.boss != null:
-		e.rules.append("Boss: %s. Adds take %d%% of the threat budget." % [title_of("enemy/" + enc.boss.id), enc.add_threat_percent])
+		e.rules.append("Boss: %s. Adds are the 1-player list (%d%% of 1-player threat) once per player." % [title_of("enemy/" + enc.boss.id), enc.add_threat_percent])
 		e.add_link("Enemies", "enemy/" + enc.boss.id)
 	if enc.elite != null:
 		var counts: PackedStringArray = PackedStringArray()

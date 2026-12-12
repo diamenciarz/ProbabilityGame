@@ -46,6 +46,9 @@ func test_solo_night1_reaches_the_outro() -> void:
 	assert_eq(app.top().name, "tallow_map")
 	var losses := 0
 	var steps := 0
+	var saw_bloat := false
+	var saw_toll := false
+	var saw_gloam := false
 	while String(app.top().name) != "night_summary" and steps < 48:
 		steps += 1
 		var screen := String(app.top().name)
@@ -54,6 +57,10 @@ func test_solo_night1_reaches_the_outro() -> void:
 		elif screen == "deck_view":
 			_press("StartFight")
 		elif screen == "fight":
+			var marked := _note_fight()
+			saw_bloat = saw_bloat or bool(marked[&"brinebloat"])
+			saw_toll = saw_toll or bool(marked[&"toll_taker"])
+			saw_gloam = saw_gloam or bool(marked[&"old_gloam"])
 			var outcome := _play_fight()
 			if outcome == "win":
 				losses = 0
@@ -74,10 +81,38 @@ func test_solo_night1_reaches_the_outro() -> void:
 		else:
 			fail_test("unexpected screen %s" % screen)
 	assert_eq(app.top().name, "night_summary")
+	assert_true(saw_bloat, "Tide 2a fights Brinebloats")
+	assert_true(saw_toll, "Tide 3a fights Toll-Takers")
+	assert_true(saw_gloam, "the boss fight is Old Gloam's three phases")
 	assert_eq(app.session.fights_won, 4)
 	assert_eq(app.session.buildings_saved, 4)
 	_press("Continue")
 	assert_eq(app.top().name, "lobby")
+
+
+func _note_fight() -> Dictionary:
+	var fight := app.top() as FightScreen
+	var battle: Battle = fight.session.battle
+	var marked: Dictionary = {}
+	marked[&"brinebloat"] = false
+	marked[&"toll_taker"] = false
+	marked[&"old_gloam"] = false
+	var ids: Array[StringName] = []
+	for u: Unit in battle.monsters():
+		if u.enemy != null:
+			ids.append(u.enemy.id)
+	for e: EnemyData in battle.pending_spawns():
+		ids.append(e.id)
+	marked[&"brinebloat"] = ids.has(&"brinebloat")
+	marked[&"toll_taker"] = ids.has(&"toll_taker")
+	if ids.has(&"old_gloam"):
+		var enc: EncounterData = battle.setup.encounter
+		assert_not_null(enc.boss)
+		assert_eq(enc.boss.id, &"old_gloam")
+		assert_eq(enc.boss.phases.size(), 3)
+		assert_eq(battle.monsters()[0].enemy.phases.size(), 3)
+		marked[&"old_gloam"] = true
+	return marked
 
 
 func _play_fight() -> String:

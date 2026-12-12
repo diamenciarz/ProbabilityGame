@@ -425,15 +425,80 @@ func test_boss_encounter_spawns_spawnlings_on_bells_3_and_6() -> void:
 	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 4, "the 40% share is spent")
 
 
-func test_four_players_queue_25_spawnlings() -> void:
+func _tally(enemies: Array[EnemyData]) -> Dictionary:
+	var out: Dictionary = {}
+	for e: EnemyData in enemies:
+		out[e.id] = int(out.get(e.id, 0)) + 1
+	return out
+
+
+func _gloam_battle(players: int) -> Battle:
 	var party: Array[ClassData] = []
-	for i: int in 4:
-		party.append(BF.hero_class())
+	for _i: int in players:
+		party.append(BF.hero_class([], [], 0, null, 200))
 	var s: BattleSetup = BF.setup(party)
 	s.encounter = load("res://data/encounters/old_gloam.tres") as EncounterData
-	var b: Battle = Battle.new(s)
-	assert_eq(b.monsters()[0].max_hp, 225)
-	assert_eq(b.pending_spawns().size(), 25)
+	return Battle.new(s)
+
+
+## The 1-player add list, repeated once per player. Phase 1 is 4 Spawnlings.
+## Phase 2 is 1 Toll-Taker, 2 Brinebloats, and 1 Spawnling for the 3 threat
+## the equal split does not spend. At most 4 + 2N of them are alive at once.
+func test_adds_scale_linearly_for_1_4_and_6_players() -> void:
+	for players: int in [1, 4, 6]:
+		var b: Battle = _gloam_battle(players)
+		var boss: Unit = b.monsters()[0]
+		assert_eq(boss.max_hp, 45 * (players + 1), "elite HP × (0.5 + 0.5N)")
+		assert_eq(b.add_alive_cap(), 4 + 2 * players)
+		var queued: Dictionary = _tally(b.pending_spawns())
+		assert_eq(queued[&"spawnling"], 4 * players, "%d players, phase 1" % players)
+		assert_eq(queued.size(), 1)
+		BF.advance_to(b, 1)
+		b._deal_damage(b.heroes()[0], boss, boss.hp / 2, b.heroes()[0].id, false, &"test")
+		assert_eq(boss.phase_index, 1)
+		queued = _tally(b.pending_spawns())
+		assert_eq(queued[&"spawnling"], 5 * players, "%d players" % players)
+		assert_eq(queued[&"toll_taker"], players, "%d players" % players)
+		assert_eq(queued[&"brinebloat"], 2 * players, "%d players" % players)
+		assert_eq(queued.size(), 3)
+		var held: Battle = _gloam_battle(players)
+		var parked: Array[Unit] = _park_adds(held, held.add_alive_cap())
+		assert_eq(parked.size(), held.add_alive_cap())
+		BF.advance_to(held, 3 * 120 + 1)
+		assert_eq(_count_key(held, T.SURFACED, &"spawnling"), 0, "%d players hold the queue" % players)
+		assert_eq(_tally(held.pending_spawns())[&"spawnling"], 4 * players)
+		held._deal_damage(held.heroes()[0], parked[0], parked[0].hp, held.heroes()[0].id, false, &"test")
+		assert_false(parked[0].alive)
+		BF.advance_to(held, 5 * 120 + 1)
+		assert_eq(_count_key(held, T.SURFACED, &"spawnling"), 1, "%d players, one slot" % players)
+		assert_lte(_adds_on(held), held.add_alive_cap())
+
+
+func _park_adds(b: Battle, n: int) -> Array[Unit]:
+	var out: Array[Unit] = []
+	var seen: Dictionary = {}
+	for q: int in range(-6, 7):
+		for r: int in range(-6, 7):
+			if out.size() >= n:
+				return out
+			if HexCoord.distance_v(Vector2i(q, r), Vector2i.ZERO) > b.board.arena.radius:
+				continue
+			var u: Unit = b.spawn_monster(_bloat(), Vector2i(q, r))
+			if seen.has(u.id):
+				continue
+			seen[u.id] = true
+			u.max_hp = 800
+			u.hp = 800
+			out.append(u)
+	return out
+
+
+func _adds_on(b: Battle) -> int:
+	var n: int = 0
+	for m: Unit in b.monsters():
+		if m.enemy == null or not m.enemy.boss:
+			n += 1
+	return n
 
 
 func test_phase_2_adds_surface_and_phase_3_seals_the_rest() -> void:

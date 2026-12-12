@@ -10,9 +10,11 @@ extends MenuScreen
 signal bell_tolled
 
 const BUTTONS: PackedStringArray = ["PlayButton", "CodexButton", "SettingsButton", "CreditsButton", "QuitButton"]
+const BELL_PATH: String = "res://assets/sfx/bell_toll.wav"
 
 var art_scene_used: bool = false
 var _bell: Timer
+var bell_player: AudioStreamPlayer
 
 
 func build() -> void:
@@ -39,11 +41,27 @@ func build() -> void:
 	var notice: Label = root.find_child("NoticeLabel", true, false) as Label
 	if notice != null:
 		notice.text = notice_text()
+	bell_player = AudioStreamPlayer.new()
+	bell_player.name = "Bell"
+	bell_player.bus = &"Bell"
+	var stream: AudioStream = load(BELL_PATH) as AudioStream
+	if stream != null:
+		bell_player.stream = stream
+	add_child(bell_player)
 	_bell = Timer.new()
+	_bell.name = "BellTimer"
 	_bell.wait_time = app.rules.bell_seconds if app.rules != null else 4.0
-	_bell.timeout.connect(func() -> void: bell_tolled.emit())
+	_bell.timeout.connect(_toll)
 	add_child(_bell)
 	_bell.start()
+	_toll()
+
+
+## One toll: the signal, then the Bell bus (volume is the Bell slider).
+func _toll() -> void:
+	bell_tolled.emit()
+	if bell_player != null and bell_player.stream != null:
+		bell_player.play()
 
 
 func button(button_name: String) -> Button:

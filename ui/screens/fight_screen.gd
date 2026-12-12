@@ -36,6 +36,7 @@ var move_face: int = -1
 var preview: AimPreview
 var show_drawbacks: bool = true
 var show_ally_hits: bool = true
+var show_damage_numbers: bool = true
 var autoplay: FightAutoplay
 var autoplay_ticks_per_frame: int = AUTOPLAY_TICKS_PER_FRAME
 var quit_on_end: bool = false
@@ -77,6 +78,7 @@ func build() -> void:
 	if app.settings != null:
 		show_drawbacks = app.settings.get_bool("gameplay", "drawback_previews")
 		show_ally_hits = app.settings.get_bool("gameplay", "ally_hit_warnings")
+		show_damage_numbers = app.settings.get_bool("gameplay", "damage_numbers")
 	_box = SubViewportContainer.new()
 	_box.name = "BoardBox"
 	_box.stretch = true
@@ -470,7 +472,7 @@ func _on_event(e: BattleEvent) -> void:
 			if friendly:
 				text = "FRIENDLY FIRE " + text
 			var col: Color = FightPalette.HOSTILE if target != null and target.team == Unit.Team.HEROES else FightPalette.BONE
-			if friendly or feel == null or not feel.show_damage(e):
+			if show_damage_numbers and (friendly or feel == null or not feel.show_damage(e)):
 				board.float_text(e.target, text, col, "damage_number_boosted" if friendly else "damage_number_plain", friendly)
 			board.vfx("hit_spark", board.unit_position(e.target))
 			if target != null and target.is_hero():

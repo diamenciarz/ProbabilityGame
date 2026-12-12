@@ -125,7 +125,7 @@ MenuApp (scenes/main.tscn)
 ### Art swap points
 
 - **Theme.** `MenuApp.THEME_PATH` is `res://assets/ui/theme/bell_and_brine_theme.tres`, the one Theme for every screen. The app root uses it when the file exists, otherwise Godot's default theme, and scales its default font size by the Text size setting. Screens only use its type variations `TitleLabel`, `HeaderLabel`, `RulesText` and `DimLabel`.
-- **Title screen.** `MenuApp.TITLE_SCENE_PATH` is `res://scenes/ui/title_screen.tscn`, the art-dressed title. `title_screen.gd` in `ui/screens/` instances it and wires its unique-named nodes: `%PlayButton`, `%CodexButton`, `%SettingsButton`, `%CreditsButton`, `%QuitButton`, `%VersionLabel` and `%NoticeLabel`; it also sets the scene's `motion_enabled` from Reduced motion. The scene holds no navigation. Without it, a plain placeholder with the same node names is built.
+- **Title screen.** `MenuApp.TITLE_SCENE_PATH` is `res://scenes/ui/title_screen.tscn`, the art-dressed title. `title_screen.gd` in `ui/screens/` instances it and wires its unique-named nodes: `%PlayButton`, `%CodexButton`, `%SettingsButton`, `%CreditsButton`, `%QuitButton`, `%VersionLabel` and `%NoticeLabel`; it also sets the scene's `motion_enabled` from Reduced motion. The scene holds no navigation. Without it, a plain placeholder with the same node names is built. The router plays `res://assets/sfx/bell_toll.wav` on the Bell bus every `RulesData.bell_seconds` (the Bell slider sets that bus).
 - **Icons.** Content Resources with an `icon` show it; until art exists, the Codex uses a round placeholder per category and logs a content warning.
 
 ### Codex
@@ -139,7 +139,7 @@ MenuApp (scenes/main.tscn)
 
 ### Settings
 
-`GameSettings` (`ui/settings/game_settings.gd`) keeps one section per Settings tab in a `ConfigFile` at `user://settings.cfg`, with typed defaults; values of the wrong type are refused and missing keys fall back to defaults. Every change is applied (audio buses, window, V-sync, frame cap, UI scale, key bindings) and saved at once. Key bindings are stored as strings per action (`key:<code>:<shift>`, `joyb:<button>`, `joya:<axis>:<sign>`).
+`GameSettings` (`ui/settings/game_settings.gd`) keeps one section per Settings tab in a `ConfigFile` at `user://settings.cfg`, with typed defaults; values of the wrong type are refused and missing keys fall back to defaults. Every change is applied (audio buses, window, V-sync, frame cap, UI scale, key bindings) and saved at once. Key bindings are stored as strings per action (`key:<code>:<shift>`, `joyb:<button>`, `joya:<axis>:<sign>`). Gameplay Hints is All, New only (the default) or Off; Off hides a tide's lesson line on the deck view. Explanations is On (the default) or Off. Damage numbers follow the Gameplay checkbox. Skid-path previews are stored (default on); the fight has no separate skid-path overlay, so the checkbox does not change the board.
 
 ## Fight screen
 

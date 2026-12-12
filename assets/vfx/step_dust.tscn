@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.5412, 0.5608, 0.6039, 0.7, 0.5412, 0.5608, 0.6039, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="StepDust" type="Node2D"]
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.5
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(0, 0)
+spread = 180
+gravity = Vector2(0, -20)
+initial_velocity_min = 60
+initial_velocity_max = 120
+scale_amount_min = 0.5
+scale_amount_max = 0.9
+color_ramp = SubResource("grad_1")
+damping_min = 200
+damping_max = 260
+scale_amount_curve = SubResource("curve_2")

@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/streak.svg" id="tx_streak"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.902, 0.8784, 0.8235, 0.9, 0.851, 0.7255, 0.5412, 0)
+
+[node name="DashTrail" type="Node2D"]
+
+[node name="Streaks" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 24
+lifetime = 0.35
+one_shot = false
+explosiveness = 0
+local_coords = false
+texture = ExtResource("tx_streak")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 0
+initial_velocity_max = 10
+scale_amount_min = 0.8
+scale_amount_max = 1.2
+color_ramp = SubResource("grad_1")
+emission_shape = 1
+emission_sphere_radius = 10

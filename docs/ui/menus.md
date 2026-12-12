@@ -119,6 +119,7 @@ Only the host can pause; everyone sees the menu banner "Paused by <host name>" (
 | **Accessibility** | **Telegraph colours:** presets for deuteranopia, protanopia and tritanopia plus a custom picker for aimed and marked intents; telegraph patterns (hatch fill and tether for aimed, rune sigils for marked, as in the [art and audio guide](../art-audio-guide.md#42-telegraph-and-danger-colours)) are always on; element icons on every status; text size; dyslexia-friendly font; high-contrast HUD; a link to **Steady Clock** (80% speed), which is an Easing the host sets in the lobby; subtitles for story intros; reduced motion. |
 | **Gameplay** | Show Answer, Volley, drawback and skid-path previews, damage numbers, ally-hit warnings, auto-fill sockets on or off. |
 | **Network** | Default port, player name. |
+| **Updates** | This build's version, check for updates on start on or off, a **Check for updates** button and its result. See [versioning](../versioning.md). |
 
 ## Credits
 

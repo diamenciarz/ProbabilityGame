@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/cards/jab.tres" id="10_x"]
 [ext_resource type="Resource" path="res://data/cards/lunge.tres" id="11_x"]
 [ext_resource type="Resource" path="res://data/cards/brace.tres" id="12_x"]
+[ext_resource type="Resource" path="res://data/moves/drag_under.tres" id="90_move"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("6_x")
@@ -41,3 +42,4 @@ gauge = SubResource("Resource_2")
 hand_size = 4
 keepsakes = Array[ExtResource("1_x")]([])
 deck = Array[ExtResource("1_x")]([ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("10_x"), ExtResource("11_x"), ExtResource("12_x")])
+move = ExtResource("90_move")

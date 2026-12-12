@@ -44,6 +44,10 @@ const DEFAULTS: Dictionary = {
 	"network": {
 		"default_port": 24600, "player_name": "Player", "recent_addresses": [],
 	},
+	## release_url "" means the public releases repo (docs/versioning.md).
+	"updates": {
+		"check_on_launch": true, "release_url": "",
+	},
 }
 
 var _values: Dictionary = {}

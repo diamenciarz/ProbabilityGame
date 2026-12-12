@@ -61,7 +61,7 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	if danger.has(u.hex) and own_move != null:
 		var motion_face: Face = _face_of(h, Face.Kind.MOTION)
 		if motion_face != null or h.group(&"move").is_ready():
-			var dest: Vector2i = _move_dest(b, u, own_move, danger, true)
+			var dest: Vector2i = _move_dest(b, u, danger, true, motion_face.uid if motion_face != null else -1)
 			if dest != u.hex:
 				if motion_face != null:
 					out.append(BattleCommand.tap(t, u.id, motion_face.uid, dest, Face.Kind.MOTION))
@@ -101,8 +101,8 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	out.append_array(cards)
 	if not played and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
 		if own_move != null:
-			if not _any_in_reach(b, u, 2):
-				var glide: Vector2i = _move_dest(b, u, own_move, danger, false)
+			if not _any_in_reach(b, u, _want_distance(h)):
+				var glide: Vector2i = _move_dest(b, u, danger, false)
 				if glide != u.hex:
 					out.append(BattleCommand.move(t, u.id, glide))
 			return
@@ -140,28 +140,37 @@ func _safe_neighbor(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Ve
 	return best
 
 
-## Butter Glide destination: a free hex on one of the six lines, out of
-## danger, as close as possible to 2 hexes from the nearest monster (in
-## reach of Ladle Lob and Three-Course Supper). `escape` accepts any safe
-## hex; otherwise the hex must bring the hero closer.
-func _move_dest(b: Battle, u: Unit, md: MoveData, danger: Dictionary[Vector2i, int], escape: bool) -> Vector2i:
+## Class Move destination, from the core's own move_option(): a hex out of
+## danger, as close as possible to the class's wanted distance from the
+## nearest monster. `escape` accepts any safe hex; otherwise the hex must
+## bring the hero closer. `face_uid` is a Motion face paying for it.
+func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: bool, face_uid: int = -1) -> Vector2i:
 	var foes: Array[Unit] = b.monsters()
 	if foes.is_empty():
 		return u.hex
+	var opt: MoveOption = b.move_option(u, face_uid)
+	if not opt.reason.is_empty() and opt.reason != "cooldown":
+		return u.hex
+	var want: int = _want_distance(u.hero)
 	var best: Vector2i = u.hex
-	var best_score: int = 1000000 if escape else absi(_nearest_distance(u.hex, foes) - 2)
-	for dir: int in 6:
-		for k: int in range(1, md.range_hexes + 1):
-			var h: Vector2i = u.hex + HexCoord.DIRECTIONS[dir] * k
-			if not b.board.is_free(u, h) or b.board.is_water(h):
-				break
-			if danger.has(h):
-				continue
-			var score: int = absi(_nearest_distance(h, foes) - 2)
-			if score < best_score:
-				best_score = score
-				best = h
+	var best_score: int = 1000000 if escape else absi(_nearest_distance(u.hex, foes) - want)
+	for h: Vector2i in opt.destinations:
+		if danger.has(h):
+			continue
+		var score: int = absi(_nearest_distance(h, foes) - want)
+		if score < best_score:
+			best_score = score
+			best = h
 	return best
+
+
+## How close the hero wants to stand to monsters: 1 when a keepsake is a
+## melee attack (the Stoker's Shovel), otherwise 2.
+func _want_distance(h: HeroState) -> int:
+	for c: CardData in h.class_data.keepsakes:
+		if c.target == CardData.Target.UNIT and c.range_hexes <= 1 and c.group == CardData.Group.ARTS:
+			return 1
+	return 2
 
 
 func _step_toward_monsters(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Vector2i:
@@ -216,6 +225,8 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var hand: CardHand = u.hero.hand
 	var threats: Dictionary[int, bool] = _threatening_monsters(b)
 	var ready: Array[CardData] = []
+	## Drawback cards held back by rule 5; they still join a Volley.
+	var held: Array[CardData] = []
 	for card: CardData in hand.playable():
 		if not b.can_play(u, card):
 			continue
@@ -239,6 +250,7 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 		if mode == "batch" and not card.drawbacks.is_empty():
 			var dp: Array = _plan(b, u, card)
 			if dp.is_empty() or not _drawback_ok(b, u, card, dp[1]):
+				held.append(card)
 				continue
 		ready.append(card)
 	if mode == "asap":
@@ -282,6 +294,7 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	# slot is still coming back (the hand cannot get any fuller).
 	if ready.size() < batch_cards and hand.locked_count() > 0 and not _telegraph_landing(b, u):
 		return []
+	ready.append_array(held)
 	return _volley(b, u, ready)
 
 

@@ -135,7 +135,8 @@ func test_move_destinations_come_from_class_data() -> void:
 	app.pop()
 	var stoker: FightScreen = _fight("stoker")
 	var so: MoveOption = stoker.session.battle.move_option(stoker.session.hero())
-	assert_eq(so.id, &"step", "Stoker uses the rules' Step until Steam Dash exists")
+	assert_eq(so.id, &"steam_dash", "the Stoker dashes instead of stepping")
+	assert_true(so.is_class_move)
 	assert_false(so.destinations.is_empty())
 
 

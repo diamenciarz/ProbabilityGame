@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/cards/heavy_swing.tres" id="13_swing"]
 [ext_resource type="Resource" path="res://data/cards/keen_eye.tres" id="15_eye"]
 [ext_resource type="Resource" path="res://data/cards/brass_hound.tres" id="16_hound"]
+[ext_resource type="Resource" path="res://data/moves/steam_dash.tres" id="90_move"]
 
 [sub_resource type="Resource" id="Resource_boiler"]
 script = ExtResource("3_gauge")
@@ -37,3 +38,4 @@ gauge = SubResource("Resource_boiler")
 hand_size = 4
 keepsakes = Array[ExtResource("2_card")]([ExtResource("6_shovel"), ExtResource("7_valve")])
 deck = Array[ExtResource("2_card")]([ExtResource("8_coals"), ExtResource("8_coals"), ExtResource("9_jab"), ExtResource("9_jab"), ExtResource("12_lunge"), ExtResource("10_brace"), ExtResource("11_construct"), ExtResource("13_swing"), ExtResource("15_eye"), ExtResource("16_hound")])
+move = ExtResource("90_move")

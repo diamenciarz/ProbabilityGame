@@ -83,7 +83,7 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	left.position = Vector2(24, -430)
 	left.custom_minimum_size = Vector2(250, 0)
 	add_child(left)
-	for gid: StringName in HeroState.DICE_GROUPS:
+	for gid: StringName in h.dice_group_ids():
 		var dg: DiceGroupData = h.dice_group_data(gid)
 		if dg == null:
 			continue

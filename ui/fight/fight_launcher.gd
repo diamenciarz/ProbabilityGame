@@ -1,7 +1,10 @@
 class_name FightLauncher
 extends RefCounted
 ## Command-line start of a fight, skipping the menus:
-##   godot --headless -- --autoplay [--seed N] [--class stoker]
+##   godot --headless -- --autoplay [--seed N] [--class id]
+## With no --class, the fight uses the first class in FightRunner.class_registry
+## (starter classes from starter_unlocks.tres, then the other classes by id).
+## That first class is the Stoker.
 ## The sim's batch bot plays the real fight screen through its input layer.
 ## The game quits when the fight ends: exit 0 on a win, loss or timeout,
 ## 2 on a script or engine error, 3 when the fight stops changing for 10 s,
@@ -14,7 +17,8 @@ static func start_from_cmdline(app: MenuApp) -> bool:
 	if not args.has("--autoplay"):
 		return false
 	var rng_seed: int = 1
-	var class_id: String = "stoker"
+	var class_id: String = ""
+	var class_given: bool = false
 	var i: int = 0
 	while i < args.size():
 		var value: String = args[i + 1] if i + 1 < args.size() else ""
@@ -25,9 +29,17 @@ static func start_from_cmdline(app: MenuApp) -> bool:
 				rng_seed = value.to_int()
 				i += 1
 			"--class":
+				if value.is_empty():
+					return _fail(app, "--class needs a class id")
 				class_id = value
+				class_given = true
 				i += 1
 		i += 1
+	if not class_given:
+		var registry: Array[ClassData] = FightRunner.class_registry()
+		if registry.is_empty():
+			return _fail(app, "no classes in the registry")
+		class_id = String(registry[0].id)
 	var path: String = FightRunner.CLASS_DIR.path_join(class_id + ".tres")
 	if not ResourceLoader.exists(path):
 		return _fail(app, "no class %s" % class_id)

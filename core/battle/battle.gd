@@ -466,7 +466,7 @@ func check_command(cmd: BattleCommand) -> String:
 
 func _check_roll(u: Unit, cmd: BattleCommand) -> String:
 	var h: HeroState = u.hero
-	if not HeroState.DICE_GROUPS.has(cmd.group):
+	if not h.dice_group_ids().has(cmd.group):
 		return "not a dice group"
 	if h.ghost and cmd.group != &"satchel":
 		return "ghost"
@@ -899,7 +899,7 @@ func result() -> Dictionary:
 		var h: HeroState = u.hero
 		var idle: Dictionary = {}
 		var idle_total: int = 0
-		for gid: StringName in HeroState.DICE_GROUPS:
+		for gid: StringName in h.dice_group_ids():
 			var it: int = h.group(gid).total_idle(tick)
 			idle[String(gid)] = _round2(float(it) / float(rules.tick_rate))
 			idle_total += it
@@ -1040,7 +1040,7 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	u.push_immune = c.push_immune
 	u.canal_walker = c.canal_walker
 	h.tray_size = c.tray_size if c.tray_size > 0 else rules.tray_size
-	for gid: StringName in HeroState.GROUPS:
+	for gid: StringName in h.group_ids():
 		h.groups[gid] = GroupState.new(gid)
 	h.hand = CardHand.new(c, rng)
 	var spawns: Array[Vector2i] = board.arena.hero_spawns
@@ -1278,7 +1278,7 @@ func _advance_clocks(t: int) -> void:
 			continue
 		var h: HeroState = u.hero
 		var speed: int = GroupState.SCALE + u.status_sum(&"cooldown_speed_percent")
-		for gid: StringName in HeroState.GROUPS:
+		for gid: StringName in h.group_ids():
 			if h.group(gid).advance(speed, t):
 				_emit(T.COOLDOWN_READY, u.id, -1, 0, gid)
 		for i: int in h.hand.clocks.size():
@@ -1306,7 +1306,7 @@ func _start_cooldown(u: Unit, g: GroupState, seconds: float) -> void:
 
 func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	var h: HeroState = u.hero
-	if not HeroState.DICE_GROUPS.has(cmd.group):
+	if not h.dice_group_ids().has(cmd.group):
 		_reject(cmd, "not a dice group")
 		return
 	if h.ghost and cmd.group != &"satchel":
@@ -3182,7 +3182,7 @@ func _on_zero_hp(u: Unit, credit: int) -> void:
 	if h.last_breath:
 		h.last_breath = false
 		u.hp = rules.last_breath_hp
-		for gid: StringName in HeroState.GROUPS:
+		for gid: StringName in h.group_ids():
 			h.group(gid).reset(tick)
 		for g: GroupState in h.hand.clocks:
 			g.reset(tick)
@@ -4107,7 +4107,7 @@ func _stagger(u: Unit, it: Intent) -> void:
 			g.lock_at_least(ticks, tick)
 		else:
 			g.add_ticks(ticks, tick)
-	for gid: StringName in HeroState.DICE_GROUPS:
+	for gid: StringName in h.dice_group_ids():
 		var dg: GroupState = h.group(gid)
 		if not dg.is_ready():
 			dg.add_ticks(ticks, tick)

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/move_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="4_x"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_x")
+kind = 2
+bonus_area = 1
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("4_x")
+kind = 8
+amount = 1
+status = &"pressure"
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("1_x")
+kind = 1
+element = &"steam"
+effects = Array[ExtResource("4_x")]([SubResource("Resource_2")])
+
+[resource]
+script = ExtResource("3_x")
+id = &"steam_dash"
+display_name = "Steam Dash"
+description = "Dash up to 3 hexes in a straight line through units, ending on a free hex; each unit passed takes 2 damage and 1 Pressure, allies included. Melts butter. Costs 2 Boiler, or 2 HP when the Boiler is below 2. [M]: +1 hex. [E:Steam]: +1 Pressure."
+verb = 5
+range_hexes = 3
+cooldown_seconds = 4.0
+melts_butter = true
+gauge_cost = 2
+hp_cost_if_gauge_short = 2
+path_damage = 2
+path_status_stacks = 1
+path_status = &"pressure"
+sockets = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_3")])

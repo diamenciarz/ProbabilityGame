@@ -86,10 +86,10 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 
 **Stoker**
 
-- **Steam Dash** (the class Move) is not built. The Stoker uses the rules' **Step** instead: 1 hex, 2.5 s cooldown, no other cost. Tapping a Motion face also steps 1 hex.
+- **Steam Dash** (the class Move) works as written: up to 3 hexes in a line through units, 2 damage and 1 Pressure to each, 2 Boiler or 2 HP. Tapping a Motion face dashes at once and pays instead.
 - **Shovel**: its **Enrage** drawback is not applied.
 - **Blow the Valve**: its **Recoil 1** drawback is not applied.
-- **Heat** from the Stoker (Steam Dash path, Overheat) does not melt butter. Steam hits from cards do.
+- **Heat**: the Steam Dash path melts butter, and so do Steam hits from cards. Overheat does not melt butter yet.
 - Boiler, Overheat and Banked Coals work as written.
 
 **Kitchen Witch**

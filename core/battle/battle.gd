@@ -284,6 +284,17 @@ func spawn_monster(e: EnemyData, h: Vector2i) -> Unit:
 	return _spawn_monster(e, h)
 
 
+## Places `owner`'s summon or object `s` on `h` as a Calls card would
+## (scripted fights and tests).
+func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:
+	var card: CardData = CardData.new()
+	card.id = s.id
+	card.summon = s
+	var ctx: PlayContext = PlayContext.new()
+	ctx.hex = h
+	return _summon(owner, card, ctx)
+
+
 ## Puts a face straight into a hero's Tray (scripted fights and tests).
 func give_face(u: Unit, kind: Face.Kind, pips: int = 0, element: StringName = &"") -> Face:
 	var f: Face = Face.new()
@@ -431,19 +442,13 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 		elif _blocks_own_move(u):
 			o.reason = "cannot move"
 		var fills: Array[Face] = _fill_socket_list(u, md.sockets, PackedInt32Array(), paid, false)
-		var bonus: int = 0
 		for i: int in md.sockets.size():
-			if fills[i] != null:
-				bonus += md.sockets[i].bonus_area
-			elif md.sockets[i].required and o.reason.is_empty():
+			if fills[i] == null and md.sockets[i].required and o.reason.is_empty():
 				o.reason = "needs socket %d" % i
-		for dir: int in 6:
-			var line: Array[Vector2i] = _move_line(u, md, dir, bonus)
-			for k: int in line.size():
-				if board.unit_at(line[k]) != null:
-					break
-				o.destinations.append(line[k])
-				o.paths[line[k]] = line
+		for c: MoveChoice in _move_choices(u, md, _move_bonus(md, fills)):
+			if not o.paths.has(c.dest):
+				o.destinations.append(c.dest)
+				o.paths[c.dest] = c.path
 	else:
 		o.id = &"step"
 		o.display_name = "Step"
@@ -467,12 +472,27 @@ func _move_cost_text(md: MoveData) -> String:
 		for el: StringName in md.cost_elements:
 			names.append(String(el).capitalize())
 		parts.append(" or ".join(names) + " face")
-	if md.cost_star:
+	if md.cost_any_face:
+		parts.append("any face")
+	if md.cost_star and (not md.cost_elements.is_empty() or md.cost_any_face):
 		parts.append("a chosen Star")
 	var text: String = ", or ".join(parts)
+	var extra: PackedStringArray = PackedStringArray()
+	if md.gauge_cost > 0:
+		extra.append("%d gauge, or %d HP when short" % [md.gauge_cost, md.hp_cost_if_gauge_short])
+	if md.anchor_hp_cost > 0:
+		extra.append("the %s loses %d HP" % [String(md.anchor_summon).replace("_", " "), md.anchor_hp_cost])
+	if md.anchor_bells_cost > 0:
+		extra.append("the %s loses %d Bell" % [String(md.anchor_summon).replace("_", " "), md.anchor_bells_cost])
+	if md.costs_satchel_roll:
+		extra.append("the Satchel goes on cooldown")
+	for d: DrawbackData in md.drawbacks:
+		extra.append("%s %d" % [String(DrawbackData.Kind.keys()[d.kind]).capitalize(), d.amount])
+	if not extra.is_empty():
+		text = "; ".join(extra) if text.is_empty() else text + "; " + "; ".join(extra)
 	for d: DrawbackData in md.fallback_drawbacks:
 		text += "; else %s %d" % [String(DrawbackData.Kind.keys()[d.kind]).capitalize(), d.amount]
-	return text + "; %s s cooldown" % str(md.cooldown_seconds)
+	return text.trim_prefix("; ") + "; %s s cooldown" % str(md.cooldown_seconds)
 
 
 ## The command that makes `u`'s Move to `hex` (class Move, Step, or a tapped
@@ -1171,13 +1191,31 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Ar
 				_gain_gauge(u, d.amount)
 
 
+## One place a class Move can take the hero, worked out without changing state.
+class MoveChoice:
+	var dest: Vector2i = Vector2i.ZERO
+	## Hexes passed over on the way, destination included (Butter Glide: the
+	## whole buttered line; Ride the Wheel: the wheel's roll).
+	var path: Array[Vector2i] = []
+	## The verb's condition was not met (no anchor, off the beat, on the
+	## street): fallback reach and fallback cost.
+	var fallback: bool = false
+	## Summon used (lamp, wheel, lamb) or unit swapped with; -1 = none.
+	var other_id: int = -1
+	## Ride the Wheel: where the wheel stops, how far it rolled, what it hits.
+	var wheel_to: Vector2i = Vector2i.ZERO
+	var travelled: int = 0
+	var strike_id: int = -1
+
+
 ## Everything a class Move would do, worked out without changing any state.
 class MovePlan:
 	var error: String = ""
 	var fills: Array[Face] = []
-	var line: Array[Vector2i] = []
-	var dest_at: int = -1
+	var choice: MoveChoice
 	var cost: Face
+	## A filled socket skips the anchor cost and the always-paid drawbacks.
+	var waived: bool = false
 
 
 ## Plans the class Move in `cmd` (core rules 3.1). Pure: changes no state.
@@ -1196,27 +1234,26 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> MovePlan:
 		p.error = "cannot move"
 		return p
 	p.fills = _fill_socket_list(u, md.sockets, cmd.face_uids, paid_by, false)
-	var area_bonus: int = 0
 	for i: int in md.sockets.size():
 		if p.fills[i] == null:
 			if md.sockets[i].required:
 				p.error = "needs socket %d" % i
 				return p
-			continue
-		area_bonus += md.sockets[i].bonus_area
-	var dir: int = Board.line_direction(u.hex, cmd.target_hex)
-	if dir < 0:
+		elif md.sockets[i].waives_move_cost:
+			p.waived = true
+	var bonus: int = _move_bonus(md, p.fills)
+	if md.verb == MoveData.Verb.GLIDE and Board.line_direction(u.hex, cmd.target_hex) < 0:
 		p.error = "not in a line"
 		return p
-	p.line = _move_line(u, md, dir, area_bonus)
-	p.dest_at = p.line.find(cmd.target_hex)
-	if p.dest_at < 0:
+	for c: MoveChoice in _move_choices(u, md, bonus):
+		if c.dest == cmd.target_hex:
+			p.choice = c
+			break
+	if p.choice == null:
 		p.error = "out of range"
-		return p
-	for k: int in p.dest_at + 1:
-		if board.unit_at(p.line[k]) != null:
+		if md.verb == MoveData.Verb.GLIDE and _move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):
 			p.error = "blocked"
-			return p
+		return p
 	# Cost: the tapped face, a chosen face, the oldest fitting face, or the fallback.
 	p.cost = paid_by
 	if p.cost == null and cmd.face_uid >= 0:
@@ -1224,24 +1261,223 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> MovePlan:
 		if p.cost == null or p.fills.has(p.cost) or not _pays_move(p.cost, md, true):
 			p.error = "face cannot pay"
 			return p
-	if p.cost == null:
+	if p.cost == null and _has_face_cost(md):
 		for f: Face in h.tray:
 			if not p.fills.has(f) and _pays_move(f, md, false):
 				p.cost = f
 				break
+		if p.cost == null and md.cost_any_face:
+			for f: Face in h.tray:
+				if not p.fills.has(f) and f.kind == Face.Kind.STAR:
+					p.cost = f
+					break
+		if p.cost == null and md.fallback_drawbacks.is_empty():
+			p.error = "no face to pay"
 	return p
 
 
-## The hexes of a glide line from `u` in `dir`, up to the Move's reach.
-func _move_line(u: Unit, md: MoveData, dir: int, area_bonus: int) -> Array[Vector2i]:
+func _has_face_cost(md: MoveData) -> bool:
+	return not md.cost_elements.is_empty() or md.cost_any_face
+
+
+func _pays_move(f: Face, md: MoveData, chosen: bool) -> bool:
+	if f.kind == Face.Kind.STAR:
+		return chosen and md.cost_star and _has_face_cost(md)
+	if md.cost_any_face:
+		return f.kind != Face.Kind.BLANK
+	if f.kind == Face.Kind.ESSENCE:
+		return md.cost_elements.has(f.element)
+	return false
+
+
+## Extra reach from filled sockets ([M]).
+func _move_bonus(md: MoveData, fills: Array[Face]) -> int:
+	var bonus: int = 0
+	for i: int in md.sockets.size():
+		if i < fills.size() and fills[i] != null:
+			bonus += md.sockets[i].bonus_area
+	return bonus
+
+
+## The hexes of a straight line from `u` in `dir`, up to the Move's reach,
+## stopping at walls and water.
+func _move_line(u: Unit, md: MoveData, dir: int, bonus: int) -> Array[Vector2i]:
 	var line: Array[Vector2i] = []
-	var reach: int = md.range_hexes + area_bonus
-	for k: int in range(1, reach + 1):
+	if dir < 0:
+		return line
+	for k: int in range(1, md.range_hexes + bonus + 1):
 		var c: Vector2i = u.hex + HexCoord.DIRECTIONS[dir] * k
 		if board.is_solid(c) or board.is_water(c):
 			break
 		line.append(c)
 	return line
+
+
+## Every place `u`'s class Move can take it now, by verb (core rules 16.9).
+## `bonus` is the reach added by sockets.
+func _move_choices(u: Unit, md: MoveData, bonus: int) -> Array[MoveChoice]:
+	var out: Array[MoveChoice] = []
+	var reach: int = md.range_hexes + bonus
+	match md.verb:
+		MoveData.Verb.GLIDE:
+			for dir: int in 6:
+				var line: Array[Vector2i] = _move_line(u, md, dir, bonus)
+				for k: int in line.size():
+					if board.unit_at(line[k]) != null:
+						break
+					out.append(_choice(line[k], line))
+		MoveData.Verb.DASH:
+			for dir: int in 6:
+				var path: Array[Vector2i] = []
+				for k: int in range(1, reach + 1):
+					var c: Vector2i = u.hex + HexCoord.DIRECTIONS[dir] * k
+					if not board.can_stand(u, c):
+						break
+					path.append(c)
+					if board.unit_at(c) == null:
+						out.append(_choice(c, path.duplicate()))
+		MoveData.Verb.JUMP:
+			var lamps: Array[Unit] = _own_summons(u, md.anchor_summon, md.anchor_range + bonus)
+			lamps.sort_custom(func(a: Unit, b: Unit) -> bool: return a.hp > b.hp or (a.hp == b.hp and a.id < b.id))
+			var seen: Dictionary[Vector2i, bool] = {}
+			for lamp: Unit in lamps:
+				for d: int in 6:
+					var n: Vector2i = lamp.hex + HexCoord.DIRECTIONS[d]
+					if seen.has(n) or not board.is_free(u, n):
+						continue
+					seen[n] = true
+					var c: MoveChoice = _choice(n, Board.hex_line(u.hex, n))
+					c.other_id = lamp.id
+					out.append(c)
+			if lamps.is_empty():
+				out = _fallback_choices(u, md.fallback_range_hexes)
+		MoveData.Verb.CROOK:
+			for lamb: Unit in _own_summons(u, md.anchor_summon, md.anchor_range + bonus):
+				if board.can_stand(u, lamb.hex) and board.can_stand(lamb, u.hex):
+					var c: MoveChoice = _choice(lamb.hex, [lamb.hex])
+					c.other_id = lamb.id
+					out.append(c)
+			if out.is_empty():
+				out = _fallback_choices(u, md.fallback_range_hexes)
+		MoveData.Verb.SWAP:
+			for v: Unit in units:
+				if v == u or not v.on_board() or v.link_id >= 0:
+					continue
+				var r: int = (md.swap_monster_range if v.team == Unit.Team.MONSTERS else md.range_hexes) + bonus
+				if HexCoord.distance_v(u.hex, v.hex) <= r and board.can_stand(u, v.hex) and board.can_stand(v, u.hex):
+					var c: MoveChoice = _choice(v.hex, [v.hex])
+					c.other_id = v.id
+					out.append(c)
+		MoveData.Verb.RIDE:
+			for d: int in 6:
+				var wheel: Unit = board.unit_at(u.hex + HexCoord.DIRECTIONS[d])
+				if wheel == null or not wheel.alive or wheel.owner_id != u.id or wheel.summon == null or wheel.summon.id != md.anchor_summon:
+					continue
+				var c: MoveChoice = MoveChoice.new()
+				c.other_id = wheel.id
+				var pos: Vector2i = wheel.hex
+				c.path.append(pos)
+				for k: int in reach:
+					var nxt: Vector2i = pos + HexCoord.DIRECTIONS[d]
+					var hit: Unit = board.unit_at(nxt)
+					if hit != null:
+						c.strike_id = hit.id
+						break
+					if board.is_solid(nxt) or board.is_water(nxt):
+						break
+					pos = nxt
+					c.path.append(pos)
+				c.travelled = c.path.size() - 1
+				c.wheel_to = pos
+				c.dest = pos - HexCoord.DIRECTIONS[d]
+				if c.travelled > 0:
+					out.append(c)
+			if out.is_empty() and _own_summons(u, md.anchor_summon, 1).is_empty():
+				out = _fallback_choices(u, md.fallback_range_hexes)
+		MoveData.Verb.SWIM:
+			if board.is_water(u.hex):
+				var parent: Dictionary[Vector2i, Vector2i] = {u.hex: u.hex}
+				var frontier: Array[Vector2i] = [u.hex]
+				for step: int in reach:
+					var nxt_frontier: Array[Vector2i] = []
+					for h: Vector2i in frontier:
+						for d: int in 6:
+							var n: Vector2i = h + HexCoord.DIRECTIONS[d]
+							var v: Unit = board.unit_at(n)
+							if parent.has(n) or not board.is_water(n) or not board.can_stand(u, n) or (v != null and not v.canal_born):
+								continue
+							parent[n] = h
+							nxt_frontier.append(n)
+							if v == null:
+								var path: Array[Vector2i] = [n]
+								while parent[path[0]] != u.hex:
+									path.push_front(parent[path[0]])
+								out.append(_choice(n, path))
+					frontier = nxt_frontier
+			for c: MoveChoice in _fallback_choices(u, md.fallback_range_hexes):
+				if not board.is_water(u.hex) or not board.is_water(c.dest):
+					out.append(c)
+		MoveData.Verb.BEAT:
+			if tick - last_bell_tick <= rules.seconds_to_ticks(md.beat_window_seconds):
+				var reachable: Dictionary[Vector2i, int] = board.reachable(u, reach)
+				for h: Vector2i in reachable:
+					if h != u.hex:
+						out.append(_choice(h, board.path_to(h)))
+			else:
+				out = _fallback_choices(u, md.fallback_range_hexes)
+		MoveData.Verb.LEAP:
+			for h: Vector2i in board.hexes():
+				var dist: int = HexCoord.distance_v(u.hex, h)
+				if dist >= 1 and dist <= reach and board.is_free(u, h):
+					out.append(_choice(h, [h]))
+		MoveData.Verb.SINK:
+			for h: Vector2i in board.hexes():
+				var dist: int = HexCoord.distance_v(u.hex, h)
+				if dist < 1 or dist > reach or not board.is_free(u, h):
+					continue
+				if board.is_water(h) or board.beside_canal(h) or not _beside_status(h, md.landing_status).is_empty():
+					out.append(_choice(h, [h]))
+	return out
+
+
+func _choice(dest: Vector2i, path: Array[Vector2i]) -> MoveChoice:
+	var c: MoveChoice = MoveChoice.new()
+	c.dest = dest
+	c.path = path
+	return c
+
+
+## Free hexes within `steps` by any free path: the verb's fallback.
+func _fallback_choices(u: Unit, steps: int) -> Array[MoveChoice]:
+	var out: Array[MoveChoice] = []
+	var reachable: Dictionary[Vector2i, int] = board.reachable(u, steps)
+	for h: Vector2i in reachable:
+		if h != u.hex:
+			var c: MoveChoice = _choice(h, board.path_to(h))
+			c.fallback = true
+			out.append(c)
+	return out
+
+
+## `u`'s living summons with id `summon_id` within `reach` hexes.
+func _own_summons(u: Unit, summon_id: StringName, reach: int) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for v: Unit in units:
+		if v.alive and v.kind == Unit.Kind.SUMMON and v.owner_id == u.id and v.summon != null and v.summon.id == summon_id and HexCoord.distance_v(u.hex, v.hex) <= reach:
+			out.append(v)
+	return out
+
+
+## Units beside `h` that have status `status_id`.
+func _beside_status(h: Vector2i, status_id: StringName) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if status_id == &"":
+		return out
+	for d: int in 6:
+		var v: Unit = board.unit_at(h + HexCoord.DIRECTIONS[d])
+		if v != null and v.on_board() and v.has_status(status_id):
+			out.append(v)
+	return out
 
 
 ## The class Move (core rules 3.1). `paid_by` is a tapped Motion face: it
@@ -1257,36 +1493,135 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 	for i: int in md.sockets.size():
 		if p.fills[i] != null:
 			_apply_socket(u, md.sockets[i], p.fills[i], ctx)
-	var line: Array[Vector2i] = p.line
-	var dest_at: int = p.dest_at
-	var cost: Face = p.cost
+	var c: MoveChoice = p.choice
+	var pays_own_cost: bool = paid_by == null
+	var toss: bool = md.verb == MoveData.Verb.LEAP and (p.cost == null or p.cost.kind != Face.Kind.STAR)
 	# Commit.
 	for f: Face in p.fills:
 		if f != null:
 			_spend_face(u, f)
-	if cost != null:
-		_spend_face(u, cost)
-	else:
+	if p.cost != null:
+		_spend_face(u, p.cost)
+	elif _has_face_cost(md) or c.fallback:
 		_apply_drawbacks(u, md.fallback_drawbacks, -1)
+	if pays_own_cost:
+		if not p.waived:
+			_apply_drawbacks(u, md.drawbacks, -1)
+		if md.gauge_cost > 0:
+			if h.gauge >= md.gauge_cost:
+				h.gauge -= md.gauge_cost
+				_emit(T.GAUGE_CHANGED, u.id, -1, h.gauge, h.class_data.gauge.id if h.class_data.gauge != null else &"")
+			else:
+				_deal_damage(null, u, md.hp_cost_if_gauge_short, -1, false, md.id)
+		if md.costs_satchel_roll and h.class_data.satchel_dice != null:
+			_start_cooldown(u, h.group(&"satchel"), h.class_data.satchel_dice.cooldown_seconds)
 	_interrupt_channel(u)
-	if paid_by == null:
+	if pays_own_cost:
 		_start_cooldown(u, h.group(&"move"), md.cooldown_seconds)
 	h.moves += 1
-	var ev: BattleEvent = _emit(T.CLASS_MOVE, u.id, -1, dest_at + 1, md.id, "paid" if cost != null else "fallback")
-	ev.hex = cmd.target_hex
-	ev.hexes = line
-	if md.lays_butter:
-		lay_butter(u, line)
-	board.place(u, cmd.target_hex)
-	var e: BattleEvent = _emit(T.GLIDED, u.id, -1, dest_at + 1)
-	e.hex = u.hex
+	var ev: BattleEvent = _emit(T.CLASS_MOVE, u.id, c.other_id, c.path.size(), md.id, "fallback" if p.cost == null and (_has_face_cost(md) or c.fallback) else "paid")
+	ev.hex = c.dest
+	ev.hexes = c.path
+	if not u.active():
+		return
+	var other: Unit = unit(c.other_id)
+	match md.verb:
+		MoveData.Verb.GLIDE:
+			if md.lays_butter:
+				lay_butter(u, c.path)
+			board.place(u, c.dest)
+			var e: BattleEvent = _emit(T.GLIDED, u.id, -1, c.path.find(c.dest) + 1)
+			e.hex = u.hex
+			_terrain_enter(u)
+		MoveData.Verb.SWAP, MoveData.Verb.CROOK:
+			if c.fallback:
+				_move(u, c.dest)
+			else:
+				_swap(u, other)
+		MoveData.Verb.RIDE:
+			if c.fallback:
+				_move(u, c.dest)
+			else:
+				board.place(other, c.wheel_to)
+				var we: BattleEvent = _emit(T.MOVED, other.id, -1, c.travelled)
+				we.hex = c.wheel_to
+				_move(u, c.dest)
+				var struck: Unit = unit(c.strike_id)
+				if struck != null and struck.on_board():
+					var dmg: int = (md.strike_damage + md.strike_damage_per_hex * c.travelled) * md.strike_damage_percent / 100
+					_move_hit(u, md, struck, dmg, ctx)
+					if md.strike_status != &"" and struck.on_board():
+						_apply_status(struck, rules.status(md.strike_status), 1, u)
+		_:
+			var from: Vector2i = u.hex
+			if md.melts_butter:
+				_melt_butter(c.path)
+			if not c.fallback:
+				for hx: Vector2i in c.path:
+					var v: Unit = board.unit_at(hx)
+					if v == null or v == u or not v.on_board():
+						continue
+					if md.verb == MoveData.Verb.SWIM and v.canal_born:
+						var travel: int = HexCoord.direction_between(from, hx)
+						_push(v, travel + 1, 1, u.id)
+					elif md.path_damage > 0 or md.path_status != &"":
+						_move_hit(u, md, v, md.path_damage, ctx)
+			var land: Vector2i = c.dest
+			if toss:
+				var heads: bool = rng.range_int(0, 1) == 1
+				_emit(T.COIN_TOSSED, u.id, u.id, 1 if heads else 0, md.id)
+				if not heads:
+					var spots: Array[Vector2i] = []
+					for d: int in 6:
+						var n: Vector2i = c.dest + HexCoord.DIRECTIONS[d]
+						if board.is_free(u, n):
+							spots.append(n)
+					if not spots.is_empty():
+						land = spots[rng.pick_index(spots.size())]
+			if u.active():
+				_move(u, land)
+				for v: Unit in _beside_status(land, md.landing_status):
+					_apply_status(v, rules.status(md.landing_status), 1, u)
+	# The anchor pays last, so a lamp or wheel at its last HP still carries you.
+	if pays_own_cost and not p.waived and other != null and other.alive and not c.fallback:
+		if md.anchor_hp_cost > 0:
+			_deal_damage(null, other, md.anchor_hp_cost, -1, false, md.id)
+		if md.anchor_bells_cost > 0 and other.bells_left > 0:
+			other.bells_left = maxi(other.bells_left - md.anchor_bells_cost, 0)
+			if other.bells_left == 0:
+				_expire_summon(other)
+
+
+## A Move that hits counts as a hero's card hit (core rules 3.1): Duet
+## applies and allies take the friendly share.
+func _move_hit(u: Unit, md: MoveData, v: Unit, dmg: int, ctx: PlayContext) -> void:
+	if dmg > 0:
+		_deal_damage(u, v, dmg, u.id, true, md.id)
+	if md.path_status != &"" and v.on_board():
+		_apply_status(v, rules.status(md.path_status), md.path_status_stacks, u)
+	for e: EffectData in ctx.extra:
+		if v.on_board():
+			_apply_effect(e, u, v, ctx)
+
+
+## `u` and `v` trade hexes. Every telegraph on a hex now falls on whoever
+## stands there; a monster swapped into another monster's intent is a
+## redirect credited to `u` (a Turnabout when it lands).
+func _swap(u: Unit, v: Unit) -> void:
+	var a: Vector2i = u.hex
+	var b: Vector2i = v.hex
+	board.place(u, b)
+	board.place(v, a)
+	var e: BattleEvent = _emit(T.SWAPPED, u.id, v.id, HexCoord.distance_v(a, b))
+	e.hex = b
+	e.hexes = [a, b]
+	if v.team == Unit.Team.MONSTERS:
+		for it: Intent in intents:
+			var owner: Unit = unit(it.owner_id)
+			if owner != null and owner != v and owner.team == Unit.Team.MONSTERS and intent_hexes(it).has(a):
+				it.redirected_by = u.id
 	_terrain_enter(u)
-
-
-func _pays_move(f: Face, md: MoveData, chosen: bool) -> bool:
-	if f.kind == Face.Kind.ESSENCE:
-		return md.cost_elements.has(f.element)
-	return chosen and md.cost_star and f.kind == Face.Kind.STAR
+	_terrain_enter(v)
 
 
 # --- Butter (core rules 8.1) --------------------------------------------------
@@ -3073,11 +3408,15 @@ func _tick_summons() -> void:
 			continue
 		v.bells_left -= 1
 		if v.bells_left == 0:
-			v.alive = false
-			board.remove(v)
-			for it: Intent in live_intents_of(v):
-				intents.erase(it)
-			_emit(T.SUMMON_EXPIRED, v.owner_id, v.id, 0, v.name)
+			_expire_summon(v)
+
+
+func _expire_summon(v: Unit) -> void:
+	v.alive = false
+	board.remove(v)
+	for it: Intent in live_intents_of(v):
+		intents.erase(it)
+	_emit(T.SUMMON_EXPIRED, v.owner_id, v.id, 0, v.name)
 
 
 func _tick_downed() -> void:

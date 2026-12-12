@@ -17,6 +17,8 @@ var uses: int = 0
 var extra_dice: Array[DiceData] = []
 var extra_elements: Array[StringName] = []
 var load_next: bool = false
+## Exhaust: dice attuned to these elements sit out the next roll.
+var exhausted: Array[StringName] = []
 
 
 func _init(p_id: StringName) -> void:

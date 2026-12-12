@@ -102,6 +102,12 @@ class PlayContext:
 	var socket_element: StringName = &""
 	## Element of every filled Essence socket, in socket order.
 	var socket_elements: Array[StringName] = []
+	## Chosen option of the card (Adjust the Odds).
+	var option: int = 0
+	## Extra coin tosses (Double or Nothing's Star).
+	var tosses: int = 0
+	## Extra stacks of a placed object's Bump status.
+	var bump_stacks: int = 0
 	var rotation_up_to: int = 0
 	## Volley percent for this card's damage and healing (core rules 13).
 	var volley_percent: int = 100
@@ -229,7 +235,23 @@ func intent_due_tick(it: Intent) -> int:
 ## Current hexes of an intent.
 func intent_hexes(it: Intent) -> Array[Vector2i]:
 	var owner: Unit = unit(it.owner_id)
-	return it.hexes(owner.hex if owner != null else Vector2i.ZERO)
+	var from: Vector2i = owner.hex if owner != null else Vector2i.ZERO
+	var hexes: Array[Vector2i] = it.hexes(from)
+	if it.data.anchor != IntentData.Anchor.AIMED:
+		return hexes
+	# Objects that block lines stop aimed attacks behind them.
+	var out: Array[Vector2i] = []
+	for h: Vector2i in hexes:
+		var d: int = Board.line_direction(from, h)
+		var blocked: bool = false
+		if d >= 0:
+			for k: int in range(1, HexCoord.distance_v(from, h)):
+				if board.blocks_line(from + HexCoord.DIRECTIONS[d] * k):
+					blocked = true
+					break
+		if not blocked:
+			out.append(h)
+	return out
 
 
 ## Whether `u` could play `card` right now (cooldown, gauge, required sockets).
@@ -609,6 +631,9 @@ func _execute(cmd: BattleCommand) -> void:
 	if h.ghost and cmd.type != BattleCommand.Type.ROLL_DICE:
 		_reject(cmd, "ghost")
 		return
+	if h.held_by >= 0:
+		_reject(cmd, "taken hold")
+		return
 	match cmd.type:
 		BattleCommand.Type.ROLL_DICE:
 			_cmd_roll(u, cmd)
@@ -677,7 +702,12 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	_interrupt_channel(u)
 	var rolled: Array[Face] = []
 	for i: int in dg.dice.size():
-		rolled.append(_roll_die(dg.dice[i], dg.attunement(i), g.load_next and i == 0))
+		var att: StringName = dg.attunement(i)
+		if g.exhausted.has(att):
+			g.exhausted.erase(att)
+			continue
+		rolled.append(_roll_die(dg.dice[i], att, g.load_next and i == 0))
+	g.exhausted.clear()
 	for i: int in g.extra_dice.size():
 		rolled.append(_roll_die(g.extra_dice[i], g.extra_elements[i], false))
 	g.extra_dice.clear()
@@ -831,7 +861,7 @@ func _cmd_step(u: Unit, cmd: BattleCommand) -> void:
 
 ## Drawback keywords (core rules 5.8). `slot` is the played card's slot, or
 ## -1 for a Move (its Jam falls on the first slot).
-func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int) -> void:
+func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Array[Unit] = []) -> void:
 	var h: HeroState = u.hero
 	for d: DrawbackData in list:
 		match d.kind:
@@ -850,6 +880,18 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int) -> void:
 				h.jams += 1
 				if gs.lock_at_least(ticks, tick):
 					_emit(T.SLOT_JAMMED, u.id, -1, j, gs.id, str(ticks))
+			DrawbackData.Kind.ENRAGE:
+				for t: Unit in targets:
+					if t.team == Unit.Team.MONSTERS and t.on_board():
+						t.enrage += d.amount
+						_emit(T.ENRAGED, u.id, t.id, d.amount)
+			DrawbackData.Kind.RECOIL:
+				_deal_damage(null, u, d.amount, -1, false, &"recoil")
+			DrawbackData.Kind.EXHAUST:
+				h.group(&"class_dice").exhausted.append(d.element)
+				_emit(T.DIE_EXHAUSTED, u.id, -1, 0, d.element)
+			DrawbackData.Kind.CORRUPTION:
+				_gain_gauge(u, d.amount)
 
 
 ## The class Move (core rules 3.1). `paid_by` is a tapped Motion face: it
@@ -977,6 +1019,35 @@ func _melt_butter(hexes: Array[Vector2i]) -> void:
 		e.hexes = gone
 
 
+func _tick_flood() -> void:
+	var dry: Array[Vector2i] = []
+	for h: Vector2i in board.flood.keys():
+		board.flood[h] -= 1
+		if board.flood[h] <= 0:
+			board.flood.erase(h)
+			board.set_cell(h, Board.Cell.STREET)
+			dry.append(h)
+	if not dry.is_empty():
+		var e: BattleEvent = _emit(T.TERRAIN_SET, -1, -1, 0, &"street")
+		e.hexes = dry
+
+
+func _flood(source: Unit, start: Vector2i, count: int, bells: int) -> void:
+	var hexes: Array[Vector2i] = board.flood_hexes(start, count)
+	if hexes.is_empty():
+		return
+	for h: Vector2i in hexes:
+		board.flood[h] = bells
+		board.set_cell(h, Board.Cell.CANAL)
+	_melt_butter(hexes)
+	var e: BattleEvent = _emit(T.TERRAIN_SET, source.id, -1, bells, &"canal")
+	e.hexes = hexes
+	for h: Vector2i in hexes:
+		var v: Unit = board.unit_at(h)
+		if v != null and v.on_board() and not v.canal_born and not v.canal_walker:
+			_enter_canal(v, source.id)
+
+
 func _tick_butter() -> void:
 	var gone: Array[Vector2i] = []
 	for h: Vector2i in board.butter.keys():
@@ -1043,9 +1114,7 @@ func _skid(m: Unit, dir: int, credit: int) -> void:
 	if collided:
 		skid_collisions += 1
 		_emit(T.BUMPED, m.id, blocker.id if blocker != null else -1, 0, &"skid")
-		_deal_damage(null, m, rules.skid_collision_damage, credit, false, &"skid")
-		if blocker != null:
-			_deal_damage(null, blocker, rules.skid_collision_damage, credit, false, &"skid")
+		_bump(m, blocker, rules.skid_collision_damage, credit, &"skid")
 	if m.on_board():
 		_terrain_enter(m)
 
@@ -1066,6 +1135,43 @@ func _terrain_enter(u: Unit) -> void:
 		_apply_status(u, rules.status(applies), 1, null)
 
 
+## `mover` ran into `blocker` (null for a wall): both take `dmg`. An object
+## with Bump extras adds damage and a status to the mover; a flocked summon
+## takes no Bump damage.
+func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName) -> void:
+	var mover_dmg: int = dmg
+	if blocker != null and blocker.summon != null and blocker.summon.bump_extra_damage > 0:
+		mover_dmg += blocker.summon.bump_extra_damage
+	if _flock(mover) == null or not _flock(mover).flock_no_bump:
+		_deal_damage(null, mover, mover_dmg, credit, false, cause)
+	if blocker != null and (_flock(blocker) == null or not _flock(blocker).flock_no_bump):
+		_deal_damage(null, blocker, dmg, credit, false, cause)
+	if blocker != null and blocker.summon != null and blocker.summon.bump_status != &"" and mover.on_board():
+		_apply_status(mover, rules.status(blocker.summon.bump_status), maxi(blocker.bump_stacks, 1), unit(blocker.owner_id))
+
+
+## Flocking (Scrap Shepherd): the owner's flock status if `v` is a summon
+## beside enough summons of its own kind, else null.
+func _flock(v: Unit) -> StatusData:
+	if v == null or v.kind != Unit.Kind.SUMMON or v.summon == null:
+		return null
+	var owner: Unit = unit(v.owner_id)
+	if owner == null:
+		return null
+	for inst: StatusInstance in owner.statuses.values():
+		var d: StatusData = inst.data
+		if d.flock_min_adjacent <= 0:
+			continue
+		var n: int = 0
+		for i: int in 6:
+			var w: Unit = board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
+			if w != null and w.alive and w.summon == v.summon and w.owner_id == v.owner_id:
+				n += 1
+		if n >= d.flock_min_adjacent:
+			return d
+	return null
+
+
 ## Pushes and returns the hexes actually moved.
 func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 	if n <= 0 or not target.on_board() or target.push_immune:
@@ -1077,10 +1183,7 @@ func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 		if board.is_solid(nxt) or blocker != null:
 			var rem: int = n - k
 			_emit(T.BUMPED, target.id, blocker.id if blocker != null else -1, rem)
-			var dmg: int = rem * rules.bump_damage_per_hex
-			_deal_damage(null, target, dmg, credit, false, &"bump")
-			if blocker != null:
-				_deal_damage(null, blocker, dmg, credit, false, &"bump")
+			_bump(target, blocker, rem * rules.bump_damage_per_hex, credit, &"bump")
 			break
 		board.place(target, nxt)
 		if board.is_water(nxt) and not target.canal_born:
@@ -1172,8 +1275,12 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if card.gauge_min > 0 and h.gauge < card.gauge_min:
 		_reject(cmd, "gauge")
 		return
+	if not card.options.is_empty() and (cmd.option < 0 or cmd.option >= card.options.size()):
+		_reject(cmd, "no such option")
+		return
 	var fills: Array[Face] = _fill_sockets(u, card, cmd.face_uids)
 	var ctx: PlayContext = PlayContext.new()
+	ctx.option = cmd.option
 	for i: int in card.sockets.size():
 		var s: SocketData = card.sockets[i]
 		if fills[i] == null:
@@ -1200,7 +1307,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	var threats: Array[ThreatSnapshot] = _threat_snapshot()
 	_start_cooldown(u, g, card.cooldown_seconds)
 	hand.take(slot)
-	_apply_drawbacks(u, card.drawbacks, slot)
+	_apply_drawbacks(u, card.drawbacks, slot, targets)
 	_refill_hands(u)
 	h.cards_played += 1
 	h.card_stat(card.id)[0] += 1
@@ -1345,6 +1452,8 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: PlayContext) -> void:
 	ctx.area_bonus += s.bonus_area
 	ctx.bells_bonus += s.bonus_bells
 	ctx.summon_hp_bonus += s.bonus_summon_hp
+	ctx.tosses += s.bonus_tosses
+	ctx.bump_stacks += s.bonus_bump_stacks
 	ctx.rotation_up_to = maxi(ctx.rotation_up_to, s.rotation_up_to)
 	if s.rite_status_override != null:
 		ctx.rite_status = s.rite_status_override
@@ -1453,6 +1562,7 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: PlayContext
 	var area: int = card.area + ctx.area_bonus
 	match card.target:
 		CardData.Target.SELF:
+			ctx.direction = posmod(cmd.direction, 6)
 			out.append(u)
 		CardData.Target.UNIT, CardData.Target.ALLY_OR_SELF:
 			var t: Unit = unit(cmd.target_id)
@@ -1504,6 +1614,22 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: PlayContext
 				ctx.error = "hex not free"
 				return out
 			ctx.hex = h
+			if card.summon != null and card.summon.span >= 2:
+				var second: Vector2i = _second_hex(u, h, posmod(cmd.direction, 6))
+				if second == h:
+					ctx.error = "no room"
+					return out
+				ctx.hexes = [h, second]
+		CardData.Target.HEX:
+			var hx: Vector2i = cmd.target_hex
+			if HexCoord.distance_v(u.hex, hx) > card.range_hexes or board.cell(hx) == Board.Cell.NONE:
+				ctx.error = "out of range"
+				return out
+			ctx.hex = hx
+			var fl: EffectData = _effect_of(card, EffectData.Kind.FLOOD)
+			if fl != null and board.flood_hexes(hx, 1).is_empty():
+				ctx.error = "not beside the canal"
+				return out
 	if card.summon != null:
 		var alive: int = 0
 		for v: Unit in units:
@@ -1512,6 +1638,20 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: PlayContext
 		if alive >= card.summon.cap:
 			ctx.error = "summon cap"
 	return out
+
+
+## Second hex of a 2-hex object: the chosen side of `first` if free, else the
+## next free side clockwise, preferring hexes beside the player. `first` if none.
+func _second_hex(u: Unit, first: Vector2i, dir: int) -> Vector2i:
+	for pass_i: int in 2:
+		for k: int in 6:
+			var c: Vector2i = first + HexCoord.DIRECTIONS[(dir + k) % 6]
+			if board.cell(c) != Board.Cell.STREET or board.unit_at(c) != null:
+				continue
+			if pass_i == 0 and HexCoord.distance_v(u.hex, c) != 1:
+				continue
+			return c
+	return first
 
 
 func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
@@ -1535,7 +1675,14 @@ func _apply_card_to(u: Unit, card: CardData, ctx: PlayContext, target: Unit) -> 
 			has_damage = true
 	if has_damage:
 		dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
+		var gd: GaugeData = u.hero.class_data.gauge
+		if card.group == CardData.Group.ARTS and gd != null and gd.arts_damage_per > 0:
+			dmg += u.hero.gauge / gd.arts_damage_per
 		_deal_damage(u, target, _scaled(ctx, dmg), u.id, true, card.id)
+		if target.on_board() and target.team != u.team:
+			for inst: StatusInstance in u.statuses.values():
+				if inst.data.hits_apply_status != &"":
+					_apply_status(target, rules.status(inst.data.hits_apply_status), inst.data.hits_apply_stacks, u)
 	if not target.on_board():
 		return
 	# Elements land in socket order: a primer then its detonator fires the
@@ -1574,6 +1721,8 @@ func _start_rite(u: Unit, card: CardData, ctx: PlayContext, targets: Array[Unit]
 	rec.card_id = card.id
 	rec.status_id = status.id if status != null else &""
 	if status != null:
+		if targets.is_empty():
+			targets = [u]  # a Rite aimed at a hex (High Water) runs on its player
 		for t: Unit in targets:
 			_apply_status(t, status, 1, u, card.duration_bells + ctx.bells_bonus)
 			rec.target_ids.append(t.id)
@@ -1610,9 +1759,29 @@ func _summon(u: Unit, card: CardData, ctx: PlayContext) -> Unit:
 	v.hp = v.max_hp
 	v.move = s.move
 	v.bells_left = s.duration_bells
+	v.bump_stacks = s.bump_status_stacks + ctx.bump_stacks
 	board.place(v, ctx.hex)
 	var e: BattleEvent = _emit(T.SUMMONED, u.id, v.id, v.max_hp, s.id)
 	e.hex = ctx.hex
+	if s.span >= 2 and ctx.hexes.size() >= 2:
+		var w: Unit = _new_unit(Unit.Kind.SUMMON, u.team, s.id)
+		w.summon = s
+		w.owner_id = u.id
+		w.summon_card = card.id
+		w.max_hp = v.max_hp
+		w.hp = v.hp
+		w.bells_left = v.bells_left
+		w.bump_stacks = v.bump_stacks
+		w.link_id = v.id
+		v.link_id = w.id
+		board.place(w, ctx.hexes[1])
+		var e2: BattleEvent = _emit(T.SUMMONED, u.id, w.id, w.max_hp, s.id)
+		e2.hex = ctx.hexes[1]
+	if s.land_damage_adjacent_monsters > 0:
+		for i: int in 6:
+			var m: Unit = board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
+			if m != null and m.team != u.team:
+				_deal_damage(v, m, s.land_damage_adjacent_monsters, u.id, false, s.id)
 	_summon_declare(v)
 	return v
 
@@ -1623,9 +1792,14 @@ func _summons_tend() -> void:
 		if v.kind != Unit.Kind.SUMMON or not v.alive or v.summon == null:
 			continue
 		var s: SummonData = v.summon
+		var owner: Unit = unit(v.owner_id)
+		if s.melts_butter_adjacent:
+			var near: Array[Vector2i] = []
+			for i: int in 6:
+				near.append(v.hex + HexCoord.DIRECTIONS[i])
+			_melt_butter(near)
 		if s.bell_heal_adjacent_allies <= 0 and s.bell_faces_adjacent_heroes <= 0:
 			continue
-		var owner: Unit = unit(v.owner_id)
 		for i: int in 6:
 			var a: Unit = board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
 			if a == null or a.team != v.team or not a.active():
@@ -1635,6 +1809,33 @@ func _summons_tend() -> void:
 			if a.hero != null and v.summon_element != &"":
 				for k: int in s.bell_faces_adjacent_heroes:
 					give_face(a, Face.Kind.ESSENCE, 0, v.summon_element)
+
+
+## Lamps act after statuses tick, so what they apply lasts until the next Bell.
+func _lamps_tend() -> void:
+	for v: Unit in units.duplicate():
+		if v.kind == Unit.Kind.SUMMON and v.alive and v.summon != null and v.summon.bell_status_monsters != &"":
+			_lamp_tend(v, unit(v.owner_id))
+
+
+## A lamp's Bell (Lamp Network, Pilot Flame): monsters in range gain its
+## status, plus any extra status from the owner's Rites.
+func _lamp_tend(v: Unit, owner: Unit) -> void:
+	var s: SummonData = v.summon
+	var radius: int = s.bell_status_radius
+	var extras: Array[StatusData] = []
+	if owner != null:
+		radius += owner.status_sum(&"summon_radius_bonus")
+		for inst: StatusInstance in owner.statuses.values():
+			if inst.data.summon_extra_status != &"":
+				extras.append(inst.data)
+	for m: Unit in monsters():
+		if HexCoord.distance_v(m.hex, v.hex) > radius:
+			continue
+		_apply_status(m, rules.status(s.bell_status_monsters), 1, owner)
+		for x: StatusData in extras:
+			if m.on_board():
+				_apply_status(m, rules.status(x.summon_extra_status), x.summon_extra_stacks, owner)
 
 
 # --- Damage, healing, protection --------------------------------------------
@@ -1687,6 +1888,10 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 	absorbed += r
 	var lost: int = mini(dmg, target.hp)
 	target.hp -= dmg
+	if target.link_id >= 0:
+		var partner: Unit = unit(target.link_id)
+		if partner != null and partner.alive:
+			partner.hp = target.hp
 	target.damaged_since_bell = true
 	var ev: BattleEvent = _emit(T.DAMAGE, source.id if source != null else -1, target.id, lost, cause)
 	if absorbed > 0:
@@ -1757,6 +1962,14 @@ func _make_ghost(u: Unit) -> void:
 func _kill(u: Unit, credit: int) -> void:
 	u.alive = false
 	board.remove(u)
+	if u.link_id >= 0:
+		var partner: Unit = unit(u.link_id)
+		u.link_id = -1
+		if partner != null and partner.alive:
+			partner.link_id = -1
+			partner.hp = 0
+			_kill(partner, credit)
+	_heal_on_death(u)
 	if u.kind == Unit.Kind.MONSTER:
 		monsters_killed += 1
 	_emit(T.UNIT_DIED, credit, u.id, 0, u.name)
@@ -1766,6 +1979,18 @@ func _kill(u: Unit, credit: int) -> void:
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.burst_on_death and inst.stacks > 0:
 			_burst(u, inst.stacks, credit)
+
+
+## Let It In: heroes with a heal_on_death_of status heal when a unit carrying
+## that status dies within the radius.
+func _heal_on_death(dead: Unit) -> void:
+	for h: Unit in heroes():
+		if not h.active():
+			continue
+		for inst: StatusInstance in h.statuses.values():
+			var d: StatusData = inst.data
+			if d.heal_on_death_of != &"" and dead.has_status(d.heal_on_death_of) and HexCoord.distance_v(h.hex, dead.hex) <= d.heal_on_death_radius:
+				_heal(h, d.heal_on_death_amount, h)
 
 
 func _burst(u: Unit, stacks: int, credit: int) -> void:
@@ -1803,14 +2028,43 @@ func _gain_rind(u: Unit, amount: int) -> void:
 	_emit(T.RIND_GAINED, u.id, u.id, u.rind - before)
 
 
+## At the Bell after a take-hold gauge maxes, the hero declares its intent
+## towards the nearest unit and is held until it resolves.
+func _declare_holds() -> void:
+	for u: Unit in heroes():
+		var h: HeroState = u.hero
+		if h.held_by != 0 or not u.active():
+			continue
+		var gd: GaugeData = h.class_data.gauge
+		var near: Unit = null
+		for v: Unit in units:
+			if v != u and v.on_board() and (near == null or HexCoord.distance_v(u.hex, v.hex) < HexCoord.distance_v(u.hex, near.hex)):
+				near = v
+		var facing: int = HexCoord.direction_between(u.hex, near.hex) if near != null else 0
+		_declare(u, gd.take_hold_intent, facing, [], false)
+		h.held_by = intents[intents.size() - 1].uid
+
+
+func _release_hold(u: Unit) -> void:
+	var h: HeroState = u.hero
+	h.held_by = -1
+	h.gauge = 0
+	_emit(T.GAUGE_CHANGED, u.id, -1, 0, h.class_data.gauge.id)
+
+
 func _gain_gauge(u: Unit, amount: int) -> void:
 	var h: HeroState = u.hero
 	var gd: GaugeData = h.class_data.gauge
 	if gd == null:
 		return
+	if h.held_by >= 0:
+		return
 	h.gauge = mini(h.gauge + amount, gd.max_value)
 	_emit(T.GAUGE_CHANGED, u.id, -1, h.gauge, gd.id)
-	if h.gauge >= gd.max_value:
+	if h.gauge >= gd.max_value and gd.take_hold_intent != null:
+		h.held_by = 0
+		_emit(T.GAUGE_MAXED, u.id, -1, gd.max_value, gd.id)
+	elif h.gauge >= gd.max_value:
 		h.gauge = 0
 		_emit(T.GAUGE_MAXED, u.id, -1, gd.max_value, gd.id)
 		for i: int in 6:
@@ -1988,6 +2242,8 @@ func _best_redirect(owner: Unit, it: Intent, max_steps: int = 0) -> int:
 
 func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) -> void:
 	var credit: int = source.id if source != null else -1
+	if e.option >= 0 and (ctx == null or ctx.option != e.option):
+		return
 	if not e.requires_elements.is_empty():
 		if ctx == null:
 			return
@@ -2044,6 +2300,7 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 				its.sort_custom(func(a: Intent, b: Intent) -> bool: return a.due_bell < b.due_bell)
 				intents.erase(its[0])
 				_emit(T.TELEGRAPH_CANCELLED, credit, target.id, its[0].uid, &"cancelled")
+				target.enrage = 0
 		EffectData.Kind.VENT:
 			_vent(target, e.amount, e.status, credit)
 		EffectData.Kind.BURST_PROVING:
@@ -2104,6 +2361,94 @@ func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) 
 		EffectData.Kind.BUTTER:
 			if source != null and target.on_board():
 				lay_butter(source, [target.hex])
+		EffectData.Kind.EARLY_BELL:
+			var at: int = tick + roundi(float(e.amount) * float(rules.tick_rate) / 10.0)
+			if at < next_bell_tick:
+				next_bell_tick = at
+				if half_bell_tick > at:
+					half_bell_tick = -1
+				_emit(T.BELL_MOVED, credit, -1, at)
+		EffectData.Kind.DOUBLE_OR_NOTHING:
+			_double_or_nothing(e, source, target, ctx)
+		EffectData.Kind.FLOOD:
+			if ctx != null:
+				_flood(source, ctx.hex, e.amount + ctx.area_bonus, e.value + ctx.bells_bonus)
+		EffectData.Kind.GAUGE_ADD:
+			_gain_gauge(target, e.amount)
+		EffectData.Kind.MOVE_SUMMONS:
+			_move_summons(source, ctx.direction if ctx != null and ctx.direction >= 0 else 0, e.amount + (ctx.push_bonus if ctx != null else 0))
+
+
+## Double or Nothing: toss (1 + extra) coins, keep the best. Heads doubles
+## every Pips face of the target (max 6) and the Pips gained hit a monster
+## within `radius` of the player; tails halves them (0 is discarded) and the
+## player takes `value` (Recoil).
+func _double_or_nothing(e: EffectData, source: Unit, target: Unit, ctx: PlayContext) -> void:
+	if target.hero == null:
+		return
+	var heads: bool = false
+	for k: int in 1 + (ctx.tosses if ctx != null else 0):
+		if rng.range_int(0, 1) == 1:
+			heads = true
+	_emit(T.COIN_TOSSED, credit_of(source), target.id, 1 if heads else 0)
+	var gained: int = 0
+	for f: Face in target.hero.tray.duplicate():
+		if f.kind != Face.Kind.PIPS:
+			continue
+		if heads:
+			var np: int = mini(f.pips * 2, 6)
+			gained += np - f.pips
+			f.pips = np
+			_emit(T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))
+		else:
+			f.pips = f.pips / 2
+			if f.pips <= 0:
+				target.hero.tray.erase(f)
+				_emit(T.FACE_DISCARDED, target.id, -1, f.uid, &"halved")
+			else:
+				_emit(T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))
+	if heads and gained > 0 and source != null:
+		_collect_debt(source, gained, e.radius)
+	elif not heads and e.value > 0 and source != null:
+		_deal_damage(null, source, e.value, -1, false, &"recoil")
+
+
+func credit_of(u: Unit) -> int:
+	return u.id if u != null else -1
+
+
+## Whistle: each of `owner`'s moving summons moves up to `n` hexes in `dir`,
+## the farthest along first. One that runs into a unit or wall Bumps; water stops it.
+func _move_summons(owner: Unit, dir: int, n: int) -> void:
+	if owner == null:
+		return
+	var flock: Array[Unit] = []
+	for v: Unit in units:
+		if v.alive and v.kind == Unit.Kind.SUMMON and v.owner_id == owner.id and v.move > 0:
+			flock.append(v)
+	var step: Vector2i = HexCoord.DIRECTIONS[dir]
+	flock.sort_custom(func(a: Unit, b: Unit) -> bool:
+		var pa: int = a.hex.x * step.x + a.hex.y * step.y
+		var pb: int = b.hex.x * step.x + b.hex.y * step.y
+		return a.id < b.id if pa == pb else pa > pb)
+	for v: Unit in flock:
+		if not v.on_board():
+			continue
+		var start: Vector2i = v.hex
+		for k: int in n:
+			var nxt: Vector2i = v.hex + step
+			var blocker: Unit = board.unit_at(nxt)
+			if board.is_solid(nxt) or blocker != null:
+				_emit(T.BUMPED, v.id, blocker.id if blocker != null else -1, n - k)
+				_bump(v, blocker, (n - k) * rules.bump_damage_per_hex, owner.id, &"bump")
+				break
+			if not board.can_stand(v, nxt):
+				break
+			board.place(v, nxt)
+		if v.on_board() and v.hex != start:
+			var ev: BattleEvent = _emit(T.MOVED, v.id, owner.id, HexCoord.distance_v(start, v.hex))
+			ev.hex = v.hex
+			_terrain_enter(v)
 
 
 ## Card verbs on dice (core rules 5.5). Faces are picked automatically:
@@ -2260,11 +2605,13 @@ func _ring_bell(t: int) -> void:
 	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
 	_summons_tend()
 	_tick_statuses()
+	_lamps_tend()
 	_tick_summons()
 	_tick_rites()
 	_tick_downed()
 	_tick_terrain()
 	_tick_butter()
+	_tick_flood()
 	# 6. Surfacing.
 	_surface()
 	# 7. Monsters move and declare; summons declare.
@@ -2274,6 +2621,7 @@ func _ring_bell(t: int) -> void:
 	for v: Unit in units:
 		if v.kind == Unit.Kind.SUMMON and v.alive:
 			_summon_act(v)
+	_declare_holds()
 	# 8. Wellsprings for the next Bell start bubbling.
 	_bubble()
 
@@ -2309,7 +2657,12 @@ func _resolve_intent(it: Intent) -> void:
 	if owner == null or not owner.alive:
 		_emit(T.TELEGRAPH_CANCELLED, it.owner_id, -1, it.uid, &"owner died")
 		return
-	var hexes: Array[Vector2i] = it.hexes(owner.hex)
+	var hexes: Array[Vector2i] = intent_hexes(it)
+	var enrage: int = owner.enrage
+	owner.enrage = 0
+	var flock: StatusData = _flock(owner)
+	if owner.hero != null and owner.hero.held_by == it.uid:
+		_release_hold(owner)
 	var e: BattleEvent = _emit(T.TELEGRAPH_RESOLVED, owner.id, -1, it.uid, it.data.id)
 	e.hexes = hexes
 	var victims: Array[Unit] = []
@@ -2323,7 +2676,9 @@ func _resolve_intent(it: Intent) -> void:
 			credit = owner.owner_id
 		elif v.team == Unit.Team.MONSTERS:
 			credit = it.redirected_by
-		var dmg: int = it.damage
+		var dmg: int = it.damage + enrage
+		if flock != null and flock.flock_damage > 0:
+			dmg = flock.flock_damage
 		if v.team == Unit.Team.MONSTERS:
 			dmg += it.bonus_vs_monsters
 			if it.reward_stars > 0 and it.redirected_by >= 0:
@@ -2334,6 +2689,9 @@ func _resolve_intent(it: Intent) -> void:
 		var lost: int = _deal_damage(owner, v, dmg, credit, false, it.data.id)
 		if owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
 			_turnabout()
+		if it.data.status != &"" and v.on_board():
+			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
+			_apply_status(v, rules.status(it.data.status), st, unit(credit) if credit >= 0 else owner)
 		if it.push > 0 and v.on_board():
 			var dir: int = it.facing if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
 			_push(v, dir, it.push, credit)

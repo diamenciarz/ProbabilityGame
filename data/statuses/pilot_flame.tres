@@ -7,3 +7,6 @@ script = ExtResource("1_x")
 id = &"pilot_flame"
 display_name = "Pilot Flame"
 harmful = false
+summon_radius_bonus = 1
+summon_extra_status = &"pressure"
+summon_extra_stacks = 1

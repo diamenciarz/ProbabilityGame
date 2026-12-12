@@ -17,3 +17,19 @@ extends Resource
 ## Each Bell, every hero adjacent to it gains this many Essence faces of the
 ## element socketed when it was placed.
 @export var bell_faces_adjacent_heroes: int = 0
+## Hexes the object spans (2: the second goes on the chosen side; one HP pool).
+@export var span: int = 1
+## Blocks lines: card lines and aimed intents stop at it.
+@export var blocks_lines: bool = false
+## Damage to every adjacent monster when it is placed.
+@export var land_damage_adjacent_monsters: int = 0
+## Each Bell, every monster within `bell_status_radius` gains this status.
+@export var bell_status_monsters: StringName = &""
+@export var bell_status_radius: int = 1
+## Each Bell, butter on adjacent hexes melts (heat).
+@export var melts_butter_adjacent: bool = false
+## A unit bumped into it takes this much extra Bump damage...
+@export var bump_extra_damage: int = 0
+## ...and gains this status.
+@export var bump_status: StringName = &""
+@export var bump_status_stacks: int = 0

@@ -1,25 +1,40 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" path="res://core/data/socket_data.gd" id="1_x"]
-[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="4_x"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
-kind = 4
-required = true
+kind = 30
+amount = 15
+on_self = true
 
 [sub_resource type="Resource" id="Resource_2"]
-script = ExtResource("1_x")
+script = ExtResource("2_x")
 kind = 4
 required = true
 
-[resource]
+[sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
+kind = 4
+required = true
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("4_x")
+kind = 1
+amount = 4
+
+[resource]
+script = ExtResource("3_x")
 id = &"early_bell"
 display_name = "Early Bell"
-description = "Needs [Any] and [Any]. The next Bell rings 1.5 s from now."
+description = "Needs [Any] and [Any]. The next Bell rings 1.5 s from now instead of when due; Bells then continue every 4 s from that one. Jam 4."
 group = 2
 cooldown_seconds = 16.0
 target = 0
 range_hexes = 0
-sockets = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2")])
+effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_2"), SubResource("Resource_3")])
+drawbacks = Array[ExtResource("4_x")]([SubResource("Resource_4")])

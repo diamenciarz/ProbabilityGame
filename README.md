@@ -6,7 +6,7 @@ Co-op 2D top-down hex dungeon crawler for 1-6 players, built in Godot 4.8 with t
 
 Design docs: start with [docs/vision.md](docs/vision.md), then [core rules](docs/rules/core-rules.md), [elements](docs/rules/elements.md) and [classes](docs/classes/overview.md). Screens: [menus](docs/ui/menus.md) and the [Codex](docs/ui/codex.md).
 
-There is no gameplay yet. Technical docs: see [docs/architecture.md](docs/architecture.md) for how the code is organised and [docs/data-formats.md](docs/data-formats.md) for the content Resources.
+The first playable slice is in: one standard fight as the Stoker or the Kitchen Witch (see [Play the slice](#play-the-slice)). Technical docs: see [docs/architecture.md](docs/architecture.md) for how the code is organised and [docs/data-formats.md](docs/data-formats.md) for the content Resources.
 
 ## Requirements
 
@@ -48,7 +48,60 @@ godot --path .
 Godot_v4.8-stable_win64.exe --path .
 ```
 
-The main scene `scenes/main.tscn` currently shows a placeholder screen.
+The main scene `scenes/main.tscn` opens the title screen.
+
+## Play the slice
+
+One standard fight, solo, as the Stoker or the Kitchen Witch: **Title > Play > Standard fight > pick a class > Confirm**. Win or lose, the result screen shows the time, HP lost, cards played and Volleys, and **Back to menu** returns to the title.
+
+Two ways to play:
+
+1. **Windows build.** Open the repository's **Actions** tab, pick the latest green **CI** run, and download the **BellAndBrine-windows** artifact at the bottom of the run page (you must be signed in to GitHub). Unzip it and run `BellAndBrine.exe`. Windows may warn that the file is from an unknown publisher: choose **More info > Run anyway**.
+2. **From the editor.** Install [Godot 4.8-stable](https://godotengine.org/download/archive/4.8-stable/), open this folder (see [Open the project](#open-the-project)) and press **F5**.
+
+### Controls
+
+| Action | Keys and mouse |
+|---|---|
+| Play a card | Click its slot or press **1** to **5** (the Stoker has 4 slots). Cards that need a target then wait for a click on a highlighted hex; right-click cancels. |
+| Roll dice | **Q** class dice, **E** Satchel (or click the group) |
+| Move | **Shift** (or the Move button), then click a highlighted hex |
+| Tap a face | Click a Motion face to Move with it; click a Ward or Star face for Ward; right-click a Star to Move with it |
+| Inspect | Hover a card, a dice group or a face for its tooltip; click a unit for its HP and intent |
+| Pause | **Esc** or **P** (Esc first cancels aiming). Resume counts down 1 s before the clock runs again. |
+
+Invalid picks are explained on the line above the hand (out of range, needs a face, still cooling down).
+
+### Watch the bot play
+
+```sh
+godot --headless -- --autoplay --seed 3 --class kitchen_witch
+```
+
+The simulator's batch bot plays one fight through the fight screen's own input, then the game quits: exit code 0 on a win or a loss, 2 on a script error, 3 if the fight stops changing for 10 s. Without `--headless` you can watch it. `--class` defaults to `stoker` and `--seed` to 1.
+
+### Build notes: approximated cards and traits
+
+The fight rules come from `core/` (the same code as the simulator), so the slice plays exactly what the core does today. Where the core does not have a rule from [the class overview](docs/classes/overview.md) or [core rules](docs/rules/core-rules.md) yet, the slice approximates it:
+
+**Stoker**
+
+- **Steam Dash** (the class Move) is not built. The Stoker uses the rules' **Step** instead: 1 hex, 2.5 s cooldown, no other cost. Tapping a Motion face also steps 1 hex.
+- **Shovel**: its **Enrage** drawback is not applied.
+- **Blow the Valve**: its **Recoil 1** drawback is not applied.
+- **Heat** from the Stoker (Steam Dash path, Overheat) does not melt butter. Steam hits from cards do.
+- Boiler, Overheat and Banked Coals work as written.
+
+**Kitchen Witch**
+
+- Built as written: Larder (8-face Tray), Butter Glide and butter, Ladle Lob (including the single-card combo), Simmer's cauldron, Three-Course Supper, Spoil and Jam.
+
+**Both classes and the fight**
+
+- **Enemies**: Dread intents (Stagger, Brace) and the Riposte and Barnacle guards are not in the core yet, so no enemy uses them.
+- **Sockets** are filled by the core's auto-fill rule (core rules 5.3); the faces a card will use are ringed in the Tray while you aim. Picking faces by hand is not in the slice.
+- **Drawback preview** while aiming (the slot a Jam would lock, the faces a Spoil would take) is not shown yet.
+- A **Star** clicked in the Tray is tapped as Ward; right-click it to Move with it.
 
 ## Run the tests
 
@@ -85,11 +138,11 @@ godot --headless -s tools/sim_runner.gd -- --fights 100 --seed 42 --out sim_out/
 Godot_v4.8-stable_win64_console.exe --headless -s tools/sim_runner.gd -- --fights 100 --seed 42 --out sim_out/run.json
 ```
 
-Relative `--out` paths are resolved against the project folder. `sim_out/` is git-ignored. For now each fight is empty: it only ticks the clock and draws random numbers.
+Relative `--out` paths are resolved against the project folder. `sim_out/` is git-ignored.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It downloads Godot 4.8-stable for Linux, imports the project, typechecks every script, runs the GUT suite headless and smoke-tests the simulator. Any failure fails the build.
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It downloads Godot 4.8-stable for Linux, imports the project, typechecks every script, runs the GUT suite headless, smoke-tests the simulator and autoplays one fight through the fight screen (`--autoplay --seed 1`). A second job installs the 4.8-stable export templates, exports the **Windows Desktop** preset from `export_presets.cfg` and uploads `BellAndBrine.exe` as the **BellAndBrine-windows** artifact. Any failure fails the build.
 
 ## Layout
 

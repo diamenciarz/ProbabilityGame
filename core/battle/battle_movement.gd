@@ -131,6 +131,10 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		if c.dest == cmd.target_hex:
 			p.choice = c
 			break
+	var held: Dictionary[Vector2i, bool] = battle._intents.grip_hexes(u)
+	if p.choice != null and not held.is_empty() and not held.has(p.choice.dest):
+		p.error = "gripped by Dread"
+		return p
 	if p.choice == null:
 		p.error = "out of range"
 		if md.verb == MoveData.Verb.GLIDE and battle._movement._move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):

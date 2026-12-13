@@ -7,16 +7,16 @@ const BF := preload("res://tests/helpers/battle_fixture.gd")
 
 const PARTY: Array[String] = ["stoker", "kitchen_witch", "affineur", "bellringer", "lamplighter", "lockkeeper"]
 const MIX_IDS: Array[String] = ["spawnling", "drowned_citizen", "lamprey", "dredger", "choir_singer"]
-## floor(23 * (1.5N - 0.5)) for N = 1..6.
-const THREAT: Array[int] = [23, 57, 92, 126, 161, 195]
+## 23 * N for N = 1..6.
+const THREAT: Array[int] = [23, 46, 69, 92, 115, 138]
 ## Bell-Jar Abbesses added to the mix (each replaces 6 threat).
 const ELITE_ADDS: Array[int] = [0, 0, 1, 1, 2, 2]
 ## Spawnlings added after the proportional mix to spend leftover threat.
-const FILLER_ADDS: Array[int] = [0, 6, 8, 4, 6, 12]
+const FILLER_ADDS: Array[int] = [0, 0, 8, 8, 6, 6]
 ## Spawnlings from the proportional mix, before those filler adds.
-const SPAWNLINGS_BEFORE_ADDS: Array[int] = [7, 17, 26, 36, 45, 55]
+const SPAWNLINGS_BEFORE_ADDS: Array[int] = [7, 14, 19, 26, 31, 38]
 ## Roster HP after elite scaling: regulars keep their base HP.
-const ROSTER_HP: Array[int] = [102, 258, 437, 595, 810, 990]
+const ROSTER_HP: Array[int] = [102, 204, 335, 449, 606, 732]
 ## 24 * (0.5 + 0.5N), the Abbess's scaled max HP.
 const ELITE_HP: Array[int] = [24, 36, 48, 60, 72, 84]
 const SOLO_HP_PERCENT: int = 125
@@ -110,15 +110,15 @@ func _mix(players: int) -> Array[int]:
 		1:
 			row = [7, 3, 1, 1, 1]
 		2:
-			row = [23, 7, 2, 2, 2]
+			row = [14, 6, 2, 2, 2]
 		3:
-			row = [34, 11, 3, 3, 3]
+			row = [27, 8, 2, 2, 2]
 		4:
-			row = [40, 15, 5, 5, 5]
+			row = [34, 11, 3, 3, 3]
 		5:
-			row = [51, 19, 6, 6, 6]
+			row = [37, 13, 4, 4, 4]
 		6:
-			row = [67, 23, 7, 7, 7]
+			row = [44, 16, 5, 5, 5]
 	return row
 
 

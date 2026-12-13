@@ -93,8 +93,8 @@ func test_a_die_is_a_two_by_three_grid() -> void:
 func test_face_text_and_file_names() -> void:
 	assert_eq(BagDiceGrid.face_text({}), "blank")
 	assert_eq(BagDiceGrid.face_text({"hook": 1, "force": 2}), "force x2, hook x1")
-	assert_eq(BagDiceGrid.face_file({"hook": 1, "force": 1}), "force_1+hook_1")
-	assert_eq(BagDiceGrid.face_file({}), "blank")
+	assert_eq(AssetLookup.symbol_face_file({"hook": 1, "force": 1}), "force_1+hook_1")
+	assert_eq(AssetLookup.symbol_face_file({}), "blank")
 
 
 # --- Reveal ---------------------------------------------------------------------

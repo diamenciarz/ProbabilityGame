@@ -31,10 +31,10 @@
 - **Enemies:** Bell 0: 3 Toll-Takers, south of the lamp line. They walk north to thrust range, and by Bell 2 all three stand on the lamp line.
 - **Street line:** "Wait until three stand on one line."
 - **Codex note** (*Arc the Wick*): "Flame runs between you and a lamp, or two lamps, hitting every unit on the line, friends too."
-- **Edge hint** (first Arc that would Jam a ready slot): "Arc jams your next slot for 2 s. It costs nothing if that slot is already locked."
+- **Edge hint** (first Arc aimed at a line with one monster on it): "Arc hits every unit on the line. Wait for more to line up."
 - **Success:** one Arc hits 3 monsters, then every monster is down.
 - **Failure:** Downed, or Bell 20.
-- **Now or wait:** one Toll-Taker on the line is worth 1 damage; three are worth 3, and the Jam lands on a slot you just used.
+- **Now or wait:** one Toll-Taker on the line is worth 1 damage; three are worth 3.
 
 ## Beat 3: Lamp Network (trait)
 

@@ -18,17 +18,17 @@ waives_move_cost = true
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
-kind = 1
-amount = 2
+kind = 3
+amount = 1
 
 [resource]
 script = ExtResource("3_x")
 id = &"lock_swim"
 display_name = "Lock Swim"
-description = "Swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. Every second swim that ends in the canal costs 1 HP. Jam 2. [M]: +2 canal hexes. [E:Brine]: no Jam."
+description = "Swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. Every second swim that ends in the canal costs 1 HP. The street wade costs Recoil 1. [M]: +2 canal hexes. [E:Brine]: no Recoil."
 verb = 2
 range_hexes = 4
 fallback_range_hexes = 2
 cooldown_seconds = 2.5
-drawbacks = Array[ExtResource("2_x")]([SubResource("Resource_3")])
+fallback_drawbacks = Array[ExtResource("2_x")]([SubResource("Resource_3")])
 sockets = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2")])

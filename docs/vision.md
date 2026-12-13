@@ -4,7 +4,7 @@
 
 ## One line
 
-A co-op, top-down hex dungeon crawler where 1 to 6 witch-engineers defend a steampunk canal city from horrors rising out of the water, by rolling dice and playing cards on their own cooldown clocks while the monsters announce exactly what they are about to do.
+A co-op, top-down hex story campaign where 1 to 6 witch-engineers defend a steampunk canal city from horrors rising out of the water, by rolling dice and playing cards on their own cooldown clocks while the monsters announce exactly what they are about to do.
 
 ## Setting
 
@@ -20,16 +20,21 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 4. **Dice and cards feed each other.** Dice produce faces made only of symbols: Force, Motion, Ward and Spring, Blanks that wait and reroll by themselves, and a few rare symbols that each add one effect to a card. No face ever hurts its owner, and every symbol has a use on its own, so a die is never dead. Cards scale in whole symbol steps, never in sums of numbers. Cards spend faces to grow stronger, and cards bend dice: flip, set, add, hasten. Every link is visible and easy to draw as a graph, yet the combinations stay deep.
 5. **Strange, specific heroes.** Ten classes at launch, each with a mechanic no other class has. No generic mage, warrior or rogue. Elements come from the city: Brine, Cheese, Milk, Steam, Ink, Rust, Gaslight, Ferment.
 6. **Scale to the table.** Difficulty grows with player count automatically, and the group (or a single player) can also choose a harder or gentler night, in the spirit of Gloomhaven's scenario levels.
-7. **Two ways to play.** A campaign of nights with short story intros, and an endless mode, the Long Night, built from dynamically generated waves. Both are fighting only.
-8. **Fuses: delayed time combos.** A signature mechanic: cards can set any effect to go off seconds later, whether the player still wants it or not, so the same clock gives rewards (a rescue timed for the next hit, a blast landing with a Volley) and risks (your own blast, a Backfire, a delayed Kick, an ally who moved).
+7. **Two ways to play.** A replayable story campaign of nights, and an endless mode, the Long Night, built from dynamically generated waves. Both are fighting only.
+8. **Fuses: delayed time combos.** A signature mechanic: cards can set any effect to go off seconds later, whether the player still wants it or not, so the same clock gives rewards (a rescue timed for the next hit, a blast landing on a primed monster, a delayed Fall Back out of danger) and risks (your own blast, a Backfire, an ally who moved).
 
 ## Progression
 
-- **Every run starts at the same level.** Heroes grow stronger only within a run: dice bags, card picks, face etchings and Workshop upgrades. A new night or Long Night starts every hero from their class's starter deck and starter bag, whatever they have unlocked.
-- **Permanent unlocks are sidegrades.** Heroes earn Renown across all nights. Renown unlocks only new cards into each class's pool and Codex lore, permanently. An unlocked card brings a new mechanic or move, never more power than the starter card it competes with (core rules section 5.10). Renown never unlocks dice or bags.
-- **Bags are won, never kept.** Bags come only from rewards during a run, rolled on the rarity curves ([dice section 8](rules/dice.md#8-bag-generation-and-rarity)), and they are the main way heroes grow stronger. No bag carries over between runs or campaigns.
-- **Difficulty is the players' choice.** The party picks its Fathom, Omens and Easings; nothing about starting power or difficulty depends on progression.
-- **A draft each night.** Each night starts from the class's starter deck. After every fight, each hero adds 1 of 3 new cards to their deck, takes a new dice bag or a face etching, or takes Patch Up to heal, and Workshops let them remove or upgrade a card (numbers in core rules section 16). Endless mode drafts the same way after every wave.
+The game is a **replayable story campaign**, not a roguelike.
+
+- **A saved campaign.** Each save holds one campaign: which Nights are cleared and the team's shared **bag pool**. Clearing a Night unlocks the next. Any unlocked Night can be replayed at any time, at any difficulty, without losing progress. Failing a Night only restarts that Night.
+- **Nights are fixed stories.** Each Night is a set sequence of fights, each with its own objective (core rules 10.1), and brings new mechanics. There are no map branches or route choices. HP carries between a Night's fights, with 30% healed after each win.
+- **Decks never change.** Each class has its own dedicated deck; there is no card drafting, upgrading or removal, and no card is shared between classes. New cards will be unlocked per class later (core rules 5.10).
+- **Dice bags are the only progression.** Clearing a Night, first time or replay, awards bags into the team's pool, saved with the campaign and split by rarity. Higher difficulty gives better rarity odds, so a party stuck on a Night can replay an earlier one harder to get stronger. Before a Night each hero takes up to 4 bags from the pool; each bag beyond the first slows that hero's card cooldowns by 10% ([dice](rules/dice.md#87-the-bag-pool)).
+- **Drop in at any Night.** Players can join a campaign at any Night, at any point, with any squad: there is no per-run hero progress to lose or catch up on.
+- **Enemies change only with difficulty.** Enemy stats depend on the difficulty settings, never on how far the campaign has got. The default difficulty is meant to feel right; players tune the rest.
+- **Difficulty is the players' choice.** The party picks its Fathom and may switch on Omens (optional challenges for replaying the campaign, unlocked by clearing its nights) or Easings (unlocked when the party fails a Night). Each player may take a Burden or Boon so that players of different skill can play together. No setting is suggested or forced.
+- **Endless mode** (the Long Night) draws bags from the same pool, with a boss and a Rest every 5 waves.
 
 ## Player fantasy
 
@@ -39,7 +44,7 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 
 - **Rhythm:** a steady tick-tock towards each Bell. Planning happens in the first second after a Bell; execution in the next three.
 - **Pressure without panic:** 5 seconds is enough to read two or three telegraphs and act, not enough to read ten. Encounter design keeps the number of live threats near each hero readable.
-- **Bursts of joy:** rolls, welds, Duets, Turnabouts and Jackpots each have a loud, distinct sound and on-screen word.
+- **Bursts of joy:** rolls, welds, Answers, Turnabouts and Jackpots each have a loud, distinct sound and on-screen word.
 - **Fights last 60 to 120 seconds** (15 to 30 Bells). A night is 4 to 6 fights.
 
 ## What the game is NOT

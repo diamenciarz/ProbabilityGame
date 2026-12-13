@@ -301,12 +301,11 @@ func test_open_the_sluice_pushes_damages_and_knocks_down() -> void:
 	assert_eq(b.live_intents_of(walker).size(), 1)
 	b.give_face(u, Face.Kind.MOTION)
 	BF.act(b, BattleCommand.play(0, u.id, &"open_the_sluice", -1, Vector2i.ZERO, 0))
-	# The swimmer stands in the walker's telegraph, so Answer adds 1 to the push.
-	assert_eq(swimmer.hex, Vector2i(5, 0), "pushed 3 with the Motion face")
-	assert_eq(walker.hex, Vector2i(4, 0))
-	assert_eq(swimmer.hp, 17, "1 damage per hex moved")
-	assert_eq(walker.hp, 17)
-	assert_eq(b.live_intents_of(walker).size(), 0, "not Canal-born, pushed 3: knocked down")
+	assert_eq(swimmer.hex, Vector2i(4, 0), "pushed 2 with the Motion face")
+	assert_eq(walker.hex, Vector2i(3, 0))
+	assert_eq(swimmer.hp, 18, "1 damage per hex moved")
+	assert_eq(walker.hp, 18)
+	assert_eq(b.live_intents_of(walker).size(), 0, "not Canal-born, pushed 2: knocked down")
 	assert_eq(BF.last_of(b, BattleEvent.Type.TELEGRAPH_CANCELLED).key, &"knocked down")
 
 

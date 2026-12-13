@@ -140,7 +140,7 @@ func test_mess_tin_raises_the_duet_the_holder_completes() -> void:
 
 func _duet(holder: int) -> Battle:
 	var strike := BF.strike(&"jab", 2, 3.0, 6)
-	var s: BattleSetup = BF.setup([BF.hero_class([strike]), BF.hero_class([strike])])
+	var s: BattleSetup = BF.setup([BF.hero_class([strike]), BF.hero_class([strike])], 1, null, BF.legacy_rules())
 	s.heroes[holder].relics.append(_relic(&"mess_tin"))
 	var b := Battle.new(s)
 	b.spawn_monster(BF.enemy(40), Vector2i(1, 0))

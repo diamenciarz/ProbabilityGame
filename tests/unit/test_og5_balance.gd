@@ -52,11 +52,11 @@ func test_second_canal_swim_costs_one_hp() -> void:
 	_move(b, Vector2i(4, 1))
 	assert_eq(u.hex, Vector2i(4, 1))
 	assert_eq(u.hero.canal_swims, 1, "a street step does not count")
-	assert_eq(u.hp, u.max_hp)
+	assert_eq(u.hp, u.max_hp - 1, "the wade out of the canal costs Recoil 1")
 	_move(b, Vector2i(4, 0))
 	assert_eq(u.hex, Vector2i(4, 0))
 	assert_eq(u.hero.canal_swims, 2)
-	assert_eq(u.hp, u.max_hp - 1, "the second canal swim costs 1 HP")
+	assert_eq(u.hp, u.max_hp - 3, "the wade in costs Recoil 1, and the second canal swim 1 HP")
 	var paid: int = 0
 	for e: BattleEvent in BF.events_of(b, T.DAMAGE):
 		if e.key == &"canal_swim":
@@ -67,7 +67,7 @@ func test_second_canal_swim_costs_one_hp() -> void:
 	_move(b, Vector2i(6, 0))
 	assert_eq(u.hex, Vector2i(6, 0))
 	assert_eq(u.hero.canal_swims, 3)
-	assert_eq(u.hp, u.max_hp - 1, "the third canal swim is free")
+	assert_eq(u.hp, u.max_hp - 3, "the third canal swim is free")
 
 
 func test_lamp_deals_one_to_each_adjacent_monster() -> void:
@@ -111,7 +111,7 @@ func test_old_gloam_add_hp_spawns_and_cap(players: int = use_parameters([1, 4, 6
 
 func test_unanswered_telegraph_chills_until_the_next_bell() -> void:
 	var card: CardData = BF.strike(&"strike", 2)
-	var b: Battle = BF.make([BF.hero_class([card])], 1, BF.arena(6))
+	var b: Battle = BF.make([BF.hero_class([card])], 1, BF.arena(6), BF.legacy_rules())
 	var hero: Unit = b.heroes()[0]
 	var caster: Unit = _caster(b, Vector2i(3, 0))
 	BF.advance_to(b, 1)
@@ -131,7 +131,7 @@ func test_unanswered_telegraph_chills_until_the_next_bell() -> void:
 
 func test_another_heros_answer_spares_everyone_in_the_telegraph() -> void:
 	var card: CardData = BF.strike(&"strike", 2, 3.0, 3)
-	var b: Battle = BF.make([BF.hero_class([card]), BF.hero_class()], 1, BF.arena(6))
+	var b: Battle = BF.make([BF.hero_class([card]), BF.hero_class()], 1, BF.arena(6), BF.legacy_rules())
 	var answerer: Unit = b.heroes()[0]
 	var bystander: Unit = b.heroes()[1]
 	b.board.place(bystander, Vector2i(0, 1))
@@ -152,7 +152,7 @@ func test_another_heros_answer_spares_everyone_in_the_telegraph() -> void:
 
 
 func test_friendly_fire_victim_is_chilled() -> void:
-	var b: Battle = BF.make([BF.hero_class(), BF.hero_class()], 1, BF.arena(6))
+	var b: Battle = BF.make([BF.hero_class(), BF.hero_class()], 1, BF.arena(6), BF.legacy_rules())
 	var ally: Unit = b.heroes()[1]
 	b.board.place(ally, Vector2i(1, 0))
 	var caster: Unit = _caster(b, Vector2i(3, 0))
@@ -176,7 +176,7 @@ func test_friendly_fire_victim_is_chilled() -> void:
 func test_telegraph_answered_and_chill_applied_are_not_in_the_hash() -> void:
 	var strike: CardData = BF.strike(&"strike", 2, 3.0, 3)
 	var jab: CardData = BF.strike(&"jab", 1, 3.0, 3)
-	var b: Battle = BF.make([BF.hero_class([strike, jab])], 1, BF.arena(6))
+	var b: Battle = BF.make([BF.hero_class([strike, jab])], 1, BF.arena(6), BF.legacy_rules())
 	var hero: Unit = b.heroes()[0]
 	var dummy: Unit = b.spawn_monster(BF.enemy(30, _quiet(), 0), Vector2i(1, 0))
 	var caster: Unit = _caster(b, Vector2i(3, 0))

@@ -58,7 +58,7 @@ When `owners` is not empty, `_enqueue` refuses a command before it reaches the q
 
 The snapshot lists the clock tick and paused flag, the RNG seed and state, the battle counters (including the wave index, the Bell that wave surfaced, and that wave's roster size), setup ids (rules, encounter, seed, fathom, host, heroes, modifiers), board cells and overlays (terrain, butter, flood, buildings), every unit with statuses, hero clocks, hand, tray and rites (and that unit's wave index), intents, both spawn queues (each spawn's wave index), pending commands, the counters the next tick continues from, and the event log.
 
-It leaves out `Board._parents` (pathfinding scratch), the clock's frame accumulator, the effect and movement helper objects, and `ANSWER_TRIGGERED` events. Those helpers only point back at the battle. The omitted event is the +1 pop: hero, card and one telegraph hex. Both peers still apply the same +1, so the hash does not need the pop.
+It leaves out `Board._parents` (pathfinding scratch), the clock's frame accumulator, the effect and movement helper objects, and `ANSWER_TRIGGERED` events. Those helpers only point back at the battle. The omitted events are the Answer feedback (hero, card and one hex of the answered intent) and `TELEGRAPH_ANSWERED`. Both peers apply the same half-cooldown refund, so the hash does not need them.
 
 The host sends the hash every 30 ticks and on the tick the fight ends. The client hashes after applying that tick. A match increments `hash_ok_count`. A mismatch increments `desync_count`, emits `desynced`, and does not repair the client.
 

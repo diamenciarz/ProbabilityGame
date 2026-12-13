@@ -1,6 +1,8 @@
 extends GutTest
-## Volley (core rules 13): one hero's Arts or Calls cards within the window
-## of the Volley's first card, all hitting a shared unit, deal more.
+## Volley: one hero's Arts or Calls cards within the window of the Volley's
+## first card, all hitting a shared unit, deal more. The rules no longer have
+## Volley (its data multipliers are all 100%); these tests run the code that is
+## still there on BF.legacy_rules() until that code is removed.
 
 const BF := preload("res://tests/helpers/battle_fixture.gd")
 
@@ -17,7 +19,7 @@ func _battle(heroes: int = 1) -> Battle:
 	var classes: Array[ClassData] = []
 	for i: int in heroes:
 		classes.append(BF.hero_class(_cards()))
-	var b: Battle = BF.make(classes, 1, BF.arena(6))
+	var b: Battle = BF.make(classes, 1, BF.arena(6), BF.legacy_rules())
 	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))  # keeps the fight running
 	BF.advance_to(b, 1)
 	return b
@@ -117,7 +119,7 @@ func test_rites_neither_chain_nor_break() -> void:
 	rite.duration_bells = 1
 	var cards: Array[CardData] = _cards()
 	cards.append(rite)
-	var b: Battle = BF.make([BF.hero_class(cards)], 1, BF.arena(6))
+	var b: Battle = BF.make([BF.hero_class(cards)], 1, BF.arena(6), BF.legacy_rules())
 	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
 	BF.advance_to(b, 1)
 	var u: Unit = b.heroes()[0]
@@ -146,7 +148,7 @@ func test_window_and_multipliers_come_from_data() -> void:
 
 func test_bot_batches_into_volleys() -> void:
 	var s: BattleSetup = BattleSetup.new()
-	s.rules = BF.rules()
+	s.rules = BF.legacy_rules()
 	s.encounter = load("res://data/encounters/standard.tres") as EncounterData
 	s.rng_seed = 42
 	s.add_hero(load("res://data/classes/stoker.tres") as ClassData)

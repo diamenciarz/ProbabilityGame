@@ -38,9 +38,9 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
 
 Bosses are met once per attempt, so they do not rely on chance: each phase plays its routines in a fixed order, opens with the same routine every time, and names the routine on the boss bar as it starts. A party that loses to Old Gloam meets the same opening routines on the retry.
 
-**Knowledge is an edge, never a requirement.** No step is declared early, no warning is shortened, and the tell never replaces a telegraph. A player who has never met a routine faces exactly the warning of a monster that picks intents one at a time. What knowledge buys is a Bell of planning: keeping a Move or an Answer for the payoff, spreading out before a leap, standing where a throw sends you into a monster, or holding a Volley for a Winded step.
+**Knowledge is an edge, never a requirement.** No step is declared early, no warning is shortened, and the tell never replaces a telegraph. A player who has never met a routine faces exactly the warning of a monster that picks intents one at a time. What knowledge buys is a Bell of planning: keeping a Move or an Answer for the payoff, spreading out before a leap, standing where a throw sends you into a monster, or holding cards for a Winded step.
 
-**Attention.** A routine is still one live intent per monster, so the attention cap (2 new and 3 live intents per hero) and the Dread limit (one per hero) count it exactly as before. A step that would break the cap waits (core rules section 6.6); a quiet step covers no hexes and adds nothing to read.
+**Attention.** A routine is still one live intent per monster, so the attention cap (2 new and 3 live intents per hero) counts it exactly as before. A step that would break the cap waits (core rules section 6.6); a quiet step covers no hexes and adds nothing to read.
 
 **Damage.** Quiet steps and rooted steps that a hero can simply walk away from lower a monster's damage per Bell compared with repeating its basic attack every Bell, while payoffs concentrate damage where knowledge pays. Expected damage per Bell if every step hits, averaged over a monster's routines by weight, is about 70 to 100% of its basic attack repeated (the Lamprey lowest, the Toll-Taker highest). Retuning puts damage back into payoff steps, not into new steps.
 
@@ -100,28 +100,28 @@ Canal-born. 10 HP, threat 3, move 1. Basic attack: Dirge, marked 3-hex cluster w
 | Routine (id) | Weight | When | Tell | Steps | Outplay |
 |---|---|---|---|---|---|
 | Dirge and Echo (`choir_dirge_echo`) | 3 | Any | Lifts its head; one long sung note | 1. Dirge: marked 3-hex cluster within 4, 4. **2. Echo, same hexes: 3.** | The echo lands on the hexes the dirge just hit. Do not step back in; push a monster in instead. |
-| Call of the Deep (`choir_call`) | 2 | 2 or more heroes within 4 | Opens its arms to the water; a rising two-note call | 1. Lure: marked single hex on a hero within 4, 1, pull 2 towards the Singer. **2. Chorus: marked 7-hex flower within 4, placed to cover the most heroes, 4.** | The lure drags a hero towards the party's fight, and the chorus covers whoever is bunched up. Spread out after the lure; the flower is not Dread, so Ward and a short step both work. |
-| Harmony (`choir_harmony`) | 1 | Another monster within 2; no repeat | Sways; a held hum | 1. Hum, wind-up: every other monster within 2 gains 2 Ward until the next Bell. **2. Crescendo: marked 3-hex cluster within 4, 6.** | During the hum its neighbours are warded and the Singer is not: hit the Singer, or wait a Bell to Volley the others. |
+| Call of the Deep (`choir_call`) | 2 | 2 or more heroes within 4 | Opens its arms to the water; a rising two-note call | 1. Lure: marked single hex on a hero within 4, 1, pull 2 towards the Singer. **2. Chorus: marked 7-hex flower within 4, placed to cover the most heroes, 4.** | The lure drags a hero towards the party's fight, and the chorus covers whoever is bunched up. Spread out after the lure; Ward and a short step both work. |
+| Harmony (`choir_harmony`) | 1 | Another monster within 2; no repeat | Sways; a held hum | 1. Hum, wind-up: every other monster within 2 gains 2 Ward until the next Bell. **2. Crescendo: marked 3-hex cluster within 4, 6.** | During the hum its neighbours are warded and the Singer is not: hit the Singer, or wait a Bell to hit the others. |
 
 ## 4. Monsters met after Night 1
 
 ### Dredger
 
-Canal-born. 16 HP, threat 4, move 1. Guard: Barnacle 4. Basic attacks: Rake, line of 2, 4 damage; Undertow, Slow **Dread** marked 7-hex flower centred on a hero within 3, 9 damage.
+Canal-born. 16 HP, threat 4, move 1. Guard: Barnacle 4. Basic attacks: Rake, line of 2, 4 damage; Undertow, Slow heavy marked 7-hex flower centred on a hero within 3, 9 damage.
 
 | Routine (id) | Weight | When | Tell | Steps | Outplay |
 |---|---|---|---|---|---|
-| Dredge the Bed (`dredger_dredge`) | 3 | Any | Drags its rake across the canal bed; gravel scrape | 1. Rake, line of 2, 4. **2. Undertow: Slow Dread flower on a hero within 3, 9.** If no hero in range is free of Dread: Rake instead. | The Undertow comes every third Bell of this routine: keep a Move, a Ward face or an Answer back after the rake. |
-| Undertow and Backwash (`dredger_backwash`) | 2 | A hero within 3 who is free of Dread; no repeat | Raises the rake high; a sucking drain | 1. Undertow: Slow Dread flower on a hero within 3, 9. **2. Backwash, same hexes: ring of 12 around the Undertow's centre, 3, push 1 outward.** | Leaving the flower the short way (2 hexes) puts you in the backwash. Leave by 3, brace and stay in the centre, or Answer the Undertow. |
+| Dredge the Bed (`dredger_dredge`) | 3 | Any | Drags its rake across the canal bed; gravel scrape | 1. Rake, line of 2, 4. **2. Undertow: Slow heavy flower on a hero within 3, 9.** | The Undertow comes every third Bell of this routine: keep a Move, a Ward face or an Answer back after the rake. |
+| Undertow and Backwash (`dredger_backwash`) | 2 | A hero within 3; no repeat | Raises the rake high; a sucking drain | 1. Undertow: Slow heavy flower on a hero within 3, 9. **2. Backwash, same hexes: ring of 12 around the Undertow's centre, 3, push 1 outward.** | Leaving the flower the short way (2 hexes) puts you in the backwash. Leave by 3, Ward up and stay in the centre, or Answer the Undertow. |
 | Scoop and Dump (`dredger_dump`) | 1 | A hero adjacent | Hunches low; its shell grinds | 1. Scoop: arc of 3, 2. **2. Dump, rooted, same facing: arc of 3, 4, push 2.** | The dump throws heroes into each other or into the canal. Step out of the arc, or stand so the push sends you along open street. |
 
 ### Bell-Jar Abbess (elite)
 
-Not Canal-born. 24 HP (elite scaling), threat 6, move 1. Guard: Riposte at the Bell after her Snap. Basic attacks: Toll, Slow **Dread** marked 7-hex flower within 4, 10 damage; Glass Snap, Snap, adjacent hex, 5 damage.
+Not Canal-born. 24 HP (elite scaling), threat 6, move 1. Guard: Riposte at the Bell after her Snap. Basic attacks: Toll, Slow heavy marked 7-hex flower within 4, 10 damage; Glass Snap, Snap, adjacent hex, 5 damage.
 
 | Routine (id) | Weight | When | Tell | Steps | Outplay |
 |---|---|---|---|---|---|
-| Vespers (`abbess_vespers`) | 3 | Any | Lifts the bell-jar in both hands; a ringing glass note | 1. Hush, rooted: ring of 6 around herself, 3, push 1 outward. **2. Toll: Slow Dread flower within 4, 10** (no hero free of Dread: Hush again). 3. Winded. | The Hush pushes melee heroes out, ready for the Toll. Her Winded Bell is the party's opening: hold the Volley for it. |
+| Vespers (`abbess_vespers`) | 3 | Any | Lifts the bell-jar in both hands; a ringing glass note | 1. Hush, rooted: ring of 6 around herself, 3, push 1 outward. **2. Toll: Slow heavy flower within 4, 10.** 3. Winded. | The Hush pushes melee heroes out, ready for the Toll. Her Winded Bell is the party's opening: hold your best cards for it. |
 | Compline (`abbess_compline`) | 2 | A hero adjacent; her Snap is available | Cups the jar to her chest; a muffled hum | 1. Wind-up. **2. Glass Snap: Snap, adjacent hex, 5.** 3. Riposte. | Step away during the wind-up, then stop hitting her with cards for the Riposte Bell: push her or hit something else. |
 | Procession (`abbess_procession`) | 2 | HP below 60%; 2 or more heroes within 4; her Snap is available; no repeat | Lowers the jar over her face; footsteps on glass | 1. Wind-up. **2. Glide, leap: marked 3-hex cluster within 3 placed to cover the most heroes, 4.** 3. Glass Snap: Snap, adjacent hex, 5. 4. Riposte. | She lands in the middle of the party, and area cards aimed at her now hit allies, then her Riposte parries them. Spread out before the glide, and move her rather than hit her. |
 
@@ -133,7 +133,7 @@ Canal-born, canal-bound, 90 HP at 1 player (elite and boss scaling), move 1 alon
 
 - **Clapper Swing:** aimed line of 3, 5, push 2. One swing strikes ceil(p/2) heroes (1, 1, 2, 2, 3, 3 for 1 to 6 heroes alive at the start of the fight), each on its own facing from the same hex, as one telegraph. p is the players alive at fight start. **Backswing:** the same line behind it, 4, push 2. Backswing stays one line.
 - **Toll Ring:** marked concentric rings within 4, placed to cover the most heroes, with a safe centre. The ring count is 1, 2, 2, 3, 3, 4 (1 / 2 / 3 / 4 for p = 1 / 2 or 3 / 4 or 5 / 6). Ring 1 is the 6 hexes around the centre; each further ring is the next hex ring out. Damage is 4 on every ring (5 in the Last Peal). **Hush:** the Toll Ring's centre hex alone, 6 (7 in the Last Peal).
-- **Undertoll:** Slow **Dread** marked 7-hex flower centred on a hero within 4, 9. **Backwash:** ring of 12 around the Undertoll's centre, 3, push 1 outward.
+- **Undertoll:** Slow heavy marked 7-hex flower centred on a hero within 4, 9. **Backwash:** ring of 12 around the Undertoll's centre, 3, push 1 outward.
 - **Clapper Snap:** Snap, adjacent hex, 6.
 
 Each surfacing brings 1, 2, 4, 7, 8 or 10 adds for 1 to 6 players. The open wells take the first of them; the rest of that toll come up on the nearest free hex, and at most 4 + 4p adds are alive. Adds other than the boss have +0 / 0 / 150 / 300 / 350 / 400% HP at those party sizes. An add reaches its attention threshold floor((p − 1) / 2) Bells sooner than it does at 1 player. The roster and the per-p table are in [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell).
@@ -147,9 +147,9 @@ Each phase plays its routines in the order listed, starting with the first at th
 | Phase | Routine (id) | Tell | Steps | Outplay |
 |---|---|---|---|---|
 | 1, Muffled | Clapper Drill (`gloam_clapper_drill`), opening | The drowned ringer hauls the rope back; a dull clank | 1. Clapper Swing. **2. Backswing, rooted, same facing.** 3. Toll Ring. | The clapper swings back through the hexes behind the bell. Heroes who slip behind it are hit; adds there are hit too. |
-| 1, Muffled | Muffled Toll (`gloam_muffled_toll`) | The bell rocks once without sound; water ripples outward | 1. Toll Ring. **2. Hush, same hexes: the centre, 6.** 3. Winded. | The safe centre is safe once. Stand in it for the ring, then leave before the Hush; push an add into the centre instead. The Winded Bell is the time to Volley. |
-| 2, Cracked | Undertoll (`gloam_undertoll`), opening | The crack glows; a deep, off-key hum | 1. Undertoll (no hero free of Dread: Clapper Swing). **2. Backwash, same hexes.** 3. Clapper Swing. | As the Dredger: leave the flower by 3 or brace in the centre. |
-| 2, Cracked | Verdigris Swing (`gloam_verdigris_swing`) | Barnacles grind; the tentacles tense | 1. Clapper Swing. 2. Clapper Swing, at a new target. **3. Winded: the cracked bell tips.** | The Winded Bell is the moment to break the Barnacle 6 shell with one big hit or Volley. |
+| 1, Muffled | Muffled Toll (`gloam_muffled_toll`) | The bell rocks once without sound; water ripples outward | 1. Toll Ring. **2. Hush, same hexes: the centre, 6.** 3. Winded. | The safe centre is safe once. Stand in it for the ring, then leave before the Hush; push an add into the centre instead. The Winded Bell is the time to unload. |
+| 2, Cracked | Undertoll (`gloam_undertoll`), opening | The crack glows; a deep, off-key hum | 1. Undertoll. **2. Backwash, same hexes.** 3. Clapper Swing. | As the Dredger: leave the flower by 3 or Ward up in the centre. |
+| 2, Cracked | Verdigris Swing (`gloam_verdigris_swing`) | Barnacles grind; the tentacles tense | 1. Clapper Swing. 2. Clapper Swing, at a new target. **3. Winded: the cracked bell tips.** | The Winded Bell is the moment to break the Barnacle 6 shell with one big hit. |
 | 3, Last Peal | Last Peal (`gloam_last_peal`), opening | The ringer's eyes open; the bell swings in a full circle | 1. Toll Ring (5). **2. Hush, same hexes (7).** 3. Clapper Snap. 4. Riposte. | The Muffled Toll returns, louder and followed by a Snap and a Riposte: leave the centre, step away from the bell after the Hush, and stop striking it on the Riposte Bell. |
 | 3, Last Peal | Knell (`gloam_knell`) | The bell tolls twice, in tune | 1. Clapper Swing. **2. Backswing, rooted, same facing.** 3. Toll Ring (5). | The Clapper Drill from the first phase, harder. A party that learnt it then knows it now. |
 
@@ -194,7 +194,7 @@ Canal-born. 16 HP, threat 4, move 1. Guard: Barnacle 3. A hermit crab the size o
 | Routine | Id | Weight | When | Tell | Steps | Outplay |
 |---|---|---|---|---|---|---|
 | Load and Fire | `carronade_load_fire` | 3 | Any | Claws ram a stone into the muzzle; an iron scrape | 1. Load, wind-up. **2. Fire, rooted: shot at a hero within 6, 5, push 1. Recoil 1.** | The ball pushes whoever it hits 1 further along its line, into whatever is behind them. The recoil slams the crab into whatever is behind it: leave a monster there for a free Bump. |
-| Chain Shot | `carronade_chain_shot` | 2 | 2 or more heroes within 6; no repeat | Swings its shell broadside; a rattle of chain | 1. Load, wind-up. **2. Chain Shot, rooted: two lanes, 4 each, push 1. Recoil 1.** 3. Winded. | Two lanes side by side: move two hexes sideways, or shoot one ball down and stand in its lane. The Winded Bell is when one big hit or a Volley breaks its shell. |
+| Chain Shot | `carronade_chain_shot` | 2 | 2 or more heroes within 6; no repeat | Swings its shell broadside; a rattle of chain | 1. Load, wind-up. **2. Chain Shot, rooted: two lanes, 4 each, push 1. Recoil 1.** 3. Winded. | Two lanes side by side: move two hexes sideways, or shoot one ball down and stand in its lane. The Winded Bell is when one big hit breaks its shell. |
 | Point Blank | `carronade_point_blank` | 2 | A hero adjacent | Digs its legs in and lowers the muzzle; a deep click | 1. Pinch: adjacent hex, 3. **2. Point Blank, rooted, same facing: shot into the hex in front, 6, push 2; a unit that is not Canal-born pushed 2 is knocked down. Recoil 1.** | The muzzle hex is hit the moment it fires, so anything still standing there takes the whole ball. Step off it, or push a monster into it: the crab blasts its own ally two hexes down the street. |
 
 ## 7. Measuring it

@@ -50,7 +50,7 @@ Every teaching beat has a **now or wait** line: the timing choice it is built ar
 - **Edge hint.** At most one more line per beat, on the trigger the script names. It shows at the edge, without pausing, for 4 s.
 - **Codex note.** The rule behind the beat, in one sentence of at most 20 words, goes into the hero's Codex page when the beat starts. The pause menu shows the current beat's note.
 - **Scripted dice and decks.** Teaching beats use a fixed deck order and may load one roll. The final fight shuffles the road's deck and rolls fair.
-- **Road decks hold only cards the road teaches.** Placeholder cards (Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound) never appear. A keepsake the road does not teach leaves its slot empty, and a deck smaller than the hand leaves slots empty.
+- **Road decks hold only cards the road teaches,** all from the class's own deck. A keepsake the road does not teach leaves its slot empty, and a deck smaller than the hand leaves slots empty.
 - **Clock.** Times are counted in Bells. Monsters arrive on the Bells the script names, at Fathom 0, at 1-player strength.
 - **Success.** When a beat's success condition is met, any monsters left sink back into the canal and the hero walks on to the next corner (about 4 s, the camera following). There is no stamp or score on screen.
 - **Failure, never a game over.** A beat fails when the hero is Downed (after Last Breath) or the beat reaches its Bell limit. The screen dims for 1 s with the line "The tide pulls back." and the hero is back at that street corner, in the beat's start state. On the second retry of the same beat, its edge hint shows from the start. Earlier beats stay done.
@@ -77,7 +77,7 @@ Out the Door's cooldown beat uses this layout on the lane, so a Toll-Taker's lin
 - **Toll-Taker** 4 hexes east of the hero, on Collect the Toll: its scripted Thrust is a line of 4 west, covering the Spawnling and the hero.
 - Both declare at Bell 1. The wave repeats at Bell 5 with the same layout.
 
-A card that kills or moves the Spawnling is an **Answer** (its bite on the hero ends) and earns the **+1**, because the Spawnling stands inside the Thrust ([core rules 5.3](../../rules/core-rules.md#53-answers)). The Thrust still comes, so the beat also asks what the hero does about the Toll-Taker. A hero whose card needs an object to reach the Spawnling starts with it in place: the Lamplighter's lamp 2 hexes east of the Spawnling, the Affineur's wheel in the pocket behind the hero, and the Shepherd's two lambs in the pocket.
+A card that kills or moves the Spawnling is an **Answer**: its bite on the hero ends ([core rules 5.3](../../rules/core-rules.md#53-answers)). The Thrust still comes, so the beat also asks what the hero does about the Toll-Taker. A hero whose card needs an object to reach the Spawnling starts with it in place: the Lamplighter's lamp 2 hexes east of the Spawnling, the Affineur's wheel in the pocket behind the hero, and the Shepherd's two lambs in the pocket.
 
 ## 6. Heckles
 
@@ -99,7 +99,7 @@ A hero whose measured median drifts more than 30 s from the rest is retuned by a
 
 | Pillar | How the roads serve it |
 |---|---|
-| Act now or wait | Every teaching beat is built on one timing choice, named in its **now or wait** line, and Out the Door's stacked lane makes waiting for the telegraph visibly pay (+1 pop, half-time slot). Two Across Town beats reward acting first, so players learn to read the board rather than always hold. |
+| Act now or wait | Every teaching beat is built on one timing choice, named in its **now or wait** line, and Out the Door's stacked lane makes waiting for the telegraph visibly pay (the Answer stamp, half-time slot). Two Across Town beats reward acting first, so players learn to read the board rather than always hold. |
 | Never a generic fireball or slash | Placeholder cards are banned, Out the Door included: every hero learns the shared rules with their own Lob, Arc, Sluice, Toll, Shovel or Bowl. |
 | High dopamine | Every beat ends on a loud moment: Supper on four, a High Water on three, a 14-damage Bowl, a five-lamb Whistle, a doubled bet, a Bloom chain. Retries are instant and never cost earlier beats. |
 | Readable telegraphs | Every beat has at most two telegraph shapes on the board, and Out the Door's stacked lane is the same picture for every hero. |

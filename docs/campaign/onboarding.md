@@ -53,7 +53,7 @@ flowchart TD
   G --> M
 ```
 
-- Roads run after the host presses **Start** in a campaign lobby, once every hero is confirmed, before the night's first map. For the First Night, the story intro's first four panels play first; the fifth, the party on the bridge, plays when everyone has arrived.
+- Roads run after the host presses **Start** in a campaign lobby, once every hero is confirmed, before the night's first fight. For the First Night, the story intro's first four panels play first; the fifth, the party on the bridge, plays when everyone has arrived.
 - Every player who needs a road walks it at the same time, each alone, on their own machine. A player who has already walked Out the Door starts at Across Town at once, so every player starts their part straight away.
 - A player with nothing to walk goes straight to the meeting spot and waits there (section 4).
 
@@ -143,7 +143,7 @@ flowchart LR
 ```
 
 - The nights practise the road's ideas in real campaign fights, with edge hints only for ideas the profile has not done ([the First Night, section 2](first-night.md#2-onboarding)).
-- Dread is taught as something to read and answer (brace with Ward, an Answer, or leaving its 2-hex area), never as a trap: its first appearance is the Night 1 boss's phase break, with a Slow warning.
+- Heavy attacks are taught as something to read and answer however the player chooses (an Answer, stepping out, or Ward), never as a trap: the first one is the Night 1 boss's phase break, with a Slow warning.
 
 ## 10. Pillar check
 

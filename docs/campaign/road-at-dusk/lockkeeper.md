@@ -18,9 +18,9 @@
 - **Start:** deck Open the Sluice ×6. The first Sluice roll, at 1 s, is loaded: `ward x1`, `motion x1`, `force x1, hook x1`.
 - **Enemies:** Bell 0: 2 Toll-Takers 4 hexes north, scripted Thrusts over the hero. Bell 3: a Drowned Citizen on the bank.
 - **Street line:** "Swim the canal out of the thrust."
-- **Codex note** (*Lock Swim*): "Your Sluice rolls Copper dice and a Grapnel. Lock Swim crosses 4 canal hexes; a Ward face saves its Jam."
+- **Codex note** (*Lock Swim*): "Your Sluice rolls Copper dice and a Grapnel. Lock Swim crosses 4 canal hexes; on the street, a Ward face saves its Recoil."
 - **Edge hint** (first swim): "The Grapnel's Hook pulls whatever your card hits towards you: towards the water, here."
-- **Success:** 2 swims out of a telegraph, one of them with no Jam.
+- **Success:** 2 swims out of a telegraph, one of them a street wade with a Ward face in its socket.
 - **Failure:** Downed, or Bell 14.
 - **Now or wait:** swim after the Thrusts show. Swim too early and the Toll-Takers aim at where you surfaced.
 
@@ -31,10 +31,10 @@
 - **Enemies:** Bell 0: 2 Toll-Takers on the canal bank, south of the hero, on Collect the Toll. Bell 4: a Drowned Citizen on the bank.
 - **Street line:** "Sweep them into the canal."
 - **Codex note** (*Open the Sluice*): "Push everything on a line of 4 one hex along it. Walkers shoved into the canal take 3."
-- **Edge hint** (first aim whose Kick lands in a telegraph): "The Sluice throws you back 1. Green means the landing is safe; red means wait."
+- **Edge hint** (first aim whose Fall Back would land in a telegraph): "The Sluice carries you back 1 hex, but never into an attack. Red means you stay put."
 - **Success:** 3 monsters pushed into the canal, then every monster is down.
 - **Failure:** Downed, or Bell 20.
-- **Now or wait:** with a thrust on the hexes behind you, the Kick lands you in it. Wait a beat for the thrust, or turn the line.
+- **Now or wait:** with a thrust on the hexes behind you, the Fall Back cannot carry you out of the biter's reach. Wait a beat for the thrust, or turn the line.
 
 ## Beat 3: Waterborn (trait)
 
@@ -44,9 +44,9 @@
 - **Street line:** "Back to the water, Sluice them north."
 - **Codex note** (*Waterborn*): "You can stand in the canal, and being pushed into it costs you nothing."
 - **Edge hint** (first time the hero lands in the canal): "Anyone else would take 3 for that. Walkers can't follow you in."
-- **Success:** 2 times pushed or Kicked into the canal at no cost, and one Sluice played from the water that pushes 2 monsters, then every monster is down.
+- **Success:** 2 times pushed or carried back into the canal at no cost, and one Sluice played from the water that pushes 2 monsters, then every monster is down.
 - **Failure:** Downed, or Bell 18.
-- **Now or wait:** a Sluice the moment the Toll-Takers arrive Kicks you into the water before their thrust lands, so the line hits empty street.
+- **Now or wait:** a Sluice the moment the Toll-Takers arrive carries you back into the water before their thrust lands, so the line hits empty street.
 
 ## Beat 4: High Water (combo: dice modify cards)
 

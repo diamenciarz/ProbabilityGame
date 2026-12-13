@@ -195,7 +195,7 @@ func test_change_ringing_logs_refunded_cooldown() -> void:
 		refund += e.amount
 		cards += 1
 	assert_eq(cards, 4, "one refund event per tick the clock ran fast")
-	assert_eq(refund, 100, "25 hundredths of a tick, four ticks, one clock")
+	assert_eq(refund, 80, "20 hundredths of a tick, four ticks, one clock")
 
 
 func test_heal_names_its_source_card() -> void:

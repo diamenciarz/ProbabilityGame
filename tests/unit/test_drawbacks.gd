@@ -128,7 +128,7 @@ func test_every_drawback_in_the_docs_is_card_data() -> void:
 				assert_eq(String(d.element), EXHAUST_DIE[card_name][1], "%s: Exhaust die in the data" % card_name)
 		assert_string_contains(c.description, word, "%s: drawback in the card text" % card_name)
 		checked += 1
-	assert_gt(checked, 15, "drawback cards checked")
+	assert_gte(checked, 7, "drawback cards checked")
 
 
 # --- Keywords ------------------------------------------------------------------
@@ -326,13 +326,13 @@ func test_preview_changes_nothing() -> void:
 
 func test_codex_card_entries_explain_their_drawbacks() -> void:
 	var index: CodexIndex = CodexIndex.build(UnlockState.new())
-	var e: CodexEntry = index.get_entry("card/open_the_sluice")
+	var e: CodexEntry = index.get_entry("card/binding_contract")
 	assert_not_null(e)
 	var found: bool = false
 	for line: String in e.rules:
-		if line.begins_with("Drawback: Kick 1."):
+		if line.begins_with("Drawback: Recoil 2."):
 			found = true
-	assert_true(found, "Kick line in the Codex")
+	assert_true(found, "Recoil line in the Codex")
 	for kind: int in DrawbackData.Kind.size():
 		assert_ne(CodexIndex.drawback_text(_drawback(kind as DrawbackData.Kind, 2, &"ink")), "", "text for every keyword")
 
@@ -362,7 +362,8 @@ func test_preview_shows_damage_guards_would_reflect() -> void:
 ## empty. The preview must still be an AimPreview with nothing in it, and
 ## the batch bot must not read drawbacks off nil.
 func test_aim_preview_on_an_empty_area_is_an_empty_preview() -> void:
-	var card: CardData = load("res://data/cards/high_water.tres") as CardData
+	var card: CardData = (load("res://data/cards/high_water.tres") as CardData).duplicate() as CardData
+	card.drawbacks = [_drawback(DrawbackData.Kind.RECOIL, 1)] as Array[DrawbackData]
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
 	assert_eq(b.card_targeting(u, 0).area.size(), 0, "the area is empty")

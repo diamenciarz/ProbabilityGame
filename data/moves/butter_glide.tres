@@ -11,14 +11,14 @@ bonus_area = 2
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("2_x")
-kind = 1
-amount = 2
+kind = 3
+amount = 1
 
 [resource]
 script = ExtResource("3_x")
 id = &"butter_glide"
 display_name = "Butter Glide"
-description = "Lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Costs a Milk or Cheese face (or a Star), else Jam 2. [M]: 5 hexes."
+description = "Lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Costs a Milk or Cheese face (or a Star), else Recoil 1. [M]: 5 hexes."
 range_hexes = 3
 cooldown_seconds = 3.0
 cost_elements = Array[StringName]([&"milk", &"cheese"])

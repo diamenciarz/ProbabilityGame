@@ -1,11 +1,12 @@
 # Balance (current state)
 
-Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every four seconds. These tables were measured at a four-second Bell, not the current five, and stay as measured until Playtest reruns them. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero.
+Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every four seconds. These tables were measured at a four-second Bell, not the current five, and with Dread intents, Stagger, Grip, Volley, Duet, Chilled and the Jam, Kick, Spoil and Exhaust drawbacks, none of which the rules have, and with decks filled by shared placeholder cards instead of each class's own deck; they stay as measured until Playtest reruns them. The playtest covers the Kitchen Witch and the Stoker first. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero.
 
 ## Targets
 
 | Measure | Target |
 |---|---|
+| Default difficulty | Fathom 0 with nothing switched on feels right for a new party: solo clear and HP lost inside the targets below |
 | Solo win, Fathom 1 (batch) | 55-80% for every class |
 | Pacing gap, Fathom 1 | batch wins 10-15 points more than asap |
 | Solo clear, Fathom 0 | 60 s (55-65 s) |
@@ -101,7 +102,7 @@ Current Brinebloat swarm on main, which breaks the cap:
 ## Reading it
 
 - **Solo is too easy for most classes.** At Fathom 1, Bellringer, Kitchen Witch, Lockkeeper, Stoker and Half-Drowned win 100%, and every class is at 84% or more, so eight classes sit above the 80% ceiling and none is below 55%.
-- **Pacing barely matters for most classes.** The mean batch−asap gap is 7.4 points against 10-15. Bellringer, Kitchen Witch, Lamplighter, Stoker and Half-Drowned have gaps of 0-2, and Affineur and Scrap Shepherd do better under asap (-2, -4). Only Notary (+48), Underwriter (+14) and Lockkeeper (+12) show a clear gap. Grip holds any card played inside a Dread telegraph. Summoners and support-heavy heroes lose little by spamming.
+- **Pacing barely matters for most classes.** The mean batch−asap gap is 7.4 points against 10-15. Bellringer, Kitchen Witch, Lamplighter, Stoker and Half-Drowned have gaps of 0-2, and Affineur and Scrap Shepherd do better under asap (-2, -4). Only Notary (+48), Underwriter (+14) and Lockkeeper (+12) show a clear gap. Summoners and support-heavy heroes lose little by spamming.
 - **Too safe and too slow to act.** Solo HP lost is under 15 for Affineur, Bellringer, Kitchen Witch, Lamplighter (F0), Lockkeeper and Stoker. Cards/s is 0.26-0.65 solo and about 0.3 per hero in parties, against 0.7-0.9.
 - **Clear times.** Solo F0 clears run 64-97 s against 55-65 s; Lockkeeper (97 s) and Underwriter (84 s) are the slowest. 4-player means are inside 70-95 s, but two F0 windows clear in 68 s and the Lamplighter and Half-Drowned windows at F1 take 97 and 99 s. 6-player parties average 96 s.
 - **Timeouts.** Solo F0 Affineur does not time out (0 of 50).
@@ -118,7 +119,7 @@ The encounter tables above do not include the Gloam Bell (core rules section 2.3
 | Gloam Bell | off; on with `min_warning_bells` 0.5; on with 0 |
 | Fights | 50 per cell, 300 s cap, same seeds for on and off |
 
-**Measure:** win rate, fight length (median and 90th percentile, won fights), HP lost, Downs, Staggers, monster intents resolved per minute (15 off and 16.875 per monster on), the share of hero damage taken from intents resolved on a Gloam toll, Toll Ring ring count, heroes hit per Clapper Swing, adds surfaced per toll, and how many Bells sooner adds reach their attention threshold.
+**Measure:** win rate, fight length (median and 90th percentile, won fights), HP lost, Downs, monster intents resolved per minute (15 off and 16.875 per monster on), the share of hero damage taken from intents resolved on a Gloam toll, Toll Ring ring count, heroes hit per Clapper Swing, adds surfaced per toll, and how many Bells sooner adds reach their attention threshold.
 
 **Expected from the timing alone:** each monster lands about 12.5% more hits (16.875 a minute against 15), so monster damage rises by about the same share; with the floor off the rise is up to 37.5%. A 115 s solo fight has 11 tolls and an 80 s four-player fight 8.
 
@@ -233,7 +234,7 @@ A bag's value is its useful symbols per second, in Force units ([dice 3.1](rules
 
 ### Current results
 
-- At a 10% penalty per extra bag, 6 bags reach 0.96 and 8 bags 0.87 of the best DPS; the best is 4 bags.
+- At a 10% penalty per extra bag the best is 4 bags, which is also the most a hero may carry; 6 bags would reach 0.96 and 8 bags 0.87 of the best DPS.
 - A plain 3-dice bag matches a 1-die special only at about 0.8 dice/s spent, and is 4-10% behind at 0.1-0.4 dice/s.
 - With sinks at 1 in 8, a partly spent bag stays locked for a median of 1.5 s and a p90 of about 4.8 s.
 

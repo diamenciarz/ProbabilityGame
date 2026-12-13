@@ -1,9 +1,8 @@
 extends GutTest
 ## Card numbers quoted in docs/classes/*.md match data/cards/*.tres.
 ## Each class card entry is checked for cooldown, base damage ("N damage" or
-## "N + hexes") and bold drawbacks. The signature table's base effect and the
-## starter-filler table (Heavy Swing, Brass Hound, and the other placeholders)
-## are checked the same way. "N + hexes" in a card's own text must be that
+## "N + hexes") and bold drawbacks. The signature table's base effect is
+## checked the same way. "N + hexes" in a card's own text must be that
 ## card's damage, so the line the player reads stays on the data.
 
 
@@ -84,38 +83,6 @@ func test_signature_table_matches_card_data() -> void:
 		rows += 1
 	assert_gt(rows, 25, "signature rows")
 	for required: String in ["Arc the Wick", "Grasp of the Deep", "Bowl"]:
-		assert_true(seen.has(required), required)
-
-
-func test_placeholder_table_matches_card_data() -> void:
-	var seen: PackedStringArray = PackedStringArray()
-	var rows: int = 0
-	var in_table: bool = false
-	var text: String = FileAccess.get_file_as_string("res://docs/rules/core-rules.md")
-	for line: String in text.split("\n"):
-		if line.begins_with("| Placeholder |"):
-			in_table = true
-			continue
-		if not in_table:
-			continue
-		if not line.begins_with("|"):
-			break
-		var cols: PackedStringArray = line.split("|")
-		if cols.size() < 6 or cols[1].strip_edges().begins_with("---"):
-			continue
-		var card_name: String = cols[1].strip_edges()
-		var card: CardData = _card_named(card_name)
-		assert_not_null(card, card_name)
-		if card == null:
-			continue
-		assert_almost_eq(card.cooldown_seconds, float(cols[4].strip_edges()), 0.001, card_name)
-		var effect: String = cols[5]
-		_assert_damage(card, effect, card_name)
-		_assert_drawbacks(card, _quoted(_word_rx, effect), card_name)
-		seen.append(card_name)
-		rows += 1
-	assert_gte(rows, 9, "placeholder rows")
-	for required: String in ["Heavy Swing", "Brass Hound"]:
 		assert_true(seen.has(required), required)
 
 

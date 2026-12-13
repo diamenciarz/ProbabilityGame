@@ -27,7 +27,7 @@ Clients show the host's values because they only step the commands the host broa
 
 ## Keys
 
-Groups roll themselves, so the dice keys pick faces instead: while a card is selected, Space adds the best-fitting face from the class group (`dice_class`) and Q, W, E, R, T and Y from bags 1 to 6 in belt order (`dice_bag_1` to `dice_bag_6`); the bag tags show their letters, and bags after the sixth are clicked ([card input flow](../rules/core-rules.md#55-sockets-dice-modify-cards)). Pressing a hand slot's key selects its card, and pressing it again fires it; Esc or right-click cancels. Hand slots use the number keys 1 to 9 (`hand_slot_1` onwards), left to right. The Move stays on Shift. Settings > Controls rebinds every one of these actions. The key drawn on a tray or a card is the key currently bound to that action.
+Groups roll themselves, so the dice keys pick faces instead: while a card is selected, Space adds the best-fitting face from the class group (`dice_class`) and Q, W, E and R from bags 1 to 4 in belt order (`dice_bag_1` to `dice_bag_4`); the bag tags show their letters ([card input flow](../rules/core-rules.md#55-sockets-dice-modify-cards)). Pressing a hand slot's key selects its card, and pressing it again fires it; Esc or right-click cancels. Hand slots use the number keys 1 to 9 (`hand_slot_1` onwards), left to right. The Move stays on Shift. Settings > Controls rebinds every one of these actions. The key drawn on a tray or a card is the key currently bound to that action.
 
 ## Camera
 

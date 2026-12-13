@@ -620,7 +620,7 @@ func test_dredger_dredge_rakes_then_undertows() -> void:
 	var toll: Intent = b.live_intents_of(m)[0]
 	assert_eq(toll.data.id, &"dredger_undertow")
 	assert_eq(toll.due_bell - toll.declared_bell, b.rules.slow_delay_bells)
-	assert_true(toll.dread())
+	assert_false(toll.dread(), "a heavy Slow attack, not Dread (core rules 6.4)")
 
 
 func test_dredger_backwash_reuses_the_undertow_centre() -> void:

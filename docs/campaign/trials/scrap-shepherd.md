@@ -16,7 +16,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 1: The Flock Dice (dice group)
 
 - **Board:** yard. The hero starts at the west side with 3 lambs already wound in a north–south row 1 hex east of them.
-- **Hand and dice:** keepsakes Whistle and Wind a Lamb. Tray empty. The first Flock roll, at 1 s, is loaded: Motion, Motion, Ward, Pips 3.
+- **Hand and dice:** keepsakes Whistle and Wind a Lamb. Tray empty. The first Flock roll, at 1 s, is loaded: Motion, Motion, Ward, `force x2` (the Copper die).
 - **Enemies:** Bell 0: 3 Spawnlings in a row 4 hexes east of the lambs. Bell 5: 2 more.
 - **Opening card:** *Flock dice.* "Your Flock rolls four dice every 6 seconds by itself, rich in Motion. Motion runs every lamb 1 hex further." Prompt: "Feed Motion to the Whistle: run 3."
 - **Mid card** (first Whistle without Motion that falls short): *Short.* "Two hexes did not reach. The Motion face would have."
@@ -49,9 +49,9 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 4: Rust on the Teeth (combo: dice modify cards)
 
 - **Board:** yard. The hero starts in the south with 4 lambs wound in two pairs in front of them.
-- **Hand and dice:** keepsakes Whistle and Wind a Lamb; deck Flocking ×2. The first Flock roll is loaded: Rust, Motion, Pips 2, Ward.
+- **Hand and dice:** keepsakes Whistle and Wind a Lamb; deck Flocking ×2. The first Flock roll is loaded: `force x2` (the Copper die), Motion, `force x1`, Ward.
 - **Enemies:** Bell 0: 2 Drowned Citizens and a Toll-Taker 3 hexes north. Bell 6: 2 Spawnlings and a Brinebloat.
-- **Opening card:** *Flocking with Rust.* "Paired lambs nibble for 3. A Rust face makes each nibble Corroded 2: +2 to every hit." Prompt: "Flock with Rust, then Whistle them in."
+- **Opening card:** *Flocking with Rust.* "Paired lambs nibble for 3. Flocking is Rust: with two Force, each nibble is Corroded 2, +2 to every hit." Prompt: "Flock with two Force, then Whistle them in."
 - **Mid card** (first aim of Flocking with a ready slot to its right): *Jam 1.* "Flocking jams the next slot for 1 s. Costs nothing if it is already locked."
 - **Success:** one Whistle kills 2 Corroded monsters, then every monster is down.
 - **Failure:** Downed, or Bell 22.

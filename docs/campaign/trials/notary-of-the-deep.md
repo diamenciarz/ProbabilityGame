@@ -9,27 +9,27 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 | 1 | The Seal | dice group | 8 | 51 s |
 | 2 | Amend the Clause | signature card | 10 | 59 s |
 | 3 | Fine Print | trait | 10 | 59 s |
-| 4 | Shadowplay | combo | 11 | 63 s |
+| 4 | Strike the Guard | combo | 11 | 63 s |
 | 5 | Redline | Answer | 9 | 55 s |
 | 6 | Small Print, Big Teeth | final fight | 22 | 102 s |
 
 ## Beat 1: The Seal (dice group)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Quill Flick ×6. Tray empty. The first Seal roll, at 1 s, is loaded: Ink, Ink, Brine.
+- **Hand and dice:** deck Quill Flick ×6. Tray empty. The first Seal roll, at 1 s, is loaded: `force x2`, `force x1`, Motion.
 - **Enemies:** Bell 0: a Toll-Taker 4 hexes east, with a Spawnling 2 hexes south-east of it. Bell 1: the Toll-Taker declares Thrust over the hero. Bell 5: a second Toll-Taker, west.
-- **Opening card:** *The Seal.* "Your Seal rolls two Ink dice and a Brine die every 5 seconds by itself. Ink turns an attack 60°." Prompt: "Flick Ink after it aims."
+- **Opening card:** *The Seal.* "Your Seal rolls two Moon dice and a Brass die every 5 seconds by itself. Quill Flick is Ink, and Ink turns an attack 60°." Prompt: "Flick after it aims."
 - **Mid card** (an Ink Flick on a monster with no live attack, or Bell 1): *Too early.* "Blotted turns a live attack and is spent. With nothing aimed, the Ink is wasted."
 - **Success:** 2 thrusts turned off the hero by Ink Flicks, then every monster is down.
 - **Failure:** Downed, or Bell 16.
-- **Now or wait:** at 1 s nothing is aimed. The Ink faces last until 9 s; the thrust is declared at 4 s.
+- **Now or wait:** at 1 s nothing is aimed. The faces last until 9 s; the thrust is declared at 4 s.
 
 ## Beat 2: Amend the Clause (signature card)
 
 - **Board:** yard. The hero starts in the centre.
 - **Hand and dice:** keepsake Amend the Clause; deck Quill Flick ×6. The Seal rolls fair.
 - **Enemies:** Bell 0: 2 Toll-Takers and 2 Spawnlings in a loose group 3 hexes north-east. Bell 5: a Drowned Citizen.
-- **Opening card:** *Amend the Clause.* "Turn a monster's attack 60° either way. Each monster it hits takes +2, and you gain a Star." Prompt: "Turn its thrust onto its friends."
+- **Opening card:** *Amend the Clause.* "Turn a monster's attack 60° either way. Each monster it hits takes +2, and you gain a `force x2` face." Prompt: "Turn its thrust onto its friends."
 - **Mid card** (first Amend whose target would survive the Bell): *Enrage.* "If the amended monster lives to the Bell, its next attack hits +3. Kill it, or let its friends."
 - **Success:** 2 amended attacks that hit monsters, then every monster is down.
 - **Failure:** Downed, or Bell 20.
@@ -46,16 +46,16 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** this is the beat's whole lesson. The bite is worth amending; the thrust you can already see is worth much more.
 
-## Beat 4: Shadowplay (combo: dice modify cards)
+## Beat 4: Strike the Guard (combo: dice modify cards)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** keepsake Amend the Clause; deck Quill Flick ×6. The first Seal roll is loaded: Ink, Ink, Brine.
-- **Enemies:** Bell 0: a Toll-Taker 3 hexes north, with 3 Spawnlings scattered around the yard. Bell 6: a Drowned Citizen and a Toll-Taker.
-- **Opening card:** *Shadowplay.* "Amend with Ink Exposes the monster. Ink on an Exposed monster lets you aim its attack any way." Prompt: "Amend with Ink, then Flick Ink."
-- **Mid card** (first Exposed): *Primed.* "The hint icon under Exposed shows Ink. Your second Ink face is the detonator."
-- **Success:** one Shadowplay aims an attack that hits 2 or more monsters, then every monster is down.
+- **Hand and dice:** keepsake Amend the Clause; deck Quill Flick ×6. The first Seal roll is loaded: `force x2`, `force x1`, Ward.
+- **Enemies:** Bell 0: a Drowned Citizen 3 hexes north (it parries hits while no hero is in its reach), with a Toll-Taker and 2 Spawnlings around the yard. Bell 6: a Drowned Citizen and a Toll-Taker.
+- **Opening card:** *Strike the Guard.* "Click the `force x2` into Amend: it turns an attack up to 120° and Exposes the monster, so its parry is off. Then Flick it with the `force x1`." Prompt: "Amend with two Force, then Flick."
+- **Mid card** (first Exposed): *Both at once.* "Blotted turns its aim; Exposed takes its guard. Your Flick lands now."
+- **Success:** an amended attack hits 2 or more monsters, and a Flick with Force lands on the Exposed Citizen, then every monster is down.
 - **Failure:** Downed, or Bell 22.
-- **Now or wait:** a Flick before the Amend just Blots; wrong order, nothing fires. Hold the Flick for the Exposed icon.
+- **Now or wait:** a Flick before the Amend is parried by the Citizen. Hold it until the Exposed icon shows, and send it before the next Bell, when Exposed runs out.
 
 ## Beat 5: Redline (Answer)
 
@@ -73,7 +73,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Deck (shuffled):** keepsake Amend the Clause; Quill Flick ×4.
 - **Enemies:** Bell 0: 2 Toll-Takers and a Spawnling. Bell 3: a Drowned Citizen and a Spawnling. Bell 7: a Lamprey surfaces. Bell 11: a Toll-Taker. 12 threat.
 - **Intro panel:** "You don't fight them. You edit them."
-- **Success:** every monster down. **Gold:** 3 Turnabouts, and a Shadowplay.
+- **Success:** every monster down. **Gold:** 3 Turnabouts, and a Flick on a Blotted, Exposed monster.
 - **Failure:** Downed, or Bell 40.
 
 ## Heckles

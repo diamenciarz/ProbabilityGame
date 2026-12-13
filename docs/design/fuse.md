@@ -54,31 +54,33 @@ Every case stays under 1.0 at the speeds the game already recommends. Counting o
 
 ## 5. Open sockets: fill rates
 
-A Python Monte Carlo of each class's dice as they are on main (auto-rolling groups, the starter Satchel of 2 Cog d4, 8 s faces, Tray of 6, or 8 for the Kitchen Witch, Cracks handled by each class's trait; seed 42, 3,000 plays per row). Other card plays spend faces at random, at 0.35 faces per second (light) or 0.8 (heavy). "At play" is the chance a matching face is in the Tray when the card is played; "by close" adds faces that land before the socket closes, 1 s before the Fuse resolves.
+A Python Monte Carlo of each class's dice as [dice](../rules/dice.md#2-die-types) gives them (`tools/balance/dice/fuse_fill.py`: six-faced dice, auto-rolling groups, the starter bag of 2 Cog, 8 s faces, Tray of 6, or 8 for the Kitchen Witch, waiting Blanks rerolled once the rest of their roll is spent; seed 42, 3,000 plays per row). Other card plays spend faces at random, at 0.35 faces per second (light) or 0.8 (heavy). "At play" is the chance a matching face is in the Tray when the card is played; "by close" adds faces that land before the socket closes, 1 s before the Fuse resolves.
 
 | Card | Socket | Fuse | At play (light / heavy) | By close (light / heavy) |
 |---|---|---|---|---|
-| Packed Lunch | [E:Cheese] | 4 | 55% / 40% | 70% / 61% |
-| Boil-Over | [E] | 3 | 80% / 65% | 90% / 79% |
-| Long Wick | [E:Steam] | 3 | 25% / 20% | 32% / 28% |
-| Gas Main | **charge** [E] | 5 | 46% / 36% | 68% / 61% |
-| Floodgate Hook | [E:Rust] | 3 | 22% / 18% | 30% / 26% |
-| Sluice Timer | [E:Brine] | 4 | 20% / 16% | 31% / 29% |
-| Postdated Clause | [E:Ink] | 4 | 61% / 47% | 78% / 69% |
-| Power of Attorney | [W] | 3 | 65% / 51% | 77% / 69% |
-| Wake-Up Chime | [E] | 2.5 | 35% / 26% | 43% / 35% |
-| Cracked Bell | [W] | 3 | 72% / 61% | 83% / 77% |
-| Hot Coal in the Pocket | [P] 4+ | 3 | 60% / 47% | 72% / 64% |
-| Rind Wrap | [E:Cheese] | 3 | 39% / 30% | 50% / 43% |
-| Washed-Rind Parcel | [E:Brine] | 4 | 16% / 11% | 23% / 20% |
-| Lamb in a Crate, Overwound | [E:Rust] | 3 | 22% / 16% | 29% / 23% |
-| Futures Contract | [Crack] | 5 | 71% / 59% | 91% / 87% |
-| Hold Your Breath | **charge** [E:Ferment] | 4 | 64% / 53% | 81% / 77% |
+| Packed Lunch | [W] | 4 | 86% / 74% | 95% / 90% |
+| Boil-Over | [W] | 3 | 85% / 71% | 93% / 85% |
+| Long Wick | [F] 2+ | 3 | 49% / 35% | 61% / 49% |
+| Gas Main | **charge** [F] | 5 | 94% / 82% | 99% / 98% |
+| Floodgate Hook | [F] 2+ | 3 | 30% / 24% | 39% / 33% |
+| Sluice Timer | [F] 2+ | 4 | 30% / 22% | 43% / 35% |
+| Postdated Clause | [F] 2+ | 4 | 43% / 33% | 60% / 53% |
+| Power of Attorney | [W] | 3 | 75% / 60% | 85% / 78% |
+| Wake-Up Chime | [W] | 2.5 | 66% / 57% | 74% / 69% |
+| Cracked Bell | [W] | 3 | 67% / 56% | 78% / 72% |
+| Hot Coal in the Pocket | [F] 2+ | 3 | 70% / 57% | 81% / 74% |
+| Rind Wrap | [W] | 3 | 74% / 58% | 84% / 76% |
+| Washed-Rind Parcel | [F] 2+ | 4 | 26% / 22% | 38% / 38% |
+| Lamb in a Crate | [M] | 3 | 67% / 58% | 78% / 74% |
+| Overwound | [M] | 3 | 67% / 57% | 77% / 73% |
+| Futures Contract | [S] | 5 | 37% / 30% | 56% / 54% |
+| Hold Your Breath | **charge** [F] 2+ | 4 | 69% / 56% | 85% / 79% |
 
-- **An open socket is worth 8 to 22 points of fill** over the same socket at play, more for longer Fuses and for rarer faces. That is the "hope the right die lands in time" feeling, and why open sockets are valued at their by-close rate in the budget.
+- **An open socket is worth 5 to 20 points of fill** over the same socket at play, more for longer Fuses and for rarer faces. That is the "hope the right die lands in time" feeling, and why open sockets are valued at their by-close rate in the budget.
 - **Charge sockets** are kept to faces a class rolls often enough that a Fuse gutters at most about 2 times in 5 (the rule is 60%+ from the class's own dice). Both charge cards pass in the heavy case.
-- **Lantern Ghost gifts** add only 1 to 4 points to these rows with the starter Satchel, because Cog d4 faces are Pips, Motion and Ward, and the Ghost may give each ally 1 face per roll. A Ghost matters most for [W], [M] and [P] sockets when the ally's own Tray has been spent, and for any Essence socket once the Ghost's Satchel holds drafted dice. A charge never depends on a Ghost.
-- Main still has Blanks and old Cracks; the face audit in the timing model (Blank to Motion, Crack to Pips 1) raises [M] and [P] rates. Rerun this table when the dice data changes.
+- **[F] 2+ sockets are the hard ones** (38 to 85% by close): most dice carry one `force x2` face at most, so they reward holding a big face. The Scrap Shepherd, whose Cogs carry almost no big Force, opens [M] sockets instead.
+- **Lantern Ghost gifts** add a few points to these rows. Every symbol fits some socket on every class's cards, so any face a Ghost passes is useful; a Ghost matters most when the ally's own Tray has been spent. A charge never depends on a Ghost.
+- Rare faces always carry a common symbol, so they count towards these rows through it (the Fork face is also `force x1`). Rerun this table when the dice change.
 
 ## 6. Why Fuses help the anti-spam goal
 
@@ -86,6 +88,6 @@ The goal is that firing every card the moment it is ready loses (core rules 14.3
 
 - A Set Fuse fired at the nearest monster without reading the Bell lands after that monster has moved about half the time at 2.5 to 3 s, and always at 5 s unless the monster is pinned by a Slow intent.
 - Carried and Clung areas hit allies and the caster wherever they are when the Fuse ends; Backfire and fused Kicks are paid where the board has moved to, which no preview at play can promise.
-- A planned Fuse is judged at resolution, so it can land as the third card of a Volley, inside a Duet window or as a detonator after a primer, and a Clung Fuse on an ally can be an Answer that unlocks its slot early.
+- A planned Fuse is judged at resolution, so it can land as the third card of a Volley, inside a Duet window or onto a monster that already carries the statuses it lacks, and a Clung Fuse on an ally can be an Answer that unlocks its slot early.
 
 These are expected effects, not measurements: the `asap` and `batch` win rates with Fuse cards in the pool should be measured when Fuse is implemented. The `batch` rule will need one addition: light a Set Fuse only on monsters pinned until it lands, and light Carried and ally-clung Fuses only when the aiming preview shows no ally in the final area if nothing moves.

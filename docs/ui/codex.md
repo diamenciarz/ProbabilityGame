@@ -1,17 +1,17 @@
 # Codex
 
-The Codex is the in-game wiki of **Bell & Brine**. It explains every class, card, die, element, combo, enemy and telegraph, plus the city's lore, in the same words and icons the fight uses. Menus and controls are in [menus](menus.md).
+The Codex is the in-game wiki of **Bell & Brine**. It explains every class, card, die, element, status, enemy and telegraph, plus the city's lore, in the same words and icons the fight uses. Menus and controls are in [menus](menus.md).
 
 ## Where it opens
 
 - Title screen, lobby, class select, deck view, reward pick, Workshop and pause menu: **Codex** button, F1 or Select.
-- Any card, die, face, status, combo word or enemy: hover or focus it and press F1 or Select (or right-click) to open its entry directly.
+- Any card, die, face, status or enemy: hover or focus it and press F1 or Select (or right-click) to open its entry directly.
 - Night summary: each new unlock links to its entry.
 - In a fight the Codex opens only while the game is paused. It never pauses the game by itself.
 
 ## Generated from content data
 
-The Codex has no hand-written list of entries. At start-up it reads the content Resources under `data/` (classes, cards, dice, dice groups, elements, statuses, combos, enemies, encounters) and builds one entry per id.
+The Codex has no hand-written list of entries. At start-up it reads the content Resources under `data/` (classes, cards, dice, dice groups, elements, statuses, enemies, encounters) and builds one entry per id.
 
 - **Rules text and numbers** come from the same fields the simulation uses (damage, cooldown, sockets, range, HP, intent shapes). When data changes, the Codex changes with it.
 - **Flavour and lore** come from an optional `codex_text` field and from lore Resources in `data/lore/`.
@@ -25,29 +25,28 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 | State | Shown as | Unlocked by |
 |---|---|---|
 | **Known** | Full entry | Unlocked by Renown, or seen in play |
-| **Seen** | Name, art and the fight text; lore stays hidden | An enemy met once, a combo triggered once by anyone in the party |
+| **Seen** | Name, art and the fight text; lore stays hidden | An enemy met once, a status applied once by anyone in the party |
 | **Locked** | A dark silhouette, "???" as the name and an **unlock hint**, such as "Unlocked with Notary Renown" or "Trigger Salt Crust in a fight" | Nothing yet |
 
 - Starter classes, their starter decks and keepsakes, the 6 base dice and the 8 elements are always Known.
 - Cards and Satchel dice become Known when Renown unlocks them.
-- Enemies, telegraphs and combos become Seen the first time they appear and Known after the player has fought or triggered them 3 times.
+- Enemies, telegraphs and statuses become Seen the first time they appear and Known after the player has fought or triggered them 3 times.
 - Lore entries unlock from campaign nights, Long Night wave milestones and enemy kills.
-- New entries carry a small **New** badge until opened. A counter on each category shows Known out of total (for example 9 / 13 combos).
+- New entries carry a small **New** badge until opened. A counter on each category shows Known out of total (for example 5 / 8 statuses).
 
 ## Layout
 
-- **Left:** category tabs (LB/RB or Tab): Classes, Cards, Dice, Elements and combos, Enemies, Omens and Easings, Lore.
+- **Left:** category tabs (LB/RB or Tab): Classes, Cards, Dice, Elements and statuses, Enemies, Omens and Easings, Lore.
 - **Middle:** a list or grid of entries in the chosen category, with search and filters above it.
 - **Right:** the open entry.
-- Back returns along the trail of links followed, so a player can read card → combo → element → back to card.
+- Back returns along the trail of links followed, so a player can read card → element → status → back to card.
 
 ### Search and filters
 
-- **Search** matches names, rules text and keywords (for example "push", "Lulled", "Pips 4+"). Results come from every category and show their category icon.
+- **Search** matches names, rules text and keywords (for example "push", "Lulled", "[F] 2+", "Hook"). Results come from every category and show their category icon.
 - **Filters** depend on the category:
   - Cards: class, category (Arts, Rites, Calls), element, socket type, drawback, keepsake, Known only.
   - Dice: die type, face type, group.
-  - Combos: element, Known only.
   - Enemies: tier (minion, standard, elite, boss), Canal-born, intent speed (Standard, Slow, Snap), anchor (Aimed, Marked), Dread, guard.
   - Lore: place, night.
 - Sort by name, cooldown, class or newest unlock.
@@ -56,13 +55,13 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 
 ### Classes
 
-Portrait, role, elements, HP, hand size, keepsakes, dice groups with their face odds, trait, Move (with a short looping clip and its cost) and starter deck. A **How it plays** paragraph and two linked combos the class sets up well.
+Portrait, role, elements, HP, hand size, keepsakes, dice groups with their face odds, trait, Move (with a short looping clip and its cost) and starter deck. A **How it plays** paragraph and the statuses the class layers best with.
 
 ### Cards
 
 The card at full size, its category, cooldown, range and sockets, with each socket's effect spelled out. Below:
 
-- **Related combos:** every combo that the card can start or finish, worked out from the elements it can apply. A card with a plain [E] socket lists all combos for its class's elements.
+- **Statuses:** the status its element applies, with the stack limit, and what it adds to a monster that already carries others.
 - **Answers:** whether it can kill, cancel, delay, rotate or move an intent (section 5.3 of the [core rules](../rules/core-rules.md#53-answers)), so the player can see which cards refund half a cooldown.
 - **Volley:** whether it is an Art or Call that can join a Volley.
 - **Drawback:** its keyword with the rule, and when it costs nothing (core rules section 5.8).
@@ -70,13 +69,12 @@ The card at full size, its category, cooldown, range and sockets, with each sock
 
 ### Dice
 
-The die's faces as icons, average pips and the odds of Essence, Star and Crack. Groups that use it with their cooldowns. **Related combos:** combos reachable from its Essence faces. Notes on Doubles and Jackpot chances for groups with two or more dice.
+The die as a 2 × 3 grid of its six face pictures, then average Force per face landed and the odds of Motion, Ward, Spring, its rare symbol and Blank. Each symbol links to its rule and basic use. Groups that use it with their cooldowns. Notes on weld (Doubles and Jackpot) chances for groups with two or more dice.
 
-### Elements and combos
+### Elements and statuses
 
 - One page per element: icon, colour and pattern, its status and duration, and the classes that use it.
-- A **combo grid** (primer statuses by detonator elements, as in [elements](../rules/elements.md#combo-grid)) with the 13 combos. Known combos show their name and icon; Locked ones show a silhouette. Selecting a cell opens the combo.
-- Each combo entry: the primer and the detonator, the effect, a short looping clip of it, and the cards and dice that can set it up, grouped by class.
+- A **statuses page**: the 8 monster statuses side by side, each with its icon, the one thing it does, its stack limit and decay, so a party can plan which to layer. Statuses never interact, so there is no grid of pairs.
 
 ### Enemies and telegraphs
 

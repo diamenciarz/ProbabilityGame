@@ -16,9 +16,9 @@ Six beats, about 6 min 25 s at the 4 s Bell (7 min 34 s at 5 s). Shared rules, a
 ## Beat 1: The Sluice Dice (dice group)
 
 - **Board:** yard. The hero starts 2 hexes from the west wall.
-- **Hand and dice:** deck Open the Sluice ×6. Tray empty. The first Sluice roll, at 1 s, is loaded: Motion (Brine die), Rust, Motion (Cog).
+- **Hand and dice:** deck Open the Sluice ×6. Tray empty. The first Sluice roll, at 1 s, is loaded: Motion (Copper die), `force x1`, Motion (Cog).
 - **Enemies:** Bell 0: 2 Drowned Citizens in a row 2 and 3 hexes east, on Old Habits (Swing, line of 2, then Backhand). Bell 5: 2 more, the same way.
-- **Opening card:** *Sluice dice.* "Your Sluice rolls Brine, Rust and Motion every 5 seconds by itself. Motion adds 1 to a push." Prompt: "Feed Motion to the Sluice: push 2."
+- **Opening card:** *Sluice dice.* "Your Sluice rolls Force, Motion and Ward every 5 seconds by itself. Motion adds 1 to a push." Prompt: "Feed Motion to the Sluice: push 2."
 - **Mid card** (first push of 2): *Knockdown.* "Pushed 2 hexes, a walker falls and its attack is cancelled."
 - **Success:** 3 knockdowns, then every monster is down.
 - **Failure:** Downed, or Bell 16.
@@ -49,10 +49,10 @@ Six beats, about 6 min 25 s at the 4 s Bell (7 min 34 s at 5 s). Shared rules, a
 ## Beat 4: High Water (combo: dice modify cards)
 
 - **Board:** quay. The hero starts in the middle row.
-- **Hand and dice:** deck High Water, then Open the Sluice ×5. The first Sluice roll is loaded: Pips 4 (Brine die), Rust, Ward.
+- **Hand and dice:** deck High Water, then Open the Sluice ×5. The first Sluice roll is loaded: `force x2` (Copper die), `force x1`, Ward.
 - **Enemies:** Bell 0: 3 Drowned Citizens and a Toll-Taker 4 hexes north. At Bell 1 they walk south towards the hero, onto the bank hexes.
-- **Opening card:** *High Water.* "Flood street beside the canal; walkers on it are swept in. A Pips 4 floods 5 hexes, not 3." Prompt: "Wait for the bank, then flood five."
-- **Mid card** (first aim of High Water): *Exhaust.* "High Water rests your Brine die for its next roll. Strong cards always cost."
+- **Opening card:** *High Water.* "Flood street beside the canal; walkers on it are swept in. A face with two Force floods 5 hexes, not 3." Prompt: "Wait for the bank, then flood five."
+- **Mid card** (first aim of High Water): *Exhaust.* "High Water rests one Copper die for its next roll. Strong cards always cost."
 - **Success:** one High Water catches 3 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 22.
 - **Now or wait:** flooded at once, the bank is empty. After Bell 1 it holds four, and the 4 lasts until 9 s.

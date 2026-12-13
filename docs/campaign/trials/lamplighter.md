@@ -9,18 +9,18 @@ Six beats, about 6 min 33 s at the 4 s Bell (7 min 44 s at 5 s). Shared rules, a
 | 1 | The Wick | dice group | 8 | 51 s |
 | 2 | Along the Line | signature card | 10 | 59 s |
 | 3 | Lamp Network | trait | 11 | 63 s |
-| 4 | Limelight | combo | 11 | 63 s |
+| 4 | Flame and Glare | combo | 11 | 63 s |
 | 5 | Light in the Line | Answer | 9 | 55 s |
 | 6 | Lamplit Quay | final fight | 22 | 102 s |
 
 ## Beat 1: The Wick (dice group)
 
 - **Board:** yard, with one lamp already lit 4 hexes east of the hero (it lasts the whole beat).
-- **Hand and dice:** deck Arc the Wick ×6. Tray empty. The first Wick roll, at 1 s, is loaded: Pips 3, Gaslight, Pips 4 (the Copper die).
+- **Hand and dice:** deck Arc the Wick ×6. Tray empty. The first Wick roll, at 1 s, is loaded: `force x2`, `force x1`, `force x2` (the Fork die).
 - **Enemies:** Bell 0: 2 Spawnlings 2 hexes north of the hero–lamp line. At Bell 1 they step onto it. Bell 4: 2 more, the same way.
-- **Opening card:** *The Wick.* "Your Wick rolls three dice every 5 seconds by itself. Pips add damage; faces spoil after 8 seconds." Prompt: "Hold the 4 until they reach the line."
-- **Mid card** (first Arc with Pips): *Pips.* "Each Pips face adds its number. Big ones are worth waiting a few seconds for."
-- **Success:** 3 Spawnlings killed by Arcs carrying Pips (1 + 4 kills a Spawnling).
+- **Opening card:** *The Wick.* "Your Wick rolls three dice every 5 seconds by itself. Each Force adds 2 damage; faces spoil after 8 seconds." Prompt: "Hold the double piston until they reach the line."
+- **Mid card** (first Arc with Force): *Force.* "Each piston on the face adds 2. Faces with two are worth waiting a few seconds for."
+- **Success:** 3 Spawnlings killed by Arcs carrying Force (1 + 4 from a `force x2` face kills a Spawnling).
 - **Failure:** Downed, or Bell 16.
 - **Now or wait:** at 1 s the line is empty. The 4 lasts until 9 s, and the Spawnlings arrive at 4 s.
 
@@ -40,22 +40,22 @@ Six beats, about 6 min 33 s at the 4 s Bell (7 min 44 s at 5 s). Shared rules, a
 - **Board:** yard, no lamps.
 - **Hand and dice:** keepsake Light a Lamp; deck Arc the Wick ×6. The Wick rolls fair.
 - **Enemies:** Bell 0: 2 Drowned Citizens 4 hexes east. Bell 4: a Lamprey surfaces at the east edge (Barnacle 3).
-- **Opening card:** *Lamp Network.* "At every Bell, each monster beside one of your lamps is Exposed: its next hit takes +3." Prompt: "Light a lamp where they'll stand."
-- **Mid card** (first Exposed): *Cash it in.* "Exposed lasts until hit. Arc after the Bell, not before it."
-- **Success:** 3 hits that cash in Exposed, one of them breaking the Lamprey's shell.
+- **Opening card:** *Lamp Network.* "At every Bell, each monster beside one of your lamps is Exposed: its guards are off, so a shell or a parry stops nothing." Prompt: "Light a lamp where they'll stand."
+- **Mid card** (first Exposed): *Cash it in.* "Exposed lasts until the next Bell. Arc after the Bell, not before it."
+- **Success:** 3 hits on Exposed monsters that would have been guarded, one of them on the Lamprey through its shell.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** a lamp lit after the Bell waits a whole Bell to Expose anything. Light it before the Bell, Arc after it.
 
-## Beat 4: Limelight (combo: dice modify cards)
+## Beat 4: Flame and Glare (combo: dice modify cards)
 
 - **Board:** yard, with two lamps lit 4 hexes apart, the hero beside one of them.
-- **Hand and dice:** keepsake Light a Lamp; deck Pilot Flame, then Arc the Wick ×5. The first Wick roll after Pilot Flame is played is loaded: Gaslight, Gaslight, Steam.
-- **Enemies:** Bell 0: 2 Spawnlings and 2 Brinebloats between the lamps.
-- **Opening card:** *Limelight.* "Pilot Flame adds Pressure by your lamps each Bell. A Gaslight Arc on Pressure vents them: Limelight." Prompt: "Light the Flame, wait a Bell, Arc Gaslight."
-- **Mid card** (first Pressure stack): *Primed.* "The hint icon under Pressure shows Gaslight. That face is your detonator."
-- **Success:** one Arc fires Limelight on 2 or more monsters.
+- **Hand and dice:** keepsake Light a Lamp; deck Pilot Flame, then Arc the Wick ×5. The first Wick roll after Pilot Flame is played is loaded: Spring, `force x2` and `force x1, fork x1` (the Fork die).
+- **Enemies:** Bell 0: 2 Drowned Citizens and a Lamprey (Barnacle 3) surface between the lamps.
+- **Opening card:** *Flame and Glare.* "Pilot Flame is Steam: Pressure by your lamps each Bell; click the Spring in for a Bell more. Your lamps Expose what stands beside them, so their guards are off. Burn them and strip them, then Arc with Force." Prompt: "Light the Flame, wait a Bell, then Arc."
+- **Mid card** (first monster carrying both): *Both at once.* "Pressure keeps burning and Exposed keeps its guards down. Different statuses cover different things."
+- **Success:** one Arc carrying Force hits 2 or more monsters that carry both Pressure and Exposed.
 - **Failure:** Downed, or Bell 22.
-- **Now or wait:** an Arc before the Bell finds no Pressure and fires nothing; the Gaslight faces last 8 s, so the Arc goes just after the Bell.
+- **Now or wait:** an Arc before the Bell hits monsters that are not Exposed yet, and the Citizens parry it. After the Bell they are Exposed and steaming; the faces last 8 s, so the Arc goes just after it with the `force x2`.
 
 ## Beat 5: Light in the Line (Answer)
 
@@ -73,7 +73,7 @@ Six beats, about 6 min 33 s at the 4 s Bell (7 min 44 s at 5 s). Shared rules, a
 - **Deck (shuffled):** keepsake Light a Lamp; Arc the Wick ×3, Pilot Flame ×2.
 - **Enemies:** Bell 0: 2 Spawnlings and a Toll-Taker. Bell 3: 2 Brinebloats surface. Bell 7: a Drowned Citizen. Bell 11: a Toll-Taker and a Spawnling. 11 threat.
 - **Intro panel:** "Light the street, then let them walk into it."
-- **Success:** every monster down. **Gold:** a Limelight, and an Arc that hits 3 or more.
+- **Success:** every monster down. **Gold:** an Arc on 2 monsters carrying Pressure and Exposed at once, and an Arc that hits 3 or more.
 - **Failure:** Downed, or Bell 40.
 
 ## Heckles

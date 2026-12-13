@@ -11,14 +11,14 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | Folder | Class | Contents |
 | --- | --- | --- |
 | `data/rules/` | `RulesData` | `core_rules.tres`, the starting numbers from core rules section 16. |
-| `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12), including `plain_d6`, the equal-weight balance baseline. |
+| `data/symbols/` | `SymbolData` | The 9 face symbols, one file each, with their socket, basic use, card rule numbers and price. |
+| `data/dice/` | `DiceData` | Die types, every one a d6, including `plain`, the balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
 | `data/bags/` | `BagData` | Bags: the starter bag and bags given by rewards or story. |
 | `data/cards/` | `CardData` | Cards. |
 | `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its section 16.3 starter deck. |
 | `data/elements/` | `ElementData` | The 8 elements. |
 | `data/statuses/` | `StatusData` | Element statuses, other statuses and terrain. |
-| `data/combos/` | `ComboData` | Element combos. |
 | `data/moves/` | `MoveData` | Class Moves (core rules 3.1). |
 | `data/enemies/` | `EnemyData` | Monsters and elites. |
 | `data/guards/` | `GuardData` | Riposte and Barnacle guards (core rules 6.5). |
@@ -40,37 +40,67 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 `core/data/rules_data.gd`, stored as `data/rules/core_rules.tres`. One resource holds every global number, grouped in the inspector:
 
 - **Time**: `tick_rate` (30), `bell_seconds` (4.0), `half_bell_seconds`, intent delays in Bells (`standard_delay_bells`, `slow_delay_bells`, `snap_every_bells`), `step_cooldown_seconds` and `step_distance` (the step of a class with no Move of its own), `bot_aim_seconds`.
-- **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `star_pips`, `ward_tap`, `socket_ward`, Backlash numbers, Doubles and Jackpot rewards.
+- **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `socket_ward`, `blank_reroll_seconds` (0.5, the tumble of a waiting Blank), `jackpot_resets_per_bell` (1), `bright_count_min` (2, the count of one common symbol that makes a face bright) and `symbols` (the `SymbolData` list; every per-symbol number lives there, below).
 - **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent; `answer_main_bonus` (1), added once to a card's main number when the play hits, moves or shields a hex inside a live enemy telegraph (0 turns it off; the play then emits `ANSWER_TRIGGERED` once, with the hero, the card and one such hex, and that event is not in the state hash; `answer_eligible(hero, card)` is the read-only query the hand uses to glow a card while a telegraph is showing); `unanswered_chill_bells` (1) and `unanswered_chill_status` (`chilled`): an enemy telegraph that lands with no `ANSWER_TRIGGERED` on any of its hexes applies that status for that many Bells to every hero it hits, and one such play answers the telegraph for everyone it hits. The fight emits `TELEGRAPH_ANSWERED` once, the first time a telegraph becomes answered (the answering hero and that telegraph), and `CHILL_APPLIED` for each hero chilled (the hero and the duration in Bells). Neither event is in the state hash; `volley_window_seconds` (1.5) and `volley_percents` (100, 125, 175: damage and healing percent by position in a Volley, the last entry for every later card); the sim bot's play policies: `bot_batch_cards` and `bot_batch_telegraph_seconds` (batch), `bot_keep_ready` and `bot_keep_extra_from_hand` (keep1).
 - **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
 - **Fuse** (core rules 5.9, 16.10): `fuse_min_seconds` (1.5), `fuse_min_seconds_ally_risk` (2.5), `fuse_max_seconds` (6.0), `fuse_max_live_per_hero` (2), `fuse_socket_close_seconds` (1.0), `fuse_gutter_cooldown_percent` (50), `backfire_seconds` (3.0), `beat_seconds` (1.0), and `fuse_counts_for_attention_cap` (true: another hero's Fuse that would damage, push, pull or swap a hero counts as a telegraph on them).
 - **Pause**: `resume_countdown_seconds` (1.0).
-- **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers, `combo_detonation_damage` (2, dealt by every combo before its effect), `building_hp` (12, the HP of each building hex).
+- **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers, `building_hp` (12, the HP of each building hex).
 - **Dread** (core rules 6.4, 12.1): `stagger_seconds` (2.0), `brace_ward` (4), `brace_damage_percent` (50) and `dread_grips` (true: any card played inside a Dread intent grips the hero, whose Move must then end inside it); the Leviathan Surge: `surge_intent` (Slow Dread 7-hex flower, 8 damage), `surge_every_bells` (6) and `surge_from_fathom` (1).
 - **Butter** (core rules 8.1): `butter_bells` (3), `butter_max_hexes` (8 per hero; laying more melts the oldest), `skid_max_hexes` (5) and `skid_collision_damage` (2).
 - **Downed** (core rules 10): `bleed_out_bells` (3), `revive_seconds` (2.0), `revive_hp` (6), `ghost_satchel_cooldown_percent` (200), `ghost_gifts_per_ally_per_roll` (1, the most faces from one bag roll a Lantern Ghost may Gift to any one ally), `ghost_rekindle_hp_fraction` (0.5, the share of max HP a Lantern Ghost returns with when it rekindles at a wave's breather; after the fight a Ghost has 0 HP and gets the usual `fight_heal_percent` heal), `last_breath_hp` (8) and `last_breath_push` (1).
-- **Elements**: `elements`, `combos`, and `extra_statuses` (statuses not owned by an element).
+- **Elements**: `elements` and `extra_statuses` (statuses not owned by an element).
 - **Loud Bell** (Early Bell): `loud_bell_summon_damage` (2), added to every summon intent that resolves on a Loud Bell; statuses that grow at the Bell grow twice on it.
 - **Scaling**: threat budget (`base_threat` × (`threat_base` + `threat_per_player` × N)), monster cap (`monster_cap_base` + `monster_cap_per_player` × N), elite HP (`elite_hp_base`, `elite_hp_per_player`), `wellsprings_by_players`, solo HP and Last Breath, start threat and Surfacing timing.
 - **Fathom**: maximum level and per-level threat, HP, reward and intent damage steps.
 - **Routines** (core rules 6.6): `routine_tell_seconds` (0.6, how long the tell pose is held; converted with `seconds_to_ticks`), `routine_wait_bells` (2, a routine ends after its next step has waited this many Bells in a row for the attention cap), `attention_new_per_bell` (2) and `attention_live` (3). The cap applies when a routine step chooses its target. `close_hp_percent` (25): at or below this share of max HP, a monster's step (routine or not) is to the closest reachable hex, even when a longer attack already hits. `gloam_toll_warning_percent` (70): a step marked `toll_big_hit` warns for this percent of its normal telegraph and resolves on that tick. A routine step that increased the distance to the nearest hero is followed by a step that does not.
 
-Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `seconds_to_ticks(seconds)`.
+Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 
-## DiceData
+## SymbolData
 
-`core/data/dice_data.gd`, stored in `data/dice/`.
+`core/data/symbol_data.gd`, stored in `data/symbols/<id>.tres`. One file per symbol is the single table of what a face symbol does; `RulesData.symbols` lists them and `RulesData.symbol(id)` finds one. Rules text in [dice section 1.1](rules/dice.md#11-symbols).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id`, `display_name` | | Id and name. |
-| `faces` | `PackedStringArray` | One token per face, in face order. `"1"`–`"6"` are Pips, `"X"` is an Essence of the die's attuned element, and `"motion"`, `"ward"`, `"star"`, `"blank"`, `"crack"` are the other face categories. Any number of faces is allowed. |
-| `face_weights` | `PackedInt32Array` | Weight of each face, by index, as a whole number of 1 or more. Empty means every face weighs 1. A tuned die uses weights such as `2, 1, 1, 1, 1, 1` (the first face twice as likely as each other). Never percentages or decimals. |
+| `id`, `display_name` | `StringName`, `String` | Id used in `DiceData.faces`, and the name shown. |
+| `kind` | `Kind` | `COMMON`, `RARE` or `BLANK`. |
+| `socket` | `SocketData.Kind` | The socket it fills: `FORCE`, `MOTION`, `WARD`, `SPRING`, or `RARE` (the rare slot). `BLANK` fills none. |
+| `basic_use` | `BasicUse` | `CHARGE`, `STEP`, `COVER`, `WIND`, `HAUL`, `SPARK`, `STAND_IN`, `PICK` or `NONE`. |
+| `basic_amount` | `float` | Per count of the symbol: Charge +1 main number, Cover 2 Ward, Wind 1.0 s, Haul 1 hex, Spark 1 damage, Stand-in 3 Ward. 0 for Step and Pick. |
+| `basic_cap` | `int` | Most a basic use can bank: Charge 3. 0 means no cap. |
+| `basic_range` | `int` | Hexes from the hero: Haul 3, Spark 2, Stand-in 4, Pick 3. 0 for uses with no target. |
+| `card_amount` | `float` | Rare symbols in a card, per count: Hook 1 hex pulled, Fork 50 (percent of the first damage, rounded up), Poppet 3 Ward. 0 for Key and the commons (a card's own socket says what a common gives). |
+| `card_range` | `int` | Rare symbols in a card: Fork 2 (hexes from the first unit hit to the echo target). 0 otherwise. |
+| `price` | `float` | Value budget price per count ([dice section 3.1](rules/dice.md#31-value-budget)): `force` 2.4, `motion` 1.0, `ward` 0.5, `spring` 1.0, `hook` 2.0, `fork` 2.0, `poppet` 1.5, `key` 1.5, `blank` 0. |
+| `icon` | `Texture2D` | The face icon (art guide section 9.1). |
+
+| `id` | Kind | Socket | Basic use | Basic numbers | Card numbers |
+| --- | --- | --- | --- | --- | --- |
+| `force` | common | `FORCE` | `CHARGE` | amount 1, cap 3 | from the card's socket |
+| `motion` | common | `MOTION` | `STEP` | none | from the card's socket |
+| `ward` | common | `WARD` | `COVER` | amount 2 | from the card's socket |
+| `spring` | common | `SPRING` | `WIND` | amount 1.0 s | from the card's socket |
+| `hook` | rare | `RARE` | `HAUL` | amount 1, range 3 | amount 1 |
+| `fork` | rare | `RARE` | `SPARK` | amount 1, range 2 | amount 50%, range 2 |
+| `poppet` | rare | `RARE` | `STAND_IN` | amount 3, range 4 | amount 3 |
+| `key` | rare | `RARE` | `PICK` | range 3 | none |
+| `blank` | blank | none | `NONE` | none | none |
+
+## DiceData
+
+`core/data/dice_data.gd`, stored in `data/dice/`. Every die is a d6: exactly six faces, each equally likely.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id`, `display_name` | | Id and themed name. |
+| `faces` | `Array[Dictionary]` | Exactly 6 entries, in face order. Each maps symbol ids to counts, written in [dice](rules/dice.md#3-tuned-dice) as `force x2` or `force x1, fork x1` and stored as `{"force": 2}` or `{"force": 1, "fork": 1}`. A Blank is `{"blank": 1}`. Symbol ids are `force`, `motion`, `ward`, `spring`, `hook`, `fork`, `poppet`, `key` and `blank` ([dice section 1.1](rules/dice.md#11-symbols)). A face has at most one rare symbol, always with a common one. |
+| `material` | `StringName` | Body material for art and sound (`iron`, `brass`, `copper`, `bone`, `moonstone`, `coin`). |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` draws a face with the simulation RNG. Empty weights, or every weight 1, draw uniformly with the same call as a die of that many faces. Any other weights draw a whole number below the total and walk the faces until the draw falls on one. `pip_range()` returns the lowest and highest Pips on the die. Re-faced dice are ordinary `faces` lists, such as `["2", "3", "4", "5", "6", "6"]`. The value budget is computed from `faces` and `face_weights`, not stored ([dice](rules/dice.md#31-value-budget)).
+`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `force_range()` returns the lowest and highest `force` count among the die's faces that carry Force; Flip turns a face with n Force into one with (lowest + highest − n) Force (core rules 5.7). `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). The value budget is computed from `faces`, not stored ([dice](rules/dice.md#31-value-budget)).
 
-Shipped dice: Bent Coin d2, Cog d4, Brass d6, Plain d6, Copper d8, Witchbone d10, Moon d12. Plain d6 (`data/dice/plain_d6.tres`, id `plain_d6`) is the balance baseline: faces `1` `2` `3` `4` `5` `6` with equal weights. It is not in any class loadout.
+Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`, `clockwork`, and the rare dice `grapnel`, `fork`, `poppet` and `lockpick`; their faces are in [dice section 3](rules/dice.md#3-tuned-dice). `plain` (`data/dice/plain.tres`: `force x1` three times, `force x2` twice, `force x3` once) is the balance baseline and is not in any class loadout.
 
 ## DiceGroupData
 
@@ -79,8 +109,8 @@ Shipped dice: Bent Coin d2, Cog d4, Brass d6, Plain d6, Copper d8, Witchbone d10
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `dice` | `Array[DiceData]` | Dice rolled together. |
-| `attunements` | `Array[StringName]` | Element of each die's Essence faces, by index. |
 | `cooldown_seconds` | `float` | Group cooldown after a roll. Dice groups keep their own timers; cards do not share them. |
+| `colour`, `pattern` | `StringName` | The class group's default look ([art guide 24](art-audio-guide.md#24-dice-bags)). |
 
 ## BagData
 
@@ -88,13 +118,14 @@ Shipped dice: Bent Coin d2, Cog d4, Brass d6, Plain d6, Copper d8, Witchbone d10
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id`, `display_name` | | Id and name. `display_name` is the player's name for the bag, or a generated one. |
+| `id` | `StringName` | Id. |
+| `name` | `String` | The player's name for the bag, asked for when the bag joins a loadout ([menus](ui/menus.md#naming-a-bag)); starts as a generated name. Shown wherever the bag appears. |
 | `dice` | `Array[DiceData]` | 1 to 3 dice, by reference. |
-| `attunements` | `Array[StringName]` | Element of each die's Essence faces, by index. |
-| `style` | `int` | Index of the bag's colour and pattern pair on the HUD. |
+| `colour` | `StringName` | The bag's colour id (`soot`, `russet`, `ochre`, `mustard`, `moss`, `woad`, `prussian`, `mulberry`). The bag and all its dice are drawn in it. |
+| `pattern` | `StringName` | The bag's pattern id (`checks`, `stripes`, `chevrons`, `dots`, `waves`, `diamonds`, `crosshatch`, `scales`). The bag and all its dice carry it. |
 | `wear` | `int` | Cosmetic wear level, raised over a run. |
 
-The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0) and `face_prices` (by face token) follow the exact price table ([dice](rules/dice.md#31-value-budget)). `match_price_factor` (7.2) is only a quick estimate of that table. `jackpot_resets_per_bell` (1) caps Jackpot resets per bag.
+The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0), `SymbolData.price` and `blank_factor` (the factor by Blank count, 0 to 4) follow the price table ([dice](rules/dice.md#31-value-budget)); a face's price is the sum of its symbols' prices × counts, and a die in a bag of 2 or 3 adds Σ P(f)² × price(f) over its bright faces. When a bag joins a loadout, its `colour` and `pattern` start as the first look that differs in both parts from every other group the hero carries; in a fight, a group whose look an earlier group in the party has is drawn with a free pattern (art guide 24.1).
 
 ## CardData
 
@@ -111,11 +142,12 @@ The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seco
 | `second_monster` | `bool` | `UNIT` cards: also target the monster nearest the chosen one within `range_hexes` of the player (lowest id on a tie). The card cannot be played without one (Binding Contract). |
 | `gauge_min` | `int` | Gauge needed to play. |
 | `effects` | `Array[EffectData]` | What the card does. |
+| `elements` | `Array[StringName]` | The element the card applies, printed on its banner; empty for a card with none. With two, the player picks one at play (Ladle Lob: Milk or Cheese). The element's status lands on every unit hit, unless a socket ties it (below). Each must be one of the class's elements. |
 | `sockets` | `Array[SocketData]` | Dice sockets; how dice modify the card. |
 | `rite_status` | `StatusData` | Rites: the status the Rite applies while it runs. |
 | `duration_bells` | `int` | Rites: how many Bells it runs. |
 | `summon` | `SummonData` | The unit or object placed (Calls, or a Rite such as Simmer, which then lasts while its object stands). |
-| `options` | `PackedStringArray` | Choices made when playing (Adjust the Odds: `flip`, `reroll`, `gift`). The play command's `option` picks one; effects with a matching `option` apply. |
+| `options` | `PackedStringArray` | Choices made when playing (Adjust the Odds: `flip`, `set`, `gift`). The play command's `option` picks one; effects with a matching `option` apply. |
 | `drawbacks` | `Array[DrawbackData]` | Drawback keywords (core rules 5.8), at most 2. |
 | `fuse_seconds` | `float` | Fuse N (core rules 5.9): the card's `effects` resolve this long after the play. 0 means at once. Any effect kind can be fused: damage, healing, Ward, Rind, push, pull, swap, statuses, summons. |
 | `fuse_anchor` | `FuseAnchor` | `SET` (the aimed hexes stay fixed), `CARRIED` (the area moves with the player, keeping its aimed direction) or `CLUNG` (the effect follows one unit). A `UNIT` or `ALLY_OR_SELF` card with a Fuse is always `CLUNG`. Ignored when `fuse_seconds` is 0. |
@@ -131,26 +163,23 @@ The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seco
 
 | Field | Meaning |
 | --- | --- |
-| `kind` | `PIPS`, `ESSENCE`, `MOTION`, `WARD`, `ANY`, `STAR` or `CRACK`. |
-| `element` | Required element for an `ESSENCE` socket (empty means any). |
+| `kind` | `FORCE`, `MOTION`, `WARD`, `SPRING`, `ANY` or `RARE`. A face fits a socket when it carries that symbol; `ANY` takes any face but a Blank and lists what each symbol gives; `RARE` is the card's one rare slot and takes a face with a rare symbol, which gives that symbol's card effect (core rules 5.5). |
 | `required` | The card cannot be played without filling it. |
-| `min_pips` | Lowest Pips accepted. |
+| `min_force` | Lowest Force accepted on the face ("[F] 2+" is 2). |
 | `open` | Fuse cards: a flag on the socket. Faces filled at play are locked in. The sim does not accept a face after the play. |
+| `apply_element` | The card's element lands only when this socket is filled ("**Milk**, [W]: Lulled"). |
 | `charge` | An `open` socket the Fuse needs: empty when it closes, the Fuse gutters (no effects, no fused drawbacks) and the slot unlocks at `fuse_gutter_cooldown_percent` of the cooldown from the play. At most one per card. |
-| `add_pips_to_damage` | Pips add to the card's damage. |
-| `apply_face_element` | The face's element is applied to targets. |
+| `damage_per_force` | Damage added per Force on the face (2 for "+2 per Force"). |
 | `bonus_push`, `bonus_area`, `bonus_bells`, `bonus_summon_hp` | Bonuses when filled. |
-| `bonus_tosses` | Extra coin tosses, keeping the best (Double or Nothing). |
+| `bonus_tosses` | Extra coin tosses, keeping the best (Double or Nothing's [S]). |
 | `bonus_bump_stacks` | Extra stacks of the placed object's Bump status (Rusted Lock Gate). |
 | `rotation_up_to` | Raises a chosen rotation's limit to at least this many steps. |
 | `rite_status_override` | A different Rite status when filled. |
 | `effects` | Extra effects when filled. |
 
-Elements from several `apply_face_element` sockets land in socket order, so a primer then its detonator fires the combo from one card (Ladle Lob) and the other order fizzles.
-
 ### DrawbackData
 
-`core/data/drawback_data.gd`, embedded in cards and Moves: `kind`, `amount`, `fuse_seconds` and, for Exhaust, `element`. Recoil and Kick are paid after the card resolves; the others as it is played. A drawback with `fuse_seconds` above 0 is paid that long after the play instead, judged where things stand then (core rules 5.9); a Kick keeps the direction it had at play. A Fuse that gutters or is snuffed does not pay its fused drawbacks.
+`core/data/drawback_data.gd`, embedded in cards and Moves: `kind`, `amount`, `fuse_seconds` and, for Exhaust, `die_index`. Recoil and Kick are paid after the card resolves; the others as it is played. A drawback with `fuse_seconds` above 0 is paid that long after the play instead, judged where things stand then (core rules 5.9); a Kick keeps the direction it had at play. A Fuse that gutters or is snuffed does not pay its fused drawbacks.
 
 | Kind | Effect |
 | --- | --- |
@@ -158,7 +187,7 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 | `JAM` | The next hand slot to the right (the last slot jams the first) is locked for at least `amount` seconds; its card stays. A Move's Jam falls on the first slot. |
 | `ENRAGE` | Each monster the card hits gains `amount` on its next intent to resolve. A cancelled intent clears it. |
 | `RECOIL` | The player takes `amount` damage; Ward and Rind absorb it, including Ward the card itself gave. |
-| `EXHAUST` | The class group's die attuned to `element` sits out that group's next roll. |
+| `EXHAUST` | The class group's die at `die_index` sits out that group's next roll. |
 | `CORRUPTION` | The player's gauge rises by `amount`. |
 | `KICK` | The player is pushed `amount` hexes directly away from the target: back along a line card's direction, or away from the unit or hex it was aimed at. Bump and canal rules apply. |
 | `BACKFIRE` | `fuse_seconds` after the play (the rules' `backfire_seconds` when 0), the player and every unit adjacent to them take `amount` damage, allies included. |
@@ -167,7 +196,7 @@ Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its
 
 ### EffectData
 
-`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER`, `EARLY_BELL`, `DOUBLE_OR_NOTHING`, `FLOOD`, `GAUGE_ADD`, `MOVE_SUMMONS`, `ADD_WARD_FACE` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), `option` (the effect applies only when the player chose that option of the card) and `requires_elements` (the effect applies only when a filled Essence socket or a socketed element is one of these, as for Ladle Lob's butter). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped, and `backlash` with `backlash_cap_per_bell` for Backlash HP the caster takes per Crack (Adjust the Odds: 1 HP, at most 2 per Bell). Fuse extras: `SWAP_WITH_PLAYER` (the player and the target trade hexes and telegraph places), `HASTEN` with `group` `hand_locked` (every locked hand slot), `on_beat_only` (the effect applies only when it resolves within the rules' `beat_seconds` after a Bell), `per_star_damage` and `max_stars` (damage per Star in the player's Tray when the effect resolves), `direction_from_play` (a push keeps the board direction chosen at play). There is no anchored status.
+`core/data/effect_data.gd`, embedded in cards, sockets and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER`, `EARLY_BELL`, `DOUBLE_OR_NOTHING`, `FLOOD`, `GAUGE_ADD`, `MOVE_SUMMONS`, `ADD_WARD_FACE` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), `option` (the effect applies only when the player chose that option of the card) and `requires_elements` (the effect applies only when the element chosen for the card at play is one of these). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_faces` (`force x2` faces added to the player's Tray if it hits a monster). `FLIP_FACE` and `SET_FACE` change one Tray face (dice section 5). Fuse extras: `SWAP_WITH_PLAYER` (the player and the target trade hexes and telegraph places), `HASTEN` with `group` `hand_locked` (every locked hand slot), `on_beat_only` (the effect applies only when it resolves within the rules' `beat_seconds` after a Bell), `per_bright_damage` and `max_bright` (damage per bright face in the player's Tray when the effect resolves), `direction_from_play` (a push keeps the board direction chosen at play). There is no anchored status.
 
 ## ClassData
 
@@ -185,10 +214,7 @@ Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its
 | `redirect_self_percent` | `int` | When this class redirects an aimed intent and no other monster stands in that aim, the maker takes this percent of the monster damage, rounded down (`damage * percent / 100`, the Brace rule). The Notary's is 50. 0 leaves a miss. |
 | `redirect_ward` | `int` | Ward gained each time this class redirects an aimed intent. It lasts until the next Bell. 0 means off. The Notary's is 3. |
 | `redirect_heal` | `int` | HP healed when an intent this class redirected resolves. 0 means off. The Notary's is 4. |
-| `crack_debt` | `bool` | Cracks stay in the Tray. `crack_debt_hp` and `crack_debt_time` choose which parts of Backlash still apply. |
-| `crack_debt_hp` | `bool` | With `crack_debt`, a Crack still deals Backlash HP. |
-| `crack_debt_time` | `bool` | With `crack_debt`, a Crack still adds the Backlash cooldown. |
-| `crack_interest_self` | `int` | HP lost at every Bell for each Crack still in the Tray. 0 means off. The Underwriter's is 1. |
+| `blank_interest` | `bool` | A Blank of this hero's dice that rerolls lands with +1 of its face's first symbol (Interest, the Underwriter's trait). |
 | `resonance_seconds` | `float` | Seconds removed from the Satchel cooldown at every Bell (Resonance). 0 means the trait is off. |
 | `hand_size` | `int` | Number of hand slots (4–6). |
 | `keepsakes` | `Array[CardData]` | Up to 2 cards that always return to their own slot. |
@@ -205,7 +231,7 @@ Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its
 | `range_hexes` | Main reach. A filled socket's `bonus_area` adds to it (for `JUMP` and `CROOK` it adds to `anchor_range` instead). |
 | `fallback_range_hexes` | Reach by any free path when the verb's condition is not met: no anchor summon in reach, off the beat, or on the street for a swim. |
 | `cooldown_seconds` | The Move clock (hero group `move`). |
-| `cost_elements`, `cost_any_face`, `cost_star` | The Move costs one Essence face of these elements, or any face but a Blank. A Star pays only when the player picks it (`cost_any_face` also takes a Star when no other face is left). |
+| `cost_symbol`, `cost_any_face` | The Move costs one face carrying this symbol (`motion` or `ward`), or any face but a Blank. |
 | `fallback_drawbacks` | Paid when the Move has a face cost and no face pays, or when the verb falls back. |
 | `drawbacks` | Paid on every Move (Lock Swim's Jam, Drag Under's Corruption). |
 | `gauge_cost`, `hp_cost_if_gauge_short` | Gauge points spent, or this much HP when the gauge is short (Steam Dash). |
@@ -218,7 +244,7 @@ Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its
 | `path_damage`, `path_status`, `path_status_stacks` | Hits every unit on the path, allies included, as a hero's card hit (Duet applies, allies take the friendly share). |
 | `strike_damage`, `strike_damage_per_hex`, `strike_damage_percent`, `strike_status` | `RIDE`: the struck unit takes (base + per hex rolled) × percent / 100 and gains the status. |
 | `landing_status` | `SINK`: may surface beside a unit with this status, and each such unit beside the landing hex gains 1 stack. |
-| `sockets` | Sockets as on cards. Auto-fill never spends a Star on a Move. A socket's `effects` land on every unit the Move hits; `waives_move_cost` skips the anchor cost and `drawbacks`. |
+| `sockets` | Sockets as on cards, filled with the same select, add and fire flow. A socket's `effects` land on every unit the Move hits; `waives_move_cost` skips the anchor cost and `drawbacks`. |
 
 | Verb | Shape |
 | --- | --- |
@@ -230,21 +256,21 @@ Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its
 | `DASH` | A straight line through units, ending on a free hex. |
 | `RIDE` | An adjacent anchor rolls away from you until it would hit a unit, wall or water, or reaches its range; you end on the hex behind it. |
 | `CROOK` | Trade hexes with one of your anchors. |
-| `LEAP` | Any free hex within reach. Unless a Star paid, a coin toss on tails lands on a random free hex beside it. |
+| `LEAP` | Any free hex within reach. Unless a Motion face paid, a coin toss on tails lands on a random free hex beside it. |
 | `SINK` | A free hex within reach that is canal, beside the canal, or beside a unit with `landing_status`. |
 
-A tapped Motion face makes the Move at once: it ignores the Move clock and pays instead of the cost.
+A Motion face clicked with no card selected (Step) makes the Move at once: it ignores the Move clock, pays instead of the cost and fills the Move's [M] socket.
 
 ### GaugeData
 
-`core/data/gauge_data.gd`: `max_value`, gain per damage taken and per Crack, Crack handling flags, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets; `at_max_melts_butter` also melts butter on the hero's hex and the six adjacent hexes, which is Overheat), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit, hitting anyone (the nearest enemy, and never hitting allies, when the intent has `spares_allies`), cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points. `drain_at` and `drain_hp` (both 0 when off) take `drain_hp` HP at every Bell while the hero can act and the gauge is at or above `drain_at` (Corruption at 4 drains 1).
+`core/data/gauge_data.gd`: `max_value`, gain per damage taken, and what happens when the gauge is full: either damage (`at_max_adjacent_damage`, `at_max_self_damage`, then the gauge resets; `at_max_melts_butter` also melts butter on the hero's hex and the six adjacent hexes, which is Overheat), or `take_hold_intent` (Corruption: at the next Bell the hero declares that intent towards the nearest unit, hitting anyone (the nearest enemy, and never hitting allies, when the intent has `spares_allies`), cannot act until it resolves, and the gauge then returns to 0). `arts_damage_per` adds 1 damage to the hero's Arts for every that many points. `drain_at` and `drain_hp` (both 0 when off) take `drain_hp` HP at every Bell while the hero can act and the gauge is at or above `drain_at` (Corruption at 4 drains 1).
 
-## Elements, statuses and combos
+## Elements and statuses
 
-- **ElementData** (`data/elements/`): `status` (the status the element applies), `ally_heal` and `ally_rind` (the effect on an ally hero instead).
-- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell (doubled on a Loud Bell), `bursts_on_end` (the unit bursts its Proving when this status runs out: Blooming), `canal_heal_bonus` (extra `heal_per_bell` in or beside the canal), and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction (`reduction_skips_self` leaves Overheat, Recoil and Backlash unreduced; `ally_guard_range` redirects that much from another hero within range onto the holder), cooldown speed (a negative `cooldown_speed_percent` slows cooldowns; Chilled is −50 for 1 Bell), heal per Bell, damage dealt bonus and terrain rules. Statuses on a player can also change their summons (`summon_radius_bonus` and `summon_extra_status` for lamps, the `flock_*` fields for Flocking: summons beside enough of their own kind ignore Bumps and attack harder), add a status to every unit their cards damage (`hits_apply_status`), or heal them when a unit with a given status dies nearby (`heal_on_death_of`). `shares_damage` binds the two units a Rite applies it to: damage dealt to one is dealt to the other, without chains (Binding Contract). Each flag is documented in the script.
+- **ElementData** (`data/elements/`): `status` (the status the element applies to monsters; elements never affect heroes or summons).
+- **StatusData** (`data/statuses/`): `element`, `harmful`, `duration_bells`, `max_stacks`, decay and growth per Bell (doubled on a Loud Bell), `bursts_on_end` (the unit bursts its Proving when this status runs out: Blooming), `canal_heal_bonus` (extra `heal_per_bell` in or beside the canal), and behaviour flags such as extra damage taken, blocked healing or movement, next-hit bonus, venting, burst on death, intent delay or rotation, damage reduction (`reduction_skips_self` leaves Overheat and Recoil unreduced; `ally_guard_range` redirects that much from another hero within range onto the holder), cooldown speed (a negative `cooldown_speed_percent` slows cooldowns; Chilled is −50 for 1 Bell), heal per Bell, damage dealt bonus and terrain rules. Statuses on a player can also change their summons (`summon_radius_bonus` and `summon_extra_status` for lamps, the `flock_*` fields for Flocking: summons beside enough of their own kind ignore Bumps and attack harder), add a status to every unit their cards damage (`hits_apply_status`), or heal them when a unit with a given status dies nearby (`heal_on_death_of`). `shares_damage` binds the two units a Rite applies it to: damage dealt to one is dealt to the other, without chains (Binding Contract). Each flag is documented in the script.
 - **ElementData** also has `melts_butter` (heat: a hit of the element melts butter on the hex; Steam).
-- **ComboData** (`data/combos/`): `primer` (the element whose lasting status must be on the target), `detonator` (the element of the hit that fires it), `keeps` (statuses left after the combo) and `effects`. A detonator landing first just applies its status, and a primer landing after it fizzles (`COMBO_FIZZLED`).
+- Statuses never read or change each other: no status checks for another, and a monster carries any mix of them at once (core rules 13).
 
 ## Enemies, summons and encounters
 
@@ -257,7 +283,7 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 - **ExtraBellData** (embedded on a boss's `EnemyData.extra_bell`; core rules 2.3): an off-sync Bell that gives monsters extra turns. `id` (`gloam_bell`, also the key for its bell-heart art and toll sound), `display_name` ("Gloam Bell", shown in the Codex and the toll subtitle), `period_bells` (a fraction stored as `Vector2i(numerator, denominator)`: Old Gloam 8/3), `offset_bells` (0.5: the first toll comes this many Bells after the boss's first game Bell), `min_gap_seconds` (0.5: a toll that would land closer than this to a game Bell rings this long after that Bell instead; only that toll moves) and `min_warning_bells` (0.5: an intent is due only on a monster turn at least this long after it was declared; 0 turns the floor off). Toll *k* rings at the first Bell + `offset_bells` + *k* × `period_bells`, each converted to ticks from the start and rounded to the nearest tick, so tolls never drift (8/3 of a 4.0 s Bell is exactly 320 ticks). Both values are in Bells, so they scale with `bell_seconds` and game speed. The Gloam Bell runs in every phase and stops when the boss dies. A toll runs only Bell steps 3 and 7 (due monster intents resolve, then monsters move and declare and advance routine steps); hero-side clocks ignore it. `data/enemies/old_gloam.tres` does not carry `extra_bell` yet, so no fight runs the Gloam Bell today.
 - **BossAddsData** (embedded on a phase): `enemies`, `threat_percent` of the 1-player add budget, and either `every_bells` / `first_bell` / `batch` (the unscaled batch; Old Gloam's `toll_spawns` replaces it, so one player surfaces 1 Spawnling on Bells 3, 6, 9, …) or `surface_bells` (spread from the phase break). p is the players alive at fight start. One enemy type spends as many as its threat divides. Several types split the share into equal threat: the greatest total at most half the share that every type's threat divides. Threat that split does not spend rounds up to one Spawnling. The last phase that has adds receives whatever earlier phases did not take. That 1-player list is repeated once per player. At most `add_cap_base + add_cap_per_player × N` adds are alive at once (Old Gloam: 4 + 4N); the boss does not take one of those slots, and the ordinary monster cap does not cut the toll short. The rest stay queued until one dies. A toll larger than the open wells still surfaces on that Bell: the wells take the first adds and the rest take the nearest free hex. Adds in that fight reach the routine attention wait `attention_bells_sooner` Bells sooner. The boss's own routines do not. Toll rings and Clapper hits are the `PartyScaleData` tables: 1 / 2 / 3 / 4 concentric rings for p = 1 / 2 or 3 / 4 or 5 / 6, and each Clapper Swing hits ceil(p/2) heroes. Backswing stays one line. `seal_wellsprings` drops adds that have not surfaced.
 - **GuardData** (`data/guards/`): `kind` (`RIPOSTE` or `BARNACLE`). Riposte: `when` (`NO_HERO_IN_REACH`: taken at step 7 instead of an intent when no hero is in reach of the monster's intent after it moves; `AFTER_SNAP`: taken at the first Bell after its Snap resolves) and `parry_damage` (2). Barnacle: `shell` (shell points at spawn, or when a boss phase grants it), `reflect_damage` (1, for a hit the shell absorbs entirely) and `break_damage` (4, a single hit that breaks the whole shell). Pushes and pulls that move the monster, Bumps and skid collisions also break the shell. `riposte_unreached` (Drowned Citizen), `riposte_after_snap` (Bell-Jar Abbess and Old Gloam's last phase), `barnacle_3` (Lamprey), `barnacle_4` (Dredger) and `barnacle_6` (Old Gloam's Cracked phase).
-- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (Essence faces of the element socketed when the object was placed). Lamps use `bell_status_monsters` within `bell_status_radius` (applied after statuses tick, so it lasts to the next Bell) and `melts_butter_adjacent`. Objects can span 2 hexes with one HP pool (`span`), block lines (`blocks_lines`), hit adjacent monsters when placed (`land_damage_adjacent_monsters`; a lamp deals 1), and punish units bumped into them (`bump_extra_damage`, `bump_status`, `bump_status_stacks`). `on_death_faces` of kind `on_death_face` go to the owner's Tray when the summon is killed (once, even if it spans 2 hexes). Running out of Bells does not grant them, and a downed or ghost owner gains none. The tin lamb grants 1 Motion face.
+- **SummonData** (`data/summons/`): `max_hp`, `duration_bells`, `move`, `cap`, an optional `intent`, and for objects that tend allies each Bell `bell_heal_adjacent_allies` and `bell_faces_adjacent_heroes` (faces given each Bell, such as Simmer's 1 Ward face). Lamps use `bell_status_monsters` within `bell_status_radius` (applied after statuses tick, so it lasts to the next Bell) and `melts_butter_adjacent`. Objects can span 2 hexes with one HP pool (`span`), block lines (`blocks_lines`), hit adjacent monsters when placed (`land_damage_adjacent_monsters`; a lamp deals 1), and punish units bumped into them (`bump_extra_damage`, `bump_status`, `bump_status_stacks`). `on_death_faces` of kind `on_death_face` go to the owner's Tray when the summon is killed (once, even if it spans 2 hexes). Running out of Bells does not grant them, and a downed or ghost owner gains none. The tin lamb grants 1 Motion face.
 - **EncounterData** (`data/encounters/`): `enemies` with matching `counts`, `elite` and `elites_by_players` (elites by player count, each replacing its threat in the mix), and the `arenas` it can use. `exact_mix`, when set, keeps `counts` as the 1-player mix and scales them only by the party threat multiplier and Fathom, instead of filling the standard threat budget. Campaign tides set it. `max_bells` is the opening wave's bell cap, counted from Bell 0; 0 means no cap. `next_waves` is an array of `WaveData` fought in the same battle after the opening mix. A one-wave fight (the standard encounter, a boss, a test with no later wave) leaves both empty. A boss fight sets `boss` and `add_threat_percent` instead of the mix: the boss is on the board at Bell 0. That percent of the 1-player threat (Fathom applied, the party threat curve not applied) is spent on the adds named by its phases, and the resulting list is repeated once per player. `sim_runner` selects one with `--encounter id`.
 - **WaveData** (`wave_data.gd`): one later wave at 1 player and Fathom 0. `id`, `max_bells` (bells from the Bell that wave surfaces; 0 means no cap), `enemies` and `counts`. Counts scale like an exact-mix encounter. The wave is shuffled with the fight RNG when its breather starts.
 - **ArenaData** (`data/arenas/`): `radius`, and hex lists for `canal`, `walls`, `buildings`, `wellsprings`, `hero_spawns` and `monster_spawns`. A hex in `buildings` is a building even if it is also listed as a wall. Each building hex blocks movement and lines and starts the fight at `building_hp`. The three Lockhaven arenas each list a line of 3 building hexes on the rim behind the hero spawns. Each Night 1 fight arena does the same on the north rim: Lamp Quay and Brewer's Steps at (0, −4), (1, −4) and (2, −4); Tallow Lock at (0, −5), (1, −5) and (2, −5); the Sunken Steps at (0, −6), (1, −6) and (2, −6). Tallow Lock's gate is a wall along r = 0 from q = −5 to q = 5 except the street hex (0, 0). South of that row, one street hex has at least three adjacent monster spawns that are also street: the dry basin.
@@ -279,7 +305,7 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 | `TideData` | `tide_data.gd` | One wave of a node, at 1 player: `enemy_ids`, `counts`, `threat`, `max_bells`, `lesson`. `max_bells` is bells from the Bell that wave surfaces before the next wave is due; 0 means no cap. The node's tides become one fight: the first tide is the opening mix, and each later tide is a `WaveData` on `EncounterData.next_waves`. |
 | `RewardPoolData` | `reward_pool_data.gd` | `bands`, `relics`, `etchings`. |
 | `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards, Satchel dice, etchings and relics are offered, and how many of each. |
-| `RelicData` | `relic_data.gd` | `effect` (`volley_window_seconds`, `answer_ward_face`, `turnabout_stars`, `first_crack_star`, `bump_bonus`, `duet_bonus`), `amount` or `seconds`, `party_only`. The fight copies the run's relics onto its hero. `volley_window_seconds` replaces the Volley window. The other hooks apply to that hero (`RelicEffects`; Ward faces and Turnabout Stars through the effect handlers). |
+| `RelicData` | `relic_data.gd` | `effect` (`volley_window_seconds`, `answer_ward_face`, `turnabout_faces`, `first_blank_force`, `bump_bonus`, `duet_bonus`), `amount` or `seconds`, `party_only`. The fight copies the run's relics onto its hero. `volley_window_seconds` replaces the Volley window. The other hooks apply to that hero (`RelicEffects`; Ward faces and Turnabout Stars through the effect handlers). |
 | `EtchingData` | `etching_data.gd` | `remove_faces`, `add_face`, `allowed_dice` (empty means any Satchel die). |
 | `StorySequenceData` | `story_sequence_data.gd` | Intro, approach or outro. `panels` are `StoryPanelData` (`picture`, `caption`). |
 

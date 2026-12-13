@@ -1,6 +1,28 @@
 # Fight HUD
 
-The fight HUD is the layer over the board: the hero panel, the Bell bar, a flat table along the bottom, and the hint line. The card hand sits on the table. Each dice group has its own tray beside the cards, and the Tray of rolled faces sits between them. Keys 1 and 2 roll the trays. Cards use Z X C V B N. The table is described in [the table HUD](../design/ui-table.md). The HUD shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
+The fight HUD is the layer over the board: the hero panel, the Bell bar, a flat table along the bottom, and the hint line. The card hand sits on the table. Each dice group has its own tray beside the cards, and the Tray of rolled faces sits between them. Dice groups roll themselves; with a card selected, Space adds a face from the class group and Q to Y from bags 1 to 6. Cards use the number keys 1 to 9. The table is described in [the table HUD](../design/ui-table.md). The HUD shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
+
+## Dice, bags and playing a card
+
+- **Class dice group:** its dice are drawn on their tray, each a d6 body in the group's colour and pattern showing the landed face. A die with a waiting Blank shows the dashed ring.
+- **Bags:** in combat each bag is shown **by its name only**, on its tag, in its colour and pattern (the same look as its dice), with its key letter (Q to Y) small on the tag. Hovering over a bag shows its dice as 2 × 3 grids of face pictures, the faces it landed this roll outlined. A waiting Blank shows as a dashed ring beside the name.
+- **Tray:** the rolled faces, each with its draining ring and its group's edge colour.
+- **Playing a card** ([core rules 5.5](../rules/core-rules.md#55-sockets-dice-modify-cards)): click a card or press its key to select it. Its sockets open above it and the faces that fit light up. Click faces (or press a dice group's key) to add them; click a filled socket to take a face back. The card's numbers, drawback preview and Answer mark update as faces go in. Fire with the card's Fire button or its key again. Right-click or Esc cancels and returns the faces.
+- **Basic uses:** with no card selected, clicking a face uses its symbol's basic use ([dice section 1.1](../rules/dice.md#11-symbols)). Hovering shows the basic-use icon and what it would do, greyed when it would do nothing.
+- **Bag names** appear in tooltips and hint lines wherever a face or a reload is mentioned ("Nan's Lucky Socks is reloading").
+
+## Projectiles
+
+Projectiles ([projectiles](../rules/projectiles.md)) are drawn on the board, not in the HUD layer, but the HUD reads them the same way it reads intents. The art and sounds are in the [art and audio guide](../art-audio-guide.md#28-projectiles).
+
+- **A declared Shoot** is an Aimed telegraph: the shooter's tether, the muzzle hex, and the path line of every shot it will fire to the end of its range, with the order badge, step pips and the damage number on the first unit each path would hit. A recoil shows as a short grey arrow behind the shooter.
+- **A projectile in flight** shows its body facing along its line, its path line ahead of it (Aimed orange chevrons for a monster's shot, the player's colour with their shape mark for a hero's), its front hex filled with a ring that fills to the next step and pulses in the last 0.5 s, and an **impact marker** on the first unit on its path: a crosshair, the damage number and one pip per step left. A hero it would hit gets the Hostile red double outline. The marker moves at once when a unit steps in or out of the path.
+- **Clash stars** mark the hex or hex edge where two paths meet on the same step if nothing changes. While a launching card is aimed, its own preview path, impact marker and clash stars update live, and an Answer mark shows when its shot would take a monster shot off a hero.
+- **Move and push previews:** a Move whose landing hex is a front hex, or a push arrow (a monster's or a hero's) that ends in one, draws a red ring on that hex. A landing hex anywhere else on a path shows the pips of the shot that would reach it.
+- **Holding:** a projectile on its grace step (a hero was pushed or pulled into its front hex by a monster, or pulled there by an ally) shows its ring paused and the front hex striped, for that step only.
+- **Off screen:** if the view does not show a projectile whose path reaches a hero, a pointer in the shot's colour sits on the screen edge towards it, with the pips.
+- **Callouts:** "Shot down!" when a hero's shot clashes with a monster's, and the usual Turnabout callout when a monster's shot hits a monster.
+- **Counts:** the hint line names a hero's live shots when they try to play a third launching card ("Two shots already in the air").
 
 ## Bell bar
 

@@ -1,18 +1,18 @@
-"""Class Trials art: intro cards, party progress strip, spectator frame, emotes and emote sounds
-(docs/art-audio-guide.md, "Class Trials"; scripts in docs/campaign/trials/, flow in docs/campaign/onboarding.md).
+"""Road at Dusk art: intro cards, party progress strip, spectator frame, emotes and emote sounds
+(docs/art-audio-guide.md, "The Road at Dusk"; scripts in docs/campaign/road-at-dusk/, flow in docs/campaign/onboarding.md).
 
 Run: python3 tools/art/gen_class_trials.py   (needs numpy and Pillow; writes SVG sources to /tmp and rasterises
 them with node tools/art/render_batch.js, which needs Playwright and Chromium. Set BB_RENDERER=/path/to/other.js to
 use another script that takes the same jobs file, for example one that launches the system Chrome.)
 
 Writes, all PNG at 2x unless noted:
-  assets/ui/trials/intro_card_<class>.png     brass and parchment card per class: portrait, name, tagline, six beats   1920 x 1080
+  assets/ui/trials/intro_card_<class>.png     brass and parchment card per class: portrait, name, tagline, five beats   1920 x 1080
   assets/ui/trials/pip_{done,current,upcoming}.png   one beat pip each                                              32 x 32
   assets/ui/trials/strip_frame.png            the strip's backdrop bar, nine-patch                                    256 x 112
   assets/ui/trials/chip_frame_{1..6}.png      one player's chip: colour band, shape mark, icon window, plates          624 x 112
   assets/ui/trials/chip_badge_{1..6}.png      the collapsed chip: ring in the player colour with the shape mark          96 x 96
-  assets/ui/trials/finished_flourish.png      brass laurel and star for a chip whose trial is done                    256 x 128
-  assets/ui/trials/watch_eye.png              the eye on a trainee's chip (with the watcher count beside it)            48 x 32
+  assets/ui/trials/finished_flourish.png      brass laurel and star for a chip whose road is done                    256 x 128
+  assets/ui/trials/watch_eye.png              the eye on a walker's chip (with the watcher count beside it)            48 x 32
   assets/ui/trials/spectator_frame.png        watching border, nine-patch                                             256 x 256
   assets/ui/trials/spectator_banner.png       "Watching <name>" plate with an eye                                     560 x 96
   assets/ui/trials/emote_ring.png             white ring to tint with the watcher's ring colour                        128 x 128
@@ -20,7 +20,7 @@ Writes, all PNG at 2x unless noted:
   assets/sfx/emote/emote_<id>.wav             eight short sounds, each under 0.3 s
   docs/art/mockups/class_trials.png           preview of all of it                                                   1920 x 1080
 
-Texts on the cards come from docs/campaign/trials/*.md (class name, tagline, the six beats), so a changed script
+Texts on the cards come from docs/campaign/road-at-dusk/*.md (class name, tagline, the five Across Town beats), so a changed script
 gives a changed card on the next run. Everything else comes from fixed numbers and seeds, so reruns give identical files.
 """
 from __future__ import annotations
@@ -45,15 +45,15 @@ SR = 44100
 TMP = Path("/tmp/bb_trials")
 OUT = ROOT / "assets/ui/trials"
 SFX_OUT = ROOT / "assets/sfx/emote"
-TRIAL_DOCS = ROOT / "docs/campaign/trials"
+TRIAL_DOCS = ROOT / "docs/campaign/road-at-dusk"
 
 CLASS_FILES = {
     "kitchen_witch": "kitchen-witch", "lamplighter": "lamplighter", "lockkeeper": "lockkeeper",
     "notary_of_the_deep": "notary-of-the-deep", "bellringer": "bellringer", "stoker": "stoker", "affineur": "affineur",
     "scrap_shepherd": "scrap-shepherd", "underwriter": "underwriter", "the_half_drowned": "the-half-drowned",
 }
-# Beat kinds as the scripts name them (README, section 1), in the label this card prints.
-KIND_LABEL = {"dice group": "Dice group", "signature card": "Signature card", "trait": "Trait", "combo": "Combo",
+# Beat kinds as the scripts name them (README, section 2), in the label this card prints.
+KIND_LABEL = {"dice group and move": "Dice and Move", "dice group": "Dice group", "signature card": "Signature card", "trait": "Trait", "combo": "Combo",
               "answer": "Answer", "final fight": "Final fight"}
 
 CARD_W, CARD_H = 1920, 1080
@@ -148,12 +148,12 @@ def punch_hole(svg: str, w: int, h: int, cx: float, cy: float, r: float) -> str:
 
 def read_script(slug: str) -> dict:
     text = (TRIAL_DOCS / f"{slug}.md").read_text()
-    name = re.search(r"^# (.+?) trial$", text, re.M).group(1)  # type: ignore[union-attr]
+    name = re.search(r"^# (.+?): the road at dusk$", text, re.M).group(1)  # type: ignore[union-attr]
     tag = re.search(r'^\*"(.+)"\*$', text, re.M).group(1)  # type: ignore[union-attr]
     beats = []
     for m in re.finditer(r"^\| (\d) \| (.+?) \| (.+?) \| (\d+) \| (\d+) s \|$", text, re.M):
         beats.append((int(m.group(1)), m.group(2), m.group(3)))
-    assert [b[0] for b in beats] == [1, 2, 3, 4, 5, 6], f"{slug}: expected six beats, got {beats}"
+    assert [b[0] for b in beats] == [1, 2, 3, 4, 5], f"{slug}: expected five beats, got {beats}"
     return {"name": name, "tagline": tag, "beats": beats}
 
 
@@ -213,7 +213,7 @@ def intro_card_svg(cls: str, info: dict) -> str:
     # sealed top: small bell over the arch
     # right column
     x0, xr = 800, 1800
-    b.append(text_path(CINZEL_B, "CLASS TRIAL", x0, 150, 38, BRASS_DARK, tracking=10))
+    b.append(text_path(CINZEL_B, "THE ROAD AT DUSK", x0, 150, 38, BRASS_DARK, tracking=10))
     name = info["name"].upper()
     size = 100.0
     while width(CINZEL, name, size, 3) > xr - x0 and size > 40:
@@ -231,13 +231,13 @@ def intro_card_svg(cls: str, info: dict) -> str:
     ty = ly + 70
     for i, ln in enumerate(lines):
         b.append(text_path(ATK, ln, x0, ty + i * 52, tsize, "#4B3A22"))
-    # the six beats
+    # the five beats
     hy = 560
-    b.append(text_path(CINZEL_B, "THE SIX BEATS", x0, hy, 30, BRASS_DARK, tracking=6))
+    b.append(text_path(CINZEL_B, "ACROSS TOWN", x0, hy, 30, BRASS_DARK, tracking=6))
     b.append(f'<path d="M {x0} {hy + 16} L {xr} {hy + 16}" stroke="{rgba(BRASS_DARK, 0.5)}" stroke-width="2"/>')
     for i, (num, title, kind) in enumerate(info["beats"]):
         y = hy + 66 + i * 58
-        final = num == 6
+        final = num == 5
         cx, cy = x0 + 26, y - 10
         if final:
             star = LB.mark("star", cx, cy, 52, BRASS_LIGHT)
@@ -247,7 +247,7 @@ def intro_card_svg(cls: str, info: dict) -> str:
             b.append(text_path(CINZEL, str(num), cx, cy + 10, 28, INK, anchor="middle"))
         b.append(text_path(ATK_B, KIND_LABEL[kind.lower()].upper(), x0 + 76, y, 24, BRASS_DARK, tracking=2))
         b.append(text_path(ATK, title, x0 + 360, y, 36, "#2A1D0E"))
-    b.append(text_path(ATK, "About 7 minutes  -  you play it alone, on your own machine", x0, 985, 28, "#4B3A22"))
+    b.append(text_path(ATK, "About 5 minutes  -  you walk it alone, on your own machine", x0, 985, 28, "#4B3A22"))
     return svg_doc(w, h, "".join(b), defs)
 
 
@@ -726,8 +726,8 @@ def compose_preview() -> None:
     strip = Image.open(OUT / "strip_frame.png").convert("RGBA")
     nine(bg, strip, 0, 0, 1920, 56, 64, 112)
     pips = {s: half(Image.open(OUT / f"pip_{s}.png").convert("RGBA")) for s in ("done", "current", "upcoming")}
-    chips = [(1, "Stan", "kitchen_witch", 3, "Training"), (2, "Mira", "lamplighter", 6, "Done"),
-             (3, "Odo", "stoker", 1, "Explaining"), (4, "Wren", "notary_of_the_deep", 5, "Watching Odo")]
+    chips = [(1, "Stan", "kitchen_witch", 3, "Walking"), (2, "Mira", "lamplighter", 5, "Arrived"),
+             (3, "Odo", "stoker", 1, "Paused"), (4, "Wren", "notary_of_the_deep", 5, "Watching Odo")]
     for n, (slot, name, cls, cur, state) in enumerate(chips):
         x = 12 + n * 320
         chip = half(Image.open(OUT / f"chip_frame_{slot}.png").convert("RGBA"))
@@ -736,18 +736,18 @@ def compose_preview() -> None:
         bg.alpha_composite(chip, (x, 0))
         d = ImageDraw.Draw(bg)
         d.text((x + CHIP_NAME[0] // 2 + 2, 7), name, font=font(atk, 17), fill=BONE)
-        for i in range(6):
-            st = "done" if i + 1 < cur or state == "Done" else "current" if i + 1 == cur else "upcoming"
+        for i in range(5):
+            st = "done" if i + 1 < cur or state == "Arrived" else "current" if i + 1 == cur else "upcoming"
             bg.alpha_composite(pips[st], (x + CHIP_PIPS[0] // 2 + i * 19, 32))
         d.text((x + CHIP_STATE[0] // 2 + 4, 33), state, font=font(atk_r, 14), fill=BRASS_LIGHT)
-        if state == "Training":
+        if state == "Walking":
             bg.alpha_composite(half(Image.open(OUT / "watch_eye.png").convert("RGBA")), (x + CHIP_EYE[0] // 2, CHIP_EYE[1] // 2))
             d.text((x + CHIP_EYE[0] // 2 + 26, 8), "2", font=font(atk, 13), fill=BONE)
     d.text((12, 66), "PARTY PROGRESS STRIP", font=font(cin, 22, 700), fill=BRASS_LIGHT)
     bg.alpha_composite(half(Image.open(OUT / "chip_badge_2.png").convert("RGBA"), 0.5), (330, 64))
     d.text((384, 70), "collapsed chip while an intent is near", font=font(atk_r, 16), fill=TEXT_DIM)
     bg.alpha_composite(half(Image.open(OUT / "finished_flourish.png").convert("RGBA"), 0.5), (700, 54))
-    d.text((836, 78), "finished flourish: pops over a chip when its trial is done", font=font(atk_r, 16), fill=TEXT_DIM)
+    d.text((836, 78), "finished flourish: pops over a chip when its road is done", font=font(atk_r, 16), fill=TEXT_DIM)
 
     # spectator view
     vx, vy, vw, vh = 40, 130, 1000, 560
@@ -772,7 +772,7 @@ def compose_preview() -> None:
     card = half(Image.open(OUT / "intro_card_kitchen_witch.png").convert("RGBA"), 0.5).resize((800, 450), Image.LANCZOS)
     bg.alpha_composite(card, (1080, 130))
     d = ImageDraw.Draw(bg)
-    d.text((1080, 590), "CLASS TRIAL INTRO CARD  (10 classes)", font=font(cin, 22, 700), fill=BRASS_LIGHT)
+    d.text((1080, 590), "ROAD INTRO CARD  (10 classes)", font=font(cin, 22, 700), fill=BRASS_LIGHT)
 
     # emotes
     d.text((40, 752), "EMOTES  (cheers: round, warm  ·  heckles: spiked, green)", font=font(cin, 22, 700), fill=BRASS_LIGHT)
@@ -855,7 +855,7 @@ def main() -> None:
     for eid, buf in ((e, SOUNDS[e]()) for e, _l, _k in EMOTES):
         write_wav(SFX_OUT / f"emote_{eid}.wav", buf)
     compose_preview()
-    print("class trial assets written")
+    print("road at dusk assets written")
 
 
 if __name__ == "__main__":

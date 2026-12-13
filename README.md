@@ -66,7 +66,7 @@ Two ways to play:
 | Play a card | Click its slot or press **1** to **5** (the Stoker has 4 slots). Cards that need a target then wait for a click on a highlighted hex; right-click cancels. |
 | Roll dice | **Q** class dice, **E** Satchel (or click the group) |
 | Move | **Shift** (or the Move button), then click a highlighted hex |
-| Tap a face | Click a Motion face to Move with it; click a Ward or Star face for Ward; right-click a Star to Move with it |
+| Tap a face | Click a Motion face to Move with it; click a Ward face for Ward |
 | Inspect | Hover a card, a dice group or a face for its tooltip; click a unit for its HP and intent |
 | Pause | **Esc** or **P** (Esc first cancels aiming). Resume counts down 1 s before the clock runs again. |
 
@@ -100,7 +100,6 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 - **Drawbacks** are all in the core, and the aiming preview shows what each would cost before you commit (core rules 5.8).
 - **Enemies**: the Bell-Jar Abbess uses a Slow Dread flower and Riposte after her Snap; the Dredger uses Dread Undertow and Barnacle 4; the Drowned Citizen uses Riposte when no hero is in reach; the Lamprey uses Barnacle 3.
 - **Sockets** are filled by the core's auto-fill rule (core rules 5.3); the faces a card will use are ringed in the Tray while you aim. Picking faces by hand is not in the slice.
-- A **Star** clicked in the Tray is tapped as Ward; right-click it to Move with it.
 
 ## Run the tests
 

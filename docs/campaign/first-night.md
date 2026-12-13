@@ -3,7 +3,7 @@
 Night 1 of the campaign, and the first 20 minutes a new player spends in Bell & Brine. This document has three parts:
 
 1. **[Game feel](#1-game-feel)**: how every hit, card, roll and kill looks and sounds. It applies to every fight, not only Night 1, and builds on the VFX and audio rules in the [art and audio guide](../art-audio-guide.md) (sections 8 and 11).
-2. **[Onboarding in Night 1](#2-onboarding)**: how the Night 1 fights practise the game by play, one idea per tide, with short edge hints that can be skipped. The Class Trials that teach each class before the campaign, played by the whole party in parallel, and the pause-and-explain rules are in [onboarding](onboarding.md).
+2. **[Onboarding in Night 1](#2-onboarding)**: how the Night 1 fights practise the game by play, one idea per tide, with short edge hints that can be skipped. The Road at Dusk, each hero's walk from work to the meeting spot that teaches their hero before the night, walked by the whole party in parallel, is in [onboarding](onboarding.md).
 3. **[The Night 1 arc](#3-the-night-1-arc)**: the story intro, the canal district map, three fights and a boss, the reward pick between fights, and the hook for Night 2.
 
 Rules and numbers referenced here are in [core rules](../rules/core-rules.md), [elements](../rules/elements.md) and the [class overview](../classes/overview.md). The new enemies and the boss are listed with the reference monsters in core rules sections 9.1 and 16.6; their full behaviour is in section 3.5 below. Every table is laid out so that it maps onto a data resource, one row per entry.
@@ -30,8 +30,8 @@ Hit-stop freezes the **sprites and particles** of the units involved for a few f
 |---|---|---|---|
 | Hit for 1 to 3 damage | none | 0 | everyone |
 | Hit for 4 to 5 damage | target | 30 | everyone |
-| Hit for 6+ damage, a Vent, a Bump of 2+, a skid collision | target and hitter | 50 | everyone |
-| Combo detonation | target | 60 | everyone |
+| Hit for 6+ damage, a Proving burst, a Bump of 2+, a skid collision | target and hitter | 50 | everyone |
+| A third different status lands on one monster | target | 60 | everyone |
 | Volley ×1.75 card (3rd and later) | target and hitter | 60 | everyone |
 | Kill of a standard monster (threat 2+) | target | 40 | everyone |
 | Kill of an elite | target and killer | 80 | everyone |
@@ -51,7 +51,7 @@ These tiers are the art guide's budget (section 8) with the events that trigger 
 |---|---|---|---|
 | 0 | 0 | 0 | Any event caused by another player; hits of 1 to 3 damage |
 | 1, light | 2 | 80 | Your hit of 4+; you take 1 to 4 damage; your skid collision or Bump |
-| 2, heavy | 5 | 150 | You take 5+ damage; your Vent; your combo; your kill of an elite; a Volley ×1.75 you play |
+| 2, heavy | 5 | 150 | You take 5+ damage; your Proving burst; your third status on one monster; your kill of an elite; a Volley ×1.75 you play |
 | 3, huge | 8 | 250 | Your Overheat; your Jackpot; a Dread intent or an elite or boss strike hits you; boss phase break (everyone) |
 
 - **Cap:** never more than 10 px or 300 ms. Overlapping shakes take the maximum amplitude and the latest end time, never the sum.
@@ -67,7 +67,7 @@ Damage numbers use the damage number scene with its three LabelSettings (art gui
 |---|---|---|---|---|
 | Plain | damage with no element | Bone `#E6E0D2` | 28 | none |
 | Element | damage from an element hit | element signature, Bone keyline for Ink, Rust and Ferment | 28 | the element icon before the number |
-| Boosted | a hit raised by Exposed, Corroded, Volley, Duet or a combo | Brass `#B08D46` | 36 | a small up chevron; Volley hits show "×1.25" or "×1.75" beside it |
+| Boosted | a hit raised by Corroded, Volley, Duet or an Answer | Brass `#B08D46` | 36 | a small up chevron; Volley hits show "×1.25" or "×1.75" beside it |
 | Heal | Milk heal, Simmer, revive | Milk `#FAF6E9` | 26 | a "+" sign; rises half as fast |
 | Absorbed | damage taken by Ward, Rind or a Barnacle shell | dim Bone `#8F897C` | 22 | shield, wedge or shell icon, and the absorbed amount in brackets |
 | Reflected | Riposte parry or a shell reflect hitting a hero | Hostile red `#E5484D` | 28 | a return arrow pointing at the hero |
@@ -78,7 +78,7 @@ Damage numbers use the damage number scene with its three LabelSettings (art gui
 
 **Merging:** hits on one unit within 250 ms of each other add into one number that counts up with a tick per step, and keep the style of the strongest hit (Boosted over Element over Plain). A Volley of three cards therefore reads as one number climbing to its total, with the ×1.75 tag.
 
-### 1.5 Pops: Volley, Duet, combos and big moments
+### 1.5 Pops: Volley, Duet, layered statuses and big moments
 
 A **pop** is a word or plate that bursts on screen for a moment. Pops escalate: the more a moment matters, the bigger it is, the more it adds, and the higher its sound. All pops use Cinzel at weight 700 (art guide section 13.2).
 
@@ -88,16 +88,16 @@ A **pop** is a word or plate that bursts on screen for a moment. Pops escalate: 
 | Duet | second hero's hit within 1.0 s | "DUET" with both players' ring marks either side | 30 | 700 | none | two bells a fifth apart, one per player |
 | Volley ×2 | 2nd card of a Volley | round brass plate "×2" on the target (art guide section 8) | 40 | while the window lasts | none | `volley_x2.wav` |
 | Volley ×3+ | 3rd and later card | toothed plate "×3", "×4" with Bone rays and Lamp glow | 52 | while the window lasts | 60 ms | `volley_x3.wav` |
-| Combo | detonator on a primed unit | the combo's name, letters split between its two element colours, with both icons | 48 | 900 | 60 ms | both elements' sounds merged, then the combo sting |
+| Layered | a third different status lands on one monster | "LAYERED" in Brass over the monster's pip row, each pip flaring in turn | 40 | 900 | 60 ms | one short note per status, rising, then the layer sting |
 | Turnabout | a monster's intent damages another monster | "TURNABOUT" in Brass with a curling arrow from the hitter to the victim | 40 | 900 | none | brass ratchet and a crowd "oh" from the city |
 | Doubles | two matching faces | "DOUBLES" from the Tray, a brass link between the two faces | 30 | 700 | none | two chimes |
 | Jackpot | three matching faces | "JACKPOT" from the Tray, faces flare gold, coins spill from the group frame | 56 | 1200 | 80 ms on the Tray | rising three-note fanfare and coin spill |
 | Overheat | Stoker Boiler reaches 10 | "OVERHEAT" in pale grey with steam jets around it | 52 | 900 | 50 ms | whistle into a vent blast |
 | Tide turned | last monster of a tide dies | "TIDE TURNED" across the top third of the screen | 44 | 1000 | none | the city Bell, one bright stroke |
 
-**Motion:** every pop scales up to 1.3× and settles at 1× (the combo word rule in art guide section 8); Volley plates keep their own 0.6× to 1.15× to 1× pop. The Answer stamp drops onto the existing half-cooldown notch on the ring (`cooldown_answer_mark.svg`).
+**Motion:** every pop scales up to 1.3× and settles at 1× (the pop word rule in art guide section 8); Volley plates keep their own 0.6× to 1.15× to 1× pop. The Answer stamp drops onto the existing half-cooldown notch on the ring (`cooldown_answer_mark.svg`).
 
-**Escalation:** pops caused by one player within 1.5 s form a **chain**. Each pop in a chain is 10% larger than the last and its sting is one semitone higher, up to +30% and +3 semitones. A chain ends 1.5 s after its last pop. So a Volley ×3 that fires a combo and turns a monster's attack (Volley, then combo, then Turnabout) climbs visibly and audibly, and that climb is the reward for planning it.
+**Escalation:** pops caused by one player within 1.5 s form a **chain**. Each pop in a chain is 10% larger than the last and its sting is one semitone higher, up to +30% and +3 semitones. A chain ends 1.5 s after its last pop. So a Volley ×3 that layers a third status and turns a monster's attack (Volley, then Layered, then Turnabout) climbs visibly and audibly, and that climb is the reward for planning it.
 
 **Stacking:** a player sees at most **3 pops of their own** at once, stacked upwards above the target, and at most **2 from other players** at 70% size. A new pop pushes out the oldest of the same owner. Pops never sit over a telegraph hex; they nudge upwards until they clear it.
 
@@ -126,17 +126,16 @@ Playing a card has three beats: **commit, travel, land**. The commit beat plays 
 
 | Moment | Look | Sound |
 |---|---|---|
-| Press | The dice group frame dips 4 px and its dice leap out towards the Tray in an arc, staggered 40 ms apart | A shake rattle in the dice's materials |
+| Roll | The dice group frame dips 4 px as its cooldown ends and its dice leap out towards the Tray in an arc, staggered 40 ms apart | A shake rattle in the dice's materials |
 | Tumble | Each die tumbles for 0.4 s (art guide section 9), bouncing once on the Tray floor | One landing knock per die, in its material: iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin |
 | Settle | Each face snaps upright, pops 1.0× to 1.12× to 1.0× in 100 ms, and its drain ring starts | A soft click per face |
-| Pips 5 to 6 | The pip face shines once | A brighter click |
-| Essence | The face glows in its element colour and its icon pulses | The element's short sound (art guide section 4.3) |
-| Star | A four-point sparkle | Bright chime |
-| Blank | The die greys and slides out | A dull wooden tap |
-| Crack | A Hostile red crack runs across the face; the group's timer bar visibly grows with a sliding notch (+1 s); a small red "−1" rises from the hero | Glass snap and a low thud |
-| Stoker's Crack | The crack's light pours into the Boiler gauge instead, needle jumps 2 | Glass snap into a kettle hiss |
-| Doubles | The two faces join with a brass link; "DOUBLES" pop; the bonus Star flies in | Two chimes |
-| Jackpot | The three faces flare gold; "JACKPOT" pop; the group frame refills at once with a spinning ratchet | Fanfare and coin spill (section 1.5) |
+| Force 3 | The three pistons pump once, in turn | A brighter click |
+| Rare symbol | The rare icon swings once (the hook casts, the fork rings, the poppet waves, the key turns) | Its own short sound |
+| Spring | The coil winds a quarter turn | A short wind-up click |
+| Blank | The die stays on its frame with a dashed ring that fills as the rest of the roll is spent | A dull wooden tap |
+| Blank rerolls | The waiting die hops and tumbles in place, then its face pops into the Tray | A soft single rattle |
+| Doubles | The two matching bright faces slide together and weld with a brass seam into one face; "DOUBLES" pop | Two chimes and a weld hiss |
+| Jackpot | The three faces flare gold and weld into one; "JACKPOT" pop; the group frame refills at once with a spinning ratchet | Fanfare and coin spill (section 1.5) |
 | Face expires | Its drain ring empties, the face shrinks and drifts down like ash | Faint paper rustle (only if no louder sound is playing) |
 
 ### 1.8 Telegraph readability checklist
@@ -181,9 +180,9 @@ Every monster intent, summon intent and boss attack must pass this list before i
 | 1 | 0.0 to 0.6 | The final kill plays at 0.5× speed on every screen; each camera eases 1.08× towards it. Music drops to the ambience layer. |
 | 2 | 0.6 to 1.2 | The city's Bell rings a full major chord, not the fight toll. The defended building's windows light, and the gas lamps around the arena relight one by one outwards from it. |
 | 3 | 1.2 to 2.4 | Saved citizens step out of their doorways; the canal settles flat and the fog thins. Each hero plays their class's victory idle (Stoker leans on the shovel; Kitchen Witch tastes from the ladle). |
-| 4 | 2.4 to 4.0 | Stat chips fly in from each hero's HUD panel: time, Answers, Volleys, Turnabouts, combos, and one **best moment** ("Volley ×1.75 for 14", "Turned the Lamprey into two Spawnlings"). Any player can press Continue from 1.2 s on; the host's Continue moves everyone on. |
+| 4 | 2.4 to 4.0 | Stat chips fly in from each hero's HUD panel: time, Answers, Volleys, Turnabouts, statuses layered, and one **best moment** ("Volley ×1.75 for 14", "Turned the Lamprey into two Spawnlings"). Any player can press Continue from 1.2 s on; the host's Continue moves everyone on. |
 
-The best moment is chosen from the fight's events by a fixed priority: largest Volley total, then the longest chain (section 1.5), then the biggest Turnabout, then the biggest combo, then the most HP saved by one Answer.
+The best moment is chosen from the fight's events by a fixed priority: largest Volley total, then the longest chain (section 1.5), then the biggest Turnabout, then the most statuses on one monster, then the most HP saved by one Answer.
 
 ### 1.10 Sound layering and priority
 
@@ -233,14 +232,14 @@ The caps below are per screen, so each of six players always sees a readable fig
 
 ### 2.1 Principles
 
-Night 1 is the second onboarding layer, after the Class Trials ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the Class Trials). A player who has finished their class's trial plays Night 1 with few hints: the Basics already taught reading a telegraph, the Bell, Answers and friendly fire.
+Night 1 is the second onboarding layer, after the Road at Dusk ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the roads). A player who has walked their hero's road plays Night 1 with few hints: Out the Door already taught reading a telegraph, the Bell, Answers and friendly fire.
 
 - **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix, on that node's arena, makes one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
 - **Reward the right play, rather than punish the wrong one.** Players learn timing because Answers, Volleys and Turnabouts look and feel great (section 1), not because spamming loses. Night 1 runs at Fathom 0 with no Leviathan Surge, and its fights are smaller than the standard encounter, so a player who fires every card the moment it is ready still wins most fights. Some classes can do so all night (the Kitchen Witch's Butter Glide escapes every Dread area); the lessons hold for them because they are about earning more, not surviving.
 - **Short hints that retire.** A hint is at most 8 words, sits at the edge of the screen with a pointer to what it means, and never covers a telegraph. Each hint retires for good once the player has done the thing it teaches, so a quick learner sees almost none.
 - **Skippable at every level.** Settings, Gameplay has **Hints: All, New only (default), Off**. Holding the Codex key (F1, or Select) on a hint opens its Codex entry; tapping it dismisses it. A profile that has cleared Night 1 is offered **Skip lessons** in the lobby, which plays Night 1 with the standard tide mixes and no lesson hints.
 - **Co-op aware.** Hints are per player and local: each player sees only the hints their profile still needs, in their own view. Party lessons (friendly fire, Duets) need at least two heroes and show only then. Solo players learn friendly fire through their own drawbacks and bursts (tide 3a).
-- **Class lessons.** Each class has one class lesson (tide 3b) taught by its own hints, so a party of mixed classes each learns their own trick in the same tide. Only the starter classes, the Stoker and the Kitchen Witch, have lessons written so far; other classes add theirs as data when they are unlocked.
+- **Class lessons.** Each class has one class lesson (tide 3b) taught by its own hints, so a party of mixed classes each learns their own trick in the same tide. The Stoker's and the Kitchen Witch's lessons are written here; every other class adds its own as data.
 
 ### 2.2 The lesson map
 
@@ -283,7 +282,7 @@ A hint is data: one `HintData` resource per row. **Trigger** is the battle event
 |---|---|---|---|
 | `riposte` | your card is parried | "Crossed blades bounce hits. Move it instead." | the guard icon |
 | `barnacle` | a shell reflects 1 | "Shells: hit 4+ at once to crack." | the shell number |
-| `fizzle` | a combo fizzles | "Wrong order. Primer first, then detonator." | the primed unit's hint icons |
+| `dead_face` | a face expires while a card that could take it was ready | "Faces fade. Click one to use it on its own." | the faded face's basic-use icon |
 | `jam_paid` | a Jam locks a ready slot | "Jam costs nothing on a locked slot." | the jammed slot |
 | `kick_paid` | a Kick lands you in a telegraph | "Check where the Kick lands you." | the landing hex |
 | `stagger` | you are Staggered | "Staggered: everything slowed 2 s." | your hand |
@@ -302,7 +301,7 @@ A class with no lesson written plays tide 3b as a normal tide.
 | Pillar | How onboarding serves it | Risk | Guard |
 |---|---|---|---|
 | High dopamine | Every lesson ends in a loud success (Answer stamp, Volley ×3, Bloat chain, Turnabout, skid, Valve); hints retire the moment you succeed | Lessons feel like homework | One idea per tide, at most 8 words, never a pause |
-| Skill over spamming | Each lesson pays the planner more (half cooldowns, ×1.75, bigger bursts, free Stars) | Spam still wins Night 1, and the per-card simulation does not yet show firing on ready losing for every class at Fathom 1 (the Kitchen Witch's Butter Glide escapes every Dread area) | Onboarding never relies on spam losing: every lesson is a bigger reward for the planned play, so it holds whatever the anti-spam tuning becomes. Telemetry checks lesson success rates (section 3.9) |
+| Skill over spamming | Each lesson pays the planner more (half cooldowns, ×1.75, bigger bursts, Turnabout faces) | Spam still wins Night 1, and the per-card simulation does not yet show firing on ready losing for every class at Fathom 1 (the Kitchen Witch's Butter Glide escapes every Dread area) | Onboarding never relies on spam losing: every lesson is a bigger reward for the planned play, so it holds whatever the anti-spam tuning becomes. Telemetry checks lesson success rates (section 3.9) |
 | Readable telegraphs | Tide 1a is a single shape on a quiet board; each tide adds one new shape | Too much new on the board at once | Each tide introduces at most one new monster |
 | Co-op 1 to 6 | Hints are local; party lessons wait for a party; class lessons run side by side | A veteran waiting on a new player | Hints never pause; Skip lessons for veterans; per-player hint settings |
 
@@ -312,17 +311,17 @@ A class with no lesson written plays tide 3b as a normal tide.
 
 ### 3.1 Story intro
 
-The intro plays after class select and before the map: five painted panels with captions, about 45 s, skippable with the back button (held for 1 s), with subtitles always on. Panels pan slowly; the Bell tolls on a 5 s rhythm under the music throughout.
+The intro plays after the lobby and before the map: five painted panels with captions, about 45 s, turned by the party's vote ([story pages](../ui/menus.md#story-pages)), with subtitles always on. Panels pan slowly; the Bell tolls on a 5 s rhythm under the music throughout.
 
 | Panel | Picture | Caption |
 |---|---|---|
 | 1 | Lockhaven at dusk from the bell tower: locks, chimneys, gas lamps coming on along the canals | "Lockhaven runs on salt, steam and cheese. And on the Bell." |
-| 2 | The great Bell in its tower, its keeper winding the clockwork that strikes it | "Every four seconds it rings. Every four seconds, the city is still ours." |
+| 2 | The great Bell in its tower, its keeper winding the clockwork that strikes it | "Every five seconds it rings. Every five seconds, the city is still ours." |
 | 3 | Night on a quay: the canal surface bulges; wet, jointed shapes crawl up the steps | "At night, things climb out of the canals. They come between the strokes." |
 | 4 | A lock-toll collector in his booth, black water running from his eyes, still counting coins | "They call to us. Some of us answer. We bring those ones home." |
 | 5 | The heroes on a bridge, lamps lit, tools in hand: the starter classes chosen in the lobby | "Tonight the Bell in the Tallow Reach rang wrong. Go and find out why." |
 
-Panel 5 is assembled from the party's chosen classes (each class supplies one painted pose), so every party sees itself.
+Panel 5 is assembled from the party's chosen classes (each class supplies one painted pose), so every party sees itself. When anyone in the party has a road to walk, panels 1 to 4 play before the roads and panel 5 plays when the whole party has arrived on the bridge, the First Night's meeting spot ([onboarding](onboarding.md#3-together-on-the-road)).
 
 ### 3.2 The Tallow Reach: the map
 
@@ -350,7 +349,7 @@ flowchart LR
 - The Tallow Lock gate is a wall along r = 0 from q = −5 to q = 5 except the street hex (0, 0). That hex is the 1-hex lane. South of the gate the dry basin is street: one street hex there has at least three adjacent monster spawns that are also street. Toll-Takers cannot stand on water, so the cut they cross is that street graph.
 - A lost fight can be retried at once (core rules section 10); after a loss the lobby offers Steady Clock or Gentle Fire for the retry, with their reward change shown.
 
-**Timeline of a first Night 1** (a new player, solo or in a small party):
+**Timeline of a first Night 1** (a new player, solo or in a small party). A first road adds about 9 minutes between the story intro's fourth and fifth panels ([onboarding](onboarding.md)); the timeline leaves it out:
 
 | Minute | What happens |
 |---|---|
@@ -360,7 +359,7 @@ flowchart LR
 | 2:45 to 4:15 | Fight 1, room clear, reward (cards only) |
 | 4:15 to 6:15 | Fight 2, room clear, reward (cards or dice) |
 | 6:15 to 7:30 | Workshop at the Chandlery |
-| 7:30 to 9:45 | Fight 3, room clear, reward (cards, dice or relic) |
+| 7:30 to 9:45 | Fight 3, room clear, reward (cards or dice) |
 | 9:45 to 10:15 | Boss approach: one painted panel and the wrong Bell's toll |
 | 10:15 to 13:00 | Boss fight |
 | 13:00 to 14:30 | Outro and the Night 2 hook |
@@ -395,7 +394,7 @@ Two monsters, both built from intent fields. Brinebloat uses `EnemyData.start_st
 | **Brinebloat** | Canal-born, small | 6 | 1 | 1 | Aimed, 1 adjacent hex, 2 damage | none | Spawns with Proving 2 (it grows +1 each Bell to 6 and bursts on death for its stacks on every adjacent unit, as Proving always does) |
 | **Toll-Taker** | Corrupted citizen (not Canal-born) | 8 | 2 | 1 | Aimed, line of 4, 4 damage, push 1 | none | Its line hits every unit in it, monsters included |
 
-**Brinebloat.** *A drowned thing swollen with canal gas and something that is still fermenting. It wobbles towards warmth.* It is the timing lesson in one body: killed at once it bursts for 2 on whatever is next to it, often you; left alone it swells to 6 and becomes a bomb you can steer into its friends with a push, a skid or a Turnabout. It also feeds Ferment combos (Pickling, Souring, Sepia Bloom, Spirit Flare), so a Kitchen Witch who Sours one early learns combos too. It is Canal-born, so a push into the canal lets it swim; the burst lands on whoever is standing next to it when it dies.
+**Brinebloat.** *A drowned thing swollen with canal gas and something that is still fermenting. It wobbles towards warmth.* It is the timing lesson in one body: killed at once it bursts for 2 on whatever is next to it, often you; left alone it swells to 6 and becomes a bomb you can steer into its friends with a push, a skid or a Turnabout. Its Proving stacks sit beside any other status, so a party that Curdles it in place and Salts its neighbours learns layering on it too. It is Canal-born, so a push into the canal lets it swim; the burst lands on whoever is standing next to it when it dies.
 
 **Toll-Taker.** *Collected the toll at the Tallow Lock for thirty years. Still does. The fee has gone up.* A hunched man in a sodden coat with a long brass toll-pole, coins dripping from his pockets. His line of 4 is the longest Aimed shape on Night 1 and he walks slowly, so his line nearly always passes through other monsters: the natural teacher for Turnabouts. He has no guard, so hitting him is never wrong; turning him is just better. Beating him brings him home (section 1.9).
 
@@ -465,66 +464,45 @@ After every won fight each hero makes **one** pick on their own screen (menus, R
 |---|---|---|
 | Fight 1 | 1 of 3 cards, or skip | cards |
 | Fight 2 | 1 of 3 cards, or 1 of 2 dice rewards, or skip | cards, dice |
-| Fight 3 | 1 of 3 cards, or 1 of 2 dice rewards, or 1 of 2 relics, or skip | cards, dice, relics |
-| From Night 2 | all three kinds after every fight | cards, dice, relics |
+| Fight 3 | 1 of 3 cards, or 1 of 2 dice rewards, or skip | cards, dice |
+| From Night 2 | both kinds after every fight | cards, dice |
 
-- **Cards:** as core rules section 16.3 (1 of 3 from the unlocked pool, with the Party combo tag).
-- **Dice rewards** are either a Satchel die (as section 16.3) or a **face etching**: replace one face of one Satchel die for the rest of the night. The screen shows the die's faces before and after and its face odds.
-- **Relics** are small passive rules that last the rest of the night. A hero holds at most 3 relics; relics reset with the deck at the start of each night.
+- **Cards:** as core rules section 16.3 (1 of 3 from the unlocked pool, with the New status tag).
+- **Dice rewards** are either a new bag, generated on the Night 1 score curve ([dice section 8](../rules/dice.md#8-bag-generation-and-rarity)), or a **face etching**: replace one face of one die in one of the hero's bags for the rest of the night. The screen shows the die's faces before and after and its face odds.
 
 | Etching | Face removed | Face added | Allowed on |
 |---|---|---|---|
-| Brass rivet | Pips 1 | Pips 3 | Cog d4, Brass d6, Copper d8, Moon d12 |
-| Class ink | Pips 1 or a Blank | one Essence of your class's first element | Cog d4, Brass d6 |
-| Ward plate | a Blank or Pips 1 | Ward | any Satchel die |
-| Mended crack | a Crack | Blank | any Satchel die |
-| Lucky notch | Pips 2 | Motion | Cog d4, Brass d6 |
-
-Night 1's relic pool (later nights add more through Renown unlocks):
-
-| Relic | Flavour | Effect | Teaches |
-|---|---|---|---|
-| **Brass Metronome** | A ringer's practice metronome, still ticking. | Your Volley window is 2.0 s instead of 1.5 s. | Volleys |
-| **Salt Pouch** | Every lock-keeper carries one. | Each Answer you make puts a Ward face in your Tray. | Answers, bracing |
-| **Toll Coin** | Taken back from a Toll-Taker, still warm. | Turnabouts give you 2 Stars instead of 1 (the cap of 2 per Bell stays). | Enemy-on-enemy |
-| **Chipped Teacup** | Nobody knows why this works. | The first Crack you roll each fight becomes a Star. | Dice |
-| **Lock Wedge** | A wooden wedge from the Tallow Lock gates. | Bumps you cause deal +1 damage to both units. | Pushes |
-| **Mess Tin** | Dented from a hundred shared suppers. | Duets you complete deal +3 instead of +2. Offered only in a party. | Co-op |
-
-The hero who holds the relic is the only one it changes. Salt Pouch adds its `amount` of Ward faces to that hero's Tray on each Answer; those faces expire with the Tray. Toll Coin grants its `amount` of Stars on a Turnabout, and that hero still gains at most `turnabout_max_per_bell` Turnabout Stars in one Bell. A Turnabout with no Stars left to give does not fire. Chipped Teacup turns the first `amount` Cracks that hero rolls each fight into Stars, including a Blank that this hero treats as a Crack. Those faces take no Backlash and grant no gauge. Lock Wedge adds its `amount` to a Bump that hero is credited for, once on each unit that Bump damages. A wall Bump damages only the mover. A stop at the canal edge is not a Bump, and neither is a skid. Mess Tin replaces `duet_bonus` with its `amount` on a Duet that hero completes (the second hit).
-
-| Relic data field | Meaning |
-|---|---|
-| `id`, `display_name`, `flavour` | as for cards |
-| `effect` | one rules hook and its value (`volley_window_seconds`, `answer_ward_face`, `turnabout_stars`, `first_crack_star`, `bump_bonus`, `duet_bonus`) |
-| `party_only` | offered only with 2+ heroes |
-| `unlock` | Renown unlock id, or none for the Night 1 pool |
+| Brass rivet | `force x1` | `force x2` | Cog, Brass, Copper, Moon |
+| Ward plate | a Blank or `force x1` | `ward x1` | any die in a bag |
+| Filled gap | a Blank | `force x1` | any die in a bag with 2+ Blanks |
+| Lucky notch | `force x1` | `motion x1` or `spring x1` | Cog, Brass |
 
 The **Workshop at the Chandlery** follows fight 2 (core rules section 16.3: remove or upgrade one card). Night 1 has no second Workshop: the night ends with the boss.
 
 ### 3.7 Outro and the Night 2 hook
 
-After the boss's room clear, three panels, about 30 s, skippable:
+After the boss's room clear, four panels, about 40 s, turned by the party's vote as the intro is:
 
 | Panel | Picture | Caption |
 |---|---|---|
 | 1 | The basin, calm; the party pulls the drowned bell-ringer out of the water, alive and coughing | "The ringer kept the old Bell once. Nobody knows how long he was down there." |
 | 2 | The ringer, wrapped in a blanket, pointing upriver to the brewery chimneys | "'I wasn't ringing it,' he says. 'I was trying to stop it. It was answering something.'" |
 | 3 | Far upriver in the Brewery Wharves, a second dark ring opens in the water, and on a rooftop a hooded figure with a tentacle arm watches | "Somewhere upriver, another bell has started to ring." |
+| 4 | On Lamp Quay, a woman in a patched apron behind a gate of scrap, her clockwork lambs bleating round the party's feet | "'They kept the little ones off my yard all night,' says the Scrap Shepherd. 'Upriver, is it? Me and the girls are coming.'" |
 
-- **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster, and the Leviathan Surge begins when the party plays at Fathom 1 or higher.
+- **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster, and the Leviathan Surge begins when the party plays at Fathom 1 or higher. Its story and boss idea are in [Nights 2 to 5](nights-2-5.md); the endless mode is [the Long Night](long-night.md).
 - The hooded figure is the Half-Drowned, seen before they are playable; the Codex gains a Seen entry for them (menus, Codex: Known, Seen, Locked).
-- The night summary shows citizens brought home, the best moment of each fight, and Renown earned; unlocks follow the data-driven unlock rules (no class is unlocked by Night 1 alone).
+- The night summary shows citizens brought home, the best moment of each fight, and Renown earned; winning Night 1 unlocks the Scrap Shepherd, who is playable from Night 2 ([class overview](../classes/overview.md#campaign-roster)); their road plays before Night 2 the first time a player picks them ([onboarding](onboarding.md#2-who-walks-what)).
 
 ### 3.8 Pillar check
 
 | Pillar | How the arc serves it | Risk | Guard |
 |---|---|---|---|
-| High dopamine | A new monster every tide, a new reward kind every fight, a 3-phase boss with two big breaks, citizens brought home | Too much new for a first night | One new monster per tide; reward kinds open one at a time |
-| Skill over spamming | Bloats, Toll-Takers and the boss's Toll Ring and Undertoll all pay for reading and waiting; relics reward Answers, Volleys and Turnabouts, not raw rate | Night 1 is easy enough that spam wins | Intended for a first night; checked by telemetry (section 3.9). Fathom 1 adds the Surge from Night 2 on |
+| High dopamine | A new monster every tide, a new reward kind after each of the first two fights, a rarity reveal on every bag, a 3-phase boss with two big breaks, citizens brought home | Too much new for a first night | One new monster per tide; reward kinds open one at a time |
+| Skill over spamming | Bloats, Toll-Takers and the boss's Toll Ring and Undertoll all pay for reading and waiting; Answers, Volleys and Turnabouts pay more than raw rate | Night 1 is easy enough that spam wins | Intended for a first night; checked by telemetry (section 3.9). Fathom 1 adds the Surge from Night 2 on |
 | Readable telegraphs | Each boss phase has 2 intents at most, plus 1 Snap in the last; the safe centre of the Toll Ring is drawn; phase notches on the HP bar | Phase break surprises | Breaks happen at visible notches, and their opening intents are Slow or Standard |
-| Co-op 1 to 6 | Tides and boss scale by the standard threat and HP rules; Mess Tin and Duets for parties; the intro shows the party's own heroes | Boss melts at 6 players | Boss HP scales × (0.5 + 0.5p), with p the players alive at fight start. Toll Ring rings, Clapper Swing targets, adds per toll and add attention scale with p. At most 4 + 4p adds are alive, and adds other than the boss take the add HP percents in section 3.5 |
-| Original flavour | A sunken bell boss, a toll collector, a fermenting bloat, relics from the city's trades; no fireballs or slashes | none | none |
+| Co-op 1 to 6 | Tides and boss scale by the standard threat and HP rules; Duets for parties; the intro shows the party's own heroes | Boss melts at 6 players | Boss HP scales × (0.5 + 0.5p), with p the players alive at fight start. Toll Ring rings, Clapper Swing targets, adds per toll and add attention scale with p. At most 4 + 4p adds are alive, and adds other than the boss take the add HP percents in section 3.5 |
+| Original flavour | A sunken bell boss, a toll collector, a fermenting bloat, dice bags stitched from the city's trades; no fireballs or slashes | none | none |
 
 ### 3.9 Telemetry for Night 1
 

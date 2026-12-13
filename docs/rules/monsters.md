@@ -13,7 +13,7 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
   - **same target**: aims at the hero that step 1 targeted.
   - **same hexes**: reuses the previous step's marked hexes or centre.
   - **wind-up**: a quiet step with no hexes; the monster shows its tell again.
-  - **Winded**: a quiet step with no hexes; the monster becomes Exposed (the next hit on it deals +3).
+  - **Winded**: a quiet step with no hexes; the monster gains Corroded 2 (every hit on it deals +2, fading by 1 at each Bell).
   - **leap**: the monster lands on the area's centre hex (or the nearest free hex beside it) after the hit.
 - Shapes, facing east: *adjacent hex*; *line of N* in front; *line of N behind* (the same line pointing the other way); *arc of 3* (the hex in front and its two neighbours that touch the monster); *ring of 6* (the six hexes around a centre, not the centre); *ring of 12* (the twelve hexes two away from a centre); *3-hex cluster*; *7-hex flower* (a hex and its six neighbours).
 - **Outplay** says what a player who knows the routine does differently. It always also has an ordinary answer: every step is telegraphed in full when it is declared.
@@ -155,6 +155,48 @@ Each phase plays its routines in the order listed, starting with the first at th
 
 Old Gloam's phases are each about 6 to 9 Bells, so each routine of a phase plays at least once, and the opening routine plays every attempt.
 
-## 6. Measuring it
+## 6. Shooters
+
+Shooters fight with slow projectiles ([projectiles](projectiles.md)): a **Shoot** step is declared and telegraphed like any intent, fires on the Bell, and the shot then crosses the board one hex every 2.5 s, hitting the first unit in its way. Their shots hit monsters as readily as heroes, so every shooter is also a Turnabout waiting to happen. Each shooter has at most 3 shots on the board. Their routine tells are not drawn yet ([art guide section 28](../art-audio-guide.md#28-projectiles)), so their tables give each routine id in a column of its own and the ids are not in the tell table. Shooters are not in any Night's tides, the standard simulation encounter or a boss's adds yet; they enter the campaign when the nights after Night 1 are designed.
+
+Shot words in the tables:
+
+- **Shot at a hero within N:** a Shoot along one of its six lines; the first unit on that line within range 6 is the target (projectiles section 4.2).
+- **Fan of 3:** three shots fired at once from the three hexes in front of it, along its facing and 60° either side.
+- **Two lanes:** two shots side by side, from the hex in front and the hex beside it, both along its facing.
+- **Bending:** the shot flies 2 hexes, then turns 60° towards the side its target stood on (projectiles section 4.3). The whole bent path is drawn.
+- **Recoil 1:** as it fires, the monster slides 1 hex directly backwards. It is the monster's own movement, not a push: it does not break its shell, but it Bumps whatever is behind it (1 damage to both), and the monster just swims if that hex is canal.
+
+### Bilge Spitter
+
+Canal-born, canal-bound (it stays in canal and Wellspring hexes). 7 HP, threat 2, move 2. A drowned carp swollen with bilge, cheeks like wet sacks, that spits gobs of black canal sludge from the water at anything on the quay. Basic attack: Spit, shot at a hero within 6, Bilge Gob, 4 damage.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Spit and Gulp | `spitter_spit_gulp` | 3 | Any | Cheeks balloon; a wet glug | 1. Gulp, wind-up. **2. Spit, rooted: shot at a hero within 6, 4.** | The Gulp Bell is your warning: be off its lines before it spits, or put a monster or a lamb in the lane. It is canal-bound, so a push that would take it out of the water stops at the edge. |
+| Double Gob | `spitter_double_gob` | 2 | A hero within 6; no repeat | Throat pulses twice; a double croak | 1. Spit: shot at a hero within 6, 3. **2. Spit again, rooted, same facing: 3.** | The second gob follows the first down the same lane a Bell later, two hexes behind it. Step out once and stay out; a hero who steps back in after the first gob passes takes the second. It is the easiest shot in the game to shoot down head-on. |
+| Retch | `spitter_retch` | 1 | HP below 50% | Rolls belly-up; a long retch | 1. Wind-up. **2. Retch, rooted: fan of 3, 3 each.** 3. Winded. | The fan covers its whole front and the lanes spread apart as they fly. Stand beside it, not in front, or stand far enough out to step between two lanes. Its Winded Bell is the moment to finish it. |
+
+### Lantern Angler
+
+Canal-born. 12 HP, threat 3, move 1. A drowned anglerfish that drags itself up the steps on its fins. Its lure is a ship's lamp with something pale inside, and what it fires is a **Corpse-Light**: a cold wisp that drifts across the street and turns, as if it were looking for someone. Basic attack: Corpse-Light, bending shot at a hero within 6, 5 damage.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Drifting Light | `angler_drifting_light` | 3 | Any | The lure swells to full brightness; a low glassy hum | 1. Wind-up. **2. Corpse-Light, rooted: bending shot at a hero within 6, 5.** | The bend lets it shoot round a monster or a lamb, so cover only works after the turn. Read the hexes past the bend: a monster standing there takes the light instead. |
+| Lure | `angler_lure` | 2 | No hero within 2; a hero within 5 | The lure dims to a pinprick; a slow ticking click | 1. Lure: marked single hex on a hero within 5, 1, pull 2 towards the Angler. **2. Corpse-Light, same target: a straight shot (no bend), 5.** | The lure drags you closer, onto its line, and the next shot comes straight. Step sideways after the pull, not back along the line, or let it pull you behind a monster. |
+| Snap Jaw | `angler_snap_jaw` | 1 | A hero adjacent | Its jaw unhinges; a wet crack | 1. Wind-up. **2. Bite, rooted: arc of 3, 6.** | A shooter is not helpless up close. Leave the arc during the wind-up, or push another monster in front of its jaw. |
+
+### Hermit Carronade
+
+Canal-born. 16 HP, threat 4, move 1. Guard: Barnacle 3. A hermit crab the size of a cart that has made its shell out of a drowned ship's carronade. It loads barnacles and stones into the barrel with its claws, and the gun still fires. Basic attack: Round Shot, shot at a hero within 6, 5 damage, push 1, Recoil 1.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Load and Fire | `carronade_load_fire` | 3 | Any | Claws ram a stone into the muzzle; an iron scrape | 1. Load, wind-up. **2. Fire, rooted: shot at a hero within 6, 5, push 1. Recoil 1.** | The ball pushes whoever it hits 1 further along its line, into whatever is behind them. The recoil slams the crab into whatever is behind it: leave a monster there for a free Bump. |
+| Chain Shot | `carronade_chain_shot` | 2 | 2 or more heroes within 6; no repeat | Swings its shell broadside; a rattle of chain | 1. Load, wind-up. **2. Chain Shot, rooted: two lanes, 4 each, push 1. Recoil 1.** 3. Winded. | Two lanes side by side: move two hexes sideways, or shoot one ball down and stand in its lane. The Winded Bell is when one big hit or a Volley breaks its shell. |
+| Point Blank | `carronade_point_blank` | 2 | A hero adjacent | Digs its legs in and lowers the muzzle; a deep click | 1. Pinch: adjacent hex, 3. **2. Point Blank, rooted, same facing: shot into the hex in front, 6, push 2; a unit that is not Canal-born pushed 2 is knocked down. Recoil 1.** | The muzzle hex is hit the moment it fires, so anything still standing there takes the whole ball. Step off it, or push a monster into it: the crab blasts its own ally two hexes down the street. |
+
+## 7. Measuring it
 
 The simulation records, per monster type: Bells on the board, routines started, routines finished and broken, and for each payoff step whether it hit a hero, an ally of the target, or another monster. A routine that finishes in under half of its starts is too long for its monster, and a routine seen under once per encounter on its nights is too rare to learn. Night 1 telemetry (first-night section 3.9) adds, per player, the share of payoff steps dodged on their first, second and third encounter with each monster; the target is a clear rise by the third.

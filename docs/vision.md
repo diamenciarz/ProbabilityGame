@@ -25,8 +25,8 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 
 ## Progression
 
-- **Permanent unlocks.** Heroes earn Renown across all nights. Renown unlocks new cards into each class's pool and new Satchel dice, permanently. The game suggests a Fathom from the party's average Renown.
-- **A draft each night.** Each night starts from the class's starter deck. After every fight, each hero adds 1 of 3 new cards to their deck, takes a Satchel die or a face etching, or takes a relic that lasts the night, and Workshops let them remove or upgrade a card (numbers in core rules section 16). Endless mode drafts the same way after every wave.
+- **Permanent unlocks.** Heroes earn Renown across all nights. Renown unlocks new cards into each class's pool and new dice for bags, permanently. The game suggests a Fathom from the party's average Renown.
+- **A draft each night.** Each night starts from the class's starter deck. After every fight, each hero adds 1 of 3 new cards to their deck, takes a bag or a face etching, or takes a relic that lasts the night, and Workshops let them remove or upgrade a card (numbers in core rules section 16). Endless mode drafts the same way after every wave.
 
 ## Player fantasy
 

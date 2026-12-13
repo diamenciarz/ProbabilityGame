@@ -33,4 +33,4 @@ DICE_CHART_DIR=docs/balance python3 tools/balance/dice/charts.py   # bag_hoardin
 - `exp_a.py` to `exp_d.py`, `sk.py`: the sweeps above.
 - `charts.py`: the two charts in `docs/balance/`.
 
-Limits: the bag sim does not roll symbol faces or model waiting Blanks, welds, basic uses, Answer refunds or the Bell, so its three results in `docs/balance.md` are due a rerun on six-faced symbol dice.
+Limits: the bag sim rolls numbered faces and measures spending and reload timing. It does not roll symbol faces or model waiting Blanks, welds, basic uses, Answer refunds or the Bell.

@@ -306,7 +306,7 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 | `RewardPoolData` | `reward_pool_data.gd` | `bands`, `relics`, `etchings`. |
 | `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards, Satchel dice, etchings and relics are offered, and how many of each. |
 | `RelicData` | `relic_data.gd` | `effect` (`volley_window_seconds`, `answer_ward_face`, `turnabout_faces`, `first_blank_force`, `bump_bonus`, `duet_bonus`), `amount` or `seconds`, `party_only`. The fight copies the run's relics onto its hero. `volley_window_seconds` replaces the Volley window. The other hooks apply to that hero (`RelicEffects`; Ward faces and Turnabout Stars through the effect handlers). |
-| `EtchingData` | `etching_data.gd` | `remove_faces`, `add_face`, `allowed_dice` (empty means any Satchel die). |
+| `EtchingData` | `etching_data.gd` | `remove_faces`, `add_face`, `allowed_dice` (empty means any die in a bag). |
 | `StorySequenceData` | `story_sequence_data.gd` | Intro, approach or outro. `panels` are `StoryPanelData` (`picture`, `caption`). |
 
 `tallow_reach.tres` is the Night 1 map. `night1_tides.tres` is the tide list. `night1_rewards.tres` is the reward pool. `night1.tres` ties them to `night1_intro.tres`, `night1_approach.tres` and `night1_outro.tres`.

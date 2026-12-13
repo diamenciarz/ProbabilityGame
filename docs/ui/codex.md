@@ -29,7 +29,7 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 | **Locked** | A dark silhouette, "???" as the name and an **unlock hint**, such as "Unlocked with Notary Renown" or "Trigger Salt Crust in a fight" | Nothing yet |
 
 - Starter classes, their starter decks and keepsakes, the 6 base dice and the 8 elements are always Known.
-- Cards and Satchel dice become Known when Renown unlocks them.
+- Cards and dice become Known when Renown unlocks them.
 - Enemies, telegraphs and statuses become Seen the first time they appear and Known after the player has fought or triggered them 3 times.
 - Lore entries unlock from campaign nights, Long Night wave milestones and enemy kills.
 - New entries carry a small **New** badge until opened. A counter on each category shows Known out of total (for example 5 / 8 statuses).

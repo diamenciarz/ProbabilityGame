@@ -265,4 +265,4 @@ Three `force x3` faces with three Blanks is over budget even alone; the all-big 
 - A plain 3-dice bag matches a 1-die special only at about 0.8 dice/s spent, and is 4-10% behind at 0.1-0.4 dice/s.
 - With sinks at 1 in 8, a partly spent bag stays locked for a median of 1.5 s and a p90 of about 4.8 s.
 
-Model limits: these three results come from the bag sim (`sim.py` and the `exp_*` sweeps), which still rolls numbered faces with no Blanks; they depend mostly on spending and reload timing, and are due a rerun on six-faced symbol dice with waiting Blanks. Welds are only priced, not simulated, and Answer refunds, rare symbols, basic uses and the Bell are not modelled.
+Model limits: these three results come from the bag sim (`sim.py` and the `exp_*` sweeps), which rolls numbered faces with no Blanks and measures spending and reload timing. It does not model waiting Blanks, welds (only priced), rare symbols, basic uses, Answer refunds or the Bell.

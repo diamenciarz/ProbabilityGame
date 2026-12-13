@@ -468,14 +468,14 @@ After every won fight each hero makes **one** pick on their own screen (menus, R
 | From Night 2 | all three kinds after every fight | cards, dice, relics |
 
 - **Cards:** as core rules section 16.3 (1 of 3 from the unlocked pool, with the New status tag).
-- **Dice rewards** are either a Satchel die (as section 16.3) or a **face etching**: replace one face of one Satchel die for the rest of the night. The screen shows the die's faces before and after and its face odds.
+- **Dice rewards** are either a new bag (as section 16.3) or a **face etching**: replace one face of one die in one of the hero's bags for the rest of the night. The screen shows the die's faces before and after and its face odds.
 - **Relics** are small passive rules that last the rest of the night. A hero holds at most 3 relics; relics reset with the deck at the start of each night.
 
 | Etching | Face removed | Face added | Allowed on |
 |---|---|---|---|
 | Brass rivet | `force x1` | `force x2` | Cog, Brass, Copper, Moon |
-| Ward plate | a Blank or `force x1` | `ward x1` | any Satchel die |
-| Filled gap | a Blank | `force x1` | any Satchel die with 2+ Blanks |
+| Ward plate | a Blank or `force x1` | `ward x1` | any die in a bag |
+| Filled gap | a Blank | `force x1` | any die in a bag with 2+ Blanks |
 | Lucky notch | `force x1` | `motion x1` or `spring x1` | Cog, Brass |
 
 Night 1's relic pool (later nights add more through Renown unlocks):

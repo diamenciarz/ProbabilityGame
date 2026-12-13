@@ -220,7 +220,7 @@ An enemy telegraph that lands unanswered gives **Chilled** for 1 Bell to every h
 - **A badly planned hold still loses.** Held cards earn nothing while they wait; a batch with no shared target gets no Volley; and a hold that ignores the telegraphs eats full monster damage.
 - The expected-value checks in section 14 show a planned batch beating firing everything the moment it is ready by 11 to 13% in damage terms (section 14.1), and, with Dread, guards and drawbacks, winning about 98% of solo standard fights at Fathom 1 where firing on ready wins about 4% (section 14.3).
 
-**Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a Satchel die after each fight, and removing or upgrading a card at Workshops.
+**Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a bag after each fight, and removing or upgrading a card at Workshops.
 
 ### 5.5 Sockets: dice modify cards
 
@@ -820,7 +820,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Deck size limits | min 8, max 20 (keepsakes not counted) |
 | In-fight deck choices | none |
 | Target plays per second (keep-1 play) | 0.8 to 0.9 |
-| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 dice rewards (a Satchel die to swap into the Satchel group, or a face etching on a Satchel die), or 1 of 2 relics, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
+| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 dice rewards (a new bag for the Satchel, or a face etching on a die in one of the hero's bags), or 1 of 2 relics, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
 | Relics | passive rules that last the night; at most 3 per hero; reset with the deck each night |
 | Draft offer | 3 cards of random categories, never a duplicate of a keepsake |
 | Workshop | after fights 2 and 4 of each night (every 3rd wave in endless): remove 1 card **or** upgrade 1 card |

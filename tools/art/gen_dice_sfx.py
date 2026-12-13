@@ -3,7 +3,8 @@
 Run: python3 tools/art/gen_dice_sfx.py  (needs numpy)
 
 Writes res://assets/sfx/dice/<material>_tumble_<n>.wav and
-<material>_land_<n>.wav for n = 1..VARIANTS. 44.1 kHz, 16-bit mono, peak
+<material>_land_<n>.wav for n = 1..VARIANTS, and the generic
+res://assets/sfx/dice_tumble.wav (brass, played when a die has no material). 44.1 kHz, 16-bit mono, peak
 -3 dBFS. Every file comes from a fixed seed, so reruns give identical files.
 
 Timing matches the dice sprites (gen_tabletop.py): a tumble is 0.5 s (4 frames
@@ -35,9 +36,9 @@ MATERIALS = {
     "moonstone": (1480.0, (1.0, 2.76, 5.4, 8.93), (1.0, 0.5, 0.25, 0.1), 9.0, 0.7, 0.35),
     "coin": (2350.0, (1.0, 1.59, 2.14, 2.65), (1.0, 0.6, 0.45, 0.3), 11.0, 0.8, 0.3),
 }
-# Which die is made of what (also in AssetLookup.DIE_MATERIAL).
-DIE_MATERIAL = {"cog_d4": "iron", "brass_d6": "brass", "copper_d8": "copper", "witchbone_d10": "bone",
-                "moon_d12": "moonstone", "bent_coin_d2": "coin"}
+# Die category (face count, as AssetLookup.dice_category) -> material; also in
+# AssetLookup.DICE_MATERIAL.
+DICE_MATERIAL = {"d2": "coin", "d4": "iron", "d6": "brass", "d8": "copper", "d10": "bone", "d12": "moonstone"}
 
 
 def t_(d: float) -> np.ndarray:
@@ -150,6 +151,8 @@ def main() -> None:
             save(f"assets/sfx/dice/{mat}_tumble_{v}.wav", tumble(mat, 1000 + k * 10 + v))
             save(f"assets/sfx/dice/{mat}_land_{v}.wav", land(mat, 2000 + k * 10 + v), -2.0)
             n += 2
+    save("assets/sfx/dice_tumble.wav", tumble("brass", 999))
+    n += 1
     print(f"{n} dice sounds written")
 
 

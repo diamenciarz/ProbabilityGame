@@ -6,17 +6,24 @@ Run: python3 tools/art/gen_tabletop.py && node tools/art/render_batch.js /tmp/bb
 
 The HUD is a flat workbench seen from above (docs/art-audio-guide.md section 21).
 
-- Table: res://assets/ui/table/table_surface.png, 1920 x 320 at 1x. Painted
-  (SVG with paint filters, rasterised), quiet colours, and seamless left to
-  right so it can tile past 1920 px or stretch.
-- Dice spots: res://assets/ui/table/dice_spot_<group id>.svg, 240 x 240 at
+Paths match the tabletop HUD code (PR 70, ui/fight/table_top.gd and die_view.gd):
+
+- Table: res://assets/ui/hud/table_surface.svg, 1920 x 320 at 1x. Painted
+  (SVG with paint filters, rasterised, made seamless left to right) and then
+  wrapped as an embedded image in an SVG, which Godot's importer reads.
+- Dice trays: res://assets/ui/hud/dice_tray_<group id>.svg, 240 x 240 at
   1x: a brass-rimmed baize well with a chalk circle and the group's sigil on a
-  tag. dice_spot.svg is the plain fallback.
-- Dice: res://assets/dice/<die id>/landed.png and tumble_0..3.png, 160 x 160
-  at 2x (80 px on the HUD). The die's centre is the canvas centre in every
-  frame. The landed body has a dark enamel window; the face icon goes on top.
-- Faces: res://assets/dice/faces/<face id>.svg, 80 x 80 at 2x, centred on
-  the die's centre. Crisp SVG, no filters, so they read the instant a die lands.
+  tag. dice_tray.svg is the plain fallback.
+- Landed faces: res://assets/ui/hud/dice/<category>/<token>.svg, 160 x 160:
+  the die body (flat vector, no filters) with the face in its window. The
+  category is d2, d4, d6, d8, d10 or d12 (the die's face count); the token is
+  the sim's face label: 1-9, essence, essence_<element>, motion, ward, star,
+  crack, blank.
+- Tumble: res://assets/ui/hud/dice/<category>/tumble_0..3.png, landed.png
+  (no face) and frames.tres, 160 x 160 at 2x, painted. The die's centre is
+  the canvas centre in every frame.
+- Face icons: res://assets/ui/hud/dice/faces/<token>.svg, 80 x 80 at 2x,
+  face only, for the Tray and for drawing on landed.png.
 """
 from __future__ import annotations
 
@@ -54,6 +61,12 @@ DICE = {
 }
 TUMBLE_FRAMES = 4
 TUMBLE_FPS = 8.0   # 4 frames at 8 fps = 0.5 s, then the landed frame
+
+# Die id -> category folder (the die's face count), as AssetLookup.dice_category.
+CATEGORY = {"bent_coin_d2": "d2", "cog_d4": "d4", "brass_d6": "d6", "copper_d8": "d8", "witchbone_d10": "d10",
+            "moon_d12": "d12"}
+HUD = "assets/ui/hud"
+DICE_DIR = "assets/ui/hud/dice"
 
 GROUPS = ["firebox", "pantry", "cellar", "carillon", "wick", "ledger", "seal", "sluice", "flock", "undertow",
           "satchel_starter"]
@@ -318,7 +331,7 @@ def facets(die: str, cx: float, cy: float, col) -> str:
     return "".join(out)
 
 
-def die_svg(die: str, frame: int | None, seed: int) -> str:
+def die_svg(die: str, frame: "int | str | None", seed: int):
     """frame None: landed, flat, window clear. frame 0..3: tumbling, the body
     turned and foreshortened, with a smear behind and a blurred window."""
     mat, col = DICE[die]
@@ -340,6 +353,14 @@ def die_svg(die: str, frame: int | None, seed: int) -> str:
     if frame is None:
         shadow = f'<ellipse cx="{c + 5}" cy="{c + 8}" rx="66" ry="62" fill="#000" opacity="0.38" filter="url(#blur)"/>'
         return svg_doc(DIE, DIE, shadow + f'<g filter="url(#paint)">{body}</g>', defs)
+    if frame == "flat":
+        # Vector only (no filters) for the landed-face SVGs: same body, soft
+        # gradient shadow instead of a blur.
+        flat_defs = defs[:defs.index("<filter")] + (
+            '<radialGradient id="sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0.7" stop-color="#000" stop-opacity="0.38"/>'
+            '<stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>')
+        shadow = f'<ellipse cx="{c + 5}" cy="{c + 8}" rx="74" ry="70" fill="url(#sh)"/>'
+        return shadow + body, flat_defs
     # tumble: frame k turns the die a quarter of a quarter turn, squashes it as
     # if tipping over an edge, and lifts it (smaller shadow farther off).
     ang = [28, 71, 118, 152][frame]
@@ -436,37 +457,54 @@ def face_blank() -> str:
     return f'<circle cx="40" cy="40" r="22" fill="none" stroke="{BONE}" stroke-width="2" stroke-dasharray="4 5" opacity="0.4"/>'
 
 
-def faces() -> dict[str, str]:
-    out = {f"pips_{n}": face_pips(n) for n in PIP_LAYOUT}
+def face_bodies() -> dict[str, str]:
+    """Face token -> SVG body in the 80 x 80 face box. Tokens are the sim's
+    face labels (Pips are their number)."""
+    out = {str(n): face_pips(n) for n in PIP_LAYOUT}
     out["essence"] = face_essence(None)
     for el in ELEMENT_ICONS:
         out[f"essence_{el}"] = face_essence(el)
     out.update({"motion": face_motion(), "ward": face_ward(), "star": face_star(), "crack": face_crack(), "blank": face_blank()})
-    return {k: svg_doc(FACE, FACE, v) for k, v in out.items()}
+    return out
+
+
+def landed_face_svg(die: str, face_body: str) -> str:
+    body, defs = die_svg(die, "flat", 0)
+    o = (DIE - FACE) / 2
+    return svg_doc(DIE, DIE, body + f'<g transform="translate({f(o)} {f(o)})">{face_body}</g>', defs)
 
 
 # ------------------------------------------------------------------ output
 
 def finish_table() -> None:
-    """Make the strip seamless: the rendered extra columns past 1920 continue
-    the right edge, so fading them into the first columns joins x = 1919 to x = 0."""
-    from PIL import Image
+    """Make the strip seamless (the rendered extra columns past 1920 continue
+    the right edge, so fading them into the first columns joins x = 1919 to
+    x = 0), then wrap it as a JPEG inside table_surface.svg."""
+    import base64
+    import io
+
     import numpy as np
-    p = ROOT / "assets/ui/table/table_surface.png"
-    img = np.asarray(Image.open(p).convert("RGB")).astype(np.float32)
+    from PIL import Image
+    img = np.asarray(Image.open(TMP / "table_surface.png").convert("RGB")).astype(np.float32)
     out = img[:, :TABLE_W].copy()
     t = (np.arange(TABLE_BLEND, dtype=np.float32) / TABLE_BLEND)[None, :, None]
     out[:, :TABLE_BLEND] = img[:, TABLE_W:TABLE_W + TABLE_BLEND] * (1 - t) + img[:, :TABLE_BLEND] * t
-    Image.fromarray(out.round().astype(np.uint8)).save(p, optimize=True)
+    buf = io.BytesIO()
+    Image.fromarray(out.round().astype(np.uint8)).save(buf, "JPEG", quality=88, optimize=True)
+    data = base64.b64encode(buf.getvalue()).decode()
+    write(f"{HUD}/table_surface.svg",
+          f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{TABLE_W}" height="{TABLE_H}" '
+          f'viewBox="0 0 {TABLE_W} {TABLE_H}"><image width="{TABLE_W}" height="{TABLE_H}" xlink:href="data:image/jpeg;base64,{data}"/></svg>\n')
 
 
 def dice_frames_tres(die: str) -> str:
+    cat = CATEGORY[die]
     ext, frames, idx = [], [], 1
     for i in range(TUMBLE_FRAMES):
-        ext.append(f'[ext_resource type="Texture2D" path="res://assets/dice/{die}/tumble_{i}.png" id="{idx}"]')
+        ext.append(f'[ext_resource type="Texture2D" path="res://{DICE_DIR}/{cat}/tumble_{i}.png" id="{idx}"]')
         frames.append(f'{{\n"duration": 1.0,\n"texture": ExtResource("{idx}")\n}}')
         idx += 1
-    ext.append(f'[ext_resource type="Texture2D" path="res://assets/dice/{die}/landed.png" id="{idx}"]')
+    ext.append(f'[ext_resource type="Texture2D" path="res://{DICE_DIR}/{cat}/landed.png" id="{idx}"]')
     landed = f'{{\n"duration": 1.0,\n"texture": ExtResource("{idx}")\n}}'
     anims = [f'{{\n"frames": [{", ".join(frames)}],\n"loop": false,\n"name": &"tumble",\n"speed": {TUMBLE_FPS}\n}}',
              f'{{\n"frames": [{landed}],\n"loop": false,\n"name": &"landed",\n"speed": 1.0\n}}']
@@ -479,26 +517,30 @@ def jobs() -> list[dict]:
     out = []
     src = TMP / "table_surface.svg"
     src.write_text(table_svg())
-    out.append({"in": str(src), "out": str(ROOT / "assets/ui/table/table_surface.png"), "w": TABLE_W + TABLE_BLEND, "h": TABLE_H})
+    out.append({"in": str(src), "out": str(TMP / "table_surface.png"), "w": TABLE_W + TABLE_BLEND, "h": TABLE_H})
     for k, die in enumerate(DICE):
         for frame in (None, *range(TUMBLE_FRAMES)):
             name = "landed" if frame is None else f"tumble_{frame}"
             src = TMP / f"{die}_{name}.svg"
             src.write_text(die_svg(die, frame, 40 + k))
-            out.append({"in": str(src), "out": str(ROOT / f"assets/dice/{die}/{name}.png"), "w": DIE, "h": DIE})
+            out.append({"in": str(src), "out": str(ROOT / f"{DICE_DIR}/{CATEGORY[die]}/{name}.png"), "w": DIE, "h": DIE})
     return out
 
 
 def write_svgs() -> int:
     n = 0
-    write("assets/ui/table/dice_spot.svg", spot_svg(None))
+    write(f"{HUD}/dice_tray.svg", spot_svg(None))
     n += 1
     for g in GROUPS:
-        write(f"assets/ui/table/dice_spot_{g}.svg", spot_svg(g))
+        write(f"{HUD}/dice_tray_{g}.svg", spot_svg(g))
         n += 1
-    for k, text in faces().items():
-        write(f"assets/dice/faces/{k}.svg", text)
+    bodies = face_bodies()
+    for k, body in bodies.items():
+        write(f"{DICE_DIR}/faces/{k}.svg", svg_doc(FACE, FACE, body))
         n += 1
+        for die in DICE:
+            write(f"{DICE_DIR}/{CATEGORY[die]}/{k}.svg", landed_face_svg(die, body))
+            n += 1
     return n
 
 
@@ -508,7 +550,7 @@ if __name__ == "__main__":
         print("table strip made seamless")
     elif "--tres" in sys.argv:
         for die in DICE:
-            (ROOT / f"assets/dice/{die}/{die}_frames.tres").write_text(dice_frames_tres(die))
+            (ROOT / f"{DICE_DIR}/{CATEGORY[die]}/frames.tres").write_text(dice_frames_tres(die))
         print("dice SpriteFrames written")
     else:
         n = write_svgs()

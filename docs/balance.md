@@ -376,7 +376,7 @@ godot --headless --path . -s tools/balance/rule_g_check.gd -- [--class stoker] [
 
 It writes `rule_g.json` (every row, counts and the five worst fails) and `rule_g.md` (a table), and prints the counts. The test is `tests/unit/test_rule_g_check.gd`.
 
-**Rates.** The conversion rates (Ward, Move hex, range, push, pull, status, a second of cooldown, a guard stripped and so on) and the model's assumptions (units hit by an area card, heroes within 1, units a dash passes) are in `tools/balance/rule_g_rates.cfg`, one comment per value. Change them there.
+**Rates.** The conversion rates (Ward, Rind, Move hex, range, push, pull, status, a second of cooldown, a Bell, a hex of radius, a Bump stack, a shared hit, a spared ally, an extra toss, a guard stripped and so on) and the model's assumptions (units hit by an area card, heroes within 1, units a dash passes) are in `tools/balance/rule_g_rates.cfg`, one comment per value. Change them there.
 
 **What is compared.**
 
@@ -396,7 +396,7 @@ It writes `rule_g.json` (every row, counts and the five worst fails) and `rule_g
 | equal | The card ties the basic use on its worst face. This breaks rule G. |
 | fail | The card loses to the basic use on at least one face. |
 | borderline | The pass or fail flips when any one rate moves by 25% either way; `base_verdict` and `flips_on` name the result and the rates. |
-| manual | Part of the socket has no rate (more area, more Bells, an override status, an element) and the valued part does not pass on its own. A person judges it. |
+| manual | Part of the socket has no rate (a Move socket that waives the Move's cost) and the valued part does not pass on its own. A person judges it. |
 
 **Reading current data.** A Pips socket's `damage_per_force` is damage per Force, and one that adds the face's value to damage is read as +1 damage per Force, which ties Charge. A Pips threshold is the Force of that value: "[P] 4+" is "[F] 2+", checked on x2 and x3, and its bonus counts once while damage per Force still counts per Force. Its unvalued parts (more area, a wider rotation, a second face) are listed in the notes; the verdict comes from the valued part. The engine reads `damage_per_force` on a Pips face through the same `pips_force` table. Essence, Star and Crack sockets are left out of the counts and listed under `skipped`, so the tool runs unchanged on decks that no longer have them. Sockets in the symbol schema (`damage_per_force`, `min_force`, `ward_per_ward`, `spring_seconds`, `grants_step`, `waives_drawbacks`) are read directly.
 

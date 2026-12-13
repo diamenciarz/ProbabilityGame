@@ -4,22 +4,26 @@
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/summons/rusted_lock_gate.tres" id="3_x"]
 
-[sub_resource type="Resource" id="Resource_1"]
+[sub_resource type="Resource" id="Resource_s1"]
 script = ExtResource("1_x")
-kind = 4
-ward_per_ward = 0
-spring_seconds = 0.0
-element = &"rust"
+kind = 0
+min_force = 2
 bonus_bump_stacks = 1
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("1_x")
+kind = 3
+spring_seconds = 0.0
+bonus_bells = 2
 
 [resource]
 script = ExtResource("2_x")
 id = &"rusted_lock_gate"
 display_name = "Rusted Lock Gate"
-description = "A gate across 2 adjacent hexes (10 HP, 4 Bells) that blocks movement and lines. Units bumped into it take 1 extra Bump damage and gain Corroded 1. [Any] Rust: Corroded 2."
+description = "A gate across 2 adjacent hexes (10 HP, 4 Bells) that blocks movement and lines. Units bumped into it take 1 extra Bump damage and gain Corroded 1 (Rust). [F] 2+: Corroded 2. [S]: +2 Bells."
 group = 2
 cooldown_seconds = 12.0
 target = 6
 range_hexes = 1
-sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 summon = ExtResource("3_x")
+sockets = Array[ExtResource("1_x")]([SubResource("Resource_s1"), SubResource("Resource_s2")])

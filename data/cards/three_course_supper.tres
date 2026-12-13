@@ -48,39 +48,50 @@ amount = 2
 status = &"proving"
 monsters_only = true
 
-[sub_resource type="Resource" id="Resource_8"]
-script = ExtResource("2_x")
-kind = 4
-ward_per_ward = 0
-spring_seconds = 0.0
+[sub_resource type="Resource" id="Resource_n1"]
+script = ExtResource("1_x")
+kind = 7
 element = &"milk"
-required = true
+monsters_only = true
 
-[sub_resource type="Resource" id="Resource_9"]
-script = ExtResource("2_x")
-kind = 4
-ward_per_ward = 0
-spring_seconds = 0.0
+[sub_resource type="Resource" id="Resource_n2"]
+script = ExtResource("1_x")
+kind = 7
 element = &"cheese"
-required = true
+monsters_only = true
 
-[sub_resource type="Resource" id="Resource_10"]
+[sub_resource type="Resource" id="Resource_s3"]
 script = ExtResource("2_x")
-kind = 4
-ward_per_ward = 0
-spring_seconds = 0.0
-element = &"ferment"
+kind = 0
 required = true
+damage_per_force = 1
+
+[sub_resource type="Resource" id="Resource_s4"]
+script = ExtResource("2_x")
+kind = 1
+required = true
+bonus_area = 1
+grants_step = true
+
+[sub_resource type="Resource" id="Resource_s5"]
+script = ExtResource("2_x")
+kind = 2
+required = true
+ward_per_ward = 3
+
+[sub_resource type="Resource" id="Resource_s6"]
+script = ExtResource("2_x")
+kind = 3
 
 [resource]
 script = ExtResource("3_x")
 id = &"three_course_supper"
 display_name = "Three-Course Supper"
-description = "Needs three [Any] faces. Allies within 2 heal 4 and gain Rind 3; monsters within 2 take 4 damage, are Curdled and gain 2 Proving."
+description = "Needs [F], [M] and [W]. Allies within 2 heal 4 and gain Rind 3; monsters within 2 take 4 damage, are Curdled, Lulled (Milk), and gain 2 Proving. [F]: +1 damage per Force. [M]: +1 radius per Motion and a Step. [W]: 3 Ward per Ward. [S]: -2 s lock per Spring."
 group = 2
 cooldown_seconds = 14.0
 target = 4
 range_hexes = 0
 area = 2
-effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6"), SubResource("Resource_7")])
-sockets = Array[ExtResource("2_x")]([SubResource("Resource_8"), SubResource("Resource_9"), SubResource("Resource_10")])
+effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6"), SubResource("Resource_7"), SubResource("Resource_n1"), SubResource("Resource_n2")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s3"), SubResource("Resource_s4"), SubResource("Resource_s5"), SubResource("Resource_s6")])

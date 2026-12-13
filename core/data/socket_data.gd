@@ -10,9 +10,6 @@ extends Resource
 enum Kind { FORCE, MOTION, WARD, SPRING, ANY, RARE }
 
 @export var kind: Kind = Kind.FORCE
-## The element this socket ties to the card: effects that require it run when
-## the socket is filled, and with `apply_element` it lands on the units hit.
-@export var element: StringName = &""
 ## A "needs" socket must be filled or the card cannot be played.
 @export var required: bool = false
 ## Fuse cards. Faces filled at play are locked; the sim does not take a face later.
@@ -23,8 +20,6 @@ enum Kind { FORCE, MOTION, WARD, SPRING, ANY, RARE }
 @export var min_force: int = 0
 ## Damage added per Force on the face (2 for "+2 per Force").
 @export var damage_per_force: int = 0
-## The card's element lands only when this socket is filled ("**Milk**, [W]: Lulled").
-@export var apply_element: bool = false
 ## WARD and ANY sockets: you gain this much Ward per Ward on the face. -1 uses the rules' socket_ward.
 @export var ward_per_ward: int = -1
 ## SPRING and ANY sockets: the card's slot locks this much less per Spring, never below half its cooldown.
@@ -38,6 +33,10 @@ enum Kind { FORCE, MOTION, WARD, SPRING, ANY, RARE }
 ## Bonuses below are per count of the symbol the socket reads (ANY and RARE: once).
 @export var bonus_push: int = 0
 @export var bonus_area: int = 0
+## Hexes added to the card's range per count (Binding Contract's [M]).
+@export var bonus_range: int = 0
+## Damage added to every hit a Binding Contract shares, per count (its [F]).
+@export var bonus_shared_damage: int = 0
 @export var bonus_bells: int = 0
 @export var bonus_summon_hp: int = 0
 ## Extra coin tosses, keeping the best (Double or Nothing).
@@ -51,8 +50,12 @@ enum Kind { FORCE, MOTION, WARD, SPRING, ANY, RARE }
 @export var waives_move_cost: bool = false
 ## Replaces the Rite's status while this socket is filled.
 @export var rite_status_override: StatusData
+## Allies the card would hit take no damage from it (Arc the Wick's [W]).
+@export var spare_allies: bool = false
 ## Extra effects applied to each unit hit (or self if on_self).
 @export var effects: Array[EffectData] = []
+## Apply `effects` once per count of the symbol the socket reads instead of once.
+@export var effects_per_count: bool = false
 
 
 ## The symbol this socket reads, or &"" for ANY and RARE.

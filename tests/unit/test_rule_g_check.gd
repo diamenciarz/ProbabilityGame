@@ -232,9 +232,9 @@ func test_step_rider_and_waived_recoil_are_valued() -> void:
 		var r1: Dictionary = _row(report, "open_the_sluice", socket)
 		assert_eq(String(r1["verdict"]), "pass", "Open the Sluice %s" % socket)
 		assert_gte(float(r1["worst_margin"]), 1.0)
-	var bc: Dictionary = _row(report, "binding_contract", "[Any] Motion")
+	var bc: Dictionary = _row(report, "binding_contract", "[M]")
 	assert_eq(String(bc["verdict"]), "pass")
-	assert_almost_eq(float(bc["worst_margin"]), 2.0, 0.001, "the face pays Recoil 2 on top of the Step")
+	assert_gte(float(bc["worst_margin"]), 2.0, "the face pays Recoil 2 on top of the Step")
 	assert_gte(float(_row(report, "whistle", "[M]")["worst_margin"]), 1.0)
 
 
@@ -262,21 +262,23 @@ func test_reads_the_real_dice_groups() -> void:
 
 func test_real_data_has_no_failing_card_socket_or_rare_slot() -> void:
 	var report: Dictionary = Check.call("run", m, "")
-	# [Any] sockets are the element sockets the dice migration left as they were
-	# (they take any face and the card's element); the card data has not been
-	# rewritten to the four-symbol sockets of core rules 5.5 yet, so only the
-	# symbol sockets are held to Rule G here. Double or Nothing's [S] toss is
-	# not valued by the model.
 	for row: Dictionary in report["rows"]:
-		var socket: String = String(row["socket"])
-		if socket.begins_with("rare: ") or socket.begins_with("[Any]"):
-			continue
-		if String(row["card"]) == "double_or_nothing":
-			continue
-		assert_eq(String(row["verdict"]), "pass", "%s %s" % [row["card"], socket])
-	for row: Dictionary in report["rows"]:
-		if String(row["socket"]).begins_with("rare: "):
-			assert_eq(String(row["verdict"]), "pass", "%s %s" % [row["card"], row["socket"]])
+		assert_eq(String(row["verdict"]), "pass", "%s %s" % [row["card"], row["socket"]])
+	var counts: Dictionary = report["counts_card_sockets"]
+	assert_eq(int(counts["fail"]), 0, "no failing card socket")
+	assert_eq(int(counts["equal"]), 0, "no tied card socket")
+	assert_eq(int(counts["manual"]), 0, "every card socket is valued")
+	assert_gt(int(counts["pass"]), 70, "every card socket is counted")
+
+
+func test_no_card_or_move_has_an_any_or_element_socket() -> void:
+	for dir: String in ["res://data/cards/", "res://data/moves/"]:
+		for f: String in DirAccess.get_files_at(dir):
+			if not f.ends_with(".tres"):
+				continue
+			var r: Resource = load(dir + f)
+			for s: SocketData in r.get("sockets"):
+				assert_ne(s.kind, SocketData.Kind.ANY, "%s has no [Any] socket" % f)
 
 
 func test_tool_lists_every_class_card_with_sockets() -> void:

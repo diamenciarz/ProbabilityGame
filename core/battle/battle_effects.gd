@@ -18,14 +18,6 @@ func _init(p_battle: Battle) -> void:
 ## What a filled socket adds to the play (core rules 5.5). Pure: a Ward socket's Ward is
 ## gained when the play commits (_gain_socket_ward).
 func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> void:
-	# A socket's element counts for effects that require it; it lands on the
-	# units hit only when the socket applies it.
-	if s.element != &"":
-		ctx.socket_elements.append(s.element)
-		if ctx.socket_element == &"":
-			ctx.socket_element = s.element
-		if s.apply_element:
-			ctx.elements.append(s.element)
 	var steps: int = s.steps(f)
 	ctx.damage_bonus += s.damage_per_force * f.force()
 	if s.waives_drawbacks:
@@ -37,6 +29,10 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 			ctx.spring_seconds += s.spring_seconds * float(f.count(Face.SPRING))
 	ctx.push_bonus += s.bonus_push * steps
 	ctx.area_bonus += s.bonus_area * steps
+	ctx.range_bonus += s.bonus_range * steps
+	ctx.shared_bonus += s.bonus_shared_damage * steps
+	if s.spare_allies:
+		ctx.spare_allies = true
 	ctx.bells_bonus += s.bonus_bells * steps
 	ctx.summon_hp_bonus += s.bonus_summon_hp * steps
 	ctx.tosses += s.bonus_tosses * steps
@@ -44,11 +40,12 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 	ctx.rotation_up_to = maxi(ctx.rotation_up_to, s.rotation_up_to)
 	if s.rite_status_override != null:
 		ctx.rite_status = s.rite_status_override
-	for e: EffectData in s.effects:
-		if e.on_self:
-			ctx.self_extra.append(e)
-		else:
-			ctx.extra.append(e)
+	for _n: int in (maxi(steps, 1) if s.effects_per_count else 1):
+		for e: EffectData in s.effects:
+			if e.on_self:
+				ctx.self_extra.append(e)
+			else:
+				ctx.extra.append(e)
 
 
 ## WARD and ANY sockets: Ward per Ward on the face.
@@ -87,6 +84,8 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 			dmg += u.hero.gauge
 			has_damage = true
 	if not has_damage:
+		return -1
+	if ctx.spare_allies and target.team == u.team and target != u:
 		return -1
 	dmg += ctx.main_bonus(EffectData.Kind.DAMAGE) + ctx.main_bonus(EffectData.Kind.DAMAGE_FROM_GAUGE)
 	dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
@@ -127,15 +126,6 @@ func _apply_card_to(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Un
 					battle._apply_status(target, battle.rules.status(inst.data.hits_apply_status), inst.data.hits_apply_stacks, u, -1, inst.source_card)
 	if not target.on_board():
 		return
-	# Elements land in socket order: a primer then its detonator fires the
-	# combo, the other order fizzles (elements.md).
-	for k: int in ctx.elements.size():
-		var el: StringName = ctx.elements[k]
-		if k > 0 and target.team != u.team and target.on_board():
-			var prev: StringName = ctx.elements[k - 1]
-			if battle.rules.combo_for(el, prev) != null and battle.rules.combo_for(prev, el) == null and not battle._effects._primed_by(target, prev):
-				battle._emit(battle.T.COMBO_FIZZLED, u.id, target.id, 0, battle.rules.combo_for(el, prev).id)
-		battle._effects._apply_element(u, target, el, 1)
 	for e: EffectData in ctx.extra:
 		if target.on_board() and not (e.monsters_only and target.team == u.team) and not (e.allies_only and target.team != u.team):
 			battle._effects._apply_effect(e, u, target, ctx)
@@ -172,6 +162,7 @@ func _start_rite(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Arra
 				var inst: StatusInstance = targets[k].statuses.get(status.id, null)
 				if inst != null:
 					inst.partner_id = targets[1 - k].id
+					inst.share_bonus = ctx.shared_bonus
 	if placed != null:
 		# A Rite that places an object lasts as long as the object.
 		placed.bells_left = card.duration_bells + ctx.bells_bonus
@@ -453,21 +444,12 @@ func _bright_bonus(u: Unit, e: EffectData) -> int:
 	return n * e.per_bright_damage
 
 
-## Whether apply would run `e` (the chosen option, and a required element).
+## Whether apply would run `e` (the chosen option).
 func _effect_applies(e: EffectData, ctx: Battle.PlayContext) -> bool:
 	if e.on_beat_only and not on_beat():
 		return false
 	if e.option >= 0 and (ctx == null or ctx.option != e.option):
 		return false
-	if not e.requires_elements.is_empty():
-		if ctx == null:
-			return false
-		var found: bool = false
-		for el: StringName in e.requires_elements:
-			if ctx.elements.has(el) or ctx.socket_elements.has(el):
-				found = true
-		if not found:
-			return false
 	return true
 
 

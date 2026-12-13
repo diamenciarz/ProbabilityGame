@@ -94,9 +94,9 @@ func test_flocking_lambs_nibble_harder_and_ignore_bumps() -> void:
 	var b: Battle = _battle([_card("wind_a_lamb"), _card("flocking")])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	BF.face(b, u, "force_1")
+	BF.face(b, u, "force_2")
 	_play(b, &"flocking")
-	assert_true(u.has_status(&"flocking_rust"), "a face in the Rust socket picks the Corroded 2 version")
+	assert_true(u.has_status(&"flocking_rust"), "a Force 2 face picks the Corroded 2 version")
 	assert_true(u.hero.hand.clocks[0].is_ready(), "no drawback: the other slot stays ready")
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
 	_play(b, &"wind_a_lamb", -1, Vector2i(0, 1))

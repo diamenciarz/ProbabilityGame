@@ -118,6 +118,7 @@ func test_redirected_intent_is_credited_to_amend_the_clause() -> void:
 	var lamprey: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
 	var other: Unit = b.spawn_monster(BF.enemy(30), Vector2i(0, 1))
 	BF.advance_to(b, 10)
+	BF.face(b, b.heroes()[0], "force_2")
 	BF.act(b, BattleCommand.play(0, b.heroes()[0].id, &"amend_the_clause", lamprey.id))
 	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(other.hp, 22)
@@ -200,7 +201,6 @@ func test_binding_contract_passes_damage_to_the_partner() -> void:
 	var u: Unit = b.heroes()[0]
 	var a: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var c: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
-	BF.face(b, u, "force_2")
 	_play(b, &"binding_contract", a.id)
 	assert_true(a.has_status(&"binding_contract"))
 	assert_eq(a.statuses[&"binding_contract"].partner_id, c.id)

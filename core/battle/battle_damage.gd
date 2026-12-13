@@ -234,7 +234,7 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		var other: Unit = battle.unit(bond.partner_id)
 		if other != null and other.on_board():
 			battle._sharing = true
-			battle._deal_damage(null, other, dealt, bond.source_id, false, bond.data.id, true, bond.source_card)
+			battle._deal_damage(null, other, dealt + bond.share_bonus, bond.source_id, false, bond.data.id, true, bond.source_card)
 			battle._sharing = false
 	if redirected > 0 and guard_unit != null and guard_unit.on_board():
 		var guard_credit: int = source.id if source != null else -1

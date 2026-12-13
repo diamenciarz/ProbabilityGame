@@ -119,6 +119,8 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 			has_damage = true
 	if not has_damage:
 		return -1
+	if ctx.answer_kind == EffectData.Kind.DAMAGE or ctx.answer_kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
+		dmg += ctx.answer_bonus
 	dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
 	var gd: GaugeData = u.hero.class_data.gauge
 	if card.group == CardData.Group.ARTS and gd != null and gd.arts_damage_per > 0:

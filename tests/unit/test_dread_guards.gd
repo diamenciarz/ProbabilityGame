@@ -110,7 +110,8 @@ func test_brace_card_braces() -> void:
 	BF.advance_to(b, 200)
 	BF.act(b, BattleCommand.play(0, u.id, &"brace", u.id))
 	BF.advance_to(b, 241)
-	assert_eq(u.hp, u.max_hp - 1, "10 halved to 5, 4 absorbed by Ward")
+	# Brace's 4 Ward is played inside the Dread telegraph, so Answer makes it 5.
+	assert_eq(u.hp, u.max_hp, "10 halved to 5, all absorbed by Ward 5")
 	assert_null(BF.last_of(b, T.STAGGERED))
 
 

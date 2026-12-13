@@ -81,7 +81,7 @@ func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, 
 ## out from the context); `extra` lists parts of `amount` credited to other
 ## sources. Statuses on the target that add damage (Exposed, Corroded,
 ## Salted) credit their own source for what they add.
-func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Battle.Share] = [], dealt_bonus: Array[Battle.Share] = []) -> int:
+func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Battle.Share] = [], dealt_bonus: Array[Battle.Share] = [], redirected_hit: bool = false) -> int:
 	if amount <= 0 or not target.on_board() or (target.hero != null and target.hero.downed):
 		return 0
 	var main_card: StringName = battle._damage._resolve_card(credit, source, card)
@@ -124,12 +124,28 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		battle._effects._remove_status(target, id)
 	var reduction: int = 0
 	var reduction_rows: Array[Battle.Share] = []
-	for red_inst: StatusInstance in target.statuses.values():
-		var red: int = red_inst.data.damage_taken_reduction
-		if red <= 0:
-			continue
-		reduction += red
-		reduction_rows.append(Battle.Share.new(red_inst.source_id, red_inst.source_card, red))
+	var guard_unit: Unit = null
+	var redirected: int = 0
+	if not redirected_hit:
+		for red_inst: StatusInstance in target.statuses.values():
+			var red: int = red_inst.data.damage_taken_reduction
+			if red <= 0:
+				continue
+			if red_inst.data.reduction_skips_self and _self_sourced(source, target, cause):
+				continue
+			reduction += red
+			reduction_rows.append(Battle.Share.new(red_inst.source_id, red_inst.source_card, red))
+		if not _self_sourced(source, target, cause):
+			guard_unit = _nearest_ally_guard(target)
+			if guard_unit != null:
+				var ginst: StatusInstance = _guard_status(guard_unit)
+				var shift: int = 0 if ginst == null else mini(ginst.data.damage_taken_reduction, maxi(dmg - reduction, 0))
+				if shift > 0:
+					reduction += shift
+					reduction_rows.append(Battle.Share.new(ginst.source_id, ginst.source_card, shift))
+					redirected = shift
+				else:
+					guard_unit = null
 	var before_reduction: int = maxi(dmg, 0)
 	dmg -= reduction
 	if from_card and source != null and source != target and source.team == target.team:
@@ -228,7 +244,50 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 			battle._sharing = true
 			battle._deal_damage(null, other, dealt, bond.source_id, false, bond.data.id, true, bond.source_card)
 			battle._sharing = false
+	if redirected > 0 and guard_unit != null and guard_unit.on_board():
+		var guard_credit: int = source.id if source != null else -1
+		_deal_damage(source, guard_unit, redirected, guard_credit, false, cause, true, AUTO_CARD, [], [], true)
 	return lost
+
+
+## Overheat, Backlash and Recoil are the holder's own hits.
+func _self_sourced(source: Unit, target: Unit, cause: StringName) -> bool:
+	if source == target:
+		return true
+	return source == null and (cause == &"recoil" or cause == &"backlash")
+
+
+## The nearest living hero whose Banked Coals (or any ally-guard status)
+## covers `target`. Lowest id breaks a distance tie. Null when `target`
+## is not a hero, or nobody is in range.
+func _nearest_ally_guard(target: Unit) -> Unit:
+	if target.hero == null:
+		return null
+	var best: Unit = null
+	var best_d: int = 1000000
+	for v: Unit in battle.heroes():
+		if v == target or not v.on_board() or not v.alive or v.hero.downed:
+			continue
+		var inst: StatusInstance = _guard_status(v)
+		if inst == null:
+			continue
+		var d: int = HexCoord.distance_v(v.hex, target.hex)
+		if d > inst.data.ally_guard_range or d < 1:
+			continue
+		if best == null or d < best_d or (d == best_d and v.id < best.id):
+			best = v
+			best_d = d
+	return best
+
+
+func _guard_status(u: Unit) -> StatusInstance:
+	var best: StatusInstance = null
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.ally_guard_range <= 0 or inst.data.damage_taken_reduction <= 0:
+			continue
+		if best == null or inst.data.damage_taken_reduction > best.data.damage_taken_reduction:
+			best = inst
+	return best
 
 
 ## Binding Contract on `u` that still has a partner, or null.

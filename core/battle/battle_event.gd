@@ -28,6 +28,10 @@ enum Type {
 	ROUTINE_TELL,
 	## A routine ended. detail is finished, waited, broken, died or phase.
 	ROUTINE_ENDED,
+	## The card's main number gained answer_main_bonus. actor is the hero,
+	## key is the card, hex is one telegraph hex the play hit, moved or
+	## shielded, amount is the bonus. Once per play. Not part of the state hash.
+	ANSWER_TRIGGERED,
 }
 
 var type: Type

@@ -13,7 +13,7 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
   - **same target**: aims at the hero that step 1 targeted.
   - **same hexes**: reuses the previous step's marked hexes or centre.
   - **wind-up**: a quiet step with no hexes; the monster shows its tell again.
-  - **Winded**: a quiet step with no hexes; the monster becomes Exposed (the next hit on it deals +3).
+  - **Winded**: a quiet step with no hexes; the monster gains Corroded 2 (every hit on it deals +2, fading by 1 at each Bell).
   - **leap**: the monster lands on the area's centre hex (or the nearest free hex beside it) after the hit.
 - Shapes, facing east: *adjacent hex*; *line of N* in front; *line of N behind* (the same line pointing the other way); *arc of 3* (the hex in front and its two neighbours that touch the monster); *ring of 6* (the six hexes around a centre, not the centre); *ring of 12* (the twelve hexes two away from a centre); *3-hex cluster*; *7-hex flower* (a hex and its six neighbours).
 - **Outplay** says what a player who knows the routine does differently. It always also has an ordinary answer: every step is telegraphed in full when it is declared.

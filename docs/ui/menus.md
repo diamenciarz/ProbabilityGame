@@ -86,18 +86,28 @@ Opened before each fight, after rewards, and from the pause menu (read only duri
 - Hand size and keepsakes at the top.
 - Deck list grouped by category (Arts, Rites, Calls) with count, cooldown and a damage-per-second-of-cooldown figure.
 - Deck size against the limits (8 to 20).
-- Satchel: each bag with its name, colour and pattern, dice and face odds, and the card cooldown slowdown from extra bags ([dice](../rules/dice.md#42-how-many-bags)).
-- Each card links to its Codex entry and related combos.
+- Satchel: each bag under its name, in its colour and pattern, with its dice as 2 × 3 face grids, and the card cooldown slowdown from extra bags ([dice](../rules/dice.md#42-how-many-bags)). **Rename** and **Restyle** on each bag open the naming prompt again.
+- Each card links to its Codex entry and to the entries of the statuses it applies.
 
 ## Reward pick (after each fight)
 
-- Three card offers, each showing category, cooldown and the change it makes to the deck's average cooldown. A card that can start or finish a combo with an element a teammate brings gets a **Party combo** tag naming the combo and the teammate.
-- **Or** one of two dice rewards: a new bag of 1 to 3 dice generated on the value budget ([dice](../rules/dice.md#43-quality-against-quantity)), or a face etching that replaces one face of a die in a bag. Both show face odds before and after, side by side.
+- Three card offers, each showing category, cooldown and the change it makes to the deck's average cooldown. A card that applies a status no one in the party applies yet gets a **New status** tag naming it, since layering different statuses on one monster is the payoff ([core rules 13](../rules/core-rules.md#13-co-op-bonuses)).
+- **Or** one of two dice rewards: a new bag of 1 to 3 dice generated on the value budget ([dice](../rules/dice.md#43-quality-against-quantity)), or a face etching that replaces one face of a die in a bag. A new bag shows its dice as 2 × 3 face grids; an etching shows the die's grid before and after, side by side. Taking a new bag opens the naming prompt.
 - **Or** one of two relics, each with its flavour line and its rule; the hero's current relics (at most 3) show beside them.
 - **Patch Up** takes no card: every hero heals 40% of max HP, rounded up and capped. HP carries between fights, so this is the way to trade a reward for health.
 - **Skip** is always available.
 - In Night 1 the kinds open one fight at a time: cards after fight 1, dice from fight 2, relics from fight 3 ([the First Night](../campaign/first-night.md#36-rewards-between-fights)).
 - In co-op, each player picks on their own screen; a strip shows who has finished.
+
+## Naming a bag
+
+Opened whenever a bag joins a hero's loadout: a new bag from a reward, the starter bag on a new profile, or a bag moved from storage to the belt. It can be reopened from the Satchel.
+
+- **Name field** at the top, with the cursor in it, filled with a generated name (two words from the bag's look and its best symbol, such as "Mustard Springs"). Enter keeps it. Names are up to 24 characters.
+- **Look**, under the name: a row of the 8 colours and a row of the 8 patterns, with the bag drawn in the chosen pair. It starts on the first look whose colour and pattern both differ from every other dice group the hero carries ([art guide 24.1](../art-audio-guide.md#241-colours-and-patterns)); a pair the hero already uses is marked.
+- **Dice**, below: every die in the bag as a 2 × 3 grid of its face pictures, in face order, drawn in the bag's look, so the player sees what they are naming. Hovering a face shows its symbols and their rules.
+- **Done** (or Enter) saves; Esc keeps the generated name and look.
+- The name is then shown wherever the bag appears: the Satchel, rewards, the lobby loadout, the Codex's run log and, in a fight, on the bag's tag ([HUD](hud.md#dice-bags-and-playing-a-card)).
 
 ## Workshop (after fights 2 and 4)
 
@@ -123,9 +133,9 @@ Only the host can pause; everyone sees the menu banner "Paused by <host name>" (
 |---|---|
 | **Audio** | Master, music, effects, voice, UI; Bell volume on its own slider; tick-tock warning on or off. |
 | **Video** | Window mode, resolution, frame cap, V-sync, UI scale (75 to 150%), screen shake (0 to 100%), flash reduction. |
-| **Controls** | Rebind every action for keyboard and controller. Dice groups use keys 1 to N in tray order (`roll_dice_1`, `roll_dice_2`). Hand slots use Z X C V B N. Aim assist for hex targeting; hold-to-confirm for friendly-fire plays. Pan at the screen edge is on by default (`controls/edge_pan` in `user://settings.cfg`). The fight table is in [the table HUD](../design/ui-table.md). |
+| **Controls** | Rebind every action for keyboard and controller. Dice groups roll themselves; while a card is selected, Q adds a face from the class group (`dice_class`) and keys 1 to 6 from bags 1 to 6 in belt order (`dice_bag_1` to `dice_bag_6`). Hand slots use Z X C V B N: press once to select, again to fire; Space fires, Esc cancels. Aim assist for hex targeting; hold-to-confirm for friendly-fire plays. Pan at the screen edge is on by default (`controls/edge_pan` in `user://settings.cfg`). The fight table is in [the table HUD](../design/ui-table.md). |
 | **Accessibility** | **Telegraph colours:** presets for deuteranopia, protanopia and tritanopia plus a custom picker for aimed and marked intents; telegraph patterns (hatch fill and tether for aimed, rune sigils for marked, as in the [art and audio guide](../art-audio-guide.md#42-telegraph-and-danger-colours)) are always on; element icons on every status; text size; dyslexia-friendly font; high-contrast HUD; a link to **Steady Clock** (80% speed), which is an Easing the host sets in the lobby; subtitles for story intros; reduced motion. |
-| **Gameplay** | Show Answer, Volley, drawback and skid-path previews, damage numbers, ally-hit warnings, auto-fill sockets on or off; Hints: All, New only or Off; Explanations (pause and explain in Class Trials): On or Off ([onboarding](../campaign/onboarding.md#3-pause-and-explain)). Skid-path previews (on by default) draw each live monster telegraph's push or skid, and the card under the pointer: the hexes, the landing, a bump, or a canal landing. |
+| **Gameplay** | Show Answer, Volley, drawback and skid-path previews, damage numbers, ally-hit warnings; Hints: All, New only or Off; Explanations (pause and explain in Class Trials): On or Off ([onboarding](../campaign/onboarding.md#3-pause-and-explain)). Skid-path previews (on by default) draw each live monster telegraph's push or skid, and the card under the pointer: the hexes, the landing, a bump, or a canal landing. |
 | **Network** | Default port, player name. |
 | **Updates** | This build's version, check for updates on start on or off, a **Check for updates** button and its result. See [versioning](../versioning.md). |
 

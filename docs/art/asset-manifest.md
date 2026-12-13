@@ -639,17 +639,17 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/telegraphs/paths/canal_splash.svg` | SVG | 160 × 160 | centre | The path ends in the canal: the unit climbs out (3 damage) |
 | `res://assets/ui/telegraphs/paths/canal_drowned.svg` | SVG | 160 × 160 | centre | The path ends in the canal and the unit drowns (max HP 6 or less, not Canal-born) |
 | `res://assets/ui/theme/path_overlay_theme.tres` | Theme | - | - | Path overlay colours and textures under the theme type `PathOverlay` (see the art guide, Push and skid paths) |
-| `res://assets/sprites/enemies/old_gloam/clapper.png` | PNG | 192 × 160 | hinge (96, 16) | The bell heart's clapper, rotated about the hinge by the Gloam Bell's swing; hangs straight down at 0° |
-| `res://assets/sprites/enemies/old_gloam/clapper_strike_l.tres` | SpriteFrames, `default`, 3 frames at 25 fps, once | 192 × 160 | hinge (96, 16) | Strike flash as the clapper hits the left rim (+35°); drawn unrotated, on the hinge |
-| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_0.png` | PNG, strike frame 0 | 192 × 160 | hinge (96, 16) | Frame 0 of the left rim (+35°) strike flash |
-| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_1.png` | PNG, strike frame 1 | 192 × 160 | hinge (96, 16) | Frame 1 of the left rim (+35°) strike flash |
-| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_2.png` | PNG, strike frame 2 | 192 × 160 | hinge (96, 16) | Frame 2 of the left rim (+35°) strike flash |
-| `res://assets/sprites/enemies/old_gloam/clapper_strike_r.tres` | SpriteFrames, `default`, 3 frames at 25 fps, once | 192 × 160 | hinge (96, 16) | Strike flash as the clapper hits the right rim (−35°); drawn unrotated, on the hinge |
-| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_0.png` | PNG, strike frame 0 | 192 × 160 | hinge (96, 16) | Frame 0 of the right rim (−35°) strike flash |
-| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_1.png` | PNG, strike frame 1 | 192 × 160 | hinge (96, 16) | Frame 1 of the right rim (−35°) strike flash |
-| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_2.png` | PNG, strike frame 2 | 192 × 160 | hinge (96, 16) | Frame 2 of the right rim (−35°) strike flash |
-| `res://assets/ui/hud/gloam_clapper_icon.svg` | SVG | 48 × 48 | hinge (24, 13) | Off-screen Gloam Bell icon beside the Bell bar: the bell outline |
-| `res://assets/ui/hud/gloam_clapper_icon_clapper.svg` | SVG | 48 × 48 | hinge (24, 13) | Off-screen Gloam Bell icon: the clapper, rotated like the heart's |
+| `res://assets/sprites/enemies/old_gloam/clapper.png` | PNG | 224 × 128 | hinge (112, 0) | The bell heart's clapper, rotated about the hinge by the Gloam Bell's swing; hangs straight down at 0° |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l.tres` | SpriteFrames, `default`, 3 frames at 25 fps, once | 224 × 128 | hinge (112, 0) | Strike flash as the clapper hits the left rim (+35°); drawn unrotated, on the hinge |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_0.png` | PNG, strike frame 0 | 224 × 128 | hinge (112, 0) | Frame 0 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_1.png` | PNG, strike frame 1 | 224 × 128 | hinge (112, 0) | Frame 1 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_2.png` | PNG, strike frame 2 | 224 × 128 | hinge (112, 0) | Frame 2 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r.tres` | SpriteFrames, `default`, 3 frames at 25 fps, once | 224 × 128 | hinge (112, 0) | Strike flash as the clapper hits the right rim (−35°); drawn unrotated, on the hinge |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_0.png` | PNG, strike frame 0 | 224 × 128 | hinge (112, 0) | Frame 0 of the right rim (−35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_1.png` | PNG, strike frame 1 | 224 × 128 | hinge (112, 0) | Frame 1 of the right rim (−35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_2.png` | PNG, strike frame 2 | 224 × 128 | hinge (112, 0) | Frame 2 of the right rim (−35°) strike flash |
+| `res://assets/ui/hud/gloam_clapper_icon.svg` | SVG | 48 × 48 | hinge (24, 8) | Off-screen Gloam Bell icon beside the Bell bar: the bell outline |
+| `res://assets/ui/hud/gloam_clapper_icon_clapper.svg` | SVG | 16 × 32 | hinge, top centre (8, 0) | Off-screen Gloam Bell icon: the clapper, hung at the outline's hinge and rotated like the heart's |
 | `res://assets/sfx/bosses/old_gloam_clapper_strike.wav` | WAV, 1.60 s | - | - | Each Gloam toll (the clapper hits the rim); the attack is at sample 0 |
 | `res://assets/sfx/bosses/old_gloam_clapper_strike_l.wav` | WAV, 1.60 s | - | - | The clapper hits the left rim; the attack is at sample 0 |
 | `res://assets/sfx/bosses/old_gloam_clapper_strike_r.wav` | WAV, 1.60 s | - | - | The clapper hits the right rim; the attack is at sample 0 |
@@ -870,13 +870,13 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 
 ## The Gloam Bell
 
-Old Gloam's bell heart shows the Gloam Bell (art guide section 16.2). The `old_gloam` entry in `data/art/night1_art.tres` names every file: `clapper`, `clapper_strike_l`, `clapper_strike_r`, `clapper_strike_sfx` (with `_l` and `_r`), `gloam_icon` and `gloam_icon_clapper`, plus `clapper_pivot` (96, 16), `clapper_rim_degrees` (35) and `gloam_icon_pivot` (24, 13). Each phase entry carries `clapper_hinge`, the hinge pixel on that phase's 512 × 592 frames: (256, 160) Muffled, (256, 148) Cracked, (256, 100) Last Peal. `NightArt.find_in(entry, key)` loads a file and follows `NightArt.FALLBACKS`: a missing left or right strike sound falls back to `clapper_strike_sfx`, then to `bosses/old_gloam_clapper_snap`. A missing image gives null and that piece is not drawn.
+Old Gloam's bell heart shows the Gloam Bell (art guide section 16.2). The `old_gloam` entry in `data/art/night1_art.tres` names every file: `clapper`, `clapper_strike_l`, `clapper_strike_r`, `clapper_strike_sfx` (with `_l` and `_r`), `gloam_icon` and `gloam_icon_clapper`, plus `clapper_pivot` (112, 0), `clapper_rim_degrees` (35) and `gloam_icon_pivot` (24, 8). Each phase entry carries `clapper_hinge`, the hinge pixel on that phase's 512 × 592 frames: (256, 160) Muffled, (256, 148) Cracked, (256, 100) Last Peal. `NightArt.find_in(entry, key)` loads a file and follows `NightArt.FALLBACKS`: a missing left or right strike sound falls back to `clapper_strike_sfx`, then to `bosses/old_gloam_clapper_snap`. A missing image gives null and that piece is not drawn.
 
 | Piece | How to place it |
 |---|---|
-| Clapper | `Sprite2D` child of the boss sprite, `centered = false`, `offset = -clapper_pivot`, `position = clapper_hinge - Vector2(256, 296) + offset` in the boss sprite's own pixels (it is centred, `offset` (0, −84)), so it inherits the boss's 0.5 scale. Rotation 0° hangs straight down. Godot turns clockwise for positive angles, so +35° puts the ball on the left rim and −35° on the right. Hide it during `down`; those frames have a clapper drawn in. |
+| Clapper | A child of the boss sprite, so it inherits the 0.5 scale, hung from the top centre of `clapper.png` (as `GloamClapperView` does). Its position is `clapper_hinge - Vector2(256, 380)` in the boss sprite's own pixels, from the current phase's entry. Rotation 0° hangs straight down. Godot turns clockwise for positive angles, so +35° puts the ball on the left rim and −35° on the right. Hide it during `down`; those frames have a clapper drawn in. |
 | Strike flash | `AnimatedSprite2D` placed exactly like the clapper but never rotated; play `clapper_strike_l` on a left-rim hit and `clapper_strike_r` on a right-rim hit (about 120 ms), then hide it. |
-| HUD icon | Both SVGs at the same position, 48 × 48; rotate `gloam_clapper_icon_clapper` about `gloam_icon_pivot` with the same angle as the heart's clapper. Shown only while Old Gloam is off your screen. |
+| HUD icon | `gloam_clapper_icon.svg` fills the 48 × 48 icon; `gloam_clapper_icon_clapper.svg` (16 × 32) hangs from its top centre at `gloam_icon_pivot` and turns with the same angle as the heart's clapper. Shown only while Old Gloam is off your screen. |
 | Sound | Play `clapper_strike_sfx_l` or `_r` on each hit, starting on the frame the clapper reaches the rim. |
 
 ## Story panels and class poses

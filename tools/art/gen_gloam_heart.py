@@ -5,7 +5,7 @@ Run: python3 tools/art/gen_gloam_heart.py && node tools/art/render_batch.js /tmp
 The body's heart itself is drawn by gen_sprites.py (`gloam_heart`), which holds the shared geometry:
 HEART_HINGE, HEART_BALL, HEART_BALL_R and HEART_RIM_DEG. See docs/art-audio-guide.md section 16.2.
 
-Every clapper image is CLAPPER_SIZE with the hinge at CLAPPER_PIVOT, drawn at the boss sprite's 2x scale.
+Every clapper image is CLAPPER_SIZE with the hinge at CLAPPER_PIVOT (the top centre), drawn at the boss sprite's 2x scale.
 The clapper hangs straight down; the game rotates it about the hinge. In Godot positive rotation is
 clockwise on screen, so +35 degrees puts the ball against the left rim and -35 degrees against the right.
 The strike flashes are drawn unrotated, for the ball already at the rim, and sit on the same hinge.
@@ -24,15 +24,16 @@ from svgkit import BONE, INK, LAMP, ROOT, f, write
 
 TMP = Path("/tmp/bb_gloam_heart")
 SPR = "assets/sprites/enemies/old_gloam"
-CLAPPER_SIZE = (192, 160)
-CLAPPER_PIVOT = (96, 16)
+CLAPPER_SIZE = (224, 128)
+CLAPPER_PIVOT = (112, 0)   # top centre: ui/fight/gloam_clapper_view.gd hangs the texture from its top edge
 STRIKE_FRAMES = 3
 STRIKE_FPS = 25.0          # 3 frames at 25 fps = 120 ms
 WHITE = "#FFFFFF"
 
 ICON = 48
-ICON_PIVOT = (24, 13)      # hinge of the HUD clapper, in both HUD icon files
-ICON_BALL, ICON_BALL_R = 22.0, 5.0
+ICON_PIVOT = (24, 8)       # hinge on the 48 x 48 bell outline (ui/fight/gloam_clapper_icon.gd)
+ICON_CLAPPER = (16, 32)    # the icon clapper, hinge at its top centre; drawn 32 px tall by the HUD
+ICON_BALL, ICON_BALL_R = 25.0, 5.0
 
 
 def svg(w: int, h: int, body: str, defs: str = "") -> str:
@@ -57,10 +58,9 @@ def clapper_svg() -> str:
     """Bone clapper with an Ink keyline: a ring at the hinge, a tapering shaft, a heavy ball."""
     px, py = CLAPPER_PIVOT
     bx, by = px, py + HEART_BALL
-    shaft = f"M {f(px - 6)} {f(py + 6)} L {f(px + 6)} {f(py + 6)} L {f(px + 9)} {f(by - 12)} L {f(px - 9)} {f(by - 12)} Z"
+    shaft = f"M {f(px - 6)} {f(py + 4)} L {f(px + 6)} {f(py + 4)} L {f(px + 9)} {f(by - 12)} L {f(px - 9)} {f(by - 12)} Z"
     body = (f'<path d="{shaft}" fill="url(#shaft)" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
-            f'<circle cx="{px}" cy="{py}" r="10" fill="none" stroke="{INK}" stroke-width="10"/>'
-            f'<circle cx="{px}" cy="{py}" r="10" fill="none" stroke="{BONE}" stroke-width="5"/>'
+            f'<path d="M {f(px - 11)} 2.5 L {f(px + 11)} 2.5 L {f(px + 9)} 13 L {f(px - 9)} 13 Z" fill="{BONE}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
             f'<circle cx="{f(bx)}" cy="{f(by)}" r="{f(HEART_BALL_R)}" fill="url(#lit)" stroke="{INK}" stroke-width="5"/>'
             f'<path d="M {f(bx - 12)} {f(by + 6)} Q {f(bx)} {f(by + 13)} {f(bx + 12)} {f(by + 6)}" stroke="#6E6656" stroke-width="3" fill="none"/>')
     return svg(*CLAPPER_SIZE, f'<g filter="url(#grain)">{body}</g>', GRAIN + LIT)
@@ -98,7 +98,7 @@ def strike_svg(side: str, frame: int) -> str:
             dx, dy = -sgn * math.cos(d), math.sin(d)
             parts.append(f'<path d="M {f(cx + dx * r0)} {f(cy + dy * r0)} L {f(cx + dx * r1)} {f(cy + dy * r1)}" stroke="{BONE}" stroke-width="{f(5 - frame * 2)}" stroke-linecap="round"/>')
     # an outgoing ring
-    parts.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(14 + 26 * frame)}" fill="none" stroke="{BONE}" stroke-width="{f(6 - 2 * frame)}" opacity="{f(0.9 * k)}"/>')
+    parts.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(14 + 18 * frame)}" fill="none" stroke="{BONE}" stroke-width="{f(6 - 2 * frame)}" opacity="{f(0.9 * k)}"/>')
     return svg(*CLAPPER_SIZE, "".join(parts))
 
 
@@ -115,23 +115,25 @@ def strike_frames_tres(side: str) -> str:
 def icon_bell_svg() -> str:
     """A bell outline, open at the front; the clapper icon hangs from ICON_PIVOT and meets the walls at 35 degrees."""
     hx, hy = ICON_PIVOT
-    d = (f"M {hx - 7} {hy - 4} C {hx - 15} {hy - 4} {hx - 18} {hy + 6} {hx - 19} {hy + 14} "
-         f"L {hx - 19.5} {hy + 22} Q {hx - 20} {hy + 26} {hx - 22} {hy + 28} L {hx + 22} {hy + 28} "
-         f"Q {hx + 20} {hy + 26} {hx + 19.5} {hy + 22} L {hx + 19} {hy + 14} C {hx + 18} {hy + 6} {hx + 15} {hy - 4} {hx + 7} {hy - 4} Z")
+    d = (f"M {hx - 7} {hy - 4} C {hx - 15} {hy - 4} {hx - 19} {hy + 4} {hx - 20} {hy + 12} "
+         f"L {hx - 20.8} {hy + 21} Q {hx - 21} {hy + 27} {hx - 21} {hy + 31} L {hx + 21} {hy + 31} "
+         f"Q {hx + 21} {hy + 27} {hx + 20.8} {hy + 21} L {hx + 20} {hy + 12} C {hx + 19} {hy + 4} {hx + 15} {hy - 4} {hx + 7} {hy - 4} Z")
     body = (f'<path d="{d}" fill="{INK}" fill-opacity="0.6" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
             f'<path d="{d}" fill="none" stroke="{BONE}" stroke-width="3" stroke-linejoin="round"/>'
-            f'<rect x="{hx - 4}" y="{hy - 9}" width="8" height="6" rx="1.5" fill="{BONE}" stroke="{INK}" stroke-width="1.5"/>'
+            f'<rect x="{hx - 4}" y="{hy - 8}" width="8" height="5" rx="1.5" fill="{BONE}" stroke="{INK}" stroke-width="1.5"/>'
             f'<circle cx="{hx}" cy="{hy}" r="2.5" fill="{INK}"/>')
     return svg(ICON, ICON, body)
 
 
 def icon_clapper_svg() -> str:
-    hx, hy = ICON_PIVOT
-    by = hy + ICON_BALL
-    body = (f'<path d="M {hx} {hy} L {hx} {f(by - 3)}" stroke="{INK}" stroke-width="5.5" stroke-linecap="round"/>'
-            f'<path d="M {hx} {hy} L {hx} {f(by - 3)}" stroke="{BONE}" stroke-width="2.5" stroke-linecap="round"/>'
-            f'<circle cx="{hx}" cy="{f(by)}" r="{f(ICON_BALL_R)}" fill="{BONE}" stroke="{INK}" stroke-width="2"/>')
-    return svg(ICON, ICON, body)
+    """The icon's clapper alone, hanging from the top centre of its own small canvas."""
+    w, h = ICON_CLAPPER
+    hx = w / 2
+    by = ICON_BALL
+    body = (f'<path d="M {f(hx)} 2 L {f(hx)} {f(by - 3)}" stroke="{INK}" stroke-width="5.5" stroke-linecap="round"/>'
+            f'<path d="M {f(hx)} 2 L {f(hx)} {f(by - 3)}" stroke="{BONE}" stroke-width="2.5" stroke-linecap="round"/>'
+            f'<circle cx="{f(hx)}" cy="{f(by)}" r="{f(ICON_BALL_R)}" fill="{BONE}" stroke="{INK}" stroke-width="2"/>')
+    return svg(w, h, body)
 
 
 # ------------------------------------------------------------------ the strike sound

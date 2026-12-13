@@ -117,7 +117,7 @@ enemies = Dictionary[StringName, Dictionary]({
 "clapper": "res://assets/sprites/enemies/old_gloam/clapper.png",
 "clapper_strike_l": "res://assets/sprites/enemies/old_gloam/clapper_strike_l.tres",
 "clapper_strike_r": "res://assets/sprites/enemies/old_gloam/clapper_strike_r.tres",
-"clapper_pivot": Vector2(96, 16),
+"clapper_pivot": Vector2(112, 0),
 "clapper_rim_degrees": 35.0,
 "clapper_strike_sfx": "bosses/old_gloam_clapper_strike",
 "clapper_strike_sfx_l": "bosses/old_gloam_clapper_strike_l",
@@ -125,7 +125,7 @@ enemies = Dictionary[StringName, Dictionary]({
 "clapper_fallback_sfx": "bosses/old_gloam_clapper_snap",
 "gloam_icon": "gloam_clapper_icon",
 "gloam_icon_clapper": "gloam_clapper_icon_clapper",
-"gloam_icon_pivot": Vector2(24, 13)
+"gloam_icon_pivot": Vector2(24, 8)
 }
 })
 music = Dictionary[String, String]({

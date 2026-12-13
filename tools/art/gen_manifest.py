@@ -310,11 +310,20 @@ def gloam_heart_rows() -> list[str]:
         for i in range(gh.STRIKE_FRAMES):
             L.append(f"| `res://{d}/clapper_strike_{s_}_{i}.png` | PNG, strike frame {i} | {w} × {h} | {piv} | Frame {i} of the {side[s_]} strike flash |")
     L.append(f"| `res://assets/ui/hud/gloam_clapper_icon.svg` | SVG | {gh.ICON} × {gh.ICON} | {ip} | Off-screen Gloam Bell icon beside the Bell bar: the bell outline |")
-    L.append(f"| `res://assets/ui/hud/gloam_clapper_icon_clapper.svg` | SVG | {gh.ICON} × {gh.ICON} | {ip} | Off-screen Gloam Bell icon: the clapper, rotated like the heart's |")
+    L.append(f"| `res://assets/ui/hud/gloam_clapper_icon_clapper.svg` | SVG | {gh.ICON_CLAPPER[0]} × {gh.ICON_CLAPPER[1]} | hinge, top centre ({gh.ICON_CLAPPER[0] // 2}, 0) | Off-screen Gloam Bell icon: the clapper, hung at the outline's hinge and rotated like the heart's |")
     for name, ev in (("", "Each Gloam toll (the clapper hits the rim)"), ("_l", "The clapper hits the left rim"), ("_r", "The clapper hits the right rim")):
         n = f"bosses/old_gloam_clapper_strike{name}"
         L.append(f"| `res://assets/sfx/{n}.wav` | WAV, {wav_len(ROOT / 'assets/sfx' / (n + '.wav'))} | - | - | {ev}; the attack is at sample 0 |")
     return L
+
+
+def gh():
+    import gen_gloam_heart
+    return gen_gloam_heart
+
+
+def _pt(p: tuple) -> str:
+    return f"({p[0]}, {p[1]})"
 
 
 def _hinge(phase: int) -> str:
@@ -327,14 +336,14 @@ GLOAM_HEART_SECTION = [
     "", "## The Gloam Bell", "",
     "Old Gloam's bell heart shows the Gloam Bell (art guide section 16.2). The `old_gloam` entry in `data/art/night1_art.tres` names every file: "
     "`clapper`, `clapper_strike_l`, `clapper_strike_r`, `clapper_strike_sfx` (with `_l` and `_r`), `gloam_icon` and `gloam_icon_clapper`, "
-    "plus `clapper_pivot` (96, 16), `clapper_rim_degrees` (35) and `gloam_icon_pivot` (24, 13). Each phase entry carries `clapper_hinge`, the hinge pixel on that phase's "
+    f"plus `clapper_pivot` {_pt(gh().CLAPPER_PIVOT)}, `clapper_rim_degrees` (35) and `gloam_icon_pivot` {_pt(gh().ICON_PIVOT)}. Each phase entry carries `clapper_hinge`, the hinge pixel on that phase's "
     "512 × 592 frames: " + ", ".join(f"{_hinge(i)} {n}" for i, n in ((1, "Muffled"), (2, "Cracked"), (3, "Last Peal"))) + ". `NightArt.find_in(entry, key)` loads a file and follows `NightArt.FALLBACKS`: "
     "a missing left or right strike sound falls back to `clapper_strike_sfx`, then to `bosses/old_gloam_clapper_snap`. A missing image gives null and that piece is not drawn.",
     "",
     "| Piece | How to place it |", "|---|---|",
-    "| Clapper | `Sprite2D` child of the boss sprite, `centered = false`, `offset = -clapper_pivot`, `position = clapper_hinge - Vector2(256, 296) + offset` in the boss sprite's own pixels (it is centred, `offset` (0, −84)), so it inherits the boss's 0.5 scale. Rotation 0° hangs straight down. Godot turns clockwise for positive angles, so +35° puts the ball on the left rim and −35° on the right. Hide it during `down`; those frames have a clapper drawn in. |",
+    "| Clapper | A child of the boss sprite, so it inherits the 0.5 scale, hung from the top centre of `clapper.png` (as `GloamClapperView` does). Its position is `clapper_hinge - Vector2(256, 380)` in the boss sprite's own pixels, from the current phase's entry. Rotation 0° hangs straight down. Godot turns clockwise for positive angles, so +35° puts the ball on the left rim and −35° on the right. Hide it during `down`; those frames have a clapper drawn in. |",
     "| Strike flash | `AnimatedSprite2D` placed exactly like the clapper but never rotated; play `clapper_strike_l` on a left-rim hit and `clapper_strike_r` on a right-rim hit (about 120 ms), then hide it. |",
-    "| HUD icon | Both SVGs at the same position, 48 × 48; rotate `gloam_clapper_icon_clapper` about `gloam_icon_pivot` with the same angle as the heart's clapper. Shown only while Old Gloam is off your screen. |",
+    "| HUD icon | `gloam_clapper_icon.svg` fills the 48 × 48 icon; `gloam_clapper_icon_clapper.svg` (16 × 32) hangs from its top centre at `gloam_icon_pivot` and turns with the same angle as the heart's clapper. Shown only while Old Gloam is off your screen. |",
     "| Sound | Play `clapper_strike_sfx_l` or `_r` on each hit, starting on the frame the clapper reaches the rim. |",
 ]
 

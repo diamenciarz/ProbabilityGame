@@ -69,14 +69,14 @@ func test_every_phase_has_a_hinge_inside_its_frames() -> void:
 		assert_true(Rect2(Vector2.ZERO, size).has_point(hinge), "%s hinge %s on the canvas" % [id, hinge])
 
 
-func test_hud_icons_share_a_size_and_pivot() -> void:
+func test_hud_icons_hang_from_the_documented_pivot() -> void:
 	var entry: Dictionary = _gloam()
 	var bell: Texture2D = NightArt.find_in(entry, "gloam_icon") as Texture2D
 	var clapper: Texture2D = NightArt.find_in(entry, "gloam_icon_clapper") as Texture2D
 	assert_eq(bell.get_size(), Vector2(48, 48))
-	assert_eq(clapper.get_size(), bell.get_size())
+	assert_eq(clapper.get_height(), 32.0, "the HUD draws the icon clapper 32 px tall from its top centre")
 	var pivot: Vector2 = entry["gloam_icon_pivot"]
-	assert_eq(pivot.x, 24.0)
+	assert_eq(pivot.x, bell.get_width() / 2.0)
 
 
 func test_strike_sound_attacks_from_sample_0() -> void:

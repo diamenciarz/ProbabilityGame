@@ -354,3 +354,83 @@ static func dice_face(category: String, token: String) -> Texture2D:
 	if category.is_empty() or token.is_empty():
 		return null
 	return find(DICE_FACE % [category, dice_face_file(token)]) as Texture2D
+
+
+# ---- Lobby look (art guide, "Lobby"): player slot plaques, class portraits,
+# ready lamps, the host mark, the background and panels, and the Ready and
+# Start sounds. Every texture is 2x PNG; draw it at 0.5. Each is null when
+# missing, and the caller draws a plain rectangle, the class name or stays
+# silent.
+
+const LOBBY_DIR: String = "res://assets/ui/lobby/"
+## Player slots 1 to 6 have a plaque each; 0 (or any other number) is the empty slot.
+const LOBBY_SLOT_FRAME: String = "res://assets/ui/lobby/slot_frame_%d.png"
+const LOBBY_SLOT_EMPTY: String = "res://assets/ui/lobby/slot_frame_empty.png"
+## Slot plaques are 2000 x 208 at 2x (1000 x 104 on screen at 0.5).
+const LOBBY_SLOT_SIZE: Vector2 = Vector2(2000, 208)
+## Where things go on a slot plaque, in 2x plaque pixels: the portrait (a hole
+## in the plaque: draw the portrait under it), the name plate, the ready lamp
+## and the host mark (top right corner, host only).
+const LOBBY_SLOT_RECTS: Dictionary[StringName, Rect2] = {
+	&"portrait": Rect2(64, 24, 160, 160),
+	&"name": Rect2(248, 36, 1428, 136),
+	&"lamp": Rect2(1712, 16, 128, 176),
+	&"host": Rect2(1876, 18, 96, 72),
+}
+const LOBBY_PORTRAIT: String = "res://assets/ui/lobby/portrait_%s.png"
+const LOBBY_PORTRAIT_RANDOM: String = "res://assets/ui/lobby/portrait_random.png"
+## Portraits are 256 x 256 at 2x, a brass-ringed disc.
+const LOBBY_PORTRAIT_SIZE: Vector2 = Vector2(256, 256)
+const LOBBY_READY_LAMP: String = "res://assets/ui/lobby/ready_lamp_%s.png"
+const LOBBY_HOST_MARK: String = "res://assets/ui/lobby/host_mark.png"
+const LOBBY_BACKGROUND: String = "res://assets/ui/lobby/lobby_background.png"
+## Nine-patch panel: keep 64 px (2x) margins on every side.
+const LOBBY_PANEL: String = "res://assets/ui/lobby/lobby_panel.png"
+const LOBBY_PANEL_MARGIN: int = 64
+## Sound file names as sfx() takes them.
+const LOBBY_READY: String = "lobby/lobby_ready"
+const LOBBY_START: String = "lobby/lobby_start"
+const LOBBY_CLASSES: Array[StringName] = [
+	&"affineur", &"bellringer", &"kitchen_witch", &"lamplighter", &"lockkeeper", &"notary_of_the_deep",
+	&"scrap_shepherd", &"stoker", &"the_half_drowned", &"underwriter",
+]
+
+
+## The slot plaque for player slot 1 to 6 (with that player's colour band and
+## shape mark), or the empty "waiting for player" plaque for 0 or any slot
+## outside 1 to 6. Null when missing: draw a brass or iron rectangle.
+static func lobby_slot_frame(player_slot: int) -> Texture2D:
+	if player_slot < 1 or player_slot > 6:
+		return find(LOBBY_SLOT_EMPTY) as Texture2D
+	return find(LOBBY_SLOT_FRAME % player_slot) as Texture2D
+
+
+## The square portrait for a class, or the "random / not picked" portrait for
+## &"" or a class with no portrait. Null when missing: show the class name.
+static func class_portrait(class_id: StringName) -> Texture2D:
+	if class_id != &"":
+		var tex: Texture2D = find(LOBBY_PORTRAIT % class_id) as Texture2D
+		if tex != null:
+			return tex
+	return find(LOBBY_PORTRAIT_RANDOM) as Texture2D
+
+
+## The brass hand lamp, lit when the player is ready. Null when missing.
+static func ready_lamp(ready: bool) -> Texture2D:
+	return find(LOBBY_READY_LAMP % ("lit" if ready else "unlit")) as Texture2D
+
+
+## The host's brass crown with a keyhole, or null.
+static func host_mark() -> Texture2D:
+	return find(LOBBY_HOST_MARK) as Texture2D
+
+
+## The night canal city behind the lobby, 1920 x 1080, or null (use the plain menu background).
+static func lobby_background() -> Texture2D:
+	return find(LOBBY_BACKGROUND) as Texture2D
+
+
+## The brass-framed lobby panel (nine-patch, LOBBY_PANEL_MARGIN), or null.
+static func lobby_panel() -> Texture2D:
+	return find(LOBBY_PANEL) as Texture2D
+

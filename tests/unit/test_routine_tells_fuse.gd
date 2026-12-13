@@ -1,5 +1,5 @@
 extends GutTest
-## Routine tells (art guide section 20) and the hero Fuse telegraph (section 21)
+## Routine tells (art guide section 20) and the hero Fuse telegraph (section 22)
 ## resolve to files that exist, through RoutineTellArt and AssetLookup.
 
 const MONSTERS_DOC: String = "res://docs/rules/monsters.md"

@@ -150,7 +150,8 @@ func test_half_drowned_let_it_in_and_corruption_drain() -> void:
 		assert_ne(effect.kind, EffectData.Kind.HEAL, "Let It In has no heal effect")
 	var b: Battle = _class_battle("the_half_drowned")
 	var u: Unit = b.heroes()[0]
-	assert_eq(u.max_hp, 24)
+	var solo_hp: int = maxi(1, roundi(float(shipped.max_hp * b.rules.solo_hp_percent) / 100.0))
+	assert_eq(u.max_hp, solo_hp, "a solo fight scales the 24")
 	u.hp = 10
 	_put(u, card, 0)
 	_play(b, &"let_it_in")

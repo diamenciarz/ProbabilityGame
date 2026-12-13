@@ -147,6 +147,26 @@ static func sfx(file: String) -> AudioStream:
 	return find(SFX % file) as AudioStream
 
 
+# ---- Answer feedback (art guide, "Answer feedback"): the brass +1 pop, the
+# hand-card edge glow and the chime. Each is null when missing; the caller
+# draws a Label, a brass outline or stays silent.
+
+## 320 x 224 at 2x, centred on the hit hex, drawn at 0.5.
+const ANSWER_PLUS_ONE: String = "res://assets/vfx/feel/answer_plus_one.png"
+## 300 x 400 at 2x, a hollow brass frame stretched over a hand card.
+const ANSWER_GLOW: String = "res://assets/ui/hud/answer_glow_edge.png"
+## Sound file name as sfx() takes it.
+const ANSWER_CHIME: String = "feel/answer_chime"
+
+
+static func answer_plus_one() -> Texture2D:
+	return find(ANSWER_PLUS_ONE) as Texture2D
+
+
+static func answer_glow() -> Texture2D:
+	return find(ANSWER_GLOW) as Texture2D
+
+
 # ---- Tabletop HUD extras (art guide section 21). The table surface and the
 # landed faces are found by table_surface() and dice_face(); these add the
 # dice trays, tumble frames, face icons and per-material dice sounds.

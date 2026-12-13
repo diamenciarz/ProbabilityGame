@@ -37,6 +37,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 - **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `star_pips`, `ward_tap`, `socket_ward`, Backlash numbers, Doubles and Jackpot rewards.
 - **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent; `volley_window_seconds` (1.5) and `volley_percents` (100, 125, 175: damage and healing percent by position in a Volley, the last entry for every later card); the sim bot's play policies: `bot_batch_cards` and `bot_batch_telegraph_seconds` (batch), `bot_keep_ready` and `bot_keep_extra_from_hand` (keep1).
 - **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
+- **Fuse** (core rules 5.9, 16.10): `fuse_min_seconds` (1.5), `fuse_min_seconds_ally_risk` (2.5), `fuse_max_seconds` (6.0), `fuse_max_live_per_hero` (2), `fuse_socket_close_seconds` (1.0), `fuse_gutter_cooldown_percent` (50), `backfire_seconds` (3.0), `beat_seconds` (1.0), and `fuse_counts_for_attention_cap` (true: another hero's Fuse that would damage, push, pull or swap a hero counts as a telegraph on them).
 - **Pause**: `resume_countdown_seconds` (1.0).
 - **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers, `combo_detonation_damage` (2, dealt by every combo before its effect), `building_hp` (12, the HP of each building hex).
 - **Dread** (core rules 6.4, 12.1): `stagger_seconds` (2.0), `brace_ward` (4) and `brace_damage_percent` (50); the Leviathan Surge: `surge_intent` (Slow Dread 7-hex flower, 8 damage), `surge_every_bells` (6) and `surge_from_fathom` (1).
@@ -91,6 +92,11 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `summon` | `SummonData` | The unit or object placed (Calls, or a Rite such as Simmer, which then lasts while its object stands). |
 | `options` | `PackedStringArray` | Choices made when playing (Adjust the Odds: `flip`, `reroll`, `gift`). The play command's `option` picks one; effects with a matching `option` apply. |
 | `drawbacks` | `Array[DrawbackData]` | Drawback keywords (core rules 5.8), at most 2. |
+| `fuse_seconds` | `float` | Fuse N (core rules 5.9): the card's `effects` resolve this long after the play. 0 means at once. Any effect kind can be fused: damage, healing, Ward, Rind, push, pull, swap, statuses, summons. |
+| `fuse_anchor` | `FuseAnchor` | `SET` (the aimed hexes stay fixed), `CARRIED` (the area moves with the player, keeping its aimed direction) or `CLUNG` (the effect follows one unit). A `UNIT` or `ALLY_OR_SELF` card with a Fuse is always `CLUNG`. Ignored when `fuse_seconds` is 0. |
+| `fuse_clung_summon` | `StringName` | `CLUNG` cards that must cling to one of the player's own summons or objects (a cauldron, lamp or lamb): its summon id. Empty means any unit the target allows. |
+| `fuse_area_radius` | `int` | `CLUNG` cards with an area: radius around the clung unit (1 for "every unit adjacent to it"). 0 means the effect is the unit alone. |
+| `fuse_sealed` | `bool` | A `CARRIED` Fuse that is not snuffed when the player enters the canal. |
 | `upgrade` | `CardData` | Optional hand-made upgraded version used by the Workshop. |
 | `icon` | `Texture2D` | Optional icon. |
 
@@ -104,6 +110,8 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `element` | Required element for an `ESSENCE` socket (empty means any). |
 | `required` | The card cannot be played without filling it. |
 | `min_pips` | Lowest Pips accepted. |
+| `open` | Fuse cards: the socket can also be filled during the countdown, from the player's Tray, a Lantern Ghost's Gift or a Gift card, until the final pulse (`fuse_socket_close_seconds` before it resolves). It may change numbers and statuses, never the area, anchor, push distance or direction. |
+| `charge` | An `open` socket the Fuse needs: empty when it closes, the Fuse gutters (no effects, no fused drawbacks) and the slot unlocks at `fuse_gutter_cooldown_percent` of the cooldown from the play. At most one per card. |
 | `add_pips_to_damage` | Pips add to the card's damage. |
 | `apply_face_element` | The face's element is applied to targets. |
 | `bonus_push`, `bonus_area`, `bonus_bells`, `bonus_summon_hp` | Bonuses when filled. |
@@ -117,7 +125,7 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 
 ### DrawbackData
 
-`core/data/drawback_data.gd`, embedded in cards and Moves: `kind`, `amount` and, for Exhaust, `element`. Recoil and Kick are paid after the card resolves; the others as it is played.
+`core/data/drawback_data.gd`, embedded in cards and Moves: `kind`, `amount`, `fuse_seconds` and, for Exhaust, `element`. Recoil and Kick are paid after the card resolves; the others as it is played. A drawback with `fuse_seconds` above 0 is paid that long after the play instead, judged where things stand then (core rules 5.9); a Kick keeps the direction it had at play. A Fuse that gutters or is snuffed does not pay its fused drawbacks.
 
 | Kind | Effect |
 | --- | --- |
@@ -128,12 +136,13 @@ Elements from several `apply_face_element` sockets land in socket order, so a pr
 | `EXHAUST` | The class group's die attuned to `element` sits out that group's next roll. |
 | `CORRUPTION` | The player's gauge rises by `amount`. |
 | `KICK` | The player is pushed `amount` hexes directly away from the target: back along a line card's direction, or away from the unit or hex it was aimed at. Bump and canal rules apply. |
+| `BACKFIRE` | `fuse_seconds` after the play (the rules' `backfire_seconds` when 0), the player and every unit adjacent to them take `amount` damage, allies included. |
 
 Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its `DOUBLE_OR_NOTHING` effect), not a `DrawbackData`, because it only applies on tails.
 
 ### EffectData
 
-`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER`, `EARLY_BELL`, `DOUBLE_OR_NOTHING`, `FLOOD`, `GAUGE_ADD`, `MOVE_SUMMONS` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), `option` (the effect applies only when the player chose that option of the card) and `requires_elements` (the effect applies only when a filled Essence socket or a socketed element is one of these, as for Ladle Lob's butter). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped.
+`core/data/effect_data.gd`, embedded in cards, sockets, combos and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER`, `EARLY_BELL`, `DOUBLE_OR_NOTHING`, `FLOOD`, `GAUGE_ADD`, `MOVE_SUMMONS` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), `option` (the effect applies only when the player chose that option of the card) and `requires_elements` (the effect applies only when a filled Essence socket or a socketed element is one of these, as for Ladle Lob's butter). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_stars` (Stars for the player if it hits a monster). `FLIP_FACE` uses `value` and `radius` for damage to a monster in range per Crack flipped. Fuse extras: `SWAP_WITH_PLAYER` (the player and the target trade hexes and telegraph places), `HASTEN` with `group` `hand_locked` (every locked hand slot), `on_beat_only` (the effect applies only when it resolves within the rules' `beat_seconds` after a Bell), `per_star_damage` and `max_stars` (damage per Star in the player's Tray when the effect resolves), `direction_from_play` (a push keeps the board direction chosen at play), and the status `anchored` (cannot be pushed or pulled until the next Bell).
 
 ## ClassData
 

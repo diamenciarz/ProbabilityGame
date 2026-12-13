@@ -2,7 +2,7 @@
 
 Ten classes defend Lockhaven. Each one is a trade of the city turned into a way of fighting, and each has one rule that no other class has (its **trait**). Card names below are the class's signature cards; each is in the class's starter deck, and every class has a larger pool to draft from. Each class has one hand with a fixed number of slots, sized to the speed of its cards: classes built on short cards get small hands, classes built on long cards get large ones (see core rules sections 5.2 and 14.1). Some classes have **keepsakes**: cards with their own slot that never enter the deck and return to that slot after their cooldown. The others draw every card. Every class also has its own **Move** (core rules section 3.1): there is no generic step, and every Move costs something.
 
-Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W] Ward, [Any] any face, [Star] only a Star, [Crack] a Crack face (only classes whose trait keeps Cracks in the Tray can fill it). "Needs" means the socket must be filled. **Bold keywords** after a card (Enrage, Jam, Kick, Spoil, Recoil, Exhaust, Corruption) are its drawback; see [core rules section 5.8](../rules/core-rules.md#58-drawbacks). About two thirds of each class's signature cards carry one, fitted to the class. See [core rules](../rules/core-rules.md) and [elements](../rules/elements.md).
+Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W] Ward, [Any] any face, [Star] only a Star, [Crack] a Crack face (only classes whose trait keeps Cracks in the Tray can fill it). "Needs" means the socket must be filled. **Bold keywords** after a card (Enrage, Jam, Kick, Spoil, Recoil, Exhaust, Corruption) are its drawback; see [core rules section 5.8](../rules/core-rules.md#58-drawbacks). **Fuse N** means the effect resolves N seconds after the play, on whatever is there then, the player and allies included; **Set**, **Carried** and **Clung** say what the Fuse follows, an **open** socket can still be filled during the countdown, and a **charge** socket must be or the Fuse gutters; see [core rules section 5.9](../rules/core-rules.md#59-fuse-delayed-effects). Each class has Fuse cards in its draft pool (values in core rules 16.10). About two thirds of each class's signature cards carry one, fitted to the class. See [core rules](../rules/core-rules.md) and [elements](../rules/elements.md).
 
 ## At a glance
 
@@ -36,6 +36,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Active, Ladle Lob** (Arts, 3 s): throw stew at a unit up to 3 hexes away: 2 damage (an ally is not damaged). Up to two [E] sockets: applies each element in turn; a Milk or Cheese face also butters the target's hex. **If the first Essence is a combo's primer and the second its detonator, the combo fires from this single card.**
 - **Passive, Simmer** (Rites, 10 s, lasts 3 Bells). Needs [E]. Set a cauldron (6 HP object) on an adjacent hex. Each Bell, every ally adjacent to it heals 2 and gains one Essence face of the socketed element. **Spoil 1.**
 - **Combo, Three-Course Supper** (Calls, 12 s). Needs [E:Milk], [E:Cheese], [E:Ferment]. All allies within 2 hexes heal 4 and gain Rind 3; all monsters within 2 hexes take 4 damage, are Curdled and gain 2 Proving. Chance of all three ingredients: 7% on one Pantry roll, 37% across two rolls held in the Tray. **Spoil 2.**
+- **Fuse cards in the pool:**
+  - **Packed Lunch** (Arts, 4 s; Fuse 4, Clung): wrap a lunch for an ally or yourself within 3; when they open it, they heal 4. Open [E:Cheese]: also Rind 3. It follows them anywhere, so send it to whoever will be in trouble in four seconds, not whoever is hurt now.
+  - **Boil-Over** (Arts, 5 s; Fuse 3, Clung to your cauldron within 4): the pot boils over: 2 damage to every unit adjacent to the cauldron, allies included, then those hexes are buttered. Open [E]: everything hit gains that element (Milk heals allies and Lulls monsters). Herd monsters round the pot, and call your friends off it before it spits; anyone who slips back onto the fresh butter skids.
 - **Plays differently:** hoards specific faces against the 8 s expiry clock, plans meals two rolls ahead, and feeds the party faces as well as health.
 
 ## 2. Lamplighter
@@ -51,6 +54,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Summon, Light a Lamp** (Calls, 10 s): place a lamp on an empty hex within 3. [E:Gaslight]: the lamp has 8 HP.
 - **Active, Arc the Wick** (Arts, 4 s): flame runs along a straight line between you and a lamp, or between two lamps (up to 6 hexes): 1 damage to every unit on it, allies included. [P] adds pips to the damage. [E:Gaslight]: applies Exposed (which the next lamp-adjacent hit cashes in). **Jam 2.**
 - **Passive, Pilot Flame** (Rites, 8 s, lasts 2 Bells): lamps affect monsters within 2 hexes instead of 1 and add 1 Pressure at each Bell to every monster in range. [E:Steam]: lasts 1 more Bell. **Recoil 1.**
+- **Fuse cards in the pool:**
+  - **Long Wick** (Arts, 5 s; Fuse 3, Clung to one of your lamps within 6): light a slow wick on a lamp; it flares for 2 damage to every unit adjacent to that lamp, allies included, and melts butter there. Open [E:Steam]: +2 Pressure. Cast it, then Wick Jump away from the lamp before it goes.
+  - **Gas Main** (Calls, 8 s; Fuse 5, Set on the line between two of your lamps): crack the main and let gas pool along the line. **Charge [E]:** the spark: 5 damage to every unit on the line, allies included, and Exposed. Without a spark by the last second the gas drifts away and the card comes back early. The Satchel or a Ghost's Gift can be the spark you were waiting for.
 - **Plays differently:** never aims at monsters directly. Builds a geometry of lamps, then waits for monsters to walk onto the lines, and must keep allies off them.
 
 ## 3. Lockkeeper
@@ -66,6 +72,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Active, Open the Sluice** (Arts, 4 s): choose a direction; push every unit in the 4 hexes of that line 1 hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born and is pushed 2 or more hexes is knocked down: its live intent is cancelled. Each [M] adds 1 to the push. [E:Brine]: every pushed unit is Salted. **Kick 1.**
 - **Passive, High Water** (Rites, 10 s, lasts 3 Bells): up to 3 connected street hexes beside a canal flood and become canal. Units on them are treated as pushed into the canal (small monsters drown). [P] 4+: flood 5 hexes. **Exhaust** (Brine die).
 - **Summon, Rusted Lock Gate** (Calls, 12 s): a gate across 2 adjacent hexes (10 HP, lasts 4 Bells) that blocks movement and lines. Units bumped into it take 1 extra Bump damage and gain Corroded 1. [E:Rust]: Corroded 2.
+- **Fuse cards in the pool:**
+  - **Floodgate Hook** (Arts, 3.5 s; Fuse 3, Clung to any unit within 4): hook a gate chain to a unit; when it swings, the unit is pushed 2 hexes in the direction you chose. Open [E:Rust]: Corroded 1. On a monster it is a delayed shove into the canal; on an ally it drags them out of a telegraph that lands after it, which is a rescue if they hold still and a disaster if they step into the push.
+  - **Sluice Timer** (Arts, 5 s; Fuse 4, Set on a line of 4 from you): set the lock to open; every unit on the line is pushed 2 along it, 1 damage per hex moved, and a non-Canal-born unit moved 2 or more is knocked down. Open [E:Brine]: Salted. **Kick 1 (Fuse 4)**: the rush of water throws you back too, from wherever you stand when it opens.
 - **Plays differently:** deals almost no direct damage. Kills with drowning, collisions and terrain, and decides where everyone else fights.
 
 ## 4. Notary of the Deep
@@ -82,6 +91,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]. Bind a monster within 4 hexes and the monster nearest it (also within 4): whenever one takes damage, the other takes the same (no chains). [E:Brine]: both are Salted. **Jam 3.**
 - **Combo, Countersigned** (Calls, 10 s). Needs [E:Ink] and [P]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). **Recoil 2.**
 - **Also in the pool:** Quill Flick (Arts, 3.5 s): 1 damage at range 3; [P] adds pips; [E] applies.
+- **Fuse cards in the pool:**
+  - **Postdated Clause** (Arts, 4 s; Fuse 4, Clung to a monster within 4): an amendment that takes effect on its due date. When it resolves, the monster's live intent is Blotted 60° the way you chose, and deals +1 damage to every monster it hits. Open [E:Ink]: 120° (if chosen) and Exposed. If the monster has no live intent by then, the clause lapses. Pairs with Fine Print: date it for the intent you can see coming.
+  - **Power of Attorney** (Calls, 8 s; Fuse 3, Clung to an ally within 4): when the document comes into force, you and the ally swap places, each taking the other's place in every telegraph. Open [W]: both gain 2 Ward. **Jam 2 (Fuse 3).** Signed early, it is a rescue; if either of you moves into danger meanwhile, the deed still executes.
 - **Plays differently:** barely damages anything. Wins by editing telegraphs so the monsters fight each other, and is the party's Turnabout engine.
 
 ## 5. Bellringer
@@ -97,6 +109,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes. [E:Milk]: they are all Lulled. [P] 4+: radius 3.
 - **Passive, Change-Ringing** (Rites, 12 s, lasts 2 Bells): allies within 3 hexes (and you) have every cooldown run 25% faster. [E:Gaslight]: at the next Bell, every monster adjacent to an ally becomes Exposed. **Exhaust** (Gaslight die).
 - **Combo, Early Bell** (Calls, 16 s). Needs [Any] and [Any]. The next Bell rings 1.5 s from now instead of when due, with a distinct chime the whole party hears. Bells then continue every 4 s from that one. **Jam 4.**
+- **Fuse cards in the pool:**
+  - **Wake-Up Chime** (Arts, 4 s; Fuse 2.5, Clung to an ally or yourself within 4): a chime set to ring in their ear; every locked hand slot of theirs is Hastened 1 s. On the beat (it lands within 1 s after a Bell) it Hastens 1.5 s and also their Move and both dice groups. Open [E]: Milk heals them 2, Gaslight gives them a Star. Light it on the half-Bell and it lands on the beat.
+  - **Cracked Bell** (Calls, 8 s; Fuse 3, Carried): carry a cracked handbell as it builds to a peal: 3 damage to every unit within 2 of you, you and allies included, and every monster hit is Lulled. Open [W]: you gain 4 Ward as it rings. Walk it into the crowd and away from your friends.
 - **Plays differently:** the only hero who changes the shared clock. Early Bell cashes in redirected attacks before monsters can re-aim, but also lands attacks on allies who haven't moved yet. Needs voice or ping communication.
 
 ## 6. Stoker
@@ -112,6 +127,8 @@ Every element appears in two or three classes. Roles never repeat.
 - **Active, Shovel** (Arts, 5 s): 2 damage to an adjacent unit and push 1. [P] adds pips. [E:Steam]: +2 Pressure. **Enrage.**
 - **Passive, Banked Coals** (Rites, 10 s, lasts 3 Bells): take 1 less damage from every hit; every hit adds 1 extra to the Boiler. [E:Rust]: anything that damages you gains Corroded 1.
 - **Combo, Blow the Valve** (Calls, 8 s). Needs Boiler 4+. Deal damage equal to the Boiler to every adjacent unit and push them 1; Boiler to 0. [E:Steam]: everything hit gains 2 Pressure. **Recoil 1** (it feeds the next Boiler).
+- **Fuse card in the pool:**
+  - **Hot Coal in the Pocket** (Arts, 6 s; Fuse 3, Carried): drop a live coal in your coat; in 3 s it bursts: 2 damage and +1 Pressure to every unit within 1 of you, you included (your share feeds the Boiler). Open [P] 4+: +2 damage. Light it, Steam Dash into the pack, and hope nothing shoves you out before it goes.
 - **Plays differently:** walks into telegraphs on purpose. A walking bomb the party must give space to, and the only class that wants its own Cracks (36% of rolls).
 
 ## 7. Affineur
@@ -127,6 +144,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Summon, Roll Out a Wheel** (Calls, 8 s): place a cheese wheel object (8 HP, max 2, stays until destroyed) on an adjacent hex; it lands for 2 damage to adjacent monsters, then blocks movement and lines. [E:Cheese]: 12 HP.
 - **Active, Bowl** (Arts, 5 s): push an adjacent wheel away from you; it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage and is Curdled; the wheel stops beside it. [P] adds pips. Allies in the path get bowled too. **Spoil 1.**
 - **Passive, Aged Rind** (Rites, 12 s, lasts 4 Bells): an ally within 3 (or you) gains Rind 4, and +1 Rind each Bell (max 8). [E:Brine]: also removes all statuses from them. **Exhaust** (one Cheese die).
+- **Fuse cards in the pool:**
+  - **Rind Wrap** (Arts, 4 s; Fuse 3, Clung to an ally or yourself within 3): wrap them in cloth and wax; when it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell. Open [E:Cheese]: Rind 6. Time it for the push that would throw them in the canal.
+  - **Washed-Rind Parcel** (Arts, 5 s; Fuse 4, Clung to a unit within 3): a parcel of over-ripe cheese stuck to a monster; when it bursts, 4 damage to that unit and 1 to every unit adjacent to it, allies included, all Curdled. Open [E:Brine]: Salted. **Spoil 1 (Fuse 4)**: the smell gets into your stores.
 - **Plays differently:** moves cover around the board and does more damage the further the wheel travels, so positioning is the damage stat.
 
 ## 8. Scrap Shepherd
@@ -142,6 +162,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Summon, Wind a Lamb** (Calls, 6 s): a tin lamb (3 HP, lasts 5 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units. **Spoil 1** (the lamb is built from scrap).
 - **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 1 damage.
 - **Passive, Flocking** (Rites, 10 s, lasts 3 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 2. [E:Rust]: nibbles apply Corroded 2. **Jam 3.**
+- **Fuse cards in the pool:**
+  - **Lamb in a Crate** (Calls, 7 s; Fuse 3, Set on an empty hex within 4): post a crate; it springs open and a tin lamb (3 HP, 5 Bells) stands there, and every adjacent monster takes 1. If the hex is taken by then, the lamb lands on the nearest free hex and whatever stood there takes 1. Open [E:Rust]: the lamb's nibbles apply Corroded 2 for its whole life.
+  - **Overwound** (Arts, 4 s; Fuse 3, Clung to one of your lambs within 5): wind a lamb past its limit; its spring snaps for 2 damage to every unit adjacent to it, allies included, and the lamb is destroyed (it counts as killed, so a Motion face drops). Open [E:Rust]: Corroded 1 on everything hit. Whistle it into the pack before it goes.
 - **Plays differently:** controls five bodies at once, body-blocks telegraphs with lambs, and stacks Corroded so the rest of the party hits harder.
 
 ## 9. Underwriter
@@ -157,6 +180,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Active, Adjust the Odds** (Arts, 3 s): Flip, Reroll or Gift one face in your Tray or in an ally's Tray within 4 hexes. Flipping a Crack into a Star also deals 3 damage to a monster within 4 (collecting the debt). [P] 3+: two faces.
 - **Passive, Policy** (Rites, 10 s, lasts 3 Bells): insure an ally within 4. Once per Bell, when they take damage, they gain a Star and you gain an Ink face. [E:Ink]: lasts 1 more Bell. **Exhaust** (Ink die).
 - **Combo, Double or Nothing** (Calls, 12 s): choose a hero within 4 and toss a coin. Heads (50%): every Pips face in their Tray doubles (max 6), and a monster within 4 takes damage equal to the Pips gained. Tails: every Pips face halves, rounding down (0 becomes Blank and is discarded). [Star]: toss twice and keep the better (75% heads). Tails also **Recoil 2**.
+- **Fuse cards in the pool:**
+  - **Futures Contract** (Arts, 4 s; Fuse 5, Clung to an ally within 4): a bet that matures on them; when it does, they gain a Star. Open [Crack]: it pays 2 Stars instead, and a monster within 4 of them takes 3. Bad Debt keeps your Cracks, so you can pay one in late.
+  - **Margin Call** (Arts, 5 s; Fuse 4, Clung to a monster within 4): when the call comes, the monster takes 2 damage plus 2 for every Star in your Tray at that moment (at most 3 count). **Spoil 2 (Fuse 4)**: then your two oldest faces are called in. Hold your Stars until it lands; spend your old faces before it does.
 - **Plays differently:** hardly touches the board. Plays everyone else's dice, turns bad luck into Stars, and makes the whole party's probability visible and exciting.
 
 ## 10. The Half-Drowned
@@ -172,6 +198,9 @@ Every element appears in two or three classes. Roles never repeat.
 - **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 2 damage. [P] adds pips. [E:Ink]: Blot it. **Corruption +1.**
 - **Passive, Let It In** (Rites, 6 s, lasts 2 Bells): gain 2 Corruption now. Your hits apply 1 Proving. Heal 1 whenever a Proving unit within 2 hexes dies.
 - **Combo, Spore Bloom** (Calls, 10 s). Needs [E:Ferment]. Every monster within 2 hexes bursts its Proving now as if it had died (they survive; Proving is removed). [Crack]: radius 3. **Corruption +2.**
+- **Fuse cards in the pool:**
+  - **Borrowed Breath** (Arts, 4 s): pull a unit up to 3 hexes away in a line to the hex next to you; 3 damage. **Backfire 2**: 3 s later the deep wants the breath back, from you and everyone beside you. Pull a monster in, then step away from your friends.
+  - **Hold Your Breath** (Arts, 6 s; Fuse 4, Carried, Sealed): the canal breathes out through you: 3 damage and 1 Proving to every unit adjacent to you, allies included. **Charge [E:Ferment]**: without it you only cough, and the card comes back early. Sealed: it stays lit when you Drag Under.
 - **Plays differently:** manages a meter that rises with bad luck. Hits harder the closer it gets to losing control, and its bursts hurt anyone standing too close. The serious heart of the cast.
 
 ---

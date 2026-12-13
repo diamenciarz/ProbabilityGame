@@ -302,7 +302,7 @@ func test_empty_charge_socket_gutters() -> void:
 	var card: CardData = _wick(&"wick", 4)
 	card.cooldown_seconds = 4.0
 	var socket: SocketData = SocketData.new()
-	socket.kind = SocketData.Kind.PIPS
+	socket.kind = SocketData.Kind.FORCE
 	socket.charge = true
 	card.sockets = [socket]
 	var b: Battle = _battle([card])

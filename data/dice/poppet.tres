@@ -6,5 +6,5 @@
 script = ExtResource("1_die")
 id = &"poppet"
 display_name = "Poppet"
-symbol_faces = Array[Dictionary]([{"force": 1}, {"force": 1}, {"ward": 1}, {"spring": 1}, {"ward": 1, "poppet": 1}, {"blank": 1}])
+faces = Array[Dictionary]([{"force": 1}, {"force": 1}, {"ward": 1}, {"spring": 1}, {"ward": 1, "poppet": 1}, {"blank": 1}])
 material = &"bone"

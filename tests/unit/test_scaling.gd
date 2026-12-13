@@ -107,12 +107,11 @@ func test_fathom_scales_threat_hp_and_damage() -> void:
 
 
 func test_omens_and_easings_change_the_fight() -> void:
-	var quick: Battle = _standard(1, 0, ["quick_bells", "spring_tide", "bitter_cracks"])
+	var quick: Battle = _standard(1, 0, ["quick_bells", "spring_tide"])
 	assert_eq(quick.bell_ticks, 105)
 	assert_eq(quick.half_ticks, 53, "1.75 s rounds to the nearest tick")
 	assert_eq(quick.wellspring_count, 3)
-	assert_eq(quick.backlash_damage, 2)
-	assert_eq(quick.reward_percent, 160)
+	assert_eq(quick.reward_percent, 140)
 	var easy: Battle = _standard(1, 0, ["long_tray", "second_wind_easing", "gentle_fire"])
 	assert_eq(easy.face_life_ticks, 360)
 	assert_eq(easy.revive_ticks, 30)
@@ -128,5 +127,5 @@ func test_burdens_and_boons_are_personal() -> void:
 	b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	assert_eq(b.heroes()[0].max_hp, 14)
 	assert_eq(b.heroes()[1].max_hp, 20)
-	BF.act(b, BattleCommand.roll(0, b.heroes()[0].id, &"class_dice"))
+	BF.roll(b, b.unit(b.heroes()[0].id), &"class_dice")
 	assert_eq(BF.last_of(b, BattleEvent.Type.COOLDOWN_STARTED).amount, 173, "5 s x 1.15, rounded to the nearest tick")

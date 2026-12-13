@@ -9,6 +9,7 @@
 script = ExtResource("1_x")
 kind = 4
 ward_per_ward = 3
+spring_seconds = 0.0
 waives_drawbacks = true
 grants_step = true
 

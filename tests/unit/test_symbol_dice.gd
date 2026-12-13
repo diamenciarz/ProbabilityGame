@@ -9,7 +9,6 @@ const DICE_DIR: String = "res://data/dice/%s.tres"
 const GROUP_DIR: String = "res://data/dice_groups/%s.tres"
 const SYMBOLS: Array[StringName] = [&"force", &"motion", &"ward", &"spring", &"hook", &"fork", &"poppet", &"key", &"blank"]
 const DIE_IDS: Array[StringName] = [&"plain", &"cog", &"brass", &"copper", &"witchbone", &"moon", &"bent_coin", &"clockwork", &"grapnel", &"fork", &"poppet", &"lockpick"]
-const LEGACY_DIE_IDS: Array[StringName] = [&"plain_d6", &"cog_d4", &"brass_d6", &"copper_d8", &"witchbone_d10", &"moon_d12", &"bent_coin_d2"]
 
 var _rules: RulesData
 
@@ -129,16 +128,14 @@ func test_twelve_dice_match_the_dice_doc() -> void:
 		var die: DiceData = _die(id)
 		assert_not_null(die, str(id))
 		assert_eq(die.id, id)
-		assert_eq(die.symbol_faces, doc[id], "%s faces" % id)
+		assert_eq(die.faces, doc[id], "%s faces" % id)
 
 
 func test_every_symbol_die_is_valid() -> void:
 	for id: StringName in DIE_IDS:
 		var die: DiceData = _die(id)
-		assert_true(die.is_symbol_die())
-		assert_eq(die.symbol_faces.size(), DiceData.FACE_COUNT)
-		assert_eq(Array(die.symbol_problems(_rules)), [], str(id))
-		assert_true(die.faces.is_empty() and die.face_weights.is_empty(), "%s has no pip faces" % id)
+		assert_eq(die.faces.size(), DiceData.FACE_COUNT)
+		assert_eq(Array(die.problems(_rules)), [], str(id))
 
 
 func test_blank_counts_and_bright_faces() -> void:
@@ -147,13 +144,13 @@ func test_blank_counts_and_bright_faces() -> void:
 		assert_eq(_die(id).blank_count(), blanks[id], str(id))
 	# Bright: a rare symbol, or 2+ of one common symbol (dice rules 1.3).
 	var plain: DiceData = _die(&"plain")
-	assert_false(plain.is_bright(0, _rules))
-	assert_true(plain.is_bright(3, _rules))
-	assert_true(plain.is_bright(5, _rules))
+	assert_false(plain.is_bright(0, _rules.bright_count_min))
+	assert_true(plain.is_bright(3, _rules.bright_count_min))
+	assert_true(plain.is_bright(5, _rules.bright_count_min))
 	var grapnel: DiceData = _die(&"grapnel")
-	assert_true(grapnel.is_bright(5, _rules), "force x1, hook x1 is bright")
-	assert_false(grapnel.is_bright(2, _rules))
-	assert_false(_die(&"cog").is_bright(5, _rules), "a Blank is not bright")
+	assert_true(grapnel.is_bright(5, _rules.bright_count_min), "force x1, hook x1 is bright")
+	assert_false(grapnel.is_bright(2, _rules.bright_count_min))
+	assert_false(_die(&"cog").is_bright(5, _rules.bright_count_min), "a Blank is not bright")
 
 
 func test_each_named_rare_sits_on_one_die() -> void:
@@ -161,7 +158,7 @@ func test_each_named_rare_sits_on_one_die() -> void:
 	for rare: StringName in rare_on:
 		var holders: Array[StringName] = []
 		for id: StringName in DIE_IDS:
-			for spec: Dictionary in _die(id).symbol_faces:
+			for spec: Dictionary in _die(id).faces:
 				if spec.has(String(rare)) and not holders.has(id):
 					holders.append(id)
 		assert_eq(holders, [rare_on[rare]], str(rare))
@@ -173,8 +170,8 @@ func test_roll_is_uniform_over_six_faces_and_deterministic() -> void:
 	var rng_b: SimRng = SimRng.new(7)
 	var counts: Array[int] = [0, 0, 0, 0, 0, 0]
 	for _i: int in 1200:
-		var a: int = die.roll_symbol_index(rng_a)
-		assert_eq(a, die.roll_symbol_index(rng_b), "same seed, same faces")
+		var a: int = die.roll_index(rng_a)
+		assert_eq(a, die.roll_index(rng_b), "same seed, same faces")
 		assert_between(a, 0, 5)
 		counts[a] += 1
 	for n: int in counts:
@@ -202,12 +199,12 @@ func test_bad_faces_are_caught() -> void:
 		die.id = &"test"
 		var faces: Array[Dictionary] = []
 		faces.assign(cases[label] as Array)
-		die.symbol_faces = faces
-		assert_gt(die.symbol_problems(_rules).size(), 0, label)
+		die.faces = faces
+		assert_gt(die.problems(_rules).size(), 0, label)
 	var ok: DiceData = DiceData.new()
 	ok.id = &"test"
-	ok.symbol_faces = good
-	assert_eq(Array(ok.symbol_problems(_rules)), [], "the control die is valid")
+	ok.faces = good
+	assert_eq(Array(ok.problems(_rules)), [], "the control die is valid")
 
 
 func _with_face(faces: Array[Dictionary], index: int, spec: Dictionary) -> Array[Dictionary]:
@@ -223,18 +220,9 @@ func test_class_groups_match_core_rules_16_2() -> void:
 		var group: DiceGroupData = load(GROUP_DIR % group_id) as DiceGroupData
 		assert_not_null(group, str(group_id))
 		var ids: Array[StringName] = []
-		for die: DiceData in group.symbol_dice:
+		for die: DiceData in group.dice:
 			ids.append(die.id)
 		assert_eq(ids, doc[group_id]["dice"], "%s dice" % group_id)
 		if group_id != &"satchel_starter":
 			# The starter bag's 3.7 s lives in data/bags/starter.tres; this group is the pip engine's Satchel.
 			assert_eq(group.cooldown_seconds, doc[group_id]["cooldown"], "%s cooldown" % group_id)
-		assert_eq(group.symbol_dice.size(), group.dice.size(), "%s keeps its dice count in both tables" % group_id)
-
-
-func test_pip_dice_stay_pip_dice() -> void:
-	for id: StringName in LEGACY_DIE_IDS:
-		var die: DiceData = _die(id)
-		assert_not_null(die, str(id))
-		assert_false(die.is_symbol_die(), str(id))
-		assert_false(die.faces.is_empty(), str(id))

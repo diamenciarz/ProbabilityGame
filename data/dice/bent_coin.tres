@@ -6,5 +6,5 @@
 script = ExtResource("1_die")
 id = &"bent_coin"
 display_name = "Bent Coin"
-symbol_faces = Array[Dictionary]([{"force": 1}, {"force": 1}, {"force": 1}, {"blank": 1}, {"blank": 1}, {"blank": 1}])
+faces = Array[Dictionary]([{"force": 1}, {"force": 1}, {"force": 1}, {"blank": 1}, {"blank": 1}, {"blank": 1}])
 material = &"coin"

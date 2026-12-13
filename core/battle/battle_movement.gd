@@ -81,7 +81,29 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 	if battle._intents._blocks_own_move(u):
 		p.error = "cannot move"
 		return p
-	p.fills = battle._cards._fill_socket_list(u, md.sockets, cmd.face_uids, paid_by, false)
+	# Cost first, so a face that pays is not taken by a socket: the tapped
+	# face, a chosen face, the oldest fitting face, or the fallback.
+	p.cost = paid_by
+	if p.cost == null and not p.step and cmd.face_uid >= 0:
+		p.cost = h.find_face(cmd.face_uid)
+		if p.cost == null or not battle._movement._pays_move(p.cost, md, true):
+			p.error = "face cannot pay"
+			return p
+	if p.cost == null and not p.step and battle._movement._has_face_cost(md):
+		for f: Face in h.tray:
+			if battle._movement._pays_move(f, md, false):
+				p.cost = f
+				break
+		if p.cost == null and md.fallback_drawbacks.is_empty():
+			p.error = "no face to pay"
+			return p
+	p.fills = battle._cards._fill_socket_list(u, md.sockets, cmd.face_uids, p.cost, false)
+	# Step: the Motion face that makes the Move also fills its first empty [M] socket.
+	if paid_by != null and paid_by.has(Face.MOTION):
+		for i: int in md.sockets.size():
+			if p.fills[i] == null and md.sockets[i].kind == SocketData.Kind.MOTION:
+				p.fills[i] = paid_by
+				break
 	for i: int in md.sockets.size():
 		if p.fills[i] == null:
 			if md.sockets[i].required:
@@ -104,40 +126,18 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		if md.verb == MoveData.Verb.GLIDE and battle._movement._move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):
 			p.error = "blocked"
 		return p
-	# Cost: the tapped face, a chosen face, the oldest fitting face, or the fallback.
-	p.cost = paid_by
-	if p.step:
-		return p
-	if p.cost == null and cmd.face_uid >= 0:
-		p.cost = h.find_face(cmd.face_uid)
-		if p.cost == null or p.fills.has(p.cost) or not battle._movement._pays_move(p.cost, md, true):
-			p.error = "face cannot pay"
-			return p
-	if p.cost == null and battle._movement._has_face_cost(md):
-		for f: Face in h.tray:
-			if not p.fills.has(f) and battle._movement._pays_move(f, md, false):
-				p.cost = f
-				break
-		if p.cost == null and md.cost_any_face:
-			for f: Face in h.tray:
-				if not p.fills.has(f) and f.kind == Face.Kind.STAR:
-					p.cost = f
-					break
-		if p.cost == null and md.fallback_drawbacks.is_empty():
-			p.error = "no face to pay"
 	return p
 
 func _has_face_cost(md: MoveData) -> bool:
-	return not md.cost_elements.is_empty() or md.cost_any_face
+	return md.cost_symbol != &"" or md.cost_any_face
 
-func _pays_move(f: Face, md: MoveData, chosen: bool) -> bool:
-	if f.kind == Face.Kind.STAR:
-		return chosen and md.cost_star and battle._movement._has_face_cost(md)
+## Whether `f` pays the Move's face cost. `_chosen` is kept for callers that pick a face.
+func _pays_move(f: Face, md: MoveData, _chosen: bool) -> bool:
+	if f == null or f.is_blank():
+		return false
 	if md.cost_any_face:
-		return f.kind != Face.Kind.BLANK
-	if f.kind == Face.Kind.ESSENCE:
-		return md.cost_elements.has(f.element)
-	return false
+		return true
+	return md.cost_symbol != &"" and f.has(md.cost_symbol)
 
 ## A Step's face counts in the Move's first empty [M] socket (dice 1.1).
 func _step_bonus(md: MoveData, fills: Array[Face]) -> int:
@@ -225,14 +225,15 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 	var pays_own_cost: bool = paid_by == null and not p.step
 	if p.step:
 		h.steps_ready -= 1
-	var toss: bool = md.verb == MoveData.Verb.LEAP and (p.cost == null or p.cost.kind != Face.Kind.STAR)
+	var toss: bool = md.verb == MoveData.Verb.LEAP and (p.cost == null or not p.cost.has(Face.MOTION))
 	# Commit.
 	for f: Face in p.fills:
 		if f != null:
 			battle._dice._spend_face(u, f)
 	battle._effects._gain_socket_ward(u, md.sockets, p.fills)
 	if p.cost != null:
-		battle._dice._spend_face(u, p.cost)
+		if not p.fills.has(p.cost):
+			battle._dice._spend_face(u, p.cost)
 	elif not p.step and (battle._movement._has_face_cost(md) or c.fallback):
 		battle._movement._apply_drawbacks(u, md.fallback_drawbacks, -1)
 		battle._movement._apply_drawbacks_after(u, md.fallback_drawbacks, -1)

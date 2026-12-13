@@ -32,46 +32,17 @@ func test_larder_gives_an_eight_face_tray() -> void:
 	assert_eq(b.heroes()[0].hero.tray_size, 8)
 
 
-func test_ladle_lob_fires_a_combo_in_socket_order() -> void:
+func test_ladle_lob_socket_butters_the_target_hex() -> void:
 	var b: Battle = _battle([_card("ladle_lob")])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	var steam: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"steam")
-	var milk: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
-	var cmd: BattleCommand = BattleCommand.play(0, u.id, &"ladle_lob", m.id)
-	cmd.face_uids = PackedInt32Array([steam.uid, milk.uid])
-	BF.act(b, cmd)
-	assert_eq(_events_for(b, BattleEvent.Type.COMBO, &"froth"), 1, "Steam (primer) then Milk (detonator): Froth")
-	assert_eq(m.hp, 30 - 2 - 2 - 4, "2 card damage, 2 detonation, 4 vent")
-
-
-func test_ladle_lob_detonator_first_fizzles() -> void:
-	var b: Battle = _battle([_card("ladle_lob")])
-	var u: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	var milk: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
-	var steam: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"steam")
-	var cmd: BattleCommand = BattleCommand.play(0, u.id, &"ladle_lob", m.id)
-	cmd.face_uids = PackedInt32Array([milk.uid, steam.uid])
-	BF.act(b, cmd)
-	assert_eq(_events_for(b, BattleEvent.Type.COMBO, &"froth"), 0)
-	assert_eq(_events_for(b, BattleEvent.Type.COMBO_FIZZLED, &"froth"), 1, "Milk then Steam fizzles")
-	assert_eq(m.hp, 28)
-	assert_true(m.has_status(&"pressure"), "Steam still applies its status")
-
-
-func test_ladle_lob_milk_or_cheese_butters_the_target_hex() -> void:
-	var b: Battle = _battle([_card("ladle_lob")])
-	var u: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"rust")
 	BF.act(b, BattleCommand.play(0, u.id, &"ladle_lob", m.id))
-	assert_false(b.board.butter.has(m.hex), "Rust lays no butter")
+	assert_false(b.board.butter.has(m.hex), "no face, no Milk: no butter")
 	u.hero.hand.clocks[0].reset(b.tick)
 	u.hero.hand.fill(0, b.rng)
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"cheese")
+	BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"ladle_lob", m.id))
-	assert_true(b.board.butter.has(m.hex), "Cheese butters the target's hex")
+	assert_true(b.board.butter.has(m.hex), "a face in the Milk socket butters the target's hex")
 	assert_eq(b.board.butter_owner[m.hex], u.id)
 	assert_eq(m.hex, Vector2i(2, 0), "a unit already there does not skid")
 
@@ -83,12 +54,12 @@ func test_ladle_lob_does_not_damage_an_ally() -> void:
 	var u: Unit = b.heroes()[0]
 	var ally: Unit = b.heroes()[1]
 	ally.hp = 10
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
+	BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"ladle_lob", ally.id))
 	assert_eq(ally.hp, 12, "no damage; Milk on an ally heals 2")
 
 
-func test_simmer_needs_an_essence() -> void:
+func test_simmer_needs_a_face() -> void:
 	var b: Battle = _battle([_card("simmer")])
 	var u: Unit = b.heroes()[0]
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
@@ -99,7 +70,7 @@ func test_simmer_cauldron_heals_and_feeds_adjacent_allies_each_bell() -> void:
 	var b: Battle = _battle([_card("simmer")])
 	var u: Unit = b.heroes()[0]
 	u.hp = 10
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"cheese")
+	BF.face(b, u, "force_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
 	var pot: Unit = b.board.unit_at(Vector2i(1, 0))
 	assert_not_null(pot)
@@ -108,10 +79,10 @@ func test_simmer_cauldron_heals_and_feeds_adjacent_allies_each_bell() -> void:
 	assert_eq(u.hero.rites.size(), 1, "Simmer counts as a running Rite")
 	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, 12, "heal 2 at the Bell")
-	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"essence:cheese", 1), 1, "one Essence of the socketed element")
+	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"ward_1", 1), 1, "one ward x1 face")
 	BF.advance_to(b, 3 * b.bell_ticks + 1)
 	assert_eq(u.hp, 16, "three Bells of cooking")
-	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"essence:cheese", 1), 3)
+	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"ward_1", 1), 3)
 	assert_false(pot.alive, "the cauldron is gone after 3 Bells")
 	assert_eq(u.hero.rites.size(), 0, "and the Rite has ended")
 
@@ -120,18 +91,18 @@ func test_simmer_skips_allies_not_adjacent_to_the_cauldron() -> void:
 	var b: Battle = _battle([_card("simmer")])
 	var u: Unit = b.heroes()[0]
 	u.hp = 10
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
+	BF.face(b, u, "force_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
 	b.board.place(u, Vector2i(-2, 0))
 	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, 10)
-	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"essence:milk", 1), 0)
+	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"ward_1", 1), 0)
 
 
 func test_destroying_the_cauldron_ends_simmer() -> void:
 	var b: Battle = _battle([_card("simmer")])
 	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"ferment")
+	BF.face(b, u, "force_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
 	var pot: Unit = b.board.unit_at(Vector2i(1, 0))
 	b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 9)), Vector2i(2, 0))
@@ -152,11 +123,11 @@ func test_three_course_supper() -> void:
 	var far: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	u.hp = 10
 	ally.hp = 10
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"cheese")
+	BF.face(b, u, "force_1")
+	BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"three_course_supper"))
 	assert_eq(BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED).detail, "needs socket 2", "all three ingredients needed")
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"ferment")
+	BF.face(b, u, "spring_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"three_course_supper"))
 	assert_eq(u.hp, 14, "the Witch heals 4")
 	assert_eq(u.rind, 3)
@@ -173,19 +144,11 @@ func test_three_course_supper() -> void:
 func test_simmer_and_supper_have_no_drawback() -> void:
 	var b: Battle = _battle([_card("simmer")])
 	var u: Unit = b.heroes()[0]
-	var old: Face = b.give_face(u, Face.Kind.PIPS, 2)
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"cheese")
-	var young: Face = b.give_face(u, Face.Kind.PIPS, 5)
+	var old: Face = BF.face(b, u, "ward_1")
+	BF.face(b, u, "force_2")
+	var young: Face = BF.face(b, u, "motion_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
-	assert_eq(u.hero.tray, [old, young] as Array[Face], "Cheese fills the socket; no face is discarded")
-	var s: Battle = _battle([_card("three_course_supper")])
-	var w: Unit = s.heroes()[0]
-	var kept: Face = s.give_face(w, Face.Kind.PIPS, 1)
-	s.give_face(w, Face.Kind.ESSENCE, 0, &"milk")
-	s.give_face(w, Face.Kind.ESSENCE, 0, &"cheese")
-	s.give_face(w, Face.Kind.ESSENCE, 0, &"ferment")
-	BF.act(s, BattleCommand.play(0, w.id, &"three_course_supper"))
-	assert_eq(w.hero.tray, [kept] as Array[Face], "three ingredients spent, nothing else")
+	assert_eq(u.hero.tray, [old, young] as Array[Face], "force x2 fills the socket; no face is discarded")
 
 
 # --- Butter Glide (core rules 3.1) --------------------------------------------
@@ -203,13 +166,13 @@ func _witch() -> Battle:
 func test_butter_glide_lays_three_hexes_and_glides() -> void:
 	var b: Battle = _witch()
 	var u: Unit = b.heroes()[0]
-	var milk: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
+	var milk: Face = BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.move(0, u.id, Vector2i(2, 0)))
 	assert_eq(u.hex, Vector2i(2, 0))
 	for h: Vector2i in [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)]:
 		assert_true(b.board.butter.has(h), "butter on %s" % h)
 	assert_eq(b.board.butter.size(), 3)
-	assert_null(u.hero.find_face(milk.uid), "a Milk face pays")
+	assert_null(u.hero.find_face(milk.uid), "a Ward face pays")
 	assert_eq(u.hp, u.max_hp, "no Recoil when a face pays")
 	assert_eq(u.hero.group(&"move").remaining, 90 * GroupState.SCALE, "3 s cooldown")
 	assert_eq(u.hero.moves, 1)
@@ -218,22 +181,12 @@ func test_butter_glide_lays_three_hexes_and_glides() -> void:
 func test_butter_glide_without_a_face_costs_recoil_1() -> void:
 	var b: Battle = _witch()
 	var u: Unit = b.heroes()[0]
-	var star: Face = b.give_face(u, Face.Kind.STAR)
+	var force: Face = BF.face(b, u, "force_1")
 	BF.act(b, BattleCommand.move(0, u.id, Vector2i(0, 3)))
 	assert_eq(u.hex, Vector2i(0, 3))
-	assert_not_null(u.hero.find_face(star.uid), "a Star is only spent when chosen")
+	assert_not_null(u.hero.find_face(force.uid), "only a Ward face pays")
 	assert_eq(u.hp, u.max_hp - 1, "Recoil 1")
 	assert_true(u.hero.hand.clocks[0].is_ready(), "no slot locks")
-
-
-func test_butter_glide_star_pays_when_chosen() -> void:
-	var b: Battle = _witch()
-	var u: Unit = b.heroes()[0]
-	var star: Face = b.give_face(u, Face.Kind.STAR)
-	BF.act(b, BattleCommand.move(0, u.id, Vector2i(-1, 0), star.uid))
-	assert_eq(u.hex, Vector2i(-1, 0))
-	assert_null(u.hero.find_face(star.uid))
-	assert_true(u.hero.hand.clocks[0].is_ready())
 
 
 func test_butter_glide_rejections() -> void:
@@ -255,8 +208,8 @@ func test_butter_glide_rejections() -> void:
 func test_motion_socket_lengthens_the_line() -> void:
 	var b: Battle = _witch()
 	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.MOTION)
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"cheese")
+	BF.face(b, u, "motion_1")
+	BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.move(0, u.id, Vector2i(5, 0)))
 	assert_eq(u.hex, Vector2i(5, 0), "[M]: 5 hexes")
 	assert_eq(b.board.butter.size(), 5)
@@ -266,18 +219,18 @@ func test_motion_socket_lengthens_the_line() -> void:
 func test_motion_tap_moves_at_once_and_pays() -> void:
 	var b: Battle = _witch()
 	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
+	BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.move(0, u.id, Vector2i(1, 0)))
 	BF.act(b, BattleCommand.move(0, u.id, Vector2i(1, 2)))
 	assert_eq(BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED).detail, "cooldown")
-	var milk: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
-	var motion: Face = b.give_face(u, Face.Kind.MOTION)
-	BF.act(b, BattleCommand.tap(0, u.id, motion.uid, Vector2i(1, 2), Face.Kind.MOTION))
+	var milk: Face = BF.face(b, u, "ward_1")
+	var motion: Face = BF.face(b, u, "motion_1")
+	BF.act(b, BattleCommand.tap(0, u.id, motion.uid, Vector2i(1, 2)))
 	assert_eq(u.hex, Vector2i(1, 2), "a Motion tap ignores the cooldown")
 	assert_null(u.hero.find_face(motion.uid))
-	assert_not_null(u.hero.find_face(milk.uid), "the Motion face pays instead of Milk")
+	assert_not_null(u.hero.find_face(milk.uid), "the Motion face pays instead of Ward")
 	assert_true(u.hero.hand.clocks[0].is_ready())
-	assert_eq(b.board.butter.size(), 6)
+	assert_eq(b.board.butter.size(), 8, "the Motion face also fills [M]: 5 hexes")
 
 
 # --- Butter (core rules 8.1) --------------------------------------------------
@@ -415,12 +368,14 @@ func test_butter_melts_after_three_bells() -> void:
 
 
 func test_steam_melts_butter_at_once() -> void:
-	var b: Battle = _battle([_card("ladle_lob")])
+	var steam: EffectData = BF.effect(EffectData.Kind.APPLY_ELEMENT, 1)
+	steam.element = &"steam"
+	var card: CardData = BF.card(&"puff", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 3, [BF.effect(EffectData.Kind.DAMAGE, 1), steam])
+	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	b.lay_butter(u, [Vector2i(2, 0), Vector2i(3, 0)] as Array[Vector2i])
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"steam")
-	BF.act(b, BattleCommand.play(0, u.id, &"ladle_lob", m.id))
+	BF.act(b, BattleCommand.play(0, u.id, &"puff", m.id))
 	assert_false(b.board.butter.has(Vector2i(2, 0)), "the Steam hit melts its hex")
 	assert_true(b.board.butter.has(Vector2i(3, 0)))
 

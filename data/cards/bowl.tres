@@ -17,7 +17,6 @@ status = &"curdled"
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
-kind = 0
 damage_per_force = 2
 
 [resource]

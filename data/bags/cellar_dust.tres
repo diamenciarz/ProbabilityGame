@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://core/data/bag_data.gd" id="1_bag"]
 [ext_resource type="Script" path="res://core/data/dice_data.gd" id="9_dice"]
-[ext_resource type="Resource" path="res://data/dice/copper_d8.tres" id="2_die"]
-[ext_resource type="Resource" path="res://data/dice/cog_d4.tres" id="3_die"]
+[ext_resource type="Resource" path="res://data/dice/copper.tres" id="2_die"]
+[ext_resource type="Resource" path="res://data/dice/cog.tres" id="3_die"]
 
 [resource]
 script = ExtResource("1_bag")

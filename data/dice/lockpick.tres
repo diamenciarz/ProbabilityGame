@@ -6,5 +6,5 @@
 script = ExtResource("1_die")
 id = &"lockpick"
 display_name = "Lockpick"
-symbol_faces = Array[Dictionary]([{"force": 1}, {"force": 2}, {"force": 2}, {"force": 3}, {"force": 1, "key": 1}, {"blank": 1}])
+faces = Array[Dictionary]([{"force": 1}, {"force": 2}, {"force": 2}, {"force": 3}, {"force": 1, "key": 1}, {"blank": 1}])
 material = &"brass"

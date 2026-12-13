@@ -1,8 +1,6 @@
 [gd_resource type="Resource" script_class="DiceGroupData" format=3]
 
 [ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_4mf26"]
-[ext_resource type="Resource" path="res://data/dice/brass_d6.tres" id="2_31xos"]
-[ext_resource type="Resource" path="res://data/dice/copper_d8.tres" id="3_66bot"]
 [ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_vfcbm"]
 [ext_resource type="Resource" path="res://data/dice/brass.tres" id="sym_brass"]
 [ext_resource type="Resource" path="res://data/dice/fork.tres" id="sym_fork"]
@@ -11,7 +9,5 @@
 script = ExtResource("4_vfcbm")
 id = &"wick"
 display_name = "Wick"
-dice = Array[ExtResource("1_4mf26")]([ExtResource("2_31xos"), ExtResource("2_31xos"), ExtResource("3_66bot")])
-symbol_dice = Array[ExtResource("1_4mf26")]([ExtResource("sym_brass"), ExtResource("sym_brass"), ExtResource("sym_fork")])
-attunements = Array[StringName]([&"gaslight", &"gaslight", &"steam"])
+dice = Array[ExtResource("1_4mf26")]([ExtResource("sym_brass"), ExtResource("sym_brass"), ExtResource("sym_fork")])
 cooldown_seconds = 5.0

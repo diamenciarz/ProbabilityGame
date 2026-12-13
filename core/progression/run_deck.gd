@@ -32,7 +32,6 @@ static func from_class(c: ClassData, p_rules: RulesData) -> RunDeck:
 static func _copy_group(g: DiceGroupData) -> DiceGroupData:
 	var copy: DiceGroupData = g.duplicate() as DiceGroupData
 	copy.dice = g.dice.duplicate()
-	copy.attunements = g.attunements.duplicate()
 	return copy
 
 
@@ -45,7 +44,7 @@ func apply_loadout(loadout: Array[BagData]) -> bool:
 	var groups: Array[DiceGroupData] = []
 	for bag: BagData in loadout:
 		var g: DiceGroupData = bag.to_group()
-		if not BagPrice.legal(rules, g.dice, g.attunements):
+		if not BagPrice.legal(rules, g.dice):
 			return false
 		groups.append(g)
 	satchel = groups[0]
@@ -89,7 +88,7 @@ func validate() -> PackedStringArray:
 			errors.append("keepsake %s is in the deck" % c.id)
 	var belt: Array[DiceGroupData] = bag_list()
 	for i: int in belt.size():
-		if not BagPrice.legal(rules, belt[i].dice, belt[i].attunements):
+		if not BagPrice.legal(rules, belt[i].dice):
 			errors.append("bag %d is over the %.1f budget" % [i + 1, rules.bag_budget])
 	return errors
 
@@ -102,18 +101,13 @@ func is_keepsake(card_id: StringName) -> bool:
 
 
 ## Swaps the Satchel die at `index` for `die`. Refused when the bag would cost more than its budget.
-func swap_satchel_die(index: int, die: DiceData, attunement: StringName = &"") -> bool:
+func swap_satchel_die(index: int, die: DiceData) -> bool:
 	if satchel == null or index < 0 or index >= satchel.dice.size() or die == null:
 		return false
 	var old: DiceData = satchel.dice[index]
-	var old_att: StringName = satchel.attunements[index] if index < satchel.attunements.size() else &""
 	satchel.dice[index] = die
-	while satchel.attunements.size() < satchel.dice.size():
-		satchel.attunements.append(&"")
-	satchel.attunements[index] = attunement
-	if not BagPrice.legal(rules, satchel.dice, satchel.attunements):
+	if not BagPrice.legal(rules, satchel.dice):
 		satchel.dice[index] = old
-		satchel.attunements[index] = old_att
 		return false
 	return true
 
@@ -121,7 +115,7 @@ func swap_satchel_die(index: int, die: DiceData, attunement: StringName = &"") -
 ## Adds a bag at the end of the belt. The first bag fills an empty Satchel.
 ## Refused when the bag is empty, too big, or over the budget.
 func add_bag(group: DiceGroupData) -> bool:
-	if group == null or not BagPrice.legal(rules, group.dice, group.attunements):
+	if group == null or not BagPrice.legal(rules, group.dice):
 		return false
 	if satchel == null:
 		satchel = group

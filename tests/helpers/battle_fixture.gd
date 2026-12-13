@@ -32,30 +32,49 @@ static func encounter(a: ArenaData) -> EncounterData:
 	return e
 
 
+## A die with the given faces, written as labels: "force_2", "force_1+hook_1",
+## "motion_1", "blank". Any number of faces (tests use fewer than six to fix
+## a roll).
 static func die(faces: Array[String]) -> DiceData:
 	var d: DiceData = DiceData.new()
 	d.id = &"test_die"
-	d.faces = PackedStringArray(faces)
+	var specs: Array[Dictionary] = []
+	for label: String in faces:
+		specs.append(spec(label))
+	d.faces = specs
 	return d
 
 
-static func dice_group(dice: Array[DiceData], cooldown: float, attune: Array[StringName] = []) -> DiceGroupData:
+## A face entry such as {"force": 2} from a label such as "force_2".
+static func spec(label: String) -> Dictionary:
+	var f: Face = Face.from_label(label)
+	if f.is_blank():
+		return {"blank": 1}
+	var out: Dictionary = {}
+	for k: StringName in f.symbols:
+		out[String(k)] = f.symbols[k]
+	return out
+
+
+static func dice_group(dice: Array[DiceData], cooldown: float) -> DiceGroupData:
 	var g: DiceGroupData = DiceGroupData.new()
 	g.id = &"test_group"
 	g.dice = dice
-	g.attunements = attune
 	g.cooldown_seconds = cooldown
 	return g
 
 
 ## A hero whose hand holds `keepsakes` (always back after cooldown) plus
-## `hand_size - keepsakes` slots drawn from `deck`.
+## `hand_size - keepsakes` slots drawn from `deck`. Without `class_dice` the
+## class group has no dice, and there is no Satchel.
 static func hero_class(keepsakes: Array[CardData] = [], deck: Array[CardData] = [], hand_size: int = 0, class_dice: DiceGroupData = null, hp: int = 20) -> ClassData:
 	var c: ClassData = ClassData.new()
 	c.id = &"test_hero"
 	c.max_hp = hp
-	c.class_dice = class_dice if class_dice != null else dice_group([die(["1"]), die(["1"])], 5.0)
-	c.satchel_dice = dice_group([die(["motion"]), die(["ward"])], 4.0)
+	# Groups roll by themselves, so the default hero has dice that land no faces:
+	# tests give faces with face() or pass their own dice.
+	c.class_dice = class_dice if class_dice != null else dice_group([], 5.0)
+	c.satchel_dice = dice_group([], 4.0)
 	c.keepsakes = keepsakes
 	c.deck = deck
 	c.hand_size = hand_size if hand_size > 0 else keepsakes.size()
@@ -125,6 +144,19 @@ static func make(classes: Array[ClassData], seed_value: int = 1, a: ArenaData = 
 static func advance_to(b: Battle, t: int) -> void:
 	while b.tick < t and not b.ended:
 		b.step()
+
+
+## Rolls a hero's dice group now if it is ready (dice groups roll by
+## themselves when their cooldown ends), then processes the tick.
+static func roll(b: Battle, u: Unit, gid: StringName) -> void:
+	if u.hero.group(gid).is_ready() and u.hero.dice_group_data(gid) != null:
+		b._dice.roll_group(u, gid)
+	b.step()
+
+
+## Puts a face straight into a hero's Tray, from a label such as "force_2".
+static func face(b: Battle, u: Unit, label: String) -> Face:
+	return b.give_face(u, spec(label))
 
 
 ## Submits a command for the current tick and processes that tick.

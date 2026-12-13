@@ -42,13 +42,13 @@ func test_command_for_a_hero_the_sender_does_not_own_is_rejected() -> void:
 	var host_hero: int = host.battle.heroes()[0].id
 	var client_hero: int = host.battle.heroes()[1].id
 	var before: String = BattleStateHash.of(host.battle)
-	client.submit(BattleCommand.roll(0, host_hero, &"class_dice"))
+	client.submit(BattleCommand.step_to(0, host_hero, Vector2i.ZERO))
 	assert_true(await _until(func() -> bool: return host.rejected_commands == 1, 3.0), "host counts the refusal")
 	assert_eq(host.queued_count(), 0, "nothing was queued")
 	assert_eq(BattleStateHash.of(host.battle), before, "no state changed")
 	host.pump_tick()
 	assert_eq(host.battle.events.filter(func(e: BattleEvent) -> bool: return e.type == BattleEvent.Type.COMMAND_REJECTED).size(), 0)
-	client.submit(BattleCommand.roll(0, client_hero, &"class_dice"))
+	client.submit(BattleCommand.step_to(0, client_hero, Vector2i.ZERO))
 	assert_true(await _until(func() -> bool: return host.queued_count() == 1, 3.0), "the owner's own hero is accepted")
 	assert_eq(host.rejected_commands, 1)
 	var pause: BattleCommand = BattleCommand.new()
@@ -62,7 +62,7 @@ func test_without_a_setup_the_host_checks_nothing() -> void:
 	var host: NetSession = _mount()
 	host.set_battle(NetFightSetup.build(CLASSES, 1))
 	assert_eq(host.host(PORT + 2), OK)
-	host.submit(BattleCommand.roll(0, host.battle.heroes()[1].id, &"class_dice"))
+	host.submit(BattleCommand.step_to(0, host.battle.heroes()[1].id, Vector2i.ZERO))
 	assert_eq(host.queued_count(), 1)
 	assert_eq(host.rejected_commands, 0)
 

@@ -73,11 +73,11 @@ func test_aimed_intent_hits_whatever_is_there_including_monsters() -> void:
 	assert_eq(hero.hp, hero.max_hp - 4)
 	assert_eq(bystander.hp, 6, "monster-on-monster damage is full damage")
 	assert_eq(BF.events_of(b, BattleEvent.Type.TURNABOUT).size(), 1)
-	var stars: int = 0
+	var turnabout: int = 0
 	for f: Face in hero.hero.tray:
-		if f.kind == Face.Kind.STAR:
-			stars += 1
-	assert_eq(stars, 1, "Turnabout gives every hero a Star")
+		if f.label() == "force_2" and f.die == null:
+			turnabout += 1
+	assert_eq(turnabout, 1, "Turnabout gives every hero a force x2 face")
 	assert_true(lamprey.alive)
 
 

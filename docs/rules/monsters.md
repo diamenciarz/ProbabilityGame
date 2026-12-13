@@ -138,6 +138,8 @@ Canal-born, canal-bound, 90 HP at 1 player (elite and boss scaling), move 1 alon
 
 Each surfacing brings 1 + floor(p/2) adds, and at most 4 + 2p adds are alive. An add reaches its attention threshold floor((p − 1) / 2) Bells sooner than it does at 1 player. The roster and the per-p table are in [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell).
 
+A Toll Ring or a Clapper Swing that catches 2 or more heroes spawns one extra Spawnling. One hit spawns one add, however many heroes stood in it. No add spawns when the hit catches fewer than 2 heroes, or when 4 + 2p adds are already alive. The Spawnling takes the first free wellspring in the arena's list. When none is free, it takes the nearest free hex to the bell, and an equal distance keeps the earlier hex in board order. Backswing, Hush, Undertoll and Clapper Snap do not spawn one. The Last Peal's Toll Ring does, the same as the first.
+
 A **Gloam toll's big hit** warns for 70% of its normal telegraph and resolves on that tick. The big hits are the Muffled Toll's Hush, the Undertoll, the Last Peal's Hush, and both hits of the Knell that deal 5 (the Clapper Swing and the Toll Ring). Other steps keep a full warning. A phase break between Bells still adds a Bell before that percent is applied, so the warning is not pulled onto an earlier Bell.
 
 Each phase plays its routines in the order listed, starting with the first at the phase break (or at Bell 0), then repeating.

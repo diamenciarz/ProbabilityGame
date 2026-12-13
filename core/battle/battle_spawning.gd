@@ -459,6 +459,58 @@ func scaled_offsets(data: IntentData) -> Array[Vector2i]:
 	return HexCoord.rings(Vector2i.ZERO, rings_n)
 
 
+## One ring or swing that caught enough heroes spawns `clump_adds` adds.
+## One resolving intent spawns that many, not one per hero. A full add cap
+## or monster cap spawns none. The hex is the first free wellspring in
+## arena order, else the nearest free hex in board order.
+func clump_on_hit(owner: Unit, it: Intent, victims: Array[Unit]) -> void:
+	if owner == null or owner.enemy == null or it == null or it.data == null:
+		return
+	var scale: PartyScaleData = owner.enemy.party_scale
+	if scale == null or scale.clump_heroes <= 0 or scale.clump_adds <= 0 or scale.clump_add == null:
+		return
+	if not scale.is_ring(it.data.id) and not scale.is_swing(it.data.id):
+		return
+	var caught: int = 0
+	for v: Unit in victims:
+		if v.is_hero():
+			caught += 1
+	if caught < scale.clump_heroes:
+		return
+	var room: int = battle.add_alive_cap() - _adds_alive() - battle._bubbling.size()
+	room = mini(room, battle.monster_cap() - battle.monsters().size() - battle._bubbling.size())
+	var left: int = mini(scale.clump_adds, room)
+	while left > 0:
+		var want: Vector2i = _clump_hex(scale.clump_add, owner.hex)
+		var add: Unit = _spawn_monster(scale.clump_add, want)
+		var ev: BattleEvent = battle._emit(battle.T.SURFACED, owner.id, add.id, add.hp, add.name, "clump")
+		ev.hex = add.hex
+		left -= 1
+
+
+## First free wellspring in arena order, else the nearest free hex to `near`.
+## Equal distances keep the earlier hex in board order.
+func _clump_hex(data: EnemyData, near: Vector2i) -> Vector2i:
+	var probe: Unit = Unit.new()
+	probe.canal_born = data.canal_born
+	probe.canal_bound = data.canal_bound
+	for h: Vector2i in battle.board.arena.wellsprings:
+		if battle.board.is_free(probe, h):
+			return h
+	var best: Vector2i = near
+	var best_d: int = 1 << 30
+	var found: bool = false
+	for h: Vector2i in battle.board.hexes():
+		if not battle.board.is_free(probe, h):
+			continue
+		var d: int = HexCoord.distance_v(h, near)
+		if d < best_d:
+			best_d = d
+			best = h
+			found = true
+	return best if found else near
+
+
 ## Heroes one Clapper Swing strikes. Other intents strike one line.
 func clapper_hits(data: IntentData) -> int:
 	if data == null:

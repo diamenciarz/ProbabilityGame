@@ -708,7 +708,7 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Telegraph delay, Snap | 2.0 s (resolves next half-Bell) |
 | Snap limit | 1 per elite or boss per 3 Bells |
 | Gloam Bell (Old Gloam only, section 2.3) | period 8/3 Bell; first toll 0.5 Bell after the boss's first Bell; a toll within 0.5 s of a game Bell rings 0.5 s after it; minimum warning 0.5 Bell |
-| Old Gloam party scale | p is the players alive at fight start. Toll Ring: 1 / 2 / 3 / 4 rings for p = 1 / 2–3 / 4–5 / 6. Each Clapper Swing hits ceil(p/2) heroes. Each toll spawns 1 + floor(p/2) adds, at most 4 + 2p alive. Adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player |
+| Old Gloam party scale | p is the players alive at fight start. Toll Ring: 1 / 2 / 3 / 4 rings for p = 1 / 2–3 / 4–5 / 6. Each Clapper Swing hits ceil(p/2) heroes. Each toll spawns 1 + floor(p/2) adds, at most 4 + 2p alive. A Toll Ring or Clapper Swing that catches 2 or more heroes spawns 1 extra Spawnling, one per hit, still inside that cap. Adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player |
 | Telegraph pulse warning | final 1.0 s |
 | Dread damage (Fathom 0) | Dredger Undertow 9, Abbess flower 10, Leviathan Surge 8 |
 | Dread warning | Slow (8 s), or 4 s for an elite's Standard Dread |

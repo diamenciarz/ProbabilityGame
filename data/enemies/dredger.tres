@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://core/data/guard_data.gd" id="2_gs"]
 [ext_resource type="Resource" path="res://data/guards/barnacle_4.tres" id="3_g"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="4_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="5_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="6_st"]
 
 [sub_resource type="Resource" id="Resource_rake"]
 script = ExtResource("1_int")
@@ -22,6 +24,87 @@ damage = 9
 dread = true
 centre_on_hero = true
 
+[sub_resource type="Resource" id="Resource_wash"]
+script = ExtResource("1_int")
+id = &"dredger_backwash"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(2, 0), Vector2i(2, -1), Vector2i(2, -2), Vector2i(1, -2), Vector2i(0, -2), Vector2i(-1, -1), Vector2i(-2, 0), Vector2i(-2, 1), Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 1)])
+damage = 3
+push = 1
+
+[sub_resource type="Resource" id="Resource_scoop"]
+script = ExtResource("1_int")
+id = &"dredger_scoop"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, 1)])
+damage = 2
+
+[sub_resource type="Resource" id="Resource_dump"]
+script = ExtResource("1_int")
+id = &"dredger_dump"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, 1)])
+damage = 4
+push = 2
+
+[sub_resource type="Resource" id="Step_d1"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_rake")
+
+[sub_resource type="Resource" id="Step_d2"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_undertow")
+fallback_intent = SubResource("Resource_rake")
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_b1"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_undertow")
+fallback_intent = SubResource("Resource_rake")
+
+[sub_resource type="Resource" id="Step_b2"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_wash")
+same_hexes = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_s1"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_scoop")
+
+[sub_resource type="Resource" id="Step_s2"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_dump")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Routine_dredge"]
+script = ExtResource("5_rt")
+id = &"dredger_dredge"
+display_name = "Dredge the Bed"
+tell_caption = "Drags its rake across the canal bed; gravel scrape"
+weight = 3
+steps = Array[ExtResource("6_st")]([SubResource("Step_d1"), SubResource("Step_d2")])
+
+[sub_resource type="Resource" id="Routine_backwash"]
+script = ExtResource("5_rt")
+id = &"dredger_backwash"
+display_name = "Undertow and Backwash"
+tell_caption = "Raises the rake high; a sucking drain"
+weight = 2
+no_repeat = true
+hero_within = 3
+dread_free_within = 3
+steps = Array[ExtResource("6_st")]([SubResource("Step_b1"), SubResource("Step_b2")])
+
+[sub_resource type="Resource" id="Routine_dump"]
+script = ExtResource("5_rt")
+id = &"dredger_dump"
+display_name = "Scoop and Dump"
+tell_caption = "Hunches low; its shell grinds"
+weight = 1
+hero_within = 1
+steps = Array[ExtResource("6_st")]([SubResource("Step_s1"), SubResource("Step_s2")])
+
 [resource]
 script = ExtResource("4_en")
 id = &"dredger"
@@ -32,3 +115,4 @@ canal_born = true
 intent = SubResource("Resource_rake")
 alternate_intent = SubResource("Resource_undertow")
 guards = Array[ExtResource("2_gs")]([ExtResource("3_g")])
+routines = Array[ExtResource("5_rt")]([SubResource("Routine_dredge"), SubResource("Routine_backwash"), SubResource("Routine_dump")])

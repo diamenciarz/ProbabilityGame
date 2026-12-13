@@ -157,6 +157,22 @@ extends Resource
 ## Every this many Fathom levels, monster intents deal +1 damage.
 @export var fathom_damage_step: int = 2
 
+@export_group("Routines")
+## How long a routine's tell is held when the routine starts, and again on a
+## wind-up step. Read through `seconds_to_ticks`; never a fixed tick count.
+@export var routine_tell_seconds: float = 0.6
+## Bells a routine waits for a legal target before it ends (core rules 6.6).
+@export var routine_wait_bells: int = 2
+## New hostile intents one hero may receive in a single Bell.
+@export var attention_new_per_bell: int = 2
+## Hostile intents one hero may have live at once.
+@export var attention_live: int = 3
+## At or below this percent of max HP, a monster closes to the nearest hero
+## instead of standing where a longer attack already hits.
+@export var close_hp_percent: int = 25
+## A Gloam toll's big hit warns for this percent of its normal telegraph.
+@export var gloam_toll_warning_percent: int = 70
+
 
 func element(element_id: StringName) -> ElementData:
 	for e: ElementData in elements:

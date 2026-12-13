@@ -1,11 +1,14 @@
 """Writes docs/art/asset-manifest.md from the files on disk.
 
 Run: python3 tools/art/gen_manifest.py
+     python3 tools/art/gen_manifest.py --check
 Lists every slice placeholder file with its type, size, pivot and the game event that uses it.
+--check exits 1 when the file on disk would change, and does not write it.
 """
 from __future__ import annotations
 
 import re
+import sys
 import wave
 from pathlib import Path
 
@@ -406,6 +409,55 @@ STORY_SECTION = [
 ]
 
 
+def tell_rows() -> list[str]:
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "tools/art"))
+    from gen_tells import TELLS, folder
+    L = []
+    for rid, t in TELLS.items():
+        name = t["m"]
+        big = name.startswith("old_gloam")
+        size, feet = ("512 × 592", "feet (256, 380)") if big else ("256 × 296", "feet (128, 232)")
+        for fr, what in ((0, "wind-up"), (1, "held pose")):
+            L.append(f"| `res://assets/sprites/{folder(name)}/{name}_tell_{rid}_{fr}.png` | PNG, tell frame {fr} | {size} | {feet} | `{rid}` tell, {what} (animation `tell_{rid}` in `{name}_frames.tres`) |")
+        L.append(f"| `res://assets/sfx/routines/{rid}.wav` | WAV, {wav_len(ROOT / 'assets/sfx/routines' / (rid + '.wav'))} | - | - | `{rid}` tell sound, 0.31 s after the Bell toll |")
+    ui = {
+        "assets/ui/icons/status_exposed.svg": ("48 × 48", "Exposed, beside a Winded badge"),
+        "assets/ui/telegraphs/paths/leap_arc_enemy.svg": ("256 × 128", "Leap arc, one hex step long from its left end (0, 112): scale x by the hexes leapt, rotate to the landing hex"),
+        "assets/ui/hud/boss_routine_plate.svg": ("320 × 48", "Boss routine name plate under the boss bar (9-slice 24 × 12; the name is a Label)"),
+    }
+    for path, (size, use) in ui.items():
+        L.append(f"| `res://{path}` | SVG | {size} | centre | {use} |")
+    L.append("| `res://data/art/routine_tells.tres` | RoutineTellArt | - | - | The routine tell table (see Routine tells) |")
+    return L
+
+
+def fuse_rows() -> list[str]:
+    L = []
+    for p in sorted((ROOT / "assets/ui/telegraphs/fuse").glob("*.svg")):
+        L.append(f"| `res://assets/ui/telegraphs/fuse/{p.name}` | SVG, white over Ink (tint with the player colour) | {svg_size(p)} | centre | Hero Fuse telegraph: {p.stem.removeprefix('fuse_').replace('_', ' ')} |")
+    L.append(f"| `res://assets/sfx/fuse/fuse_hiss.wav` | WAV, {wav_len(ROOT / 'assets/sfx/fuse/fuse_hiss.wav')} | - | - | A Fuse's final second: rising hiss |")
+    L.append("| `res://assets/ui/theme/fuse_telegraph_theme.tres` | Theme | - | - | Fuse tints per player slot and every Fuse texture, type `FuseTelegraph` |")
+    return L
+
+
+ROUTINE_SECTION = [
+    "", "## Routine tells", "",
+    "`RoutineTellArt` (`ui/fight/routine_tell_art.gd`, table `data/art/routine_tells.tres`) maps every routine id in [the monster roster](../rules/monsters.md) to its tell. "
+    "When a monster declares step 1 of a routine (and again on each wind-up step), the fight should:",
+    "",
+    "- play `RoutineTellArt.tell_anim(routine_id)` once on the monster's `AnimatedSprite2D` and return to `idle` after `hold_seconds` (0.6 s); for Old Gloam, the animation is in the SpriteFrames of the routine's phase (`tell_frames(routine_id)`). An empty name means keep idle;",
+    "- play `RoutineTellArt.tell_sound(routine_id)` at the monster on sound layer 3, `sound_delay` (0.3125 s) after the Bell toll. Null means silent;",
+    "- draw the step pips under the order badge with `ui_texture(\"pip_empty\")`, `\"pip_filled\"` and `\"pip_lulled\"`; a quiet step's badge with `\"quiet_windup\"` or `\"quiet_winded\"` (plus `AssetLookup.icon(\"status_exposed\")`); a leap with `\"leap_arc\"`; a boss routine's name on `\"boss_plate\"`.",
+    "",
+    "The caption is `RoutineData.tell_caption` (data, not art).",
+    "", "## Hero Fuse telegraph", "",
+    "Fuse files are white over Ink; set `modulate` to `AssetLookup.fuse_colour(player_slot)` and read textures with `AssetLookup.fuse_icon(name)` (theme `FuseTelegraph` in `assets/ui/theme/fuse_telegraph_theme.tres`). "
+    "Per hex: `hex_fill` under `hex_outline`. Over the anchor: `ring_under`, then `ring_fill` as a radial `TextureProgressBar` draining from 1 to 0 over the Fuse, `spark` on its leading edge, `badge` with `mark_<slot>` on it, and sockets on the rim. "
+    "Clung: `cord` from the badge to the unit. Carried: `carried_ring` at the caster's feet. Last second: pulse the hexes and play `sfx/fuse/fuse_hiss`. Null from either lookup means draw the plain outline in the tint colour.",
+]
+
+
 def svg_size(p: Path) -> str:
     m = re.search(r'width="([\d.]+)" height="([\d.]+)"', p.read_text())
     return f"{float(m.group(1)):g} × {float(m.group(2)):g}" if m else "?"
@@ -451,6 +503,8 @@ def main() -> None:
     L += night1_wiring_rows()
     L += gloam_heart_rows()
     L += story_rows()
+    L += tell_rows()
+    L += fuse_rows()
     L += tabletop_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
         stem = p.stem
@@ -465,7 +519,12 @@ def main() -> None:
                   "order_link": "Chained intents: small link icon on the later intent's order badge (first-night.md 1.8, check 5)",
                   "warning_ring_snap": "Snap intent: jagged countdown ring on the badge (check 6)",
                   "warning_ring_slow_outer": "Slow intent: second, dashed outer ring around the badge (check 6)",
-                  "turnabout_hint": "A monster stands in another monster's intent: Brass curling arrow on its hex (check 10)"}[stem]
+                  "turnabout_hint": "A monster stands in another monster's intent: Brass curling arrow on its hex (check 10)",
+          "routine_pip_empty": "Routine step still to come: pip under the order badge",
+          "routine_pip_filled": "Routine's current step: filled pip under the order badge",
+          "routine_pip_lulled": "Routine step delayed by Lulled: milk-drop pip",
+          "quiet_windup_badge": "Quiet wind-up step: lone badge over the monster",
+          "quiet_winded_badge": "Winded step: lone badge over the monster, with the Exposed icon beside it"}[stem]
         piv = "hex centre (128, 148)" if svg_size(p) == "256 × 296" else "centre"
         if any(s in stem for s in ("line3", "cone", "flower7")):
             piv = "axial (0, 0), see note"
@@ -487,8 +546,24 @@ def main() -> None:
           "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. "
           "`docs/art/mockups/tabletop.png` shows the table strip with two dice trays and landed dice, every die's tumble frames and every face icon. "
           "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + GLOAM_HEART_SECTION + STORY_SECTION + TABLETOP_SECTION + dice_bag_section()
-    (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + GLOAM_HEART_SECTION + STORY_SECTION + ROUTINE_SECTION + TABLETOP_SECTION + dice_bag_section()
+    text = "\n".join(L)
+    path = ROOT / "docs/art/asset-manifest.md"
+    if "--check" in sys.argv[1:]:
+        current = path.read_text()
+        if current != text:
+            import difflib
+            sys.stdout.writelines(difflib.unified_diff(
+                current.splitlines(keepends=True),
+                text.splitlines(keepends=True),
+                fromfile="docs/art/asset-manifest.md",
+                tofile="tools/art/gen_manifest.py",
+            ))
+            print("docs/art/asset-manifest.md drifted from tools/art/gen_manifest.py", file=sys.stderr)
+            raise SystemExit(1)
+        print("manifest matches")
+        return
+    path.write_text(text)
     print("manifest written")
 
 
@@ -575,6 +650,19 @@ NIGHT1_WIRING = [
 ]
 
 
+# Routine intents copied into data/art/night1_art.tres (Fight Night 1, #83).
+# They reuse another intent's files. The manifest summarises that; gen_night1.ART_TABLE
+# does not list them, so the rows live here and the generator still reproduces the file.
+INTENT_ALIAS_ROWS = [
+    "| `brinebloat_belch`, `brinebloat_belch_windup` | same files as `brinebloat_bite` | generic | same resolve as `brinebloat_bite` |",
+    "| `toll_taker_coin`, `toll_taker_lamp`, `toll_taker_lamp_windup` | `toll_taker_line` outline; the coin uses `marked_hex_fill` | `sfx/enemies/toll_taker_coins` | same resolve as `toll_taker_line` |",
+    "| `gloam_backswing` | same files as `gloam_clapper_swing` | `sfx/bosses/old_gloam_creak` | same resolve as the swing |",
+    "| `gloam_hush`, `gloam_winded` | same files as `gloam_toll_ring`, including the safe centre | `sfx/bosses/old_gloam_creak` | same resolve as the ring |",
+    "| `gloam_hush_peal` | same files as `gloam_toll_ring_peal` | `sfx/bosses/old_gloam_creak` | same resolve as the peal |",
+    "| `gloam_backwash` | `gloam_undertoll` outline, `marked_hex_fill` | `sfx/bosses/old_gloam_creak` | same resolve as the ring |",
+]
+
+
 # The Night 1 art table (data/art/night1_art.tres), generated by gen_night1.py.
 def _table_section() -> list[str]:
     import gen_night1 as g
@@ -587,6 +675,7 @@ def _table_section() -> list[str]:
     for iid, a in g.ART_TABLE["intents"].items():
         tel = f"`{a['hex_outline']}`, `{a['hex_fill']}`" + (f", centre `{a['centre']}`" if "centre" in a else "") + (f", badge `{a['badge_ring']}`" if "badge_ring" in a else "")
         L.append(f"| `{iid}` | {tel} | {('`sfx/' + a['declare_sfx'] + '`') if 'declare_sfx' in a else 'generic'} | `vfx/{a['resolve_vfx']}` ({'at the monster, turned down the line' if a['aim'] == 'line' else 'at the middle of the hexes'}), `sfx/{a['resolve_sfx']}` |")
+    L += INTENT_ALIAS_ROWS
     L += ["", "| Phase id (`PHASE_CHANGED` key) | Sprite | Effect and sound | Music |", "|---|---|---|---|"]
     for pid, a in g.ART_TABLE["phases"].items():
         mus = f"`{a['music']}` layer" + (f", sting `{a['sting'].removeprefix('res://assets/')}`" if "sting" in a else "")

@@ -643,7 +643,7 @@ func _enemy_entry(en: EnemyData) -> CodexEntry:
 	else:
 		e.rules.append("HP %d · threat %d · moves %d hex%s per Bell%s" % [en.max_hp, en.threat, en.move, "" if en.move == 1 else "es", ", on canal hexes only" if en.canal_bound else ""])
 	if en.canal_bound:
-		e.rules.append("A push stops at the canal edge and Bumps.")
+		e.rules.append("A push or pull stops at the canal edge and deals no Bump.")
 	for i: int in en.start_statuses.size():
 		var stacks: int = en.start_status_stacks[i] if i < en.start_status_stacks.size() else 1
 		var st: StatusData = en.start_statuses[i]
@@ -663,6 +663,11 @@ func _enemy_entry(en: EnemyData) -> CodexEntry:
 			e.rules.append("Guard: %s." % g.display_name)
 		if phase.seal_wellsprings:
 			e.rules.append("Seals the wellsprings.")
+	for routine: RoutineData in en.routines:
+		e.rules.append("Routine %s, weight %d: %s" % [routine.display_name, routine.weight, routine.tell_caption])
+	for phase: BossPhaseData in en.phases:
+		for routine: RoutineData in phase.routines:
+			e.rules.append("Phase %s routine %s: %s" % [phase.display_name, routine.display_name, routine.tell_caption])
 	if en.phases.is_empty():
 		for intent: IntentData in en.listed_intents():
 			e.rules.append("Intent: " + intent_text(intent))
@@ -1031,6 +1036,18 @@ func intent_text(i: IntentData) -> String:
 		t += ", centred on a hero"
 	if i.dread:
 		t += ", Dread"
+	if i.offsets.is_empty():
+		t = "Quiet"
+	if i.pull > 0:
+		t += ", pull %d" % i.pull
+	if i.exposes:
+		t += ", Exposed"
+	if i.leap:
+		t += ", leap"
+	if i.ward_allies > 0:
+		t += ", Ward %d to allies within %d" % [i.ward_allies, i.ward_radius]
+	if i.self_status != &"":
+		t += ", gains %s" % i.self_status
 	return t
 
 

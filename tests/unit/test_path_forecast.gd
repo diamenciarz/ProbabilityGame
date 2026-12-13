@@ -1,7 +1,7 @@
 extends GutTest
 ## A push preview uses the same plan as the push that resolves, for a wall,
-## a unit, the canal edge and a canal-bound unit. Colours come from the
-## path overlay theme.
+## a unit, the canal edge and a canal-bound unit. An edge stop previews no
+## Bump. Colours come from the path overlay theme.
 
 const BF := preload("res://tests/helpers/battle_fixture.gd")
 const THEME: String = "res://assets/ui/theme/path_overlay_theme.tres"
@@ -73,7 +73,7 @@ func test_canal_edge_matches_drown_and_climb() -> void:
 	assert_eq(hp - swimmer.hp, cb.rules.canal_damage)
 
 
-func test_canal_bound_edge_matches_the_resolved_bump() -> void:
+func test_canal_bound_edge_previews_no_bump() -> void:
 	var a: ArenaData = BF.arena()
 	a.canal = [Vector2i(0, 0), Vector2i(1, 0)]
 	var push1: CardData = BF.card(&"push1", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PUSH, 1)])
@@ -85,15 +85,11 @@ func test_canal_bound_edge_matches_the_resolved_bump() -> void:
 	data.canal_bound = true
 	var edge: Unit = b.spawn_monster(data, Vector2i(1, 0))
 	BF.advance_to(b, 1)
-	var f: PathForecast = _preview_card(b, hero, edge, &"push1")
-	assert_true(f.path.is_empty(), "already on the last canal hex")
-	assert_true(f.has_bump)
-	assert_eq(f.bump_hex, Vector2i(2, 0))
-	assert_eq(f.bump_damage, b.rules.bump_damage_per_hex)
-	assert_eq(f.final_hex, Vector2i(1, 0))
-	assert_false(f.canal)
+	var blocked: Array[PathForecast] = b.card_paths(hero, _slot(hero, &"push1"), edge.hex)
+	assert_eq(blocked.size(), 0, "a push that does not move and does not Bump draws no path")
 	_play(b, hero, edge, &"push1")
-	_matches(b, edge, f, 30)
+	assert_eq(edge.hex, Vector2i(1, 0))
+	assert_eq(edge.hp, 30)
 	var along: Battle = BF.make([BF.hero_class([BF.card(&"push3", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PUSH, 3)])])], 1, a)
 	var hero2: Unit = along.heroes()[0]
 	along.board.place(hero2, Vector2i(-1, 0))
@@ -105,8 +101,8 @@ func test_canal_bound_edge_matches_the_resolved_bump() -> void:
 	var slid: PathForecast = _preview_card(along, hero2, swimmer, &"push3")
 	assert_eq(slid.path.size(), 1)
 	assert_eq(slid.path[0], Vector2i(1, 0))
-	assert_eq(slid.bump_hex, Vector2i(2, 0))
-	assert_eq(slid.bump_damage, 2 * along.rules.bump_damage_per_hex)
+	assert_false(slid.has_bump)
+	assert_eq(slid.bump_damage, 0)
 	assert_eq(slid.final_hex, Vector2i(1, 0))
 	_play(along, hero2, swimmer, &"push3")
 	_matches(along, swimmer, slid, 30)
@@ -136,11 +132,13 @@ func test_enemy_card_and_friendly_colours() -> void:
 	assert_not_null(tele)
 	assert_eq(tele.source, PathForecast.Source.ENEMY)
 	assert_eq(PathStyle.color_of(tele), PathStyle.color(&"enemy"))
-	assert_eq(tele.bump_hex, Vector2i(4, 1))
+	assert_false(tele.has_bump, "the map edge is not a Bump")
+	assert_eq(tele.bump_damage, 0)
+	assert_eq(tele.final_hex, Vector2i(3, 1), "stops on the last arena hex")
 	var marked_hp: int = marked.hp
 	b._push(marked, tele.direction, intent.push, pusher.id)
 	assert_eq(marked.hex, tele.final_hex, "the telegraph push lands where the preview said")
-	assert_eq(marked_hp - marked.hp, tele.bump_damage)
+	assert_eq(marked.hp, marked_hp, "the arena edge deals no Bump")
 	var party: Array[ClassData] = [BF.hero_class([BF.card(&"shove", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 5, [BF.effect(EffectData.Kind.PUSH, 3)])]), BF.hero_class([])]
 	var fb: Battle = BF.make(party, 1, _arena([Vector2i(4, 0)], []))
 	var caster: Unit = fb.heroes()[0]

@@ -368,9 +368,12 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 
 - At 0 HP a hero is **Downed**: cannot act, Tray emptied, bleeds out after **3 Bells**.
 - **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
-- If bleed-out ends, the hero becomes a **Lantern Ghost** for the rest of the fight: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift any of its faces to an ally. They return at 50% HP after the fight.
+- If bleed-out ends, the hero becomes a **Lantern Ghost**: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift any of its faces to an ally.
+- **Rekindling:** a Lantern Ghost rekindles at the start of the next wave's breather (the 1-Bell pause before a new wave, such as the next tide of a campaign fight) and returns at **50% of max HP**, rounded down. Cooldowns stay as they were; nothing is made ready.
+- A hero who becomes a Ghost during the final wave of a fight (including a fight that has only one wave) stays a Ghost until the fight ends and returns at 50% HP after the fight.
+- Aim: no player is out of play for more than about 30 s.
 - **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, every dice group, hand slot and the Move are ready at once, and adjacent units are pushed 1.
-- The fight is lost when every hero is Downed or a Ghost. Every building still standing falls, and the party may retry the fight. Buildings still standing when the fight is won are saved. A timeout leaves them standing and saves none.
+- The fight is lost when every hero is Downed or a Ghost at the same time. Every building still standing falls, and the party may retry the fight. Buildings still standing when the fight is won are saved. A timeout leaves them standing and saves none.
 
 ## 11. Player-count scaling
 
@@ -406,7 +409,7 @@ Chosen by the party before each fight. The game suggests a Fathom from the party
 - **Spring Tide:** one extra Wellspring.
 - **Hungry Tide:** monsters that took no damage since the last Bell heal 2.
 - **Bitter Cracks:** Backlash deals 2 damage.
-- **Sealed Graves:** no Revive; Downed heroes become Lantern Ghosts at once.
+- **Sealed Graves:** no Revive; Downed heroes become Lantern Ghosts at once. Ghosts still rekindle at the next wave's breather.
 
 ### 12.3 Easings (party, gentler; each −20% rewards)
 
@@ -770,6 +773,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Downed bleed-out | 3 Bells |
 | Revive | 2.0 s channel; returns at 6 HP |
 | Lantern Ghost | Satchel at 2× cooldown; can Gift faces |
+| Ghost rekindle | at the start of the next wave's breather, 50% max HP (rounded down), cooldowns as they were; a Ghost from the final wave returns at 50% after the fight |
 | Last Breath (solo) | once per fight; 8 HP, every dice group, hand slot and the Move ready, push adj 1 |
 | Building hex HP | 12, not scaled by player count or Fathom |
 | Building damage | the intent's damage plus Enrage; no Ward and no status |
@@ -812,7 +816,7 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Omen: Spring Tide | +1 Wellspring; rewards +20% |
 | Omen: Hungry Tide | undamaged monsters heal 2 per Bell; rewards +20% |
 | Omen: Bitter Cracks | Backlash 2 damage; rewards +20% |
-| Omen: Sealed Graves | no Revive; rewards +20% |
+| Omen: Sealed Graves | no Revive (Ghosts still rekindle); rewards +20% |
 | Easing: Gentle Fire | friendly damage × 0.5, no harmful ally statuses; rewards −20% |
 | Easing: Steady Clock | game speed × 0.8; rewards −20% |
 | Easing: Long Tray | face lifetime 12.0 s; rewards −20% |

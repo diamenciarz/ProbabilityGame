@@ -4,6 +4,8 @@ extends Resource
 
 ## Card category. Rites are passives (at most 2 running), Calls are summons and combos.
 enum Group { ARTS, RITES, CALLS }
+## Where a Fuse waits (core rules 5.9). Ignored when `fuse_seconds` is 0.
+enum FuseAnchor { SET, CARRIED, CLUNG }
 enum Target {
 	SELF,          ## The player.
 	UNIT,          ## One unit within range.
@@ -45,6 +47,15 @@ enum Target {
 @export var options: PackedStringArray = PackedStringArray()
 ## Drawback keywords (core rules 5.8), at most 2.
 @export var drawbacks: Array[DrawbackData] = []
+## Fuse N (core rules 5.9). 0 resolves the card's effects at once.
+@export var fuse_seconds: float = 0.0
+@export var fuse_anchor: FuseAnchor = FuseAnchor.SET
+## CLUNG: empty clings to the target; otherwise the target must be this summon.
+@export var fuse_clung_summon: StringName = &""
+## CLUNG area around the unit. 0 is that unit alone.
+@export var fuse_area_radius: int = 0
+## CARRIED: stay lit when the caster enters the canal.
+@export var fuse_sealed: bool = false
 @export var upgrade: CardData
 @export var icon: Texture2D
 

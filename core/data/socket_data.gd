@@ -9,6 +9,10 @@ enum Kind { PIPS, ESSENCE, MOTION, WARD, ANY, STAR, CRACK }
 @export var element: StringName = &""
 ## A "needs" socket must be filled or the card cannot be played.
 @export var required: bool = false
+## Fuse cards. Faces filled at play are locked; the sim does not take a face later.
+@export var open: bool = false
+## An open socket the Fuse needs. Empty when the final pulse begins, it gutters.
+@export var charge: bool = false
 ## For PIPS: the boost only applies when the face shows at least this value.
 @export var min_pips: int = 0
 ## PIPS: add the face's value to the card's damage.

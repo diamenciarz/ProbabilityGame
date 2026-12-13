@@ -111,6 +111,24 @@ extends Resource
 @export var upgrade_bells: int = 1
 @export var upgrade_range: int = 1
 
+@export_group("Fuse")
+## Shortest Fuse a card may be authored with (content rule; the sim does not refuse others).
+@export var fuse_min_seconds: float = 1.5
+## Floor when the Fuse can damage, push, pull or swap an ally or the caster.
+@export var fuse_min_seconds_ally_risk: float = 2.5
+@export var fuse_max_seconds: float = 6.0
+@export var fuse_max_live_per_hero: int = 2
+## The final pulse. A charge socket still empty then gutters the Fuse.
+@export var fuse_socket_close_seconds: float = 1.0
+## Guttered slot, and an Answer, as a percent of the cooldown counted from the play.
+@export var fuse_gutter_cooldown_percent: int = 50
+## Backfire delay when the drawback's own `fuse_seconds` is 0.
+@export var backfire_seconds: float = 3.0
+## How long after a Bell an `on_beat_only` effect still applies. The Bell tick itself counts.
+@export var beat_seconds: float = 1.0
+## Another hero's harmful Fuse counts toward the attention cap.
+@export var fuse_counts_for_attention_cap: bool = true
+
 @export_group("Pause")
 ## After the host resumes, the clock stays frozen this long (a visible countdown).
 @export var resume_countdown_seconds: float = 1.0

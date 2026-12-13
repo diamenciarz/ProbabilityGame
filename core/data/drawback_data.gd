@@ -11,9 +11,13 @@ enum Kind {
 	EXHAUST, ## The class group's die attuned to `element` sits out its next roll.
 	CORRUPTION, ## The player's gauge rises by `amount`.
 	KICK,  ## After the card resolves, the player is pushed `amount` hexes directly away from the target.
+	BACKFIRE, ## Always fused: the player and every adjacent unit take `amount` damage.
 }
 
 @export var kind: Kind = Kind.SPOIL
 @export var amount: int = 1
 ## EXHAUST: element of the die that sits out.
 @export var element: StringName = &""
+## Paid this long after the play instead of at once. 0 uses the card's Fuse,
+## or `backfire_seconds` for Backfire. Kick keeps the direction from play.
+@export var fuse_seconds: float = 0.0

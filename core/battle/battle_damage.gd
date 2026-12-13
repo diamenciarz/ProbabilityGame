@@ -300,6 +300,7 @@ func _on_zero_hp(u: Unit, credit: int) -> void:
 	h.bleed_bells = battle.rules.bleed_out_bells
 	h.channel_target = -1
 	battle._emit(battle.T.DOWNED, credit, u.id)
+	battle._fuses.snuff_caster(u.id, "downed")
 	if battle.no_revive:
 		battle._damage._make_ghost(u)
 
@@ -308,6 +309,7 @@ func _make_ghost(u: Unit) -> void:
 	u.hero.downed = false
 	u.hero.ghost = true
 	battle.board.remove(u)
+	battle._fuses.snuff_caster(u.id, "ghost")
 	battle._emit(battle.T.GHOST, -1, u.id)
 
 

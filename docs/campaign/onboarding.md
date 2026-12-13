@@ -164,7 +164,7 @@ A small brass plaque placed beside the highlight, never over it, and never over 
 
 ### 4.1 Template
 
-Every class has one **Trial**: five scenarios, solo, at Fathom 0, played in order.
+Every class has one **Trial**, solo, at Fathom 0: it follows the beats of that class's script in [Class Trials](trials/README.md) (six beats in every current script), played in order. The table below is the shared shape those beats build on.
 
 | Step | Scenario | Teaches | Play time |
 |---|---|---|---|

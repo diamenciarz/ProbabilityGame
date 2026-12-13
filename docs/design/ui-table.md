@@ -2,7 +2,7 @@
 
 ## Camera
 
-The fight camera is local to each player. `BoardView` keeps a `Camera2D` in the board's `SubViewport`, so zoom and pan never move the table HUD. `BoardCamera` (`ui/fight/board_camera.gd`) owns the numbers below. The fight screen copies them onto the camera. Camera state is not sent over the network and does not change the simulation.
+The fight camera is local to each player. `BoardView` keeps a `Camera2D` in the board's `SubViewport`, so zoom and pan never move the table HUD (`FightHud`, [the fight HUD](../ui/hud.md)). `BoardCamera` (`ui/fight/board_camera.gd`) owns the numbers below. The fight screen copies them onto the camera. Camera state is not sent over the network and does not change the simulation. Old Gloam's clapper icon treats the boss as on screen when its sprite lies inside this view.
 
 The old default is the zoom that fits the whole arena in the free band between the HUD margins (top 120 px, bottom 260 px, 40 px on each side). That zoom is `fit_zoom`. Limits are scales of it, because a radius-7 arena at 1920×1080 fits near 0.4× and an absolute floor of 0.6× would crop it.
 

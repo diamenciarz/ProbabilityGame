@@ -293,7 +293,7 @@ func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 		if inst.data.burst_on_death and inst.stacks > 0:
 			battle._damage._burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card)
 	if u.enemy != null and u.enemy.boss:
-		battle._spawning._sink_canal_born(u)
+		battle._spawning._flee_adds(u)
 
 
 ## Flock: a killed summon drops `on_death_faces` into its owner's Tray.

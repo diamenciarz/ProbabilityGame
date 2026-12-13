@@ -9,7 +9,8 @@ extends Resource
 ## Hexes moved per Bell.
 @export var move: int = 1
 @export var canal_born: bool = false
-## Own movement stays on canal and wellspring hexes (Old Gloam's basin).
+## Own movement stays on canal and wellspring hexes. A push stops at the
+## canal edge and Bumps (Old Gloam's basin).
 @export var canal_bound: bool = false
 ## Elites and bosses get HP scaling and may use Snap intents.
 @export var elite: bool = false

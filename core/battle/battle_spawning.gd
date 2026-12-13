@@ -632,9 +632,14 @@ func _seal_wellsprings() -> void:
 	battle._bubbling.clear()
 
 
-func _sink_canal_born(boss: Unit) -> void:
+## Every add flees when the boss dies. Living monsters sink (not counted as
+## kills, and a Brinebloat does not burst). Adds still queued or bubbling
+## never surface. Hero summons stay.
+func _flee_adds(boss: Unit) -> void:
+	battle._spawn_queue.clear()
+	battle._bubbling.clear()
 	for m: Unit in battle.monsters():
-		if not m.canal_born:
+		if m == boss or (m.enemy != null and m.enemy.boss):
 			continue
 		m.hp = 0
 		m.alive = false

@@ -383,7 +383,7 @@ func test_phase_3_snap_then_riposte() -> void:
 	assert_true(b.live_intents_of(m).is_empty())
 
 
-func test_canal_born_adds_flee_when_old_gloam_dies() -> void:
+func test_every_add_flees_when_old_gloam_dies() -> void:
 	var b: Battle = BF.make([BF.hero_class()], 1, BF.arena(4))
 	var boss: Unit = b.spawn_monster(_gloam(), Vector2i(0, 0))
 	var spawn: Unit = b.spawn_monster(load("res://data/enemies/spawnling.tres") as EnemyData, Vector2i(2, 0))
@@ -391,18 +391,110 @@ func test_canal_born_adds_flee_when_old_gloam_dies() -> void:
 	var toll: Unit = b.spawn_monster(_toll(), Vector2i(-2, 0))
 	var u: Unit = b.heroes()[0]
 	b.board.place(u, Vector2i(0, 1))
+	var lamb: Unit = b.spawn_summon(u, load("res://data/summons/tin_lamb.tres") as SummonData, Vector2i(3, 0))
 	var hp: int = u.hp
 	b._deal_damage(u, boss, boss.hp, u.id, false, &"test")
 	assert_false(boss.alive)
 	assert_false(spawn.alive)
 	assert_false(bloat.alive)
-	assert_true(toll.alive, "Toll-Takers are not Canal-born")
+	assert_false(toll.alive, "Toll-Takers flee with the other adds")
+	assert_true(lamb.alive, "a hero's summon is not an add")
 	assert_eq(b.monsters_killed, 1, "fled adds are not kills")
-	assert_eq(b.monsters_fled, 2)
+	assert_eq(b.monsters_fled, 3)
 	assert_eq(_count_key(b, T.FLED, &"spawnling"), 1)
 	assert_eq(_count_key(b, T.FLED, &"brinebloat"), 1)
+	assert_eq(_count_key(b, T.FLED, &"toll_taker"), 1)
 	assert_eq(u.hp, hp, "a fleeing Bloat does not burst")
 	assert_null(BF.last_of(b, T.BURST))
+	var s: BattleSetup = BF.setup([BF.hero_class([], [], 0, null, 200)])
+	s.encounter = load("res://data/encounters/old_gloam.tres") as EncounterData
+	var fight: Battle = Battle.new(s)
+	BF.advance_to(fight, 1)
+	assert_true(fight.pending_spawns().size() > 0, "phase 1 adds are still queued")
+	var gloam: Unit = _boss_of(fight)
+	fight._deal_damage(fight.heroes()[0], gloam, gloam.hp, fight.heroes()[0].id, false, &"test")
+	assert_eq(fight.pending_spawns().size(), 0, "queued adds do not arrive")
+	assert_eq(fight.monsters().size(), 0)
+	fight.step()
+	assert_eq(fight.outcome, "win", "the room clears when every add has fled")
+
+
+func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
+	var a: ArenaData = BF.arena()
+	a.canal = [Vector2i(0, 0), Vector2i(1, 0)]
+	var push1: CardData = BF.card(&"push1", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PUSH, 1)])
+	var push3: CardData = BF.card(&"push3", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PUSH, 3)])
+	var b: Battle = BF.make([BF.hero_class([push1, push3])], 1, a)
+	var hero: Unit = b.heroes()[0]
+	b.board.place(hero, Vector2i(-1, 0))
+	var bound: EnemyData = BF.enemy(30)
+	bound.canal_born = true
+	bound.canal_bound = true
+	var edge: Unit = b.spawn_monster(bound, Vector2i(1, 0))
+	BF.advance_to(b, 1)
+	BF.act(b, BattleCommand.play(0, hero.id, &"push1", edge.id))
+	assert_eq(edge.hex, Vector2i(1, 0), "the push stops on the last canal hex")
+	assert_eq(edge.hp, 30 - b.rules.bump_damage_per_hex, "a blocked push deals 1 Bump damage")
+	var along: Battle = BF.make([BF.hero_class([push3])], 1, a)
+	var hero2: Unit = along.heroes()[0]
+	along.board.place(hero2, Vector2i(-1, 0))
+	var deep: EnemyData = BF.enemy(30)
+	deep.canal_born = true
+	deep.canal_bound = true
+	var swimmer: Unit = along.spawn_monster(deep, Vector2i(0, 0))
+	BF.advance_to(along, 1)
+	BF.act(along, BattleCommand.play(0, hero2.id, &"push3", swimmer.id))
+	assert_eq(swimmer.hex, Vector2i(1, 0), "it still slides along the canal")
+	assert_eq(swimmer.hp, 30 - 2 * along.rules.bump_damage_per_hex, "Bump is 1 per hex of push still unused")
+	var loose: Battle = BF.make([BF.hero_class([push1])], 1, a)
+	var hero3: Unit = loose.heroes()[0]
+	loose.board.place(hero3, Vector2i(-1, 0))
+	var bloat: Unit = loose.spawn_monster(_bloat(), Vector2i(1, 0))
+	bloat.move = 0
+	var before: int = bloat.hp
+	BF.advance_to(loose, 1)
+	BF.act(loose, BattleCommand.play(0, hero3.id, &"push1", bloat.id))
+	assert_eq(bloat.hex, Vector2i(2, 0), "a Canal-born unit that is not canal-bound can leave the water")
+	assert_eq(bloat.hp, before, "leaving the canal is not a Bump")
+
+
+## Brinebloats spend Old Gloam's add budget: the 1-player count (2) repeated
+## once per player, and they count toward the 4 + 2N cap.
+func test_brinebloat_add_cap_and_count_are_linear() -> void:
+	var one: int = -1
+	for players: int in [1, 4, 6]:
+		var b: Battle = _gloam_battle(players)
+		assert_eq(b.add_alive_cap(), 4 + 2 * players, "cap at %d players" % players)
+		var boss: Unit = _boss_of(b)
+		BF.advance_to(b, 1)
+		b._deal_damage(b.heroes()[0], boss, boss.hp / 2, b.heroes()[0].id, false, &"test")
+		assert_eq(boss.phase_index, 1)
+		var queued: int = int(_tally(b.pending_spawns()).get(&"brinebloat", 0))
+		assert_eq(queued, 2 * players, "Brinebloat count at %d players" % players)
+		if one < 0:
+			one = queued
+		else:
+			assert_eq(queued, one * players, "the count scales linearly from 1 player")
+		var held: Battle = _gloam_battle(players)
+		var hero: Unit = held.heroes()[0]
+		hero.max_hp = 100000
+		hero.hp = hero.max_hp
+		var parked: Array[Unit] = _park_adds(held, held.add_alive_cap())
+		assert_eq(parked.size(), held.add_alive_cap(), "the board can hold the cap at %d" % players)
+		BF.advance_to(held, 1)
+		var gloam: Unit = _boss_of(held)
+		held._deal_damage(hero, gloam, gloam.hp / 2, hero.id, false, &"test")
+		BF.advance_to(held, 8 * 120 + 1)
+		assert_eq(_count_key(held, T.SURFACED, &"brinebloat"), 0, "%d players: a full cap holds the Bloats" % players)
+		assert_eq(int(_tally(held.pending_spawns()).get(&"brinebloat", 0)), 2 * players)
+		assert_lte(_adds_on(held), held.add_alive_cap())
+
+
+func _boss_of(b: Battle) -> Unit:
+	for m: Unit in b.monsters():
+		if m.enemy != null and m.enemy.boss:
+			return m
+	return null
 
 
 func test_boss_encounter_spawns_spawnlings_on_bells_3_and_6() -> void:

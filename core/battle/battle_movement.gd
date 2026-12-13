@@ -544,6 +544,13 @@ func _plan_push(target: Unit, from: Vector2i, dir: int, n: int) -> Battle.PushPl
 			p.bump = n - k
 			p.blocker = blocker
 			break
+		# Canal-bound units stop at the water's edge. The edge is a Bump, the
+		# same as a lamb that runs into a hex it cannot enter: 1 damage per
+		# hex of push still unused, and only the pushed unit is hit when the
+		# next hex is empty. A unit already standing there was caught above.
+		if target.canal_bound and not battle.board.is_water(nxt):
+			p.bump = n - k
+			break
 		at = nxt
 		p.path.append(nxt)
 		if battle.board.is_water(nxt) and not target.canal_born:

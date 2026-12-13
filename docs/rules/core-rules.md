@@ -323,8 +323,8 @@ Some monsters punish blind hits. Each guard has its own icon over the monster, s
 ## 8. Movement, pushes and terrain
 
 - **Push N:** move the target N hexes along the line away from the source. **Pull** moves it towards the source. A pull stops at the first obstacle and causes no Bump.
-- **Bump:** if a pushed unit would enter a wall, object or occupied hex, it stops and both it and the blocker take 1 damage per hex of push remaining.
-- **Into the canal:** a unit with max HP 6 or less that is not Canal-born **drowns** (dies). Other non-Canal-born units take 3 damage and climb out on the nearest free street hex. Heroes always climb out (3 damage). Canal-born units just swim.
+- **Bump:** if a pushed unit would enter a wall, object or occupied hex, it stops and both it and the blocker take 1 damage per hex of push remaining. A canal-bound unit's push also stops at the canal edge, on the last water hex. That edge is a Bump: the unit takes 1 damage per hex of push still unused, the same as a lamb that runs into a wall. An empty street hex has no second victim. A unit already standing on that hex is the blocker, as for any occupied hex.
+- **Into the canal:** a unit with max HP 6 or less that is not Canal-born **drowns** (dies). Other non-Canal-born units take 3 damage and climb out on the nearest free street hex. Heroes always climb out (3 damage). Canal-born units just swim. A canal-bound unit is not pushed out of the water.
 
 ### 8.1 Butter
 
@@ -759,6 +759,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Exposed | next hit +3; lasts 2 Bells |
 | Proving | +1 per Bell; max 6; burst on death = stacks to each adj unit |
 | Push into wall or unit (Bump) | 1 damage to both per hex of push remaining |
+| Push a canal-bound unit off the canal | stops on the last water hex; 1 Bump damage per hex of push still unused |
 | Push into canal | drowns non-Canal-born with max HP 6 or less; others 3 damage |
 | Surfacing onto an occupied hex | 2 damage to the occupant |
 | Volley | one hero's 2+ Arts or Calls within 1.5 s on a shared unit: ×1.25 on the 2nd, ×1.75 on the 3rd and later |

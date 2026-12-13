@@ -638,6 +638,28 @@ class PushPlan:
 func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 	return _movement._push(target, dir, n, credit)
 
+
+## Where a push of `n` hexes along `dir` would take `target`. Pure: same
+## plan _push resolves, including a butter skid and a canal landing.
+func predict_push(target: Unit, dir: int, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.ENEMY) -> PathForecast:
+	var from: Vector2i = target.hex if target != null else Vector2i.ZERO
+	return _movement.predict_push(target, from, dir, n, shift, kind)
+
+
+## Where a pull of `n` hexes toward `toward` would take `target`. Pure.
+func predict_pull(target: Unit, toward: Unit, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.CARD, aim: Vector2i = Vector2i.ZERO, use_aim: bool = false) -> PathForecast:
+	return _movement.predict_pull(target, toward, n, shift, kind, aim, use_aim)
+
+
+## Push and skid paths of every live monster telegraph. Pure.
+func telegraph_paths() -> Array[PathForecast]:
+	return _queries.telegraph_paths()
+
+
+## Push, pull, Kick and skid paths of playing `slot` at `hex`. Pure.
+func card_paths(u: Unit, slot: int, hex: Vector2i) -> Array[PathForecast]:
+	return _queries.card_paths(u, slot, hex)
+
 # --- Cards ------------------------------------------------------------------
 
 ## Binding Contract's second target: the monster nearest `first` within

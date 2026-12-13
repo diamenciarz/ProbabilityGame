@@ -440,40 +440,80 @@ func _enter_butter(u: Unit, dir: int, credit: int, pushed: bool = false) -> bool
 func _skids_on_butter(u: Unit, pushed: bool) -> bool:
 	return u.team == Unit.Team.MONSTERS or (pushed and u.is_hero())
 
+class SkidPlan extends RefCounted:
+	var path: Array[Vector2i] = []
+	var collided: bool = false
+	var blocker: Unit = null
+	var blocker_hex: Vector2i = Vector2i.ZERO
+	var water: bool = false
+
+
+class PullPlan extends RefCounted:
+	var path: Array[Vector2i] = []
+	var last_dir: int = -1
+
+
+## Who stands on `h` once `shift` (earlier pushes in this preview) is applied.
+## Null shift reads the board as it is.
+func _occupant(h: Vector2i, shift: PathForecast.Shift) -> Unit:
+	if shift != null and shift.here.has(h):
+		return shift.here[h]
+	var live: Unit = battle.board.unit_at(h)
+	if shift != null and live != null and shift.gone.has(h) and shift.gone[h] == live.id:
+		return null
+	return live
+
+
+## The skid _skid resolves, without moving anyone. `from` is the butter hex
+## the unit has just entered.
+func _plan_skid(m: Unit, from: Vector2i, dir: int, shift: PathForecast.Shift = null) -> SkidPlan:
+	var p: SkidPlan = SkidPlan.new()
+	var at: Vector2i = from
+	var step: Vector2i = HexCoord.DIRECTIONS[posmod(dir, 6)]
+	for k: int in battle.rules.skid_max_hexes:
+		var nxt: Vector2i = at + step
+		var blocker: Unit = battle._movement._occupant(nxt, shift)
+		if blocker != null or battle.board.is_solid(nxt) or not (battle.board.can_stand(m, nxt) or battle.board.is_water(nxt)):
+			p.collided = true
+			p.blocker = blocker
+			p.blocker_hex = nxt
+			break
+		at = nxt
+		p.path.append(nxt)
+		if battle.board.is_water(nxt) and not (m.canal_born or m.canal_walker):
+			p.water = true
+			break
+	return p
+
+
 ## A unit (a monster, or a pushed hero) skids in `dir` until it would hit
 ## something or has skidded the rules' maximum. A collision hurts it and what
 ## it hit, allies included. Its live aimed intents move with it and turn to
 ## the skid direction. The skid counters count monsters only.
 func _skid(m: Unit, dir: int, credit: int) -> void:
 	var start: Vector2i = m.hex
-	var blocker: Unit = null
-	var collided: bool = false
 	var counted: bool = m.team == Unit.Team.MONSTERS
 	if counted:
 		battle.skids += 1
-	for k: int in battle.rules.skid_max_hexes:
-		var nxt: Vector2i = m.hex + HexCoord.DIRECTIONS[dir]
-		blocker = battle.board.unit_at(nxt)
-		if blocker != null or battle.board.is_solid(nxt) or not (battle.board.can_stand(m, nxt) or battle.board.is_water(nxt)):
-			collided = true
-			break
-		battle.board.place(m, nxt)
-		if battle.board.is_water(nxt) and not (m.canal_born or m.canal_walker):
-			var se: BattleEvent = battle._emit(battle.T.SKIDDED, m.id, credit, HexCoord.distance_v(start, nxt))
-			se.hex = nxt
-			battle._movement._enter_canal(m, credit)
-			return
+	var p: SkidPlan = battle._movement._plan_skid(m, m.hex, dir)
+	if not p.path.is_empty():
+		battle.board.place(m, p.path.back())
+	if p.water:
+		var se: BattleEvent = battle._emit(battle.T.SKIDDED, m.id, credit, HexCoord.distance_v(start, m.hex))
+		se.hex = m.hex
+		battle._movement._enter_canal(m, credit)
+		return
 	var e: BattleEvent = battle._emit(battle.T.SKIDDED, m.id, credit, HexCoord.distance_v(start, m.hex))
 	e.hex = m.hex
 	for it: Intent in battle.live_intents_of(m):
 		if it.data.anchor == IntentData.Anchor.AIMED and it.facing != dir:
 			it.facing = dir
 			battle._emit(battle.T.TELEGRAPH_ROTATED, credit, m.id, it.uid, it.data.id)
-	if collided:
+	if p.collided:
 		if counted:
 			battle.skid_collisions += 1
-		battle._emit(battle.T.BUMPED, m.id, blocker.id if blocker != null else -1, 0, &"skid")
-		battle._bump(m, blocker, battle.rules.skid_collision_damage, credit, &"skid")
+		battle._emit(battle.T.BUMPED, m.id, p.blocker.id if p.blocker != null else -1, 0, &"skid")
+		battle._bump(m, p.blocker, battle.rules.skid_collision_damage, credit, &"skid")
 	if m.on_board():
 		battle._movement._terrain_enter(m)
 
@@ -517,6 +557,18 @@ func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName)
 	if blocker != null and blocker.summon != null and blocker.summon.bump_status != &"" and mover.on_board():
 		battle._apply_status(mover, battle.rules.status(blocker.summon.bump_status), maxi(blocker.bump_stacks, 1), battle.unit(blocker.owner_id), -1, blocker.summon_card)
 
+## Damage `mover` takes from a bump of `dmg`, including an object's extra
+## and a flock that shrugs the hit off. The same number the preview shows.
+## `_bump` logs the shrugged amount separately, so this stays the HP lost.
+func _bump_amount(mover: Unit, blocker: Unit, dmg: int) -> int:
+	var mover_dmg: int = dmg
+	if blocker != null and blocker.summon != null and blocker.summon.bump_extra_damage > 0:
+		mover_dmg += blocker.summon.bump_extra_damage
+	if battle._movement._flock(mover) != null and battle._movement._flock(mover).flock_no_bump:
+		return 0
+	return mover_dmg
+
+
 ## Flocking (Scrap Shepherd): the owner's flock status if `v` is a summon
 ## beside enough summons of its own kind, else null.
 func _flock(v: Unit) -> StatusData:
@@ -544,7 +596,6 @@ func _flock_instance(v: Unit) -> StatusInstance:
 			return inst
 	return null
 
-
 ## Bump damage Flocking skipped. The HP numbers are unchanged.
 func _log_bump_avoided(mover: Unit, dmg: int, inst: StatusInstance, cause: StringName) -> void:
 	if dmg <= 0 or inst == null:
@@ -553,14 +604,15 @@ func _log_bump_avoided(mover: Unit, dmg: int, inst: StatusInstance, cause: Strin
 	ev.source_card = inst.source_card
 	ev.source_hero = battle._damage._credit_unit(inst.source_id)
 
-func _plan_push(target: Unit, from: Vector2i, dir: int, n: int) -> Battle.PushPlan:
+
+func _plan_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathForecast.Shift = null) -> Battle.PushPlan:
 	var p: Battle.PushPlan = Battle.PushPlan.new()
 	if n <= 0 or not target.on_board() or target.push_immune:
 		return p
 	var at: Vector2i = from
 	for k: int in n:
 		var nxt: Vector2i = at + HexCoord.DIRECTIONS[posmod(dir, 6)]
-		var blocker: Unit = battle.board.unit_at(nxt)
+		var blocker: Unit = battle._movement._occupant(nxt, shift)
 		if battle.board.is_solid(nxt) or (blocker != null and blocker != target):
 			p.bump = n - k
 			p.blocker = blocker
@@ -604,25 +656,158 @@ func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 		battle._movement._enter_butter(target, posmod(dir, 6), credit, true)
 	return moved
 
-func _pull(target: Unit, toward: Unit, n: int) -> void:
-	if n <= 0 or not target.on_board() or target.push_immune:
-		return
-	var start: Vector2i = target.hex
-	var last_dir: int = -1
+## Where `u` stands once `shift` (earlier moves in this preview) is applied.
+func standing(u: Unit, shift: PathForecast.Shift) -> Vector2i:
+	if u == null:
+		return Vector2i.ZERO
+	if shift != null:
+		for h: Vector2i in shift.here:
+			if shift.here[h] == u:
+				return h
+	return u.hex
+
+
+## The pull _pull resolves, without moving anyone. Stops at the first hex
+## the unit cannot enter, and on butter when the unit is a monster.
+## `use_aim` pulls toward `aim` (a lunge that has not been placed yet).
+func _plan_pull(target: Unit, toward: Unit, n: int, shift: PathForecast.Shift = null, aim: Vector2i = Vector2i.ZERO, use_aim: bool = false) -> PullPlan:
+	var p: PullPlan = PullPlan.new()
+	if n <= 0 or target == null or toward == null or not target.on_board() or target.push_immune:
+		return p
+	var at: Vector2i = battle._movement.standing(target, shift)
+	var toward_hex: Vector2i = aim if use_aim else battle._movement.standing(toward, shift)
 	for k: int in n:
-		var dir: int = HexCoord.direction_between(target.hex, toward.hex)
-		var nxt: Vector2i = target.hex + HexCoord.DIRECTIONS[dir]
-		if not battle.board.is_free(target, nxt):
+		var dir: int = HexCoord.direction_between(at, toward_hex)
+		var nxt: Vector2i = at + HexCoord.DIRECTIONS[dir]
+		if not battle.board.can_stand(target, nxt) or battle._movement._occupant(nxt, shift) != null:
 			break
-		battle.board.place(target, nxt)
-		battle._damage._break_shell(target, &"pull")
-		last_dir = dir
+		at = nxt
+		p.path.append(nxt)
+		p.last_dir = dir
 		if battle.board.butter.has(nxt) and target.team == Unit.Team.MONSTERS:
 			break
-	if target.hex != start:
-		var e: BattleEvent = battle._emit(battle.T.PUSHED, target.id, toward.id, -HexCoord.distance_v(start, target.hex))
-		e.hex = target.hex
-		battle._movement._enter_butter(target, last_dir, toward.id)
+	return p
+
+
+func _pull(target: Unit, toward: Unit, n: int) -> void:
+	var p: PullPlan = battle._movement._plan_pull(target, toward, n)
+	if p.path.is_empty():
+		return
+	var start: Vector2i = target.hex
+	for h: Vector2i in p.path:
+		battle.board.place(target, h)
+		battle._damage._break_shell(target, &"pull")
+	var e: BattleEvent = battle._emit(battle.T.PUSHED, target.id, toward.id, -HexCoord.distance_v(start, target.hex))
+	e.hex = target.hex
+	battle._movement._enter_butter(target, p.last_dir, toward.id)
+
+## Where pushing `target` `n` hexes along `dir` from `from` would leave it.
+## Pure: the same _plan_push and _plan_skid the sim resolves with.
+func predict_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.ENEMY) -> PathForecast:
+	var f: PathForecast = battle._movement._blank_forecast(target, from, posmod(dir, 6), kind)
+	if target == null:
+		return f
+	var p: Battle.PushPlan = battle._movement._plan_push(target, from, dir, n, shift)
+	f.path = p.path
+	if not p.path.is_empty():
+		f.final_hex = p.path.back()
+	var blocker: Unit = null
+	if p.water:
+		battle._movement._finish_canal(f, target)
+	elif p.bump > 0:
+		blocker = p.blocker
+		var stop: Vector2i = f.landing() + HexCoord.DIRECTIONS[f.direction]
+		battle._movement._finish_bump(f, target, blocker, stop, p.bump * battle.rules.bump_damage_per_hex)
+	elif not p.path.is_empty() and battle.board.butter.has(p.path.back()) and battle._movement._skids_on_butter(target, true):
+		blocker = battle._movement._append_skid(f, target, f.direction, shift)
+	battle._movement._seal(f, target, blocker)
+	return f
+
+
+## Where pulling `target` `n` hexes toward `toward` would leave it. Pure.
+func predict_pull(target: Unit, toward: Unit, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.CARD, aim: Vector2i = Vector2i.ZERO, use_aim: bool = false) -> PathForecast:
+	var origin: Vector2i = battle._movement.standing(target, shift) if target != null else Vector2i.ZERO
+	var f: PathForecast = battle._movement._blank_forecast(target, origin, 0, kind)
+	if target == null or toward == null:
+		return f
+	var p: PullPlan = battle._movement._plan_pull(target, toward, n, shift, aim, use_aim)
+	if p.path.is_empty():
+		return f
+	f.path = p.path
+	f.direction = p.last_dir
+	f.final_hex = p.path.back()
+	var blocker: Unit = null
+	if battle.board.butter.has(f.final_hex) and battle._movement._skids_on_butter(target, false):
+		blocker = battle._movement._append_skid(f, target, p.last_dir, shift)
+	battle._movement._seal(f, target, blocker)
+	return f
+
+
+func _blank_forecast(target: Unit, from: Vector2i, dir: int, kind: PathForecast.Source) -> PathForecast:
+	var f: PathForecast = PathForecast.new()
+	f.source = kind
+	f.mover_id = target.id if target != null else -1
+	f.origin = from
+	f.direction = dir
+	f.final_hex = from
+	return f
+
+
+## Continues `f` with the skid that starts on its landing. Returns the unit
+## the skid hits, or null.
+func _append_skid(f: PathForecast, target: Unit, dir: int, shift: PathForecast.Shift) -> Unit:
+	var s: SkidPlan = battle._movement._plan_skid(target, f.final_hex, dir, shift)
+	f.path.append_array(s.path)
+	if not s.path.is_empty():
+		f.final_hex = s.path.back()
+	f.direction = posmod(dir, 6)
+	if s.water:
+		battle._movement._finish_canal(f, target)
+		return null
+	if s.collided:
+		battle._movement._finish_bump(f, target, s.blocker, s.blocker_hex, battle.rules.skid_collision_damage)
+		return s.blocker
+	return null
+
+
+func _finish_bump(f: PathForecast, mover: Unit, blocker: Unit, hex: Vector2i, dmg: int) -> void:
+	f.has_bump = true
+	f.bump_hex = hex
+	f.bump_damage = battle._movement._bump_amount(mover, blocker, dmg)
+
+
+func _finish_canal(f: PathForecast, u: Unit) -> void:
+	f.canal = true
+	f.final_hex = f.landing()
+	if u.canal_walker:
+		return
+	if not u.is_hero() and u.max_hp <= battle.rules.drown_max_hp:
+		f.drown = true
+		return
+	# Climb out. The unit still occupies `origin` on the real board; once the
+	# push resolves that hex is empty and is the street they can return to.
+	f.final_hex = battle.board.nearest_free(u, f.landing(), true, f.origin, true)
+
+
+func _seal(f: PathForecast, mover: Unit, blocker: Unit) -> void:
+	f.harms_hero = battle._movement._harms_hero(mover, blocker, f)
+
+
+func _harms_hero(mover: Unit, blocker: Unit, f: PathForecast) -> bool:
+	if blocker != null and blocker.is_hero():
+		return true
+	if mover == null or not mover.is_hero():
+		return false
+	if f.has_bump or f.canal:
+		return true
+	for it: Intent in battle.intents:
+		if not battle.hostile(it):
+			continue
+		for h: Vector2i in battle.intent_hexes(it):
+			if f.path.has(h):
+				return true
+	return false
+
 
 func _enter_canal(u: Unit, credit: int) -> void:
 	if u.canal_walker:

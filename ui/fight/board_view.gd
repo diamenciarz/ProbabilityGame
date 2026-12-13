@@ -13,6 +13,16 @@ const IMPACT_SECONDS: float = 0.3
 const DREAD_OUTLINE: String = "dread/dread_hex_outline"
 const DREAD_FILL: String = "dread/dread_hex_fill"
 const DREAD_BADGE: String = "dread/dread_badge"
+## One hex of a path, at the 2x art scale. Pivot is the left end of the step.
+const PATH_SCALE: float = 0.5
+## "+N" size, and the slot on bump_*.svg (circle at (104, 22) of 128, halved).
+const BUMP_LABEL_SIZE: int = 14
+const BUMP_SLOT: Vector2 = Vector2(20, -21)
+## Procedural line, half of the 2x SVG (9 px stroke, 16 px ink, dash 30 gap 16).
+const PATH_STROKE: float = 4.5
+const PATH_INK: float = 8.0
+const PATH_DASH: float = 15.0
+const PATH_GAP: float = 8.0
 
 var battle: Battle
 var hero_id: int = -1
@@ -33,6 +43,10 @@ var kick_danger: bool = false
 ## Guarded monsters that would hurt the player back, and the total damage.
 var guard_hexes: Array[Vector2i] = []
 var reflected_damage: int = 0
+## Push and skid paths. Off hides them and falls back to the Kick arrow.
+var show_skid_paths: bool = true
+## Paths of the card under the pointer. Enemy paths come from the battle.
+var card_paths: Array[PathForecast] = []
 
 var _tiles: Node2D
 var _overlay: Node2D
@@ -166,7 +180,9 @@ func set_highlights(valid: Array[Vector2i], area: Array[Vector2i]) -> void:
 	kick_danger = false
 	guard_hexes = []
 	reflected_damage = 0
+	card_paths = []
 	_overlay.queue_redraw()
+	_telegraphs.queue_redraw()
 
 
 ## Highlights for aiming a card: `valid` hexes to pick, and what the core's
@@ -188,6 +204,13 @@ func set_preview(valid: Array[Vector2i], p: AimPreview, friendly: bool = true, d
 			kick_path = kick.kick_path
 			kick_danger = kick.kick_danger
 	_overlay.queue_redraw()
+
+
+## Paths of the card under the pointer. Enemy telegraph paths are read
+## from the battle while drawing.
+func set_card_paths(paths: Array[PathForecast]) -> void:
+	card_paths = paths
+	_telegraphs.queue_redraw()
 
 
 func clear_highlights() -> void:
@@ -402,7 +425,7 @@ func _draw_overlay() -> void:
 		var at: Vector2 = unit_position(hero_id) + Vector2(-60, -110)
 		_overlay.draw_string_outline(font, at, "-%d" % reflected_damage, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 40, 8, FightPalette.INK)
 		_overlay.draw_string(font, at, "-%d" % reflected_damage, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 40, FightPalette.HOSTILE)
-	if not kick_path.is_empty():
+	if not kick_path.is_empty() and not show_skid_paths:
 		_draw_kick()
 	if has_hover:
 		var tex: Texture2D = AssetLookup.tile("highlight_hover")
@@ -580,6 +603,25 @@ func _draw_telegraphs() -> void:
 				_draw_dread_hex(h, progress)
 		if art.has("centre"):
 			_draw_ring_centre(art, hexes)
+	if show_skid_paths:
+		for forecast: PathForecast in battle.telegraph_paths():
+			_draw_forecast(forecast)
+		for forecast: PathForecast in card_paths:
+			_draw_forecast(forecast)
+	for it: Intent in battle.intents:
+		var owner: Unit = battle.unit(it.owner_id)
+		if owner == null and not it.canal:
+			continue
+		var hexes: Array[Vector2i] = battle.intent_hexes(it)
+		if hexes.is_empty():
+			continue
+		var summon: bool = owner != null and owner.team == Unit.Team.HEROES
+		var aimed: bool = it.data.anchor == IntentData.Anchor.AIMED
+		var col: Color = FightPalette.SIGNAL if summon else (FightPalette.aimed if aimed else FightPalette.marked)
+		var due: int = battle.intent_due_tick(it)
+		var span: int = maxi(due - it.declared_tick, 1)
+		var progress: float = clampf(float(battle.tick - it.declared_tick) / float(span), 0.0, 1.0)
+		var art: Dictionary = {} if summon else NightArt.intent_art(it.data.id)
 		var anchor: Vector2 = FightPalette.hex_center(hexes[0])
 		if aimed and not summon and owner != null:
 			_telegraphs.draw_line(unit_position(owner.id) + Vector2(0, -40), anchor, col, 3.0)
@@ -606,9 +648,114 @@ func _draw_telegraphs() -> void:
 		_telegraphs.draw_string(font, anchor + Vector2(-90, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 24, col.lightened(0.3))
 	var flash: Texture2D = AssetLookup.telegraph("impact_flash")
 	for imp: Dictionary in _impacts:
-		var h: Vector2i = imp["hex"]
+		var hit: Vector2i = imp["hex"]
 		var k: float = 1.0 - float(imp["t"]) / IMPACT_SECONDS
 		if flash != null:
-			_draw_hex_art(_telegraphs, flash, h, lerpf(0.8, 1.1, k), Color(1, 1, 1, 1.0 - k))
+			_draw_hex_art(_telegraphs, flash, hit, lerpf(0.8, 1.1, k), Color(1, 1, 1, 1.0 - k))
 		else:
-			_telegraphs.draw_colored_polygon(FightPalette.hex_points(FightPalette.hex_center(h), HexCoord.HEX_SIZE * lerpf(0.8, 1.1, k)), Color(1, 1, 1, 0.6 * (1.0 - k)))
+			_telegraphs.draw_colored_polygon(FightPalette.hex_points(FightPalette.hex_center(hit), HexCoord.HEX_SIZE * lerpf(0.8, 1.1, k)), Color(1, 1, 1, 0.6 * (1.0 - k)))
+
+
+## Dashed steps through every entered hex, an arrow on the landing, and the
+## end: a bump starburst with +N, or a canal splash (a skull when they drown).
+func _draw_forecast(f: PathForecast) -> void:
+	if f.empty():
+		return
+	var kind: String = PathStyle.variant(f)
+	var col: Color = PathStyle.color(StringName(kind))
+	var points: Array[Vector2i] = [f.origin]
+	points.append_array(f.path)
+	for i: int in range(1, points.size()):
+		_draw_path_step(points[i - 1], points[i], kind, col)
+	var land: Vector2i = f.landing()
+	var prev: Vector2i = points[points.size() - 2] if points.size() >= 2 else f.origin
+	var aim: Vector2i = land if land != prev else f.origin + HexCoord.DIRECTIONS[posmod(f.direction, 6)]
+	var angle: float = (FightPalette.hex_center(aim) - FightPalette.hex_center(prev if land != prev else f.origin)).angle()
+	_draw_path_marker(land, angle, PathStyle.icon(StringName("arrow_" + kind), "path_arrow_" + kind), col, true)
+	if f.has_bump:
+		var burst: Texture2D = PathStyle.icon(StringName("bump_" + kind), "bump_" + kind)
+		_draw_path_marker(f.bump_hex, 0.0, burst, col, false)
+		if burst == null:
+			_draw_starburst(FightPalette.hex_center(f.bump_hex), col)
+		_draw_bump_label(f.bump_hex, f.bump_damage)
+	elif f.canal:
+		var file: String = "canal_drowned" if f.drown else "canal_splash"
+		var splash: Texture2D = PathStyle.icon(StringName(file), file)
+		_draw_path_marker(land, 0.0, splash, col, false)
+		if splash == null:
+			_draw_splash(FightPalette.hex_center(land), f.drown)
+
+
+func _draw_path_step(a: Vector2i, b: Vector2i, kind: String, col: Color) -> void:
+	var from: Vector2 = FightPalette.hex_center(a)
+	var to: Vector2 = FightPalette.hex_center(b)
+	var tex: Texture2D = PathStyle.icon(StringName("step_" + kind), "path_step_" + kind)
+	if tex != null:
+		_telegraphs.draw_set_transform(from, (to - from).angle(), Vector2(PATH_SCALE, PATH_SCALE))
+		_telegraphs.draw_texture(tex, Vector2(0, -tex.get_height() / 2.0))
+		_telegraphs.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
+	_draw_dashed(from, to, col)
+
+
+func _draw_path_marker(h: Vector2i, angle: float, tex: Texture2D, col: Color, arrow: bool) -> void:
+	if tex == null:
+		if arrow:
+			_draw_arrowhead(FightPalette.hex_center(h), angle, col)
+		return
+	var c: Vector2 = FightPalette.hex_center(h)
+	_telegraphs.draw_set_transform(c, angle, Vector2(PATH_SCALE, PATH_SCALE))
+	_telegraphs.draw_texture(tex, -tex.get_size() / 2.0)
+	_telegraphs.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_dashed(a: Vector2, b: Vector2, col: Color) -> void:
+	var delta: Vector2 = b - a
+	var length: float = delta.length()
+	if length < 1.0:
+		return
+	var step: Vector2 = delta / length
+	var ink: Color = PathStyle.color(&"outline")
+	_telegraphs.draw_line(a, b, ink, PATH_INK)
+	var t: float = 0.0
+	while t < length:
+		var end: float = minf(t + PATH_DASH, length)
+		_telegraphs.draw_line(a + step * t, a + step * end, col, PATH_STROKE)
+		t = end + PATH_GAP
+
+
+func _draw_arrowhead(at: Vector2, angle: float, col: Color) -> void:
+	var dir: Vector2 = Vector2.from_angle(angle)
+	var side: Vector2 = dir.orthogonal() * 12.0
+	var tip: Vector2 = at + dir * 16.0
+	_telegraphs.draw_colored_polygon(PackedVector2Array([tip, at - dir * 10.0 + side, at - dir * 10.0 - side]), col)
+
+
+func _draw_starburst(at: Vector2, col: Color) -> void:
+	var pts: PackedVector2Array = PackedVector2Array()
+	for i: int in 12:
+		var ang: float = TAU * float(i) / 12.0
+		var r: float = 30.0 if i % 2 == 0 else 14.0
+		pts.append(at + Vector2.from_angle(ang) * r)
+	_telegraphs.draw_colored_polygon(pts, col)
+	pts.append(pts[0])
+	_telegraphs.draw_polyline(pts, PathStyle.color(&"outline"), 3.0)
+
+
+func _draw_splash(at: Vector2, drown: bool) -> void:
+	var water: Color = PathStyle.color(&"splash_water")
+	var ring: Color = PathStyle.color(&"splash_ring")
+	_telegraphs.draw_circle(at, 26.0, water)
+	_telegraphs.draw_arc(at, 32.0, 0.0, TAU, 28, ring, 3.0)
+	_telegraphs.draw_arc(at, 42.0, 0.0, TAU, 28, Color(ring, 0.55), 2.0)
+	if drown:
+		draw_skull(_telegraphs, at, 12.0, ring)
+
+
+func _draw_bump_label(h: Vector2i, n: int) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var slot: Vector2 = FightPalette.hex_center(h) + BUMP_SLOT
+	var text: String = "+%d" % n
+	var at: Vector2 = slot + Vector2(-18, 5)
+	_telegraphs.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 36.0, BUMP_LABEL_SIZE, 4, PathStyle.color(&"outline"))
+	_telegraphs.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 36.0, BUMP_LABEL_SIZE, PathStyle.color(&"splash_ring"))

@@ -237,7 +237,7 @@ Cards list sockets. A socket marked **needs** must be filled or the card cannot 
 
 A face fills one socket, and the socket reads only its own symbol; counts add (a `force x3` face is 3 Force). A rare face in a socket that reads its common symbol counts both; in the rare slot only its rare symbol counts.
 
-**Elements are on cards, not dice.** Each card that applies an element names it in bold on its banner (each class owns 1 or 2 elements, see the [class overview](../classes/overview.md)). Its status lands on every monster the card hits, never on heroes or summons, unless the card ties it to a socket, as in "**Milk**, [W]: Lulled". Statuses interact only through the 8 element combos, where one element primes and another detonates; the rest of the payoff is stacking one status and layering different ones on the same monster ([elements](elements.md)).
+**Elements are on cards, not dice.** Each card that applies an element names it in bold on its banner (each class owns 1 or 2 elements, see the [class overview](../classes/overview.md)). Its status lands on every monster the card hits, never on heroes or summons, unless the card ties it to a socket, as in "**Milk**, [W]: Lulled". Statuses never interact; the payoff is stacking one status and layering different ones on the same monster ([elements](elements.md)).
 
 **Card input flow.** A card is played in three steps, all in real time (the fight does not pause):
 
@@ -582,8 +582,7 @@ Lets mixed-skill groups play together. Each affects only that player and that pl
 
 - **Volley:** when 2 or more of one hero's Arts or Calls resolve within 1.5 s of each other and every one of them hits at least one shared unit, the Volley pays: the 2nd card deals ×1.25 damage and healing, and the 3rd and later cards ×1.75. A card that misses the shared unit ends the Volley and gets no bonus. A badge on the shared target shows the Volley building (×1.25, then ×1.75).
 - **Duet:** when two different heroes' cards hit the same monster within 1.0 s of each other, the second hit deals +2 damage. Duets stack with Volleys.
-- **Layered statuses:** each status covers one thing a monster does ([elements](elements.md)), so the party gains from stacking one status and layering different ones on the same monster: one hero Salts the big hitter, another Curdles it, a third Blots its aim. Every element is owned by 1 to 3 classes, so a mixed party carries more kinds of status than any one hero.
-- **Element combos:** 8 combos ([elements](elements.md#combos)). A card that applies a **detonator** element to a monster carrying a **primer** status consumes the primer's stacks for a bigger effect: Froth (Pressure, then Milk), Shatter (Corroded, then Gaslight), Seize (Corroded, then Cheese), Blowout (Curdled, then Steam), Mould (Curdled, then Ferment), Seal (Salted, then Ink), Writ (Exposed, then Ink) and Flashover (Proving, then Gaslight). Seven of the eight need elements from two different classes, so one hero primes and another detonates; combo damage is split between the two cards. Every combo is shown on screen while it is available: on the primer's pip, on the cards that would fire it and in the aiming preview ([fight HUD](../ui/hud.md#combos)).
+- **Layered statuses:** there are no element combos. Each status covers one thing a monster does ([elements](elements.md)), and statuses never interact, so the party's payoff is stacking one status and layering different ones on the same monster: one hero Salts the big hitter, another Curdles it, a third Blots its aim. Every element is owned by 1 to 3 classes, so a mixed party carries more kinds of status than any one hero.
 - **Turnabout:** section 6.3.
 
 ## 14. Act now or wait: the clock economy
@@ -910,8 +909,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Hero max HP | by class (overview); baseline 20 |
 | Ward | removed every Bell; no cap |
 | Rind | persists; max 8 |
-| Statuses | land only on monsters; interact only through combos; values in [elements](elements.md#statuses) |
-| Combos | 8, primer status + detonator element; consume all primer stacks; damage credited half to the detonating card, half to the primer's cards; [elements](elements.md#combos) |
+| Statuses | land only on monsters; never interact; values in [elements](elements.md#statuses) |
 | Corroded | +1 damage taken per stack; max 3; −1 stack per Bell |
 | Salted | its attacks deal 1 less per stack to each hero hit; max 3; −1 stack per Bell |
 | Pressure | 1 damage per stack at each Bell; max 4; −1 stack per Bell after the damage |

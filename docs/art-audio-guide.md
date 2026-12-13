@@ -76,8 +76,7 @@ Each element has a signature colour, an icon (from [elements.md](rules/elements.
 Rules for element effects:
 
 - The three dark elements (Ink, Rust, Ferment) always draw with a Bone (`#E6E0D2`) keyline or a light inner glow, because they sit close to the ground in brightness.
-- A monster carrying several statuses shows every pip in a row; the third different status on one monster gets a short brass flare around the row, because layering is the payoff.
-- A primer status pip carries the detonator's element icon in a small brass socket on its right (two sockets for Corroded). A card that would fire a combo shows the combo name on a brass ribbon across its top edge. When a combo fires, its name flashes over the monster in the detonator's colour for 0.6 s with a short sting ([elements](rules/elements.md#combos-on-screen)).
+- A monster carrying several statuses shows every pip in a row; the third different status on one monster gets a short brass flare around the row, because layering is the payoff (there are no element combos).
 - Statuses show as small pips over the unit using the element icon, with the stack count for Pressure, Corroded and Proving.
 
 ### 4.4 Colour check

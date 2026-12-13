@@ -203,7 +203,7 @@ func test_heal_names_its_source_card() -> void:
 	var u: Unit = b.heroes()[0]
 	u.hp = 10
 	_play(b, u, &"second_wind")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, 11)
 	var heal: BattleEvent = BF.last_of(b, BattleEvent.Type.HEAL)
 	assert_eq(heal.source_card, &"second_wind")

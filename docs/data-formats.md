@@ -11,7 +11,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | Folder | Class | Contents |
 | --- | --- | --- |
 | `data/rules/` | `RulesData` | `core_rules.tres`, the starting numbers from core rules section 16. |
-| `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12). |
+| `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12), including `plain_d6`, the equal-weight balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
 | `data/cards/` | `CardData` | Cards. |
 | `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its section 16.3 starter deck. |
@@ -58,9 +58,12 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | --- | --- | --- |
 | `id`, `display_name` | | Id and name. |
 | `faces` | `PackedStringArray` | One token per face, in face order. `"1"`–`"6"` are Pips, `"X"` is an Essence of the die's attuned element, and `"motion"`, `"ward"`, `"star"`, `"blank"`, `"crack"` are the other face categories. Any number of faces is allowed. |
+| `face_weights` | `PackedInt32Array` | Weight of each face, by index, as a whole number of 1 or more. Empty means every face weighs 1. A tuned die uses weights such as `2, 1, 1, 1, 1, 1` (the first face twice as likely as each other). Never percentages or decimals. |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` picks a face uniformly with the simulation RNG. `pip_range()` returns the lowest and highest Pips on the die.
+`roll_index(rng)` draws a face with the simulation RNG. Empty weights, or every weight 1, draw uniformly with the same call as a die of that many faces. Any other weights draw a whole number below the total and walk the faces until the draw falls on one. `pip_range()` returns the lowest and highest Pips on the die.
+
+Shipped dice: Bent Coin d2, Cog d4, Brass d6, Plain d6, Copper d8, Witchbone d10, Moon d12. Plain d6 (`data/dice/plain_d6.tres`, id `plain_d6`) is the balance baseline: faces `1` `2` `3` `4` `5` `6` with equal weights. It is not in any class loadout.
 
 ## DiceGroupData
 

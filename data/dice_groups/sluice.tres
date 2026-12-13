@@ -4,11 +4,14 @@
 [ext_resource type="Resource" path="res://data/dice/copper_d8.tres" id="2_x7ll8"]
 [ext_resource type="Resource" path="res://data/dice/cog_d4.tres" id="3_h7l1x"]
 [ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_m5pwb"]
+[ext_resource type="Resource" path="res://data/dice/copper.tres" id="sym_copper"]
+[ext_resource type="Resource" path="res://data/dice/grapnel.tres" id="sym_grapnel"]
 
 [resource]
 script = ExtResource("4_m5pwb")
 id = &"sluice"
 display_name = "Sluice"
 dice = Array[ExtResource("1_irypr")]([ExtResource("2_x7ll8"), ExtResource("2_x7ll8"), ExtResource("3_h7l1x")])
+symbol_dice = Array[ExtResource("1_irypr")]([ExtResource("sym_copper"), ExtResource("sym_copper"), ExtResource("sym_grapnel")])
 attunements = Array[StringName]([&"brine", &"rust", &""])
 cooldown_seconds = 5.0

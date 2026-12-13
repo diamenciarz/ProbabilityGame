@@ -36,6 +36,8 @@ var _foe_hp: int = -1
 var _progress_tick: int = 0
 var stall_ticks: int = 0
 var hush_limit_ticks: int = 0
+## batch: hero id -> tick a ready damage card was first seen held
+var _dmg_held_since: Dictionary[int, int] = {}
 
 
 func _init(rules: RulesData, p_mode: String = "batch") -> void:
@@ -179,11 +181,16 @@ func _ward_card(card: CardData) -> bool:
 ## the target's damage-taken statuses), a card that moves the monster, or
 ## when no unguarded monster is within 3 hexes (chipping the shell is then
 ## the only way forward). The asap bot ignores guards.
+var _shell_ok: bool = false
+
+
 func _guard_ok(u: Unit, card: CardData, v: Unit, b: Battle = null) -> bool:
 	if mode == "asap" or v.team == u.team:
 		return true
 	if v.riposte != null:
 		return false
+	if _shell_ok:
+		return true
 	if v.shell > 0 and v.shell_guard != null:
 		if _moves(card) or _damage_of(u, card) + _taken_bonus(v) >= v.shell_guard.break_damage:
 			return true
@@ -316,6 +323,91 @@ func _any_in_reach(b: Battle, u: Unit, reach: int = 2) -> bool:
 ## reach it follow after). Rites are played as soon as they are drawn unless
 ## the same Rite is already running.
 func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
+	var cmds: Array[BattleCommand] = _pick_cards(b, u)
+	if mode != "batch":
+		return cmds
+	if not cmds.is_empty():
+		var utility_only: bool = true
+		for c: BattleCommand in cmds:
+			var played: CardData = _card_in_hand(u, c.card_id)
+			if played == null or _damage_of(u, played) > 0:
+				utility_only = false
+		if utility_only:
+			# A ready damage card is never held past a non-damage play.
+			for extra: BattleCommand in _held_damage(b, u, cmds):
+				cmds.append(extra)
+		if _has_damage(u, cmds):
+			_dmg_held_since.erase(u.id)
+		return cmds
+	# Nothing picked: a ready damage card is not held longer than about its
+	# own cooldown while the bot waits to batch.
+	if not _dmg_held_since.has(u.id):
+		var ready_dmg: bool = false
+		for card: CardData in u.hero.hand.playable():
+			if card.group != CardData.Group.RITES and b.can_play(u, card) and _damage_of(u, card) > 0:
+				ready_dmg = true
+		if ready_dmg:
+			_dmg_held_since[u.id] = b.tick
+		return cmds
+	var shortest: float = 999.0
+	var any: bool = false
+	for card: CardData in u.hero.hand.playable():
+		if card.group != CardData.Group.RITES and b.can_play(u, card) and _damage_of(u, card) > 0:
+			any = true
+			shortest = minf(shortest, card.cooldown_seconds)
+	if not any:
+		_dmg_held_since.erase(u.id)
+		return cmds
+	if b.tick - _dmg_held_since[u.id] < SimClock.new(b.rules.tick_rate).seconds_to_ticks(shortest):
+		return cmds
+	_dmg_held_since.erase(u.id)
+	return _held_damage(b, u, cmds)
+
+
+func _card_in_hand(u: Unit, id: StringName) -> CardData:
+	for card: CardData in u.hero.hand.slots:
+		if card != null and card.id == id:
+			return card
+	return null
+
+
+func _has_damage(u: Unit, cmds: Array[BattleCommand]) -> bool:
+	for c: BattleCommand in cmds:
+		var card: CardData = _card_in_hand(u, c.card_id)
+		if card != null and _damage_of(u, card) > 0:
+			return true
+	return false
+
+
+## Plays for the ready damage cards the batch bot is holding, aimed even at
+## a Barnacle shell the cards cannot break on their own (they chip it).
+func _held_damage(b: Battle, u: Unit, already: Array[BattleCommand]) -> Array[BattleCommand]:
+	var out: Array[BattleCommand] = []
+	var used: Dictionary[StringName, int] = {}
+	for c: BattleCommand in already:
+		used[c.card_id] = used.get(c.card_id, 0) + 1
+	var was: bool = _shell_ok
+	_shell_ok = true
+	for card: CardData in u.hero.hand.playable():
+		if card.group == CardData.Group.RITES or not b.can_play(u, card) or _damage_of(u, card) <= 0:
+			continue
+		if used.get(card.id, 0) > 0:
+			used[card.id] -= 1
+			continue
+		if not card.drawbacks.is_empty():
+			var dp: Array = _plan(b, u, card)
+			if dp.is_empty() or not _drawback_ok(b, u, card, dp[1]):
+				continue
+			out.append(dp[1])
+			continue
+		var p: Array = _plan(b, u, card)
+		if not p.is_empty():
+			out.append(p[1])
+	_shell_ok = was
+	return out
+
+
+func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var hand: CardHand = u.hero.hand
 	var threats: Dictionary[int, bool] = _threatening_monsters(b)
 	var ready: Array[CardData] = []

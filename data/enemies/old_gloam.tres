@@ -134,6 +134,7 @@ script = ExtResource("12_st")
 intent = SubResource("Resource_hush")
 same_hexes = true
 is_payoff = true
+toll_big_hit = true
 
 [sub_resource type="Resource" id="Step_m3"]
 script = ExtResource("12_st")
@@ -152,6 +153,7 @@ steps = Array[ExtResource("12_st")]([SubResource("Step_m1"), SubResource("Step_m
 script = ExtResource("12_st")
 intent = SubResource("Resource_undertoll")
 fallback_intent = SubResource("Resource_swing")
+toll_big_hit = true
 
 [sub_resource type="Resource" id="Step_u2"]
 script = ExtResource("12_st")
@@ -202,6 +204,7 @@ script = ExtResource("12_st")
 intent = SubResource("Resource_hush_peal")
 same_hexes = true
 is_payoff = true
+toll_big_hit = true
 
 [sub_resource type="Resource" id="Step_p3"]
 script = ExtResource("12_st")
@@ -222,6 +225,7 @@ steps = Array[ExtResource("12_st")]([SubResource("Step_p1"), SubResource("Step_p
 [sub_resource type="Resource" id="Step_k1"]
 script = ExtResource("12_st")
 intent = SubResource("Resource_swing")
+toll_big_hit = true
 
 [sub_resource type="Resource" id="Step_k2"]
 script = ExtResource("12_st")
@@ -233,6 +237,7 @@ is_payoff = true
 [sub_resource type="Resource" id="Step_k3"]
 script = ExtResource("12_st")
 intent = SubResource("Resource_ring_peal")
+toll_big_hit = true
 
 [sub_resource type="Resource" id="Routine_knell"]
 script = ExtResource("11_rt")

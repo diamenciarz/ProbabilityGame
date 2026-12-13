@@ -267,6 +267,7 @@ func step() -> void:
 	_dice._advance_clocks(t)
 	_resolve_commands(t)
 	_update_channels(t)
+	_intents._resolve_scheduled(t)
 	if t == next_bell_tick:
 		_ring_bell(t)
 	elif t == half_bell_tick:

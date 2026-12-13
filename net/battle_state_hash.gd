@@ -190,6 +190,7 @@ static func _intents(lines: PackedStringArray, battle: Battle) -> void:
 			it.damage, it.push, _yn(it.lulled), it.redirected_by,
 			_esc(String(it.redirect_card)), it.bonus_vs_monsters, it.reward_stars, _yn(it.canal),
 			_esc(String(it.routine_id)), it.routine_step, it.routine_steps, _hex(it.leap_hex),
+			it.due_tick,
 		]))
 
 

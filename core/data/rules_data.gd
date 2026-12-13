@@ -170,6 +170,8 @@ extends Resource
 ## At or below this percent of max HP, a monster closes to the nearest hero
 ## instead of standing where a longer attack already hits.
 @export var close_hp_percent: int = 25
+## A Gloam toll's big hit warns for this percent of its normal telegraph.
+@export var gloam_toll_warning_percent: int = 70
 
 
 func element(element_id: StringName) -> ElementData:

@@ -301,7 +301,10 @@ func test_phase_breaks_keep_damage_and_play_in_order() -> void:
 	assert_string_contains(opened.detail, "dread")
 	assert_eq(opened.hexes.size(), 7)
 	assert_true(opened.hexes.has(u.hex), "Undertoll centres on the hero")
-	assert_eq(b.live_intents_of(m)[0].due_bell, b.bell_index + b.rules.slow_delay_bells + 1, "a break between Bells keeps a full Slow warning")
+	var opened_it: Intent = b.live_intents_of(m)[0]
+	assert_eq(opened_it.due_bell, b.bell_index + b.rules.slow_delay_bells + 1, "a break between Bells is not pulled onto an earlier Bell")
+	var bell_span: int = b.next_bell_tick + (opened_it.due_bell - b.bell_index - 1) * b.bell_ticks - opened_it.declared_tick
+	assert_eq(opened_it.due_tick, opened_it.declared_tick + (bell_span * b.rules.gloam_toll_warning_percent) / 100, "the Undertoll big hit warns for 70% of that span")
 	b._deal_damage(u, m, m.hp - 20, u.id, false, &"test")
 	assert_eq(m.hp, 20)
 	assert_eq(m.phase_index, 2)

@@ -589,3 +589,217 @@ func test_a_routine_does_not_retreat_on_two_bells_in_a_row() -> void:
 	var again: int = HexCoord.distance_v(m.hex, u.hex)
 	_at(b, 1)
 	assert_lte(HexCoord.distance_v(m.hex, u.hex), again, "the next step does not step away")
+
+
+func test_every_enemy_resource_has_a_routine() -> void:
+	var files: PackedStringArray = ResourceLoader.list_directory("res://data/enemies")
+	var seen: int = 0
+	for file_name: String in files:
+		if not file_name.ends_with(".tres"):
+			continue
+		var enemy: EnemyData = load("res://data/enemies/%s" % file_name) as EnemyData
+		assert_not_null(enemy, file_name)
+		var count: int = enemy.routines.size()
+		for phase: BossPhaseData in enemy.phases:
+			count += phase.routines.size()
+		assert_gt(count, 0, "%s has a routine" % enemy.id)
+		seen += 1
+	assert_eq(seen, 9, "every enemy file")
+
+
+func test_dredger_dredge_rakes_then_undertows() -> void:
+	var b: Battle = _fight()
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(2, 0))
+	var m: Unit = b.spawn_monster(_enemy("dredger"), Vector2i(0, 0))
+	m.move = 0
+	_pin(m, &"dredger_dredge")
+	_at(b, 0)
+	assert_eq(b.live_intents_of(m)[0].data.id, &"dredger_rake")
+	_at(b, 1)
+	var toll: Intent = b.live_intents_of(m)[0]
+	assert_eq(toll.data.id, &"dredger_undertow")
+	assert_eq(toll.due_bell - toll.declared_bell, b.rules.slow_delay_bells)
+	assert_true(toll.dread())
+
+
+func test_dredger_backwash_reuses_the_undertow_centre() -> void:
+	var b: Battle = _fight(6)
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(2, 0))
+	var m: Unit = b.spawn_monster(_enemy("dredger"), Vector2i(0, 0))
+	m.move = 0
+	_pin(m, &"dredger_backwash")
+	_at(b, 0)
+	var toll: Intent = b.live_intents_of(m)[0]
+	assert_eq(toll.data.id, &"dredger_undertow")
+	_at(b, 2)
+	var wash: Intent = b.live_intents_of(m)[0]
+	assert_eq(wash.data.id, &"dredger_backwash")
+	assert_eq(wash.marked_hexes.size(), 12)
+	assert_eq(wash.push, 1)
+
+
+func test_dredger_dump_is_rooted_on_the_same_facing() -> void:
+	var b: Battle = _fight()
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(1, 0))
+	var m: Unit = b.spawn_monster(_enemy("dredger"), Vector2i(0, 0))
+	m.move = 0
+	_pin(m, &"dredger_dump")
+	_at(b, 0)
+	assert_eq(b.live_intents_of(m)[0].data.id, &"dredger_scoop")
+	var facing: int = b.live_intents_of(m)[0].facing
+	_at(b, 1)
+	var dump: Intent = b.live_intents_of(m)[0]
+	assert_eq(dump.data.id, &"dredger_dump")
+	assert_eq(dump.facing, facing)
+	assert_eq(dump.push, 2)
+	assert_eq(m.hex, Vector2i(0, 0))
+
+
+func test_backwash_needs_a_hero_free_of_dread() -> void:
+	var en: EnemyData = (_enemy("dredger").duplicate(true)) as EnemyData
+	en.routines[0].weight = 0
+	en.routines[2].weight = 0
+	var open: Battle = _fight()
+	var hero: Unit = open.heroes()[0]
+	open.board.place(hero, Vector2i(2, 0))
+	var free: Unit = open.spawn_monster(en, Vector2i(0, 0))
+	free.move = 0
+	_at(open, 0)
+	assert_eq(free.routine.id, &"dredger_backwash")
+	var closed: Battle = _fight()
+	var marked: Unit = closed.heroes()[0]
+	closed.board.place(marked, Vector2i(2, 0))
+	var dread: IntentData = BF.intent([Vector2i.ZERO], 0, IntentData.Speed.SLOW, IntentData.Anchor.MARKED)
+	dread.dread = true
+	var dummy: Unit = closed.spawn_monster(BF.enemy(5), Vector2i(4, 0))
+	dummy.move = 0
+	closed._declare(dummy, dread, 0, [marked.hex] as Array[Vector2i], false)
+	var held: Unit = closed.spawn_monster(en, Vector2i(0, 0))
+	held.move = 0
+	_at(closed, 0)
+	assert_eq(held.routine.id, &"dredger_dredge", "Dread on the only hero in range falls back to Dredge the Bed")
+
+
+func test_abbess_vespers_hushes_tolls_then_winds() -> void:
+	var b: Battle = _fight()
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(1, 0))
+	var m: Unit = b.spawn_monster(_enemy("bell_jar_abbess"), Vector2i(0, 0))
+	m.move = 0
+	_pin(m, &"abbess_vespers")
+	_at(b, 0)
+	var hush: Intent = b.live_intents_of(m)[0]
+	assert_eq(hush.data.id, &"abbess_hush")
+	assert_eq(hush.hexes(m.hex).size(), 6)
+	assert_eq(m.hex, Vector2i(0, 0))
+	_at(b, 1)
+	var toll: Intent = b.live_intents_of(m)[0]
+	assert_eq(toll.data.id, &"abbess_toll")
+	assert_eq(toll.due_bell - toll.declared_bell, b.rules.slow_delay_bells)
+	_at(b, 2)
+	assert_eq(b.live_intents_of(m)[0].data.id, &"abbess_toll")
+	_at(b, 3)
+	assert_eq(b.live_intents_of(m)[0].data.id, &"abbess_winded")
+	assert_true(m.has_status(&"exposed"))
+
+
+func test_abbess_compline_snaps_then_ripostes() -> void:
+	var b: Battle = _fight()
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(1, 0))
+	var m: Unit = b.spawn_monster(_enemy("bell_jar_abbess"), Vector2i(0, 0))
+	m.move = 0
+	_pin(m, &"abbess_compline")
+	_at(b, 0)
+	assert_eq(b.live_intents_of(m)[0].data.id, &"abbess_windup")
+	_at(b, 1)
+	assert_eq(b.live_intents_of(m)[0].data.id, &"abbess_snap")
+	assert_null(m.riposte)
+	BF.advance_to(b, b.bell_index * b.bell_ticks + b.half_ticks + 1)
+	assert_null(m.riposte)
+	_at(b, b.bell_index + 1)
+	assert_not_null(m.riposte)
+	assert_true(b.live_intents_of(m).is_empty())
+
+
+func test_abbess_procession_leaps_snaps_and_ripostes() -> void:
+	var b: Battle = _fight()
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(2, 0))
+	var m: Unit = b.spawn_monster(_enemy("bell_jar_abbess"), Vector2i(0, 0))
+	m.move = 0
+	_pin(m, &"abbess_procession")
+	_at(b, 0)
+	assert_eq(b.live_intents_of(m)[0].data.id, &"abbess_windup")
+	_at(b, 1)
+	var glide: Intent = b.live_intents_of(m)[0]
+	assert_eq(glide.data.id, &"abbess_glide")
+	assert_true(glide.data.leap)
+	assert_eq(glide.damage, 4)
+	_at(b, 2)
+	assert_eq(b.live_intents_of(m)[0].data.id, &"abbess_snap")
+	BF.advance_to(b, b.bell_index * b.bell_ticks + b.half_ticks + 1)
+	_at(b, b.bell_index + 1)
+	assert_not_null(m.riposte)
+
+
+func test_gloam_toll_big_hit_warns_for_seventy_percent() -> void:
+	var b: Battle = _fight(6)
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(1, 0))
+	var m: Unit = b.spawn_monster(_enemy("old_gloam"), Vector2i(0, 0))
+	m.move = 0
+	_pin(m, &"gloam_clapper_drill")
+	_at(b, 0)
+	assert_eq(b.live_intents_of(m)[0].due_tick, -1, "a Clapper Swing that is not a toll keeps a full warning")
+	var toll: Battle = _fight(6)
+	var hero: Unit = toll.heroes()[0]
+	toll.board.place(hero, Vector2i(2, 0))
+	var bell: Unit = toll.spawn_monster(_enemy("old_gloam"), Vector2i(0, 0))
+	bell.move = 0
+	_pin(bell, &"gloam_muffled_toll")
+	_at(toll, 1)
+	var hush: Intent = toll.live_intents_of(bell)[0]
+	assert_eq(hush.data.id, &"gloam_hush")
+	var full: int = toll.bell_ticks * toll.rules.standard_delay_bells
+	var short: int = (full * toll.rules.gloam_toll_warning_percent) / 100
+	assert_eq(hush.due_tick - hush.declared_tick, short)
+	assert_eq(toll.rules.gloam_toll_warning_percent, 70)
+	toll.board.place(hero, hush.marked_hexes[0])
+	var hp: int = hero.hp
+	BF.advance_to(toll, hush.due_tick)
+	assert_eq(hero.hp, hp, "the Hush has not landed yet")
+	BF.advance_to(toll, hush.due_tick + 1)
+	assert_lt(hero.hp, hp, "the Hush lands before the next Bell")
+	assert_lt(toll.tick, hush.declared_tick + toll.bell_ticks)
+	var slow: Battle = _fight(6)
+	var victim: Unit = slow.heroes()[0]
+	slow.board.place(victim, Vector2i(2, 0))
+	var boss: Unit = slow.spawn_monster(_enemy("old_gloam"), Vector2i(0, 0))
+	boss.move = 0
+	boss.phase_index = 1
+	_pin(boss, &"gloam_undertoll")
+	_at(slow, 0)
+	var undertoll: Intent = slow.live_intents_of(boss)[0]
+	var slow_full: int = slow.bell_ticks * slow.rules.slow_delay_bells
+	assert_eq(undertoll.due_tick - undertoll.declared_tick, (slow_full * slow.rules.gloam_toll_warning_percent) / 100)
+	assert_eq(undertoll.due_bell - undertoll.declared_bell, slow.rules.slow_delay_bells, "the Bell schedule is unchanged")
+	var knell: Battle = _fight()
+	var knell_hero: Unit = knell.heroes()[0]
+	knell.board.place(knell_hero, Vector2i(1, 0))
+	var knell_boss: Unit = knell.spawn_monster(_enemy("old_gloam"), Vector2i(0, 0))
+	knell_boss.move = 0
+	knell_boss.phase_index = 2
+	_pin(knell_boss, &"gloam_knell")
+	_at(knell, 0)
+	var swing: Intent = knell.live_intents_of(knell_boss)[0]
+	assert_eq(swing.due_tick - swing.declared_tick, (knell.bell_ticks * knell.rules.gloam_toll_warning_percent) / 100)
+	_at(knell, 1)
+	assert_eq(knell.live_intents_of(knell_boss)[0].due_tick, -1, "the Backswing is not a toll big hit")
+	_at(knell, 2)
+	var ring: Intent = knell.live_intents_of(knell_boss)[0]
+	assert_eq(ring.data.id, &"gloam_toll_ring_peal")
+	assert_eq(ring.due_tick - ring.declared_tick, (knell.bell_ticks * knell.rules.gloam_toll_warning_percent) / 100)

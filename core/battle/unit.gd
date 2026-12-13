@@ -27,6 +27,8 @@ var damaged_since_bell: bool = false
 # Monsters and summons
 var enemy: EnemyData
 var summon: SummonData
+## Wave that placed this monster. -1 when the fight is a single wave.
+var wave: int = -1
 var owner_id: int = -1
 ## Summons: id of the card that created it (per-card damage stats).
 var summon_card: StringName = &""

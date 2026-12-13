@@ -49,7 +49,7 @@ flowchart LR
 | Option | What it does |
 |---|---|
 | **Standard fight** | One solo fight against the standard encounter: class select, then the fight, then the result screen and back to the title. |
-| **Campaign** | Pick a save slot (3), then a night on the city map. Night 1 (the Tallow Reach) goes to the lobby and class select, then a skippable story intro, then the district map. Each tide is a fight; a reward follows each cleared fight, and the Chandlery workshop is the stop after fight 2. The outro follows the boss. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
+| **Campaign** | Pick a save slot (3), then a night on the city map. Night 1 (the Tallow Reach) goes to the lobby and class select, then a skippable story intro, then the district map. Each map node is one fight of that node's tides. The deck view names the node and lists every tide's lesson unless hints are Off. A reward follows each cleared fight, and the Chandlery workshop is the stop after fight 2. The outro follows the boss. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
 | **Drills** | Three short tutorial fights on the core rules, solo or in a party ([onboarding](../campaign/onboarding.md#2-layer-a-drills)). Offered automatically on a profile's first run. |
 | **Trials** | Each class's solo Trial set with its medals and mastery badge ([onboarding](../campaign/onboarding.md#3-layer-b-class-trials)). |
 | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. |

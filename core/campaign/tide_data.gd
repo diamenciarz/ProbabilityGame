@@ -10,6 +10,7 @@ extends Resource
 @export var counts: PackedInt32Array = PackedInt32Array()
 ## Sum of the authored monsters' threat, at 1 player.
 @export var threat: int = 0
-## Authored length in Bells. The fight ends when the roster is defeated or
-## the battle times out; this value is not a separate timer.
+## Bells from the Bell this wave surfaces before the next wave is due.
+## 0 means no bell cap. The fight still ends only when every wave is
+## defeated, the heroes fall, or the battle times out.
 @export var max_bells: int = 8

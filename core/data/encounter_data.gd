@@ -23,3 +23,9 @@ extends Resource
 ## The resulting list is repeated once per player. Fathom scales the
 ## 1-player threat first. The party threat curve does not.
 @export var add_threat_percent: int = 0
+## Bells from Bell 0 before the next wave is due. 0 means no bell cap.
+## Used when `next_waves` is not empty. The boss fight leaves both empty.
+@export var max_bells: int = 0
+## Waves that follow the opening mix inside the same fight. Empty for a
+## one-wave fight (the standard encounter, a boss, a test).
+@export var next_waves: Array[WaveData] = []

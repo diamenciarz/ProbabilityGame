@@ -11,4 +11,4 @@ id = &"sluice"
 display_name = "Sluice"
 dice = Array[ExtResource("1_irypr")]([ExtResource("2_x7ll8"), ExtResource("2_x7ll8"), ExtResource("3_h7l1x")])
 attunements = Array[StringName]([&"brine", &"rust", &""])
-cooldown_seconds = 5.0
+cooldown_seconds = 3.5

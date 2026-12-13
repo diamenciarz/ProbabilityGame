@@ -11,4 +11,4 @@ id = &"flock"
 display_name = "Flock"
 dice = Array[ExtResource("1_woih3")]([ExtResource("2_qnhqr"), ExtResource("2_qnhqr"), ExtResource("2_qnhqr"), ExtResource("3_sbp6d")])
 attunements = Array[StringName]([&"", &"", &"", &"rust"])
-cooldown_seconds = 6.0
+cooldown_seconds = 7.0

@@ -11,4 +11,4 @@ id = &"seal"
 display_name = "Seal"
 dice = Array[ExtResource("1_8fxgd")]([ExtResource("2_qj5qa"), ExtResource("2_qj5qa"), ExtResource("3_3wi3l")])
 attunements = Array[StringName]([&"ink", &"ink", &"brine"])
-cooldown_seconds = 5.0
+cooldown_seconds = 4.0

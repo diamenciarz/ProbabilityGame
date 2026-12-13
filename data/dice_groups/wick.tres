@@ -11,4 +11,4 @@ id = &"wick"
 display_name = "Wick"
 dice = Array[ExtResource("1_4mf26")]([ExtResource("2_31xos"), ExtResource("2_31xos"), ExtResource("3_66bot")])
 attunements = Array[StringName]([&"gaslight", &"gaslight", &"steam"])
-cooldown_seconds = 5.0
+cooldown_seconds = 4.5

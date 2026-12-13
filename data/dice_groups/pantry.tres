@@ -10,4 +10,4 @@ id = &"pantry"
 display_name = "Pantry"
 dice = Array[ExtResource("1_7257n")]([ExtResource("2_2q42v"), ExtResource("2_2q42v"), ExtResource("2_2q42v")])
 attunements = Array[StringName]([&"milk", &"cheese", &"ferment"])
-cooldown_seconds = 5.0
+cooldown_seconds = 4.5

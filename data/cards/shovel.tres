@@ -37,7 +37,7 @@ amount = 3
 [resource]
 script = ExtResource("2_gthko")
 id = &"shovel"
-cooldown_seconds = 5.0
+cooldown_seconds = 4.0
 display_name = "Shovel"
 description = "2 damage to an adjacent unit and push 1. [P]: +2 damage, +4 at 4+, +6 at 6. [E:Steam]: Pressure +2. Enrage."
 effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_ixi5d"), SubResource("Resource_sp4mb")])

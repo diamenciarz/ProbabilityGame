@@ -11,4 +11,4 @@ id = &"carillon"
 display_name = "Carillon"
 dice = Array[ExtResource("1_xq6la")]([ExtResource("2_lxfpa"), ExtResource("2_lxfpa"), ExtResource("2_lxfpa"), ExtResource("3_t411k")])
 attunements = Array[StringName]([&"milk", &"milk", &"gaslight", &""])
-cooldown_seconds = 6.0
+cooldown_seconds = 9.0

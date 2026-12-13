@@ -90,7 +90,7 @@ The tables above are without the Gloam Bell (core rules section 2.3), which no b
 
 **Expected from the timing alone:** each monster lands about 12.5% more hits (13.5 a minute against 12), so monster damage rises by about the same share; with the floor off the rise is up to 37.5%. A 115 s solo fight has 9 tolls and an 80 s four-player fight 6.
 
-**Targets:** with the Gloam Bell on, the `batch` bot's win rate drops by no more than 10 points solo and stays at 85% or more with 4 players at Fathom 0; fights lengthen by under 10%, and solo HP lost rises by no more than 5. The `asap` bot should lose more than `batch` does, since the irregular turns reward reading the marker. If the drop is bigger, lower boss damage or the add budget, not the period.
+**Targets:** with the Gloam Bell on, the `batch` bot's win rate drops by no more than 10 points solo and stays at 85% or more with 4 players at Fathom 0; fights lengthen by under 10%, and solo HP lost rises by no more than 5. The `asap` bot should lose more than `batch` does, since the irregular turns reward reading the bell heart. If the drop is bigger, lower boss damage or the add budget, not the period.
 
 ## Dead or effectless cards (solo, standard, Fathom 0)
 

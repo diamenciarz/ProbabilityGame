@@ -403,7 +403,7 @@ Two monsters, both built from intent fields. Brinebloat uses `EnemyData.start_st
 
 *Lockhaven's first bell cracked in the great frost and was sunk in the Tallow Reach two hundred years ago. Something has grown inside it, and tonight it wants to be rung.*
 
-Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot of tentacles that rise out of the basin at the Sunken Steps. Its clapper is a drowned bell-ringer, still holding the rope. It is Canal-born and takes one hex (its sprite spans the hex and leans over its neighbours, with one footprint marker, art guide section 7).
+Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot of tentacles that rise out of the basin at the Sunken Steps. Its clapper is a drowned bell-ringer, still holding the rope. Through a split in its bronze flank shows its **heart**: a smaller cracked bell with its own clapper, which rings the Gloam Bell. It is Canal-born and takes one hex (its sprite spans the hex and leans over its neighbours, with one footprint marker, art guide section 7).
 
 **Base numbers** (1 player, Fathom 0): **90 HP**, scaled by the elite and boss HP rule (× (0.5 + 0.5N)) and by Fathom. Move 1 along the basin's canal hexes. Adds are the 1-player list below, repeated once per player. That list spends 50% of the 1-player threat (11 at Fathom 0). Fathom scales that 1-player threat before the list is built. The party threat curve does not. At most **4 + 2N** adds are alive at once; the rest stay queued until one dies.
 
@@ -421,10 +421,10 @@ Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot 
 
 | Gloam Bell cue | What the party sees and hears |
 |---|---|
-| Marker | A second, cracked marker rides on top of the HUD Bell dial, with its own countdown to the next toll ("Gloam in N s"); the normal Bell dial does not move |
+| Bell heart | The clapper inside Old Gloam's heart swings from one side to the other, one swing per Gloam period (8/3 Bell), and rings as it strikes the rim. It strikes at nearly full speed (about 75% of its peak) and swings straight back, so the moment of each toll is easy to read from the swing alone |
+| Off screen | While Old Gloam is off your screen, a small clapper icon beside the Bell dial swings in time with the heart. Nothing shows a number or countdown for the Gloam Bell; the HUD Bell dial is unchanged |
 | Toll | A cracked, off-key toll, a quarter-tone flat of the city Bell and drier, so the two are never confused |
 | Boss | Old Gloam's bell lurches and a ring of green-black water spreads from its hex as it tolls |
-| Before a toll | In the last 1 s the marker pulses and the bell's drowned ringer pulls back on the rope |
 
 **Phases.** Phase thresholds are notches on the boss HP bar, each with the next phase's icon, so the party sees where the fight will change before it does. Crossing a notch is a **phase break**: Old Gloam's live intent is cancelled, it plays its break, and it declares the phase's opening intent at once. Damage past a notch is kept (no damage is lost), but every phase break plays in order, even when one Volley crosses two notches.
 
@@ -440,7 +440,7 @@ Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot 
 | Into phase 3, at 30% | The tentacles haul the bell half out of the water; its drowned ringer opens its eyes; every remaining Wellspring seals with a gulp; the Gloam Bell's toll gains a shrill overtone (its period does not change) and the music's high-intensity layer starts on the next Bell | The Last Peal routine; its Toll Ring at 5 damage is centred to cover the most heroes |
 
 - **Readability:** one live intent at a time (core rules section 6.1); the Undertoll obeys "at most one Dread per hero"; the Toll Ring's safe centre hex is drawn with a Bone ring and no hatch, so the safe spot reads as clearly as the danger.
-- **Unease, not surprise:** the Gloam Bell makes the monsters' rhythm feel wrong, but every intent's ring still fills to the turn it lands on, the marker counts down to each toll, and the pattern repeats every 40 s, so a party that watches the marker can plan around the extra turns.
+- **Unease, not surprise:** the Gloam Bell makes the monsters' rhythm feel wrong, but every intent's ring still fills to the turn it lands on, the heart's swing shows each toll coming, and the pattern repeats every 40 s, so a party that watches the swing can plan around the extra turns.
 - **Enemy-on-enemy:** Clapper Swing's push 2 and line of 3 cross the adds that surface around the basin, so a party that stands with a Toll-Taker or a Bloat between them and the bell gets Turnabouts. A Bloat pushed into the bell bursts on it.
 - **Kill:** when Old Gloam falls, every add flees at once (Canal-born and not, counted as fled, no Renown). Adds that have not surfaced are dropped, so the room clears. A fleeing Brinebloat does not burst. The bell sinks with a final, in-tune toll that the city's Bell answers, and the room-clear sequence (section 1.9) plays at its full length with a 1.0 s slow-motion step instead of 0.6 s.
 

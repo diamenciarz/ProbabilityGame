@@ -860,12 +860,13 @@ Old Gloam's off-sync Bell (core rules section 2.3, art guide section 16.2). Thes
 
 | File | Type | Size | Pivot | Used for |
 |---|---|---|---|---|
-| `res://assets/ui/hud/gloam_bell_marker.svg` | SVG | 64 × 64 | centre | Gloam Bell marker on top of the Bell dial (cracked bell, notched rim) |
-| `res://assets/ui/hud/gloam_bell_marker_fill.svg` | SVG | 64 × 64 | centre | Countdown ring to the next Gloam toll (radial `TextureProgressBar`) |
+| `res://assets/sprites/enemies/old_gloam/heart_bell.png` (and `_phase2`, `_phase3`) | PNG | 128 × 128 | hinge (64, 20) | Old Gloam's bell heart, seen through the split flank; drawn by the boss scene under the clapper |
+| `res://assets/sprites/enemies/old_gloam/heart_clapper.png` (and `_phase2`, `_phase3`) | PNG | 32 × 96 | hinge (16, 8) | The heart's clapper, rotated from the simulation clock: one rim-to-rim swing per Gloam period, striking at about 75% of peak speed |
+| `res://assets/ui/hud/gloam_clapper_icon_bell.svg` | SVG | 48 × 48 | centre | Off-screen Gloam Bell icon beside the Bell dial: the bell outline |
+| `res://assets/ui/hud/gloam_clapper_icon.svg` | SVG | 48 × 48 | hinge, top centre | Off-screen Gloam Bell icon: the clapper, rotated in step with the heart |
 | `res://assets/sfx/bosses/gloam_bell_toll.wav` | WAV, 1.60 s | - | - | Each Gloam toll: cracked, off-key, quarter-tone flat of the city Bell; layer 1, 3 dB under the Bell |
 | `res://assets/sfx/bosses/gloam_bell_toll_peal.wav` | WAV, 1.60 s | - | - | Each Gloam toll in the Last Peal phase: the same toll with a shrill overtone |
-| `res://assets/vfx/bosses/gloam_bell_toll.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Each Gloam toll: a ring of green-black water spreading one hex from Old Gloam's footprint |
-| `toll` animation in `old_gloam_frames.tres`, `old_gloam_phase2_frames.tres`, `old_gloam_phase3_frames.tres` | 2 frames each, 512 × 592 | 10 fps, once | feet (256, 380) | Frame 0 held in the last 1 s before a toll (the ringer pulls back), frame 1 on the toll (the bell lurches) |
+| `res://assets/vfx/bosses/gloam_bell_toll.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Each Gloam toll: verdigris sparks at the heart's strike point and a ring of green-black water spreading one hex from Old Gloam's footprint |
 
 ## Story panels and class poses
 

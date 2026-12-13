@@ -17,12 +17,55 @@ var selected: bool = false
 var key_text: String = ""
 ## Seconds a Jam on the card being aimed would lock this slot for (0: none).
 var jam_preview: float = 0.0
+## True while a telegraph is showing and playing this card would Answer it
+## (Battle.answer_eligible) and the slot is ready: a faint brass edge glow
+## pulses on the card. The HUD sets it every frame.
+var answer_glow: bool = false
+## False (reduced motion) holds the glow at a steady alpha.
+var glow_pulse: bool = true
+var _glow_t: float = 0.0
+
+const GLOW_PERIOD_S: float = 1.2
+const GLOW_ALPHA_MIN: float = 0.25
+const GLOW_ALPHA_MAX: float = 0.6
 
 
 func _init() -> void:
 	custom_minimum_size = Vector2(150, 200)
 	focus_mode = Control.FOCUS_NONE
 	pivot_offset = custom_minimum_size / 2.0
+	set_process(false)
+
+
+## Turns the Answer edge glow on or off. It pulses only while on.
+func set_answer_glow(on: bool) -> void:
+	if on == answer_glow:
+		return
+	answer_glow = on
+	_glow_t = 0.0
+	set_process(on and glow_pulse)
+	queue_redraw()
+
+
+func set_glow_pulse(on: bool) -> void:
+	if on == glow_pulse:
+		return
+	glow_pulse = on
+	set_process(answer_glow and on)
+	queue_redraw()
+
+
+## The glow's alpha now: a slow breath between GLOW_ALPHA_MIN and GLOW_ALPHA_MAX,
+## or the middle value without pulsing.
+func glow_alpha() -> float:
+	if not glow_pulse:
+		return (GLOW_ALPHA_MIN + GLOW_ALPHA_MAX) / 2.0
+	return lerpf(GLOW_ALPHA_MIN, GLOW_ALPHA_MAX, 0.5 - 0.5 * cos(TAU * _glow_t / GLOW_PERIOD_S))
+
+
+func _process(delta: float) -> void:
+	_glow_t += delta
+	queue_redraw()
 
 
 func show_state(p_card: CardData, p_keepsake: bool, secs: float, frac: float, p_playable: bool, p_selected: bool, p_jam: float = 0.0) -> void:
@@ -70,6 +113,13 @@ func _draw() -> void:
 	else:
 		draw_rect(r.grow(-3.0), col.darkened(0.6))
 	draw_rect(r, FightPalette.BONE if selected else col, false, 6.0 if selected else 3.0)
+	if answer_glow and card != null:
+		var a: float = glow_alpha()
+		var glow: Texture2D = AssetLookup.answer_glow()
+		if glow != null:
+			draw_texture_rect(glow, r, false, Color(1, 1, 1, a))
+		else:
+			draw_rect(r.grow(-2.0), Color(FightPalette.BRASS.lightened(0.3), a), false, 6.0)
 	if card != null:
 		draw_string(font, Vector2(8, size.y - 58), card.display_name, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 17, FightPalette.BONE)
 		draw_string(font, Vector2(8, size.y - 34), "%s s" % str(card.cooldown_seconds), HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 15, FightPalette.DIM)

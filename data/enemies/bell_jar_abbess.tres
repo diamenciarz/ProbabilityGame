@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_vway7"]
-[ext_resource type="Script" path="res://core/data/guard_data.gd" id="3_gs"]
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/guard_data.gd" id="2_gs"]
 [ext_resource type="Resource" path="res://data/guards/riposte_after_snap.tres" id="3_g"]
-[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_10nv1"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="4_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="5_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="6_st"]
 
-[sub_resource type="Resource" id="Resource_vc52p"]
-script = ExtResource("1_vway7")
+[sub_resource type="Resource" id="Resource_toll"]
+script = ExtResource("1_int")
 id = &"abbess_toll"
 speed = 1
 anchor = 1
@@ -15,19 +17,128 @@ marked_range = 4
 damage = 10
 dread = true
 
-[sub_resource type="Resource" id="Resource_3ugo6"]
-script = ExtResource("1_vway7")
+[sub_resource type="Resource" id="Resource_snap"]
+script = ExtResource("1_int")
 id = &"abbess_snap"
 speed = 2
 damage = 5
 
+[sub_resource type="Resource" id="Resource_hush"]
+script = ExtResource("1_int")
+id = &"abbess_hush"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+damage = 3
+push = 1
+
+[sub_resource type="Resource" id="Resource_wind"]
+script = ExtResource("1_int")
+id = &"abbess_windup"
+offsets = Array[Vector2i]([])
+
+[sub_resource type="Resource" id="Resource_winded"]
+script = ExtResource("1_int")
+id = &"abbess_winded"
+offsets = Array[Vector2i]([])
+self_status = &"exposed"
+
+[sub_resource type="Resource" id="Resource_glide"]
+script = ExtResource("1_int")
+id = &"abbess_glide"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)])
+marked_range = 3
+damage = 4
+leap = true
+
+[sub_resource type="Resource" id="Step_v1"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_hush")
+rooted = true
+
+[sub_resource type="Resource" id="Step_v2"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_toll")
+fallback_intent = SubResource("Resource_hush")
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_v3"]
+script = ExtResource("6_st")
+kind = 2
+intent = SubResource("Resource_winded")
+
+[sub_resource type="Resource" id="Step_c1"]
+script = ExtResource("6_st")
+kind = 2
+intent = SubResource("Resource_wind")
+replay_tell = true
+
+[sub_resource type="Resource" id="Step_c2"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_snap")
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_c3"]
+script = ExtResource("6_st")
+kind = 1
+
+[sub_resource type="Resource" id="Step_p1"]
+script = ExtResource("6_st")
+kind = 2
+intent = SubResource("Resource_wind")
+replay_tell = true
+
+[sub_resource type="Resource" id="Step_p2"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_glide")
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_p3"]
+script = ExtResource("6_st")
+intent = SubResource("Resource_snap")
+
+[sub_resource type="Resource" id="Step_p4"]
+script = ExtResource("6_st")
+kind = 1
+
+[sub_resource type="Resource" id="Routine_vespers"]
+script = ExtResource("5_rt")
+id = &"abbess_vespers"
+display_name = "Vespers"
+tell_caption = "Lifts the bell-jar in both hands; a ringing glass note"
+weight = 3
+steps = Array[ExtResource("6_st")]([SubResource("Step_v1"), SubResource("Step_v2"), SubResource("Step_v3")])
+
+[sub_resource type="Resource" id="Routine_compline"]
+script = ExtResource("5_rt")
+id = &"abbess_compline"
+display_name = "Compline"
+tell_caption = "Cups the jar to her chest; a muffled hum"
+weight = 2
+hero_within = 1
+needs_snap = true
+steps = Array[ExtResource("6_st")]([SubResource("Step_c1"), SubResource("Step_c2"), SubResource("Step_c3")])
+
+[sub_resource type="Resource" id="Routine_procession"]
+script = ExtResource("5_rt")
+id = &"abbess_procession"
+display_name = "Procession"
+tell_caption = "Lowers the jar over her face; footsteps on glass"
+weight = 2
+no_repeat = true
+hp_below_percent = 60
+heroes_within = 4
+heroes_at_least = 2
+needs_snap = true
+steps = Array[ExtResource("6_st")]([SubResource("Step_p1"), SubResource("Step_p2"), SubResource("Step_p3"), SubResource("Step_p4")])
+
 [resource]
-script = ExtResource("2_10nv1")
+script = ExtResource("4_en")
 id = &"bell_jar_abbess"
 display_name = "Bell-Jar Abbess"
 max_hp = 24
 threat = 6
 elite = true
-intent = SubResource("Resource_vc52p")
-snap_intent = SubResource("Resource_3ugo6")
-guards = Array[ExtResource("3_gs")]([ExtResource("3_g")])
+intent = SubResource("Resource_toll")
+snap_intent = SubResource("Resource_snap")
+guards = Array[ExtResource("2_gs")]([ExtResource("3_g")])
+routines = Array[ExtResource("5_rt")]([SubResource("Routine_vespers"), SubResource("Routine_compline"), SubResource("Routine_procession")])

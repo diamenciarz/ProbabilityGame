@@ -34,11 +34,13 @@ enum Kind {
 	LOAD_DIE,          ## `group`'s next roll rolls its first die twice, keeps the better.
 	STEP_TO_TARGET,    ## Actor moves up to `amount` hexes to end adjacent to the target.
 	BUTTER,            ## The actor lays butter on the target's hex (core rules 8.1).
-	EARLY_BELL,        ## The next Bell rings `amount` tenths of a second from now, if that is sooner.
+	EARLY_BELL,        ## The next Bell rings `amount` tenths of a second sooner (not sooner than `value` tenths, default 5, from now) and is a Loud Bell.
 	DOUBLE_OR_NOTHING, ## Coin toss on the target hero's Pips faces (Double or Nothing); `radius` for the payout, `value` = Recoil on tails.
 	FLOOD,             ## Up to `amount` connected street hexes beside a canal, from the target hex, become canal for the card's Bells.
 	GAUGE_ADD,         ## The target's gauge rises by `amount`.
 	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
+	SWAP_WITH_PLAYER,  ## The caster and the target trade hexes (and so their places in telegraphs).
+	ADD_WARD_FACE,     ## Add `amount` Ward faces to the target hero's Tray.
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -74,3 +76,15 @@ enum Kind {
 @export var bonus_vs_monsters: int = 0
 ## ROTATE_INTENTS: Stars the card's player gains if the rotated intent hits a monster.
 @export var reward_stars: int = 0
+## FLIP_FACE: Backlash HP the caster takes for each Crack flipped. 0 = none.
+@export var backlash: int = 0
+## FLIP_FACE: most Backlash HP this effect deals its caster in one Bell. 0 = no cap.
+@export var backlash_cap_per_bell: int = 0
+## The effect applies only within `beat_seconds` after a Bell, or on the Bell tick.
+@export var on_beat_only: bool = false
+## Extra damage per Star in the caster's Tray when the effect resolves. 0 adds nothing.
+@export var per_star_damage: int = 0
+## Cap on Stars that `per_star_damage` counts. 0 counts every Star.
+@export var max_stars: int = 0
+## PUSH: keep the board direction from the play, including after the caster moves.
+@export var direction_from_play: bool = false

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="RoutineTellArt" format=3]
+
+[ext_resource type="Script" path="res://ui/fight/routine_tell_art.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tells = Dictionary[StringName, Dictionary]({
+&"spawnling_gnaw": {"monster": &"spawnling", "frames": "res://assets/sprites/enemies/spawnling/spawnling_frames.tres", "anim": &"tell_spawnling_gnaw", "sfx": "routines/spawnling_gnaw"},
+&"spawnling_pounce": {"monster": &"spawnling", "frames": "res://assets/sprites/enemies/spawnling/spawnling_frames.tres", "anim": &"tell_spawnling_pounce", "sfx": "routines/spawnling_pounce"},
+&"brinebloat_nibble": {"monster": &"brinebloat", "frames": "res://assets/sprites/enemies/brinebloat/brinebloat_frames.tres", "anim": &"tell_brinebloat_nibble", "sfx": "routines/brinebloat_nibble"},
+&"brinebloat_belch": {"monster": &"brinebloat", "frames": "res://assets/sprites/enemies/brinebloat/brinebloat_frames.tres", "anim": &"tell_brinebloat_belch", "sfx": "routines/brinebloat_belch"},
+&"citizen_old_habits": {"monster": &"drowned_citizen", "frames": "res://assets/sprites/enemies/drowned_citizen/drowned_citizen_frames.tres", "anim": &"tell_citizen_old_habits", "sfx": "routines/citizen_old_habits"},
+&"citizen_last_embrace": {"monster": &"drowned_citizen", "frames": "res://assets/sprites/enemies/drowned_citizen/drowned_citizen_frames.tres", "anim": &"tell_citizen_last_embrace", "sfx": "routines/citizen_last_embrace"},
+&"toll_taker_collect": {"monster": &"toll_taker", "frames": "res://assets/sprites/enemies/toll_taker/toll_taker_frames.tres", "anim": &"tell_toll_taker_collect", "sfx": "routines/toll_taker_collect"},
+&"toll_taker_final_demand": {"monster": &"toll_taker", "frames": "res://assets/sprites/enemies/toll_taker/toll_taker_frames.tres", "anim": &"tell_toll_taker_final_demand", "sfx": "routines/toll_taker_final_demand"},
+&"toll_taker_lamp_sweep": {"monster": &"toll_taker", "frames": "res://assets/sprites/enemies/toll_taker/toll_taker_frames.tres", "anim": &"tell_toll_taker_lamp_sweep", "sfx": "routines/toll_taker_lamp_sweep"},
+&"lamprey_lunge_thrash": {"monster": &"lamprey", "frames": "res://assets/sprites/enemies/lamprey/lamprey_frames.tres", "anim": &"tell_lamprey_lunge_thrash", "sfx": "routines/lamprey_lunge_thrash"},
+&"lamprey_leap": {"monster": &"lamprey", "frames": "res://assets/sprites/enemies/lamprey/lamprey_frames.tres", "anim": &"tell_lamprey_leap", "sfx": "routines/lamprey_leap"},
+&"lamprey_hurl": {"monster": &"lamprey", "frames": "res://assets/sprites/enemies/lamprey/lamprey_frames.tres", "anim": &"tell_lamprey_hurl", "sfx": "routines/lamprey_hurl"},
+&"choir_dirge_echo": {"monster": &"choir_singer", "frames": "res://assets/sprites/enemies/choir_singer/choir_singer_frames.tres", "anim": &"tell_choir_dirge_echo", "sfx": "routines/choir_dirge_echo"},
+&"choir_call": {"monster": &"choir_singer", "frames": "res://assets/sprites/enemies/choir_singer/choir_singer_frames.tres", "anim": &"tell_choir_call", "sfx": "routines/choir_call"},
+&"choir_harmony": {"monster": &"choir_singer", "frames": "res://assets/sprites/enemies/choir_singer/choir_singer_frames.tres", "anim": &"tell_choir_harmony", "sfx": "routines/choir_harmony"},
+&"dredger_dredge": {"monster": &"dredger", "frames": "res://assets/sprites/enemies/dredger/dredger_frames.tres", "anim": &"tell_dredger_dredge", "sfx": "routines/dredger_dredge"},
+&"dredger_backwash": {"monster": &"dredger", "frames": "res://assets/sprites/enemies/dredger/dredger_frames.tres", "anim": &"tell_dredger_backwash", "sfx": "routines/dredger_backwash"},
+&"dredger_dump": {"monster": &"dredger", "frames": "res://assets/sprites/enemies/dredger/dredger_frames.tres", "anim": &"tell_dredger_dump", "sfx": "routines/dredger_dump"},
+&"abbess_vespers": {"monster": &"bell_jar_abbess", "frames": "res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_frames.tres", "anim": &"tell_abbess_vespers", "sfx": "routines/abbess_vespers"},
+&"abbess_compline": {"monster": &"bell_jar_abbess", "frames": "res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_frames.tres", "anim": &"tell_abbess_compline", "sfx": "routines/abbess_compline"},
+&"abbess_procession": {"monster": &"bell_jar_abbess", "frames": "res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_frames.tres", "anim": &"tell_abbess_procession", "sfx": "routines/abbess_procession"},
+&"gloam_clapper_drill": {"monster": &"old_gloam", "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_frames.tres", "anim": &"tell_gloam_clapper_drill", "sfx": "routines/gloam_clapper_drill"},
+&"gloam_muffled_toll": {"monster": &"old_gloam", "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_frames.tres", "anim": &"tell_gloam_muffled_toll", "sfx": "routines/gloam_muffled_toll"},
+&"gloam_undertoll": {"monster": &"old_gloam", "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase2_frames.tres", "anim": &"tell_gloam_undertoll", "sfx": "routines/gloam_undertoll"},
+&"gloam_verdigris_swing": {"monster": &"old_gloam", "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase2_frames.tres", "anim": &"tell_gloam_verdigris_swing", "sfx": "routines/gloam_verdigris_swing"},
+&"gloam_last_peal": {"monster": &"old_gloam", "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase3_frames.tres", "anim": &"tell_gloam_last_peal", "sfx": "routines/gloam_last_peal"},
+&"gloam_knell": {"monster": &"old_gloam", "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase3_frames.tres", "anim": &"tell_gloam_knell", "sfx": "routines/gloam_knell"}
+})
+ui = Dictionary[String, String]({
+"pip_empty": "routine_pip_empty",
+"pip_filled": "routine_pip_filled",
+"pip_lulled": "routine_pip_lulled",
+"quiet_windup": "quiet_windup_badge",
+"quiet_winded": "quiet_winded_badge",
+"leap_arc": "paths/leap_arc_enemy",
+"boss_plate": "res://assets/ui/hud/boss_routine_plate.svg"
+})
+sound_delay = 0.3125
+hold_seconds = 0.6

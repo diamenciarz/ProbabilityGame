@@ -30,13 +30,15 @@ per_crack = 1
 cracks_skip_backlash = true
 cracks_stay_in_tray = true
 arts_damage_per = 2
+drain_at = 4
+drain_hp = 1
 take_hold_intent = SubResource("Resource_1")
 
 [resource]
 script = ExtResource("2_x")
 id = &"the_half_drowned"
 display_name = "The Half-Drowned"
-max_hp = 30
+max_hp = 24
 class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
 gauge = SubResource("Resource_2")

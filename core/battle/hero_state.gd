@@ -20,6 +20,13 @@ var ghost: bool = false
 var bleed_bells: int = 0
 var last_breath: bool = false
 var turnabout_this_bell: int = 0
+## Cracks this fight already turned into Stars (Chipped Teacup).
+var cracks_spared: int = 0
+## Relics copied from HeroSetup at spawn.
+var relics: Array[RelicData] = []
+## Bell index of the last capped Backlash from a flip, and HP dealt that Bell.
+var backlash_bell: int = -1
+var backlash_hp: int = 0
 ## Corruption took hold: the hero cannot act until this intent uid resolves
 ## (-1 = free; 0 = declares at the next Bell).
 var held_by: int = -1
@@ -41,6 +48,8 @@ var damage_taken: int = 0
 var healing_done: int = 0
 var cards_played: int = 0
 var answers: int = 0
+## Plays that got the Answer bonus (ANSWER_TRIGGERED, core rules 5.3).
+var answer_triggers: int = 0
 var volleys: int = 0
 var moves: int = 0
 var spoiled: int = 0
@@ -82,6 +91,18 @@ func dice_group_ids() -> Array[StringName]:
 
 func dice_group_data(id: StringName) -> DiceGroupData:
 	return class_data.dice_group(id)
+
+
+func bag_ids() -> Array[StringName]:
+	return class_data.bag_ids()
+
+
+func bag_count() -> int:
+	return bag_ids().size()
+
+
+func is_bag(id: StringName) -> bool:
+	return class_data.is_bag(id)
 
 
 func find_face(uid: int) -> Face:

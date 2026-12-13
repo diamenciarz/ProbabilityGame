@@ -2,11 +2,68 @@
 
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_tpx1a"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_3do8h"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
 
 [sub_resource type="Resource" id="Resource_ur5gp"]
 script = ExtResource("1_tpx1a")
 id = &"spawnling_bite"
 damage = 4
+
+[sub_resource type="Resource" id="Resource_wind"]
+script = ExtResource("1_tpx1a")
+id = &"spawnling_pounce_windup"
+offsets = Array[Vector2i]([])
+
+[sub_resource type="Resource" id="Resource_pounce"]
+script = ExtResource("1_tpx1a")
+id = &"spawnling_pounce"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0)])
+marked_range = 3
+damage = 5
+centre_on_hero = true
+leap = true
+
+[sub_resource type="Resource" id="Step_gnaw1"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_ur5gp")
+
+[sub_resource type="Resource" id="Step_gnaw2"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_ur5gp")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_pounce1"]
+script = ExtResource("4_st")
+kind = 2
+intent = SubResource("Resource_wind")
+replay_tell = true
+
+[sub_resource type="Resource" id="Step_pounce2"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_pounce")
+is_payoff = true
+
+[sub_resource type="Resource" id="Routine_gnaw"]
+script = ExtResource("3_rt")
+id = &"spawnling_gnaw"
+display_name = "Gnaw"
+tell_caption = "Teeth chatter; dry clicking"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("Step_gnaw1"), SubResource("Step_gnaw2")])
+
+[sub_resource type="Resource" id="Routine_pounce"]
+script = ExtResource("3_rt")
+id = &"spawnling_pounce"
+display_name = "Pounce"
+tell_caption = "Flattens to the ground, tail rattling"
+weight = 2
+no_hero_within = 1
+hero_within = 3
+steps = Array[ExtResource("4_st")]([SubResource("Step_pounce1"), SubResource("Step_pounce2")])
 
 [resource]
 script = ExtResource("2_3do8h")
@@ -16,3 +73,4 @@ max_hp = 5
 move = 2
 canal_born = true
 intent = SubResource("Resource_ur5gp")
+routines = Array[ExtResource("3_rt")]([SubResource("Routine_gnaw"), SubResource("Routine_pounce")])

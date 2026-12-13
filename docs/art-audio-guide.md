@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). There is no painted art or music yet.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21), and the hero Fuse telegraph is in place (section 22). Every class has a card frame, and every Night 1 card has painted art (section 23). The dice bag groups are in place (section 24), and so is the Answer feedback (section 25). There is no hand-painted or commissioned art yet.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -174,10 +174,11 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 - **Dread intents** must read as more dangerous than any normal intent without relying on hue. They keep their anchor colour (Aimed orange or Marked violet) and add, on every hex, a heavy Bone and Ink triple band with inward teeth and a dark cross-hatch, a skull order badge and a thicker, toothed countdown ring. In the last 1 s the Dread outline pulses twice a second and a low drum plays (it also plays when the intent is declared). A Staggered hero shows a cracked hourglass; a braced hero shows a barred shield.
 - **Guards** sit over the monster as icons and under it as a ground aura: **Riposte** is crossed steel blades (aura with blades at the hex corners), **Barnacle** a ribbed shell with its value in a dark window (aura of small shell fans). Aiming at a guarded monster shows a red return arrow beside the reflected damage. A parry is a white counter-flash with sparks thrown back at the hitter; a shell absorb is a dull clack and chips, a shell break a burst of shards.
 - **Card drawbacks**: a notched Hostile red corner badge on the card, a keyword icon per drawback, and aiming tints that never reuse the ally outline alone: red fill with a dashed rim and inward chevrons where the drawback hurts you, a double outline with red cross-hatch on allies it hits, a red target ring where a Kick lands you, a chain and padlock over the slot a Jam would lock, and a red cross on each Tray face a Spoil would take.
+- **Hero Fuses** (core rules 5.9) are hero telegraphs: the same per-hex outlines, area shapes, push arrows, path previews and landing rings as monster telegraphs, tinted in the caster's player colour with their shape mark (section 4.5) instead of an anchor colour, and never in Hostile red alone. The countdown is a fuse cord burning round the badge, draining like the Bell bar, with no number; in the last 1 s the hexes pulse and a rising hiss plays, ending in the effect's own sound. A Set Fuse sits on its hexes, a Carried Fuse rings the caster, and a Clung Fuse rides its unit on a short cord. Heroes it would hurt, push, pull or swap, the caster included, get the usual red double outline. Open sockets are empty notches on the badge that light when filled; an empty charge socket in the final second shows a guttering spark. A delayed drawback (Backfire ring, Kick landing ring, chained slot) shows on the caster's telegraph with the same countdown.
 
 **Cooldowns and the Bell**
 - Dice groups and locked hand slots show a radial fill as they recharge, with a glow and a click when ready. Tray faces show a draining ring over their 8 s life.
-- The HUD Bell dial always shows time to the next Bell; the Bell itself gets a deep toll and a brief pulse along every telegraph.
+- The HUD Bell bar is full when the Bell rings and drains until the next one, with no count and no time. The Bell itself gets a deep toll and a brief pulse along every telegraph.
 
 **Volleys** (core rules section 13)
 - When a hero's 2nd card lands on the shared target within the 1.5 s window, a Volley counter pops on that target: a round brass plate reading **×2**. The 3rd and later cards swap it for a larger toothed plate with Bone rays and a Lamp glow reading **×3**, **×4** and so on. Escalation reads by size and outline, never colour alone.
@@ -189,7 +190,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 ## 9. Dice and cards
 
-- **Dice:** painted bodies with crisp SVG face icons, shown top-down in 2.5D. Faces show icons: Pips (numbers), Essence (element icon in its signature colour), Motion (arrow), Ward (shield), Star (star), Blank (empty) and Crack (crack line in Hostile red). A roll tumbles for about 0.4 s, then the result snaps and pops into the Tray.
+- **Dice:** painted bodies with crisp SVG face icons, shown flat and top-down on the table HUD ([the table HUD](design/ui-table.md), section 21). Every body has the same dark enamel window in its centre, and the face icon sits in it, upright, so a face reads the same on any die. Faces: Pips (Bone pips in the usual die layouts), Essence (element icon in its signature colour on a faint halo of it), Motion (teal arrow), Ward (steel shield), Star (gold star), Crack (one pip split by a red crack line, since a Crack counts as Pips 1; [timing](design/timing.md) section 6) and Blank (a faint dashed ring; only the Brass d6 has one, and timing section 6 turns it into Motion). A roll tumbles for `tumble_seconds` (0.5 s in `data/ui/table_hud.tres`; the painted tumble is four frames at 8 fps). The face is readable the moment the tumble ends, with no settle wobble, and the rolled faces also go into the Tray.
 - **Die types:** each has its own material and outline so it reads at a glance:
 
 | Die | Material | Outline |
@@ -201,7 +202,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 | Moon d12 | Pale moonstone with a silver rim | Pentagon |
 | Bent Coin d2 | Dented old coin | Circle with a bent edge |
 
-- **Cards:** frames in brass and dark leather, with an element-coloured banner, a large art window, sockets drawn as die-face slots, and a clear cooldown strip. Each card category has its own frame shape: **Arts** pointed, **Rites** rounded with a duration clock, **Calls** riveted.
+- **Cards:** each class has its own frame (section 23): brass and leather in the class colour with the class motif, a large art window, and slots for cost, name, cooldown, category and rules text. The placeholder category frames (**Arts** pointed, **Rites** rounded with a duration clock, **Calls** riveted) remain for a class without its own.
 - **Card art:** painterly raster illustrations with the same light direction and rim light as the units. Frames, banners, sockets and icons are crisp SVG so rules text and costs stay readable.
 
 ## 10. UI look
@@ -219,7 +220,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 | Family | Character |
 |---|---|
-| Dice | Clatter on brass, one timbre per material (iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin); rising tick when a dice group or hand slot recharges |
+| Dice | Clatter on the wooden table, one timbre per material (iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin), three variants each of a 0.5 s tumble and a landing (section 21); rising tick when a dice group or hand slot recharges |
 | Faces | Star: bright chime. Crack: glass snap and a low thud for Backlash |
 | Cards | Paper flick for Arts, wax seal stamp for Rites, leather snap and brass latch for Calls |
 | City | Steam hiss, gear clicks, boiler pressure, distant whistles, canal lapping |
@@ -317,9 +318,11 @@ HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/ico
 | Answer lock | `cooldown_answer_mark.svg` | A notch on the ring shows the slot is locked for half the card's cooldown. |
 | Drawing | `draw_pop_burst.svg`, `hand_slot_ready_outline.svg` | When the slot unlocks it draws at once: a burst behind the slot, the card pops from 0.85× to 1.08× and settles, a ready outline flashes and the ready click plays. |
 | Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
-| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg` | Name, dice, a timer bar that fills, "READY" text and a lit outline when ready, and the key prompt. |
+| Table | `table_surface.svg` | Flat plank under the hand and the dice trays. A missing file is a drawn plank. See [the table HUD](design/ui-table.md). |
+| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg`, `dice/<category>/<face>.svg` | One tray per group beside the cards: name, dice seen from above, a timer bar, "READY" and the key (1, then 2). Face files are per die category (`d2`, `d4`, `d6`, `d8`, `d10`, `d12`) and face (`1`–`6`, `essence`, `motion`, `ward`, `star`, `blank`, `crack`). A missing face is a drawn shape with the value on it. |
 | Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
-| Bell dial | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. Only enemies and summons follow the Bell, so the dial carries a tentacle badge and the caption "Enemies act in N s". Eight ticks mark 0.5 s steps; a jagged tooth marks the half-Bell (Snap intents). It sits apart from the player's own clocks. |
+| Bell bar | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. The ring is full when the Bell rings and drains until the next Bell. No count and no time ([fight HUD](ui/hud.md)). It sits apart from the player's own clocks. |
+| Gloam clapper | `gloam_clapper_icon.svg`, `gloam_clapper_icon_clapper.svg`, `sprites/enemies/old_gloam/clapper.png` | A 48 px icon beside the Bell bar, and a clapper layer on Old Gloam (pivot top centre, 0° straight down, rims at −35° and +35°). Same pendulum swing. The icon shows only while Old Gloam is alive and off the screen. A missing file is drawn as a shape. The art and its pivots are in section 16.2. |
 | Volley | `volley_badge_x2.svg`, `volley_badge_x3.svg`, `volley_window_ring_under/fill.svg`, `res://assets/sfx/volley_x2.wav`, `volley_x3.wav` | See section 8, Volleys. |
 | Pause | `pause_plaque.svg`, `pause_icon.svg`, `resume_ring_under/fill.svg` | The world dims, a brass plaque reads "Paused by <host name>" and the host's pause menu opens. On resume a 1 s ring countdown shows to everyone, then every clock restarts together. |
 | Player identity | `icons/player_ring.svg`, `player_ring_keyline.svg`, `player_mark_{dot,cross,diamond,bar,chevron,star}.svg` | White shapes tinted with the player colour (section 4.5); the keyline ring sits under Steel blue and Berry. |
@@ -370,10 +373,10 @@ The game-feel rules are in [The First Night](campaign/first-night.md) section 1;
 
 - **GameFeel layer:** `ui/feel/game_feel.gd` (`GameFeel`) is a node the fight screen creates. It reads the fight's events and drives hit-stop, screen shake and the camera punch, damage numbers, pops and their chains, card, slot and dice juice, kill and room-clear payoff and the five sound priority layers. Every number is in `data/feel/game_feel.tres` (`GameFeelTuning`), one field per value in sections 1.2 to 1.11; change the tuning file, not the code. The screen-shake slider, flash reduction and reduced motion settings scale or turn off shake, flashes, hit-stop and the pop overshoot.
 - **Night 1 monsters:** `res://assets/sprites/enemies/brinebloat/` (a small round gas sac with Ferment-green blisters; it swells before it bursts) and `res://assets/sprites/enemies/toll_taker/` (a hunched corrupted toll collector holding a brass toll-pole forward with a lit toll-lamp at its end, so its line attack reads from the pose). The Toll-Taker is drawn 1.2× the standard silhouette, with lifted values, a warm lantern rim light and bright coins, so it stands out on the night canal tiles. Both use the usual canvas and five animations.
-- **Old Gloam:** `res://assets/sprites/enemies/old_gloam/` has one SpriteFrames per phase, on a 512 × 592 canvas with the feet at (256, 380). The bell stands on one hex in the canal and leans over its neighbours; `ui/telegraphs/old_gloam/boss_footprint.svg` marks the hex it really holds. Phase 1 (Muffled) is dull bronze, phase 2 (Cracked) is verdigris with a crack and barnacles, phase 3 (Last Peal) is hauled higher out of the water with the ringer's eyes open. In `down` the bell sinks. The boss bar uses `ui/hud/boss_phase_icon_<n>.svg` and a `boss_hp_notch.svg` at 65% and 30%.
+- **Old Gloam:** `res://assets/sprites/enemies/old_gloam/` has one SpriteFrames per phase, on a 512 × 592 canvas with the feet at (256, 380). The bell stands on one hex in the canal and leans over its neighbours; `ui/telegraphs/old_gloam/boss_footprint.svg` marks the hex it really holds. Through a torn split in its flank shows its bell heart, which carries the Gloam Bell (section 16.2). Phase 1 (Muffled) is dull bronze, phase 2 (Cracked) is verdigris with a crack and barnacles, phase 3 (Last Peal) is hauled higher out of the water with the ringer's eyes open. The bell body holds still in every animation except `down`, so the heart's clapper stays on its hinge; the motion is in the tentacles, the drowned ringer, the water and the toll rings. In `down` the bell sinks. The boss bar uses `ui/hud/boss_phase_icon_<n>.svg` and a `boss_hp_notch.svg` at 65% and 30%.
 - **Boss telegraphs and effects:** the Toll Ring is a marked ring of 6 around a safe centre drawn with a Bone ring and no hatch; the Clapper Swing is an aimed line of 3 with two push chevrons; the Clapper Snap uses the jagged `warning_ring_snap.svg` on its badge; the Undertoll reuses the Dread flower with `warning_ring_slow_outer.svg`. Phase breaks have their own effects and sounds in `vfx/bosses/` and `sfx/bosses/`: a crack, shards and rising water into phase 2, a surge into phase 3, and gold rings and bubbles as it sinks.
 - **Feel effects and sounds:** kill effects by tier in `vfx/feel/` (brine droplets for fodder, a canal splash for standard monsters, a ring of light for elites and bosses, and for a saved citizen black water running out and a faint figure walking home). Stings for each pop, the Answer stamp, drawbacks, rejected presses, kills, the room-clear chord and the low-HP heartbeat are in `sfx/feel/`.
-- **Generators:** `tools/art/gen_sprites.py` (the three monsters, `--only` to redo one), `tools/art/gen_night1.py` (boss and checklist telegraphs, HUD icons, all Night 1 VFX and SFX) and `tools/art/gen_night1_preview.py` (the preview).
+- **Generators:** `tools/art/gen_sprites.py` (the three monsters and Old Gloam's body with its heart, `--only` to redo one), `tools/art/gen_gloam_heart.py` (the heart's clapper, strike flashes, HUD icon and strike sounds), `tools/art/gen_night1.py` (boss and checklist telegraphs, HUD icons, all Night 1 VFX and SFX, the art table) and `tools/art/gen_night1_preview.py` (the preview).
 
 ### 16.1 Telegraph readability checklist results
 
@@ -389,6 +392,18 @@ Every telegraph file was checked against the 13 points in [The First Night](camp
 | 8 Subtitle | `ui/icons/offscreen_arrow.svg` for an intent on your hero that is off screen. |
 | 10 Enemy-on-enemy hint | `turnabout_hint.svg`, a Brass curling arrow. |
 | 13 No juice on top | `GameFeel` fades its numbers, pops and effects to 60% over live telegraph hexes and moves pops off those hexes, so no badge is hidden. |
+
+### 16.2 The Gloam Bell
+
+Old Gloam's off-sync Gloam Bell is read from his body, not from the HUD. A bell heart sits on his body, seen through a torn split in the bronze: a smaller cracked bell, open at the front, with a clapper hanging inside it. The clapper swings from one side to the other once per Gloam period (8/3 of a Bell) and rings when it hits the rim. The swing slows a little near the rim but still hits at about 70 to 80% of its peak speed, then strikes sharply and swings straight back. The motion is driven in code from the Gloam timer's phase; the art only supplies the pieces. Nothing on screen shows a number or countdown for the Gloam Bell. Every file and its placement is in the [asset manifest](art/asset-manifest.md#the-gloam-bell).
+
+| Need | Files | Rules |
+|---|---|---|
+| Bell heart | Drawn into every Old Gloam frame (`old_gloam`, `old_gloam_phase2`, `old_gloam_phase3`) | The small bell's dark mouth sits behind a Bone keyline and a thick bronze wall, with a sickly bile glow in the cavity that brightens each phase. Bright worn patches on both inner walls mark where the clapper strikes. The hinge pin is on the same pixel in every frame of a phase (`clapper_hinge` in the art table). The heart takes most of the bell's front so it reads from the top-down camera at 0.6× zoom. In `down` a still clapper is drawn in and the separate one is hidden. |
+| Clapper | `sprites/enemies/old_gloam/clapper.png` | Bone with an Ink keyline: a ring at the hinge, a tapering shaft and a heavy ball. One image for all phases, at the boss sprite's 2× scale. Its pivot is the top centre, pixel (112, 0) on a 224 × 128 canvas. Code rotates it: 0° hangs straight down, and the rim hits are at −35° and +35° (Godot turns clockwise for positive angles, so +35° is the left rim). |
+| Strike flash | `sprites/enemies/old_gloam/clapper_strike_l.tres` and `clapper_strike_r.tres` | A 3-frame flash of about 120 ms, played on each hit: the ball lights up, a white star and sparks burst off the rim and a bright stroke runs along the wall. Drawn for the ball already at the rim, on the same canvas and hinge as the clapper, and never rotated. |
+| Off-screen icon | `ui/hud/gloam_clapper_icon.svg` (bell outline, 48 × 48) and `gloam_clapper_icon_clapper.svg` (clapper, 16 × 32) | Shown beside the Bell bar only while Old Gloam is off your screen, swinging in step with the heart. The clapper hangs from its own top centre at the outline's hinge pixel (24, 8) and meets the outline's walls at the same −35° and +35°. Bone on Ink, no text, number or ring; it reads by shape, so it adds no signal colour. |
+| Strike sound | `sfx/bosses/old_gloam_clapper_strike.wav`, plus `_l` and `_r` | A cracked, off-key toll: a quarter-tone flat of the city Bell, with a buzzing crack partial, a dry tail and a wet gurgle under it, so it is never mistaken for the Bell. A hard clack starts at sample 0, so the sound lines up with the hit. The left and right variants ring a shade lower and higher, so the ear hears the swing change sides. Sound layer 1 (warning), 3 dB under the Bell toll. |
 
 ## 17. Night 1 wiring and music
 
@@ -415,3 +430,171 @@ When a push, pull, Kick or butter skid will move a unit, the board shows the rou
 - **Colours and textures for code:** `res://assets/ui/theme/path_overlay_theme.tres` is a Theme with the type `PathOverlay`, generated alongside the SVGs from the same values. Colours: `enemy`, `player`, `ally_hit`, `outline` (Ink), `splash_ring` (Bone) and `splash_water` (canal water). Icons: `step_<variant>`, `arrow_<variant>`, `bump_<variant>`, `canal_splash` and `canal_drowned`. Overlay code reads them with `theme.get_color(&"enemy", &"PathOverlay")` and `theme.get_icon(&"step_enemy", &"PathOverlay")` rather than hard-coding colours or paths. A test checks that each colour matches its SVG.
 - **Checklist (first-night.md section 1.8):** each variant carries its meaning in pattern as well as colour (dashes, dots, dash-and-tick; solid, open and notched arrowheads), so they read apart in greyscale (items 1 and 2). It uses only existing signal colours plus Bone and Ink, and the splash uses the canal's own water colour behind a Bone ring, so the colour check in section 4.4 still holds (item 3). The arrowhead shows direction and the bump slot shows damage (item 4). Lines are 9 px over a 16 px Ink band at 2×, so they stay 2 px on screen at 0.6× zoom; a test checks this (item 11). Paths only appear for intents and previews that move a unit, so they add at most one path per intent to the clutter budget (item 12).
 
+## 19. Story panels and class poses
+
+The Night 1 story sequences ([The First Night](campaign/first-night.md) sections 3.1, 3.2 and 3.7) have nine painted panels, and every class has a showcase pose. The [asset manifest](art/asset-manifest.md#story-panels-and-class-poses) lists the files and the lookup.
+
+| Panel | Sequence | Picture |
+|---|---|---|
+| `panel_01` to `panel_05` | Intro (`night1_intro`) | Lockhaven at dusk from the bell tower; the great Bell and its keeper; Spawnlings climbing a quay as the canal bulges; the weeping toll collector; the bridge where the party stands |
+| `panel_06` | Boss approach (`night1_approach`) | The Sunken Steps going down into a dark ring, a bell faint under the water |
+| `panel_07` to `panel_09` | Outro (`night1_outro`) | The party hauling the ringer out of the basin; the ringer pointing upriver to the brewery chimneys; a second ring upriver and the hooded watcher on a rooftop |
+
+- **Panels:** `res://assets/story/night1/panel_NN.png`, 1920 × 1080, generated by `tools/art/gen_story.py`. Each is an SVG scene in the canal-city-at-night palette (ink-blue sky, canal teal, Lamp-gold windows and gas lamps, bronze bells and brass clockwork) under the same paint filter as the sprites (displacement and grain), with a vignette. Monsters and heroes in the panels use the fight sprites' draw functions, so they match the board. The PNGs are quantised to 256 colours with dithering, which the grain hides.
+- **The bridge (panel 5):** the panel is the empty bridge, with soft lamp pools where the party stands. The story screen stands the party's class poses on it, so every party sees itself.
+- **Poses:** `res://assets/sprites/classes/<class id>/pose.png`, generated by `tools/art/gen_poses.py`. Each pose is the class's sprite design in a held stance at 1.7 times the sprite size, with a warm Lamp rim on the upper left and a soft shadow. The canvas is 512 × 592 with the feet at (256, 464), the sprite canvas and feet anchor doubled. Steam and smoke fade out before the top edge.
+- **Fallback:** `AssetLookup.story_panel` and `AssetLookup.class_pose` return null for a missing file. The story screen then shows the picture's description in place of the painting and leaves a pose off the bridge. A test checks that every Night 1 panel and every class pose resolves.
+- **Captions** are text on the story screen, never in the pictures.
+
+## 20. Routine tells
+
+Monsters fight in routines ([core rules section 6.6](rules/core-rules.md#66-routines)), and each routine opens with a **tell** so experienced players can recognise it. The brief for every tell (pose and sound) is the Tell column of the [monster roster](rules/monsters.md): 27 in all (Spawnling 2, Brinebloat 2, Drowned Citizen 2, Toll-Taker 3, Lamprey 3, Choir Singer 3, Dredger 3, Bell-Jar Abbess 3, Old Gloam 6).
+
+| Need | Files | Rules |
+|---|---|---|
+| Tell pose | A `tell_<routine id>` animation in the monster's SpriteFrames, 2 frames, on the usual canvas (the boss canvas for Old Gloam, in the SpriteFrames of the routine's phase) | Played when step 1 is declared and held 0.6 s, then back to idle; replayed on each wind-up step. The tells of one monster must differ in silhouette, not only in detail: up, down, wide, coiled, arms out. Each reads at 0.6× zoom and in greyscale (checklist items 1 and 11). |
+| Tell sound | `res://assets/sfx/routines/<routine id>.wav`, 0.3 to 0.6 s, mono | Positioned at the monster, on sound layer 3, Threats ([first-night section 1.10](campaign/first-night.md#110-sound-layering-and-priority)). Because routines start on a Bell, each tell starts one eighth note (0.31 s at 96 BPM) after the Bell toll so the toll never masks it. Tells of one monster differ in rhythm or pitch contour (a rising call against a falling one), not only in pitch, so they can be told apart on small speakers. |
+| Caption | `RoutineData.tell_caption` | With subtitles on, a short caption at the monster ("Lamprey coils"), and at the screen edge if the routine's first step covers your hero (checklist item 8). |
+| Step pips | `res://assets/ui/telegraphs/routine_pip_{empty,filled}.svg`, `routine_pip_lulled.svg` | Up to 4 Bone pips with an Ink keyline in a row under the order badge, the current step filled; a milk drop replaces the pip of a step delayed by Lulled. Pips never show what the next step is. |
+| Quiet steps | `res://assets/ui/telegraphs/quiet_windup_badge.svg`, `quiet_winded_badge.svg` | A quiet step has no hexes, so its badge stands alone over the monster: a coiled spiral for a wind-up, a broken breath curl for Winded, with the Exposed icon beside it. |
+| Leap arc | `res://assets/ui/telegraphs/paths/leap_arc_enemy.svg` | A dotted arc in the `enemy` path style (section 18) from the monster to its landing hex, drawn with the leap's marked hexes. |
+| Boss routine name | `res://assets/ui/hud/boss_routine_plate.svg` | A small plate under the boss bar showing the routine's name for one Bell when it starts. |
+
+- Routines add no new signal colour: pips, badges and arcs use Bone, Ink and the existing anchor colours, so the colour check in section 4.4 still holds.
+- The Codex draws each routine the player has seen as a strip of small hex diagrams, one per step, with the tell's pose and a play button for its sound ([Codex](ui/codex.md#enemies-and-telegraphs)).
+- **Files and lookup:** all 27 tells are in place, generated by `tools/art/gen_tells.py`, and listed in the [asset manifest](art/asset-manifest.md#routine-tells). Each pose is the monster's own sprite with its pose curves set for the tell and the whole body squashed, stretched, widened or tipped about the feet, plus a small Bone accent (sound arcs, clicks, ripples, a glint). Frame 0 is the wind-up (0.2 s), frame 1 the held pose (0.4 s); the animation plays once. Every pose fits its canvas at 0.8 of normal size or more; a pose that would need more shrinking is redrawn to fit. Each sound is generated in code: clicks, wet noise, bells and tones with a different rhythm or pitch contour per tell. The pips, quiet-step badges, Exposed icon, leap arc and boss routine plate are generated by `tools/art/gen_fuse.py`.
+- **Lookup table:** `data/art/routine_tells.tres` (`RoutineTellArt`, `ui/fight/routine_tell_art.gd`) maps each routine id to its monster, SpriteFrames, animation and sound, and names the routine UI pieces. `RoutineTellArt.tell_anim(id)` gives `&""` and `tell_sound(id)` gives null when anything is missing, so the monster stays in idle and the tell is silent. The table also holds the sound delay after the toll (0.3125 s) and the hold time (0.6 s). A test checks that every routine id in the monster roster resolves, and that the held poses of one monster differ from each other and from idle in silhouette.
+
+## 21. Tabletop HUD: table, dice and dice sounds
+
+The bottom of the fight HUD is a workbench seen from above: the hand lies on it and each dice group rolls in its own tray beside the cards (layout and behaviour: `docs/design/ui-table.md`). All files are found through `AssetLookup` at the paths the table HUD loads; the [asset manifest](art/asset-manifest.md#tabletop-hud) lists them. Preview: `docs/art/mockups/tabletop.png`.
+
+| Need | Files | Rules |
+|---|---|---|
+| Table | `res://assets/ui/hud/table_surface.svg`, 1920 × 320 at 1× | Worn dark walnut planks with brass straps every 480 px, a riveted brass rail along the top edge where the board ends, and faint chalk circles, cup rings and wax drips. Quiet and dark so cards and dice read on it. Painted, then embedded as a JPEG in the SVG (Godot's importer reads it). Seamless left to right, so it can tile past 1920 px or stretch. |
+| Dice tray | `res://assets/ui/hud/dice_tray_<group id>.svg`, 240 × 240 at 1×; `dice_tray.svg` without a sigil | A dark green baize well in a riveted brass ring with a faint chalk circle, and a brass tag at the bottom engraved with the group's sigil (Firebox flame, Pantry jar, Cellar cheese wheel, Carillon bell, Wick candle, Ledger book, Seal wax seal, Sluice gate, Flock crook and lamb, Undertow spiral, Satchel bag). Holds up to four dice at 80 px. The group's name and key prompt are UI labels, not art. |
+| Landed face | `res://assets/ui/hud/dice/<category>/<face>.svg`, 160 × 160 | The die body with the face in its window, upright: flat vector, no filters, crisp at any HUD size. Category is the die's face count: `d2` Bent Coin, `d4` Cog, `d6` Brass, `d8` Copper, `d10` Witchbone, `d12` Moon. Face is the sim's label: `1` to `9`, `essence` (no element), `essence_<element>`, `motion`, `ward`, `star`, `crack`, `blank`. Every category has every face, so etched or rewritten faces still have art. |
+| Tumble | `res://assets/ui/hud/dice/<category>/tumble_0.png` to `tumble_3.png`, `landed.png` and `frames.tres` (`tumble`: 4 frames, 8 fps, once; `landed`: 1 frame), 160 × 160 at 2× | The material and outline of the section 9 table, painted with the sprite paint filter. The die's centre is the canvas centre in every frame. Tumble frames turn and foreshorten the body, lift it off a smaller shadow and blur its window, so no face can be read mid-roll. `landed.png` is the painted body with an empty window. |
+| Face icon | `res://assets/ui/hud/dice/faces/<face>.svg`, 80 × 80 at 2× | The face alone, for Tray faces or on top of `landed.png`, centred on the die. |
+| Dice sounds | `res://assets/sfx/dice/<material>_tumble_<1-3>.wav` (0.6 s), `<material>_land_<1-3>.wav` (0.35 s); `res://assets/sfx/dice_tumble.wav` (generic) | Materials: `iron` (d4), `brass` (d6), `copper` (d8), `bone` (d10), `moonstone` (d12), `coin` (d2). The tumble is a run of bounces on wood that get quicker and softer over 0.5 s (the coin also spins down); the landing is one firm knock, a tiny rattle and the material ringing out, played as the face shows. Pick a variant at random per die; several dice landing together get a short stagger (about 30 ms) so they rattle rather than stack. |
+
+- **Faces:** Pips are Bone pips in the usual die layouts; Essence is the element icon in its signature colour on a faint halo of it; Motion a teal arrow; Ward a steel shield; Star a gold star; Crack one pip split by a red crack line (a Crack counts as Pips 1, [timing](design/timing.md) section 6); Blank a faint dashed ring. Each has an Ink keyline and a distinct shape, so it reads in greyscale and the instant the die lands.
+- **Scale:** tumble frames, `landed.png` and face icons are 2×: draw at `AssetLookup.DIE_ART_SCALE` (0.5). Landed-face SVGs, the table and trays are drawn at whatever size the layout gives them.
+- **A roll:** play `die_frames(category)` `tumble` (0.5 s) while the die hops across its tray, with the material's tumble sound; then show `<category>/<face>.svg`, play the landing sound and pop the face into the Tray.
+- **Lookups and fallbacks:** `table_surface()` and `dice_face(category, label)` give the table and landed faces; `dice_tray`, `die_frames`, `die_tumble`, `die_body`, `face_icon` and `dice_sound` the rest. `face_art_name(label)` turns `essence:steam` into `essence_steam`. A missing file gives null and the HUD draws its plain shapes and writes the face as text. A group without its own tray gets `dice_tray.svg`; an Essence of an element without an icon gets `essence`; a die category without a material, or a missing sound, plays `dice_tumble.wav` or `dice_land.wav`.
+- **Sources:** `tools/art/gen_tabletop.py` (table, trays, dice, faces; `--finish` makes the table seamless and wraps it, `--tres` writes the SpriteFrames), `gen_tabletop_preview.py` (the preview) and `gen_dice_sfx.py` (sounds). `tests/unit/test_tabletop_art.gd` checks that the table loads, that every face of every die type has landed art, that every face label in the dice data has an icon, that every dice group has its own tray and every material its sounds, and that missing files fall back.
+
+## 22. Hero Fuse telegraph
+
+A lit Fuse ([core rules section 5.9](rules/core-rules.md#59-fuse-delayed-effects)) is drawn with its own set of files, in the caster's player colour, so it reads as a hero's promise rather than a monster's threat. The files are in `res://assets/ui/telegraphs/fuse/`, generated by `tools/art/gen_fuse.py`, with a mockup in `docs/art/mockups/fuse_telegraph.png` (top in colour, bottom in greyscale).
+
+| File | Use |
+|---|---|
+| `fuse_hex_outline`, `fuse_hex_fill` | Per-hex area preview on every hex the Fuse will affect (Set: on its hexes; Carried: around the caster; Clung: around its unit) |
+| `fuse_ring_under`, `fuse_ring_fill` | The countdown around the badge: a track and a braided cord fill for a radial `TextureProgressBar` that drains from full to empty over the Fuse, like the Bell bar; no numbers |
+| `fuse_spark` | The burning end of the cord, placed on the fill's leading edge |
+| `fuse_badge` | The badge in the ring; the caster's shape mark (`icons/player_mark_<mark>`) sits on it |
+| `fuse_socket_empty`, `fuse_socket_filled`, `fuse_gutter_spark` | Open sockets as notches on the ring's rim; a guttering spark on an empty charge socket in the last second |
+| `fuse_cord` | A Clung Fuse's short cord from the badge to its unit (stretch along x) |
+| `fuse_carried_ring` | A Carried Fuse's dashed ring at the caster's feet |
+
+- **Colour:** the files are white over an Ink keyline, and the board tints them with `modulate` set to the caster's player colour, so the white takes the colour and the Ink stays dark. Heroes the Fuse would hurt still get the Hostile red double outline (section 8), drawn on top.
+- **Pattern:** the outline is a braided cord (long dash, short dash) and the fill a scatter of small sparks, so a Fuse reads apart from the solid Aimed band, the Marked runes, the Hostile red double outline and Signal teal summons in greyscale and for colour-blind players. No new signal colour is used: the tints are the player ring colours, already checked against telegraph colours in section 4.5.
+- **Last second:** the hexes pulse as monster intents do, and `res://assets/sfx/fuse/fuse_hiss.wav` (a rising hiss with crackle, 1.0 s) plays, ending where the effect's own sound starts.
+- **Theme:** `res://assets/ui/theme/fuse_telegraph_theme.tres` is a Theme of type `FuseTelegraph`. Colours: `player_1` to `player_6`, `outline` (Ink), `spark` (Lamp) and `ally_hit` (Hostile red). Constants: `final_pulse_ms` and `socket_close_ms` (1000 each). Icons: every file above by its short name (`hex_outline`, `ring_fill` and so on) and `mark_1` to `mark_6`. Code reads them through `AssetLookup.fuse_icon(name)` and `AssetLookup.fuse_colour(slot)`, which give null and white when the theme is missing. A test checks that every piece resolves and that the tints match the table in section 4.5.
+
+## 23. Card frames and card art
+
+Every class has its own card frame, and every card the Night 1 classes (the starters, Stoker and Kitchen Witch) can hold has painted art. The [asset manifest](art/asset-manifest.md#card-frames-and-card-art) lists the files. Preview: `docs/art/mockups/card_frames.png`.
+
+| Need | Files | Rules |
+|---|---|---|
+| Class frame | `res://assets/ui/hud/cards/frame_<class id>.svg`, 300 × 420 (2× of the 150 × 210 card) | Leather in the class's body colour under a brass border with stitching, an inner line in the class's accent colour, the class motif on a brass medallion at the left of the category strip and small at the bottom corners. Crisp SVG, no filters and no text. The art window is a hole through the frame. |
+| Card art | `res://assets/ui/hud/cards/art/<card id>.png`, 512 × 360 (2× of the art window) | Painted like the class poses (section 19): the fight sprites' draw functions in held poses, under the same paint filter and Lamp rim, on a canal-night backdrop (ink-blue sky, rooftops with lit windows, a gas lamp, wet cobbles, fog) with a vignette. Effects use the element and signal colours (Steam white, Ward steel, Milk, Cheese and Ferment for the supper). |
+
+Slots, in frame pixels (`AssetLookup.CARD_SLOTS`, scaled with the frame); the HUD writes every label:
+
+| Slot | Rect (x, y, w, h) | Holds |
+|---|---|---|
+| `cost` | 10, 10, 52, 52 | Cost or gauge need, on a dark gem in a brass setting |
+| `name` | 66, 16, 168, 40 | Card name, on a dark plate |
+| `cooldown` | 238, 10, 52, 52 | Cooldown seconds, on a clock dial |
+| `art` | 22, 66, 256, 180 | The card art, drawn under the frame |
+| `category` | 62, 256, 216, 22 | Arts, Rites or Calls, on a strip in the accent colour |
+| `text` | 26, 284, 248, 120 | Rules text and sockets, on a dark panel (Bone text, at least 18 px at 1080p) |
+
+- **Class colours** (body, accent) come from the class palettes in [art/class-visuals.md](art/class-visuals.md): Kitchen Witch olive and mustard, Lamplighter steel and amber, Lockkeeper sea-green and rust, Notary indigo and brine green, Bellringer night blue and bronze, Stoker boiler iron and rust, Affineur cellar green and rind gold, Scrap Shepherd rust brown and tin, Underwriter ink and star gold, Half-Drowned indigo and olive. Motifs are each class's signature prop.
+- **Night 1 cards:** Stoker: Shovel, Blow the Valve, Banked Coals, Keen Eye, Brass Hound. Kitchen Witch: Simmer, Ladle Lob, Three-Course Supper. Shared by both: Jab, Lunge, Brace, Heavy Swing, Construct, painted as objects and actions (fist, boot and blade, shield, wrench, clockwork construct) so they fit either class.
+- **Fallbacks:** `AssetLookup.card_frame(class_id)` and `card_art(card_id)` return null for a missing file; the HUD then uses `card_category_frame(group)` (the placeholder Arts, Rites or Calls frame, 150 × 210 with its own layout) and leaves the art window dark.
+- **Sources:** `tools/art/gen_cards.py` (frames and art), `gen_cards_preview.py` (the preview). `tests/unit/test_card_art.gd` checks that every class has a frame with an open art window, every Night 1 card has art, the slots match the generator, and missing files fall back.
+
+## 24. Dice bags
+
+Each bag is a cloth pouch on the hero's belt, one to three dice each, with no limit on how many a hero carries. A bag and its dice must be traceable to each other at a glance, so every group carries three cues at once: a **colour**, a **cloth pattern** and a **glyph** stamped on a brass tag. Any one cue is enough to tell two of the eight styles apart, so the set still reads in grayscale and for colour-blind players. Bags 1 to 6 on the belt, in order, answer keys 1 to 6, and the tag shows that number small on a plate under the glyph.
+
+### 24.1 Bag styles
+
+The colours are the Okabe-Ito colour-blind-safe hues, darkened and desaturated into dyed canvas and leather tones for the brass and canal look. Patterns are drawn in a lighter tone on dark dyes and a darker tone on light ones, so they show in grayscale.
+
+| Style (index) | Cloth | Hex | Okabe-Ito source | Pattern | Glyph | Dice groups |
+|---|---|---|---|---|---|---|
+| Soot (0) | Charcoal | `#353435` | black | Checks | Key | Starter bag (`satchel_starter`) |
+| Russet (1) | Tanned brown | `#8D4A10` | vermillion | Stripes | Rook | Firebox (Stoker), Flock (Scrap Shepherd) |
+| Ochre (2) | Ochre | `#B6710E` | orange | Chevrons | Crescent | Wick (Lamplighter) |
+| Mustard (3) | Mustard | `#B1AA50` | yellow | Dots | Trefoil | Pantry (Kitchen Witch) |
+| Moss (4) | Sage green | `#57845B` | bluish green | Waves | Fish | Sluice (Lockkeeper), Undertow (Half-Drowned) |
+| Woad (5) | Faded blue | `#639AB8` | sky blue | Diamonds | Bell | Carillon (Bellringer) |
+| Prussian (6) | Deep blue | `#0A4E79` | blue | Crosshatch | Anchor | Seal (Notary), Ledger (Underwriter) |
+| Mulberry (7) | Dusty purple | `#835E7B` | reddish purple | Scales | Crown | Cellar (Affineur) |
+
+- The table lives in `data/art/dice_bag_art.tres`. A bag's style index (`BagData.style`) picks a row in the order above, so the starter bag is Soot and a hero's first eight bags can all differ. Class dice groups are keyed by group id; the starter classes (Stoker, Kitchen Witch) and the starter bag all differ. When one belt would show a style twice, `DiceBagArt.belt_styles()` moves the later bag to the next free style.
+- With more than eight bags, styles repeat from the top of the table; belt order and the key numbers on bags 1 to 6 still tell them apart.
+- Two heroes can carry the same style; their dice and bags are already told apart by the owner's player ring (section 4.5).
+- Glyphs avoid the element icons, the player ring marks and the die face icons.
+
+### 24.2 Colour check
+
+Checked with the same method as section 4.4 (`tools/art/check_dice_bags.py`, which also renders `docs/art/dice_bag_check.png`: all eight styles, with key numbers 1 to 6 in belt order, as normal, grayscale, deuteranopia, protanopia and tritanopia):
+
+- Bag to bag: smallest ΔE **12.8** under any simulation (Prussian and Mulberry, protanopia), at least **16.5** with normal vision.
+- Grayscale: lightness J′ runs Soot 24, Prussian 32, Russet 42, Mulberry 48, Moss 53, Ochre 58, Woad 63, Mustard 71; the smallest gap is **5.0** (Ochre and Woad), so in grayscale the pattern and glyph do most of the work.
+- Bag to signal colours (elements, telegraphs, rings): smallest ΔE **5.9** (Ochre and Aimed orange, protanopia); others near are Russet and Ferment (6.0, deuteranopia) and Woad and the Steel blue ring (6.7, tritanopia). Bag colours are muted cloth and edge bands and never fill a hex, an effect or a ring, and signal colours never appear on bags, so the two sets do not share a surface.
+
+Repeat the check whenever a bag colour or a signal colour changes.
+
+### 24.3 Dice of a bag
+
+- **Rim band:** each die carries its bag's colour as a band on its rim (Ink, Bone, then the dye, so it reads on iron, brass, copper, bone and moonstone). Faces, pips and numbers keep their own colours, so they stay readable.
+- **Corner glyph:** the bag's glyph, small, in the dye with a Bone and Ink keyline, sits between the face window and the rim, upper left where the shape allows (`DiceBagArt.glyph_rect()` per die category).
+- **No key number** on dice: the key belongs to the bag, and a die's face shows only its value.
+- **Re-faced dice** just show their real face values; there is no extra mark.
+- **Weighted dice** show a small brass weight plug (`assets/dice/marks/weight_plug.svg`, 12 px at 1×) in a corner of the heavy face, outside the numbers.
+
+### 24.4 Key numbers
+
+- The key number (1 to 6) is stamped like the glyph, in Atkinson Hyperlegible Bold, on a recessed plate at the foot of the tag: about 6 px tall on a 64 px bag icon, 12 px on the bag sprite at 1×.
+- It is an overlay (`assets/dice/keys/`), not part of the bag art, because it follows belt order: reordering bags moves the numbers, not the styles. Bags after the sixth show an empty plate.
+
+### 24.5 Wear
+
+Bags and dice have three wear levels. Wear is an overlay drawn over the bag or die body; it stays in the outer band of the shape and never covers the pattern's centre, the tag glyph, the corner glyph or the face.
+
+| Level | Bag | Die |
+|---|---|---|
+| New | No overlay | No overlay; pips at full opacity |
+| Used | Light scuffs on the outline, a few frayed threads on the ruffle, faint grime at the bottom | A few nicks on the rim; pips at 90% opacity |
+| Battered | More scuffs, a darned patch (stitches only, the pattern shows through), loose threads on the bottom seam, scratches on the tag rim, more grime | More nicks, a chipped corner at the lower right, grime along the rim; pips at 80% opacity |
+
+### 24.6 Files
+
+All bag and wear art is generated by `tools/art/gen_dice_bags.py` (bag sprites rendered by `render_batch.js`); the files and their sizes are listed in the [asset manifest](art/asset-manifest.md#dice-bags). Bag icons, tags, key numbers, glyphs, rim bands and wear overlays are SVG; bag sprites are 2× PNG. Die overlays are made per die category (`d2` to `d12`) and share the die body canvas (160 × 160 at 2×, centred), matching the table HUD's dice.
+
+## 25. Answer feedback
+
+When a card resolves inside a live enemy telegraph and hits, moves or shields a hex in it, its main number gains +1 once per play (core rules 5.3). The fight shows that with three cues; all are presentation only and read \`ANSWER_TRIGGERED\` and \`Battle.answer_eligible(hero, card)\` without changing the simulation. The older \`ANSWER\` stamp (a ½ on the slot when a card takes an intent off a hero) is a different rule and keeps its own sound and mark.
+
+- **Brass +1 pop.** On \`ANSWER_TRIGGERED\`, \`GameFeel.answer_plus_one(hex)\` puts \`assets/vfx/feel/answer_plus_one.png\` (320 × 224 at 2×, drawn at 0.5) on the hit hex, 24 px above its centre, in the feel layer so it draws over tiles and telegraphs. It scales from 0.4 to 1.3 to 1.0 in 0.22 s, rises 18 px, holds, and fades out; the whole pop lasts 0.5 s. Cinzel Bold "+1" with a brass fill, a Bone rim, a thick Ink keyline and a soft Ink shadow, so it reads on cobbles, canal water and on Aimed orange, Marked violet, Signal teal and Hostile red. Other players' pops draw at the "others" scale and opacity of the feel tuning. Reduced motion keeps the size still and only fades. With no texture the pop is a "+1" Label in Brass with an Ink outline.
+- **Bell chime.** \`assets/sfx/feel/answer_chime.wav\` plays with the pop: 0.36 s, two glass-clean bell strokes (G6 then D7, near-harmonic partials), brighter and higher than the toll, the Volley pings and every dice material, and much shorter than the ½ stamp. It plays on your layer for your hero and on the Party layer for others.
+- **Eligible-card glow.** While \`answer_eligible\` is true for a ready card in hand, its slot draws \`assets/ui/hud/answer_glow_edge.png\` (300 × 400 at 2×, a hollow brass frame that fades inward) stretched over the card, pulsing between 25% and 60% alpha every 1.2 s. It stops as soon as the telegraph ends or the card's slot goes on cooldown (the query itself ignores cooldown, so the HUD adds that check). Reduced motion holds the glow at a steady 42%. With no texture the slot draws a Brass outline at the same alpha.
+
+Files are looked up through \`AssetLookup.answer_plus_one()\`, \`answer_glow()\` and \`sfx(AssetLookup.ANSWER_CHIME)\`; a missing file gives null and the fallback above. All three are generated by \`tools/art/gen_answer_feedback.py\` (needs numpy and Pillow); the manifest lists them under [Answer feedback](art/asset-manifest.md#answer-feedback).

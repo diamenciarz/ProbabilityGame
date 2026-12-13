@@ -20,6 +20,9 @@ const CITIZENS: Array[StringName] = [&"drowned_citizen", &"toll_taker"]
 const BOSSES: Array[StringName] = [&"old_gloam"]
 ## Transient length kept when too many hits play at once (section 1.10).
 const TRANSIENT_S: float = 0.03
+## Answer's +1 pop: how long it lives, and where it sits against the hex centre.
+const PLUS_ONE_LIFE_S: float = 0.5
+const PLUS_ONE_OFFSET: Vector2 = Vector2(0, -24)
 
 var tuning: GameFeelTuning
 ## Screen shake setting, 0 to 1.
@@ -107,6 +110,8 @@ func configure(settings: GameSettings) -> void:
 	shake_scale = clampf(float(settings.get_int("video", "screen_shake")) / 100.0, 0.0, 1.0)
 	flash_reduction = settings.get_bool("video", "flash_reduction")
 	reduced_motion = settings.get_bool("accessibility", "reduced_motion")
+	if hud != null:
+		hud.glow_pulse = not reduced_motion
 
 
 func now_ms() -> int:
@@ -163,7 +168,7 @@ func _freeze_view(id: int, on: bool) -> void:
 	if board == null:
 		return
 	var v: UnitView = board.view_of(id)
-	if v == null or v.sprite == null:
+	if not is_instance_valid(v) or not is_instance_valid(v.sprite):
 		return
 	if on:
 		if not _frozen_speed.has(id):
@@ -256,11 +261,26 @@ func number_style(info: Dictionary) -> StringName:
 	return &"plain"
 
 
+## A tracked node that was never created stays. A freed one does not.
+## Freed instances compare equal to null, so a null check keeps them.
+func _tracked_ok(node: Variant) -> bool:
+	return typeof(node) == TYPE_NIL or is_instance_valid(node)
+
+
+## Drops rows whose tracked node has been freed. `key` is "label" or "node".
+func _drop_stale(rows: Array[Dictionary], key: String) -> Array[Dictionary]:
+	var kept: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		if _tracked_ok(row[key]):
+			kept.append(row)
+	return kept
+
+
 ## Shows `amount` on unit `id`, merging into a number on the same unit that
 ## changed within number_merge_ms (the strongest style wins). Returns the entry.
 func add_number(id: int, amount: int, style: StringName, at: Vector2 = Vector2.ZERO, from_x: float = 0.0, tint: Color = Color(0, 0, 0, 0)) -> Dictionary:
 	var now: int = now_ms()
-	_numbers = _numbers.filter(func(d: Dictionary) -> bool: return d["label"] == null or is_instance_valid(d["label"]))
+	_numbers = _drop_stale(_numbers, "label")
 	for d: Dictionary in _numbers:
 		if int(d["unit"]) == id and now - int(d["last"]) <= tuning.number_merge_ms and d["style"] != &"heal" and style != &"heal":
 			d["total"] = int(d["total"]) + amount
@@ -271,7 +291,7 @@ func add_number(id: int, amount: int, style: StringName, at: Vector2 = Vector2.Z
 			return d
 	while _numbers.size() >= tuning.max_numbers:
 		var old: Dictionary = _numbers.pop_front()
-		if old["label"] != null and is_instance_valid(old["label"]):
+		if is_instance_valid(old["label"]):
 			(old["label"] as Node).queue_free()
 	var d: Dictionary = {"label": null, "unit": id, "total": amount, "style": style, "last": now, "born": now}
 	if _world_layer != null:
@@ -284,6 +304,7 @@ func add_number(id: int, amount: int, style: StringName, at: Vector2 = Vector2.Z
 ## Raises the style of the live number on `id` that changed this instant
 ## (a Volley, Duet or combo lands on the same tick as its damage).
 func upgrade_number(id: int, style: StringName, tint: Color = Color(0, 0, 0, 0)) -> void:
+	_numbers = _drop_stale(_numbers, "label")
 	var now: int = now_ms()
 	for d: Dictionary in _numbers:
 		if int(d["unit"]) == id and now - int(d["last"]) <= tuning.number_merge_ms:
@@ -324,8 +345,12 @@ func _make_number(at: Vector2, from_x: float, style: StringName) -> Label:
 
 
 func _style_label(d: Dictionary, tint: Color) -> void:
+	# Cast only after the validity check. `as` on a freed label is a script error,
+	# and a freed label compares equal to null, so the cast cannot come first.
+	if not is_instance_valid(d["label"]):
+		return
 	var l: Label = d["label"] as Label
-	if l == null or not is_instance_valid(l):
+	if l == null:
 		return
 	var style: StringName = d["style"]
 	var ls: LabelSettings = LabelSettings.new()
@@ -369,13 +394,13 @@ func push_pop(kind: StringName, text: String, at: Vector2, mine: bool = true, co
 		bonus = minf(_chain_count * tuning.chain_step, tuning.chain_max)
 		semis = mini(_chain_count * tuning.chain_semitone_step, tuning.chain_max_semitones)
 	var size_scale: float = (1.0 + bonus) * (1.0 if mine else tuning.others_scale)
-	_pops = _pops.filter(func(p: Dictionary) -> bool: return p["node"] == null or is_instance_valid(p["node"]))
+	_pops = _drop_stale(_pops, "node")
 	var cap: int = tuning.pops_own_max if mine else tuning.pops_others_max
 	var same: Array[Dictionary] = _pops.filter(func(p: Dictionary) -> bool: return p["mine"] == mine)
 	while same.size() >= cap:
 		var old: Dictionary = same.pop_front()
 		_pops.erase(old)
-		if old["node"] != null and is_instance_valid(old["node"]):
+		if is_instance_valid(old["node"]):
 			(old["node"] as Node).queue_free()
 	var stack: int = same.size()
 	var node: Label = null
@@ -387,7 +412,7 @@ func push_pop(kind: StringName, text: String, at: Vector2, mine: bool = true, co
 
 
 func live_pops(mine: bool) -> int:
-	_pops = _pops.filter(func(p: Dictionary) -> bool: return p["node"] == null or is_instance_valid(p["node"]))
+	_pops = _drop_stale(_pops, "node")
 	return _pops.filter(func(p: Dictionary) -> bool: return p["mine"] == mine).size()
 
 
@@ -520,20 +545,42 @@ func _duck_now(layer: int) -> float:
 	return _duck_db[layer - 1] if now_ms() < _duck_until[layer - 1] else 0.0
 
 
+## Voices still alive on this layer. A freed player is removed before it is cast.
+func _live_voices(layer_index: int) -> Array[AudioStreamPlayer]:
+	var pool: Array = _layers[layer_index]
+	var live: Array[AudioStreamPlayer] = []
+	var stale: bool = false
+	for raw: Variant in pool:
+		if not is_instance_valid(raw):
+			stale = true
+			continue
+		var player: AudioStreamPlayer = raw as AudioStreamPlayer
+		if player == null:
+			stale = true
+			continue
+		live.append(player)
+	if stale:
+		pool.clear()
+		for player: AudioStreamPlayer in live:
+			pool.append(player)
+	return live
+
+
 func _voice(layer: int) -> AudioStreamPlayer:
-	var pool: Array = _layers[layer - 1]
-	for p: AudioStreamPlayer in pool:
+	var live: Array[AudioStreamPlayer] = _live_voices(layer - 1)
+	for p: AudioStreamPlayer in live:
 		if not p.playing:
 			return p
+	var pool: Array = _layers[layer - 1]
 	var limit: int = tuning.voice_limits[layer - 1]
-	if limit == 0 or pool.size() < limit:
+	if limit == 0 or live.size() < limit:
 		var np: AudioStreamPlayer = AudioStreamPlayer.new()
-		np.name = "Layer%dVoice%d" % [layer, pool.size()]
+		np.name = "Layer%dVoice%d" % [layer, live.size()]
 		add_child(np)
 		pool.append(np)
 		return np
-	var oldest: AudioStreamPlayer = pool[0]
-	for p: AudioStreamPlayer in pool:
+	var oldest: AudioStreamPlayer = live[0]
+	for p: AudioStreamPlayer in live:
 		if _player_start.get(p, 0) < _player_start.get(oldest, 0):
 			oldest = p
 	oldest.stop()
@@ -608,6 +655,9 @@ func on_event(e: BattleEvent) -> void:
 		T.ANSWER:
 			if e.actor == hero_id:
 				_answer_stamp(e.key)
+		T.ANSWER_TRIGGERED:
+			_play_own(AssetLookup.ANSWER_CHIME, e.actor == hero_id)
+			answer_plus_one(e.hex, e.actor == hero_id)
 		T.CARD_DRAWN:
 			if e.actor == hero_id and battle != null and battle.tick > 0:
 				pitch_next("slot_draw_pop", ready_click_semitones(e.amount))
@@ -715,6 +765,65 @@ func _on_died(e: BattleEvent) -> void:
 
 # --- Card, dice, room clear -------------------------------------------------------
 
+## The Answer bonus: a brass "+1" punches in on `hex` (scale 0.4 to 1.3 to 1,
+## a short rise, gone in PLUS_ONE_LIFE_S). It sits in the world layer, so it
+## draws over every tile and telegraph; its Ink keyline and Bone rim keep it
+## readable on any telegraph colour. Others' pops draw smaller and softer.
+## Reduced motion keeps the size still and only fades. Returns the node, or
+## null with no board. A missing texture falls back to a "+1" Label.
+func answer_plus_one(hex: Vector2i, mine: bool = true) -> Node2D:
+	if _world_layer == null:
+		return null
+	var root: Node2D = Node2D.new()
+	root.name = "AnswerPlusOne"
+	root.position = HexCoord.from_vector(hex).to_pixel() + PLUS_ONE_OFFSET
+	var base: float = 1.0 if mine else tuning.others_scale
+	var opacity: float = 1.0 if mine else tuning.others_opacity
+	var tex: Texture2D = AssetLookup.answer_plus_one()
+	if tex != null:
+		var s: Sprite2D = Sprite2D.new()
+		s.name = "Sprite"
+		s.texture = tex
+		s.scale = Vector2.ONE * AssetLookup.HEX_ART_SCALE
+		s.modulate.a = opacity
+		root.add_child(s)
+	else:
+		var l: Label = Label.new()
+		l.name = "Fallback"
+		l.text = "+1"
+		var ls: LabelSettings = LabelSettings.new()
+		var fv: FontVariation = FontVariation.new()
+		fv.base_font = load(CINZEL) as Font
+		fv.variation_opentype = {"wght": 700}
+		ls.font = fv
+		ls.font_size = 72
+		ls.font_color = FightPalette.BRASS.lightened(0.25)
+		ls.outline_size = 12
+		ls.outline_color = FightPalette.INK
+		l.label_settings = ls
+		l.size = Vector2(160, 90)
+		l.position = -l.size / 2.0
+		l.pivot_offset = l.size / 2.0
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.modulate.a = opacity
+		root.add_child(l)
+	root.scale = Vector2.ONE * base * (1.0 if reduced_motion else 0.4)
+	_world_layer.add_child(root)
+	var tw: Tween = root.create_tween()
+	if not reduced_motion:
+		tw.tween_property(root, "scale", Vector2.ONE * base * 1.3, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(root, "scale", Vector2.ONE * base, 0.1)
+		tw.tween_interval(PLUS_ONE_LIFE_S - 0.34)
+		var rise: Tween = root.create_tween()
+		rise.tween_property(root, "position:y", root.position.y - 18.0, PLUS_ONE_LIFE_S).set_ease(Tween.EASE_OUT)
+	else:
+		tw.tween_interval(PLUS_ONE_LIFE_S - 0.12)
+	tw.tween_property(root, "modulate:a", 0.0, 0.12)
+	tw.tween_callback(root.queue_free)
+	return root
+
+
 func _answer_stamp(card_id: StringName) -> void:
 	_play_own("feel/answer_stamp", true)
 	var sv: SlotView = _slot_with(card_id)
@@ -774,7 +883,7 @@ func _name_glance(slot: int, card_id: StringName) -> void:
 
 
 func _settle(c: Control) -> void:
-	if reduced_motion or not c.is_inside_tree():
+	if reduced_motion or not is_instance_valid(c) or not c.is_inside_tree():
 		return
 	c.pivot_offset = c.size / 2.0
 	var half: float = tuning.face_settle_ms / 2000.0
@@ -784,7 +893,7 @@ func _settle(c: Control) -> void:
 
 
 func _dip(c: Control) -> void:
-	if reduced_motion or not c.is_inside_tree():
+	if reduced_motion or not is_instance_valid(c) or not c.is_inside_tree():
 		return
 	var tw: Tween = c.create_tween()
 	tw.tween_property(c, "position:y", c.position.y + tuning.dice_frame_dip_px, 0.05)
@@ -798,11 +907,13 @@ func _room_clear() -> void:
 	var slow: float = tuning.boss_slowmo_s if _boss_died else steps[1]
 	if board != null and not reduced_motion:
 		for v: Node in board.get_node("Units").get_children():
+			if not is_instance_valid(v):
+				continue
 			var uv: UnitView = v as UnitView
-			if uv != null and uv.sprite != null:
+			if uv != null and is_instance_valid(uv.sprite):
 				uv.sprite.speed_scale = tuning.room_clear_slowmo
 		var cam: Camera2D = board.camera
-		if cam != null and cam.is_inside_tree():
+		if is_instance_valid(cam) and cam.is_inside_tree():
 			var tw: Tween = cam.create_tween()
 			tw.tween_property(cam, "zoom", cam.zoom * tuning.room_clear_zoom, slow).set_ease(Tween.EASE_OUT)
 		get_tree().create_timer(slow).timeout.connect(_end_slowmo)
@@ -814,33 +925,45 @@ func _end_slowmo() -> void:
 	if board == null:
 		return
 	for v: Node in board.get_node("Units").get_children():
+		if not is_instance_valid(v):
+			continue
 		var uv: UnitView = v as UnitView
-		if uv != null and uv.sprite != null:
+		if uv != null and is_instance_valid(uv.sprite):
 			uv.sprite.speed_scale = 1.0
 
 
 # --- Frame ------------------------------------------------------------------------
 
 func _process(_delta: float) -> void:
+	_numbers = _drop_stale(_numbers, "label")
+	_pops = _drop_stale(_pops, "node")
 	var now: int = now_ms()
 	for id: int in _frozen_until.keys():
 		if _frozen_until[id] <= now:
 			_frozen_until.erase(id)
 			_freeze_view(id, false)
-	if board != null and board.camera != null:
-		if not _zoom_known:
-			_base_zoom = board.camera.zoom
-			_zoom_known = true
+	if board != null and is_instance_valid(board.camera):
+		# Punch multiplies the player's zoom and then puts it back, so a
+		# wheel zoom during the punch is not thrown away.
+		var user: Vector2 = board.user_zoom
+		if user.x <= 0.0:
+			user = board.camera.zoom
 		board.camera.offset = shake_offset()
 		if now < _punch_end:
-			board.camera.zoom = _base_zoom * tuning.punch_zoom
-		elif board.camera.zoom == _base_zoom * tuning.punch_zoom:
-			board.camera.zoom = _base_zoom
+			_base_zoom = user
+			_zoom_known = true
+			board.camera.zoom = user * tuning.punch_zoom
+		elif _zoom_known and board.camera.zoom.is_equal_approx(_base_zoom * tuning.punch_zoom):
+			board.camera.zoom = user
+			_base_zoom = user
+		else:
+			_base_zoom = user
+			_zoom_known = true
 		_fade_over_telegraphs()
 	for l: int in 5:
 		if now >= _duck_until[l]:
 			_duck_db[l] = 0.0
-		for p: AudioStreamPlayer in _layers[l]:
+		for p: AudioStreamPlayer in _live_voices(l):
 			if p.playing:
 				p.volume_db = float(p.get_meta(&"base_db", 0.0)) - _duck_db[l]
 
@@ -852,6 +975,8 @@ func _fade_over_telegraphs() -> void:
 		if layer == null:
 			continue
 		for c: Node in layer.get_children():
+			if not is_instance_valid(c):
+				continue
 			var ci: CanvasItem = c as CanvasItem
 			if ci == null:
 				continue

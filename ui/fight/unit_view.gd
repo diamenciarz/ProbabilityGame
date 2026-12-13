@@ -4,6 +4,8 @@ extends Node2D
 ## player ring, HP bar, Ward and statuses. It only shows state the Battle
 ## already has and plays animations the fight screen asks for.
 
+signal clapper_struck(anim: StringName)
+
 const BAR_WIDTH: float = 100.0
 const BAR_Y: float = -168.0
 ## Height of the drawn shape when there is no sprite.
@@ -27,6 +29,8 @@ var dead: bool = false
 var riposte: bool = false
 var shell: int = 0
 var sprite: AnimatedSprite2D
+## Old Gloam only. Hidden until a Gloam phase is supplied.
+var clapper: GloamClapperView
 var _shape_colour: Color = FightPalette.BONE
 var _flash: float = 0.0
 var _tween: Tween
@@ -59,8 +63,47 @@ func setup(u: Unit, frames: SpriteFrames) -> void:
 		add_child(sprite)
 		sprite.animation_finished.connect(_on_animation_finished)
 		play(&"idle")
+	if u.enemy != null and u.enemy.id == &"old_gloam":
+		_add_clapper(u)
 	position = FightPalette.hex_center(u.hex)
 	sync(u)
+
+
+func _add_clapper(u: Unit) -> void:
+	clapper = GloamClapperView.new()
+	clapper.name = "Clapper"
+	clapper.visible = false
+	clapper.rim_hit.connect(func(anim: StringName) -> void: clapper_struck.emit(anim))
+	_place_clapper(u)
+	if sprite != null:
+		sprite.add_child(clapper)
+	else:
+		add_child(clapper)
+
+
+## The boss phase id, or empty when this unit has no phases.
+func _boss_phase_id(u: Unit) -> StringName:
+	if u.enemy == null or u.enemy.phases.is_empty():
+		return &""
+	var i: int = clampi(u.phase_index, 0, u.enemy.phases.size() - 1)
+	return u.enemy.phases[i].id
+
+
+## Hinge from the art table when the boss sprite is there. The shape
+## fallback keeps its own offset, and a missing hinge keeps the hard-coded mouth.
+func _place_clapper(u: Unit) -> void:
+	if clapper == null:
+		return
+	if sprite == null:
+		clapper.position = Vector2(0, -70)
+		return
+	clapper.position = GloamClapper.pivot_for_phase(_boss_phase_id(u))
+
+
+## Shows the Gloam swing, or hides the clapper when `phase` is null.
+func apply_gloam(phase: GloamPhase) -> void:
+	if clapper != null:
+		clapper.apply_phase(phase)
 
 
 ## Copies what the view shows from the unit.
@@ -87,6 +130,7 @@ func sync(u: Unit) -> void:
 		status_text = st
 		downed = now_downed
 		queue_redraw()
+	_place_clapper(u)
 
 
 ## Plays a sprite animation if the art has it; idle comes back afterwards.

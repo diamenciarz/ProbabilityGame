@@ -191,7 +191,7 @@ Every sound sits on one of five priority layers. Higher layers duck lower ones a
 
 | Layer | Contents | Ducking | Voice limit |
 |---|---|---|---|
-| 1, Warning | The Bell toll, the final-1-s tick for intents on your hero, the Dread drum, Stagger, your HP below 25% heartbeat | Ducks layers 3 to 5 by 4 dB for 300 ms | never cut |
+| 1, Warning | The Bell toll, the Gloam toll (3 dB under the Bell toll), the final-1-s tick for intents on your hero, the Dread drum, Stagger, your HP below 25% heartbeat | Ducks layers 3 to 5 by 4 dB for 300 ms | never cut |
 | 2, You | Your card plays, Answer stamp, ready clicks, dice, your hits and pops, your Move | Ducks layers 4 and 5 by 2 dB | 8 voices |
 | 3, Threats | Monster declares, strikes on you, guard parries and reflects on you, intent ticks not on you (quieter) | none | 6 voices |
 | 4, Party | Other players' cards, hits, dice and pops, positioned by where they are relative to your camera, 6 dB quieter than your own | none | 8 voices shared by all other players |
@@ -235,7 +235,7 @@ The caps below are per screen, so each of six players always sees a readable fig
 
 Night 1 is the second onboarding layer, after the Class Trials ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the Class Trials). A player who has finished their class's trial plays Night 1 with few hints: the Basics already taught reading a telegraph, the Bell, Answers and friendly fire.
 
-- **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix and arena make one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
+- **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix, on that node's arena, makes one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
 - **Reward the right play, rather than punish the wrong one.** Players learn timing because Answers, Volleys and Turnabouts look and feel great (section 1), not because spamming loses. Night 1 runs at Fathom 0 with no Leviathan Surge, and its fights are smaller than the standard encounter, so a player who fires every card the moment it is ready still wins most fights. Some classes can do so all night (the Kitchen Witch's Butter Glide escapes every Dread area); the lessons hold for them because they are about earning more, not surviving.
 - **Short hints that retire.** A hint is at most 8 words, sits at the edge of the screen with a pointer to what it means, and never covers a telegraph. Each hint retires for good once the player has done the thing it teaches, so a quick learner sees almost none.
 - **Skippable at every level.** Settings, Gameplay has **Hints: All, New only (default), Off**. Holding the Codex key (F1, or Select) on a hint opens its Codex entry; tapping it dismisses it. A profile that has cleared Night 1 is offered **Skip lessons** in the lobby, which plays Night 1 with the standard tide mixes and no lesson hints.
@@ -345,7 +345,9 @@ flowchart LR
 | Boss: the Sunken Steps | `sunken_steps` (medium, a round canal basin in the middle with the boss's Wellspring and steps around it; every basin hex is next to a street step) | the Chapel of the Bell | boss plus 50% adds | 3 phases | 100 to 130 s | 110 to 140 s |
 
 - The route is fixed in Night 1, so every player meets the lessons in order. Later nights branch.
-- **Threat** is the share of the standard budget (core rules section 11), so every fight scales with party size and Fathom by the same rules as the standard encounter. Arena sizes follow player count as usual.
+- **Threat** on a node is the share of the standard budget (core rules section 11) that the tide table is written against. The fight uses each tide's authored counts, scaled by the party threat multiplier and Fathom, and does not fill them up to that budget.
+- Each fight arena defends its building as 3 hexes on the north rim, behind the hero spawns. Lamp Quay and Brewer's Steps: (0, −4), (1, −4), (2, −4). Tallow Lock: (0, −5), (1, −5), (2, −5). The Sunken Steps: (0, −6), (1, −6), (2, −6).
+- The Tallow Lock gate is a wall along r = 0 from q = −5 to q = 5 except the street hex (0, 0). That hex is the 1-hex lane. South of the gate the dry basin is street: one street hex there has at least three adjacent monster spawns that are also street. Toll-Takers cannot stand on water, so the cut they cross is that street graph.
 - A lost fight can be retried at once (core rules section 10); after a loss the lobby offers Steady Clock or Gentle Fire for the retry, with their reward change shown.
 
 **Timeline of a first Night 1** (a new player, solo or in a small party):
@@ -368,16 +370,16 @@ That is about 15 minutes with no losses. A new player who loses one fight and re
 
 ### 3.3 Fights and tides
 
-Each tide is one data row: its monsters (at 1 player, Fathom 0; scaled by the threat budget like any encounter), how it starts, and what it is there to teach. A tide starts when the previous tide has at most 1 monster left or after `max_bells`, whichever comes first, with a 1-Bell **breather** in which the next tide's Wellsprings bubble (so the next wave is itself telegraphed). Tide a's monsters present at Bell 0 follow the standard 35% rule; the rest surface over the tide.
+Each tide is one data row: its monsters at 1 player and Fathom 0, how that wave starts, and what it is there to teach. Counts scale by the party threat multiplier and Fathom. A map node's tides are waves of one fight, in table order. A wave starts when the previous wave has at most 1 of its own monsters left (on the board, queued, or bubbling) and that count is already below the wave's roster, or after `max_bells` from the Bell that wave surfaced, whichever comes first. `max_bells` of 0 is no bell cap. The check runs at the end of a Bell, after monsters act and before wellsprings bubble. The next wave is shuffled with the fight RNG and queued ahead of leftovers. Its opening share, the same 35% as Bell 0, is due on the following Bell, so this Bell is the **breather** and those wellsprings bubble. One monster bubbles per active well; a monster that does not fit waits. Leftovers stay and keep fighting. The fight ends when every wave is defeated, the heroes fall, or the battle times out. Clearing the node saves its building. The boss is one wave.
 
 | Fight | Tide | Monsters at 1 player | Threat | Start | max_bells | New on the board | Lesson |
 |---|---|---|---|---|---|---|---|
-| 1 | 1a | 4 Spawnlings | 4 | Bell 0: 2 present; 1 surfaces at Bells 2 and 3 | 6 | Spawnling | Read the telegraph |
-| 1 | 1b | 2 Drowned Citizens, 3 Spawnlings | 7 | Citizens walk in from the street edge, Spawnlings surface | 8 | Drowned Citizen | Answers |
-| 2 | 2a | 3 Brinebloats, 5 Spawnlings | 8 | Bloats surface by the bridge, Spawnlings across the canal | 8 | Brinebloat | Act now or wait |
-| 2 | 2b | 1 Lamprey, 1 Choir Singer, 1 Drowned Citizen | 8 | Lamprey and Singer surface; the Citizen walks over the bridge | 8 | Lamprey, Choir Singer | Moves cost something |
-| 3 | 3a | 3 Toll-Takers, 5 Spawnlings | 11 | Toll-Takers walk in from three street edges; Spawnlings fill the basin | 8 | Toll-Taker | Everything hits everything |
-| 3 | 3b | 2 Toll-Takers, 1 Lamprey, 1 Drowned Citizen, 3 Spawnlings | 12 | Toll-Takers at the lane; the rest surface by the basin | 10 | none | Class trick |
+| 1 | 1a | 4 Spawnlings | 4 | Bell 0: 2 present. One surfaces at Bell 1 and one at Bell 7 | 6 | Spawnling | Read the telegraph |
+| 1 | 1b | 2 Drowned Citizens, 3 Spawnlings | 7 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Drowned Citizen | Answers |
+| 2 | 2a | 3 Brinebloats, 5 Spawnlings | 8 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Brinebloat | Act now or wait |
+| 2 | 2b | 1 Lamprey, 1 Choir Singer, 1 Drowned Citizen | 8 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Lamprey, Choir Singer | Moves cost something |
+| 3 | 3a | 3 Toll-Takers, 5 Spawnlings | 11 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Toll-Taker | Everything hits everything |
+| 3 | 3b | 2 Toll-Takers, 1 Lamprey, 1 Drowned Citizen, 3 Spawnlings | 12 | Opening share bubbles on the breather; the rest queue from the next Bell | 10 | none | Class trick |
 | Boss | 1 to 3 | Old Gloam plus adds (section 3.5) | boss + 50% | see 3.5 | none | Old Gloam | Dread, phases |
 
 - At 2 or more players the tides scale by the threat multiplier (core rules section 11) and keep their proportions. Night 1 adds no elites outside the boss fight, whatever the party size, so each new monster is met on its own.
@@ -386,7 +388,7 @@ Each tide is one data row: its monsters (at 1 player, Fathom 0; scaled by the th
 
 ### 3.4 New enemies
 
-Two monsters, both built from intent fields. Brinebloat uses `EnemyData.start_statuses` (statuses with stacks the monster spawns with).
+Two monsters, both built from intent fields. Brinebloat uses `EnemyData.start_statuses` (statuses with stacks the monster spawns with). The table gives each one's basic attack; their routines (Nibble and Belch, Collect the Toll, Final Demand and Lamp Sweep) are in the [monster roster](../rules/monsters.md#3-night-1-monsters), with every other Night 1 monster's.
 
 | Monster | Family | HP | Threat | Move | Intent | Guard | Other |
 |---|---|---|---|---|---|---|---|
@@ -401,40 +403,58 @@ Two monsters, both built from intent fields. Brinebloat uses `EnemyData.start_st
 
 *Lockhaven's first bell cracked in the great frost and was sunk in the Tallow Reach two hundred years ago. Something has grown inside it, and tonight it wants to be rung.*
 
-Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot of tentacles that rise out of the basin at the Sunken Steps. Its clapper is a drowned bell-ringer, still holding the rope. It is Canal-born and takes one hex (its sprite spans the hex and leans over its neighbours, with one footprint marker, art guide section 7).
+Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot of tentacles that rise out of the basin at the Sunken Steps. Its clapper is a drowned bell-ringer, still holding the rope. Through a split in its bronze flank shows its **heart**: a smaller cracked bell with its own clapper, which rings the Gloam Bell. It is Canal-born and takes one hex (its sprite spans the hex and leans over its neighbours, with one footprint marker, art guide section 7).
 
-**Base numbers** (1 player, Fathom 0): **90 HP**, scaled by the elite and boss HP rule (× (0.5 + 0.5N)) and by Fathom. Move 1 along the basin's canal hexes. Adds are the 1-player list below, repeated once per player. That list spends 50% of the 1-player threat (11 at Fathom 0). Fathom scales that 1-player threat before the list is built. The party threat curve does not. At most **4 + 2N** adds are alive at once; the rest stay queued until one dies.
+**Base numbers** (1 player, Fathom 0): **90 HP**, scaled by the elite and boss HP rule (× (0.5 + 0.5p)) and by Fathom. **p** is the number of players alive when the fight starts. Move 1 along the basin's canal hexes. Adds are the 1-player list below, repeated once per player. That list spends 50% of the 1-player threat (11 at Fathom 0). Fathom scales that 1-player threat before the list is built. The party threat curve does not. At most **4 + 2p** adds are alive at once; the rest stay queued until one dies.
 
-| Players | 1 | 2 | 3 | 4 | 5 | 6 |
+| p | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
 | Boss HP (Fathom 0) | 90 | 135 | 180 | 225 | 270 | 315 |
 | Spawnlings | 5 | 10 | 15 | 20 | 25 | 30 |
 | Toll-Takers | 1 | 2 | 3 | 4 | 5 | 6 |
 | Brinebloats | 2 | 4 | 6 | 8 | 10 | 12 |
 | Adds alive at once | 6 | 8 | 10 | 12 | 14 | 16 |
+| Toll Ring rings | 1 | 2 | 2 | 3 | 3 | 4 |
+| Heroes each Clapper Swing hits | 1 | 1 | 2 | 2 | 3 | 3 |
+| Adds each toll spawns | 1 | 2 | 2 | 3 | 3 | 4 |
+| Add attention, Bells sooner | 0 | 0 | 1 | 1 | 2 | 2 |
+
+A **Toll Ring** is that many concentric rings around a safe centre, placed within 4 to cover the most heroes. The first ring is the 6 hexes around the centre; each further ring is the next hexes out. Every ring deals 4 damage (5 in the Last Peal). **Hush** is the centre hex alone, 6 damage (7 in the Last Peal). Each **Clapper Swing** hits ceil(p/2) heroes. Each chosen hero takes an aimed line of 3, 5 damage, push 2. **Backswing** is one line behind the bell, 4 damage, push 2. A Toll Ring or Clapper Swing that catches 2 or more heroes spawns one extra Spawnling, one add for that hit, still inside the cap of 4 + 2p. Each surfacing brings 1 + floor(p/2) adds. An add reaches its attention threshold floor((p − 1) / 2) Bells sooner than it does at 1 player.
+
+**Routines.** Each phase plays two routines in a fixed order, opening with the same one at every phase break, and the boss bar names each routine as it starts: Clapper Drill and Muffled Toll, then Undertoll and Verdigris Swing, then Last Peal and Knell. Their steps, tells and the safe-centre Hush are in the [monster roster](../rules/monsters.md#old-gloam-the-sunken-bell-night-1). The big hit of each Gloam toll (the Muffled Hush, the Undertoll, the Last Peal Hush, and the Knell's two hits of 5) warns for 70% of its normal telegraph and resolves on that tick.
+
+**The Gloam Bell.** Old Gloam rings its own cracked bell off the city's beat. From its first Bell until it dies, it tolls every **8/3 of a Bell** (10.67 s), the first toll 0.5 Bell (2.0 s) after that first Bell, in every phase alike. Each toll is an extra monster turn: due intents resolve, then monsters move and declare, so the boss and its adds sometimes act again 2.0 s after a Bell, or a moment before or after one. The tolls fall 2.0 s after a Bell, 0.67 s after a Bell and 0.67 s before a Bell, then the 8-Bell (32 s) pattern repeats; no toll is ever closer than 0.67 s to a game Bell. A toll is monster-only: it does not tick bleed-out, statuses, passives, Fuse countdowns or any cooldown, and every intent still gets at least 0.5 Bell (2.0 s) of warning. The full rule and its timing maths are in [core rules section 2.3](../rules/core-rules.md#23-off-sync-bells-the-gloam-bell).
+
+| Gloam Bell cue | What the party sees and hears |
+|---|---|
+| Bell heart | The clapper inside Old Gloam's heart swings like a pendulum from one rim to the other, one swing per Gloam period (8/3 Bell), and rings as it strikes the rim. It still moves at about 75% of its peak speed when it strikes, so the moment of each toll is easy to read from the swing alone. The angles, curve and files are in the [HUD doc](../ui/hud.md#gloam-clapper) |
+| Off screen | While Old Gloam is off your screen, a small clapper icon beside the Bell bar swings in time with the heart. Nothing shows a number or countdown for the Gloam Bell |
+| Toll | A cracked, off-key toll, a quarter-tone flat of the city Bell and drier, so the two are never confused |
+| Boss | Old Gloam's bell lurches and a ring of green-black water spreads from its hex as it tolls |
 
 **Phases.** Phase thresholds are notches on the boss HP bar, each with the next phase's icon, so the party sees where the fight will change before it does. Crossing a notch is a **phase break**: Old Gloam's live intent is cancelled, it plays its break, and it declares the phase's opening intent at once. Damage past a notch is kept (no damage is lost), but every phase break plays in order, even when one Volley crosses two notches.
 
-| Phase | HP | Intents (alternating, starting with the first) | Snap | Guard | Adds |
+| Phase | HP | Attacks (played through the phase's routines) | Snap | Guard | Adds |
 |---|---|---|---|---|---|
-| 1, Muffled | 100% to 65% | **Clapper Swing**: aimed line of 3, 5 damage, push 2. **Toll Ring**: marked ring of 6 hexes (the hexes around a centre hex, not the centre) within 4, placed to cover the most heroes, 4 damage | none | none | 4×N Spawnlings, 2 at a time every 3rd Bell (Bells 3, 6, 9...) until spent |
-| 2, Cracked | 65% to 30% | **Undertoll**: Slow **Dread** marked 7-hex flower centred on a hero within 4, 9 damage. **Clapper Swing** | none | Barnacle 6 (verdigris), gained at the break | N Toll-Takers, 2N Brinebloats, and N Spawnlings, surfacing over 4 Bells |
-| 3, Last Peal | 30% to 0% | **Toll Ring** (5 damage) and **Clapper Swing** | **Clapper Snap**: aimed adjacent hex, 6 damage, at most once every 3 Bells | Riposte at the Bell after its Snap (as the Abbess) | none; Wellsprings close |
+| 1, Muffled | 100% to 65% | **Clapper Swing**: aimed line of 3, 5 damage, push 2, hitting ceil(p/2) heroes. **Toll Ring**: the concentric rings in the table above, 4 damage on every ring. **Backswing**: one line of 3 behind it, 4 damage, push 2. **Hush**: the Toll Ring's centre, 6 damage | none | none | 4×p Spawnlings, 1 + floor(p/2) at a time every 3rd Bell (Bells 3, 6, 9...) until spent |
+| 2, Cracked | 65% to 30% | **Undertoll**: Slow **Dread** marked 7-hex flower centred on a hero within 4, 9 damage. **Backwash**: ring of 12 around the Undertoll's centre, 3 damage, push 1 outward. **Clapper Swing** | none | Barnacle 6 (verdigris), gained at the break | p Toll-Takers, 2p Brinebloats, and p Spawnlings, surfacing over 4 Bells |
+| 3, Last Peal | 30% to 0% | **Toll Ring** (5 damage on each ring), **Hush** (7 damage), **Clapper Swing** and **Backswing** | **Clapper Snap**: aimed adjacent hex, 6 damage, at most once every 3 Bells | Riposte at the Bell after its Snap (as the Abbess) | none; Wellsprings close |
 
 | Phase break | Look and sound | Opening intent |
 |---|---|---|
-| Into phase 2, at 65% | The bell cracks with a deafening off-key toll; verdigris spreads over it as a shell; the basin water rises one step; music cuts to ambience for 1 Bell; tier 3 shake for everyone; 80 ms hit-stop on the boss | Undertoll, on the hero with the highest HP (the first Dread of the night) |
-| Into phase 3, at 30% | The tentacles haul the bell half out of the water; its drowned ringer opens its eyes; every remaining Wellspring seals with a gulp; the wrong Bell's toll speeds up and the music's high-intensity layer starts on the next Bell | Toll Ring at 5 damage, centred to cover the most heroes |
+| Into phase 2, at 65% | The bell cracks with a deafening off-key toll; verdigris spreads over it as a shell; the basin water rises one step; music cuts to ambience for 1 Bell; tier 3 shake for everyone; 80 ms hit-stop on the boss | The Undertoll routine; its Undertoll goes on the hero with the highest HP (the first Dread of the night) |
+| Into phase 3, at 30% | The tentacles haul the bell half out of the water; its drowned ringer opens its eyes; every remaining Wellspring seals with a gulp; the Gloam Bell's toll gains a shrill overtone (its period does not change) and the music's high-intensity layer starts on the next Bell | The Last Peal routine; its Toll Ring at 5 damage is centred to cover the most heroes |
 
 - **Readability:** one live intent at a time (core rules section 6.1); the Undertoll obeys "at most one Dread per hero"; the Toll Ring's safe centre hex is drawn with a Bone ring and no hatch, so the safe spot reads as clearly as the danger.
-- **Enemy-on-enemy:** Clapper Swing's push 2 and line of 3 cross the adds that surface around the basin, so a party that stands with a Toll-Taker or a Bloat between them and the bell gets Turnabouts. A Bloat pushed into the bell bursts on it.
-- **Kill:** when Old Gloam falls, every Canal-born add sinks at once (counted as fled, no Renown), the bell sinks with a final, in-tune toll that the city's Bell answers, and the room-clear sequence (section 1.9) plays at its full length with a 1.0 s slow-motion step instead of 0.6 s.
+- **Unease, not surprise:** the Gloam Bell makes the monsters' rhythm feel wrong, but every intent's ring still fills to the turn it lands on, the heart's swing shows each toll coming, and the pattern repeats every 32 s, so a party that watches the swing can plan around the extra turns.
+- **Enemy-on-enemy:** Clapper Swing's push 2 and lines of 3 cross the adds that surface around the basin, so a party that stands with a Toll-Taker or a Bloat between them and the bell gets Turnabouts. A Bloat pushed into the bell bursts on it.
+- **Kill:** when Old Gloam falls, every add flees at once (Canal-born and not, counted as fled, no Renown). Adds that have not surfaced are dropped, so the room clears. A fleeing Brinebloat does not burst. The bell sinks with a final, in-tune toll that the city's Bell answers, and the room-clear sequence (section 1.9) plays at its full length with a 1.0 s slow-motion step instead of 0.6 s.
 
-**Data shape.** Bosses carry `EnemyData.phases`, an array of `BossPhaseData` with `hp_below_percent`, `intent`, `alternate_intent`, `snap_intent`, `guards`, `opening_intent`, `adds` and `seal_wellsprings`. `adds` is a `BossAddsData`: the enemy types, `threat_percent` of the 1-player add budget, and either a Bell schedule (`every_bells`, `first_bell`, `batch`) or `surface_bells`. The 1-player list is repeated once per player. `EncounterData` has `boss` and `add_threat_percent` (50). Old Gloam's `threat` is 0; the encounter spends the add share on adds and spawns the boss on top. The fight is `data/encounters/old_gloam.tres` on `data/arenas/sunken_steps.tres`, and `sim_runner` selects it with `--encounter old_gloam`.
+**Data shape.** Bosses carry `EnemyData.phases`, an array of `BossPhaseData` with `hp_below_percent`, `intent`, `alternate_intent`, `snap_intent`, `guards`, `opening_intent`, `routines` (played in order, the first at the break), `adds` and `seal_wellsprings`. Old Gloam's `EnemyData.extra_bell` is an `ExtraBellData` with id `gloam_bell`, `period_bells` 8/3, `offset_bells` 0.5, `min_gap_seconds` 0.5 and `min_warning_bells` 0.5; it lives on the boss, not on a phase, so the period is the same in every phase. The data file does not carry it yet. `adds` is a `BossAddsData`: the enemy types, `threat_percent` of the 1-player add budget, and either a Bell schedule (`every_bells`, `first_bell`, `batch`) or `surface_bells`. The 1-player list is repeated once per player. `EncounterData` has `boss` and `add_threat_percent` (50). Old Gloam's `threat` is 0; the encounter spends the add share on adds and spawns the boss on top. The fight is `data/encounters/old_gloam.tres` on `data/arenas/sunken_steps.tres`, and `sim_runner` selects it with `--encounter old_gloam`.
 
-**Adds and breaks.** The 1-player add threat is `base_threat * fathom * add_threat_percent / 100` (11 at Fathom 0). Phase 1 takes 40% of that as Spawnlings. Phase 2 takes the rest as Toll-Takers and Brinebloats in equal threat: each type spends the greatest total that is at most half the remainder and that its threat divides. Threat that split does not spend rounds up to one Spawnling. That 1-player list is repeated once per player, so 4 players queue exactly four copies. Phase 1 surfaces 2 at a time on Bells 3, 6, 9 and so on. Phase 2's list surfaces over the next 4 Bells. At most 4 + 2N adds are alive at once; a due add with no free slot waits for a later Bell. A phase is active once `hp * 100 < hp_below_percent * max_hp`. A break cancels the live intent, replaces the guards, and declares the opening intent from the boss's current hex. One hit that crosses two notches plays both breaks in order; the second cancels the first opening. Damage past a notch is kept. A hit to 0 HP kills Old Gloam and does not open a further phase. A break on a Bell uses the intent's normal warning; a break between Bells is due one Bell later. Undertoll's opening centres on the highest-HP hero who is not already under a Dread intent. A Snap does not advance the alternation. Phase 3 seals the wellsprings, and adds that have not surfaced do not arrive. When Old Gloam dies, every other Canal-born monster sinks and is counted as fled, not killed. Toll-Takers stay.
+**Adds and breaks.** The 1-player add threat is `base_threat * fathom * add_threat_percent / 100` (11 at Fathom 0). Phase 1 takes 40% of that as Spawnlings. Phase 2 takes the rest as Toll-Takers and Brinebloats in equal threat: each type spends the greatest total that is at most half the remainder and that its threat divides. Threat that split does not spend rounds up to one Spawnling. That 1-player list is repeated once per player, so 4 players queue exactly four copies. Phase 1 surfaces 1 + floor(p/2) adds on Bells 3, 6, 9 and so on (1, 2, 2, 3, 3, 4). p is the number of heroes alive when the fight starts; a hero who falls later does not change it. An add's routine reaches the attention wait floor((p − 1) / 2) Bells sooner than the usual 2. At 6 heroes that wait is already spent, so a capped step ends the routine without the approach step. Old Gloam's own routines keep the full wait. Phase 2's list surfaces over the next 4 Bells. At most 4 + 2p adds are alive at once; a due add with no free slot waits for a later Bell. A phase is active once `hp * 100 < hp_below_percent * max_hp`. A break cancels the live intent, replaces the guards, and declares the opening intent from the boss's current hex. One hit that crosses two notches plays both breaks in order; the second cancels the first opening. Damage past a notch is kept. A hit to 0 HP kills Old Gloam and does not open a further phase. A break on a Bell uses the intent's normal warning; a break between Bells is due one Bell later. Undertoll's opening centres on the highest-HP hero who is not already under a Dread intent. A Snap does not advance the alternation. Phase 3 seals the wellsprings, and adds that have not surfaced do not arrive. When Old Gloam dies, every other monster flees and is counted as fled, not killed, including Toll-Takers. A fleeing Brinebloat does not burst. Adds still queued or bubbling are dropped and do not surface. Brinebloats in the add list use this same budget: 2 per player at Fathom 0, repeated with the list, and they count toward the 4 + 2p cap.
 
-The Sunken Steps arena is one medium map at every party size: a 12-hex canal ring, so every basin hex, wellsprings included, is next to a street step. Old Gloam's own movement stays on those canal hexes. A push can still move it onto the street.
+The Sunken Steps arena is one medium map at every party size: a 12-hex canal ring, so every basin hex, wellsprings included, is next to a street step. Old Gloam's own movement stays on those canal hexes. A push or pull stops at the canal edge and deals no Bump; it does not move Old Gloam onto the street.
 
 ### 3.6 Rewards between fights
 
@@ -449,7 +469,7 @@ After every won fight each hero makes **one** pick on their own screen (menus, R
 
 - **Cards:** as core rules section 16.3 (1 of 3 from the unlocked pool, with the Party combo tag).
 - **Dice rewards** are either a Satchel die (as section 16.3) or a **face etching**: replace one face of one Satchel die for the rest of the night. The screen shows the die's faces before and after and its face odds.
-- **Relics** are small passive rules that last the rest of the night. A hero holds at most 3 relics; relics reset with the deck at the start of each night. Each relic's icon sits under the hero's HUD panel and lights when it triggers.
+- **Relics** are small passive rules that last the rest of the night. A hero holds at most 3 relics; relics reset with the deck at the start of each night.
 
 | Etching | Face removed | Face added | Allowed on |
 |---|---|---|---|
@@ -469,6 +489,8 @@ Night 1's relic pool (later nights add more through Renown unlocks):
 | **Chipped Teacup** | Nobody knows why this works. | The first Crack you roll each fight becomes a Star. | Dice |
 | **Lock Wedge** | A wooden wedge from the Tallow Lock gates. | Bumps you cause deal +1 damage to both units. | Pushes |
 | **Mess Tin** | Dented from a hundred shared suppers. | Duets you complete deal +3 instead of +2. Offered only in a party. | Co-op |
+
+The hero who holds the relic is the only one it changes. Salt Pouch adds its `amount` of Ward faces to that hero's Tray on each Answer; those faces expire with the Tray. Toll Coin grants its `amount` of Stars on a Turnabout, and that hero still gains at most `turnabout_max_per_bell` Turnabout Stars in one Bell. A Turnabout with no Stars left to give does not fire. Chipped Teacup turns the first `amount` Cracks that hero rolls each fight into Stars, including a Blank that this hero treats as a Crack. Those faces take no Backlash and grant no gauge. Lock Wedge adds its `amount` to a Bump that hero is credited for, once on each unit that Bump damages. A wall Bump damages only the mover. A stop at the canal edge is not a Bump, and neither is a skid. Mess Tin replaces `duet_bonus` with its `amount` on a Duet that hero completes (the second hit).
 
 | Relic data field | Meaning |
 |---|---|
@@ -500,7 +522,7 @@ After the boss's room clear, three panels, about 30 s, skippable:
 | High dopamine | A new monster every tide, a new reward kind every fight, a 3-phase boss with two big breaks, citizens brought home | Too much new for a first night | One new monster per tide; reward kinds open one at a time |
 | Skill over spamming | Bloats, Toll-Takers and the boss's Toll Ring and Undertoll all pay for reading and waiting; relics reward Answers, Volleys and Turnabouts, not raw rate | Night 1 is easy enough that spam wins | Intended for a first night; checked by telemetry (section 3.9). Fathom 1 adds the Surge from Night 2 on |
 | Readable telegraphs | Each boss phase has 2 intents at most, plus 1 Snap in the last; the safe centre of the Toll Ring is drawn; phase notches on the HP bar | Phase break surprises | Breaks happen at visible notches, and their opening intents are Slow or Standard |
-| Co-op 1 to 6 | Tides and boss scale by the standard threat and HP rules; Mess Tin and Duets for parties; the intro shows the party's own heroes | Boss melts at 6 players | Boss HP scales × (0.5 + 0.5N); adds are the 1-player list repeated per player, with at most 4 + 2N alive; checked at 1 and 4 players (section 3.5) |
+| Co-op 1 to 6 | Tides and boss scale by the standard threat and HP rules; Mess Tin and Duets for parties; the intro shows the party's own heroes | Boss melts at 6 players | Boss HP scales × (0.5 + 0.5p), with p the players alive at fight start. Toll Ring rings, Clapper Swing targets, adds per toll and add attention scale with p. At most 4 + 2p adds are alive (section 3.5) |
 | Original flavour | A sunken bell boss, a toll collector, a fermenting bloat, relics from the city's trades; no fireballs or slashes | none | none |
 
 ### 3.9 Telemetry for Night 1

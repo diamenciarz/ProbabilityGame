@@ -45,12 +45,19 @@ var wellspring_count: int = 2
 var intent_damage_bonus: int = 0
 var max_ticks: int = 9000
 var threat_budget: int = 0
+## Heroes not downed when the battle was constructed. Party scale reads this, not the live count.
+var party_at_start: int = 1
 var reward_percent: int = 100
 var monster_damage_dealt: int = 0
 var monsters_killed: int = 0
 ## Building hexes at the start, and how many have fallen.
 var buildings_at_start: int = 0
 var buildings_fallen: int = 0
+## Which wave is active, the Bell it surfaced, and how many monsters it
+## queued. A single-wave fight leaves these at 0.
+var wave_index: int = 0
+var wave_start_bell: int = 0
+var wave_roster: int = 0
 ## Canal-born adds that sank when a boss died. Not counted as killed.
 var monsters_fled: int = 0
 ## Phase 3 of a boss: wellsprings no longer surface adds.
@@ -106,6 +113,7 @@ var _spawning: BattleSpawning
 var _queries: BattleQueries
 var _dice: BattleDice
 var _cards: BattleCards
+var _fuses: BattleFuses
 
 ## Part of one hit credited to a hero and card other than the hit's own
 ## (an Exposed bonus, a gate's extra Bump damage).
@@ -125,6 +133,8 @@ class Spawn:
 	var bell: int = 0
 	var enemy: EnemyData
 	var hex: Vector2i = Vector2i.ZERO
+	## Wave that queued this monster. -1 when the fight is a single wave.
+	var wave: int = -1
 
 ## A live monster intent that would hit a hero, as it was before a card resolved.
 class ThreatSnapshot:
@@ -144,8 +154,27 @@ class ActPlan:
 	var data: IntentData
 	var facing: int = 0
 	var marked: Array[Vector2i] = []
+	## Extra facings unioned into one aimed telegraph (Clapper Swing).
+	var strike_facings: Array[int] = []
 	var snap: bool = false
 	var flip_alternate: bool = false
+	## Set when RoutineRunner owns this act. The other fields still describe
+	## the move and the telegraph; execute hands the act to the runner.
+	var routine_act: bool = false
+	var routine_data: RoutineData
+	var routine_index: int = 0
+	var routine_starting: bool = false
+	var routine_opening: bool = false
+	var routine_wait: bool = false
+	## A Snap step whose limit has not elapsed. Does not count as a wait.
+	var routine_delay: bool = false
+	var routine_replay: bool = false
+	var routine_miss: bool = false
+	## Raise Riposte and leave the routine step where it is.
+	var routine_hold: bool = false
+	var routine_centre: Vector2i = Vector2i.ZERO
+	var routine_has_centre: bool = false
+	var routine_target: int = -1
 
 class PlayContext:
 	var damage_bonus: int = 0
@@ -166,6 +195,8 @@ class PlayContext:
 	var rotation_up_to: int = 0
 	## Volley percent for this card's damage and healing (core rules 13).
 	var volley_percent: int = 100
+	## Sink cards deal this instead of their listed damage. -1 means not a sink.
+	var sink_pay: int = -1
 	var elements: Array[StringName] = []
 	var extra: Array[EffectData] = []
 	var self_extra: Array[EffectData] = []
@@ -175,7 +206,17 @@ class PlayContext:
 	var hexes: Array[Vector2i] = []
 	var lunge_to: Vector2i = Vector2i.ZERO
 	var lunge: bool = false
+	## +1 (or `answer_main_bonus`) on the card's first main effect when the
+	## play hits, moves or shields a hex inside a live enemy telegraph.
+	var answer_bonus: int = 0
+	## EffectData.Kind of that effect, or -1 when the bonus is off.
+	var answer_kind: int = -1
+	## One hex inside a live enemy telegraph that this play hits, moves or shields.
+	var answer_hex: Vector2i = Vector2i.ZERO
 	var error: String = ""
+
+	func main_bonus(kind: int) -> int:
+		return answer_bonus if answer_kind == kind else 0
 
 func _init(p_setup: BattleSetup) -> void:
 	_effects = BattleEffects.new(self)
@@ -186,6 +227,7 @@ func _init(p_setup: BattleSetup) -> void:
 	_queries = BattleQueries.new(self)
 	_dice = BattleDice.new(self)
 	_cards = BattleCards.new(self)
+	_fuses = BattleFuses.new(self)
 	setup = p_setup
 	rules = setup.rules
 	rng = SimRng.new(setup.rng_seed)
@@ -202,6 +244,11 @@ func _init(p_setup: BattleSetup) -> void:
 	buildings_at_start = board.building_hexes().size()
 	for i: int in n:
 		_spawning._spawn_hero(setup.heroes[i], i)
+	party_at_start = 0
+	for u: Unit in heroes():
+		if u.alive and (u.hero == null or not u.hero.downed):
+			party_at_start += 1
+	party_at_start = maxi(party_at_start, 1)
 	_spawning._build_encounter()
 	_emit(T.BATTLE_STARTED, -1, -1, n, setup.encounter.id)
 	for u: Unit in heroes():
@@ -243,10 +290,13 @@ func step() -> void:
 	_dice._advance_clocks(t)
 	_resolve_commands(t)
 	_update_channels(t)
+	_fuses.resolve_due(t)
+	_intents._resolve_scheduled(t)
 	if t == next_bell_tick:
 		_ring_bell(t)
 	elif t == half_bell_tick:
 		_half_bell(t)
+	_movement._reel_bound()
 	_check_end(t)
 	clock.step()
 
@@ -330,6 +380,11 @@ func pending_spawns() -> Array[EnemyData]:
 func spawn_monster(e: EnemyData, h: Vector2i) -> Unit:
 	return _spawning.spawn_monster(e, h)
 
+
+## Live hero telegraphs: caster colour, countdown and the area as it stands now.
+func fuse_telegraphs() -> Array[FuseTelegraph]:
+	return _fuses.telegraphs()
+
 ## Places `owner`'s summon or object `s` on `h` as a Calls card would
 ## (scripted fights and tests).
 func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:
@@ -352,6 +407,11 @@ func give_face(u: Unit, kind: Face.Kind, pips: int = 0, element: StringName = &"
 ## accepted. Same checks as the command handlers, in the same order.
 func check_command(cmd: BattleCommand) -> String:
 	return _queries.check_command(cmd)
+
+## True when `card` could hit, move or shield a hex inside a live enemy
+## telegraph, so the hand can glow it. Reads state only.
+func answer_eligible(u: Unit, card: CardData) -> bool:
+	return _cards.answer_eligible(u, card)
 
 ## The hero's Move as it stands now: the class Move from its MoveData, or the
 ## rules' Step for a class without one. With `face_uid`, the Move paid by
@@ -417,7 +477,8 @@ func result() -> Dictionary:
 			"damage_taken": h.damage_taken,
 			"healing_done": h.healing_done,
 			"cards_played": h.cards_played,
-			"answers": h.answers,
+			"answers": h.answer_triggers,
+			"cooldown_answers": h.answers,
 			"volleys": h.volleys,
 			"volley_bonus_cards": h.volley_bonus_cards,
 			"volley_bonus_damage": h.volley_bonus_damage,
@@ -631,6 +692,28 @@ class PushPlan:
 func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 	return _movement._push(target, dir, n, credit)
 
+
+## Where a push of `n` hexes along `dir` would take `target`. Pure: same
+## plan _push resolves, including a butter skid and a canal landing.
+func predict_push(target: Unit, dir: int, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.ENEMY, credit: int = -1) -> PathForecast:
+	var from: Vector2i = target.hex if target != null else Vector2i.ZERO
+	return _movement.predict_push(target, from, dir, n, shift, kind, credit)
+
+
+## Where a pull of `n` hexes toward `toward` would take `target`. Pure.
+func predict_pull(target: Unit, toward: Unit, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.CARD, aim: Vector2i = Vector2i.ZERO, use_aim: bool = false) -> PathForecast:
+	return _movement.predict_pull(target, toward, n, shift, kind, aim, use_aim)
+
+
+## Push and skid paths of every live monster telegraph. Pure.
+func telegraph_paths() -> Array[PathForecast]:
+	return _queries.telegraph_paths()
+
+
+## Push, pull, Kick and skid paths of playing `slot` at `hex`. Pure.
+func card_paths(u: Unit, slot: int, hex: Vector2i) -> Array[PathForecast]:
+	return _queries.card_paths(u, slot, hex)
+
 # --- Cards ------------------------------------------------------------------
 
 ## Binding Contract's second target: the monster nearest `first` within
@@ -644,8 +727,8 @@ func second_monster(u: Unit, card: CardData, first: Unit) -> Unit:
 ## out from the context); `extra` lists parts of `amount` credited to other
 ## sources. Statuses on the target that add damage (Exposed, Corroded,
 ## Salted) credit their own source for what they add.
-func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Share] = []) -> int:
-	return _damage._deal_damage(source, target, amount, credit, from_card, cause, gauge_gain, card, extra)
+func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Share] = [], dealt_bonus: Array[Share] = []) -> int:
+	return _damage._deal_damage(source, target, amount, credit, from_card, cause, gauge_gain, card, extra, dealt_bonus)
 
 func _gain_gauge(u: Unit, amount: int) -> void:
 	_damage._gain_gauge(u, amount)
@@ -700,12 +783,41 @@ func _update_channels(t: int) -> void:
 
 # --- The Bell ---------------------------------------------------------------
 
+## A gauge at or above its drain point costs HP. Downed heroes and ghosts do not pay.
+func _tick_gauge_drains() -> void:
+	for u: Unit in heroes():
+		if u.hero.class_data == null or not u.active():
+			continue
+		var gauge: GaugeData = u.hero.class_data.gauge
+		if gauge == null or gauge.drain_at <= 0 or u.hero.gauge < gauge.drain_at:
+			continue
+		_deal_damage(u, u, gauge.drain_hp, -1, false, &"drain")
+
+
+## Each Crack still in the Tray costs `crack_interest_self` HP.
+func _tick_crack_interest() -> void:
+	for u: Unit in heroes():
+		if u.hero.class_data == null:
+			continue
+		var per_crack: int = u.hero.class_data.crack_interest_self
+		if per_crack <= 0:
+			continue
+		var owed: int = 0
+		for face: Face in u.hero.tray:
+			if face.kind == Face.Kind.CRACK:
+				owed += per_crack
+		if owed > 0:
+			_deal_damage(u, u, owed, -1, false, &"backlash")
+
+
 func _ring_bell(t: int) -> void:
 	bell_index += 1
 	last_bell_tick = t
 	next_bell_tick = t + bell_ticks
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
+	_tick_gauge_drains()
+	_tick_crack_interest()
 	# Resonance (core rules 3) lands with the ring, before due intents.
 	_apply_resonance()
 	_damage._end_ripostes()
@@ -745,6 +857,8 @@ func _ring_bell(t: int) -> void:
 			_intents._summon_act(v)
 	_intents._leviathan_surge()
 	_damage._declare_holds()
+	# A cleared wave starts its breather on this Bell, before the bubble.
+	_spawning._maybe_advance_wave()
 	# 8. Wellsprings for the next Bell start bubbling.
 	_spawning._bubble()
 
@@ -809,7 +923,7 @@ func _check_end(t: int) -> void:
 			any_hero = true
 	if not any_hero:
 		_finish("loss")
-	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty():
+	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty() and not _spawning.waves_pending():
 		_finish("win")
 	elif t >= max_ticks:
 		_finish("timeout")
@@ -817,6 +931,7 @@ func _check_end(t: int) -> void:
 func _finish(result_name: String) -> void:
 	if result_name == "loss":
 		_spawning._fall_buildings(board.building_hexes(), &"loss")
+	_fuses.snuff_all("ended")
 	ended = true
 	outcome = result_name
 	_emit(T.BATTLE_ENDED, -1, -1, tick, StringName(result_name))

@@ -12,6 +12,8 @@ var rules: RulesData
 var keepsakes: Array[CardData] = []
 var deck: Array[CardData] = []
 var satchel: DiceGroupData
+## Bags after the first, in belt order.
+var bags: Array[DiceGroupData] = []
 
 
 ## A fresh deck from the class's starter deck (the start of every night).
@@ -22,10 +24,27 @@ static func from_class(c: ClassData, p_rules: RulesData) -> RunDeck:
 	d.keepsakes = c.keepsakes.duplicate()
 	d.deck = c.deck.duplicate()
 	if c.satchel_dice != null:
-		d.satchel = c.satchel_dice.duplicate() as DiceGroupData
-		d.satchel.dice = c.satchel_dice.dice.duplicate()
-		d.satchel.attunements = c.satchel_dice.attunements.duplicate()
+		d.satchel = _copy_group(c.satchel_dice)
+	for g: DiceGroupData in c.extra_bags:
+		if g != null:
+			d.bags.append(_copy_group(g))
 	return d
+
+
+static func _copy_group(g: DiceGroupData) -> DiceGroupData:
+	var copy: DiceGroupData = g.duplicate() as DiceGroupData
+	copy.dice = g.dice.duplicate()
+	copy.attunements = g.attunements.duplicate()
+	return copy
+
+
+## Every bag in belt order, first bag first.
+func bag_list() -> Array[DiceGroupData]:
+	var out: Array[DiceGroupData] = []
+	if satchel != null:
+		out.append(satchel)
+	out.append_array(bags)
+	return out
 
 
 ## A ClassData carrying this deck, for the next Battle.
@@ -34,6 +53,7 @@ func to_class() -> ClassData:
 	c.keepsakes = keepsakes.duplicate()
 	c.deck = deck.duplicate()
 	c.satchel_dice = satchel
+	c.extra_bags = bags.duplicate()
 	return c
 
 
@@ -52,6 +72,10 @@ func validate() -> PackedStringArray:
 	for c: CardData in deck:
 		if is_keepsake(c.id):
 			errors.append("keepsake %s is in the deck" % c.id)
+	var belt: Array[DiceGroupData] = bag_list()
+	for i: int in belt.size():
+		if not BagPrice.legal(rules, belt[i].dice, belt[i].attunements):
+			errors.append("bag %d is over the %.1f budget" % [i + 1, rules.bag_budget])
 	return errors
 
 
@@ -129,14 +153,32 @@ func upgraded(card: CardData, kind: Upgrade) -> CardData:
 	return c
 
 
-## Draft: swaps the Satchel die at `index` for `die`.
+## Draft: swaps the Satchel die at `index` for `die`. Refused when the bag would cost more than its budget.
 func swap_satchel_die(index: int, die: DiceData, attunement: StringName = &"") -> bool:
 	if satchel == null or index < 0 or index >= satchel.dice.size() or die == null:
 		return false
+	var old: DiceData = satchel.dice[index]
+	var old_att: StringName = satchel.attunements[index] if index < satchel.attunements.size() else &""
 	satchel.dice[index] = die
 	while satchel.attunements.size() < satchel.dice.size():
 		satchel.attunements.append(&"")
 	satchel.attunements[index] = attunement
+	if not BagPrice.legal(rules, satchel.dice, satchel.attunements):
+		satchel.dice[index] = old
+		satchel.attunements[index] = old_att
+		return false
+	return true
+
+
+## Adds a bag at the end of the belt. The first bag fills an empty Satchel.
+## Refused when the bag is empty, too big, or over the budget.
+func add_bag(group: DiceGroupData) -> bool:
+	if group == null or not BagPrice.legal(rules, group.dice, group.attunements):
+		return false
+	if satchel == null:
+		satchel = group
+	else:
+		bags.append(group)
 	return true
 
 

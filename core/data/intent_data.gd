@@ -28,3 +28,16 @@ enum Anchor { AIMED, MARKED }
 @export var dread: bool = false
 ## MARKED: the centre must be a hero's hex (the Dredger's Undertow).
 @export var centre_on_hero: bool = false
+## Pulls each unit it hits this many hexes toward the monster, after the push.
+@export var pull: int = 0
+## A hero it hits is Exposed.
+@export var exposes: bool = false
+## After the hit resolves, the monster lands on the marked centre, or the
+## nearest free hex beside it when that hex is taken.
+@export var leap: bool = false
+## On declare, other monsters within `ward_radius` gain this much Ward.
+@export var ward_allies: int = 0
+@export var ward_radius: int = 2
+## On declare, the monster applies this status to itself.
+@export var self_status: StringName = &""
+@export var self_status_stacks: int = 1

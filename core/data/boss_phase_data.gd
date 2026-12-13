@@ -12,7 +12,10 @@ extends Resource
 @export var snap_intent: IntentData
 @export var guards: Array[GuardData] = []
 ## Declared at once when the phase begins. Null on the starting phase.
+## Unused when `routines` is set: the first routine's first step is the opening.
 @export var opening_intent: IntentData
+## Played in listed order. The first starts at the phase break (or at Bell 0).
+@export var routines: Array[RoutineData] = []
 @export var adds: BossAddsData
 ## Stops further surfacing and drops adds that have not come up yet.
 @export var seal_wellsprings: bool = false

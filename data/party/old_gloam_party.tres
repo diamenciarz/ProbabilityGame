@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartyScaleData" format=3]
+
+[ext_resource type="Script" path="res://core/data/party_scale_data.gd" id="1_scale"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="2_spawn"]
+
+[resource]
+script = ExtResource("1_scale")
+toll_rings = PackedInt32Array(1, 2, 2, 3, 3, 4)
+clapper_hits = PackedInt32Array(1, 1, 2, 2, 3, 3)
+toll_spawns = PackedInt32Array(1, 2, 2, 3, 3, 4)
+attention_bells_sooner = PackedInt32Array(0, 0, 1, 1, 2, 2)
+add_cap_base = 4
+add_cap_per_player = 2
+ring_intent_ids = PackedStringArray("gloam_toll_ring", "gloam_toll_ring_peal")
+swing_intent_ids = PackedStringArray("gloam_clapper_swing")
+clump_heroes = 2
+clump_adds = 1
+clump_add = ExtResource("2_spawn")

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="GloamClapperConfig" format=3]
+
+[ext_resource type="Script" path="res://ui/fight/gloam_clapper_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+rim_speed_ratio = 0.75

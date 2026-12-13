@@ -27,6 +27,12 @@ extends Resource
 @export var vent_damage: int = 0
 @export var vent_push: int = 0
 @export var burst_on_death: bool = false
+## When this status runs out of Bells, the unit bursts its burst_on_death
+## status (Proving) at once: it and every adjacent unit take damage equal to
+## the stacks (Spore Bloom).
+@export var bursts_on_end: bool = false
+## Extra heal_per_bell while the unit stands in or beside a canal hex.
+@export var canal_heal_bonus: int = 0
 ## Each live intent resolves this many Bells later, once per intent.
 @export var delays_intents_bells: int = 0
 ## Rotates aimed intents this many 60° steps (on heroes: the next aimed card).
@@ -35,6 +41,13 @@ extends Resource
 @export var rotates_declared_steps: int = 0
 ## Damage taken per hit is reduced by this much.
 @export var damage_taken_reduction: int = 0
+## Self-sourced hits (the holder hitting themselves, Recoil, Backlash) are
+## not reduced. Overheat is one of those hits.
+@export var reduction_skips_self: bool = false
+## Other living heroes within this many hexes take `damage_taken_reduction`
+## less from each hit that is not their own, and the holder takes that much
+## instead. 0 does not guard. Ward on the holder can absorb the redirected hit.
+@export var ally_guard_range: int = 0
 ## Extra gauge gained per hit taken.
 @export var gauge_per_hit_taken: int = 0
 ## Units that damage the holder gain this status.

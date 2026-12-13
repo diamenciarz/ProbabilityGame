@@ -1,22 +1,39 @@
 class_name FightHud
 extends Control
-## The fight HUD (docs/art/mockups/fight_hud.png): hero panel, Bell dial,
-## dice groups and Tray, the Move button, hand slots with cooldown rings,
-## deck counters, the hint line and the resume countdown. It shows state
-## and reports clicks; the fight screen turns clicks into commands.
+## The fight HUD (docs/ui/hud.md, docs/design/ui-table.md): hero panel,
+## Bell bar, Gloam clapper icon, and a flat tabletop along the bottom.
+## The card hand sits on the table. Each dice group has its own tray
+## beside the cards. The Tray of rolled faces sits between them. It shows
+## state and reports clicks; the fight screen turns clicks into commands.
 
 signal slot_pressed(slot: int)
 signal roll_pressed(group: StringName)
 signal move_pressed()
 signal face_pressed(uid: int, alt: bool)
+## A presentation sound: "dice_tumble" when a tray starts, "dice_land" when it stops.
+signal presentation_sfx(file: String)
 
-const GROUP_KEYS: Dictionary[StringName, String] = {&"class_dice": "Q", &"satchel": "E"}
+const CARD_W: float = 120.0
+const CARD_H: float = 168.0
+const DIE_PX: float = 48.0
+const FACE_PX: float = 48.0
+const GAP: float = 8.0
+
+## One dice group on the table, in tray order.
+class DiceTray extends RefCounted:
+	var id: StringName = &""
+	var root: VBoxContainer
+	var dice_row: HBoxContainer
+	var dice: Array[DieView] = []
+	var button: Button
+	var bar: ProgressBar
 
 var hero_name: Label
 var hero_hp: ProgressBar
 var hero_hp_text: Label
 var hero_extra: Label
 var bell_dial: BellDial
+var gloam_icon: GloamClapperIcon
 var hint: Label
 ## Drawback lines for the card being aimed (Battle.aim_preview).
 var drawback_box: VBoxContainer
@@ -26,11 +43,22 @@ var countdown: Label
 var deck_label: Label
 var move_button: Button
 var slots: Array[SlotView] = []
+## False (reduced motion) holds the Answer edge glow on hand cards steady.
+var glow_pulse: bool = true
 var group_buttons: Dictionary[StringName, Button] = {}
 var group_bars: Dictionary[StringName, ProgressBar] = {}
 var tray_box: HBoxContainer
 var tray_label: Label
 var faces: Array[FaceView] = []
+var table: Control
+var table_row: HBoxContainer
+var dice_column: VBoxContainer
+var face_column: VBoxContainer
+var hand_column: VBoxContainer
+var trays: Array[DiceTray] = []
+var _config: TableUiConfig
+var _ui_scale: float = 1.0
+var _reserved_faces: int = 6
 var _hint_until: float = 0.0
 var _hint_sticky: String = ""
 var _clock: float = 0.0
@@ -62,98 +90,154 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	hv.add_child(hero_hp_text)
 	hero_extra = UiKit.dim("")
 	hv.add_child(hero_extra)
-	# Bell dial, top centre.
+	# Bell bar, top centre, and the Gloam clapper beside it.
 	bell_dial = BellDial.new()
 	bell_dial.name = "BellDial"
 	bell_dial.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	bell_dial.position = Vector2(-180, 4)
 	add_child(bell_dial)
-	# Controls help, top right.
-	var help: Label = UiKit.dim("1-%d cards   Q / E dice   Shift Move   click a face to tap it\nRight-click cancels   Esc or P pauses" % h.hand.slots.size())
+	gloam_icon = GloamClapperIcon.new()
+	gloam_icon.name = "GloamClapper"
+	gloam_icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	gloam_icon.position = Vector2(176, 36)
+	add_child(gloam_icon)
+	# Controls help, top right, clear of the Bell bar.
+	var help: Label = UiKit.dim("Bags %s   Cards %s   %s class dice   Shift Move   click a face to tap it\nRight-click cancels   Esc or P pauses" % [dice_key_list(), card_key_list(), UiInput.short_key(&"roll_class_dice")])
+	help.name = "HelpKeys"
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	help.position = Vector2(-560, 24)
-	help.size = Vector2(540, 60)
+	help.offset_left = -420.0
+	help.offset_top = 16.0
+	help.offset_right = -16.0
+	help.offset_bottom = 76.0
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(help)
-	# Dice groups and Move, bottom left.
-	var left: VBoxContainer = UiKit.vbox(8)
-	left.name = "DiceBar"
-	left.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	left.position = Vector2(24, -430)
-	left.custom_minimum_size = Vector2(250, 0)
-	add_child(left)
+	_config = TableUiConfig.load_default()
+	_reserved_faces = h.tray_size
+	# Tabletop, bottom band. Anchors are finished in _fit_table.
+	table = Control.new()
+	table.name = "Table"
+	table.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(table)
+	var surface := TableTop.new()
+	surface.name = "TableSurface"
+	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	table.add_child(surface)
+	var margin := MarginContainer.new()
+	margin.name = "TableMargin"
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
+		margin.add_theme_constant_override(side, 8)
+	table.add_child(margin)
+	table_row = UiKit.hbox(12)
+	table_row.name = "TableRow"
+	table_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	table_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	table_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	table_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(table_row)
+	dice_column = UiKit.vbox(6)
+	dice_column.name = "DiceColumn"
+	dice_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	table_row.add_child(dice_column)
+	var tray_row: HBoxContainer = UiKit.hbox(8)
+	tray_row.name = "DiceTrays"
+	tray_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dice_column.add_child(tray_row)
 	for gid: StringName in h.dice_group_ids():
 		var dg: DiceGroupData = h.dice_group_data(gid)
 		if dg == null:
 			continue
-		var b: Button = UiKit.button("", func() -> void: roll_pressed.emit(gid))
-		b.name = "Roll_" + String(gid)
+		var group_id: StringName = gid
+		var tray := DiceTray.new()
+		tray.id = group_id
+		tray.root = UiKit.vbox(4)
+		tray.root.name = "DiceTray_%s" % String(group_id)
+		tray.root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tray_row.add_child(tray.root)
+		var b: Button = UiKit.button("", func() -> void: roll_pressed.emit(group_id))
+		b.name = "Roll_" + String(group_id)
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(330, 52)
-		b.tooltip_text = _group_tooltip(dg)
-		left.add_child(b)
-		var bar: ProgressBar = ProgressBar.new()
+		b.clip_text = true
+		b.tooltip_text = _group_tooltip(dg, battle.rules, h.is_bag(group_id))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tray.root.add_child(b)
+		tray.button = b
+		tray.dice_row = UiKit.hbox(4)
+		tray.dice_row.name = "Dice"
+		tray.dice_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		tray.dice_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tray.root.add_child(tray.dice_row)
+		for die_i: int in dg.dice.size():
+			var dv := DieView.new()
+			dv.name = "Die%d" % die_i
+			dv.category = AssetLookup.dice_category(dg.dice[die_i])
+			tray.dice_row.add_child(dv)
+			tray.dice.append(dv)
+		var bar := ProgressBar.new()
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(330, 8)
 		bar.max_value = 1.0
-		left.add_child(bar)
-		group_buttons[gid] = b
-		group_bars[gid] = bar
+		bar.custom_minimum_size = Vector2(0, 8)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tray.root.add_child(bar)
+		tray.bar = bar
+		group_buttons[group_id] = b
+		group_bars[group_id] = bar
+		trays.append(tray)
 	move_button = UiKit.button("", func() -> void: move_pressed.emit())
 	move_button.name = "MoveButton"
 	move_button.focus_mode = Control.FOCUS_NONE
-	move_button.custom_minimum_size = Vector2(330, 52)
-	left.add_child(move_button)
-	# Tray, beside the dice.
-	var tray_col: VBoxContainer = UiKit.vbox(4)
-	tray_col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	tray_col.position = Vector2(24, -150)
-	add_child(tray_col)
+	move_button.custom_minimum_size = Vector2(0, 40)
+	move_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dice_column.add_child(move_button)
+	# Rolled faces, on the table between the dice and the cards.
+	face_column = UiKit.vbox(4)
+	face_column.name = "FaceColumn"
+	face_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	table_row.add_child(face_column)
 	tray_label = UiKit.dim("Tray")
-	tray_col.add_child(tray_label)
-	tray_box = UiKit.hbox(6)
+	face_column.add_child(tray_label)
+	tray_box = UiKit.hbox(4)
 	tray_box.name = "Tray"
-	tray_col.add_child(tray_box)
-	# Hand, bottom centre.
-	var hand_row: HBoxContainer = UiKit.hbox(14)
+	tray_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face_column.add_child(tray_box)
+	# Hand, on the table.
+	hand_column = UiKit.vbox(4)
+	hand_column.name = "HandColumn"
+	hand_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	table_row.add_child(hand_column)
+	var hand_row: HBoxContainer = UiKit.hbox(8)
 	hand_row.name = "Hand"
-	hand_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	hand_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hand_column.add_child(hand_row)
 	var n: int = h.hand.slots.size()
-	var w: float = n * 150.0 + (n - 1) * 14.0
-	hand_row.position = Vector2(-w / 2.0 + 140.0, -230)
-	add_child(hand_row)
 	for i: int in n:
+		var slot_i: int = i
 		var sv: SlotView = SlotView.new()
-		sv.name = "Slot%d" % (i + 1)
-		sv.slot = i
-		sv.key_text = str(i + 1)
-		sv.pressed.connect(func() -> void: slot_pressed.emit(i))
-		sv.mouse_entered.connect(func() -> void: hovered_slot = i)
+		sv.name = "Slot%d" % (slot_i + 1)
+		sv.slot = slot_i
+		sv.key_text = UiInput.short_key(UiInput.hand_action(slot_i))
+		sv.pressed.connect(func() -> void: slot_pressed.emit(slot_i))
+		sv.mouse_entered.connect(func() -> void: hovered_slot = slot_i)
 		sv.mouse_exited.connect(func() -> void:
-			if hovered_slot == i:
+			if hovered_slot == slot_i:
 				hovered_slot = -1)
 		hand_row.add_child(sv)
 		slots.append(sv)
 	deck_label = UiKit.dim("")
-	deck_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	deck_label.position = Vector2(-220, -120)
-	deck_label.size = Vector2(200, 60)
-	add_child(deck_label)
-	# Hint line above the hand.
+	deck_label.custom_minimum_size = Vector2(88, 36)
+	deck_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hand_row.add_child(deck_label)
+	# Hint line and drawback lines sit just above the table.
 	hint = UiKit.label("")
 	hint.name = "Hint"
-	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.position = Vector2(-600, -290)
-	hint.size = Vector2(1200, 40)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hint)
 	drawback_box = UiKit.vbox(2)
 	drawback_box.name = "DrawbackPreview"
-	drawback_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	drawback_box.position = Vector2(-600, -380)
-	drawback_box.size = Vector2(1200, 80)
 	drawback_box.alignment = BoxContainer.ALIGNMENT_END
 	drawback_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(drawback_box)
@@ -168,11 +252,13 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	_tooltips(h, codex)
 
 
-func _group_tooltip(dg: DiceGroupData) -> String:
+func _group_tooltip(dg: DiceGroupData, rules: RulesData, bag: bool) -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for d: DiceData in dg.dice:
 		names.append(d.display_name if not d.display_name.is_empty() else String(d.id))
-	return "%s: %s. Cooldown %s s." % [dg.display_name, ", ".join(names), str(dg.cooldown_seconds)]
+	var secs: float = BagPrice.reload_seconds(rules, dg.dice.size()) if bag else dg.cooldown_seconds
+	var word: String = "Reload" if bag else "Cooldown"
+	return "%s: %s. %s %s s." % [dg.display_name, ", ".join(names), word, str(secs)]
 
 
 var _codex: CodexIndex
@@ -232,20 +318,23 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 	if h.downed:
 		extra.append("Downed")
 	hero_extra.text = "   ".join(extra)
-	# Bell dial.
-	var into: int = b.tick - b.last_bell_tick if b.bell_index >= 0 else b.tick
-	var span: int = maxi(b.next_bell_tick - (b.last_bell_tick if b.bell_index >= 0 else 0), 1)
-	bell_dial.show_state(clampf(float(into) / float(span), 0.0, 1.0), maxf(float(b.next_bell_tick - b.tick) / rate, 0.0), b.bell_index)
-	# Dice groups.
-	for gid: StringName in group_buttons:
+	# Bell bar: remaining time over the Bell period.
+	bell_dial.show_state(BellDial.fraction_for(b))
+	_advance_tumble(delta)
+	# Dice groups, in tray order. Key 1 is the first tray.
+	for i: int in trays.size():
+		var tray: DiceTray = trays[i]
+		var gid: StringName = tray.id
 		var g: GroupState = h.group(gid)
 		var dg: DiceGroupData = h.dice_group_data(gid)
 		var secs: float = float(g.remaining) / float(GroupState.SCALE) / rate
-		var state: String = "READY" if g.is_ready() else "%.1f s" % secs
-		group_buttons[gid].text = "%s  %s  [%s]" % [dg.display_name, state, GROUP_KEYS.get(gid, "")]
-		group_buttons[gid].disabled = not g.is_ready()
-		var total: float = maxf(dg.cooldown_seconds * rate * GroupState.SCALE, 1.0)
-		group_bars[gid].value = 1.0 - clampf(float(g.remaining) / total, 0.0, 1.0)
+		var state: String = "READY" if g.is_ready() else ("HOLD" if g.holding else "%.1f s" % secs)
+		var key: String = _tray_key(h, gid)
+		tray.button.text = "%s  %s  [%s]" % [dg.display_name, state, key]
+		tray.button.disabled = not g.is_ready()
+		var total_secs: float = BagPrice.reload_seconds(b.rules, dg.dice.size()) if h.is_bag(gid) else dg.cooldown_seconds
+		var total: float = maxf(total_secs * rate * GroupState.SCALE, 1.0)
+		tray.bar.value = 0.0 if g.holding else 1.0 - clampf(float(g.remaining) / total, 0.0, 1.0)
 	# Move.
 	var mo: MoveOption = b.move_option(u)
 	var mg: GroupState = h.group(&"move")
@@ -258,6 +347,7 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 	while faces.size() < h.tray.size():
 		var fv: FaceView = FaceView.new()
 		fv.name = "Face%d" % faces.size()
+		fv.custom_minimum_size = Vector2(_face_px(), _face_px())
 		fv.gui_input.connect(_on_face_input.bind(fv))
 		tray_box.add_child(fv)
 		faces.append(fv)
@@ -299,7 +389,14 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 				full = maxf(last.cooldown_seconds, secs)
 		var frac: float = clampf(secs / full, 0.0, 1.0) if full > 0.0 else 0.0
 		var playable: bool = card != null and g.is_ready()
+		var key_text: String = UiInput.short_key(UiInput.hand_action(i))
+		if slots[i].key_text != key_text:
+			slots[i].key_text = key_text
+			slots[i].queue_redraw()
 		slots[i].show_state(card, h.hand.keepsake_of[i] != null, secs, frac, playable, i == selected_slot, jam_secs if i == jam_slot else 0.0)
+		# Answer glow: ready cards that would hit, move or shield a telegraphed hex.
+		slots[i].set_glow_pulse(glow_pulse)
+		slots[i].set_answer_glow(playable and b.answer_eligible(u, card))
 		slots[i].tooltip_text = card_tooltip(card if card != null else h.hand.keepsake_of[i])
 	deck_label.text = "Deck %d   Discard %d" % [h.hand.pile.size(), h.hand.discard.size()]
 	# Resume countdown (the core holds the clock until it runs out).
@@ -375,6 +472,177 @@ func show_drawbacks(preview: AimPreview) -> void:
 		l.add_theme_color_override(&"font_color", FightPalette.HEAL if c.free else FightPalette.HOSTILE.lightened(0.2))
 		row.add_child(l)
 		drawback_box.add_child(row)
+
+
+## Old Gloam's clapper icon. Hidden unless that boss is alive, off the screen, and a phase exists.
+func show_gloam(alive: bool, on_screen: bool, phase: GloamPhase) -> void:
+	if gloam_icon != null:
+		gloam_icon.apply(alive, on_screen, phase)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_fit_table()
+
+
+## Sizes the table band and everything on it so the columns do not overlap
+## from 1280×720 up to 4K. Call after forcing `size` in a test.
+func layout_for(viewport: Vector2) -> void:
+	size = viewport
+	_fit_table()
+
+
+func _tray_key(h: HeroState, gid: StringName) -> String:
+	if gid == ClassData.CLASS_DICE_GROUP:
+		return UiInput.short_key(&"roll_class_dice")
+	var belt: int = h.bag_ids().find(gid)
+	if belt >= 0 and belt < UiInput.DICE_HOTKEY_COUNT:
+		return UiInput.short_key(UiInput.dice_action(belt))
+	return ""
+
+
+func dice_key_list() -> String:
+	var n: int = UiInput.DICE_HOTKEY_COUNT
+	if not trays.is_empty():
+		var bags: int = 0
+		for tray: DiceTray in trays:
+			if tray.id != ClassData.CLASS_DICE_GROUP:
+				bags += 1
+		n = mini(maxi(bags, 1), UiInput.DICE_HOTKEY_COUNT)
+	if n >= UiInput.DICE_HOTKEY_COUNT:
+		return "%s-%s" % [UiInput.short_key(UiInput.dice_action(0)), UiInput.short_key(UiInput.dice_action(n - 1))]
+	var parts: PackedStringArray = PackedStringArray()
+	for i: int in n:
+		parts.append(UiInput.short_key(UiInput.dice_action(i)))
+	return ", ".join(parts)
+
+
+func card_key_list() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	var n: int = slots.size() if not slots.is_empty() else UiInput.CARD_KEYS.size()
+	for i: int in n:
+		parts.append(UiInput.short_key(UiInput.hand_action(i)))
+	return " ".join(parts)
+
+
+## Plays a tumble for `group` that lands on `labels`, the faces the sim
+## already rolled (the DICE_ROLLED detail, which on a client is the host's
+## roll). Does not read or write the battle.
+func start_roll(group: StringName, labels: PackedStringArray) -> void:
+	var tray: DiceTray = _tray(group)
+	if tray == null or _config == null:
+		return
+	var seconds: float = _config.tumble_seconds
+	var count: int = mini(labels.size(), tray.dice.size())
+	for i: int in count:
+		tray.dice[i].begin_tumble(labels[i], seconds, tray.dice[i].category)
+	presentation_sfx.emit("dice_tumble")
+	if seconds <= 0.0:
+		presentation_sfx.emit("dice_land")
+
+
+## Sim labels currently shown on a group's dice. Empty until that die has landed.
+func landed_tokens(group: StringName) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var tray: DiceTray = _tray(group)
+	if tray == null:
+		return out
+	for die: DieView in tray.dice:
+		if die.landed:
+			out.append(die.result_token)
+	return out
+
+
+## True when every die that tumbled is upright and showing its face.
+func roll_readable(group: StringName) -> bool:
+	var tray: DiceTray = _tray(group)
+	if tray == null:
+		return false
+	var any: bool = false
+	for die: DieView in tray.dice:
+		if die.result_token.is_empty():
+			continue
+		any = true
+		if not die.readable():
+			return false
+	return any
+
+
+func _tray(group: StringName) -> DiceTray:
+	for tray: DiceTray in trays:
+		if tray.id == group:
+			return tray
+	return null
+
+
+## Steps every tumbling die. The fight screen calls this from `update_from`.
+func advance_presentation(delta: float) -> void:
+	_advance_tumble(delta)
+
+
+func _advance_tumble(delta: float) -> void:
+	for tray: DiceTray in trays:
+		var just_landed: bool = false
+		var still: bool = false
+		for die: DieView in tray.dice:
+			if die.advance(delta):
+				just_landed = true
+			if die.tumbling:
+				still = true
+		if just_landed and not still:
+			presentation_sfx.emit("dice_land")
+
+
+func _face_px() -> float:
+	return FACE_PX * _ui_scale
+
+
+func _fit_table() -> void:
+	if table == null or size.x < 64.0:
+		return
+	var width: float = size.x - 24.0
+	var dice_n: int = 0
+	for tray: DiceTray in trays:
+		dice_n += tray.dice.size()
+	var cards: int = maxi(slots.size(), 1)
+	var face_n: int = maxi(_reserved_faces, 1)
+	var chrome: float = 220.0
+	var need: float = float(cards) * CARD_W + float(dice_n) * DIE_PX + float(face_n) * FACE_PX + chrome + GAP * float(cards + dice_n + face_n)
+	_ui_scale = clampf(width * 0.94 / maxf(need, 1.0), 0.5, 2.0)
+	var die_px: float = DIE_PX * _ui_scale
+	var face_px: float = _face_px()
+	var card := Vector2(CARD_W * _ui_scale, CARD_H * _ui_scale)
+	var dice_stack: float = 36.0 + die_px + 8.0 + 44.0 + 16.0
+	var col_h: float = maxf(card.y, dice_stack)
+	var max_h: float = maxf(size.y - 220.0, 150.0)
+	var table_h: float = minf(col_h + 24.0, max_h)
+	card.y = minf(card.y, table_h - 28.0)
+	for slot: SlotView in slots:
+		slot.custom_minimum_size = card
+	for tray: DiceTray in trays:
+		for die: DieView in tray.dice:
+			die.custom_minimum_size = Vector2(die_px, die_px)
+		tray.button.custom_minimum_size = Vector2(die_px * float(maxi(tray.dice.size(), 1)), 32.0 * clampf(_ui_scale, 0.8, 1.4))
+	for fv: FaceView in faces:
+		fv.custom_minimum_size = Vector2(face_px, face_px)
+	var face_w: float = face_px * float(face_n) + 4.0 * float(maxi(face_n - 1, 0))
+	tray_box.custom_minimum_size = Vector2(face_w, face_px)
+	_anchor_bottom(table, 12.0, -12.0, -table_h, -8.0)
+	_anchor_bottom(hint, 40.0, -40.0, -table_h - 40.0, -table_h - 6.0)
+	_anchor_bottom(drawback_box, 40.0, -40.0, -table_h - 112.0, -table_h - 44.0)
+
+
+func _anchor_bottom(node: Control, left: float, right: float, top: float, bottom: float) -> void:
+	if node == null:
+		return
+	node.anchor_left = 0.0
+	node.anchor_right = 1.0
+	node.anchor_top = 1.0
+	node.anchor_bottom = 1.0
+	node.offset_left = left
+	node.offset_right = right
+	node.offset_top = top
+	node.offset_bottom = bottom
 
 
 ## The draw pop on slot `i`.

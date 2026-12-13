@@ -8,4 +8,6 @@ id = &"banked_coals"
 display_name = "Banked Coals"
 harmful = false
 damage_taken_reduction = 1
+reduction_skips_self = true
+ally_guard_range = 1
 gauge_per_hit_taken = 1

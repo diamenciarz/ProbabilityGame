@@ -15,8 +15,8 @@ func before_each() -> void:
 
 func test_hitstop_table_matches_doc() -> void:
 	var t: GameFeelTuning = feel.tuning
-	var ms: Dictionary = {&"hit_light": 0, &"hit_medium": 30, &"hit_heavy": 50, &"combo": 60, &"volley_late": 60,
-		&"kill_standard": 40, &"kill_elite": 80, &"jackpot": 80, &"dread_hit": 80, &"boss_phase": 80}
+	var ms: Dictionary = {&"hit_light": 0, &"hit_medium": 30, &"hit_heavy": 50, &"combo": 60,
+		&"kill_standard": 40, &"kill_elite": 80, &"jackpot": 80, &"boss_phase": 80}
 	for k: StringName in ms:
 		assert_eq(t.hitstop_ms.get(k, -1), ms[k], String(k))
 	assert_eq(t.hitstop_cap_ms, 80)
@@ -56,7 +56,7 @@ func test_number_table_matches_doc() -> void:
 
 func test_pop_table_matches_doc() -> void:
 	var t: GameFeelTuning = feel.tuning
-	var sizes: Dictionary = {&"answer": 48, &"duet": 30, &"volley_x2": 40, &"volley_x3": 52, &"combo": 48,
+	var sizes: Dictionary = {&"answer": 48, &"combo": 48,
 		&"turnabout": 40, &"doubles": 30, &"jackpot": 56, &"overheat": 52, &"tide_turned": 44}
 	for k: StringName in sizes:
 		assert_eq(t.pop_sizes.get(k, -1), sizes[k], String(k))
@@ -91,7 +91,7 @@ func test_sound_table_matches_doc() -> void:
 	assert_eq(t.repeat_block_ms, 50)
 	assert_eq(t.repeat_window_ms, 250)
 	assert_eq(t.sound_layers["bell_toll"], 1)
-	assert_eq(t.sound_layers["dread_warn"], 1)
+	assert_eq(t.sound_layers["enemy_telegraph_warn"], 1)
 
 
 func test_hitstop_takes_the_longest_and_respects_the_window() -> void:
@@ -153,13 +153,13 @@ func test_number_style_priority() -> void:
 func test_pop_chain_grows_and_caps() -> void:
 	assert_almost_eq(feel.push_pop(&"combo", "Combo", Vector2.ZERO)["scale"], 1.0, 0.001)
 	feel.clock_ms += 500
-	var second: Dictionary = feel.push_pop(&"volley_x2", "x2", Vector2.ZERO)
+	var second: Dictionary = feel.push_pop(&"turnabout", "Turnabout", Vector2.ZERO)
 	assert_almost_eq(second["scale"], 1.1, 0.001)
 	assert_eq(second["semitones"], 1)
 	for i: int in 5:
 		feel.clock_ms += 500
-		feel.push_pop(&"duet", "Duet", Vector2.ZERO)
-	var last: Dictionary = feel.push_pop(&"duet", "Duet", Vector2.ZERO)
+		feel.push_pop(&"doubles", "Doubles", Vector2.ZERO)
+	var last: Dictionary = feel.push_pop(&"doubles", "Doubles", Vector2.ZERO)
 	assert_almost_eq(last["scale"], 1.3, 0.001, "chain max +30%")
 	assert_eq(last["semitones"], 3)
 	assert_eq(feel.live_pops(true), 3)
@@ -190,9 +190,9 @@ func test_others_layer_two_moves_to_party_layer() -> void:
 
 
 func test_critical_layer_ducks_lower_layers() -> void:
-	feel.play_sound("dread_warn")
+	feel.play_sound("enemy_telegraph_warn")
 	assert_almost_eq(feel._duck_now(3), 4.0, 0.001)
-	assert_almost_eq(feel._duck_now(5), 6.0, 0.001, "music ducks 6 dB on a Dread warning")
+	assert_almost_eq(feel._duck_now(5), 6.0, 0.001, "music ducks 6 dB on a telegraph warning")
 	feel.clock_ms += 600
 	assert_almost_eq(feel._duck_now(3), 0.0, 0.001)
 

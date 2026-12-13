@@ -17,8 +17,6 @@ var uses: int = 0
 var extra_dice: Array[DiceData] = []
 var extra_elements: Array[StringName] = []
 var load_next: bool = false
-## Exhaust: dice attuned to these elements sit out the next roll.
-var exhausted: Array[StringName] = []
 ## A bag has rolled and still has faces in the Tray. It is not ready, and its clock has not started.
 var holding: bool = false
 ## Faces from this bag still in the Tray.

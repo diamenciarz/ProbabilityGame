@@ -7,8 +7,6 @@ enum Kind { ATTACK, GUARD, QUIET }
 
 @export var kind: Kind = Kind.ATTACK
 @export var intent: IntentData
-## Declared instead when this step is Dread and no hero in range is free of Dread.
-@export var fallback_intent: IntentData
 ## The monster does not move before declaring this step.
 @export var rooted: bool = false
 ## Keeps the facing of the previous step, including a rotation a hero gave it.

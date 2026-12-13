@@ -41,7 +41,6 @@ enum Target {
 @export var duration_bells: int = 0
 ## CALLS: summon placed on the target hex.
 @export var summon: SummonData
-## The card's listed Workshop upgrade (null = use a generic upgrade).
 ## Choices the player makes when playing (Adjust the Odds: Flip, Reroll,
 ## Gift). Effects with a matching `option` apply.
 @export var options: PackedStringArray = PackedStringArray()
@@ -56,7 +55,6 @@ enum Target {
 @export var fuse_area_radius: int = 0
 ## CARRIED: stay lit when the caster enters the canal.
 @export var fuse_sealed: bool = false
-@export var upgrade: CardData
 @export var icon: Texture2D
 
 

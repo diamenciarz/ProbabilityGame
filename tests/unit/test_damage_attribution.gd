@@ -28,7 +28,6 @@ func _play(b: Battle, id: StringName, target: int = -1, hex: Vector2i = Vector2i
 		if k != null and k.id == id:
 			u.hero.hand.clocks[i].reset(b.tick)
 			u.hero.hand.fill(i, b.rng)
-	u.hero.volley_count = 0
 	BF.act(b, BattleCommand.play(0, u.id, id, target, hex, dir))
 
 
@@ -256,20 +255,3 @@ func test_a_bonus_from_another_hero_is_their_support() -> void:
 	var e: BattleEvent = _hit(b, m)
 	assert_eq(e.source_hero, hitter.id)
 	assert_eq(e.shares[1]["hero"], a.id)
-
-
-func test_kick_collision_is_credited_to_the_kicking_card() -> void:
-	var kick: DrawbackData = DrawbackData.new()
-	kick.kind = DrawbackData.Kind.KICK
-	kick.amount = 1
-	var card: CardData = BF.strike(&"shove", 2, 3.0, 1)
-	card.drawbacks = [kick]
-	var b: Battle = _battle([card])
-	var u: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(1, 0))
-	var behind: Unit = b.spawn_monster(BF.enemy(30), Vector2i(-1, 0))
-	_play(b, &"shove", m.id)
-	assert_eq(u.hex, Vector2i(0, 0), "blocked by the monster behind")
-	assert_eq(behind.hp, 29, "Bump 1")
-	assert_eq(_hit(b, behind).source_card, &"shove")
-	assert_eq(_stat(b, &"shove"), [3, 0], "2 from the hit, 1 from the Kick's Bump")

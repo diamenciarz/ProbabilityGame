@@ -470,9 +470,6 @@ func _card_entry(card: CardData) -> CodexEntry:
 	else:
 		var pct: int = rules.answer_cooldown_percent if rules != null else 50
 		e.rules.append("Answers: can %s an intent. When it takes a live intent off a hero, its slot locks for %d%% of the cooldown." % [", ".join(answers), pct])
-	if card.group == CardData.Group.ARTS or card.group == CardData.Group.CALLS:
-		var window: float = rules.volley_window_seconds if rules != null else 1.5
-		e.rules.append("Volley: can join a Volley (your Arts and Calls hitting a shared unit within %s s)." % _num(window))
 	if owner != null:
 		e.sort_class = owner.display_name
 	for c: ClassData in owners_of(card.id):
@@ -488,9 +485,6 @@ func _card_entry(card: CardData) -> CodexEntry:
 		e.add_link("Statuses", "status/" + sid)
 	for co: ComboData in combos_for_elements(els):
 		e.add_link("Related combos", "combo/" + co.id)
-	if card.upgrade != null:
-		e.add_link("Upgrade", "card/" + card.upgrade.id)
-		e.rules.append("Workshop upgrade: %s." % card.upgrade.display_name)
 	return e
 
 
@@ -927,20 +921,12 @@ func effect_text(fx: EffectData) -> String:
 ## A drawback keyword with its rule and when it costs nothing (core rules 5.8).
 static func drawback_text(d: DrawbackData) -> String:
 	match d.kind:
-		DrawbackData.Kind.SPOIL:
-			return "Spoil %d. After the sockets are filled, your %d oldest Tray faces are discarded. Free when the Tray is empty or they expire within 2 s." % [d.amount, d.amount]
-		DrawbackData.Kind.JAM:
-			return "Jam %d. The next slot to the right cannot be played for %d s. Free when it is already locked that long." % [d.amount, d.amount]
 		DrawbackData.Kind.ENRAGE:
 			return "Enrage. If the target is alive at the next Bell, its next intent deals +%d. Free when it dies or its intent is answered first." % d.amount
 		DrawbackData.Kind.RECOIL:
 			return "Recoil %d. After the card resolves you take %d damage; Ward and Rind absorb it. Free when Ward you would lose at the Bell covers it." % [d.amount, d.amount]
-		DrawbackData.Kind.EXHAUST:
-			return "Exhaust. Your %s die sits out the class group's next roll. Never free." % String(d.element).capitalize()
 		DrawbackData.Kind.CORRUPTION:
 			return "Corruption +%d. Your Corruption gauge rises by %d. Free when the gauge has room." % [d.amount, d.amount]
-		DrawbackData.Kind.KICK:
-			return "Kick %d. After the card resolves you are pushed %d hex%s directly away from the target. Free when the hexes behind you are clear of telegraphs, canal and walls." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
 		DrawbackData.Kind.BACKFIRE:
 			var secs: float = d.fuse_seconds if d.fuse_seconds > 0.0 else 3.0
 			return "Backfire %d. %.1f s after the play, you and every adjacent unit take %d damage, allies included." % [d.amount, secs, d.amount]
@@ -1037,8 +1023,6 @@ func intent_text(i: IntentData) -> String:
 		t += ", placed within %d" % i.marked_range
 	if i.centre_on_hero:
 		t += ", centred on a hero"
-	if i.dread:
-		t += ", Dread"
 	if i.offsets.is_empty():
 		t = "Quiet"
 	if i.pull > 0:

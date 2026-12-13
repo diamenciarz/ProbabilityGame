@@ -9,21 +9,6 @@ static func rules() -> RulesData:
 	return (load(RULES_PATH) as RulesData).duplicate() as RulesData
 
 
-## Rules with the values of mechanics the design has dropped (Volley, Duet,
-## Chilled, the Answer main bonus, Dread on the Leviathan Surge) switched back on, for tests of the
-## code that still runs them until that code is removed.
-static func legacy_rules() -> RulesData:
-	var r: RulesData = rules()
-	r.volley_percents = PackedInt32Array([100, 125, 175])
-	r.duet_bonus = 2
-	r.unanswered_chill_bells = 1
-	r.answer_main_bonus = 1
-	if r.surge_intent != null:
-		r.surge_intent = r.surge_intent.duplicate() as IntentData
-		r.surge_intent.dread = true
-	return r
-
-
 static func arena(radius: int = 4) -> ArenaData:
 	var a: ArenaData = ArenaData.new()
 	a.radius = radius

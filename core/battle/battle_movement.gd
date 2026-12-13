@@ -38,44 +38,24 @@ func _cmd_step(u: Unit, cmd: BattleCommand) -> void:
 	battle._dice._start_cooldown(u, g, battle.rules.step_cooldown_seconds)
 
 ## Drawback keywords paid as the card is played (core rules 5.8). `slot` is
-## the played card's slot, or -1 for a Move (its Jam falls on the first slot).
-## Recoil and Kick wait until the card has resolved (_apply_drawbacks_after).
+## the played card's slot, or -1 for a Move.
+## Recoil waits until the card has resolved (_apply_drawbacks_after).
 func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Array[Unit] = [], force: bool = false) -> void:
 	var h: HeroState = u.hero
 	for d: DrawbackData in list:
 		if not force and (d.fuse_seconds > 0.0 or d.kind == DrawbackData.Kind.BACKFIRE):
 			continue
 		match d.kind:
-			DrawbackData.Kind.SPOIL:
-				for k: int in mini(d.amount, h.tray.size()):
-					var old: Face = h.tray.pop_front()
-					h.spoiled += 1
-					battle._dice._note_face_left(u, old)
-					battle._emit(battle.T.FACE_DISCARDED, u.id, -1, old.uid, &"spoil")
-			DrawbackData.Kind.JAM:
-				var n: int = h.hand.slots.size()
-				if n == 0:
-					continue
-				var j: int = (slot + 1) % n
-				var ticks: int = battle.rules.seconds_to_ticks(float(d.amount))
-				var gs: GroupState = h.hand.clocks[j]
-				h.jams += 1
-				if gs.lock_at_least(ticks, battle.tick):
-					battle._emit(battle.T.SLOT_JAMMED, u.id, -1, j, gs.id, str(ticks))
 			DrawbackData.Kind.ENRAGE:
 				for t: Unit in targets:
 					if t.team == Unit.Team.MONSTERS and t.on_board():
 						t.enrage += d.amount
 						battle._emit(battle.T.ENRAGED, u.id, t.id, d.amount)
-			DrawbackData.Kind.EXHAUST:
-				h.group(&"class_dice").exhausted.append(d.element)
-				battle._emit(battle.T.DIE_EXHAUSTED, u.id, -1, 0, d.element)
 			DrawbackData.Kind.CORRUPTION:
 				battle._gain_gauge(u, d.amount)
 
-## Recoil and Kick, paid once the card has resolved (core rules 5.8). Kick
-## pushes the player along `kick_dir` (-1: nothing to be kicked away from).
-func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], kick_dir: int, force: bool = false) -> void:
+## Recoil, paid once the card has resolved (core rules 5.8).
+func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], force: bool = false) -> void:
 	for d: DrawbackData in list:
 		if not u.on_board():
 			return
@@ -84,26 +64,6 @@ func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], kick_dir: int, f
 		match d.kind:
 			DrawbackData.Kind.RECOIL:
 				battle._deal_damage(null, u, d.amount, -1, false, &"recoil")
-			DrawbackData.Kind.KICK:
-				if kick_dir >= 0:
-					battle._emit(battle.T.KICKED, u.id, -1, d.amount)
-					battle._push(u, kick_dir, d.amount, u.id)
-
-## Direction a Kick pushes the player: straight back from a line card's
-## direction, or away from the unit or hex it was aimed at. -1 for a card
-## with nothing to be kicked away from (self, radius).
-func _kick_direction(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[Unit]) -> int:
-	match card.target:
-		CardData.Target.LINE:
-			return posmod(ctx.direction + 3, 6)
-		CardData.Target.UNIT, CardData.Target.ALLY_OR_SELF:
-			if not targets.is_empty() and targets[0] != u:
-				var from: Vector2i = ctx.lunge_to if ctx.lunge else u.hex
-				return HexCoord.direction_between(targets[0].hex, from)
-		CardData.Target.EMPTY_HEX, CardData.Target.HEX:
-			if ctx.hex != u.hex:
-				return HexCoord.direction_between(ctx.hex, u.hex)
-	return -1
 
 ## Plans the class Move in `cmd` (core rules 3.1). Pure: changes no state.
 ## `paid_by` is a tapped Motion face.
@@ -136,10 +96,6 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		if c.dest == cmd.target_hex:
 			p.choice = c
 			break
-	var held: Dictionary[Vector2i, bool] = battle._intents.grip_hexes(u)
-	if p.choice != null and not held.is_empty() and not held.has(p.choice.dest):
-		p.error = "gripped by Dread"
-		return p
 	if p.choice == null:
 		p.error = "out of range"
 		if md.verb == MoveData.Verb.GLIDE and battle._movement._move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):
@@ -308,8 +264,8 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 			if other.bells_left == 0:
 				battle._spawning._expire_summon(other)
 
-## A Move that hits counts as a hero's card hit (core rules 3.1): Duet
-## applies and allies take the friendly share.
+## A Move that hits counts as a hero's card hit (core rules 3.1):
+## allies take the friendly share.
 func _move_hit(u: Unit, md: MoveData, v: Unit, dmg: int, ctx: Battle.PlayContext) -> void:
 	if battle.parries(u, v):
 		# Riposte (core rules 6.5): a Move that hits it is parried too.

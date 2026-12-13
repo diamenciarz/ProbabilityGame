@@ -70,7 +70,7 @@ func test_chime_is_short_and_not_the_toll_or_a_dice_sound() -> void:
 	assert_not_null(chime)
 	assert_lt(chime.get_length(), 0.4, "under 0.4 s")
 	assert_gt(chime.get_length(), 0.15, "long enough to ring")
-	for other: String in ["bell_toll", "dice_tumble", "dice_land", "dice_roll", "dice/brass_land_1", "volley_x2", "feel/answer_stamp"]:
+	for other: String in ["bell_toll", "dice_tumble", "dice_land", "dice_roll", "dice/brass_land_1", "feel/answer_stamp"]:
 		var s: AudioStreamWAV = AssetLookup.sfx(other) as AudioStreamWAV
 		assert_not_null(s, other)
 		assert_ne(s.data, chime.data, "%s is a different sound" % other)
@@ -148,15 +148,14 @@ func test_without_a_board_the_event_only_plays_the_sound() -> void:
 
 # --- The eligible-card glow ----------------------------------------------------
 
-func _dread() -> IntentData:
+func _flower() -> IntentData:
 	var i: IntentData = BF.intent(FLOWER, 1, IntentData.Speed.SLOW, IntentData.Anchor.MARKED, 3)
-	i.id = &"test_dread"
-	i.dread = true
+	i.id = &"test_flower"
 	i.centre_on_hero = true
 	return i
 
 
-## A hud over a fight whose hero holds a strike and whose Dread flower covers
+## A hud over a fight whose hero holds a strike and whose flower covers
 ## hex (1, 0), where a monster stands.
 func _hud() -> Array:
 	var card: CardData = BF.strike(&"strike", 4, 3.0, 3)
@@ -165,7 +164,7 @@ func _hud() -> Array:
 	var keeps: Array[CardData] = [card]
 	var classes: Array[ClassData] = [BF.hero_class(keeps)]
 	var b: Battle = BF.make(classes, 1, BF.arena(6), rules)
-	b.spawn_monster(BF.enemy(40, _dread()), Vector2i(0, 2))
+	b.spawn_monster(BF.enemy(40, _flower()), Vector2i(0, 2))
 	b.spawn_monster(BF.enemy(30), Vector2i(1, 0))
 	BF.advance_to(b, 1)
 	var host: Control = Control.new()

@@ -219,7 +219,6 @@ func test_shepherds_crook() -> void:
 	assert_eq(u.hex, Vector2i(0, 5), "swapped with the lamb")
 	assert_eq(lamb.hex, Vector2i(0, 0))
 	assert_eq(lamb.bells_left, bells - 1, "the lamb loses 1 Bell")
-	assert_eq(u.hero.spoiled, 0)
 	# No lamb in reach: a 1-hex step.
 	lamb.alive = false
 	b.board.remove(lamb)
@@ -231,7 +230,6 @@ func test_shepherds_crook() -> void:
 	assert_eq(_rejected(b), "out of range")
 	_move(b, Vector2i(0, 4))
 	assert_eq(u.hex, Vector2i(0, 4))
-	assert_eq(u.hero.spoiled, 0, "no face is discarded")
 
 
 func test_hedged_leap() -> void:

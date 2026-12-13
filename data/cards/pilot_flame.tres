@@ -13,7 +13,7 @@ bonus_bells = 1
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("4_x")
-kind = 3
+kind = 1
 amount = 1
 
 [resource]

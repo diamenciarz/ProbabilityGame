@@ -7,26 +7,22 @@ script = ExtResource("1_feel")
 hitstop_ms = Dictionary[StringName, int]({
 &"boss_phase": 80,
 &"combo": 60,
-&"dread_hit": 80,
 &"hit_heavy": 50,
 &"hit_light": 0,
 &"hit_medium": 30,
 &"jackpot": 80,
 &"kill_elite": 80,
-&"kill_standard": 40,
-&"volley_late": 60
+&"kill_standard": 40
 })
 hitstop_freezes = Dictionary[StringName, int]({
 &"boss_phase": 1,
 &"combo": 1,
-&"dread_hit": 1,
 &"hit_heavy": 2,
 &"hit_light": 0,
 &"hit_medium": 1,
 &"jackpot": 3,
 &"kill_elite": 2,
-&"kill_standard": 1,
-&"volley_late": 2
+&"kill_standard": 1
 })
 hitstop_cap_ms = 80
 hitstop_window_ms = 500
@@ -81,37 +77,28 @@ pop_sizes = Dictionary[StringName, int]({
 &"answer": 48,
 &"combo": 48,
 &"doubles": 30,
-&"duet": 30,
 &"jackpot": 56,
 &"overheat": 52,
 &"tide_turned": 44,
-&"turnabout": 40,
-&"volley_x2": 40,
-&"volley_x3": 52
+&"turnabout": 40
 })
 pop_life_ms = Dictionary[StringName, int]({
 &"answer": 600,
 &"combo": 900,
 &"doubles": 700,
-&"duet": 700,
 &"jackpot": 1200,
 &"overheat": 900,
 &"tide_turned": 1000,
-&"turnabout": 900,
-&"volley_x2": 0,
-&"volley_x3": 0
+&"turnabout": 900
 })
 pop_hitstop_ms = Dictionary[StringName, int]({
 &"answer": 0,
 &"combo": 60,
 &"doubles": 0,
-&"duet": 0,
 &"jackpot": 80,
 &"overheat": 50,
 &"tide_turned": 0,
-&"turnabout": 0,
-&"volley_x2": 0,
-&"volley_x3": 60
+&"turnabout": 0
 })
 pop_peak_scale = 1.3
 chain_window_ms = 1500
@@ -153,12 +140,8 @@ repeat_block_ms = 50
 repeat_window_ms = 250
 repeat_step_db = 1.5
 repeat_pitch_cents = 50.0
-dread_music_duck_db = 6.0
-dread_music_duck_ms = 500
 sound_layers = Dictionary[String, int]({
 "bell_toll": 1,
-"dread/stagger": 1,
-"dread_warn": 1,
 "enemy_telegraph_warn": 1,
 "enemy_death": 3,
 "enemy_strike": 3,
@@ -166,7 +149,6 @@ sound_layers = Dictionary[String, int]({
 "guards/riposte_parry": 3,
 "guards/riposte_raise": 3,
 "hero_hurt": 3,
-"dread_impact": 3,
 "bosses/old_gloam_clapper_swing": 3,
 "bosses/old_gloam_toll_ring": 3,
 "bosses/old_gloam_undertoll": 1,

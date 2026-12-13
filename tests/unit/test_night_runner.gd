@@ -9,13 +9,11 @@ func test_patch_up_when_a_hero_is_below_the_line() -> void:
 	assert_false(NightRunner.wants_patch_up([10], [40], 0), "0 never patches")
 
 
-func test_fight_nodes_skip_the_workshop_and_end_on_the_boss() -> void:
+func test_fight_nodes_end_on_the_boss() -> void:
 	var content: NightContent = NightContent.load_night()
 	var nodes: Array[int] = NightRunner.fight_nodes(content)
 	assert_eq(nodes.size(), 4, "three fights and Old Gloam")
 	var map_nodes: Array[MapNodeData] = content.night.map.nodes
-	for n: int in nodes:
-		assert_ne(map_nodes[n].kind, MapNodeData.Kind.WORKSHOP)
 	assert_eq(map_nodes[nodes[nodes.size() - 1]].kind, MapNodeData.Kind.BOSS)
 
 

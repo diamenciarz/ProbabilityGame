@@ -27,13 +27,6 @@ arena = ExtResource("4_brew")
 tide_ids = PackedStringArray("2a", "2b")
 blurb = "A canal across the middle with one bridge and two Wellsprings."
 
-[sub_resource type="Resource" id="chandlery"]
-script = ExtResource("1_node")
-id = &"chandlery"
-display_name = "The Chandlery"
-kind = 1
-blurb = "Remove one card or upgrade one card. Night 1's only workshop."
-
 [sub_resource type="Resource" id="lock"]
 script = ExtResource("1_node")
 id = &"tallow_lock"
@@ -48,7 +41,7 @@ blurb = "Lock gates as walls, a dry basin, and a one-hex lane by the lock-house.
 script = ExtResource("1_node")
 id = &"sunken_steps"
 display_name = "The Sunken Steps"
-kind = 2
+kind = 1
 building = "the Chapel of the Bell"
 threat_percent = 50
 arena = ExtResource("6_sunken")
@@ -59,5 +52,5 @@ blurb = "A round canal basin. Every basin hex sits beside a street step."
 script = ExtResource("7_map")
 id = &"tallow_reach"
 display_name = "The Tallow Reach"
-summary = "The old candle-makers' canal. The route is fixed: Lamp Quay, Brewer's Steps, the Chandlery, Tallow Lock, the Sunken Steps."
-nodes = Array[ExtResource("1_node")]([SubResource("quay"), SubResource("brew"), SubResource("chandlery"), SubResource("lock"), SubResource("sunken")])
+summary = "The old candle-makers' canal. The route is fixed: Lamp Quay, Brewer's Steps, Tallow Lock, the Sunken Steps."
+nodes = Array[ExtResource("1_node")]([SubResource("quay"), SubResource("brew"), SubResource("lock"), SubResource("sunken")])

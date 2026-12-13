@@ -10,7 +10,7 @@ extends RefCounted
 
 ## Ticks of aim time. Set in _init from the rules and SimClock, never a fixed Hz.
 var aim_ticks: int = 0
-## Play policies: batch (core rules 16.3, holds cards for Volleys), keep1
+## Play policies: batch (core rules 16.3, holds cards for a batch), keep1
 ## (plays freely but keeps ready cards for Answers), asap (plays every card
 ## the moment it is ready).
 const MODES: PackedStringArray = ["batch", "keep1", "asap"]
@@ -24,18 +24,11 @@ var drawback_wait_ticks: int = 0
 ## batch: "hero id:card id" -> tick the bot first held that card back
 ## because its drawback would cost something.
 var _drawback_held: Dictionary[String, int] = {}
-## Hero id -> tick the hero started hushing in Dread (paced play). A hero
-## that has hushed for hush_limit_ticks strikes anyway (a Dread that keeps
-## re-centring on it would otherwise silence it for good).
-var _hush_since: Dictionary[int, int] = {}
-var _hush_last: Dictionary[int, int] = {}
 ## Stall breaker: total monster HP last seen and the tick it last fell. When
-## it has not fallen for stall_ticks, heroes close in through danger (a
-## Dread that re-centres on a hero can otherwise keep it at bay for good).
+## it has not fallen for stall_ticks, heroes close in through danger.
 var _foe_hp: int = -1
 var _progress_tick: int = 0
 var stall_ticks: int = 0
-var hush_limit_ticks: int = 0
 ## batch: hero id -> tick a ready damage card was first seen held
 var _dmg_held_since: Dictionary[int, int] = {}
 
@@ -50,7 +43,6 @@ func _init(rules: RulesData, p_mode: String = "batch") -> void:
 	aim_ticks = clock.seconds_to_ticks(rules.bot_aim_seconds)
 	batch_ticks = clock.seconds_to_ticks(rules.bot_batch_telegraph_seconds)
 	drawback_wait_ticks = clock.seconds_to_ticks(rules.bot_drawback_wait_seconds)
-	hush_limit_ticks = clock.seconds_to_ticks(rules.bell_seconds * 2.0)
 	stall_ticks = clock.seconds_to_ticks(rules.bell_seconds * 4.0)
 
 
@@ -77,7 +69,7 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 		_decide_hero(battle, u, danger, out)
 		# A bag does not reload until its faces leave the tray. Tap a leftover
 		# Ward the planned cards did not take. Motion is left for a real
-		# step: walking just to free the bag pulls the hero out of a Volley.
+		# step: walking just to free the bag pulls the hero out of position.
 		_free_held_bags(battle, u, out)
 	return out
 
@@ -91,7 +83,7 @@ func _bag_holding(u: Unit) -> bool:
 
 ## Tap a Ward that is still holding a bag after this tick's cards. A pip
 ## stays for a socket. Motion stays for a real step: spending it only to
-## free the bag walks the hero out of a Volley.
+## free the bag walks the hero out of position.
 func _free_held_bags(b: Battle, u: Unit, out: Array[BattleCommand]) -> void:
 	if not _bag_holding(u):
 		return
@@ -182,42 +174,24 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 
 
 ## Ward against what lands before the next Bell (Ward is removed at every
-## Bell, so earlier Ward is wasted). Against a Dread intent the bot braces
-## up to the brace Ward (core rules 6.4): the batch bot plays a Ward card
-## first, every bot taps Ward faces. Returns true if it played a card.
+## Bell, so earlier Ward is wasted). Every bot taps a Ward face. Returns
+## true if it played a card.
 func _brace(b: Battle, u: Unit, out: Array[BattleCommand]) -> bool:
 	var h: HeroState = u.hero
 	var landing: bool = false
-	var dread: bool = false
 	for it: Intent in b.intents:
 		if not b.hostile(it) or b.tick - it.declared_tick < aim_ticks:
 			continue
 		if b.intent_due_tick(it) - b.tick > b.bell_ticks or not b.intent_hexes(it).has(u.hex):
 			continue
 		landing = true
-		dread = dread or it.data.dread
 	if not landing:
 		return false
-	var want: int = b.rules.brace_ward if dread else 1
-	if u.ward >= want:
+	if u.ward >= 1:
 		return false
-	if dread and mode != "asap":
-		for card: CardData in h.hand.playable():
-			if _ward_card(card) and b.can_play(u, card):
-				out.append(BattleCommand.play(b.tick, u.id, card.id, u.id))
-				return true
 	var ward_face: Face = _face_of(h, Face.Kind.WARD)
 	if ward_face != null:
 		out.append(BattleCommand.tap(b.tick, u.id, ward_face.uid))
-	return false
-
-
-func _ward_card(card: CardData) -> bool:
-	if card.target != CardData.Target.SELF:
-		return false
-	for e: EffectData in card.effects:
-		if e.kind == EffectData.Kind.WARD and e.on_self:
-			return true
 	return false
 
 
@@ -364,7 +338,7 @@ func _any_in_reach(b: Battle, u: Unit, reach: int = 2) -> bool:
 ## 1. a card that would Answer a live intent on a hero; 2. a card into an
 ## opening (an Exposed target); 3. otherwise hold Arts and Calls until
 ## batch_cards are ready or a telegraph on the hero is about to land, then
-## fire them together as a Volley on one shared target (cards that cannot
+## fire them together on one shared target (cards that cannot
 ## reach it follow after). Rites are played as soon as they are drawn unless
 ## the same Rite is already running.
 func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
@@ -372,11 +346,10 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	if mode != "batch":
 		return cmds
 	# Answer (core rules 5.3): while the bot holds for the batch and a seen
-	# telegraph is about to land, the held cards go into it as a Volley: the
-	# others on the answered monster, the Answer cards last so the Volley
-	# percent lifts their bonus too. A lone damage Answer waits for company.
+	# telegraph is about to land, the held cards go into it together: the
+	# others on the answered monster, the Answer cards last. A lone damage Answer waits for company.
 	# A shield or other answer with no damage is played at once, so it still
-	# lands inside the telegraph. A Volley that fires anyway keeps its own
+	# lands inside the telegraph. A batch that fires anyway keeps its own
 	# shared target.
 	var answers: Array[BattleCommand] = _answer_plays(b, u, true)
 	if not answers.is_empty() and (cmds.is_empty() or _telegraph_landing(b, u)):
@@ -390,11 +363,11 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 			else:
 				rest.append(c)
 		rest.append_array(_join_answer(b, u, answers, rest))
-		var volley: Array[BattleCommand] = _retarget(b, u, _answer_focus(b, u, answers), rest)
-		volley.append_array(answers)
-		if volley.size() >= 2 or not _has_damage(u, answers):
+		var batch: Array[BattleCommand] = _retarget(b, u, _answer_focus(b, u, answers), rest)
+		batch.append_array(answers)
+		if batch.size() >= 2 or not _has_damage(u, answers):
 			_dmg_held_since.erase(u.id)
-			return volley
+			return batch
 	if not cmds.is_empty():
 		var utility_only: bool = true
 		for c: BattleCommand in cmds:
@@ -435,19 +408,16 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 
 ## batch: plays for every ready Arts or Calls card that would Answer
 ## (core rules 5.3, Battle.answer_eligible), each aimed into a hex of a live
-## enemy telegraph the bot has had aim time to see. Empty while hushing in
-## a Dread the hero can still leave, and for Ward cards kept for bracing.
+## enemy telegraph the bot has had aim time to see.
 func _answer_plays(b: Battle, u: Unit, landing_only: bool = false) -> Array[BattleCommand]:
 	var out: Array[BattleCommand] = []
-	if b.rules.answer_main_bonus <= 0 or _can_leave_dread(b, u):
+	if b.rules.answer_main_bonus <= 0:
 		return out
 	var covered: Dictionary[Vector2i, bool] = _seen_telegraph_hexes(b, landing_only)
 	if covered.is_empty():
 		return out
 	for card: CardData in u.hero.hand.playable():
 		if card.group == CardData.Group.RITES or _special(card) or not b.can_play(u, card):
-			continue
-		if _ward_card(card) and _dread_threat(b):
 			continue
 		if not b.answer_eligible(u, card):
 			continue
@@ -532,7 +502,7 @@ func _answer_focus(b: Battle, u: Unit, answers: Array[BattleCommand]) -> Unit:
 
 
 ## Unit-target plays aimed at focus when they can reach it, so they share
-## the Answer's target for the Volley.
+## the Answer's target for the batch.
 func _retarget(b: Battle, u: Unit, focus: Unit, cmds: Array[BattleCommand]) -> Array[BattleCommand]:
 	if focus == null:
 		return cmds
@@ -600,23 +570,10 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var hand: CardHand = u.hero.hand
 	var threats: Dictionary[int, bool] = _threatening_monsters(b)
 	var ready: Array[CardData] = []
-	## Drawback cards held back by rule 5; they still join a Volley.
+	## Drawback cards held back by rule 5; they still join a batch.
 	var held: Array[CardData] = []
-	# Paced play (core rules 6.4): while standing in a Dread area that the
-	# hero's Move can still leave before it lands, play no card (any card
-	# would grip the hero); move out first.
-	var hush: bool = mode != "asap" and _can_leave_dread(b, u)
-	if hush:
-		# A gap of over a Bell without hushing starts a new count.
-		if not _hush_since.has(u.id) or b.tick - _hush_last.get(u.id, b.tick) > hush_limit_ticks / 2:
-			_hush_since[u.id] = b.tick
-		_hush_last[u.id] = b.tick
-		if b.tick - _hush_since[u.id] > hush_limit_ticks:
-			hush = false
 	for card: CardData in hand.playable():
 		if not b.can_play(u, card):
-			continue
-		if hush:
 			continue
 		if card.group == CardData.Group.RITES:
 			if _rite_running(u, card):
@@ -624,7 +581,7 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 			if _special(card):
 				var sp: Array = _special_plan(b, u, card)
 				# Flocking is timed: play it at once when a lamb or ally
-				# stands in a live telegraph, Jam included.
+				# stands in a live telegraph.
 				if not sp.is_empty() and (_flock_urgent(b, u, card) or _drawback_ok(b, u, card, sp[1])):
 					return [sp[1]]
 				continue
@@ -636,10 +593,6 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 			var rite_plan: Array = _plan(b, u, card)
 			if not rite_plan.is_empty() and _drawback_ok(b, u, card, rite_plan[1]):
 				return [rite_plan[1]]
-			continue
-		if mode != "asap" and _ward_card(card) and _dread_threat(b):
-			# Ward cards wait in hand to Brace against Dread (_brace)
-			# while a monster that can cast Dread is on the board.
 			continue
 		if mode == "batch" and not card.drawbacks.is_empty():
 			var dp: Array = _plan(b, u, card)
@@ -677,8 +630,6 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 		elif bonus == 0 and plan[0] > best_kept_score:
 			best_kept_score = plan[0]
 			best_kept = plan[1]
-	if hush:
-		return []
 	if best != null:
 		return [best]
 	if mode == "keep1":
@@ -691,7 +642,7 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	if ready.size() < batch_cards and hand.locked_count() > 0 and not _telegraph_landing(b, u):
 		return []
 	ready.append_array(held)
-	return _volley(b, u, ready)
+	return _fire_batch(b, u, ready)
 
 
 ## batch play rule 5 (core rules 16.3): play a drawback card only when every
@@ -752,7 +703,7 @@ func _shield_answers(b: Battle, u: Unit, card: CardData, cmd: BattleCommand) -> 
 	return _seen_telegraph_hexes(b).has(v.hex)
 
 
-## Damage of every ready Arts and Calls card together (a Volley's base).
+## Damage of every ready Arts and Calls card together (a batch's base).
 func _ready_damage(u: Unit) -> int:
 	var total: int = 0
 	for c: CardData in u.hero.hand.playable():
@@ -774,42 +725,6 @@ func _rite_running(u: Unit, card: CardData) -> bool:
 	return false
 
 
-## True if `u` stands in a Dread area and their Move (or a Motion face) can
-## take them out of every Dread hex before the first of those intents lands.
-## True while a monster on the board can cast a Dread intent.
-func _dread_threat(b: Battle) -> bool:
-	for m: Unit in b.monsters():
-		var e: EnemyData = m.enemy
-		if e == null:
-			continue
-		for d: IntentData in [e.intent, e.alternate_intent, e.snap_intent]:
-			if d != null and d.dread:
-				return true
-	return false
-
-
-func _can_leave_dread(b: Battle, u: Unit) -> bool:
-	var dreads: Array[Intent] = b.dread_on(u)
-	if dreads.is_empty():
-		return false
-	var due: int = 1000000000
-	var bad: Dictionary[Vector2i, bool] = {}
-	for it: Intent in dreads:
-		due = mini(due, b.intent_due_tick(it))
-		for hx: Vector2i in b.intent_hexes(it):
-			bad[hx] = true
-	var motion: Face = _face_of(u.hero, Face.Kind.MOTION)
-	var opt: MoveOption = b.move_option(u, motion.uid if motion != null else -1)
-	if not opt.reason.is_empty() and opt.reason != "cooldown":
-		return false
-	if opt.reason == "cooldown" and u.hero.group(&"move").remaining / GroupState.SCALE >= due - b.tick:
-		return false
-	for h: Vector2i in opt.destinations:
-		if not bad.has(h):
-			return true
-	return false
-
-
 ## True if a live intent covering the hero lands within the batch time.
 func _telegraph_landing(b: Battle, u: Unit) -> bool:
 	for it: Intent in b.intents:
@@ -823,9 +738,8 @@ func _telegraph_landing(b: Battle, u: Unit) -> bool:
 
 
 ## Fires every ready card: first those that hit the monster most of them
-## can reach (weakest first, so the biggest hits get the biggest Volley
-## percent), then the rest.
-func _volley(b: Battle, u: Unit, ready: Array[CardData]) -> Array[BattleCommand]:
+## can reach (weakest first), then the rest.
+func _fire_batch(b: Battle, u: Unit, ready: Array[CardData]) -> Array[BattleCommand]:
 	var plans: Array[Array] = []
 	var counts: Dictionary[int, int] = {}
 	for card: CardData in ready:

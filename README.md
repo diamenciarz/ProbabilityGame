@@ -52,7 +52,7 @@ The main scene `scenes/main.tscn` opens the title screen.
 
 ## Play the slice
 
-One standard fight, solo, as the Stoker or the Kitchen Witch: **Title > Play > Standard fight > pick a class > Confirm**. Win or lose, the result screen shows the time, HP lost, cards played and Volleys, and **Back to menu** returns to the title.
+One standard fight, solo, as the Stoker or the Kitchen Witch: **Title > Play > Standard fight > pick a class > Confirm**. Win or lose, the result screen shows the time, HP lost, cards played, and **Back to menu** returns to the title.
 
 Two ways to play:
 
@@ -92,13 +92,13 @@ The fight rules come from `core/` (the same code as the simulator), so the slice
 
 **Kitchen Witch**
 
-- Built as written: Larder (8-face Tray), Butter Glide and butter, Ladle Lob (including the single-card combo), Simmer's cauldron, Three-Course Supper, Spoil and Jam.
+- Built as written: Larder (8-face Tray), Butter Glide and butter, Ladle Lob (including the single-card combo), Simmer's cauldron and Three-Course Supper.
 
 **Both classes and the fight**
 
-- **Dread, Stagger, Brace, Riposte and Barnacle** are live. A Dread intent Staggers a hero who is not Braced.
+- **Riposte and Barnacle** guards are live.
 - **Drawbacks** are all in the core, and the aiming preview shows what each would cost before you commit (core rules 5.8).
-- **Enemies**: the Bell-Jar Abbess uses a Slow Dread flower and Riposte after her Snap; the Dredger uses Dread Undertow and Barnacle 4; the Drowned Citizen uses Riposte when no hero is in reach; the Lamprey uses Barnacle 3.
+- **Enemies**: the Bell-Jar Abbess uses a Slow flower and Riposte after her Snap; the Dredger uses a Slow Undertow and Barnacle 4; the Drowned Citizen uses Riposte when no hero is in reach; the Lamprey uses Barnacle 3.
 - **Sockets** are filled by the core's auto-fill rule (core rules 5.3); the faces a card will use are ringed in the Tray while you aim. Picking faces by hand is not in the slice.
 
 ## Run the tests

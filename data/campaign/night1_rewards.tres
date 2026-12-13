@@ -8,14 +8,10 @@
 [sub_resource type="Resource" id="b1"]
 script = ExtResource("1_band")
 after_fight = 1
-cards = true
-card_choices = 3
 
 [sub_resource type="Resource" id="b2"]
 script = ExtResource("1_band")
 after_fight = 2
-cards = true
-card_choices = 3
 dice = true
 dice_choices = 2
 etchings = true
@@ -24,8 +20,6 @@ etching_choices = 2
 [sub_resource type="Resource" id="b3"]
 script = ExtResource("1_band")
 after_fight = 3
-cards = true
-card_choices = 3
 dice = true
 dice_choices = 2
 etchings = true
@@ -71,14 +65,6 @@ remove_faces = PackedStringArray("2")
 add_face = "motion"
 allowed_dice = PackedStringArray("cog_d4", "brass_d6")
 
-[sub_resource type="Resource" id="metronome"]
-script = ExtResource("2_relic")
-id = &"brass_metronome"
-display_name = "Brass Metronome"
-flavour = "A ringer's practice metronome, still ticking."
-effect = &"volley_window_seconds"
-seconds = 2.0
-
 [sub_resource type="Resource" id="salt"]
 script = ExtResource("2_relic")
 id = &"salt_pouch"
@@ -111,18 +97,9 @@ flavour = "A wooden wedge from the Tallow Lock gates."
 effect = &"bump_bonus"
 amount = 1
 
-[sub_resource type="Resource" id="tin"]
-script = ExtResource("2_relic")
-id = &"mess_tin"
-display_name = "Mess Tin"
-flavour = "Dented from a hundred shared suppers."
-effect = &"duet_bonus"
-amount = 3
-party_only = true
-
 [resource]
 script = ExtResource("4_pool")
 id = &"night1_rewards"
 bands = Array[ExtResource("1_band")]([SubResource("b1"), SubResource("b2"), SubResource("b3")])
-relics = Array[ExtResource("2_relic")]([SubResource("metronome"), SubResource("salt"), SubResource("coin"), SubResource("cup"), SubResource("wedge"), SubResource("tin")])
+relics = Array[ExtResource("2_relic")]([SubResource("salt"), SubResource("coin"), SubResource("cup"), SubResource("wedge")])
 etchings = Array[ExtResource("3_etch")]([SubResource("rivet"), SubResource("ink"), SubResource("ward"), SubResource("mended"), SubResource("notch")])

@@ -33,7 +33,6 @@ const SCREENS: Dictionary = {
 	&"fight": "res://ui/screens/fight_screen.gd",
 	&"fight_result": "res://ui/screens/fight_result_screen.gd",
 	&"reward_pick": "res://ui/screens/reward_pick_screen.gd",
-	&"workshop": "res://ui/screens/workshop_screen.gd",
 	&"night_summary": "res://ui/screens/night_summary_screen.gd",
 	&"pause_menu": "res://ui/screens/pause_menu_screen.gd",
 	&"settings": "res://ui/screens/settings_screen.gd",

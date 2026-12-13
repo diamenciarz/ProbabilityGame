@@ -183,8 +183,7 @@ func test_full_night_flow() -> void:
 	_press("Confirm")
 	assert_eq(app.top().name, "deck_view")
 	assert_not_null(app.session.run_deck)
-	# The Workshop schedule below is the campaign one (after fights 2 and 4).
-	app.session.mode = MenuSession.Mode.CAMPAIGN
+		app.session.mode = MenuSession.Mode.CAMPAIGN
 	app.session.fight_seed = 7
 	_press("StartFight")
 	assert_eq(app.top().name, "fight")
@@ -197,13 +196,11 @@ func test_full_night_flow() -> void:
 	_press("Continue")
 	assert_eq(app.top().name, "reward_pick")
 	app.top().call(&"_done")
-	assert_eq(app.top().name, "deck_view", "no Workshop after fight 1")
+	assert_eq(app.top().name, "deck_view")
 	_press("StartFight")
 	_win_fight()
 	_press("Continue")
 	app.top().call(&"_done")
-	assert_eq(app.top().name, "workshop", "Workshop after fight 2")
-	app.pop()
 	assert_eq(app.top().name, "deck_view")
 	_press("StartFight")
 	# A lost fight ends the night.
@@ -229,17 +226,6 @@ func _win_fight() -> void:
 	assert_eq(fight.session.battle.outcome, "win")
 	fight.finish()
 	assert_eq(app.top().name, "fight_result")
-
-
-func test_workshop_blocks_remove_at_minimum() -> void:
-	var stoker: ClassData = app.codex.find_class(&"stoker")
-	app.session.start_lobby("Tester")
-	app.session.run_deck = RunDeck.from_class(stoker, app.rules)
-	while app.session.run_deck.deck.size() > app.rules.deck_min:
-		app.session.run_deck.deck.pop_back()
-	var ws: MenuScreen = app.push(&"workshop")
-	assert_not_null(ws.find_child("RemoveBlocked", true, false))
-	assert_string_contains(str(ws.get(&"remove_blocked_reason")), "minimum")
 
 
 func test_tab_switches_codex_and_settings_tabs() -> void:

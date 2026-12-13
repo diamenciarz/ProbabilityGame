@@ -26,7 +26,6 @@ func _play(b: Battle, id: StringName, target: int = -1, hex: Vector2i = Vector2i
 		if k != null and k.id == id:
 			u.hero.hand.clocks[i].reset(b.tick)
 			u.hero.hand.fill(i, b.rng)
-	u.hero.volley_count = 0
 	var cmd: BattleCommand = BattleCommand.play(0, u.id, id, target, hex, dir)
 	cmd.option = option
 	BF.act(b, cmd)
@@ -338,7 +337,6 @@ func test_high_water_floods_and_drowns() -> void:
 	assert_false(small.alive, "a small monster drowns")
 	assert_eq(big.hp, 27, "canal damage")
 	assert_eq(b.board.cell(big.hex), Board.Cell.STREET, "climbs out")
-	assert_false(u.hero.group(&"class_dice").exhausted.has(&"brine"), "no drawback: no die sits out")
 	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.CANAL)
 	BF.advance_to(b, 3 * b.bell_ticks + 1)

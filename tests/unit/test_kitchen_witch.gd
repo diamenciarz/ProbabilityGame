@@ -178,7 +178,6 @@ func test_simmer_and_supper_have_no_drawback() -> void:
 	var young: Face = b.give_face(u, Face.Kind.PIPS, 5)
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
 	assert_eq(u.hero.tray, [old, young] as Array[Face], "Cheese fills the socket; no face is discarded")
-	assert_eq(u.hero.spoiled, 0)
 	var s: Battle = _battle([_card("three_course_supper")])
 	var w: Unit = s.heroes()[0]
 	var kept: Face = s.give_face(w, Face.Kind.PIPS, 1)
@@ -187,7 +186,6 @@ func test_simmer_and_supper_have_no_drawback() -> void:
 	s.give_face(w, Face.Kind.ESSENCE, 0, &"ferment")
 	BF.act(s, BattleCommand.play(0, w.id, &"three_course_supper"))
 	assert_eq(w.hero.tray, [kept] as Array[Face], "three ingredients spent, nothing else")
-	assert_eq(w.hero.spoiled, 0)
 
 
 # --- Butter Glide (core rules 3.1) --------------------------------------------

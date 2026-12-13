@@ -1,11 +1,11 @@
 class_name NightRunner
 extends RefCounted
-## Plays whole Nights headlessly: every fight node of the Night's map in order
-## (Workshops skipped), the boss last, with hero HP carried between fights by
+## Plays whole Nights headlessly: every fight node of the Night's map in order,
+## the boss last, with hero HP carried between fights by
 ## RunHp. A won fight heals `fight_heal_percent`; at each reward pick before
 ## the last fight the bot takes Patch Up (`patch_up_heal_percent`) instead of a
-## card when any hero is below `patch_below_percent` of max HP after that heal.
-## The bot never drafts, so decks stay the class starter deck.
+## die or relic when any hero is below `patch_below_percent` of max HP after that heal.
+## Decks stay the class starter deck.
 ##
 ## A fight that times out with a hero standing counts as cleared, with HP as it
 ## stood, and is counted in `timeouts`. A loss ends the Night.
@@ -62,13 +62,12 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 	}
 
 
-## The fight nodes of a Night in map order: every node except Workshops.
+## The fight nodes of a Night in map order.
 static func fight_nodes(content: NightContent) -> Array[int]:
 	var out: Array[int] = []
 	var nodes: Array[MapNodeData] = content.night.map.nodes
 	for n: int in nodes.size():
-		if nodes[n].kind != MapNodeData.Kind.WORKSHOP:
-			out.append(n)
+		out.append(n)
 	return out
 
 

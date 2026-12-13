@@ -73,7 +73,6 @@ var sounds: Array[Dictionary] = []
 
 var _hud_layer: Control
 var _world_layer: Node2D
-var _dread_tick: int = -1
 var _last_kill_at: Vector2 = Vector2.ZERO
 var _boss_died: bool = false
 var _flashes: Array[int] = []
@@ -221,23 +220,11 @@ func shake_offset() -> Vector2:
 	return Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).limit_length(1.0) * _shake_amp * decay
 
 
-## Tier 3 camera punch, never while a Dread countdown is on this hero.
+## Tier 3 camera punch.
 func punch() -> void:
-	if reduced_motion or _dread_on_me():
+	if reduced_motion:
 		return
 	_punch_end = now_ms() + tuning.punch_ms
-
-
-func _dread_on_me() -> bool:
-	if battle == null or hero_id < 0:
-		return false
-	var me: Unit = battle.unit(hero_id)
-	if me == null:
-		return false
-	for it: Intent in battle.intents:
-		if it.data.dread and battle.hostile(it) and battle.intent_hexes(it).has(me.hex):
-			return true
-	return false
 
 
 # --- Damage numbers (1.4) -------------------------------------------------------
@@ -302,7 +289,7 @@ func add_number(id: int, amount: int, style: StringName, at: Vector2 = Vector2.Z
 
 
 ## Raises the style of the live number on `id` that changed this instant
-## (a Volley, Duet or combo lands on the same tick as its damage).
+## (a combo lands on the same tick as its damage).
 func upgrade_number(id: int, style: StringName, tint: Color = Color(0, 0, 0, 0)) -> void:
 	_numbers = _drop_stale(_numbers, "label")
 	var now: int = now_ms()
@@ -505,9 +492,6 @@ func play_sound(file: String, mine: bool = true, pitch_semitones: float = 0.0) -
 		for l: int in range(from, 6):
 			_duck_db[l - 1] = maxf(_duck_db[l - 1], d_db)
 			_duck_until[l - 1] = maxi(_duck_until[l - 1], now + tuning.duck_ms[layer - 1])
-	if file == "dread_warn":
-		_duck_db[4] = maxf(_duck_db[4], tuning.dread_music_duck_db)
-		_duck_until[4] = maxi(_duck_until[4], now + tuning.dread_music_duck_ms)
 	var pitch: float = pow(2.0, (pitch_semitones + cents / 100.0) / 12.0)
 	sounds.append({"file": file, "layer": layer, "volume_db": vol, "pitch": pitch, "transient": transient})
 	if muted:
@@ -595,9 +579,6 @@ func on_event(e: BattleEvent) -> void:
 	match e.type:
 		T.DAMAGE:
 			_on_damage(e)
-		T.TELEGRAPH_RESOLVED:
-			if e.detail == "dread":
-				_dread_tick = e.tick
 		T.COMBO:
 			upgrade_number(e.target, &"boosted")
 			hitstop(&"combo", e.target)
@@ -605,24 +586,11 @@ func on_event(e: BattleEvent) -> void:
 			_play_own("feel/combo_sting", e.actor == hero_id)
 			if e.actor == hero_id:
 				request_shake(2, _dir(e.actor, e.target))
-		T.VOLLEY:
-			upgrade_number(e.target, &"boosted")
-			if e.detail.to_int() >= 3:
-				hitstop(&"volley_late", e.target, e.actor)
-				if e.actor == hero_id:
-					request_shake(2, _dir(e.actor, e.target))
-			var info: Dictionary = push_pop(&"volley_x3" if e.detail.to_int() >= 3 else &"volley_x2", "", _pos(e.target), e.actor == hero_id)
-			for f: String in ["volley_x2", "volley_x3"]:
-				pitch_next(f, info["semitones"])
 		T.STATUS_APPLIED:
 			if battle != null:
 				var sd: StatusData = battle.rules.status(e.key)
 				if sd != null and sd.element != &"":
 					upgrade_number(e.target, &"element", FightPalette.element(sd.element))
-		T.DUET:
-			upgrade_number(e.target, &"boosted")
-			_pop(&"duet", "DUET", e.target, e.actor == hero_id)
-			_play_own("feel/duet", e.actor == hero_id)
 		T.TURNABOUT:
 			_pop(&"turnabout", "TURNABOUT", e.target, true)
 			_play_own("feel/turnabout", true)
@@ -668,7 +636,7 @@ func on_event(e: BattleEvent) -> void:
 		T.DICE_ROLLED:
 			if e.actor == hero_id and hud != null and hud.group_buttons.has(e.key):
 				_dip(hud.group_buttons[e.key])
-		T.ENRAGED, T.SLOT_JAMMED:
+		T.ENRAGED:
 			if e.actor == hero_id:
 				_play_own("feel/drawback_paid", true)
 		T.COMMAND_REJECTED:
@@ -698,15 +666,12 @@ func _on_damage(e: BattleEvent) -> void:
 		kind = &"hit_heavy"
 	elif e.amount >= 4:
 		kind = &"hit_medium"
-	var dread: bool = _dread_tick == e.tick and target != null and target.is_hero()
-	if dread:
-		kind = &"dread_hit"
 	hitstop(kind, e.target, e.actor)
 	if e.target == hero_id and target != null and target.alive and target.hp * 4 < target.max_hp:
 		play_sound("feel/heartbeat")
 	if e.target == hero_id:
 		var big_hitter: bool = source != null and source.enemy != null and (source.enemy.elite or BOSSES.has(source.enemy.id))
-		if dread or big_hitter:
+		if big_hitter:
 			request_shake(3, _dir(e.actor, e.target))
 			punch()
 		else:

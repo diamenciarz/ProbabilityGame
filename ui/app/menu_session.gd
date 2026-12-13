@@ -40,7 +40,7 @@ var buildings_saved: int = 0
 var renown_earned: int = 0
 var unlocks_gained: PackedStringArray = PackedStringArray()
 ## Party stats for the night summary.
-var stats: Dictionary = {"Damage": 0, "Answers": 0, "Volleys": 0, "Duets": 0, "Turnabouts": 0, "Jackpots": 0}
+var stats: Dictionary = {"Damage": 0, "Answers": 0, "Turnabouts": 0, "Jackpots": 0}
 var rng: SimRng = SimRng.new(Time.get_ticks_usec())
 ## Host-owned Night 1 run. Null for a standard fight, Endless, and nights
 ## that do not have a campaign resource yet. Solo play is the host.

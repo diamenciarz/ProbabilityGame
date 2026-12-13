@@ -620,7 +620,6 @@ func test_dredger_dredge_rakes_then_undertows() -> void:
 	var toll: Intent = b.live_intents_of(m)[0]
 	assert_eq(toll.data.id, &"dredger_undertow")
 	assert_eq(toll.due_bell - toll.declared_bell, b.rules.slow_delay_bells)
-	assert_false(toll.dread(), "a heavy Slow attack, not Dread (core rules 6.4)")
 
 
 func test_dredger_backwash_reuses_the_undertow_centre() -> void:
@@ -658,7 +657,7 @@ func test_dredger_dump_is_rooted_on_the_same_facing() -> void:
 	assert_eq(m.hex, Vector2i(0, 0))
 
 
-func test_backwash_needs_a_hero_free_of_dread() -> void:
+func test_backwash_is_picked_when_a_hero_is_in_range() -> void:
 	var en: EnemyData = (_enemy("dredger").duplicate(true)) as EnemyData
 	en.routines[0].weight = 0
 	en.routines[2].weight = 0
@@ -669,18 +668,6 @@ func test_backwash_needs_a_hero_free_of_dread() -> void:
 	free.move = 0
 	_at(open, 0)
 	assert_eq(free.routine.id, &"dredger_backwash")
-	var closed: Battle = _fight()
-	var marked: Unit = closed.heroes()[0]
-	closed.board.place(marked, Vector2i(2, 0))
-	var dread: IntentData = BF.intent([Vector2i.ZERO], 0, IntentData.Speed.SLOW, IntentData.Anchor.MARKED)
-	dread.dread = true
-	var dummy: Unit = closed.spawn_monster(BF.enemy(5), Vector2i(4, 0))
-	dummy.move = 0
-	closed._declare(dummy, dread, 0, [marked.hex] as Array[Vector2i], false)
-	var held: Unit = closed.spawn_monster(en, Vector2i(0, 0))
-	held.move = 0
-	_at(closed, 0)
-	assert_eq(held.routine.id, &"dredger_dredge", "Dread on the only hero in range falls back to Dredge the Bed")
 
 
 func test_abbess_vespers_hushes_tolls_then_winds() -> void:

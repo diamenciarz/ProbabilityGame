@@ -829,8 +829,8 @@ func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
 	battle._emit(battle.T.PHASE_CHANGED, m.id, -1, m.phase_index, phase.id, detail)
 
 
-## Opening telegraph from the boss's current hex, with no move. A Dread
-## opening centres on the highest-HP hero who is not already under Dread.
+## Opening telegraph from the boss's current hex, with no move. An opening
+## that centres on a hero picks the one with the most HP.
 ## Between Bells the due Bell is one later, so the warning stays at least
 ## the intent's full Slow or Standard time.
 func _declare_opening(m: Unit, data: IntentData) -> void:
@@ -844,14 +844,6 @@ func _declare_opening(m: Unit, data: IntentData) -> void:
 		if not targets.is_empty():
 			facing = HexCoord.direction_between(m.hex, battle._intents._nearest(m.hex, targets).hex)
 	else:
-		if data.dread:
-			var free: Array[Unit] = []
-			for u: Unit in targets:
-				if battle.dread_on(u).is_empty():
-					free.append(u)
-			if free.is_empty():
-				return
-			targets = free
 		var centre: Vector2i = m.hex
 		if data.centre_on_hero and not targets.is_empty():
 			var best: Unit = targets[0]

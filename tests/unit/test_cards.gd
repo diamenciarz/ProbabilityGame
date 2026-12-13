@@ -106,7 +106,7 @@ func test_brace_card_gives_four_ward() -> void:
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, u.id, &"brace", u.id))
-	assert_eq(u.ward, 4, "Brace: 4 Ward, enough to brace against Dread")
+	assert_eq(u.ward, 4, "Brace: 4 Ward")
 
 
 func test_third_rite_ends_the_oldest() -> void:

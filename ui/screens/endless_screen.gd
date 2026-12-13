@@ -5,7 +5,7 @@ extends MenuScreen
 
 func build() -> void:
 	var c: VBoxContainer = layout("The Long Night")
-	c.add_child(UiKit.label("Generated waves until the party falls. A Workshop opens every few waves."))
+	c.add_child(UiKit.label("Generated waves until the party falls."))
 	var best: Label = UiKit.header("Best wave reached: %d" % app.unlocks.best_wave)
 	best.name = "BestWave"
 	c.add_child(best)

@@ -78,7 +78,6 @@ func build() -> void:
 	var run: CampaignRun = app.session.campaign
 	if run != null and run.phase == CampaignRun.Phase.TIDE:
 		encounter = run.current_encounter()
-		rules = run.adjusted_rules(load(FightSession.RULES_PATH) as RulesData)
 		relics = run.relics
 	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, relics, app.session.run_hp.start_hp(0))
 	FightPalette.apply_settings(app.settings)
@@ -421,7 +420,7 @@ func _update_highlights() -> void:
 		else:
 			board.clear_highlights()
 	elif mode == Mode.IDLE:
-		if not board.area_hexes.is_empty() or not board.kick_path.is_empty():
+		if not board.area_hexes.is_empty():
 			board.clear_highlights()
 	elif mode == Mode.MOVE:
 		var mo: MoveOption = b.move_option(u, move_face)
@@ -522,7 +521,7 @@ func _describe(v: Unit) -> String:
 	if v.shell > 0:
 		text += ", Barnacle shell %d" % v.shell
 	for it: Intent in session.battle.live_intents_of(v):
-		text += ", %sintent %d damage" % ["Dread " if it.data.dread else "", it.damage]
+		text += ", intent %d damage" % it.damage
 	return text
 
 
@@ -576,9 +575,6 @@ func _on_event(e: BattleEvent) -> void:
 			if e.actor == hero and session.battle.tick > 0:
 				hud.pop_slot(e.amount)
 				play_sfx("slot_draw_pop")
-		T.VOLLEY:
-			board.volley_badge(e.target, e.detail.to_int(), e.amount)
-			play_sfx("volley_x3" if e.detail.to_int() >= 3 else "volley_x2")
 		T.DICE_ROLLED:
 			if e.actor == hero:
 				hud.start_roll(e.key, e.detail.split(","))
@@ -597,9 +593,6 @@ func _on_event(e: BattleEvent) -> void:
 			board.vfx("enemy_skid", FightPalette.hex_center(e.hex))
 		T.BUMPED:
 			board.vfx("skid_collision", board.unit_position(e.actor))
-		T.TELEGRAPH_STARTED:
-			if e.detail.contains("dread"):
-				play_sfx("dread_warn")
 		T.PHASE_CHANGED:
 			board.float_text(e.actor, "Phase", FightPalette.BONE)
 		T.FLED:
@@ -610,15 +603,7 @@ func _on_event(e: BattleEvent) -> void:
 			if v != null:
 				v.play(&"attack")
 			if art == null or not NightArtDirector.has_resolve_sound(e.key):
-				play_sfx("dread_impact" if e.detail == "dread" else "enemy_strike")
-		T.STAGGERED:
-			board.float_text(e.target, "STAGGERED +%.0f s" % (float(e.amount) / float(session.battle.rules.tick_rate)), FightPalette.HOSTILE, "damage_number_boosted", true)
-			play_sfx("dread/stagger")
-			if e.target == hero:
-				hud.say("Staggered! Your cards and dice are 2 s slower.", 3.0)
-		T.BRACED:
-			board.float_text(e.target, "Braced", FightPalette.WARD)
-			play_sfx("dread/brace")
+				play_sfx("enemy_strike")
 		T.RIPOSTE_RAISED:
 			board.float_text(e.actor, "Riposte", FightPalette.HOSTILE)
 			board.vfx("guards/riposte_raise", board.unit_position(e.actor))
@@ -672,7 +657,7 @@ func _telegraph_warnings() -> void:
 			continue
 		if b.intent_due_tick(it) - b.tick <= b.rules.tick_rate:
 			_warned[it.uid] = true
-			play_sfx("dread_warn" if it.data.dread else "enemy_telegraph_warn")
+			play_sfx("enemy_telegraph_warn")
 
 
 ## Old Gloam's clapper, hidden unless a Gloam phase exists. The strike sound
@@ -803,6 +788,6 @@ func _quit(code: int) -> void:
 		code = 2
 	if code == 0:
 		var s: Dictionary = session.stats()
-		print("autoplay: %s in %.1f s, HP lost %d, cards %d, Volleys %d" % [s["outcome"], float(s["seconds"]), int(s["hp_lost"]), int(s["cards_played"]), int(s["volleys"])])
+		print("autoplay: %s in %.1f s, HP lost %d, cards %d" % [s["outcome"], float(s["seconds"]), int(s["hp_lost"]), int(s["cards_played"])])
 	quit_on_end = false
 	get_tree().quit(code)

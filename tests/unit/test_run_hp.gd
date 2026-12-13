@@ -45,12 +45,11 @@ func test_patch_up_heals_forty_percent_capped() -> void:
 	assert_eq(hp.start_hp(0), 100)
 
 
-func test_patch_up_gives_no_card() -> void:
+func test_patch_up_is_not_a_reward_pick() -> void:
 	var run := CampaignRun.start(NightContent.load_night(), SimRng.new(7))
 	var hp := RunHp.new()
 	hp.after_fight([_row(0, 50, 100)], _rules())
 	hp.patch_up(_rules())
-	assert_true(run.pending_cards.is_empty())
 	assert_false(run.reward_resolved)
 
 

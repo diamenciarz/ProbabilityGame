@@ -140,11 +140,7 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	var rolled: Array[Face] = []
 	for i: int in dg.dice.size():
 		var att: StringName = dg.attunement(i)
-		if g.exhausted.has(att):
-			g.exhausted.erase(att)
-			continue
 		rolled.append(_roll_die(dg.dice[i], att, g.load_next and i == 0))
-	g.exhausted.clear()
 	for i: int in g.extra_dice.size():
 		rolled.append(_roll_die(g.extra_dice[i], g.extra_elements[i], false))
 	g.extra_dice.clear()

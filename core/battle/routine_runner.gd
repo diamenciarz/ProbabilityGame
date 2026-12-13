@@ -177,27 +177,15 @@ func _plan_step(m: Unit, routine: RoutineData, index: int, targets: Array[Unit],
 		_plan_quiet(m, act, step, data, targets, opening)
 		return act
 	var avoid: Array[Unit] = _capped(targets)
-	if data.anchor == IntentData.Anchor.MARKED and opening and data.dread and data.centre_on_hero:
+	if data.anchor == IntentData.Anchor.MARKED and opening and data.target_highest_hp:
 		if _plan_highest_hp(m, act, step, data, targets, avoid):
 			return act
-		if step.fallback_intent != null:
-			data = step.fallback_intent
-		else:
-			_as_wait(m, act, step, targets, opening)
-			return act
+		_as_wait(m, act, step, targets, opening)
+		return act
 	if data.anchor == IntentData.Anchor.AIMED:
 		_plan_aimed(m, act, step, data, targets, avoid, opening)
 	else:
 		_plan_marked(m, act, step, data, targets, avoid, opening)
-	if act.routine_wait and data.dread and step.fallback_intent != null and data == step.intent:
-		var fallback: IntentData = step.fallback_intent
-		act.routine_wait = false
-		act.routine_miss = false
-		act.marked.clear()
-		if fallback.anchor == IntentData.Anchor.AIMED:
-			_plan_aimed(m, act, step, fallback, targets, avoid, opening)
-		else:
-			_plan_marked(m, act, step, fallback, targets, avoid, opening)
 	return act
 
 
@@ -270,13 +258,10 @@ func _plan_marked(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data: Int
 		placed = [m.hex, m.hex]
 	if placed.is_empty():
 		act.routine_miss = true
-		act.declare = not data.dread
+		act.declare = true
 		act.moves = not step.rooted and not opening
 		if act.moves:
 			_fill_move(m, act, targets, step)
-		if data.dread:
-			act.routine_wait = true
-			act.declare = false
 		return
 	_fill_marked(act, data, placed[0], placed[1], step, opening)
 
@@ -301,7 +286,7 @@ func _plan_same_hexes(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data:
 func _plan_highest_hp(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data: IntentData, targets: Array[Unit], avoid: Array[Unit]) -> bool:
 	var best: Unit = null
 	for u: Unit in targets:
-		if avoid.has(u) or not battle.dread_on(u).is_empty():
+		if avoid.has(u):
 			continue
 		if best == null or u.hp > best.hp:
 			best = u
@@ -467,8 +452,6 @@ func _matches(m: Unit, routine: RoutineData, act_bell: int, targets: Array[Unit]
 	if routine.no_hero_within >= 0 and nearest <= routine.no_hero_within:
 		return false
 	if routine.heroes_within >= 0 and _count_within(m.hex, targets, routine.heroes_within) < routine.heroes_at_least:
-		return false
-	if routine.dread_free_within >= 0 and _dread_free_within(m.hex, targets, routine.dread_free_within) < 1:
 		return false
 	if routine.hp_below_percent > 0 and m.hp * 100 >= routine.hp_below_percent * m.max_hp:
 		return false
@@ -835,14 +818,6 @@ func _count_within(from: Vector2i, targets: Array[Unit], dist: int) -> int:
 	var n: int = 0
 	for u: Unit in targets:
 		if HexCoord.distance_v(from, u.hex) <= dist:
-			n += 1
-	return n
-
-
-func _dread_free_within(from: Vector2i, targets: Array[Unit], dist: int) -> int:
-	var n: int = 0
-	for u: Unit in targets:
-		if HexCoord.distance_v(from, u.hex) <= dist and battle.dread_on(u).is_empty():
 			n += 1
 	return n
 

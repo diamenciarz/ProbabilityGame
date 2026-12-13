@@ -37,7 +37,7 @@ anchor = 1
 offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
 marked_range = 4
 damage = 9
-dread = true
+target_highest_hp = true
 centre_on_hero = true
 
 [sub_resource type="Resource" id="Resource_ring_peal"]
@@ -153,7 +153,6 @@ steps = Array[ExtResource("12_st")]([SubResource("Step_m1"), SubResource("Step_m
 [sub_resource type="Resource" id="Step_u1"]
 script = ExtResource("12_st")
 intent = SubResource("Resource_undertoll")
-fallback_intent = SubResource("Resource_swing")
 toll_big_hit = true
 
 [sub_resource type="Resource" id="Step_u2"]
@@ -298,5 +297,5 @@ intent = SubResource("Resource_swing")
 alternate_intent = SubResource("Resource_ring")
 phases = Array[ExtResource("7_phase")]([SubResource("Resource_p1"), SubResource("Resource_p2"), SubResource("Resource_p3")])
 party_scale = ExtResource("13_party")
-codex_text = "Lockhaven's first bell cracked in the great frost and was sunk in the Tallow Reach two hundred years ago. Something has grown inside it, and tonight it wants to be rung. Three phases: a clapper and a ring with a safe centre, then a Dread undertoll under a verdigris shell, then a last peal with a snap and a riposte."
-keywords = PackedStringArray("boss", "dread", "bell", "phase", "barnacle")
+codex_text = "Lockhaven's first bell cracked in the great frost and was sunk in the Tallow Reach two hundred years ago. Something has grown inside it, and tonight it wants to be rung. Three phases: a clapper and a ring with a safe centre, then a heavy undertoll under a verdigris shell, then a last peal with a snap and a riposte."
+keywords = PackedStringArray("boss", "bell", "phase", "barnacle")

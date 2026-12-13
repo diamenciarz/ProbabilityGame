@@ -1,5 +1,5 @@
 extends GutTest
-## Placeholder art for every class, Move, Dread intent, guard and drawback loads
+## Placeholder art for every class, Move, guard and drawback loads
 ## headless without errors (docs/art/asset-manifest.md, art guide section 15).
 
 const ANIMATIONS: Array[String] = ["idle", "move", "attack", "hit", "down"]
@@ -10,37 +10,22 @@ const MOVES: Array[String] = [
 ]
 const SVG_DIRS: Array[String] = [
 	"res://assets/ui/telegraphs/moves",
-	"res://assets/ui/telegraphs/dread",
 	"res://assets/vfx/guards",
 ]
 const SCENE_DIRS: Array[String] = [
 	"res://assets/vfx/moves",
 	"res://assets/vfx/guards",
-	"res://assets/vfx/dread",
-	"res://assets/ui/telegraphs/dread",
 ]
 const NAMED_SVGS: Array[String] = [
-	"res://assets/ui/telegraphs/dread/dread_hex_outline.svg",
-	"res://assets/ui/telegraphs/dread/dread_hex_fill.svg",
-	"res://assets/ui/telegraphs/dread/dread_badge.svg",
 	"res://assets/ui/icons/guard_riposte.svg",
 	"res://assets/ui/icons/guard_barnacle.svg",
 	"res://assets/ui/icons/guard_reflect.svg",
-	"res://assets/ui/icons/status_staggered.svg",
-	"res://assets/ui/icons/status_braced.svg",
 	"res://assets/ui/hud/drawback_badge.svg",
 	"res://assets/ui/hud/drawback_self_hex.svg",
 	"res://assets/ui/hud/drawback_ally_hex.svg",
-	"res://assets/ui/hud/drawback_kick_landing.svg",
-	"res://assets/ui/hud/drawback_jam_slot.svg",
-	"res://assets/ui/hud/drawback_spoil_face.svg",
 ]
-const DRAWBACK_KEYWORDS: Array[String] = ["enrage", "jam", "kick", "spoil", "recoil", "exhaust", "corruption"]
+const DRAWBACK_KEYWORDS: Array[String] = ["enrage", "recoil", "corruption"]
 const SFX: Array[String] = [
-	"res://assets/sfx/dread_warn.wav",
-	"res://assets/sfx/dread_impact.wav",
-	"res://assets/sfx/dread/stagger.wav",
-	"res://assets/sfx/dread/brace.wav",
 	"res://assets/sfx/guards/riposte_raise.wav",
 	"res://assets/sfx/guards/riposte_parry.wav",
 	"res://assets/sfx/guards/barnacle_absorb.wav",
@@ -104,7 +89,7 @@ func test_overlay_svgs_load() -> void:
 		paths.append("res://assets/ui/hud/drawback_icon_%s.svg" % keyword)
 	for dir: String in SVG_DIRS:
 		paths.append_array(_files_with_suffix(dir, ".svg"))
-	assert_gt(paths.size(), 35, "found the overlays")
+	assert_gt(paths.size(), 20, "found the overlays")
 	for path: String in paths:
 		assert_not_null(load(path) as Texture2D, path)
 
@@ -113,7 +98,7 @@ func test_effect_scenes_instantiate() -> void:
 	var scenes: Array[String] = []
 	for dir: String in SCENE_DIRS:
 		scenes.append_array(_files_with_suffix(dir, ".tscn"))
-	assert_gt(scenes.size(), 25, "found the effect scenes")
+	assert_gt(scenes.size(), 20, "found the effect scenes")
 	for path: String in scenes:
 		var packed: PackedScene = load(path) as PackedScene
 		assert_not_null(packed, path)
@@ -125,6 +110,6 @@ func test_effect_scenes_instantiate() -> void:
 	await wait_process_frames(3)
 
 
-func test_dread_and_guard_sfx_load() -> void:
+func test_guard_sfx_load() -> void:
 	for path: String in SFX:
 		_check_sfx(path)

@@ -1,6 +1,6 @@
 extends GutTest
 ## Lock Swim's every-second canal cost, a lamp's placement damage, Old
-## Gloam's party-scale adds, and Chilled from an unanswered telegraph.
+## Gloam's party-scale adds.
 
 const BF := preload("res://tests/helpers/battle_fixture.gd")
 const T := BattleEvent.Type
@@ -109,29 +109,9 @@ func test_old_gloam_add_hp_spawns_and_cap(players: int = use_parameters([1, 4, 6
 	assert_eq(spawned, SPAWNS[index], "toll batch at %d players" % players)
 
 
-func test_unanswered_telegraph_chills_until_the_next_bell() -> void:
-	var card: CardData = BF.strike(&"strike", 2)
-	var b: Battle = BF.make([BF.hero_class([card])], 1, BF.arena(6), BF.legacy_rules())
-	var hero: Unit = b.heroes()[0]
-	var caster: Unit = _caster(b, Vector2i(3, 0))
-	BF.advance_to(b, 1)
-	_declare(b, caster, _marked(&"chill_blast", 3), [hero.hex] as Array[Vector2i])
-	BF.advance_to(b, b.bell_ticks + 1)
-	assert_eq(hero.hp, hero.max_hp - 3, "the telegraph hit")
-	assert_true(hero.has_status(&"chilled"))
-	assert_eq(hero.status_sum(&"cooldown_speed_percent"), -50)
-	var clock: GroupState = hero.hero.hand.clocks[0]
-	clock.start(10, b.tick)
-	var before: int = clock.remaining
-	b.step()
-	assert_eq(clock.remaining, before - 50, "cooldowns run at half speed")
-	BF.advance_to(b, 2 * b.bell_ticks + 1)
-	assert_false(hero.has_status(&"chilled"), "the next Bell clears it")
-
-
 func test_another_heros_answer_spares_everyone_in_the_telegraph() -> void:
 	var card: CardData = BF.strike(&"strike", 2, 3.0, 3)
-	var b: Battle = BF.make([BF.hero_class([card]), BF.hero_class()], 1, BF.arena(6), BF.legacy_rules())
+	var b: Battle = BF.make([BF.hero_class([card]), BF.hero_class()], 1, BF.arena(6))
 	var answerer: Unit = b.heroes()[0]
 	var bystander: Unit = b.heroes()[1]
 	b.board.place(bystander, Vector2i(0, 1))
@@ -146,37 +126,12 @@ func test_another_heros_answer_spares_everyone_in_the_telegraph() -> void:
 	assert_eq(notices[0].actor, answerer.id)
 	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(bystander.hp, bystander.max_hp - 4, "the bystander was hit")
-	assert_false(bystander.has_status(&"chilled"))
-	assert_false(answerer.has_status(&"chilled"))
-	assert_eq(BF.events_of(b, T.CHILL_APPLIED).size(), 0)
 
 
-func test_friendly_fire_victim_is_chilled() -> void:
-	var b: Battle = BF.make([BF.hero_class(), BF.hero_class()], 1, BF.arena(6), BF.legacy_rules())
-	var ally: Unit = b.heroes()[1]
-	b.board.place(ally, Vector2i(1, 0))
-	var caster: Unit = _caster(b, Vector2i(3, 0))
-	BF.advance_to(b, 1)
-	_declare(b, caster, _marked(&"friendly_blast", 4), [b.heroes()[0].hex, ally.hex] as Array[Vector2i])
-	BF.advance_to(b, b.bell_ticks + 1)
-	assert_eq(ally.hp, ally.max_hp - 4, "the ally stood in the blast")
-	assert_true(ally.has_status(&"chilled"))
-	assert_true(b.heroes()[0].has_status(&"chilled"))
-	var applied: Array[BattleEvent] = BF.events_of(b, T.CHILL_APPLIED)
-	assert_eq(applied.size(), 2)
-	var saw_ally: bool = false
-	for e: BattleEvent in applied:
-		if e.actor == ally.id:
-			saw_ally = true
-			assert_eq(e.amount, 1)
-			assert_eq(e.key, &"chilled")
-	assert_true(saw_ally)
-
-
-func test_telegraph_answered_and_chill_applied_are_not_in_the_hash() -> void:
+func test_telegraph_answered_is_not_in_the_hash() -> void:
 	var strike: CardData = BF.strike(&"strike", 2, 3.0, 3)
 	var jab: CardData = BF.strike(&"jab", 1, 3.0, 3)
-	var b: Battle = BF.make([BF.hero_class([strike, jab])], 1, BF.arena(6), BF.legacy_rules())
+	var b: Battle = BF.make([BF.hero_class([strike, jab])], 1, BF.arena(6))
 	var hero: Unit = b.heroes()[0]
 	var dummy: Unit = b.spawn_monster(BF.enemy(30, _quiet(), 0), Vector2i(1, 0))
 	var caster: Unit = _caster(b, Vector2i(3, 0))
@@ -189,17 +144,10 @@ func test_telegraph_answered_and_chill_applied_are_not_in_the_hash() -> void:
 	assert_eq(answered[0].actor, hero.id)
 	assert_eq(answered[0].amount, uid)
 	assert_eq(answered[0].key, &"answered_blast")
-	_declare(b, caster, _marked(&"open_blast", 3), [hero.hex] as Array[Vector2i])
-	BF.advance_to(b, b.bell_ticks + 1)
-	var chilled: Array[BattleEvent] = BF.events_of(b, T.CHILL_APPLIED)
-	assert_eq(chilled.size(), 1)
-	assert_eq(chilled[0].actor, hero.id)
-	assert_eq(chilled[0].amount, 1, "duration in Bells")
-	assert_eq(chilled[0].key, &"chilled")
 	var with_events: String = BattleStateHash.of(b)
 	var kept: Array[BattleEvent] = []
 	for e: BattleEvent in b.events:
-		if e.type != T.TELEGRAPH_ANSWERED and e.type != T.CHILL_APPLIED:
+		if e.type != T.TELEGRAPH_ANSWERED:
 			kept.append(e)
 	b.events = kept
-	assert_eq(BattleStateHash.of(b), with_events, "neither event is in the state hash")
+	assert_eq(BattleStateHash.of(b), with_events, "the notice is not in the state hash")

@@ -73,9 +73,6 @@ func test_solo_night1_reaches_the_outro() -> void:
 				_press("Retry")
 		elif screen == "reward_pick":
 			_press("Skip")
-		elif screen == "workshop":
-			app.top().call(&"_remove", app.session.run_deck.deck[0].id)
-			assert_eq(app.top().name, "tallow_map")
 		elif screen == "story_intro":
 			_press("Skip")
 		else:

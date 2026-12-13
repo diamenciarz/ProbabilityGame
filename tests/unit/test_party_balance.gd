@@ -135,7 +135,7 @@ func test_add_attention_wait_is_sooner(players: int = use_parameters([1, 2, 3, 4
 
 ## Solo Notary against one boss. Amend finds no other monster, so the hit
 ## lands on the attacker. Damage is base 4 + amend 2 + Enrage 3 = 9, then
-## 50% with Brace rounding (`damage * percent / 100` = 4). Volley half-up
+## 50% with Brace rounding (`damage * percent / 100` = 4). Rounding half-up
 ## (`(damage * percent + 50) / 100`) would be 5.
 func test_solo_notary_vs_lone_boss_redirect_lands_on_the_attacker() -> void:
 	var notary: ClassData = load("res://data/classes/notary_of_the_deep.tres") as ClassData
@@ -162,11 +162,11 @@ func test_solo_notary_vs_lone_boss_redirect_lands_on_the_attacker() -> void:
 	var full: int = it.damage + it.bonus_vs_monsters + boss.enrage
 	assert_eq(full, 9, "4 + amend 2 + Enrage 3")
 	var brace: int = full * notary.redirect_self_percent / 100
-	var volley: int = (full * notary.redirect_self_percent + 50) / 100
+	var half_up: int = (full * notary.redirect_self_percent + 50) / 100
 	assert_eq(brace, 4)
-	assert_eq(volley, 5)
+	assert_eq(half_up, 5)
 	BF.advance_to(b, b.bell_ticks + 1)
-	assert_eq(boss.max_hp - boss.hp, brace, "Brace rounding, not Volley half-up")
+	assert_eq(boss.max_hp - boss.hp, brace, "Brace rounding, not half-up")
 	assert_eq(hero.hp, hero.max_hp, "the Notary is not hit")
 	assert_eq(boss.enrage, 0)
 

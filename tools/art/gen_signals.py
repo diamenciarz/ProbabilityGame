@@ -1,14 +1,11 @@
-"""Dread intents, monster guards (Riposte, Barnacle) and card drawback markers.
+"""Monster guards (Riposte, Barnacle) and card drawback markers.
 
 Run: python3 tools/art/gen_signals.py   (needs numpy)
 Writes:
-- assets/ui/telegraphs/dread/*  Dread overlays, drawn ON TOP of the normal aimed or marked hex so the
-  anchor colour still shows, plus the skull badge and a looping pulse scene.
-- assets/ui/icons/{guard_riposte,guard_barnacle,guard_reflect,status_staggered,status_braced}.svg
-- assets/vfx/guards/*, assets/vfx/dread/*  one-shot CPUParticles2D scenes and ground auras.
+- assets/ui/icons/{guard_riposte,guard_barnacle,guard_reflect}.svg
+- assets/vfx/guards/*  one-shot CPUParticles2D scenes and ground auras.
 - assets/ui/hud/drawback_*.svg  card badge, keyword icons and aiming tints.
-- assets/sfx/dread_warn.wav, dread_impact.wav, sfx/dread/*, sfx/guards/*.
-Dread never relies on hue: it is a heavier triple band with inward teeth, a cross-hatch and a skull.
+- assets/sfx/guards/*.
 """
 from __future__ import annotations
 
@@ -17,127 +14,13 @@ import math
 import numpy as np
 
 import gen_sfx as S
-from gen_board import AIMED, HOSTILE, MARKED, R, SHAPES, axial, doc, hex_pts, rune, shape_canvas
-from gen_vfx import LAMP, WHITE, Scene, burst, col
+from gen_board import HOSTILE, R, doc, hex_pts
+from gen_vfx import WHITE, Scene, burst, col
 from svgkit import BONE, INK, write
 
-TEL = "assets/ui/telegraphs/dread"
 ICONS = "assets/ui/icons"
 HUD = "assets/ui/hud"
 STEEL, SHELL, SHELL_DARK = "#C9D2DA", "#C9B9A0", "#6E5E48"
-
-
-# ------------------------------------------------------------------ Dread
-
-def dread_outline(cx: float, cy: float) -> str:
-    """Outer and inner heavy bands around the anchor's own outline (which sits at R - 6), with inward teeth."""
-    out = []
-    for r, w_ink, w_bone in ((R - 1, 12, 6), (R - 28, 14, 7)):
-        out.append(f'<polygon points="{hex_pts(cx, cy, r)}" fill="none" stroke="{INK}" stroke-width="{w_ink}" stroke-linejoin="round"/>')
-        out.append(f'<polygon points="{hex_pts(cx, cy, r)}" fill="none" stroke="{BONE}" stroke-width="{w_bone}" stroke-linejoin="round"/>')
-    # teeth: small inward triangles along the inner band, 3 per edge
-    pts = [(cx + (R - 28) * math.cos(math.radians(60 * i - 90)), cy + (R - 28) * math.sin(math.radians(60 * i - 90))) for i in range(6)]
-    for i in range(6):
-        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % 6]
-        for t in (0.25, 0.5, 0.75):
-            mx, my = ax + (bx - ax) * t, ay + (by - ay) * t
-            vx, vy = cx - mx, cy - my
-            n = math.hypot(vx, vy)
-            vx, vy = vx / n, vy / n
-            px, py = -vy, vx
-            tri = (f"{mx + px * 11:.1f},{my + py * 11:.1f} {mx - px * 11:.1f},{my - py * 11:.1f} {mx + vx * 20:.1f},{my + vy * 20:.1f}")
-            out.append(f'<polygon points="{tri}" fill="{BONE}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
-    return "".join(out)
-
-
-def dread_fill(cx: float, cy: float, cid: str) -> tuple[str, str]:
-    clip = f'<clipPath id="{cid}"><polygon points="{hex_pts(cx, cy, R - 10)}"/></clipPath>'
-    lines = []
-    for k in range(-300, 300, 30):
-        lines.append(f'<line x1="{cx + k - 160:.1f}" y1="{cy + 170:.1f}" x2="{cx + k + 160:.1f}" y2="{cy - 170:.1f}" stroke="{INK}" stroke-width="9" opacity="0.55"/>')
-        lines.append(f'<line x1="{cx + k - 160:.1f}" y1="{cy - 170:.1f}" x2="{cx + k + 160:.1f}" y2="{cy + 170:.1f}" stroke="{INK}" stroke-width="9" opacity="0.55"/>')
-    return f'<g clip-path="url(#{cid})"><polygon points="{hex_pts(cx, cy, R - 10)}" fill="{INK}" fill-opacity="0.25"/>{"".join(lines)}</g>', clip
-
-
-def skull(cx: float, cy: float, s: float, fill: str, stroke: str, sw: float) -> str:
-    d = (f"M {cx - 20 * s:.1f} {cy + 4 * s:.1f} C {cx - 24 * s:.1f} {cy - 24 * s:.1f} {cx + 24 * s:.1f} {cy - 24 * s:.1f} {cx + 20 * s:.1f} {cy + 4 * s:.1f} "
-         f"L {cx + 14 * s:.1f} {cy + 10 * s:.1f} L {cx + 12 * s:.1f} {cy + 20 * s:.1f} L {cx - 12 * s:.1f} {cy + 20 * s:.1f} L {cx - 14 * s:.1f} {cy + 10 * s:.1f} Z")
-    eyes = (f'<circle cx="{cx - 8 * s:.1f}" cy="{cy - 2 * s:.1f}" r="{6 * s:.1f}" fill="{stroke}"/>'
-            f'<circle cx="{cx + 8 * s:.1f}" cy="{cy - 2 * s:.1f}" r="{6 * s:.1f}" fill="{stroke}"/>'
-            f'<path d="M {cx:.1f} {cy + 4 * s:.1f} l {-3 * s:.1f} {6 * s:.1f} l {6 * s:.1f} 0 Z" fill="{stroke}"/>'
-            f'<path d="M {cx - 6 * s:.1f} {cy + 14 * s:.1f} l 0 {6 * s:.1f} M {cx:.1f} {cy + 14 * s:.1f} l 0 {6 * s:.1f} M {cx + 6 * s:.1f} {cy + 14 * s:.1f} l 0 {6 * s:.1f}" stroke="{stroke}" stroke-width="{2 * s:.1f}"/>')
-    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round"/>' + eyes
-
-
-def dread_files() -> dict[str, str]:
-    out = {}
-    out[f"{TEL}/dread_hex_outline.svg"] = doc(256, 296, dread_outline(128, 148))
-    body, clip = dread_fill(128, 148, "c")
-    out[f"{TEL}/dread_hex_fill.svg"] = doc(256, 296, body, clip)
-    # skull order badge: toothed rim, a faint skull behind the order number (drawn as a Label)
-    teeth = " ".join(f"{32 + (30 if i % 2 == 0 else 25) * math.cos(math.radians(i * 15)):.1f},{32 + (30 if i % 2 == 0 else 25) * math.sin(math.radians(i * 15)):.1f}" for i in range(24))
-    out[f"{TEL}/dread_badge.svg"] = doc(64, 64, f'<polygon points="{teeth}" fill="{BONE}" stroke="{INK}" stroke-width="3"/>'
-                                         f'<circle cx="32" cy="32" r="21" fill="#1A1620" stroke="{INK}" stroke-width="3"/>'
-                                         + skull(32, 30, 0.82, "#3B3540", "#1A1620", 0))
-    # the Dread 7-hex flower (Undertow, Abbess flower, Leviathan Surge), composed with the marked anchor underneath
-    cells = SHAPES["flower7"]
-    ox, oy, w, h = shape_canvas(cells)
-    o, fl, clips = [], [], []
-    for i, (q, r) in enumerate(cells):
-        cx, cy = axial(q, r, ox, oy)
-        o.append(f'<polygon points="{hex_pts(cx, cy, R - 6)}" fill="none" stroke="{INK}" stroke-width="12"/>'
-                 f'<polygon points="{hex_pts(cx, cy, R - 6)}" fill="none" stroke="{MARKED}" stroke-width="7"/>' + rune(cx, cy, 0.5) + dread_outline(cx, cy))
-        b, c = dread_fill(cx, cy, f"c{i}")
-        fl.append(f'<polygon points="{hex_pts(cx, cy, R - 10)}" fill="{MARKED}" fill-opacity="0.35"/>' + b)
-        clips.append(c)
-    out[f"{TEL}/dread_marked_flower7_outline.svg"] = doc(w, h, "".join(o))
-    out[f"{TEL}/dread_marked_flower7_fill.svg"] = doc(w, h, "".join(fl), "".join(clips))
-    # Dread version of the countdown ring: thicker, toothed
-    out[f"{TEL}/dread_warning_ring_fill.svg"] = doc(64, 64, f'<circle cx="32" cy="32" r="24" fill="none" stroke="{BONE}" stroke-width="11"/>')
-    out[f"{TEL}/dread_warning_ring_under.svg"] = doc(64, 64, f'<polygon points="{teeth}" fill="{INK}"/><circle cx="32" cy="32" r="24" fill="none" stroke="#3B3A3F" stroke-width="11"/>')
-    # status icons for the hero: Staggered (cracked hourglass), Braced (shield with a bar)
-    out[f"{ICONS}/status_staggered.svg"] = doc(64, 64, f'<circle cx="32" cy="32" r="30" fill="{INK}"/>'
-        f'<path d="M 18 10 L 46 10 L 46 14 Q 46 26 34 32 Q 46 38 46 50 L 46 54 L 18 54 L 18 50 Q 18 38 30 32 Q 18 26 18 14 Z" fill="{BONE}" stroke="{INK}" stroke-width="3"/>'
-        f'<path d="M 22 46 Q 32 38 42 46 L 42 50 L 22 50 Z" fill="{LAMP}"/>'
-        f'<path d="M 40 8 L 30 24 L 38 30 L 26 48" stroke="{HOSTILE}" stroke-width="4" fill="none" stroke-linejoin="round"/>')
-    out[f"{ICONS}/status_braced.svg"] = doc(64, 64, f'<circle cx="32" cy="32" r="30" fill="{INK}"/>'
-        f'<path d="M 32 8 L 52 16 L 50 36 Q 46 50 32 58 Q 18 50 14 36 L 12 16 Z" fill="{BONE}" stroke="{INK}" stroke-width="3"/>'
-        f'<path d="M 18 30 L 46 30 M 18 38 L 46 38" stroke="{INK}" stroke-width="5"/>')
-    return out
-
-
-def loop_anim(text: str) -> str:
-    return text.replace('resource_name = "pulse"\n', 'resource_name = "pulse"\nloop_mode = 1\n')
-
-
-def dread_scenes() -> dict[str, str]:
-    out = {}
-    s = Scene()  # looping pulse for the final 1 s: put on each Dread hex while the intent is under 1 s from resolving
-    s.ext.append(f'[ext_resource type="Texture2D" path="res://{TEL}/dread_hex_outline.svg" id="tx_dread"]')
-    s.node("Outline", "Sprite2D", texture='ExtResource("tx_dread")', scale="Vector2(0.5, 0.5)")
-    s.anim("pulse", 0.5, [("Outline:scale", [0, 0.25, 0.5], ["Vector2(0.5, 0.5)", "Vector2(0.53, 0.53)", "Vector2(0.5, 0.5)"]),
-                          ("Outline:modulate", [0, 0.25, 0.5], ["Color(1, 1, 1, 1)", f"Color({col(WHITE, 0.45)})", "Color(1, 1, 1, 1)"])])
-    out[f"{TEL}/dread_pulse.tscn"] = loop_anim(s.text("DreadPulse"))
-
-    s = Scene()  # Dread impact: a heavy dark shockwave and debris on each hit hex
-    s.node("Ring", "Sprite2D", texture=s.tex("ring"), scale="Vector2(0.2, 0.2)", modulate=f"Color({col(BONE)})")
-    burst(s, "Smoke", "puff", 14, 0.8, (120, 220), [(0, "#3B3540", 0.95), (1, INK, 0)], scale=(1.2, 2.0), damping=(120, 200), angular=(-60, 60))
-    burst(s, "Debris", "spark", 16, 0.5, (300, 460), [(0, WHITE, 1), (0.4, BONE, 1), (1, BONE, 0)], scale=(0.5, 1.0), align=True, damping=(500, 700))
-    s.anim("impact", 0.45, [("Ring:scale", [0, 0.45], ["Vector2(0.2, 0.2)", "Vector2(2, 2)"]),
-                            ("Ring:modulate", [0, 0.45], [f"Color({col(BONE)})", f"Color({col(BONE, 0)})"])])
-    out["assets/vfx/dread/dread_impact.tscn"] = s.text("DreadImpact")
-
-    s = Scene()  # Staggered: small hourglasses... drawn as Bone stars circling the head
-    burst(s, "Daze", "star4", 6, 0.9, (0, 0), [(0, BONE, 1), (0.8, BONE, 1), (1, BONE, 0)], scale=(0.5, 0.7), radius=36, angular=(180, 240), shrink=False, gravity=(0, -20))
-    burst(s, "Crack", "spark", 8, 0.3, (200, 280), [(0, HOSTILE, 1), (1, HOSTILE, 0)], scale=(0.4, 0.7), align=True, damping=(400, 500))
-    out["assets/vfx/dread/staggered.tscn"] = s.text("Staggered")
-
-    s = Scene()  # Braced: a Bone shield flash, chips bouncing off
-    s.node("Glow", "Sprite2D", texture=s.tex("hex_glow"), scale="Vector2(0.45, 0.45)", modulate=f"Color({col(BONE, 0)})")
-    burst(s, "Chips", "spark", 10, 0.35, (220, 320), [(0, WHITE, 1), (1, BONE, 0)], scale=(0.4, 0.7), align=True, direction=(0, -1), spread=80, damping=(400, 500))
-    s.anim("brace", 0.4, [("Glow:modulate", [0, 0.06, 0.4], [f"Color({col(BONE, 0)})", f"Color({col(BONE)})", f"Color({col(BONE, 0)})"])])
-    out["assets/vfx/dread/braced.tscn"] = s.text("Braced")
-    return out
 
 
 # ------------------------------------------------------------------ guards
@@ -252,11 +135,7 @@ def drawback_files() -> dict[str, str]:
                                            f'<rect x="17" y="9" width="6" height="14" rx="2" fill="{B}"/><circle cx="20" cy="28" r="3.2" fill="{B}"/>')
     icons = {
         "enrage": f'<path d="M 12 34 Q 8 16 18 10 Q 16 20 22 26 Z M 36 34 Q 40 16 30 10 Q 32 20 26 26 Z" fill="{B}"/><path d="M 16 34 Q 24 40 32 34" stroke="{B}" stroke-width="3" fill="none"/>',
-        "jam": f'<rect x="8" y="18" width="18" height="12" rx="6" fill="none" stroke="{B}" stroke-width="4"/><rect x="22" y="18" width="18" height="12" rx="6" fill="none" stroke="{B}" stroke-width="4"/>',
-        "kick": f'<path d="M 30 12 L 30 36 M 30 24 L 10 24 M 16 16 L 8 24 L 16 32" stroke="{B}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="16" r="4" fill="{B}"/>',
-        "spoil": f'<rect x="12" y="10" width="22" height="22" rx="4" fill="none" stroke="{B}" stroke-width="4"/><path d="M 18 32 Q 18 40 22 40 Q 26 40 26 32" fill="{B}"/><circle cx="20" cy="18" r="2.5" fill="{B}"/><circle cx="27" cy="24" r="2.5" fill="{B}"/>',
         "recoil": f'<path d="M 34 34 A 12 12 0 1 0 16 30" fill="none" stroke="{B}" stroke-width="4.5" stroke-linecap="round"/><path d="M 9 26 L 18 36 L 22 25 Z" fill="{B}"/>',
-        "exhaust": f'<rect x="12" y="12" width="24" height="24" rx="4" fill="none" stroke="{B}" stroke-width="4"/><circle cx="24" cy="24" r="3" fill="{B}"/><path d="M 10 38 L 38 10" stroke="{HOSTILE}" stroke-width="5" stroke-linecap="round"/>',
         "corruption": f'<path d="M 24 10 Q 34 14 32 24 Q 30 32 36 38 Q 26 38 24 30 Q 22 38 12 38 Q 18 32 16 24 Q 14 14 24 10 Z" fill="{B}"/><circle cx="24" cy="20" r="3" fill="#2A1A1E"/>',
     }
     for k, inner in icons.items():
@@ -276,21 +155,6 @@ def drawback_files() -> dict[str, str]:
     out[f"{HUD}/drawback_ally_hex.svg"] = doc(256, 296, f'<g clip-path="url(#c)">{lines}</g>'
         f'<polygon points="{hex_pts(128, 148, R - 6)}" fill="none" stroke="{HOSTILE}" stroke-width="6"/><polygon points="{hex_pts(128, 148, R - 22)}" fill="none" stroke="{HOSTILE}" stroke-width="6"/>',
         f'<clipPath id="c"><polygon points="{h}"/></clipPath>')
-    # where a Kick would land you: a red target ring with a landing arrow
-    out[f"{HUD}/drawback_kick_landing.svg"] = doc(256, 296, f'<polygon points="{h}" fill="{HOSTILE}" fill-opacity="0.12"/>'
-        f'<circle cx="128" cy="160" r="52" fill="none" stroke="{INK}" stroke-width="16"/><circle cx="128" cy="160" r="52" fill="none" stroke="{HOSTILE}" stroke-width="8"/>'
-        f'<path d="M 128 70 L 128 140 M 106 120 L 128 146 L 150 120" stroke="{INK}" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<path d="M 128 70 L 128 140 M 106 120 L 128 146 L 150 120" stroke="{BONE}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
-    # the hand slot a Jam would lock: dark veil and a diagonal chain with a padlock (sized like hand_slot_frame)
-    links = "".join(f'<g transform="rotate(-52 {16 + k * 22} {204 - k * 28})"><rect x="{4 + k * 22}" y="{196 - k * 28}" width="26" height="16" rx="8" fill="none" stroke="{INK}" stroke-width="9"/>'
-                    f'<rect x="{4 + k * 22}" y="{196 - k * 28}" width="26" height="16" rx="8" fill="none" stroke="{BONE}" stroke-width="5"/></g>' for k in range(7))
-    out[f"{HUD}/drawback_jam_slot.svg"] = doc(164, 224, f'<rect x="4" y="4" width="156" height="216" rx="12" fill="{INK}" fill-opacity="0.55"/>' + links
-        + f'<rect x="64" y="104" width="36" height="30" rx="5" fill="{HOSTILE}" stroke="{INK}" stroke-width="4"/>'
-        f'<path d="M 72 104 L 72 94 Q 82 80 92 94 L 92 104" fill="none" stroke="{INK}" stroke-width="9"/><path d="M 72 104 L 72 94 Q 82 80 92 94 L 92 104" fill="none" stroke="{BONE}" stroke-width="5"/>')
-    # Tray face a Spoil would take: red X with a drip, sized like tray_face_frame (72 x 72)
-    out[f"{HUD}/drawback_spoil_face.svg"] = doc(72, 72, f'<rect x="4" y="4" width="64" height="64" rx="10" fill="{HOSTILE}" fill-opacity="0.25" stroke="{HOSTILE}" stroke-width="4" stroke-dasharray="12 6"/>'
-        f'<path d="M 18 18 L 54 54 M 54 18 L 18 54" stroke="{INK}" stroke-width="13" stroke-linecap="round"/><path d="M 18 18 L 54 54 M 54 18 L 18 54" stroke="{HOSTILE}" stroke-width="7" stroke-linecap="round"/>'
-        f'<path d="M 36 56 Q 32 66 36 68 Q 40 66 36 56 Z" fill="{HOSTILE}"/>')
     return out
 
 
@@ -299,15 +163,6 @@ def drawback_files() -> dict[str, str]:
 def sfx() -> dict[str, tuple[np.ndarray, float]]:
     t_, env, noise, lp, bell, sweep, thud, mix = S.t_, S.env, S.noise, S.lowpass, S.bell, S.sweep, S.thud, S.mixdown
     out = {}
-    # Dread warn: two low drum hits under a dark swell (declare and the last 1 s)
-    drum = thud(70, 0.5, 7) + lp(noise(0.5), 0.08) * env(0.5, 0.002, 12) * 0.5
-    swell = np.sin(2 * np.pi * 55 * t_(1.0)) * np.sin(np.linspace(0, np.pi, int(S.SR * 1.0))) * 0.5
-    out["dread_warn"] = (mix(1.1, [(drum, 0, 1.0), (drum, 0.32, 0.8), (swell, 0, 0.5)]), -1.0)
-    # Dread impact: a huge low slam, a crack and a sub drop
-    crack = lp(noise(0.2), 0.5) * env(0.2, 0.0005, 18)
-    out["dread_impact"] = (mix(1.2, [(thud(55, 1.0, 4), 0, 1.0), (crack, 0, 0.8), (sweep(120, 35, 0.8) * env(0.8, 0.01, 3), 0.02, 0.7)]), -1.0)
-    out["dread/stagger"] = (mix(0.8, [(sweep(600, 180, 0.6) * (0.5 + 0.5 * np.sin(2 * np.pi * 12 * t_(0.6))) * env(0.6, 0.01, 4), 0, 0.6), (thud(120, 0.3, 14), 0, 0.8)]), -2.0)
-    out["dread/brace"] = (mix(0.6, [(thud(150, 0.3, 16), 0, 1.0), (bell(880, 0.5, 8, ((1, 1), (2.4, .5), (3.9, .2))), 0.005, 0.5)]), -1.0)
     # guards
     scrape = lp(noise(0.25), 0.9) * np.linspace(0.2, 1, int(S.SR * 0.25)) * env(0.25, 0.01, 2)
     out["guards/riposte_raise"] = (mix(0.5, [(scrape, 0, 0.6), (bell(2637, 0.3, 10, ((1, 1), (2.7, .4))), 0.24, 0.5)]), -2.0)
@@ -321,14 +176,12 @@ def sfx() -> dict[str, tuple[np.ndarray, float]]:
 
 if __name__ == "__main__":
     files = {}
-    files.update(dread_files())
-    files.update(dread_scenes())
     files.update(guard_files())
     files.update(guard_scenes())
     files.update(drawback_files())
     for p, t in files.items():
         write(p, t)
-    for sub in ("dread", "guards"):
+    for sub in ("guards",):
         (S.ROOT / "assets/sfx" / sub).mkdir(parents=True, exist_ok=True)
     for name, (buf, peak) in sfx().items():
         S.save(name, buf, peak)

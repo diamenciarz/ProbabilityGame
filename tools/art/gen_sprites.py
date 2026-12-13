@@ -627,7 +627,7 @@ def cheese_wheel(P: Paint, q: dict) -> str:
     return f'<g transform="translate({f(roll)} 0)">{rot(spin, 0, -46, wheel)}</g>'
 
 
-# ------------------------------------------------------------------ enemy: Dredger (Barnacle 4, Undertow is Dread)
+# ------------------------------------------------------------------ enemy: Dredger (Barnacle 4, Slow Undertow)
 
 def dredger(P: Paint, q: dict) -> str:
     shell, flesh, bile = "#3A4636", "#5A4A42", "#4F8A3A"

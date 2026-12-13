@@ -20,6 +20,9 @@ const CITIZENS: Array[StringName] = [&"drowned_citizen", &"toll_taker"]
 const BOSSES: Array[StringName] = [&"old_gloam"]
 ## Transient length kept when too many hits play at once (section 1.10).
 const TRANSIENT_S: float = 0.03
+## Answer's +1 pop: how long it lives, and where it sits against the hex centre.
+const PLUS_ONE_LIFE_S: float = 0.5
+const PLUS_ONE_OFFSET: Vector2 = Vector2(0, -24)
 
 var tuning: GameFeelTuning
 ## Screen shake setting, 0 to 1.
@@ -107,6 +110,8 @@ func configure(settings: GameSettings) -> void:
 	shake_scale = clampf(float(settings.get_int("video", "screen_shake")) / 100.0, 0.0, 1.0)
 	flash_reduction = settings.get_bool("video", "flash_reduction")
 	reduced_motion = settings.get_bool("accessibility", "reduced_motion")
+	if hud != null:
+		hud.glow_pulse = not reduced_motion
 
 
 func now_ms() -> int:
@@ -650,6 +655,9 @@ func on_event(e: BattleEvent) -> void:
 		T.ANSWER:
 			if e.actor == hero_id:
 				_answer_stamp(e.key)
+		T.ANSWER_TRIGGERED:
+			_play_own(AssetLookup.ANSWER_CHIME, e.actor == hero_id)
+			answer_plus_one(e.hex, e.actor == hero_id)
 		T.CARD_DRAWN:
 			if e.actor == hero_id and battle != null and battle.tick > 0:
 				pitch_next("slot_draw_pop", ready_click_semitones(e.amount))
@@ -756,6 +764,65 @@ func _on_died(e: BattleEvent) -> void:
 
 
 # --- Card, dice, room clear -------------------------------------------------------
+
+## The Answer bonus: a brass "+1" punches in on `hex` (scale 0.4 to 1.3 to 1,
+## a short rise, gone in PLUS_ONE_LIFE_S). It sits in the world layer, so it
+## draws over every tile and telegraph; its Ink keyline and Bone rim keep it
+## readable on any telegraph colour. Others' pops draw smaller and softer.
+## Reduced motion keeps the size still and only fades. Returns the node, or
+## null with no board. A missing texture falls back to a "+1" Label.
+func answer_plus_one(hex: Vector2i, mine: bool = true) -> Node2D:
+	if _world_layer == null:
+		return null
+	var root: Node2D = Node2D.new()
+	root.name = "AnswerPlusOne"
+	root.position = HexCoord.from_vector(hex).to_pixel() + PLUS_ONE_OFFSET
+	var base: float = 1.0 if mine else tuning.others_scale
+	var opacity: float = 1.0 if mine else tuning.others_opacity
+	var tex: Texture2D = AssetLookup.answer_plus_one()
+	if tex != null:
+		var s: Sprite2D = Sprite2D.new()
+		s.name = "Sprite"
+		s.texture = tex
+		s.scale = Vector2.ONE * AssetLookup.HEX_ART_SCALE
+		s.modulate.a = opacity
+		root.add_child(s)
+	else:
+		var l: Label = Label.new()
+		l.name = "Fallback"
+		l.text = "+1"
+		var ls: LabelSettings = LabelSettings.new()
+		var fv: FontVariation = FontVariation.new()
+		fv.base_font = load(CINZEL) as Font
+		fv.variation_opentype = {"wght": 700}
+		ls.font = fv
+		ls.font_size = 72
+		ls.font_color = FightPalette.BRASS.lightened(0.25)
+		ls.outline_size = 12
+		ls.outline_color = FightPalette.INK
+		l.label_settings = ls
+		l.size = Vector2(160, 90)
+		l.position = -l.size / 2.0
+		l.pivot_offset = l.size / 2.0
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.modulate.a = opacity
+		root.add_child(l)
+	root.scale = Vector2.ONE * base * (1.0 if reduced_motion else 0.4)
+	_world_layer.add_child(root)
+	var tw: Tween = root.create_tween()
+	if not reduced_motion:
+		tw.tween_property(root, "scale", Vector2.ONE * base * 1.3, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(root, "scale", Vector2.ONE * base, 0.1)
+		tw.tween_interval(PLUS_ONE_LIFE_S - 0.34)
+		var rise: Tween = root.create_tween()
+		rise.tween_property(root, "position:y", root.position.y - 18.0, PLUS_ONE_LIFE_S).set_ease(Tween.EASE_OUT)
+	else:
+		tw.tween_interval(PLUS_ONE_LIFE_S - 0.12)
+	tw.tween_property(root, "modulate:a", 0.0, 0.12)
+	tw.tween_callback(root.queue_free)
+	return root
+
 
 func _answer_stamp(card_id: StringName) -> void:
 	_play_own("feel/answer_stamp", true)

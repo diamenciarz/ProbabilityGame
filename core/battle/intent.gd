@@ -29,6 +29,9 @@ var bonus_vs_monsters: int = 0
 var reward_stars: int = 0
 ## Declared by the canal itself (Leviathan Surge): no owner unit.
 var canal: bool = false
+## Grip (core rules 6.4), Dread only: ids of heroes who played a card while
+## standing in its hexes.
+var gripped: Dictionary[int, bool] = {}
 
 
 func dread() -> bool:

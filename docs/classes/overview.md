@@ -15,7 +15,7 @@ Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W]
 | Bellringer | Tempo and cooldown support | Milk, Gaslight | 20 | 6 | 0 | The only hero who touches the Bell |
 | Stoker | Tank and burst | Steam, Rust | 32 | 4 | 2 | Boiler gauge fills when hit; vents on everyone nearby |
 | Affineur | Defender | Cheese, Brine | 24 | 5 | 1 | Rolls cheese wheels as cover and bowling balls |
-| Scrap Shepherd | Swarm summoner | Rust, Steam | 18 | 5 | 1 | Herds up to five clockwork lambs |
+| Scrap Shepherd | Swarm summoner | Rust, Steam | 22 | 5 | 2 | Herds up to five clockwork lambs |
 | Underwriter | Dice support | Ink, Stars | 18 | 6 | 0 | Keeps Cracks and turns them into Stars for others |
 | The Half-Drowned | Risk bruiser | Ink, Ferment | 30 | 4 | 0 | Cracks feed Corruption; at full, the deep takes control |
 
@@ -60,7 +60,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** displacement and terrain. **Elements:** Brine, Rust. **HP:** 22.
 - **Dice:** Sluice, Copper d8 (Brine) + Copper d8 (Rust) + Cog d4, 5 s.
 - **Trait, Waterborn:** you can move into and stand in canal hexes, and being pushed into the canal deals you no damage.
-- **Move, Lock Swim** (2.5 s; Jam 2): swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 1 hex. [M]: +2 canal hexes. [E:Brine]: no Jam.
+- **Move, Lock Swim** (2.5 s; Jam 2): swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. [M]: +2 canal hexes. [E:Brine]: no Jam.
 - **Hand:** 5 slots. Why: terrain cards are slow to come back, so a few must wait ready for the right push.
 - **Keepsake:** none, fully drawn. Why: the canal gives what it gives; terrain cards come and go with the tide.
 - **Active, Open the Sluice** (Arts, 4 s): choose a direction; push every unit in the 4 hexes of that line 1 hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born and is pushed 2 or more hexes is knocked down: its live intent is cancelled. Each [M] adds 1 to the push. [E:Brine]: every pushed unit is Salted. **Kick 1.**
@@ -94,10 +94,10 @@ Every element appears in two or three classes. Roles never repeat.
 - **Move, Carry on the Peal** (2.5 s; the Satchel group goes on cooldown without rolling): up to 3 hexes in the 1 s after a Bell, otherwise 1 hex. Moving on the beat is cheap for the Bellringer, because Resonance winds the Satchel back down at every Bell. [M]: +1 hex.
 - **Hand:** 6 slots. Why: six bells in the tower; long tempo cards need more slots to stay responsive.
 - **Keepsake:** none, fully drawn. Why: change-ringing is a sequence that never repeats; the deck cycles through peals.
-- **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes. [E:Milk]: they are all Lulled. [P] 4+: radius 3.
+- **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes, and each gains **Knell** 1: +1 damage taken per stack, grows by 1 at every Bell (max 3), fades 3 Bells after the last Toll. [E:Milk]: they are all Lulled. [P] 4+: radius 3. Knell is the Bellringer's solo win condition: toll, keep the peal going, and every Bell makes the crowd softer.
 - **Passive, Change-Ringing** (Rites, 12 s, lasts 2 Bells): allies within 3 hexes (and you) have every cooldown run 25% faster. [E:Gaslight]: at the next Bell, every monster adjacent to an ally becomes Exposed. **Exhaust** (Gaslight die).
-- **Combo, Early Bell** (Calls, 16 s). Needs [Any] and [Any]. The next Bell rings 1.5 s from now instead of when due, with a distinct chime the whole party hears. Bells then continue every 4 s from that one. **Jam 4.**
-- **Plays differently:** the only hero who changes the shared clock. Early Bell cashes in redirected attacks before monsters can re-aim, but also lands attacks on allies who haven't moved yet. Needs voice or ping communication.
+- **Call, Early Bell** (Calls, 12 s): the next Bell rings 2 s sooner (at once if it is due within 2 s) and is a **Loud Bell**, with its own chime the whole party hears: every summon's attack at it deals +2 damage, and Proving, Knell and every other growing status grow twice. Bells then continue at the normal rhythm from that one. **Jam 2.**
+- **Plays differently:** the only hero who changes the shared clock. Early Bell cashes in redirected attacks before monsters can re-aim and doubles the party's growing statuses, but also lands attacks on allies who haven't moved yet. Needs voice or ping communication.
 
 ## 6. Stoker
 
@@ -133,15 +133,15 @@ Every element appears in two or three classes. Roles never repeat.
 
 *"Easy, girls. Easy. That one's not grass."*
 
-- **Role:** swarm summoner. **Elements:** Rust, Steam. **HP:** 18.
+- **Role:** swarm summoner. **Elements:** Rust, Steam. **HP:** 22.
 - **Dice:** Flock, Cog d4 × 3 + Copper d8 (Rust), 6 s. Rich in Motion faces (expected 0.875 per roll).
 - **Trait, Flock:** you can have up to 5 lambs. When a lamb is killed, a Motion face drops into your Tray. A lamb that runs out of Bells does not, and a downed or ghost shepherd gains none.
-- **Move, Shepherd's Crook** (3 s; that lamb loses 1 Bell): swap places with one of your lambs within 5; the lamb takes your place in every telegraph. With no lamb: 1 hex and Spoil 1. [M]: range 7.
+- **Move, Shepherd's Crook** (3 s; that lamb loses 1 Bell): swap places with one of your lambs within 5; the lamb takes your place in every telegraph. Or vault 1 hex on the crook for Spoil 1, lambs or not. [M]: range 7.
 - **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
-- **Keepsake:** Whistle (Arts). Why: the whistle hangs on a lanyard; the flock is chaos without it.
-- **Summon, Wind a Lamb** (Calls, 6 s): a tin lamb (3 HP, lasts 5 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units. **Spoil 1** (the lamb is built from scrap).
-- **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 1 damage.
-- **Passive, Flocking** (Rites, 10 s, lasts 3 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 2. [E:Rust]: nibbles apply Corroded 2. **Jam 3.**
+- **Keepsakes:** Whistle (Arts) and Wind a Lamb (Calls). Why: the whistle hangs on a lanyard and the winding key never leaves the shepherd's pocket; the flock is the damage, so it must never stall.
+- **Summon, Wind a Lamb** (Calls, 4 s): a tin lamb (5 HP, lasts 6 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units.
+- **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 2 damage. Whistling the flock into the crowd is the Shepherd's main burst.
+- **Passive, Flocking** (Rites, 10 s, lasts 4 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 3. [E:Rust]: nibbles apply Corroded 2. **Jam 1.** Two lambs side by side are a flock.
 - **Plays differently:** controls five bodies at once, body-blocks telegraphs with lambs, and stacks Corroded so the rest of the party hits harder.
 
 ## 9. Underwriter
@@ -170,8 +170,8 @@ Every element appears in two or three classes. Roles never repeat.
 - **Hand:** 4 slots. Why: the canal took half of them: fewer cards, harder hits.
 - **Keepsake:** none, fully drawn. Why: the deep gives what it wants, when it wants.
 - **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 2 damage. [P] adds pips. [E:Ink]: Blot it. **Corruption +1.**
-- **Passive, Let It In** (Rites, 6 s, lasts 2 Bells): gain 2 Corruption now. Your hits apply 1 Proving. Heal 1 whenever a Proving unit within 2 hexes dies.
-- **Combo, Spore Bloom** (Calls, 10 s). Needs [E:Ferment]. Every monster within 2 hexes bursts its Proving now as if it had died (they survive; Proving is removed). [Crack]: radius 3. **Corruption +2.**
+- **Passive, Let It In** (Rites, 6 s, lasts 2 Bells): gain 2 Corruption now and let the brine in: heal 1 now and 1 at each Bell, 2 at a Bell while you stand in or beside the canal. Your hits apply 1 Proving.
+- **Call, Spore Bloom** (Calls, 10 s): every monster within 2 hexes gains Proving 2 and starts **Blooming**. At the next Bell, after Proving grows, each Blooming monster bursts: it and every unit beside it take damage equal to its Proving, which is removed. [E:Ferment]: +1 Proving. **Corruption +2.**
 - **Plays differently:** manages a meter that rises with bad luck. Hits harder the closer it gets to losing control, and its bursts hurt anyone standing too close. The serious heart of the cast.
 
 ---

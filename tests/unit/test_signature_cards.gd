@@ -58,19 +58,19 @@ func test_whistle_moves_every_lamb_and_bumps() -> void:
 	_play(b, &"whistle", -1, Vector2i.ZERO, 0)
 	assert_eq(lambs[0].hex, Vector2i(3, 0), "moves 2 east")
 	assert_eq(lambs[1].hex, Vector2i(1, 1), "runs into the monster after 1")
-	assert_eq(lambs[1].hp, 2, "Bump 1 for the hex it could not move")
-	assert_eq(wall.hp, 28, "Bump 1 and Whistle's 1 for the lamb Bump")
-	assert_eq(u.hero.card_stat(&"whistle")[1], 2, "both credited to Whistle")
+	assert_eq(lambs[1].hp, 4, "Bump 1 for the hex it could not move")
+	assert_eq(wall.hp, 27, "Bump 1 and Whistle's 2 for the lamb Bump")
+	assert_eq(u.hero.card_stat(&"whistle")[1], 3, "both credited to Whistle")
 	var hp: int = u.hp
 	b.give_face(u, Face.Kind.MOTION)
 	_play(b, &"whistle", -1, Vector2i.ZERO, 3)
 	assert_eq(lambs[1].hex, Vector2i(-2, 1), "[M]: 3 hexes west")
 	assert_eq(lambs[0].hex, Vector2i(1, 0), "stopped by the Shepherd")
-	assert_eq(lambs[0].hp, 2)
+	assert_eq(lambs[0].hp, 4)
 	assert_eq(u.hp, hp - 1, "a lamb Bump on an ally adds no Whistle damage")
 
 
-func test_whistle_deals_1_per_lamb_bump() -> void:
+func test_whistle_deals_2_per_lamb_bump() -> void:
 	var b: Battle = _battle([_card("whistle"), _card("wind_a_lamb")])
 	var u: Unit = b.heroes()[0]
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
@@ -78,9 +78,9 @@ func test_whistle_deals_1_per_lamb_bump() -> void:
 	var wall_a: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	var wall_b: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, -1))
 	_play(b, &"whistle", -1, Vector2i.ZERO, 0)
-	assert_eq(wall_a.hp, 28, "Bump 1 (1 hex left) + Whistle 1")
-	assert_eq(wall_b.hp, 28, "each lamb Bump deals its own 1")
-	assert_eq(u.hero.card_stat(&"whistle")[1], 4)
+	assert_eq(wall_a.hp, 27, "Bump 1 (1 hex left) + Whistle 2")
+	assert_eq(wall_b.hp, 27, "each lamb Bump deals its own 2")
+	assert_eq(u.hero.card_stat(&"whistle")[1], 6)
 	var whistle_hits: int = 0
 	for e: BattleEvent in b.events:
 		if e.type == BattleEvent.Type.DAMAGE and e.key == &"whistle":
@@ -96,21 +96,21 @@ func test_flocking_lambs_nibble_harder_and_ignore_bumps() -> void:
 	b.give_face(u, Face.Kind.ESSENCE, 0, &"rust")
 	_play(b, &"flocking")
 	assert_true(u.has_status(&"flocking_rust"), "[E:Rust] picks the Corroded 2 version")
-	assert_false(u.hero.hand.clocks[0].is_ready(), "Jam 3 locks the next slot (wrapping to the first)")
+	assert_false(u.hero.hand.clocks[0].is_ready(), "Jam 1 locks the next slot (wrapping to the first)")
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
 	_play(b, &"wind_a_lamb", -1, Vector2i(0, 1))
 	_play(b, &"wind_a_lamb", -1, Vector2i(-1, 0))
 	var flocked: Unit = b.board.unit_at(Vector2i(1, 0))
 	b._bump(flocked, null, 2, u.id, &"bump")
-	assert_eq(flocked.hp, 3, "no Bump damage with 2 lambs side by side")
+	assert_eq(flocked.hp, 5, "no Bump damage with 2 lambs side by side")
 	var pair: Unit = b.board.unit_at(Vector2i(0, 1))
 	b._bump(pair, null, 2, u.id, &"bump")
-	assert_eq(pair.hp, 3, "both lambs of the pair are flocked")
+	assert_eq(pair.hp, 5, "both lambs of the pair are flocked")
 	var alone: Unit = b.board.unit_at(Vector2i(-1, 0))
 	b._bump(alone, null, 1, u.id, &"bump")
-	assert_eq(alone.hp, 2, "a lamb with no lamb beside it still Bumps")
+	assert_eq(alone.hp, 4, "a lamb with no lamb beside it still Bumps")
 	BF.advance_to(b, 121)
-	assert_eq(m.hp, 28, "a lamb beside 1 other nibbles for 2")
+	assert_eq(m.hp, 27, "a lamb beside 1 other nibbles for 3")
 	assert_eq(m.stacks(&"corroded"), 1, "Corroded 2 from the nibble, less 1 decay at the Bell")
 
 
@@ -123,7 +123,7 @@ func test_killed_lamb_drops_one_motion_face() -> void:
 	var u: Unit = b.heroes()[0]
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
 	var lamb: Unit = b.board.unit_at(Vector2i(1, 0))
-	assert_eq(u.hero.tray.size(), 0, "Spoil 1 on an empty Tray adds nothing")
+	assert_eq(u.hero.tray.size(), 0, "winding a lamb adds no face")
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	b._deal_damage(m, lamb, lamb.hp, m.id, false, &"bite")
 	assert_false(lamb.alive)
@@ -208,17 +208,36 @@ func test_early_bell_rings_the_next_bell_early() -> void:
 	var b: Battle = _battle([_card("early_bell"), BF.strike()])
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 10)
-	_play(b, &"early_bell")
-	assert_eq(_rejected(b), "needs socket 0")
-	b.give_face(u, Face.Kind.PIPS, 2)
-	b.give_face(u, Face.Kind.WARD)
+	var due: int = b.next_bell_tick
 	var t: int = b.tick
 	_play(b, &"early_bell")
-	assert_eq(b.next_bell_tick, t + 45, "1.5 s from now")
-	assert_eq(u.hero.hand.clocks[1].remaining, 120 * GroupState.SCALE, "Jam 4 on the next slot")
-	BF.advance_to(b, t + 46)
+	assert_eq(_rejected(b), "", "no dice needed")
+	assert_eq(b.next_bell_tick, due - 60, "2 s sooner")
+	assert_true(b._intents.loud_bell, "the moved Bell is a Loud Bell")
+	assert_eq(u.hero.hand.clocks[1].remaining, 60 * GroupState.SCALE, "Jam 2 on the next slot")
+	BF.advance_to(b, due - 59)
 	assert_eq(b.bell_index, 1)
-	assert_eq(b.next_bell_tick, t + 45 + 120, "Bells continue every 4 s from that one")
+	assert_false(b._intents.loud_bell, "only one Bell is loud")
+	assert_eq(b.next_bell_tick, due - 60 + 120, "Bells continue every 4 s from that one")
+	BF.advance_to(b, b.next_bell_tick - 30)
+	t = b.tick
+	_play(b, &"early_bell")
+	assert_eq(b.next_bell_tick, t + 3, "due within 2 s: it rings at once")
+
+
+func test_loud_bell_doubles_growth_and_summon_attacks() -> void:
+	var b: Battle = _battle([_card("early_bell"), _card("wind_a_lamb")])
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	var quiet: Unit = b.spawn_monster(BF.enemy(30), Vector2i(-3, 0))
+	b._apply_status(quiet, b.rules.status(&"knell"), 1, null)
+	BF.advance_to(b, 121)
+	assert_eq(quiet.stacks(&"knell"), 2, "a normal Bell grows Knell by 1")
+	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
+	_play(b, &"early_bell")
+	var hp: int = m.hp
+	BF.advance_to(b, b.next_bell_tick + 1)
+	assert_eq(quiet.stacks(&"knell"), 3, "a Loud Bell grows it twice (max 3)")
+	assert_eq(hp - m.hp, 1 + b.rules.loud_bell_summon_damage, "the lamb's nibble deals +2")
 
 
 # --- Notary of the Deep ------------------------------------------------------
@@ -411,29 +430,48 @@ func test_let_it_in() -> void:
 	var b: Battle = _drowned([_card("let_it_in"), BF.strike(&"strike", 2)])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	u.hp = 10
 	_play(b, &"let_it_in")
 	assert_eq(u.hero.gauge, 2, "gain 2 Corruption now")
+	assert_eq(u.hp, 11, "heal 1 now")
 	_play(b, &"strike", m.id)
 	assert_eq(m.stacks(&"proving"), 1, "your hits apply 1 Proving")
+	BF.advance_to(b, 121)
+	assert_eq(u.hp, 12, "heal 1 at the Bell away from the canal")
+
+
+func test_let_it_in_heals_more_by_the_canal() -> void:
+	var a: ArenaData = BF.arena(6)
+	a.canal = [Vector2i(0, 1), Vector2i(1, 1)]
+	var c: ClassData = BF.hero_class([_card("let_it_in")])
+	c.gauge = (load("res://data/classes/the_half_drowned.tres") as ClassData).gauge
+	var b: Battle = BF.make([c], 1, a)
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
 	u.hp = 10
-	m.hp = 1
-	_play(b, &"strike", m.id)
-	assert_false(m.alive)
-	assert_eq(u.hp, 11, "heal 1 when a Proving unit within 2 dies")
+	_play(b, &"let_it_in")
+	BF.advance_to(b, 121)
+	assert_eq(u.hp, 13, "1 now, then 2 at the Bell beside the canal")
 
 
-func test_spore_bloom_bursts_proving_and_corrupts() -> void:
+func test_spore_bloom_seeds_and_bursts_at_the_bell() -> void:
 	var b: Battle = _drowned([_card("spore_bloom")])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var beside: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
-	b._apply_status(m, b.rules.status(&"proving"), 3, u)
 	b.give_face(u, Face.Kind.ESSENCE, 0, &"ferment")
 	_play(b, &"spore_bloom")
+	assert_eq(m.stacks(&"proving"), 3, "Proving 2, +1 for [E:Ferment]")
+	assert_true(m.has_status(&"blooming"))
+	assert_false(beside.has_status(&"proving"), "only monsters within 2")
+	assert_eq(u.hero.gauge, 2, "Corruption +2")
+	var before: int = m.hp
+	BF.advance_to(b, 121)
 	assert_true(m.alive, "it survives")
 	assert_false(m.has_status(&"proving"), "Proving is removed")
-	assert_eq(beside.hp, 27, "the burst hits adjacent units for its stacks")
-	assert_eq(u.hero.gauge, 2, "Corruption +2")
+	assert_eq(before - m.hp, 4, "it takes its Proving after growth")
+	assert_eq(beside.hp, 26, "the burst hits adjacent units for the same stacks")
 
 
 func test_corruption_adds_arts_damage_and_takes_hold() -> void:

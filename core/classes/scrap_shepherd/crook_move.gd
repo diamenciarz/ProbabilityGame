@@ -12,8 +12,9 @@ func choices(host: BattleMovement, u: Unit, md: MoveData, bonus: int) -> Array[B
 			var c: Battle.MoveChoice = host._choice(lamb.hex, [lamb.hex])
 			c.other_id = lamb.id
 			out.append(c)
-	if out.is_empty():
-		out = host._fallback_choices(u, md.fallback_range_hexes)
+	# The crook also vaults a fence: the fallback step is always offered (it
+	# pays the fallback drawbacks), so a lamb at hand never pins her.
+	out.append_array(host._fallback_choices(u, md.fallback_range_hexes))
 	return out
 
 func execute(host: BattleMovement, u: Unit, _md: MoveData, c: Battle.MoveChoice, _ctx: Battle.PlayContext, other: Unit, _toss: bool) -> void:

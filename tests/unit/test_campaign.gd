@@ -251,7 +251,7 @@ func test_exact_mix_keeps_authored_counts() -> void:
 	var enc := run.current_encounter()
 	assert_true(enc.exact_mix)
 	assert_eq(_count(_battle(enc, 1), &"spawnling"), 4)
-	assert_eq(_count(_battle(enc, 2), &"spawnling"), 10)
+	assert_eq(_count(_battle(enc, 2), &"spawnling"), 8)
 
 
 func _ids(run: CampaignRun) -> PackedStringArray:

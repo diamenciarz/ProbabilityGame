@@ -36,7 +36,7 @@ func _threat(b: Battle) -> int:
 
 
 func test_threat_budget_follows_player_count() -> void:
-	var expected: Array[int] = [23, 57, 92, 126, 161, 195]
+	var expected: Array[int] = [23, 46, 69, 92, 115, 138]
 	for n: int in range(1, 7):
 		var b: Battle = _standard(n)
 		assert_eq(b.threat_budget, expected[n - 1], "%d players" % n)

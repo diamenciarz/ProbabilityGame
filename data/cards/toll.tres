@@ -10,6 +10,13 @@ kind = 0
 amount = 2
 monsters_only = true
 
+[sub_resource type="Resource" id="Resource_knell"]
+script = ExtResource("1_x")
+kind = 8
+amount = 1
+status = &"knell"
+monsters_only = true
+
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("2_x")
 kind = 1
@@ -26,11 +33,11 @@ bonus_area = 1
 script = ExtResource("3_x")
 id = &"toll"
 display_name = "Toll"
-description = "2 damage to every monster within 2. [E:Milk]: they are all Lulled. [P] 4+: radius 3."
+description = "2 damage to every monster within 2, and each gains Knell 1 (grows by 1 at every Bell, max 3; +1 damage taken per stack; fades 3 Bells after the last Toll). [E:Milk]: they are all Lulled. [P] 4+: radius 3."
 group = 0
 cooldown_seconds = 3.5
 target = 4
 range_hexes = 0
 area = 2
-effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
+effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_knell")])
 sockets = Array[ExtResource("2_x")]([SubResource("Resource_2"), SubResource("Resource_3")])

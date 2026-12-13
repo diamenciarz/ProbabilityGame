@@ -34,7 +34,7 @@ enum Kind {
 	LOAD_DIE,          ## `group`'s next roll rolls its first die twice, keeps the better.
 	STEP_TO_TARGET,    ## Actor moves up to `amount` hexes to end adjacent to the target.
 	BUTTER,            ## The actor lays butter on the target's hex (core rules 8.1).
-	EARLY_BELL,        ## The next Bell rings `amount` tenths of a second from now, if that is sooner.
+	EARLY_BELL,        ## The next Bell rings `amount` tenths of a second sooner (not sooner than `value` tenths, default 5, from now) and is a Loud Bell.
 	DOUBLE_OR_NOTHING, ## Coin toss on the target hero's Pips faces (Double or Nothing); `radius` for the payout, `value` = Recoil on tails.
 	FLOOD,             ## Up to `amount` connected street hexes beside a canal, from the target hex, become canal for the card's Bells.
 	GAUGE_ADD,         ## The target's gauge rises by `amount`.

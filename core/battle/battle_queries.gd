@@ -141,7 +141,10 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 		for i: int in md.sockets.size():
 			if fills[i] == null and md.sockets[i].required and o.reason.is_empty():
 				o.reason = "needs socket %d" % i
+		var held: Dictionary[Vector2i, bool] = battle._intents.grip_hexes(u)
 		for c: Battle.MoveChoice in battle._movement._move_choices(u, md, battle._movement._move_bonus(md, fills)):
+			if not held.is_empty() and not held.has(c.dest):
+				continue
 			if not o.paths.has(c.dest):
 				o.destinations.append(c.dest)
 				o.paths[c.dest] = c.path
@@ -156,6 +159,8 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 			if battle._movement._can_step_to(u, c):
 				o.destinations.append(c)
 				o.paths[c] = [c]
+	if o.reason.is_empty() and o.destinations.is_empty() and battle._intents.gripped(u):
+		o.reason = "gripped by Dread"
 	if o.reason.is_empty() and o.destinations.is_empty():
 		o.reason = "nowhere to go"
 	return o

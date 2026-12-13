@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/data/status_data.gd" id="1_x"]
+
+[resource]
+script = ExtResource("1_x")
+id = &"knell"
+display_name = "Knell"
+max_stacks = 3
+duration_bells = 3
+growth_per_bell = 1
+extra_damage_taken_per_stack = 1

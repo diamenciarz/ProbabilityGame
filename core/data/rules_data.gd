@@ -16,6 +16,20 @@ extends Resource
 @export var step_cooldown_seconds: float = 2.5
 @export var step_distance: int = 1
 
+@export_group("Game speed")
+## The game-speed steps in percent, fastest first (docs/design/game-speed.md).
+## Game speed sets how many simulated seconds pass per real second. The
+## simulation itself always counts ticks, so sims and balance reports run
+## at 100% and every time-based rule scales together.
+@export var game_speed_steps: PackedInt32Array = PackedInt32Array([100, 85, 72, 61, 52, 44, 38, 32, 27, 23, 20])
+## A player may call at most one speed vote per this many real seconds.
+@export var speed_vote_cooldown_seconds: float = 60.0
+## How long a vote stays open, in real seconds; players who have not voted
+## by then count as "no".
+@export var speed_vote_seconds: float = 10.0
+## The on-screen notice when a passed speed change takes effect, in real seconds.
+@export var speed_notice_seconds: float = 2.0
+
 @export_group("Leviathan Surge")
 ## Leviathan Surge (core rules 12.1): from this Fathom, every surge_every_bells
 ## Bells the canal declares surge_intent centred on each hero.
@@ -29,6 +43,9 @@ extends Resource
 @export var loud_bell_summon_damage: int = 2
 
 @export_group("Dice and Tray")
+## Dice groups roll themselves the tick they are ready (dice.md section 4.1).
+## Off only in tests that drive rolls by hand.
+@export var auto_roll_dice: bool = true
 @export var tray_size: int = 6
 @export var face_lifetime_seconds: float = 8.0
 @export var star_pips: int = 4

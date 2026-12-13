@@ -5,7 +5,16 @@ extends RefCounted
 const RULES_PATH: String = "res://data/rules/core_rules.tres"
 
 
+## The live rules, except that dice wait for ROLL_DICE commands: most tests
+## place exact faces and roll by hand. Use auto_rules() for the live game.
 static func rules() -> RulesData:
+	var r: RulesData = auto_rules()
+	r.auto_roll_dice = false
+	return r
+
+
+## The live rules unchanged (dice roll themselves).
+static func auto_rules() -> RulesData:
 	return (load(RULES_PATH) as RulesData).duplicate() as RulesData
 
 

@@ -33,6 +33,9 @@ func test_round_trip_every_action() -> void:
 	var move: BattleCommand = BattleCommand.move(2, 1, Vector2i(5, -2), 19)
 	move.seq = 4
 	samples.append(move)
+	var speed: BattleCommand = BattleCommand.set_speed(0, 61, true)
+	speed.seq = 5
+	samples.append(speed)
 	assert_eq(samples.size(), BattleCommand.Type.size(), "one sample per action")
 	var seen: Dictionary = {}
 	for cmd: BattleCommand in samples:
@@ -88,3 +91,5 @@ func _eq(a: BattleCommand, b: BattleCommand) -> void:
 	assert_eq(a.star_as, b.star_as)
 	assert_eq(a.option, b.option)
 	assert_eq(a.player_id, b.player_id)
+	assert_eq(a.speed_percent, b.speed_percent)
+	assert_eq(a.immediate, b.immediate)

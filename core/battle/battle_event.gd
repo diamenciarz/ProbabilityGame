@@ -46,6 +46,9 @@ enum Type {
 	## play emitted ANSWER_TRIGGERED inside it, amount is the intent uid,
 	## key is the intent id. Once per telegraph. Not part of the state hash.
 	TELEGRAPH_ANSWERED,
+	## Game speed (docs/design/game-speed.md). SPEED_QUEUED: a change waits
+	## for the next Bell; SPEED_CHANGED: it applies. amount is the percent.
+	SPEED_QUEUED, SPEED_CHANGED,
 }
 
 var type: Type

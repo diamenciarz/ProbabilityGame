@@ -46,8 +46,10 @@ func seconds(ticks: int) -> float:
 
 ## Turns `delta` real seconds into ticks (carrying the remainder) and runs
 ## them, at most `max_steps` per call so a long frame cannot stall the game.
+## This is the one place game speed applies (docs/design/game-speed.md):
+## real time is scaled to simulated time before it becomes ticks.
 func advance(delta: float, max_steps: int = 8) -> int:
-	_carry += delta
+	_carry += delta * battle.effective_speed_percent() / float(GameSpeed.FULL)
 	var dt: float = tick_seconds()
 	var n: int = 0
 	while _carry >= dt and n < max_steps and not battle.ended:
@@ -66,6 +68,11 @@ func send(cmd: BattleCommand) -> String:
 	if why.is_empty():
 		battle.submit(cmd)
 	return why
+
+
+## Solo: change the game speed at once (pause menu). Returns "" or the reason.
+func set_speed(percent: int) -> String:
+	return send(BattleCommand.set_speed(player_id, percent, true))
 
 
 func pause() -> String:

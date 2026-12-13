@@ -61,7 +61,7 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 			continue
 		if u.hero.ghost:
 			for gid: StringName in u.hero.class_data.ghost_dice_groups():
-				if u.hero.group(gid).is_ready():
+				if not battle.rules.auto_roll_dice and u.hero.group(gid).is_ready():
 					out.append(BattleCommand.roll(battle.tick, u.id, gid))
 			continue
 		if u.hero.channel_target >= 0:
@@ -145,7 +145,7 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 			out.append(BattleCommand.revive(t, u.id, v.id))
 			return
 	for gid: StringName in h.dice_group_ids():
-		if h.group(gid).is_ready() and h.dice_group_data(gid) != null:
+		if not b.rules.auto_roll_dice and h.group(gid).is_ready() and h.dice_group_data(gid) != null:
 			out.append(BattleCommand.roll(t, u.id, gid))
 	var cards: Array[BattleCommand] = _best_cards(b, u)
 	var played: bool = not cards.is_empty()

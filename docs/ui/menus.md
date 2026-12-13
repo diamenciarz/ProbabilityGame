@@ -62,6 +62,7 @@ Standard fight, Campaign and Endless stay offline. Campaign still opens the loca
   - **Fathom** 0 to 8, with what each level adds. The game does not suggest a level: difficulty is the party's choice.
   - **Omens** (harder, campaign only) and **Easings** (gentler) as toggles, each showing the rules it changes. Only those the campaign has unlocked are listed: Omens unlock as campaign nights are cleared, Easings after a failed Night ([core rules 12](../rules/core-rules.md#12-player-chosen-difficulty)). The only reward a setting touches is bag rarity: each Fathom level raises the odds of the bags this Night awards, and the lobby shows by how much ([dice 8.1](../rules/dice.md#81-score-and-drift)).
 - **Scaling preview:** player count, threat multiplier, elite count and Wellsprings for this party size (core rules section 11).
+- **Game speed (each player votes):** a step picker from 100% down to 20%, defaulting to the player's last vote; every vote is shown, and the fight starts at the median vote rounded towards slower. Parties of 5 or 6 see a hint suggesting 85% ([game speed](../design/game-speed.md)).
 - **Personal (each player sets their own):** one Burden or Boon, shown to everyone, so players of different skill can play together.
 - **Drop-in** (Campaign): a player can join the lobby of any unlocked Night, or join between two fights of a Night in progress; they pick any open class, take bags from the pool and arrive at full HP. Nobody has progress to catch up on.
 - **Chat** and a "Pause request" toggle (lets clients ask the host to pause).
@@ -124,8 +125,9 @@ Opened when a Night's new bags arrive in the pool (the host, or each player for 
 
 Only the host can pause; everyone sees the menu banner "Paused by <host name>" (core rules 2.1).
 
-- **Host:** Resume (with a 1 s countdown), Deck view, Codex, Settings, Leave to lobby, Quit to title.
-- **Clients:** Deck view, Codex, Settings, Leave game. Clients can read telegraphs, cards and Trays behind the menu.
+- **Host:** Resume (with a 1 s countdown), Game speed, Deck view, Codex, Settings, Leave to lobby, Quit to title.
+- **Clients:** Game speed, Deck view, Codex, Settings, Leave game. Clients can read telegraphs, cards and Trays behind the menu.
+- **Game speed:** solo, picking a step changes the speed at once. In multiplayer it calls a vote for that step instead (one call per player per 60 s; passes on more than half of all players; applies at the next Bell).
 
 ## Settings
 

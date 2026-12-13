@@ -342,6 +342,9 @@ func test_sim_runner_reports_old_gloam_party_scale(players: int = use_parameters
 		"encounter": "old_gloam",
 		"bot": "batch",
 		"max_seconds": 16.0,
+		# A mixed party (no class twice in a campaign): six Stokers can burn
+		# each other down before the first toll rings.
+		"classes": ["stoker", "kitchen_witch"],
 	})
 	var results: Array = batch["results"]
 	var fight: Dictionary = results[0]

@@ -248,7 +248,13 @@ func test_kick_landing_is_previewed_on_the_board() -> void:
 	var screen: FightScreen = _fight("stoker")
 	var b: Battle = screen.session.battle
 	var u: Unit = screen.session.hero()
-	_set_slot(screen, 0, load("res://data/cards/open_the_sluice.tres") as CardData)
+	# Kick is no longer on any card; the preview code is still there.
+	var sluice: CardData = (load("res://data/cards/open_the_sluice.tres") as CardData).duplicate() as CardData
+	var kick_drawback: DrawbackData = DrawbackData.new()
+	kick_drawback.kind = DrawbackData.Kind.KICK
+	kick_drawback.amount = 1
+	sluice.drawbacks = [kick_drawback] as Array[DrawbackData]
+	_set_slot(screen, 0, sluice)
 	var d: int = -1
 	for k: int in 6:
 		var front: Vector2i = u.hex + HexCoord.DIRECTIONS[k]
@@ -295,9 +301,12 @@ func test_dread_telegraph_and_guards_show_with_and_without_art() -> void:
 		var b: Battle = screen.session.battle
 		var u: Unit = b.unit(screen.session.hero_id)
 		var hexes: Array[Vector2i] = []
-		for o: Vector2i in b.rules.surge_intent.offsets:
+		# No intent is Dread in the data any more; the Dread view code is still there.
+		var surge: IntentData = b.rules.surge_intent.duplicate() as IntentData
+		surge.dread = true
+		for o: Vector2i in surge.offsets:
 			hexes.append(u.hex + o)
-		b._declare(null, b.rules.surge_intent, 0, hexes, false)
+		b._declare(null, surge, 0, hexes, false)
 		var m: Unit = b.monsters()[0]
 		b._raise_riposte(m, load("res://data/guards/riposte_unreached.tres") as GuardData)
 		m.shell = 3

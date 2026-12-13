@@ -170,31 +170,24 @@ func test_three_course_supper() -> void:
 
 # --- Drawbacks ----------------------------------------------------------------
 
-func test_simmer_spoils_the_oldest_face() -> void:
+func test_simmer_and_supper_have_no_drawback() -> void:
 	var b: Battle = _battle([_card("simmer")])
 	var u: Unit = b.heroes()[0]
 	var old: Face = b.give_face(u, Face.Kind.PIPS, 2)
 	b.give_face(u, Face.Kind.ESSENCE, 0, &"cheese")
 	var young: Face = b.give_face(u, Face.Kind.PIPS, 5)
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
-	assert_eq(u.hero.tray.size(), 1, "Cheese fills the socket, Spoil 1 takes the oldest face left")
-	assert_eq(u.hero.tray[0], young)
-	assert_null(u.hero.find_face(old.uid))
-	assert_eq(BF.last_of(b, BattleEvent.Type.FACE_DISCARDED).key, &"spoil")
-
-
-func test_supper_spoils_two_faces() -> void:
-	var b: Battle = _battle([_card("three_course_supper")])
-	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.PIPS, 1)
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"cheese")
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"ferment")
-	b.give_face(u, Face.Kind.PIPS, 2)
-	var kept: Face = b.give_face(u, Face.Kind.PIPS, 3)
-	BF.act(b, BattleCommand.play(0, u.id, &"three_course_supper"))
-	assert_eq(u.hero.tray, [kept] as Array[Face], "three ingredients spent, then the two oldest faces spoiled")
-	assert_eq(u.hero.spoiled, 2)
+	assert_eq(u.hero.tray, [old, young] as Array[Face], "Cheese fills the socket; no face is discarded")
+	assert_eq(u.hero.spoiled, 0)
+	var s: Battle = _battle([_card("three_course_supper")])
+	var w: Unit = s.heroes()[0]
+	var kept: Face = s.give_face(w, Face.Kind.PIPS, 1)
+	s.give_face(w, Face.Kind.ESSENCE, 0, &"milk")
+	s.give_face(w, Face.Kind.ESSENCE, 0, &"cheese")
+	s.give_face(w, Face.Kind.ESSENCE, 0, &"ferment")
+	BF.act(s, BattleCommand.play(0, w.id, &"three_course_supper"))
+	assert_eq(w.hero.tray, [kept] as Array[Face], "three ingredients spent, nothing else")
+	assert_eq(w.hero.spoiled, 0)
 
 
 # --- Butter Glide (core rules 3.1) --------------------------------------------
@@ -219,20 +212,20 @@ func test_butter_glide_lays_three_hexes_and_glides() -> void:
 		assert_true(b.board.butter.has(h), "butter on %s" % h)
 	assert_eq(b.board.butter.size(), 3)
 	assert_null(u.hero.find_face(milk.uid), "a Milk face pays")
-	assert_true(u.hero.hand.clocks[0].is_ready(), "no Jam when a face pays")
+	assert_eq(u.hp, u.max_hp, "no Recoil when a face pays")
 	assert_eq(u.hero.group(&"move").remaining, 90 * GroupState.SCALE, "3 s cooldown")
 	assert_eq(u.hero.moves, 1)
 
 
-func test_butter_glide_without_a_face_jams_the_first_slot() -> void:
+func test_butter_glide_without_a_face_costs_recoil_1() -> void:
 	var b: Battle = _witch()
 	var u: Unit = b.heroes()[0]
 	var star: Face = b.give_face(u, Face.Kind.STAR)
 	BF.act(b, BattleCommand.move(0, u.id, Vector2i(0, 3)))
 	assert_eq(u.hex, Vector2i(0, 3))
 	assert_not_null(u.hero.find_face(star.uid), "a Star is only spent when chosen")
-	assert_eq(u.hero.hand.clocks[0].remaining, 60 * GroupState.SCALE, "Jam 2")
-	assert_eq(BF.last_of(b, BattleEvent.Type.SLOT_JAMMED).amount, 0)
+	assert_eq(u.hp, u.max_hp - 1, "Recoil 1")
+	assert_true(u.hero.hand.clocks[0].is_ready(), "no slot locks")
 
 
 func test_butter_glide_star_pays_when_chosen() -> void:

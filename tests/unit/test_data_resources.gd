@@ -47,7 +47,7 @@ func test_rules_hold_section_16_numbers() -> void:
 	assert_eq(r.base_threat, 23)
 	assert_eq(r.step_cooldown_seconds, 2.5)
 	assert_eq(r.volley_window_seconds, 1.5)
-	assert_eq(r.volley_percents, PackedInt32Array([100, 125, 175]))
+	assert_eq(r.volley_percents, PackedInt32Array([100, 100, 100]), "no Volley bonus (core rules 16.3)")
 	assert_eq(r.building_hp, 12)
 	assert_not_null(r.combo_for(&"steam", &"milk"))
 	assert_eq(r.combo_for(&"steam", &"milk").id, &"froth")
@@ -95,6 +95,6 @@ func test_sample_enemies_match_tiers() -> void:
 			shell += g.shell * enc.counts[i]
 	assert_eq(shell, 7, "plus 7 shell (Lamprey 3, Dredger 4)")
 	assert_eq(abbess.intent.damage, 10)
-	assert_true(abbess.intent.dread)
+	assert_false(abbess.intent.dread, "a heavy attack, not Dread (core rules 6.4)")
 	assert_eq(abbess.snap_intent.damage, 5)
 	assert_eq(enc.elites_by_players, PackedInt32Array([0, 0, 1, 1, 2, 2]))

@@ -153,7 +153,7 @@ func test_dredger_dredges_then_starts_another_routine() -> void:
 
 func test_leviathan_surge_from_fathom_one() -> void:
 	for fathom: int in [0, 1]:
-		var s: BattleSetup = BF.setup([BF.hero_class()])
+		var s: BattleSetup = BF.setup([BF.hero_class()], 1, null, BF.legacy_rules())
 		s.fathom = fathom
 		var b: Battle = Battle.new(s)
 		b.spawn_monster(BF.enemy(200), Vector2i(4, 0))

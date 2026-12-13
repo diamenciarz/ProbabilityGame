@@ -118,15 +118,15 @@ func test_lock_swim() -> void:
 	_move(b, Vector2i(4, 0))
 	assert_eq(u.hex, Vector2i(4, 0), "swims through the canal")
 	assert_eq(eel.hex, Vector2i(3, -1), "the Canal-born unit is shouldered 1 aside")
-	assert_eq(u.hero.hand.clocks[0].remaining, 60 * GroupState.SCALE, "Jam 2")
+	assert_true(u.hero.hand.clocks[0].is_ready(), "a swim locks no slot")
+	assert_eq(u.hp, u.max_hp, "a canal swim costs nothing")
 	assert_eq(u.hero.group(&"move").remaining, 75 * GroupState.SCALE, "2.5 s cooldown")
-	# Out of the canal: 1 hex. [E:Brine]: no Jam.
+	# Out of the canal: 1 hex, and the wade costs Recoil 1.
 	_ready_move(b)
-	u.hero.hand.clocks[0].reset(b.tick)
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"brine")
 	_move(b, Vector2i(4, 1))
 	assert_eq(u.hex, Vector2i(4, 1))
-	assert_true(u.hero.hand.clocks[0].is_ready(), "no Jam with Brine")
+	assert_true(u.hero.hand.clocks[0].is_ready(), "no slot locks")
+	assert_eq(u.hp, u.max_hp - 1, "the street wade costs Recoil 1")
 	_ready_move(b)
 	_move(b, Vector2i(4, 3))
 	assert_eq(_rejected(b), "out of range", "1 hex on the street")
@@ -185,8 +185,8 @@ func test_ride_the_wheel() -> void:
 	assert_eq(m.hp, 27, "half Bowl damage: (4 + 3) / 2")
 	assert_true(m.has_status(&"curdled"))
 	assert_eq(wheel.hp, wheel.max_hp - 3, "the wheel loses 3 HP")
-	assert_true(u.hero.hand.clocks[0].is_ready(), "no Jam with a wheel")
-	# No adjacent wheel: 1 hex and Jam 2.
+	assert_eq(u.hp, u.max_hp, "no Recoil with a wheel")
+	# No adjacent wheel: 1 hex and Recoil 1.
 	wheel.alive = false
 	b.board.remove(wheel)
 	_ready_move(b)
@@ -194,7 +194,7 @@ func test_ride_the_wheel() -> void:
 	assert_eq(_rejected(b), "out of range")
 	_move(b, Vector2i(2, 0))
 	assert_eq(u.hex, Vector2i(2, 0))
-	assert_eq(u.hero.hand.clocks[0].remaining, 60 * GroupState.SCALE, "Jam 2")
+	assert_eq(u.hp, u.max_hp - 1, "Recoil 1")
 
 
 func test_ride_falls_back_when_the_wheel_cannot_roll() -> void:
@@ -204,7 +204,7 @@ func test_ride_falls_back_when_the_wheel_cannot_roll() -> void:
 	b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	_move(b, Vector2i(0, 1))
 	assert_eq(u.hex, Vector2i(0, 1), "a wheel that cannot roll is a 1-hex walk")
-	assert_eq(u.hero.hand.clocks[0].remaining, 60 * GroupState.SCALE, "Jam 2")
+	assert_eq(u.hp, u.max_hp - 1, "Recoil 1")
 
 
 func test_shepherds_crook() -> void:
@@ -220,7 +220,7 @@ func test_shepherds_crook() -> void:
 	assert_eq(lamb.hex, Vector2i(0, 0))
 	assert_eq(lamb.bells_left, bells - 1, "the lamb loses 1 Bell")
 	assert_eq(u.hero.spoiled, 0)
-	# No lamb in reach: 1 hex and Spoil 1.
+	# No lamb in reach: a 1-hex step.
 	lamb.alive = false
 	b.board.remove(lamb)
 	far.alive = false
@@ -231,8 +231,7 @@ func test_shepherds_crook() -> void:
 	assert_eq(_rejected(b), "out of range")
 	_move(b, Vector2i(0, 4))
 	assert_eq(u.hex, Vector2i(0, 4))
-	assert_eq(u.hero.spoiled, 1, "Spoil 1")
-	assert_true(u.hero.tray.is_empty())
+	assert_eq(u.hero.spoiled, 0, "no face is discarded")
 
 
 func test_hedged_leap() -> void:

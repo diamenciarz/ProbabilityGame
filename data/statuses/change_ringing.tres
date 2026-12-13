@@ -7,4 +7,4 @@ script = ExtResource("1_x")
 id = &"change_ringing"
 display_name = "Change-Ringing"
 harmful = false
-cooldown_speed_percent = 25
+cooldown_speed_percent = 20

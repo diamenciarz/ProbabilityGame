@@ -612,3 +612,132 @@ static func emote_pop_scale(t: float) -> float:
 			u = u * u * (3.0 - 2.0 * u)
 			return a.y + (b.y - a.y) * u
 	return 1.0
+
+
+# ---- Fall Back and fight objectives (art guide, "Fall Back and fight objectives";
+# core rules 5.8 and 10.1). Every accessor gives null when its file is missing:
+# the caller then draws a plain shape or stays silent.
+
+## Escape effect at the start hex and dust at the landing hex. Both face +x:
+## rotate the node to the Fall Back direction. Names as vfx() takes them.
+const FALL_BACK_VFX: String = "fall_back/fall_back"
+const FALL_BACK_LAND_VFX: String = "fall_back/fall_back_land"
+## Whoosh and boot scuff, under 0.4 s. Name as sfx() takes it.
+const FALL_BACK_SFX: String = "fall_back/fall_back"
+## Landing ring, and the "stays put" ring drawn on the caster's own hex when
+## the landing is refused. White art: modulate with the caster's player colour.
+const FALL_BACK_LANDING: String = "res://assets/ui/telegraphs/fall_back/fall_back_landing.svg"
+const FALL_BACK_BLOCKED: String = "res://assets/ui/telegraphs/fall_back/fall_back_blocked.svg"
+## The path preview reuses the player push path pieces (art guide section 18).
+const FALL_BACK_PATH_STEP: String = "res://assets/ui/telegraphs/paths/path_step_player.svg"
+const FALL_BACK_PATH_ARROW: String = "res://assets/ui/telegraphs/paths/path_arrow_player.svg"
+
+const OBJECTIVE_ART: String = "res://assets/ui/objectives/%s.svg"
+## Objective ids as EncounterData.objective names them, lower case, in rules order.
+const OBJECTIVE_IDS: Array[StringName] = [&"clear", &"defend", &"hold", &"protect_citizens", &"destroy"]
+## 160 x 72 at 2x. The screen writes the building's HP in this rect (2x badge pixels).
+const BUILDING_HP_BADGE_SIZE: Vector2 = Vector2(160, 72)
+const BUILDING_HP_TEXT_RECT: Rect2 = Rect2(64, 12, 84, 48)
+## HP bar, 160 x 24 at 2x; the under marks half with a notch (the Hold line).
+const BUILDING_HP_BAR_SIZE: Vector2 = Vector2(160, 24)
+## Destroy timer ring, under, fill and centre plate, 112 x 112 at 2x. The plate
+## takes the Bells left as a Label below its small bell.
+const DESTROY_TIMER_SIZE: Vector2 = Vector2(112, 112)
+## Objective banner: a nine-patch with this margin (2x px) on every side; the icon goes in the left margin.
+const OBJECTIVE_BANNER_MARGIN: int = 48
+## Objective icons are 96 x 96 at 2x.
+const OBJECTIVE_ICON_SIZE: Vector2 = Vector2(96, 96)
+## Hold pennant, 96 x 128 at 2x, planted once on the zone; its pole foot.
+const HOLD_PENNANT_FOOT: Vector2 = Vector2(24, 120)
+
+
+static func fall_back_vfx() -> PackedScene:
+	return vfx(FALL_BACK_VFX)
+
+
+static func fall_back_land_vfx() -> PackedScene:
+	return vfx(FALL_BACK_LAND_VFX)
+
+
+static func fall_back_sound() -> AudioStream:
+	return sfx(FALL_BACK_SFX)
+
+
+## The landing ring, or with `blocked` the "stays put" ring.
+static func fall_back_landing(blocked: bool = false) -> Texture2D:
+	return find(FALL_BACK_BLOCKED if blocked else FALL_BACK_LANDING) as Texture2D
+
+
+static func fall_back_path_step() -> Texture2D:
+	return find(FALL_BACK_PATH_STEP) as Texture2D
+
+
+static func fall_back_path_arrow() -> Texture2D:
+	return find(FALL_BACK_PATH_ARROW) as Texture2D
+
+
+## Any file in assets/ui/objectives by its name without .svg.
+static func objective_art(file: String) -> Texture2D:
+	return find(OBJECTIVE_ART % file) as Texture2D
+
+
+## The banner icon for an objective id in OBJECTIVE_IDS; null for any other id.
+static func objective_icon(objective_id: StringName) -> Texture2D:
+	if not OBJECTIVE_IDS.has(objective_id):
+		return null
+	return objective_art("objective_icon_%s" % objective_id)
+
+
+static func objective_banner() -> Texture2D:
+	return objective_art("objective_banner")
+
+
+## Outline of a standing building hex, or with `fallen` the rubble of one at 0 HP.
+static func building_hex(fallen: bool = false) -> Texture2D:
+	return objective_art("building_hex_fallen" if fallen else "building_hex_outline")
+
+
+static func building_hp_badge() -> Texture2D:
+	return objective_art("building_hp_badge")
+
+
+## The HP bar's under (with the half notch), or with `fill` its fill.
+static func building_hp_bar(fill: bool) -> Texture2D:
+	return objective_art("building_hp_bar_fill" if fill else "building_hp_bar_under")
+
+
+## A Hold zone hex: the outline, or with `fill` the wash under it.
+static func hold_zone_hex(fill: bool) -> Texture2D:
+	return objective_art("hold_zone_hex_fill" if fill else "hold_zone_hex_outline")
+
+
+static func hold_zone_pennant() -> Texture2D:
+	return objective_art("hold_zone_pennant")
+
+
+## Ring at a citizen's feet (hex art, drawn like a tile under the unit).
+static func citizen_protect_ring() -> Texture2D:
+	return objective_art("citizen_protect_ring")
+
+
+## Shield over a citizen's head, 64 x 64 at 2x.
+static func citizen_protect_badge() -> Texture2D:
+	return objective_art("citizen_protect_badge")
+
+
+## The exit hex citizens walk to.
+static func citizen_exit_hex() -> Texture2D:
+	return objective_art("citizen_exit_hex")
+
+
+static func destroy_target_reticle() -> Texture2D:
+	return objective_art("destroy_target_reticle")
+
+
+## The Destroy timer ring: the under, or with `fill` the fill for a radial TextureProgressBar.
+static func destroy_timer_ring(fill: bool) -> Texture2D:
+	return objective_art("destroy_timer_ring_fill" if fill else "destroy_timer_ring_under")
+
+
+static func destroy_timer_plate() -> Texture2D:
+	return objective_art("destroy_timer_plate")

@@ -1,0 +1,65 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/spark.svg" id="tx_spark"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.5412, 0.5608, 0.6039, 0.7, 0.5412, 0.5608, 0.6039, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.902, 0.8784, 0.8235, 0.9, 0.3608, 0.3804, 0.4392, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="FallBackLand" type="Node2D"]
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(0, 0)
+spread = 180
+gravity = Vector2(0, -20)
+initial_velocity_min = 70
+initial_velocity_max = 130
+scale_amount_min = 0.5
+scale_amount_max = 0.9
+color_ramp = SubResource("grad_1")
+emission_shape = 1
+emission_sphere_radius = 10
+damping_min = 220
+damping_max = 280
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Skid" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.25
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_spark")
+direction = Vector2(1, 0)
+spread = 50
+gravity = Vector2(0, 0)
+initial_velocity_min = 160
+initial_velocity_max = 260
+scale_amount_min = 0.25
+scale_amount_max = 0.4
+color_ramp = SubResource("grad_3")
+damping_min = 500
+damping_max = 700
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_4")

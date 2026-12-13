@@ -104,6 +104,94 @@ static func sfx(file: String) -> AudioStream:
 	return find(SFX % file) as AudioStream
 
 
+# ---- Tabletop HUD extras (art guide section 21). The table surface and the
+# landed faces are found by table_surface() and dice_face(); these add the
+# dice trays, tumble frames, face icons and per-material dice sounds.
+
+const DICE_TRAY: String = "res://assets/ui/hud/dice_tray_%s.svg"
+const DICE_TRAY_FALLBACK: String = "res://assets/ui/hud/dice_tray.svg"
+const DIE_LANDED: String = "res://assets/ui/hud/dice/%s/landed.png"
+const DIE_TUMBLE: String = "res://assets/ui/hud/dice/%s/tumble_%d.png"
+const DIE_FRAMES: String = "res://assets/ui/hud/dice/%s/frames.tres"
+const FACE_ICON: String = "res://assets/ui/hud/dice/faces/%s.svg"
+const DICE_SOUND: String = "res://assets/sfx/dice/%s_%s_%d.wav"
+## Landed faces, tumble frames and face icons are 2x art: draw at this scale
+## (tumble frames and landed bodies are 160 x 160, centre on the die).
+const DIE_ART_SCALE: float = 0.5
+const DIE_TUMBLE_FRAMES: int = 4
+## The tumble frames are 4 at 8 fps: 0.5 s, then the landed face.
+const DIE_TUMBLE_SECONDS: float = 0.5
+## Variants per material and sound kind (&"tumble" or &"land").
+const DICE_SOUND_VARIANTS: int = 3
+## Die category (face count) -> material (art guide section 9).
+const DICE_MATERIAL: Dictionary[String, StringName] = {
+	"d2": &"coin",
+	"d4": &"iron",
+	"d6": &"brass",
+	"d8": &"copper",
+	"d10": &"bone",
+	"d12": &"moonstone",
+}
+## Generic sound per kind, for a die without a material or a missing variant.
+const DICE_SOUND_FALLBACK: Dictionary[StringName, String] = {&"tumble": "dice_tumble", &"land": "dice_land"}
+
+
+## A dice group's tray on the table (240 x 240 at 1x, the group's sigil on
+## its tag), or the plain tray, or null.
+static func dice_tray(group_id: StringName) -> Texture2D:
+	var own: Texture2D = find(DICE_TRAY % group_id) as Texture2D
+	return own if own != null else find(DICE_TRAY_FALLBACK) as Texture2D
+
+
+## Painted tumble frame `index` (0 to DIE_TUMBLE_FRAMES - 1) of a category, or null.
+static func die_tumble(category: String, index: int) -> Texture2D:
+	return find(DIE_TUMBLE % [category, index]) as Texture2D
+
+
+## The painted landed body with an empty face window, or null.
+static func die_body(category: String) -> Texture2D:
+	return find(DIE_LANDED % category) as Texture2D
+
+
+## SpriteFrames: "tumble" (4 frames, 8 fps, once) and "landed", or null.
+static func die_frames(category: String) -> SpriteFrames:
+	return find(DIE_FRAMES % category) as SpriteFrames
+
+
+## Art file name for a sim face label that keeps the element: "essence:steam"
+## gives "essence_steam", a bare "essence" or "x" gives "essence".
+static func face_art_name(token: String) -> String:
+	if token.begins_with("essence:"):
+		var el: String = token.trim_prefix("essence:")
+		return "essence_" + el if el != "" else "essence"
+	if token.to_lower() == "x":
+		return "essence"
+	return token
+
+
+## A face on its own (80 x 80 at 2x) for the Tray or on die_body(): the
+## element's Essence icon, else the plain Essence, else null.
+static func face_icon(token: String) -> Texture2D:
+	var art: String = face_art_name(token)
+	var tex: Texture2D = find(FACE_ICON % art) as Texture2D
+	if tex == null and art.begins_with("essence_"):
+		tex = find(FACE_ICON % "essence") as Texture2D
+	return tex
+
+
+## A tumble or landing sound for a die category: variant 1 to
+## DICE_SOUND_VARIANTS of its material (pick one at random per die), else the
+## generic dice_tumble or dice_land, else null.
+static func dice_sound(category: String, kind: StringName, variant: int) -> AudioStream:
+	var material: StringName = DICE_MATERIAL.get(category, &"")
+	var own: AudioStream = null
+	if material != &"":
+		own = find(DICE_SOUND % [material, kind, clampi(variant, 1, DICE_SOUND_VARIANTS)]) as AudioStream
+	if own != null:
+		return own
+	return sfx(DICE_SOUND_FALLBACK.get(kind, "dice_land"))
+
+
 ## The painted panel for picture `index` (from 0) of story sequence
 ## `sequence_id`, or null (the screen then shows the picture's description).
 static func story_panel(sequence_id: StringName, index: int) -> Texture2D:

@@ -35,6 +35,7 @@ const DEFAULTS: Dictionary = {
 	},
 	"controls": {
 		"bindings": {}, "aim_assist": true, "hold_to_confirm_friendly_fire": true,
+		"edge_pan": true,
 	},
 	"accessibility": {
 		"telegraph_preset": "Default", "aimed_colour": "#FC6E0A", "marked_colour": "#A861F2",

@@ -164,7 +164,7 @@ FightScreen (MenuScreen)
   SubViewportContainer > SubViewport
     BoardView                ui/fight/board_view.gd: tiles, butter, highlights, telegraphs, units, numbers, VFX, Camera2D
       UnitView per unit      ui/fight/unit_view.gd: sprite or shape, ring, HP, Ward, statuses
-  FightHud                   ui/fight/fight_hud.gd: hero panel, Bell bar, Gloam clapper icon, tabletop with dice trays, Tray (FaceView), hand (SlotView)
+  FightHud                   ui/fight/fight_hud.gd: hero panel, Bell bar, Gloam clapper icon, tabletop with dice trays, Tray (FaceView), hand (SlotView), selected card's sockets (SocketRail, ui/fight/socket_rail.gd: a view fed by FightHud from `HeroState.socketed`)
 ```
 
 - **Time.** `FightSession.advance(delta)` turns real frame time into whole ticks at the rules' tick rate and calls `Battle.step()` for each, at most 8 per frame. While the Battle is paused `step()` only runs the resume countdown, so pausing freezes every fight timer.

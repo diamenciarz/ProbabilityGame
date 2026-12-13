@@ -254,6 +254,7 @@ func step() -> void:
 		_ring_bell(t)
 	elif t == half_bell_tick:
 		_half_bell(t)
+	_movement._reel_bound()
 	_check_end(t)
 	clock.step()
 

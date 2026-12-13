@@ -643,7 +643,7 @@ func _enemy_entry(en: EnemyData) -> CodexEntry:
 	else:
 		e.rules.append("HP %d · threat %d · moves %d hex%s per Bell%s" % [en.max_hp, en.threat, en.move, "" if en.move == 1 else "es", ", on canal hexes only" if en.canal_bound else ""])
 	if en.canal_bound:
-		e.rules.append("A push stops at the canal edge and Bumps.")
+		e.rules.append("A push or pull stops at the canal edge and deals no Bump.")
 	for i: int in en.start_statuses.size():
 		var stacks: int = en.start_status_stacks[i] if i < en.start_status_stacks.size() else 1
 		var st: StatusData = en.start_statuses[i]

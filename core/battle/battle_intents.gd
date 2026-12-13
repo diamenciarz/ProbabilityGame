@@ -577,7 +577,10 @@ func _toward(reach: Dictionary[Vector2i, int], candidates: Array[Unit]) -> Vecto
 ## Walks `m` to `to` hex by hex along a shortest path; entering butter hands
 ## the movement over to a skid (monsters) or glide (summons).
 func _monster_move(m: Unit, to: Vector2i, through_butter: bool = false) -> void:
-	if to == m.hex:
+	battle._movement._reel_in(m)
+	if not m.on_board() or to == m.hex:
+		return
+	if m.canal_bound and not battle.board.is_water(to):
 		return
 	if battle.board.butter.is_empty():
 		battle._movement._move(m, to)
@@ -589,16 +592,23 @@ func _monster_move(m: Unit, to: Vector2i, through_butter: bool = false) -> void:
 		return
 	var from: Vector2i = m.hex
 	for h: Vector2i in path:
+		if m.canal_bound and not battle.board.is_water(h):
+			break
 		var dir: int = HexCoord.direction_between(m.hex, h)
 		battle.board.place(m, h)
 		if battle.board.butter.has(h):
 			var e: BattleEvent = battle._emit(battle.T.MOVED, m.id, -1, HexCoord.distance_v(from, h))
 			e.hex = h
 			battle._movement._enter_butter(m, dir, -1)
+			battle._movement._reel_in(m)
 			return
+	if m.hex == from:
+		battle._movement._reel_in(m)
+		return
 	var e2: BattleEvent = battle._emit(battle.T.MOVED, m.id, -1, HexCoord.distance_v(from, m.hex))
 	e2.hex = m.hex
 	battle._movement._terrain_enter(m)
+	battle._movement._reel_in(m)
 
 
 ## `owner` null declares for the canal (Leviathan Surge).

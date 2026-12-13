@@ -16,7 +16,7 @@ var ward: int = 0
 var rind: int = 0
 var alive: bool = true
 var canal_born: bool = false
-## Own steps stay on canal and wellspring hexes.
+## Steps, pushes and pulls stay on canal and wellspring hexes. An edge stop deals no Bump.
 var canal_bound: bool = false
 var push_immune: bool = false
 var canal_walker: bool = false

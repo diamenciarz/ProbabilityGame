@@ -19,7 +19,7 @@ Notation: [F] Force ("+2 per Force" adds 2 for each Force on the face; "[F] 2+" 
 | Underwriter | Dice support | Ink | 18 | 6 | 0 | Her Blanks pay interest: a rerolled Blank lands one symbol bigger |
 | The Half-Drowned | Risk bruiser | Ink, Ferment | 24 | 4 | 0 | Her own cards feed Corruption; at 4+ it drains 1 HP per Bell; at full, the deep takes control |
 
-Every class owns 1 or 2 elements. Every element but Ferment appears in two or three classes; Ferment is the Half-Drowned's alone, and the Brinebloat carries Proving onto the board for everyone. Roles never repeat. Statuses never interact; a party gets the most from them by layering different heroes' statuses on the same monster ([elements](../rules/elements.md)).
+Every class owns 1 or 2 elements. Every element but Ferment appears in two or three classes; Ferment is the Half-Drowned's alone, and the Brinebloat carries Proving onto the board for everyone. Roles never repeat. A party gets the most from statuses by layering different heroes' statuses on the same monster and by element combos, where one hero's status primes and another hero's element detonates ([elements](../rules/elements.md#combos)).
 
 ---
 

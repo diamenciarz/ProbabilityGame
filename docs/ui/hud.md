@@ -11,6 +11,15 @@ The fight HUD is the layer over the board: the hero panel, the Bell bar, a flat 
 - **Basic uses:** with no card selected, clicking a face uses its symbol's basic use ([dice section 1.1](../rules/dice.md#11-symbols)). Hovering shows the basic-use icon and what it would do, greyed when it would do nothing.
 - **Bag names** appear in tooltips and hint lines wherever a face or a reload is mentioned ("Nan's Lucky Socks is reloading").
 
+## Combos
+
+Element combos ([elements](../rules/elements.md#combos)) are shown whenever they are available:
+
+- A monster's primer status pip shows the detonator element's icon beside it.
+- A card in any hero's hand that would detonate a primed monster in its reach shows the combo's name on a ribbon.
+- The aiming preview names the combo over the target with its effect and numbers now ("Froth: 8 damage").
+- When a combo fires, its name flashes over the monster.
+
 ## Bell bar
 
 The Bell bar is the ring at the top centre. It is full the moment the Bell rings and drains to empty as the next Bell approaches, then fills again on the ring. The fill is the time remaining divided by the Bell's period. That period is the fight's Bell length: `RulesData.bell_seconds`, turned into ticks by the simulation clock. A modifier that replaces the Bell length replaces the period the bar uses. The bar shows no Bell count and no time.

@@ -74,7 +74,7 @@ The die as a 2 × 3 grid of its six face pictures, then average Force per face l
 ### Elements and statuses
 
 - One page per element: icon, colour and pattern, its status and duration, and the classes that use it.
-- A **statuses page**: the 8 monster statuses side by side, each with its icon, the one thing it does, its stack limit and decay, so a party can plan which to layer. Statuses never interact, so there is no grid of pairs.
+- A **statuses page**: the 8 monster statuses side by side, each with its icon, the one thing it does, its stack limit and decay, so a party can plan which to layer. Under them, the 8 element combos as a table: primer, detonator, effect and the classes that can make each half.
 
 ### Enemies and telegraphs
 

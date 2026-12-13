@@ -448,7 +448,7 @@ The Sunken Steps arena is one medium map at every party size: a 12-hex canal rin
 
 ### 3.6 Between fights and the Night's bags
 
-- **Between fights** there is no pick and no shop: every hero heals 30% of max HP (core rules 16.3), heroes may hand bags to each other (at most 4 each), and the Night's chart shows the next fight and its objective.
+- **Between fights** every hero heals 30% of max HP (core rules 16.3), heroes may hand bags to each other (at most 4 each), and the Night's chart shows the next fight and its objective.
 - **Bags.** Before the Night each hero took up to 4 bags from the campaign's pool, or the starter bag ([dice 4.2](../rules/dice.md#42-how-many-bags)). Clearing the Night, first time or replay, awards one new bag per hero into the pool, generated on the Night 1 score curve at the difficulty played ([dice 8.7](../rules/dice.md#87-the-bag-pool)). The night summary reveals each bag's rarity in turn.
 - A first campaign's pool is empty, so a first Night 1 is played on starter bags.
 

@@ -2,15 +2,15 @@
 
 *"Sign here, here, and here. No, the tentacle is fine."*
 
-**At dusk** the Notary of the Deep is at chambers on Quill Court, sealing a drowned man's will before the office shuts. After [Out the Door](out-the-door.md) on Quill Court, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Notary of the Deep, before Night 4. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Quill Flick, with Amend the Clause in its keepsake slot from beat 2.
+**At dusk** the Notary of the Deep is at chambers on Quill Court, sealing a drowned man's will before the office shuts. After [Out the Door](out-the-door.md) on Quill Court, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Notary of the Deep, before Night 4. About 4 min 56 s. Shared rules and arenas are in the [README](README.md). The deck holds only Quill Flick, with Amend the Clause in its keepsake slot from beat 2.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | Seal and Substitution | dice group and Move | 8 | 36 s |
-| 2 | Amend the Clause | signature card | 9 | 40 s |
-| 3 | Fine Print | trait | 9 | 40 s |
-| 4 | Strike the Guard | combo | 10 | 44 s |
-| 5 | Small Print, Big Teeth | final fight | 18 | 82 s |
+| 1 | Seal and Substitution | dice group and Move | 8 | 44 s |
+| 2 | Amend the Clause | signature card | 9 | 49 s |
+| 3 | Fine Print | trait | 9 | 49 s |
+| 4 | Strike the Guard | combo | 10 | 54 s |
+| 5 | Small Print, Big Teeth | final fight | 18 | 100 s |
 
 ## Beat 1: Seal and Substitution (dice group and Move)
 

@@ -2,15 +2,15 @@
 
 *"I don't fight monsters. I fight odds."*
 
-**At dusk** the Underwriter is at the insurance house on Ledger Street, closing the day's book of policies. After [Out the Door](out-the-door.md) on Coin Alley, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Underwriter, before Night 3. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Adjust the Odds and Double or Nothing.
+**At dusk** the Underwriter is at the insurance house on Ledger Street, closing the day's book of policies. After [Out the Door](out-the-door.md) on Coin Alley, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Underwriter, before Night 3. About 4 min 56 s. Shared rules and arenas are in the [README](README.md). The deck holds only Adjust the Odds and Double or Nothing.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | Ledger and Leap | dice group and Move | 8 | 36 s |
-| 2 | Adjust the Odds | signature card | 9 | 40 s |
-| 3 | Interest | trait | 9 | 40 s |
-| 4 | Double or Nothing | combo | 10 | 44 s |
-| 5 | The House Always Wins | final fight | 18 | 82 s |
+| 1 | Ledger and Leap | dice group and Move | 8 | 44 s |
+| 2 | Adjust the Odds | signature card | 9 | 49 s |
+| 3 | Interest | trait | 9 | 49 s |
+| 4 | Double or Nothing | combo | 10 | 54 s |
+| 5 | The House Always Wins | final fight | 18 | 100 s |
 
 ## Beat 1: Ledger and Leap (dice group and Move)
 

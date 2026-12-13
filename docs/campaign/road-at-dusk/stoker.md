@@ -2,15 +2,15 @@
 
 *"Hit me again. No, really. Please."*
 
-**At dusk** the Stoker is at the boiler room of the Brine Street pumping station, banking the fires for the night. After [Out the Door](out-the-door.md) on Pump Yard, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Stoker. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The Stoker plays only its two keepsakes: Shovel from beat 1, Blow the Valve from beat 4. The deck is empty, so the other two slots stay empty.
+**At dusk** the Stoker is at the boiler room of the Brine Street pumping station, banking the fires for the night. After [Out the Door](out-the-door.md) on Pump Yard, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Stoker. About 4 min 56 s. Shared rules and arenas are in the [README](README.md). The Stoker plays only its two keepsakes: Shovel from beat 1, Blow the Valve from beat 4. The deck is empty, so the other two slots stay empty.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | Firebox and Dash | dice group and Move | 8 | 36 s |
-| 2 | Shovel | signature card | 9 | 40 s |
-| 3 | The Boiler | trait | 9 | 40 s |
-| 4 | Blow the Valve | combo | 10 | 44 s |
-| 5 | Full Steam | final fight | 18 | 82 s |
+| 1 | Firebox and Dash | dice group and Move | 8 | 44 s |
+| 2 | Shovel | signature card | 9 | 49 s |
+| 3 | The Boiler | trait | 9 | 49 s |
+| 4 | Blow the Valve | combo | 10 | 54 s |
+| 5 | Full Steam | final fight | 18 | 100 s |
 
 ## Beat 1: Firebox and Dash (dice group and Move)
 

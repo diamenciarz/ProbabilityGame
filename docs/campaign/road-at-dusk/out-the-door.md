@@ -2,17 +2,17 @@
 
 *"Last job of the day. Then lock up, and go."*
 
-Out the Door is the first stretch of every hero's road: the last job at work, then the hero's own street at dusk. It teaches what every hero shares, played with that hero's own simple starter cards. It has six beats and takes about 3 min 44 s at the 4 s Bell (4 min 31 s at 5 s). A profile walks it once, with whichever hero it picks first; after that, every road starts at Across Town ([onboarding](../onboarding.md#2-who-walks-what)).
+Out the Door is the first stretch of every hero's road: the last job at work, then the hero's own street at dusk. It teaches what every hero shares, played with that hero's own simple starter cards. It has six beats and takes about 4 min 31 s. A profile walks it once, with whichever hero it picks first; after that, every road starts at Across Town ([onboarding](../onboarding.md#2-who-walks-what)).
 
 | # | Beat | Teaches | Bells | Time |
 |---|---|---|---|---|
 | | Opening shot | the workplace at dusk, the hero's name and trade | | 12 s |
-| 1 | Last Errands | moving on hexes: the hero's Move and Step | 6 | 28 s |
-| 2 | Lock Up | the bag: dice that roll themselves, faces and their basic uses | 7 | 32 s |
-| 3 | First on the Street | playing a card with symbol sockets | 8 | 36 s |
-| 4 | Orange Means Move | reading a telegraph and stepping out | 8 | 36 s |
-| 5 | Hold or Fire | the cooldown choice: act now or wait | 10 | 44 s |
-| 6 | Mind the Neighbour | friendly fire | 8 | 36 s |
+| 1 | Last Errands | moving on hexes: the hero's Move and Step | 6 | 34 s |
+| 2 | Lock Up | the bag: dice that roll themselves, faces and their basic uses | 7 | 39 s |
+| 3 | First on the Street | playing a card with symbol sockets | 8 | 44 s |
+| 4 | Orange Means Move | reading a telegraph and stepping out | 8 | 44 s |
+| 5 | Hold or Fire | the cooldown choice: act now or wait | 10 | 54 s |
+| 6 | Mind the Neighbour | friendly fire | 8 | 44 s |
 
 ## The hero's kit
 

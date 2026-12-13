@@ -4,8 +4,8 @@ Fights run in real time, so a player has no time to read card text mid-fight. Be
 
 | Layer | What | Players | When |
 |---|---|---|---|
-| **Out the Door** | The first stretch of the road: the hero's last job at work, then their own street. Teaches what every hero shares with that hero's own simple cards. About 4 minutes | 1, on the player's own machine, even inside a party | the first road a profile walks |
-| **Across Town** | The rest of the road, to the meeting spot. Teaches only that hero's own dice, Move trick, signature card, trait and one layering play. About 4 to 5 minutes | 1, as above | the first time a profile picks that hero |
+| **Out the Door** | The first stretch of the road: the hero's last job at work, then their own street. Teaches what every hero shares with that hero's own simple cards. About 4 min 30 s | 1, on the player's own machine, even inside a party | the first road a profile walks |
+| **Across Town** | The rest of the road, to the meeting spot. Teaches only that hero's own dice, Move trick, signature card, trait and one layering play. About 5 minutes | 1, as above | the first time a profile picks that hero |
 | The nights | The campaign itself, with edge hints for anything the player has not yet shown they know | 1 to 6 | [the First Night](first-night.md) and on |
 
 - **Every road is in the story.** It is the evening of the night that follows, seen by that hero. The party meets at the end of it.
@@ -34,7 +34,7 @@ The profile stores `out_the_door_done` and one `road_done` per hero.
 - Six heroes are open when a campaign starts; the Scrap Shepherd, the Underwriter, the Notary of the Deep and the Half-Drowned unlock after Nights 1 to 4 in turn. A hero's road plays the first time a player picks that hero in a campaign, so a later hero's road plays before the night the player first brings them.
 - No mode ever has two of the same hero, so each road is walked by one player.
 - **Replay.** Play, Roads lists every unlocked hero's road, Out the Door included, with its lamps for Gold. Any beat can be replayed on its own. Replays change no flag.
-- Outside a campaign (Standard fight, Endless), picking a hero whose road is not walked offers it once on class select: "Walk the [hero]'s road first? About 4 minutes." with **Walk** and **Not now**.
+- Outside a campaign (Standard fight, Endless), picking a hero whose road is not walked offers it once on class select: "Walk the [hero]'s road first? About 5 minutes." (about 9 when Out the Door comes first) with **Walk** and **Not now**.
 
 ## 3. Together on the road
 
@@ -59,7 +59,7 @@ flowchart TD
 
 ### 3.2 Telling the party
 
-- **Lobby line.** Once every hero is confirmed, a line under the player list reads: "Everyone walks their own road at dusk. You'll meet at the bridge." (or that night's meeting spot). Each player row shows **Road, about 8 min**, **Across town, about 4 min** or **Known road**.
+- **Lobby line.** Once every hero is confirmed, a line under the player list reads: "Everyone walks their own road at dusk. You'll meet at the bridge." (or that night's meeting spot). Each player row shows **Road, about 9 min**, **Across town, about 5 min** or **Known road**.
 - **Party strip.** A thin strip along the top edge of every screen during the roads, one chip per player: ring colour and name, hero icon, one pip per beat of the road they are walking (filled when done, pulsing for the current beat), and a state: Walking, Paused, Arrived, Watching *name*, Replaying or Disconnected. It never shows timers, never covers a telegraph, and in the walker's own view collapses to icons while an intent is live within 2 hexes of their hero. Watchers click a chip to watch that player.
 
 ### 3.3 Arriving
@@ -121,7 +121,7 @@ One road per hero and one shared Out the Door, each a list of beats (code names:
 | `win`, `fail_bell`, `gold` | success condition, Bell limit and Gold condition as telemetry counters |
 | `target_seconds` | the beat's length estimate |
 
-Telemetry records each first-time player's real length per beat, retries, and time spent waiting at the meeting spot. Targets: Out the Door median about 4 minutes, every Across Town median 4 to 5 minutes and within 1 minute of every other, and median party wait under 90 s.
+Telemetry records each first-time player's real length per beat, retries, and time spent waiting at the meeting spot. Targets: Out the Door median about 4 min 30 s, every Across Town median about 5 minutes and within 1 minute of every other, and median party wait under 90 s.
 
 ## 8. Technical note
 

@@ -349,7 +349,7 @@ flowchart LR
 - The Tallow Lock gate is a wall along r = 0 from q = −5 to q = 5 except the street hex (0, 0). That hex is the 1-hex lane. South of the gate the dry basin is street: one street hex there has at least three adjacent monster spawns that are also street. Toll-Takers cannot stand on water, so the cut they cross is that street graph.
 - A lost fight can be retried at once (core rules section 10); after a loss the lobby offers Steady Clock or Gentle Fire for the retry, with their reward change shown.
 
-**Timeline of a first Night 1** (a new player, solo or in a small party). A first road adds about 8 minutes between the story intro's fourth and fifth panels ([onboarding](onboarding.md)); the timeline leaves it out:
+**Timeline of a first Night 1** (a new player, solo or in a small party). A first road adds about 9 minutes between the story intro's fourth and fifth panels ([onboarding](onboarding.md)); the timeline leaves it out:
 
 | Minute | What happens |
 |---|---|

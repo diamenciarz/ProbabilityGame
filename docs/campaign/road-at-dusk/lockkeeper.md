@@ -2,15 +2,15 @@
 
 *"The canal has been trying to get into this city for three hundred years. Tonight I'm letting it, on my terms."*
 
-**At dusk** the Lockkeeper is at the lock-house at Mill Lock, closing the gates against the night tide. After [Out the Door](out-the-door.md) on the Mill Lock towpath, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Lockkeeper. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Open the Sluice and High Water.
+**At dusk** the Lockkeeper is at the lock-house at Mill Lock, closing the gates against the night tide. After [Out the Door](out-the-door.md) on the Mill Lock towpath, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Lockkeeper. About 4 min 56 s. Shared rules and arenas are in the [README](README.md). The deck holds only Open the Sluice and High Water.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | Sluice and Swim | dice group and Move | 8 | 36 s |
-| 2 | Open the Sluice | signature card | 9 | 40 s |
-| 3 | Waterborn | trait | 9 | 40 s |
-| 4 | High Water | combo | 10 | 44 s |
-| 5 | The Lock Opens | final fight | 18 | 82 s |
+| 1 | Sluice and Swim | dice group and Move | 8 | 44 s |
+| 2 | Open the Sluice | signature card | 9 | 49 s |
+| 3 | Waterborn | trait | 9 | 49 s |
+| 4 | High Water | combo | 10 | 54 s |
+| 5 | The Lock Opens | final fight | 18 | 100 s |
 
 ## Beat 1: Sluice and Swim (dice group and Move)
 

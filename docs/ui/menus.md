@@ -67,7 +67,7 @@ Standard fight, Campaign and Endless stay offline. Campaign still opens the loca
 - **Scaling preview:** player count, threat multiplier, elite count and Wellsprings for this party size (core rules section 11).
 - **Personal (each player sets their own):** one Burden or Boon, shown to everyone.
 - **Chat** and a "Pause request" toggle (lets clients ask the host to pause).
-- **Road line** (Campaign): once every hero is confirmed, a line under the player list reads "Everyone walks their own road at dusk. You'll meet at the bridge." (or that night's meeting spot). Each row shows **Road, about 8 min**, **Across town, about 4 min** or **Known road**. On Start, players with a road to walk walk it in parallel ([onboarding](../campaign/onboarding.md#3-together-on-the-road)).
+- **Road line** (Campaign): once every hero is confirmed, a line under the player list reads "Everyone walks their own road at dusk. You'll meet at the bridge." (or that night's meeting spot). Each row shows **Road, about 9 min**, **Across town, about 5 min** or **Known road**. On Start, players with a road to walk walk it in parallel ([onboarding](../campaign/onboarding.md#3-together-on-the-road)).
 - **Skip lessons** (Campaign, Night 1 only): shown when every player's profile has cleared Night 1; plays the night with standard tide mixes and no lesson hints.
 
 ## Class select

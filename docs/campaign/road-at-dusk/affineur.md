@@ -2,15 +2,15 @@
 
 *"Twelve months in the cave. Harder than iron and twice as stubborn."*
 
-**At dusk** the Affineur is at the cheese caves under Rind Hill, turning the last wheels of the day. After [Out the Door](out-the-door.md) on Cave Mouth Lane, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Affineur. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Bowl, with Roll Out a Wheel in its keepsake slot.
+**At dusk** the Affineur is at the cheese caves under Rind Hill, turning the last wheels of the day. After [Out the Door](out-the-door.md) on Cave Mouth Lane, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Affineur. About 4 min 56 s. Shared rules and arenas are in the [README](README.md). The deck holds only Bowl, with Roll Out a Wheel in its keepsake slot.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | Cellar and Ride | dice group and Move | 8 | 36 s |
-| 2 | Bowl | signature card | 9 | 40 s |
-| 3 | Heavy | trait | 9 | 40 s |
-| 4 | Long Lane, Big Number | combo | 10 | 44 s |
-| 5 | The Cheese Run | final fight | 18 | 82 s |
+| 1 | Cellar and Ride | dice group and Move | 8 | 44 s |
+| 2 | Bowl | signature card | 9 | 49 s |
+| 3 | Heavy | trait | 9 | 49 s |
+| 4 | Long Lane, Big Number | combo | 10 | 54 s |
+| 5 | The Cheese Run | final fight | 18 | 100 s |
 
 ## Beat 1: Cellar and Ride (dice group and Move)
 

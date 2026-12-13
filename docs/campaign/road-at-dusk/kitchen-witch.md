@@ -2,15 +2,15 @@
 
 *"Cooking for the end of the world is still cooking. Mind the butter."*
 
-**At dusk** the Kitchen Witch is at the soup kitchen on Ladle Row, ladling the night shift's stew before the lamps go on. After [Out the Door](out-the-door.md) on Ladle Row, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Kitchen Witch. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Ladle Lob and Three-Course Supper; the Simmer keepsake slot stays empty.
+**At dusk** the Kitchen Witch is at the soup kitchen on Ladle Row, ladling the night shift's stew before the lamps go on. After [Out the Door](out-the-door.md) on Ladle Row, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Kitchen Witch. About 4 min 56 s. Shared rules and arenas are in the [README](README.md). The deck holds only Ladle Lob and Three-Course Supper; the Simmer keepsake slot stays empty.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | Pantry and Butter | dice group and Move | 8 | 36 s |
-| 2 | Supper Is Served | signature card | 9 | 40 s |
-| 3 | The Larder | trait | 9 | 40 s |
-| 4 | Two Ingredients, One Ladle | combo | 10 | 44 s |
-| 5 | Night Kitchen | final fight | 18 | 82 s |
+| 1 | Pantry and Butter | dice group and Move | 8 | 44 s |
+| 2 | Supper Is Served | signature card | 9 | 49 s |
+| 3 | The Larder | trait | 9 | 49 s |
+| 4 | Two Ingredients, One Ladle | combo | 10 | 54 s |
+| 5 | Night Kitchen | final fight | 18 | 100 s |
 
 ## Beat 1: Pantry and Butter (dice group and Move)
 

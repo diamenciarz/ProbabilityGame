@@ -2,15 +2,15 @@
 
 *"Easy, girls. Easy. That one's not grass."*
 
-**At dusk** the Scrap Shepherd is at the scrapyard pens on Tinpen Lane, winding the flock for the night. After [Out the Door](out-the-door.md) on Tinpen Lane, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Scrap Shepherd, before Night 2. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The Shepherd plays its keepsakes, Whistle and Wind a Lamb, with Flocking as the only drawn card from beat 4.
+**At dusk** the Scrap Shepherd is at the scrapyard pens on Tinpen Lane, winding the flock for the night. After [Out the Door](out-the-door.md) on Tinpen Lane, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Scrap Shepherd, before Night 2. About 4 min 56 s. Shared rules and arenas are in the [README](README.md). The Shepherd plays its keepsakes, Whistle and Wind a Lamb, with Flocking as the only drawn card from beat 4.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | Flock and Crook | dice group and Move | 8 | 36 s |
-| 2 | Whistle | signature card | 9 | 40 s |
-| 3 | Flock | trait | 9 | 40 s |
-| 4 | Rust on the Teeth | combo | 10 | 44 s |
-| 5 | Bring Them Home | final fight | 18 | 82 s |
+| 1 | Flock and Crook | dice group and Move | 8 | 44 s |
+| 2 | Whistle | signature card | 9 | 49 s |
+| 3 | Flock | trait | 9 | 49 s |
+| 4 | Rust on the Teeth | combo | 10 | 54 s |
+| 5 | Bring Them Home | final fight | 18 | 100 s |
 
 ## Beat 1: Flock and Crook (dice group and Move)
 

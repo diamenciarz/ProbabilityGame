@@ -2,15 +2,15 @@
 
 *"Every lamp I light is a street they can't hide in."*
 
-**At dusk** the Lamplighter is at the gasworks yard on Wick Street, lighting the last lamps of the evening round. After [Out the Door](out-the-door.md) on Wick Street, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Lamplighter. About 4 min 06 s at the 4 s Bell (5 min 01 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Arc the Wick and Pilot Flame, with Light a Lamp in its keepsake slot from beat 3.
+**At dusk** the Lamplighter is at the gasworks yard on Wick Street, lighting the last lamps of the evening round. After [Out the Door](out-the-door.md) on Wick Street, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Lamplighter. About 5 min 01 s. Shared rules and arenas are in the [README](README.md). The deck holds only Arc the Wick and Pilot Flame, with Light a Lamp in its keepsake slot from beat 3.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | Wick and Jump | dice group and Move | 8 | 36 s |
-| 2 | Along the Line | signature card | 9 | 40 s |
-| 3 | Lamp Network | trait | 10 | 44 s |
-| 4 | Flame and Glare | combo | 10 | 44 s |
-| 5 | Lamplit Quay | final fight | 18 | 82 s |
+| 1 | Wick and Jump | dice group and Move | 8 | 44 s |
+| 2 | Along the Line | signature card | 9 | 49 s |
+| 3 | Lamp Network | trait | 10 | 54 s |
+| 4 | Flame and Glare | combo | 10 | 54 s |
+| 5 | Lamplit Quay | final fight | 18 | 100 s |
 
 ## Beat 1: Wick and Jump (dice group and Move)
 

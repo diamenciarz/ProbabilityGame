@@ -247,7 +247,7 @@ def intro_card_svg(cls: str, info: dict) -> str:
             b.append(text_path(CINZEL, str(num), cx, cy + 10, 28, INK, anchor="middle"))
         b.append(text_path(ATK_B, KIND_LABEL[kind.lower()].upper(), x0 + 76, y, 24, BRASS_DARK, tracking=2))
         b.append(text_path(ATK, title, x0 + 360, y, 36, "#2A1D0E"))
-    b.append(text_path(ATK, "About 4 minutes  -  you walk it alone, on your own machine", x0, 985, 28, "#4B3A22"))
+    b.append(text_path(ATK, "About 5 minutes  -  you walk it alone, on your own machine", x0, 985, 28, "#4B3A22"))
     return svg_doc(w, h, "".join(b), defs)
 
 

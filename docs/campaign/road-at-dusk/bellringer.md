@@ -2,15 +2,15 @@
 
 *"The Bell is not the monsters' clock. It's mine."*
 
-**At dusk** the Bellringer is at the tower of Saltgate chapel, ringing evensong on the small bells. After [Out the Door](out-the-door.md) on Bellfounders' Steps, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Bellringer. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Toll; slots beyond the deck stay empty.
+**At dusk** the Bellringer is at the tower of Saltgate chapel, ringing evensong on the small bells. After [Out the Door](out-the-door.md) on Bellfounders' Steps, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Bellringer. About 4 min 56 s. Shared rules and arenas are in the [README](README.md). The deck holds only Toll; slots beyond the deck stay empty.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|
-| 1 | On the Beat | dice group and Move | 8 | 36 s |
-| 2 | Keep the Peal | signature card | 9 | 40 s |
-| 3 | Resonance | trait | 9 | 40 s |
-| 4 | Milk on the Bell | combo | 10 | 44 s |
-| 5 | Evensong | final fight | 18 | 82 s |
+| 1 | On the Beat | dice group and Move | 8 | 44 s |
+| 2 | Keep the Peal | signature card | 9 | 49 s |
+| 3 | Resonance | trait | 9 | 49 s |
+| 4 | Milk on the Bell | combo | 10 | 54 s |
+| 5 | Evensong | final fight | 18 | 100 s |
 
 ## Beat 1: On the Beat (dice group and Move)
 

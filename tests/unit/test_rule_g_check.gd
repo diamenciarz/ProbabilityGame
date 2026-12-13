@@ -1,7 +1,7 @@
 extends GutTest
-## Rule G checker (tools/balance/rule_g_check.gd, core rules 5.11). The overview's hand-checked
-## verdicts are reproduced from socket specs written as the overview describes each card, with
-## the real class Moves for Step. The tool is also run over the real class data.
+## Rule G checker (tools/balance/rule_g_check.gd, core rules 5.11). Hand-checked verdicts are
+## reproduced from socket specs, with the real class Moves for Step. The tool is also run over
+## the real class data, which must have no failing card socket and no failing Fork.
 
 const RuleG: GDScript = preload("res://tools/balance/rule_g_model.gd")
 const Check: GDScript = preload("res://tools/balance/rule_g_check.gd")
@@ -106,10 +106,25 @@ func test_banked_coals_ward_fails_with_no_hero_within_1() -> void:
 	assert_eq(_verdict(sp, ctx), "pass", "passes with one hero within 1")
 
 
-func test_rare_slot_riders_tie_their_basic_uses() -> void:
+func test_hook_poppet_and_key_add_their_basic_use_to_the_rider() -> void:
 	var ctx: Dictionary = _ctx("shovel", 2, false, STEAM_DASH)
-	for r: String in ["hook", "fork", "poppet", "key"]:
-		assert_eq(_verdict(RuleG.rare_spec(r, {}), ctx), "equal", r)
+	var expect: Dictionary = {"hook": 0.75, "poppet": 1.8, "key": 2.0}
+	for r: String in expect:
+		var row: Dictionary = m.call("check", RuleG.rare_spec(r, {}), ctx)
+		assert_eq(String(row["verdict"]), "pass", r)
+		assert_almost_eq(float(row["worst_margin"]), float(expect[r]), 0.001, "%s: the rider on top of the basic use" % r)
+	(m.get("model") as Dictionary)["rare_slot_basic_use"] = []
+	for r: String in ["hook", "poppet", "key"]:
+		assert_eq(_verdict(RuleG.rare_spec(r, {}), ctx), "equal", "%s rider alone ties its basic use" % r)
+
+
+func test_fork_rider_beats_spark_on_every_card() -> void:
+	# Half the first damage rounded up, at least 2, against Spark's 1.
+	for dmg: int in [0, 1, 2, 3, 6]:
+		var ctx: Dictionary = _ctx("c", dmg, false, STEAM_DASH)
+		var row: Dictionary = m.call("check", RuleG.rare_spec("fork", {}), ctx)
+		assert_eq(String(row["verdict"]), "pass", "first damage %d" % dmg)
+		assert_gte(float(row["worst_margin"]), 1.0, "first damage %d" % dmg)
 
 
 # --- Verdict rules ------------------------------------------------------------------------------
@@ -168,7 +183,7 @@ func test_reads_the_symbol_socket_schema() -> void:
 	for spec: Dictionary in sp["specs"]:
 		by_label[spec["label"]] = m.call("check", spec, ctx)
 	assert_eq(String(by_label["[F]"]["verdict"]), "pass")
-	assert_eq(String(by_label["[F] 2+"]["verdict"]), "fail")
+	assert_eq(String(by_label["[F] 2+"]["verdict"]), "pass", "damage_per_force counts per Force past the threshold")
 	assert_eq(String(by_label["[W]"]["verdict"]), "equal", "default Ward per Ward equals Cover")
 	assert_true(by_label.has("rare: Hook"), "every socketed card gets its rare slot rows")
 
@@ -177,13 +192,83 @@ func test_reads_current_cards_and_skips_removed_socket_kinds() -> void:
 	var shovel: Resource = load("res://data/cards/shovel.tres")
 	var sp: Dictionary = m.call("socket_specs", shovel)
 	var labels: Array = (sp["specs"] as Array).map(func(s: Dictionary) -> String: return String(s["label"]))
-	if "[F] (Pips)" in labels:
-		# Pre-symbol data: the face's value added to damage is +1 per Force, the same as Charge.
-		var ctx: Dictionary = m.call("card_context", shovel, load(STEAM_DASH))
-		var spec: Dictionary = (sp["specs"] as Array)[labels.find("[F] (Pips)")]
-		assert_eq(_verdict(spec, ctx), "equal")
+	assert_has(labels, "[F] (Pips)")
+	# +2 damage per Force against Charge's +1.
+	var ctx: Dictionary = m.call("card_context", shovel, load(STEAM_DASH))
+	var row: Dictionary = m.call("check", (sp["specs"] as Array)[labels.find("[F] (Pips)")], ctx)
+	assert_eq(String(row["verdict"]), "pass")
+	assert_almost_eq(float(row["faces"]["x1"]["margin"]), 1.0, 0.001)
 	for sk: Dictionary in sp["skipped"]:
 		assert_eq(String(sk["reason"]), "socket kind removed from the dice rules")
+
+
+func _row(report: Dictionary, card: String, socket: String) -> Dictionary:
+	for row: Dictionary in report["rows"]:
+		if String(row["card"]) == card and String(row["socket"]) == socket:
+			return row
+	return {}
+
+
+func test_pips_threshold_reads_as_force_threshold() -> void:
+	# Toll's "[P] 4+" is "[F] 2+": checked on x2 and x3 only, its bonus once, +1 damage per Force.
+	var toll: Resource = load("res://data/cards/toll.tres")
+	var specs: Array = m.call("socket_specs", toll)["specs"]
+	var spec: Dictionary = {}
+	for s: Dictionary in specs:
+		if String(s["label"]) == "[F] 2+ (Pips 4+)":
+			spec = s
+	assert_false(spec.is_empty(), "Toll's threshold socket is read as [F] 2+")
+	assert_eq(int(spec["min_force"]), 2)
+	var cd: Resource = load("res://data/classes/bellringer.tres")
+	var row: Dictionary = m.call("check", spec, m.call("card_context", toll, cd.get("move")))
+	assert_false((row["faces"] as Dictionary).has("x1"))
+	assert_eq(String(row["verdict"]), "pass")
+	assert_gte(float(row["worst_margin"]), 1.0)
+
+
+func test_step_rider_and_waived_recoil_are_valued() -> void:
+	var report: Dictionary = Check.call("run", m, "")
+	for socket: String in ["[M]", "[M] #2"]:
+		var r1: Dictionary = _row(report, "open_the_sluice", socket)
+		assert_eq(String(r1["verdict"]), "pass", "Open the Sluice %s" % socket)
+		assert_gte(float(r1["worst_margin"]), 1.0)
+	var bc: Dictionary = _row(report, "binding_contract", "[Any] Motion")
+	assert_eq(String(bc["verdict"]), "pass")
+	assert_almost_eq(float(bc["worst_margin"]), 2.0, 0.001, "the face pays Recoil 2 on top of the Step")
+	assert_gte(float(_row(report, "whistle", "[M]")["worst_margin"]), 1.0)
+
+
+func test_reads_the_real_dice_groups() -> void:
+	var report: Dictionary = Check.call("run", m, "")
+	for c: Dictionary in report["classes"]:
+		assert_eq(String(c["dice_source"]), "data", String(c["class"]))
+	# A pre-symbol die: Pips through pips_force, weights repeat a face, Essence fits nothing.
+	assert_eq(m.call("face_symbols", "5"), {"force": 2})
+	assert_eq(m.call("face_symbols", "6"), {"force": 3})
+	assert_eq(m.call("face_symbols", "ward"), {"ward": 1})
+	assert_eq(m.call("face_symbols", "X"), {"none": 1})
+	assert_eq(m.call("face_symbols", "blank"), {})
+	var die: DiceData = DiceData.new()
+	die.faces = PackedStringArray(["1", "4", "X"])
+	die.face_weights = PackedInt32Array([2, 1, 1])
+	var group: DiceGroupData = DiceGroupData.new()
+	group.dice = [die]
+	var cls: ClassData = ClassData.new()
+	cls.class_dice = group
+	var got: Dictionary = m.call("class_faces", cls)
+	assert_eq(String(got["source"]), "data")
+	assert_eq(got["faces"], [{"force": 1}, {"force": 1}, {"force": 2}, {"none": 1}])
+
+
+func test_real_data_has_no_failing_card_socket_or_rare_slot() -> void:
+	var report: Dictionary = Check.call("run", m, "")
+	var cs: Dictionary = report["counts_card_sockets"]
+	assert_eq(int(cs["fail"]), 0, "card sockets failing")
+	assert_eq(int(cs["equal"]), 0, "card sockets equal")
+	assert_eq(int(cs["manual"]), 0, "card sockets left to a person")
+	for row: Dictionary in report["rows"]:
+		if String(row["socket"]).begins_with("rare: "):
+			assert_eq(String(row["verdict"]), "pass", "%s %s" % [row["card"], row["socket"]])
 
 
 func test_tool_lists_every_class_card_with_sockets() -> void:

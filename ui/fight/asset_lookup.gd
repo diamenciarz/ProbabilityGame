@@ -179,6 +179,87 @@ static func key_cap(key: String) -> Texture2D:
 	return find(KEY_CAP % name) as Texture2D
 
 
+# ---- Card sockets (art guide, "Card sockets"). Each is null when missing; the
+# caller draws plain circles, skips the effect or stays silent.
+
+## Socket art, 112 x 112 at 2x (draw at SOCKET_ART_SCALE): type then state.
+const SOCKET: String = "res://assets/ui/hud/sockets/%s_%s.svg"
+const SOCKET_RAIL: String = "res://assets/ui/hud/sockets/rail.svg"
+const SOCKET_NEEDS_BADGE: String = "res://assets/ui/hud/sockets/needs.svg"
+const SOCKET_FILL_VFX: String = "res://assets/vfx/sockets/socket_fill.tscn"
+const SOCKET_FILL_SFX: String = "res://assets/sfx/sockets/socket_fill.wav"
+const SOCKET_REJECT_SFX: String = "res://assets/sfx/sockets/socket_reject.wav"
+const SOCKET_ART_SCALE: float = 0.5
+## Socket types (core rules 5.5) and states, as the file names spell them.
+const SOCKET_TYPES: Array[String] = ["force", "motion", "ward", "spring", "any", "rare"]
+const SOCKET_STATES: Array[String] = ["empty", "valid", "invalid", "filled"]
+## Where the face icon (80 x 80 at 2x) sits on a filled socket, in socket pixels.
+const SOCKET_FACE_RECT: Rect2 = Rect2(16, 16, 80, 80)
+## The rail is a 1x 9-slice: stretch the middle, keep these margins left and right.
+const SOCKET_RAIL_MARGIN: int = 28
+## Other spellings of a socket type -> its file name. "pips" and "star" are the
+## SocketData.Kind names (lower case) the engine still uses; any rare symbol
+## names the rare slot.
+const SOCKET_TYPE_ALIASES: Dictionary[String, String] = {
+	"f": "force", "pips": "force", "m": "motion", "w": "ward", "s": "spring",
+	"rare_slot": "rare", "star": "rare", "hook": "rare", "fork": "rare", "poppet": "rare", "key": "rare",
+}
+## Other spellings of a socket state -> its file name.
+const SOCKET_STATE_ALIASES: Dictionary[String, String] = {
+	"hover": "valid", "lit": "valid", "target": "valid", "reject": "invalid", "full": "filled",
+}
+
+
+## The file name part for a socket type ("F", "[M]", "Any", "pips", "rare
+## slot"), or "" when there is none.
+static func socket_type_name(type: String) -> String:
+	var t: String = type.strip_edges().to_lower().trim_prefix("[").trim_suffix("]").replace(" ", "_")
+	t = SOCKET_TYPE_ALIASES.get(t, t)
+	return t if SOCKET_TYPES.has(t) else ""
+
+
+## The file name part for a socket state, or "" when there is none.
+static func socket_state_name(state: String) -> String:
+	var s: String = state.strip_edges().to_lower()
+	s = SOCKET_STATE_ALIASES.get(s, s)
+	return s if SOCKET_STATES.has(s) else ""
+
+
+## A socket's art for a type and a state (empty, valid, invalid, filled), or
+## null for an unknown type or state or a missing file.
+static func socket(type: String, state: String) -> Texture2D:
+	var t: String = socket_type_name(type)
+	var s: String = socket_state_name(state)
+	if t.is_empty() or s.is_empty():
+		return null
+	return find(SOCKET % [t, s]) as Texture2D
+
+
+## The bar the selected card's sockets sit on, or null.
+static func socket_rail() -> Texture2D:
+	return find(SOCKET_RAIL) as Texture2D
+
+
+## The badge on a socket the card needs, or null.
+static func socket_needs_badge() -> Texture2D:
+	return find(SOCKET_NEEDS_BADGE) as Texture2D
+
+
+## One-shot effect at a socket's centre when a face goes in (about 0.4 s), or null.
+static func socket_fill_vfx() -> PackedScene:
+	return find(SOCKET_FILL_VFX) as PackedScene
+
+
+## The click when a face goes into a socket, or null.
+static func socket_fill_sfx() -> AudioStream:
+	return find(SOCKET_FILL_SFX) as AudioStream
+
+
+## The knock when a face fits nothing, or the card has no free socket, or null.
+static func socket_reject_sfx() -> AudioStream:
+	return find(SOCKET_REJECT_SFX) as AudioStream
+
+
 static func vfx(file: String) -> PackedScene:
 	return find(VFX % file) as PackedScene
 

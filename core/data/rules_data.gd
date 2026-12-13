@@ -55,6 +55,9 @@ extends Resource
 @export var bright_count_min: int = 2
 ## Every face symbol (data/symbols); per-symbol numbers live there.
 @export var symbols: Array[SymbolData] = []
+## Force a Pips face counts as, by its value (index 0 to 6), for sockets that
+## read Force (dice rules 2: the Plain die's 1-3, 4-5 and 6 are x1, x2 and x3).
+@export var pips_force: PackedInt32Array = PackedInt32Array([0, 1, 1, 1, 2, 2, 3])
 @export var backlash_damage: int = 1
 @export var backlash_cooldown_seconds: float = 1.0
 @export var doubles_min_pips: int = 3
@@ -266,3 +269,10 @@ func symbol(symbol_id: StringName) -> SymbolData:
 		if s.id == symbol_id:
 			return s
 	return SymbolData.find(symbol_id)
+
+
+## Force a face showing `pips` counts as (pips_force; values above the table read as its last entry).
+func force_of_pips(pips: int) -> int:
+	if pips <= 0 or pips_force.is_empty():
+		return 0
+	return pips_force[mini(pips, pips_force.size() - 1)]

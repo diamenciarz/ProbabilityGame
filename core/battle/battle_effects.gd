@@ -26,6 +26,12 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 	var pips: int = f.pips if f.kind == Face.Kind.PIPS else (battle.rules.star_pips if f.kind == Face.Kind.STAR else 0)
 	if s.add_pips_to_damage:
 		ctx.damage_bonus += pips
+	if s.damage_per_force > 0:
+		ctx.damage_bonus += battle.rules.force_of_pips(pips) * s.damage_per_force
+	if s.waives_drawbacks:
+		ctx.waive_drawbacks = true
+	if s.grants_step and f.kind == Face.Kind.MOTION:
+		ctx.steps += 1
 	if s.apply_face_element:
 		var el: StringName = f.element
 		if f.kind != Face.Kind.ESSENCE:
@@ -49,8 +55,13 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 
 func _gain_socket_ward(u: Unit, sockets: Array[SocketData], fills: Array[Face]) -> void:
 	for i: int in sockets.size():
-		if fills[i] != null and sockets[i].kind == SocketData.Kind.WARD:
-			battle._damage._gain_ward(u, battle.rules.socket_ward)
+		if fills[i] == null:
+			continue
+		var per: int = sockets[i].ward_per_ward
+		if sockets[i].kind == SocketData.Kind.WARD:
+			battle._damage._gain_ward(u, battle.rules.socket_ward if per < 0 else per)
+		elif sockets[i].kind == SocketData.Kind.ANY and fills[i].kind == Face.Kind.WARD and per > 0:
+			battle._damage._gain_ward(u, per)
 
 func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
 	for e: EffectData in card.effects:

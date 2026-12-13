@@ -13,12 +13,13 @@ on_self = true
 [sub_resource type="Resource" id="Resource_wsock"]
 script = ExtResource("4_5nrir")
 kind = 3
+ward_per_ward = 3
 
 [resource]
 script = ExtResource("3_28rvs")
 id = &"brace"
 display_name = "Brace"
-description = "Gain 4 Ward. [W]: +2 more."
+description = "Gain 4 Ward. [W]: +3 more."
 cooldown_seconds = 5.0
 target = 0
 range_hexes = 0

@@ -26,7 +26,7 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 - A **bold element** is the status the card puts on every monster it hits. Statuses never land on heroes, summons or objects, and never interact with each other ([elements](../rules/elements.md)).
 - **Steam is heat.** Every Steam hit, Shovel a Clinker's path and Tap the Slag's line melt the butter they touch ([core rules 8.1](../rules/core-rules.md#81-butter)).
 - **Free Steam Dash.** Some [M] sockets say "a free Steam Dash". That is the Motion face's Step folded into the card: the Dash happens at once, ignoring its cooldown and its Boiler or HP cost, with that face in its [M] socket (+1 hex), and the card adds something on top.
-- **Rare slot.** Every Stoker card has one. A rare face there gives the card its rider ([dice 1.1](../rules/dice.md#11-symbols)) **and** does its basic use (Haul, Spark, Stand-in or Pick) as the card resolves. On a card that deals no damage a Fork has no rider, so it adds +1 to the card's main number (Ward, Boiler or Bells) instead.
+- **Rare slot.** Every Stoker card has one. A rare face there gives the card its rider ([dice 1.1](../rules/dice.md#11-symbols)) **and** does its basic use (Haul, Spark, Stand-in or Pick) as the card resolves.
 - One card has a drawback: Shovel a Clinker's **Enrage**, which the Stoker usually wants, because the Enraged hit is the one he steps in front of.
 
 ## The deck
@@ -149,7 +149,7 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 | Bleed the Line | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Coal Hook | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Riddle the Grate | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
-| Every card | rare slot | the rider and the rare's basic use, both (a Fork on a card with no damage: its Spark and +1 main number) | the basic use alone | passes: the rider is always on top |
+| Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
 No socket fails.
 

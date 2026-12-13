@@ -48,17 +48,22 @@ kind = 25
 amount = 1
 option = 2
 
+[sub_resource type="Resource" id="Resource_rg_ward"]
+script = ExtResource("1_x")
+kind = 3
+amount = 2
+
 [sub_resource type="Resource" id="Resource_7"]
 script = ExtResource("2_x")
 kind = 0
 min_pips = 3
-effects = Array[ExtResource("1_x")]([SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6")])
+effects = Array[ExtResource("1_x")]([SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6"), SubResource("Resource_rg_ward")])
 
 [resource]
 script = ExtResource("3_x")
 id = &"adjust_the_odds"
 display_name = "Adjust the Odds"
-description = "Flip, Reroll or Gift one face in your Tray or in an ally's Tray within 4. Flipping a Crack into a Star deals you 1 Backlash (at most 2 HP per Bell) and 3 damage to a monster within 4. [P] 3+: two faces."
+description = "Flip, Reroll or Gift one face in your Tray or in an ally's Tray within 4. Flipping a Crack into a Star deals you 1 Backlash (at most 2 HP per Bell) and 3 damage to a monster within 4. [P] 3+: two faces, and the hero whose Tray you changed gains 2 Ward."
 group = 0
 cooldown_seconds = 3.0
 target = 2

@@ -17,6 +17,15 @@ enum Kind { PIPS, ESSENCE, MOTION, WARD, ANY, STAR, CRACK }
 @export var min_pips: int = 0
 ## PIPS: add the face's value to the card's damage.
 @export var add_pips_to_damage: bool = false
+## PIPS or ANY: +this much card damage per Force on the face (RulesData.pips_force).
+@export var damage_per_force: int = 0
+## WARD or ANY: Ward gained per Ward face. -1 uses the rules' socket_ward.
+@export var ward_per_ward: int = -1
+## Filled, the card's drawbacks are not paid (the die pays the price).
+@export var waives_drawbacks: bool = false
+## Filled with a Motion face: the hero's next class Move this Bell is a Step
+## (dice 1.1): no cooldown, no cost, with that face counted in its [M] socket.
+@export var grants_step: bool = false
 ## ESSENCE: hit every unit with the face's element.
 @export var apply_face_element: bool = false
 @export var bonus_push: int = 0

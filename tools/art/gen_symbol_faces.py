@@ -1,21 +1,25 @@
-"""Symbol face icons for the d6 symbol dice: one icon per symbol in data/symbols/.
+"""Symbol dice faces: one glyph per symbol, composed into every d6 face the game can roll.
 
-Run: python3 tools/art/gen_symbol_faces.py            (SVGs, PNGs and the contact sheet HTML)
+Run: python3 tools/art/gen_symbol_faces.py            (face SVGs and PNGs, contact sheet HTML)
      python3 tools/art/gen_symbol_faces.py --render   (also renders the contact sheet PNG with node tools/art/render.js)
 
-- Faces: res://assets/dice/symbols/<symbol id>.svg and .png, 80 x 80 at 2x, the
-  size of the face icons in assets/ui/hud/dice/faces/ (draw at
-  AssetLookup.DIE_ART_SCALE, 0.5, so 40 px). One icon per symbol, centred,
-  on a transparent canvas, so it sits on a die window, a Tray slot or a
-  filled socket plate. The ids are the SymbolData ids in data/symbols/.
-- Look: steampunk metal (brass, copper, steel, iron) for the common symbols,
-  witchcraft trinkets (doll, skull key, tuning fork, grapnel) for the rare ones.
-  Every icon has a thick Ink keyline and one bold silhouette that differs from
-  every other icon, plus its own colour accent. Crisp SVG: gradients only, no
-  filters, no <text> (Godot's ThorVG).
+- Glyphs: one per SymbolData id in data/symbols/, drawn in an 80 x 80 box.
+  Steampunk metal for the common symbols, witchcraft trinkets for the rare
+  ones. Each has a thick Ink keyline, one bold silhouette unlike any other and
+  its own colour accent. Crisp SVG: gradients only, no filters, no <text>.
+- Faces: res://assets/ui/hud/dice/d6/<face file>.svg and .png, 160 x 160 like
+  the other landed d6 faces: the d6 body of gen_tabletop.py with a Bone window
+  on top, and the face's glyphs in the window, each repeated for its count
+  (pip style, up to 4 glyphs). A bright face (a rare symbol, or a count of 2
+  or more) gets a brass rim inside the window. The file name is
+  AssetLookup.symbol_face_file(face): symbols in rules order, each as
+  <id>_<count>, joined by "+" ("force_1+hook_1"); an empty face is "blank".
+- Which faces: every face in data/dice/*.tres and data/bags/*.tres, plus every
+  face the bag generator can build (core/campaign/bag_generator.gd with
+  data/rules/bag_gen.tres): up to face_count_max (3) common symbols, plus at
+  most one rare symbol at a count of 1.
 - PNGs are rendered from the SVGs with node tools/art/render_batch.js (Playwright Chromium).
-- Contact sheet: docs/art/mockups/symbol_faces.html (+ .png with --render): every
-  face at 2x, on a die window, at HUD sizes, as a flat silhouette and in greyscale.
+- Contact sheet: docs/art/mockups/symbol_faces.html (+ .png with --render).
 """
 from __future__ import annotations
 
@@ -26,10 +30,16 @@ import sys
 import tempfile
 from pathlib import Path
 
+import gen_tabletop
 from svgkit import BONE, BRASS, BRASS_DARK, BRASS_LIGHT, INK, PLUM, ROOT, SLATE, VELVET, f, lin, rad, svg_doc, write
 
-OUT_DIR = "assets/dice/symbols"
-SIZE = 80  # face icon canvas at 2x, as assets/ui/hud/dice/faces/
+OUT_DIR = "assets/ui/hud/dice/d6"
+GLYPH = 80  # glyph box
+DIE = 160   # landed d6 face canvas, as the other files in assets/ui/hud/dice/d6/
+WINDOW = (27, 27, 106, 106)  # Bone window over the d6 body (x, y, w, h)
+WINDOW_FILL = "#F1ECDF"
+COMMONS = ["force", "motion", "ward", "spring"]
+RARES = ["hook", "fork", "poppet", "key"]
 KEY = 6.0  # Ink keyline width added around every shape
 
 # Colour accents, one per symbol. Commons keep the socket colours of gen_sockets
@@ -44,7 +54,7 @@ ACCENT = {
     "fork": "#6FC2A4",     # verdigris sound arcs on a pale steel fork
     "poppet": "#9C82C8",   # dusk plum cloth, Bone stitches
     "key": BONE,           # bone skull bow on an old silver shank
-    "blank": BONE,         # faint Bone, never a full icon
+    "blank": "#8F897C",    # dim warm grey on the Bone window, never a full icon
 }
 ROPE = "#C79B63"
 
@@ -242,12 +252,10 @@ def icon_key() -> tuple[str, str]:
 
 
 def icon_blank() -> tuple[str, str]:
-    """A dashed Bone ring around a small rivet: an empty face that was drawn on purpose."""
+    """A dashed grey ring around a small brass rivet: an empty face drawn on purpose, not missing art."""
     c = ACCENT["blank"]
-    dash = 'stroke-dasharray="9.6 6.5" stroke-linecap="round"'
-    body = (f'<circle cx="40" cy="40" r="24" fill="none" stroke="{INK}" stroke-width="9" {dash} opacity="0.8"/>'
-            f'<circle cx="40" cy="40" r="24" fill="none" stroke="{c}" stroke-width="4.5" {dash} opacity="0.9"/>'
-            f'<circle cx="40" cy="40" r="6" fill="{INK}" opacity="0.8"/><circle cx="40" cy="40" r="3.5" fill="{c}" opacity="0.9"/>')
+    body = (f'<circle cx="40" cy="40" r="25" fill="none" stroke="{c}" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>'
+            f'<circle cx="40" cy="40" r="6" fill="{c}"/><circle cx="40" cy="40" r="3" fill="{BRASS_LIGHT}"/>')
     return "", body
 
 
@@ -268,65 +276,173 @@ SHOWS = {
 }
 
 
-def face_svg(symbol_id: str) -> str:
+# ---------------------------------------------------------------- faces
+
+def face_file(face: dict[str, int]) -> str:
+    """The d6 face file name, as AssetLookup.symbol_face_file: `force_1+hook_1`, `blank`."""
+    if not face or "blank" in face:
+        return "blank"
+    order = COMMONS + RARES
+    return "+".join(f"{k}_{face[k]}" for k in sorted(face, key=order.index))
+
+
+def _tres_faces(path: Path) -> list[dict[str, int]]:
+    out = []
+    for m in re.finditer(r"symbol_faces = Array\[Dictionary\]\(\[(.*?)\]\)", path.read_text()):
+        for body in re.findall(r"\{([^}]*)\}", m.group(1)):
+            out.append({k: int(v) for k, v in re.findall(r'"([a-z_]+)": (\d+)', body)})
+    return out
+
+
+def _int_setting(name: str, default: int) -> int:
+    p = ROOT / "data/rules/bag_gen.tres"
+    m = re.search(rf"^{name} = (\d+)", p.read_text(), re.M) if p.exists() else None
+    return int(m.group(1)) if m else default
+
+
+def generator_faces() -> list[dict[str, int]]:
+    """Every face the bag generator can build: 1 to face_count_max common
+    symbols in any mix, with or without one rare symbol at a count of 1."""
+    cap = _int_setting("face_count_max", 3)
+    commons: list[dict[str, int]] = []
+
+    def grow(face: dict[str, int], start: int, left: int) -> None:
+        if face:
+            commons.append(dict(face))
+        if left == 0:
+            return
+        for i in range(start, len(COMMONS)):
+            k = COMMONS[i]
+            face[k] = face.get(k, 0) + 1
+            grow(face, i, left - 1)
+            face[k] -= 1
+            if face[k] == 0:
+                del face[k]
+
+    grow({}, 0, cap)
+    out = list(commons)
+    for c in commons:
+        for r in RARES:
+            out.append({**c, r: 1})
+    return out
+
+
+def all_faces() -> dict[str, dict[str, int]]:
+    """File name -> face, for the blank, every data die and bag face and every generator face."""
+    faces: dict[str, dict[str, int]] = {"blank": {}}
+    for p in sorted((ROOT / "data/dice").glob("*.tres")) + sorted((ROOT / "data/bags").glob("*.tres")) + [ROOT / "data/rules/bag_gen.tres"]:
+        if p.exists():
+            for fc in _tres_faces(p):
+                faces.setdefault(face_file(fc), {} if "blank" in fc else fc)
+    for fc in generator_faces():
+        faces.setdefault(face_file(fc), fc)
+    return faces
+
+
+# Glyph centres and scale in the 160 px canvas, by the number of glyphs.
+SLOTS = {1: (0.9, [(80, 80)]), 2: (0.56, [(57, 80), (103, 80)]),
+         3: (0.5, [(57, 58), (103, 58), (80, 102)]), 4: (0.5, [(57, 57), (103, 57), (57, 103), (103, 103)])}
+
+
+def glyphs_svg(face: dict[str, int], defs_out: dict[str, str]) -> str:
+    order = COMMONS + RARES
+    seq = [k for k in sorted(face, key=order.index) for _ in range(face[k])] if face else ["blank"]
+    if len(seq) > 4:
+        raise ValueError(f"{face_file(face)}: {len(seq)} glyphs do not fit the window")
+    scale, spots = SLOTS[len(seq)]
+    out = ""
+    for k, (cx, cy) in zip(seq, spots):
+        defs, body = ICONS[k]()
+        if defs:
+            defs_out[k] = defs
+        out += f'<g transform="translate({f(cx - 40 * scale)} {f(cy - 40 * scale)}) scale({f(scale)})">{body}</g>'
+    return out
+
+
+def is_bright(face: dict[str, int]) -> bool:
+    return any(k in RARES or n >= 2 for k, n in face.items())
+
+
+def face_svg(face: dict[str, int]) -> str:
+    body, die_defs = gen_tabletop.die_svg("brass_d6", "flat", 0)
+    x, y, w, h = WINDOW
+    win = (f'<rect x="{x - 3}" y="{y - 3}" width="{w + 6}" height="{h + 6}" rx="17" fill="{BRASS_DARK}"/>'
+           f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{WINDOW_FILL}" stroke="{INK}" stroke-width="2.5"/>')
+    if is_bright(face):
+        win += f'<rect x="{x + 4}" y="{y + 4}" width="{w - 8}" height="{h - 8}" rx="11" fill="none" stroke="{BRASS}" stroke-width="2.5"/>'
+    gdefs: dict[str, str] = {}
+    g = glyphs_svg(face, gdefs)
+    return svg_doc(DIE, DIE, body + win + g, die_defs + "".join(gdefs.values()))
+
+
+def glyph_svg(symbol_id: str) -> str:
     defs, body = ICONS[symbol_id]()
-    return svg_doc(SIZE, SIZE, body, defs)
+    return svg_doc(GLYPH, GLYPH, body, defs)
 
 
 # ---------------------------------------------------------------- contact sheet
 
-def sheet_html(ids: list[str]) -> str:
-    A = "../../../assets/dice/symbols"
-    win = "#F1ECDF"
+def sheet_html(ids: list[str], faces: dict[str, dict[str, int]]) -> str:
+    A = "../../../assets/ui/hud/dice/d6"
     rows = ""
     for sid in ids:
         name = re.search(r'display_name = "([^"]+)"', (ROOT / f"data/symbols/{sid}.tres").read_text()).group(1)
-        img = f"{A}/{sid}.svg"
-        rows += (f'<div class="row"><div class="name">{name}<span>{sid}</span><em>{SHOWS[sid]}</em></div>'
-                 f'<div class="cell"><img src="{img}" width="160" height="160"></div>'
-                 f'<div class="cell"><div class="die" style="width:96px;height:96px"><div class="win" style="width:72px;height:72px">'
-                 f'<img src="{img}" width="64" height="64"></div></div></div>'
-                 f'<div class="cell dark"><img src="{img}" width="40" height="40"></div>'
-                 f'<div class="cell light"><img src="{img}" width="40" height="40"></div>'
-                 f'<div class="cell dark"><img src="{img}" width="24" height="24"></div>'
-                 f'<div class="cell light"><img class="sil" src="{img}" width="24" height="24"></div>'
-                 f'<div class="cell light"><img class="grey" src="{img}" width="40" height="40"></div></div>')
-    strip = "".join(f'<div class="die" style="width:44px;height:44px"><div class="win" style="width:34px;height:34px">'
-                    f'<img src="{A}/{sid}.svg" width="28" height="28"></div></div>' for sid in ids)
+        g = glyph_svg(sid).replace("<svg ", '<svg class="gl" ', 1)
+        one = "blank" if sid == "blank" else f"{sid}_1" if sid in COMMONS else f"force_1+{sid}_1"
+        sil = glyph_svg(sid).replace("<svg ", '<svg class="sil" width="40" height="40" ', 1).replace('width="80" height="80" ', "", 1)
+        rows += (f'<div class="row"><div class="name">{name}<span>{sid}</span><em>{SHOWS[sid]}</em><i>face shown: {one}</i></div>'
+                 f'<div class="cell">{g}</div>'
+                 f'<div class="cell"><img src="{A}/{one}.svg" width="120" height="120"></div>'
+                 f'<div class="cell light"><img src="{A}/{one}.svg" width="40" height="40"></div>'
+                 f'<div class="cell dark"><img src="{A}/{one}.svg" width="28" height="28"></div>'
+                 f'<div class="cell light">{sil}</div>'
+                 f'<div class="cell light"><img class="grey" src="{A}/{one}.svg" width="40" height="40"></div></div>')
+    sample = ["force_2", "force_3", "motion_2", "ward_3", "spring_2", "force_1+motion_1", "force_2+ward_1",
+              "motion_1+ward_1+spring_1", "force_1+hook_1", "force_1+fork_1", "ward_1+poppet_1", "force_1+key_1",
+              "force_2+hook_1", "force_1+motion_1+fork_1", "force_3+poppet_1", "force_1+ward_1+spring_1+key_1"]
+    sample = [s for s in sample if s in faces]
+    combos = "".join(f'<div class="combo"><img src="{A}/{s}.svg" width="120" height="120"><div>{s}</div></div>' for s in sample)
+    grid_die = ["force_1", "force_2", "motion_1", "ward_1", "force_1+fork_1", "blank"]
+    grid = "".join(f'<img src="{A}/{s}.svg" width="36" height="36">' for s in grid_die)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face {{ font-family: Cinzel; src: url(../../../assets/fonts/cinzel/Cinzel-Variable.ttf); }}
 @font-face {{ font-family: Atkinson; src: url(../../../assets/fonts/atkinson_hyperlegible/AtkinsonHyperlegible-Regular.ttf); }}
 body {{ margin: 0; width: 1400px; background: {INK}; color: {BONE}; font-family: Atkinson, sans-serif; }}
 h1 {{ font-family: Cinzel; color: {BRASS_LIGHT}; font-size: 34px; margin: 0; padding: 24px 32px 4px; }}
+h2 {{ font-family: Cinzel; color: {BRASS_LIGHT}; font-size: 24px; margin: 18px 32px 8px; }}
 .sub {{ padding: 0 32px 14px; color: #B8B0A0; font-size: 17px; }}
-.head, .row {{ display: grid; grid-template-columns: 300px 180px 130px 90px 90px 90px 90px 110px; align-items: center; margin: 0 32px; }}
+.head, .row {{ display: grid; grid-template-columns: 330px 130px 150px 100px 100px 100px 100px; align-items: center; margin: 0 32px; }}
 .head div {{ font-size: 14px; color: #A8A090; text-align: center; padding-bottom: 6px; }}
-.row {{ border-top: 1px solid {SLATE}; padding: 6px 0; }}
+.row {{ border-top: 1px solid {SLATE}; padding: 2px 0; }}
 .name {{ font-family: Cinzel; font-size: 24px; color: {BRASS_LIGHT}; }}
 .name span {{ font-family: Atkinson; font-size: 15px; color: #A8A090; margin-left: 10px; }}
 .name em {{ display: block; font-family: Atkinson; font-style: normal; font-size: 15px; color: #C8C0B0; margin-top: 2px; }}
-.cell {{ display: flex; align-items: center; justify-content: center; height: 170px; }}
-.cell.dark {{ background: {SLATE}; height: 72px; margin: 0 8px; border-radius: 8px; }}
-.cell.light {{ background: {win}; height: 72px; margin: 0 8px; border-radius: 8px; }}
-.die {{ display: flex; align-items: center; justify-content: center; border-radius: 22%; background: linear-gradient(135deg, #F0D696, {BRASS} 45%, {BRASS_DARK}); border: 3px solid {INK}; }}
-.win {{ display: flex; align-items: center; justify-content: center; border-radius: 18%; background: {win}; border: 2px solid {INK}; }}
+.cell {{ display: flex; align-items: center; justify-content: center; height: 128px; }}
+.gl {{ width: 96px; height: 96px; background: {WINDOW_FILL}; border-radius: 14px; }}
+.cell.dark {{ background: {SLATE}; height: 64px; margin: 0 10px; border-radius: 8px; }}
+.cell.light {{ background: {WINDOW_FILL}; height: 64px; margin: 0 10px; border-radius: 8px; }}
 .sil {{ filter: brightness(0); }}
+.name i {{ display: block; font-family: Atkinson; font-style: normal; font-size: 13px; color: #8F897C; }}
 .grey {{ filter: grayscale(1); }}
-.strip {{ display: flex; gap: 14px; margin: 18px 32px 28px; padding: 16px; background: {VELVET}; border: 2px solid {BRASS_DARK}; border-radius: 12px; align-items: center; }}
-.strip b {{ font-weight: 400; color: #A8A090; margin-right: 10px; }}
-.wiz {{ color: {PLUM}; }}
+.combos {{ display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px 4px; margin: 0 32px; }}
+.combo {{ text-align: center; font-size: 13px; color: #B8B0A0; }}
+.strip {{ display: flex; gap: 24px; margin: 18px 32px 28px; padding: 14px 16px; background: {VELVET}; border: 2px solid {BRASS_DARK}; border-radius: 12px; align-items: center; }}
+.strip b {{ font-weight: 400; color: #A8A090; }}
+.g23 {{ display: grid; grid-template-columns: repeat(3, 36px); gap: 3px; }}
 </style></head><body>
 <h1>Symbol faces</h1>
-<div class="sub">assets/dice/symbols/&lt;id&gt;.svg and .png, 80 × 80 at 2× (draw at 0.5). Columns: 2×, on a d6 window, 40 px on slate, 40 px on Bone, 24 px, 24 px silhouette, greyscale.</div>
-<div class="head"><div></div><div>2× (80 px art)</div><div>on a die</div><div>40 px</div><div>40 px</div><div>24 px</div><div>silhouette</div><div>greyscale</div></div>
+<div class="sub">assets/ui/hud/dice/d6/&lt;face file&gt;.svg and .png, 160 × 160. One glyph per symbol; a face repeats each glyph for its count. {len(faces)} faces cover every data die and every face the bag generator can build.</div>
+<div class="head"><div></div><div>glyph</div><div>face, 120 px</div><div>40 px</div><div>28 px</div><div>glyph silhouette</div><div>greyscale</div></div>
 {rows}
-<div class="strip"><b>Tray size, 28 px:</b>{strip}</div>
+<h2>Counts and mixes</h2>
+<div class="combos">{combos}</div>
+<div class="strip"><b>Bag grid cell (36 px), a Fork die:</b><div class="g23">{grid}</div></div>
 </body></html>
 """
 
 
-def render_pngs(ids: list[str]) -> None:
-    jobs = [{"in": str(ROOT / OUT_DIR / f"{sid}.svg"), "out": str(ROOT / OUT_DIR / f"{sid}.png"), "w": SIZE, "h": SIZE} for sid in ids]
+def render_pngs(names: list[str]) -> None:
+    jobs = [{"in": str(ROOT / OUT_DIR / f"{n}.svg"), "out": str(ROOT / OUT_DIR / f"{n}.png"), "w": DIE, "h": DIE} for n in names]
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
         json.dump(jobs, fh)
     subprocess.run(["node", str(ROOT / "tools/art/render_batch.js"), fh.name], check=True)
@@ -337,16 +453,17 @@ def main() -> None:
     ids = symbol_ids()
     missing = [i for i in ids if i not in ICONS]
     if missing:
-        raise SystemExit(f"no icon drawn for symbol ids {missing}: add one to ICONS")
-    for sid in ids:
-        write(f"{OUT_DIR}/{sid}.svg", face_svg(sid))
-    render_pngs(ids)
-    write("docs/art/mockups/symbol_faces.html", sheet_html(ids))
+        raise SystemExit(f"no glyph drawn for symbol ids {missing}: add one to ICONS")
+    faces = all_faces()
+    for name, face in faces.items():
+        write(f"{OUT_DIR}/{name}.svg", face_svg(face))
+    render_pngs(list(faces))
+    write("docs/art/mockups/symbol_faces.html", sheet_html(ids, faces))
     if "--render" in sys.argv[1:]:
-        h = 150 + 183 * len(ids) + 110
+        h = 150 + 132 * len(ids) + 520
         subprocess.run(["node", str(ROOT / "tools/art/render.js"), str(ROOT / "docs/art/mockups/symbol_faces.html"),
                         str(ROOT / "docs/art/mockups/symbol_faces.png"), "1400", str(h), "1", INK], check=True)
-    print(f"{len(ids)} symbol faces (SVG + PNG) and the contact sheet written")
+    print(f"{len(ids)} glyphs, {len(faces)} d6 faces (SVG + PNG) and the contact sheet written")
 
 
 if __name__ == "__main__":

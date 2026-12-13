@@ -201,7 +201,7 @@ Force (in brass), Spring (in brass) and the rare symbols (in Bone) are drawn as 
 | Poppet | Stitched doll with cross-stitched eyes |
 | Key | Long key with a skull bow |
 
-The standalone symbol icons (section 32) follow the same silhouettes, with Spring in copper and each rare symbol in its own accent colour.
+The symbol face glyphs (section 32) follow the same silhouettes, with Spring in copper and each rare symbol in its own accent colour.
 
 ## 10. UI look
 
@@ -788,13 +788,15 @@ A selected card shows its sockets as drawn slots ([core rules section 5.5](rules
 
 ## 32. Symbol faces
 
-One icon per symbol of the symbol dice, for the Tray, the die window, filled sockets, the Codex and bag previews. `tools/art/gen_symbol_faces.py` makes them from the ids in `data/symbols/`; the [asset manifest](art/asset-manifest.md#symbol-faces) lists them, `tests/unit/test_symbol_face_art.gd` checks that every symbol has a face that loads, and `docs/art/mockups/symbol_faces.png` is the contact sheet (each face at 2×, on a die, at 40 and 24 px, as a flat silhouette and in greyscale).
+Every face a symbol die can show has a landed d6 picture. `tools/art/gen_symbol_faces.py` draws one glyph per symbol (the ids in `data/symbols/`) and composes the faces from them; the [asset manifest](art/asset-manifest.md#symbol-faces) lists them, `tests/unit/test_symbol_face_art.gd` checks that every face of every data die, of the starter bag and of the bag generator has a file that loads, and `docs/art/mockups/symbol_faces.png` is the contact sheet (each glyph, its face at HUD sizes, its silhouette and greyscale, sample mixes and a bag grid).
 
-- **Files:** `res://assets/dice/symbols/<symbol id>.svg` and `.png`, 80 × 80 at 2× like the dice face icons (section 21): draw at `AssetLookup.DIE_ART_SCALE` (0.5), centred. Transparent canvas, so the icon sits on any window or plate.
-- **Look:** steampunk metal for the common symbols, witchcraft trinkets for the rare ones. Each icon is lit from the upper left, has a thick Ink keyline and one bold silhouette unlike any other, plus its own colour accent, so it reads at Tray size by shape alone and in greyscale. Crisp SVG with gradients only, no filters and no text.
-- **Lookup and fallback:** `AssetLookup.symbol_face(symbol_id)` gives the SVG, else the PNG, else null; on null the caller writes the symbol's name.
+- **Files:** `res://assets/ui/hud/dice/d6/<face file>.svg` and `.png`, 160 × 160 like the other landed d6 faces (section 21). The face file names the face's symbols in rules order (Force, Motion, Ward, Spring, Hook, Fork, Poppet, Key), each as `<id>_<count>`, joined by `+`: `force_2`, `force_1+hook_1`, `motion_1+ward_1+spring_1`. A Blank is `blank`.
+- **Which faces:** every face in `data/dice/` and `data/bags/`, and every face the bag generator can build: 1 to 3 common symbols in any mix (`face_count_max` in `data/rules/bag_gen.tres`), with or without one rare symbol at a count of 1. That is 171 files. A welded face past these counts has no file.
+- **Layout:** the d6 brass body with a Bone window. The window shows each symbol's glyph once per count, pip style, with the commons first and the rare last: one glyph fills the window, two sit side by side, three sit two over one, four in a square. A bright face (a rare symbol, or 2 or more of one common symbol) has a thin brass rim inside the window.
+- **Look:** steampunk metal for the common symbols, witchcraft trinkets for the rare ones. Each glyph is lit from the upper left, has a thick Ink keyline and one bold silhouette unlike any other, plus its own colour accent, so it reads at bag grid size by shape alone and in greyscale. Crisp SVG with gradients only, no filters and no text.
+- **Lookup and fallback:** `AssetLookup.symbol_face(face)` takes a face Dictionary (`{"force": 2}`, `{"blank": 1}`) and gives its picture, or null when its file is missing; the caller then writes the face as text. `AssetLookup.symbol_face_file(face)` gives the file name. The bag grids (`BagDiceGrid`) draw their faces through it.
 
-| Id | Name | Icon | Accent |
+| Id | Name | Glyph | Accent |
 |---|---|---|---|
 | `force` | Force | Brass piston, rod up, ribbed cylinder | Brass |
 | `motion` | Motion | Arrow pointing right with two speed lines | Teal |
@@ -804,4 +806,4 @@ One icon per symbol of the symbol dice, for the Tray, the die window, filled soc
 | `fork` | Fork | Tuning fork, prongs up, with two sound arcs each side | Verdigris |
 | `poppet` | Poppet | Stitched doll, arms out, cross-stitched eyes, a brass pin through it | Plum |
 | `key` | Skeleton Key | Long key on the diagonal with a bone skull bow and a toothed bit | Bone |
-| `blank` | Blank | Dashed Bone ring around a small rivet: an empty face drawn on purpose, so it never reads as missing art | Faint Bone |
+| `blank` | Blank | Dashed grey ring around a small brass rivet: an empty face drawn on purpose, so it never reads as missing art | Grey |

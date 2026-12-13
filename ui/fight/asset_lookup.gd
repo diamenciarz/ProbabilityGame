@@ -367,23 +367,30 @@ static func face_icon(token: String) -> Texture2D:
 	return tex
 
 
-# Symbol face icons for the symbol dice (art guide, "Symbol faces";
-# tools/art/gen_symbol_faces.py). One per SymbolData id in data/symbols/.
-const SYMBOL_FACE: String = "res://assets/dice/symbols/%s.svg"
-const SYMBOL_FACE_PNG: String = "res://assets/dice/symbols/%s.png"
-## Symbol face icons are 80 x 80 at 2x, like face_icon(): draw at DIE_ART_SCALE.
-const SYMBOL_FACE_SIZE: Vector2 = Vector2(80, 80)
+# Symbol dice faces (art guide, "Symbol faces"; tools/art/gen_symbol_faces.py):
+# one d6 face file per face, composed from one glyph per symbol.
+## Symbols in the order a face file names them: commons, then rares.
+const SYMBOL_ORDER: Array[String] = ["force", "motion", "ward", "spring", "hook", "fork", "poppet", "key"]
 
 
-## The icon of one symbol (`force`, `hook`, `blank`, ...), 80 x 80 at 2x: the
-## SVG, else its PNG, else null when neither file is there.
-static func symbol_face(symbol_id: StringName) -> Texture2D:
-	if String(symbol_id) == "":
-		return null
-	var tex: Texture2D = find(SYMBOL_FACE % symbol_id) as Texture2D
-	if tex == null:
-		tex = find(SYMBOL_FACE_PNG % symbol_id) as Texture2D
-	return tex
+## The d6 face file name for a symbol face `{symbol id: count}`: symbols in
+## SYMBOL_ORDER, each as `<id>_<count>`, joined by `+` (`force_1+hook_1`). An
+## empty face or a Blank is `blank`.
+static func symbol_face_file(face: Dictionary) -> String:
+	if face.is_empty() or DiceData.is_blank_face(face):
+		return "blank"
+	var keys: Array = face.keys()
+	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return SYMBOL_ORDER.find(str(a)) < SYMBOL_ORDER.find(str(b)))
+	var parts: PackedStringArray = PackedStringArray()
+	for k: Variant in keys:
+		parts.append("%s_%d" % [str(k), int(face[k])])
+	return "+".join(parts)
+
+
+## The landed d6 picture of a symbol face (160 x 160, like dice_face), or null
+## when its file is missing.
+static func symbol_face(face: Dictionary) -> Texture2D:
+	return find(DICE_FACE % ["d6", symbol_face_file(face)]) as Texture2D
 
 
 ## A tumble or landing sound for a die category: variant 1 to

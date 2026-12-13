@@ -329,6 +329,7 @@ func apply_etching(etching: EtchingData, die_index: int, deck: RunDeck) -> bool:
 		return false
 	faces[at] = etching.add_face
 	copy.faces = faces
+	var old_atts: Array[StringName] = deck.satchel.attunements.duplicate()
 	deck.satchel.dice[index] = copy
 	if etching.add_face == "X":
 		var atts: Array[StringName] = deck.satchel.attunements.duplicate()
@@ -336,6 +337,10 @@ func apply_etching(etching: EtchingData, die_index: int, deck: RunDeck) -> bool:
 			atts.append(&"")
 		atts[index] = _class_element(deck)
 		deck.satchel.attunements = atts
+	if not BagPrice.legal(deck.rules, deck.satchel.dice, deck.satchel.attunements):
+		deck.satchel.dice[index] = die
+		deck.satchel.attunements = old_atts
+		return false
 	_taken(etching.id)
 	return true
 

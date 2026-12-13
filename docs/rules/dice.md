@@ -41,7 +41,7 @@ A die can be both re-faced and weighted. A plain die has every weight 1.
 
 Every die is priced on one **value budget**, so a tuned die feels good to roll but is never strictly better than a plain one.
 
-The exact price table is canonical ([example dice](../balance.md#example-dice)). The plain d6 there is the baseline, at 4.83. **7.2 × Σ P(v)²**, over each Pips value v of 3 or more, is only a quick estimate of that table. It stands in for the Doubles and Jackpot charge a die pays in a bag of 2 or 3 dice. A die alone in a bag pays the weighted average of the face prices below.
+The exact price table is canonical ([example dice](../balance.md#example-dice)). The plain d6 there is the baseline, at 4.83. Each die's price is the weighted mean of the face prices below. A bag's price is the sum of those die prices, plus the Doubles and Jackpot term when the bag has more than one die. A 1-die bag pays only its die's price. **7.2 × Σ P(v)²**, over each Pips value v of 3 or more, is only a quick estimate of that Doubles and Jackpot term. It is not the price.
 
 **Face prices:**
 
@@ -49,7 +49,7 @@ The exact price table is canonical ([example dice](../balance.md#example-dice)).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Price | 1.2 | 2.2 | 3.4 | 4.7 | 5.7 | 6.7 | 1.9 | 1.0 | 0.5 | 7.8 | 0 | −1.5 |
 
-**Budget:** every bag has 6.0. A bag's price is the average of its dice prices, and must be 6.0 or less. The rows below are the quick estimate of that table.
+**Budget:** every bag has 6.0. A bag is legal when that sum is 6.0 or less. The rows below are the quick per-die estimate, not the bag's sum.
 
 | Die | Alone in a bag | In a bag of 2 or 3 |
 |---|---|---|

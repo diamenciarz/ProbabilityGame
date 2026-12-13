@@ -72,27 +72,27 @@ func test_tumble_does_not_change_rng_or_state() -> void:
 	assert_eq(hud.landed_tokens(&"satchel"), ev.detail.split(","))
 
 
-func test_number_keys_roll_trays_in_order() -> void:
+func test_number_keys_roll_bags_in_belt_order() -> void:
 	var app: MenuApp = Fixture.make_app()
 	add_child_autofree(app)
 	app.session.quick_fight = true
 	var cls: ClassData = load("res://data/classes/stoker.tres") as ClassData
 	var screen: FightScreen = app.push(&"fight", {"class_data": cls, "seed": 3}) as FightScreen
 	var hero: HeroState = screen.session.hero().hero
-	var groups: Array[StringName] = hero.dice_group_ids()
-	assert_eq(groups.size(), 2)
+	assert_eq(hero.bag_ids().size(), 1)
+	assert_eq(hero.bag_ids()[0], &"satchel")
 	assert_eq(_bound_key(UiInput.dice_action(0)), KEY_1)
-	assert_eq(_bound_key(UiInput.dice_action(1)), KEY_2)
+	assert_eq(_bound_key(UiInput.dice_action(5)), KEY_6)
 	assert_eq(_bound_key(UiInput.hand_action(0)), KEY_Z)
+	assert_eq(_bound_key(&"roll_class_dice"), KEY_Q)
 	_press_key(screen, KEY_1)
 	screen.run_ticks(1)
-	assert_false(hero.group(groups[0]).is_ready(), "key 1 rolls the first tray")
-	assert_true(hero.group(groups[1]).is_ready(), "key 1 leaves the second tray")
-	assert_eq(BF.last_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).key, groups[0])
-	_press_key(screen, KEY_2)
+	assert_false(hero.group(&"satchel").is_ready(), "key 1 rolls the first bag")
+	assert_true(hero.group(&"class_dice").is_ready(), "key 1 leaves the class dice")
+	assert_eq(BF.last_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).key, &"satchel")
+	_press_key(screen, KEY_Q)
 	screen.run_ticks(1)
-	assert_false(hero.group(groups[1]).is_ready(), "key 2 rolls the second tray")
-	assert_eq(BF.last_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).key, groups[1])
+	assert_false(hero.group(&"class_dice").is_ready(), "Q rolls the class dice")
 	var rolls: int = BF.events_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).size()
 	_press_key(screen, KEY_Z)
 	screen.run_ticks(1)

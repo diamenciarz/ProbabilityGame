@@ -7,6 +7,8 @@ extends Resource
 @export var max_hp: int = 20
 @export var class_dice: DiceGroupData
 @export var satchel_dice: DiceGroupData
+## Bags after the first, in belt order. The first bag is satchel_dice.
+@export var extra_bags: Array[DiceGroupData] = []
 ## 0 = rules default.
 @export var tray_size: int = 0
 @export var gauge: GaugeData
@@ -43,22 +45,40 @@ func group_ids() -> Array[StringName]:
 	return ids
 
 
-## Dice clocks for this class, class group then Satchel.
+## Dice clocks for this class, class group then bags in belt order.
 func dice_group_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	if class_dice != null:
 		ids.append(CLASS_DICE_GROUP)
-	if satchel_dice != null:
-		ids.append(SATCHEL_GROUP)
+	ids.append_array(bag_ids())
 	return ids
 
 
-## What a Lantern Ghost may still roll: the Satchel, when the class has one.
-func ghost_dice_groups() -> Array[StringName]:
+## Bags in belt order. The first is the Satchel group.
+func bag_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	if satchel_dice != null:
 		ids.append(SATCHEL_GROUP)
+	for i: int in extra_bags.size():
+		if extra_bags[i] != null:
+			ids.append(bag_group_id(i + 1))
 	return ids
+
+
+## `0` is the Satchel. Later bags are `bag_2`, `bag_3`, and so on.
+static func bag_group_id(index: int) -> StringName:
+	if index <= 0:
+		return SATCHEL_GROUP
+	return StringName("bag_%d" % (index + 1))
+
+
+func is_bag(group_id: StringName) -> bool:
+	return bag_ids().has(group_id)
+
+
+## What a Lantern Ghost may still roll: every bag, when the class has one.
+func ghost_dice_groups() -> Array[StringName]:
+	return bag_ids()
 
 
 func dice_group(group_id: StringName) -> DiceGroupData:
@@ -66,4 +86,7 @@ func dice_group(group_id: StringName) -> DiceGroupData:
 		return class_dice
 	if group_id == SATCHEL_GROUP:
 		return satchel_dice
+	for i: int in extra_bags.size():
+		if bag_group_id(i + 1) == group_id:
+			return extra_bags[i]
 	return null

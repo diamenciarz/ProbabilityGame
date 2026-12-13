@@ -19,6 +19,14 @@ var extra_elements: Array[StringName] = []
 var load_next: bool = false
 ## Exhaust: dice attuned to these elements sit out the next roll.
 var exhausted: Array[StringName] = []
+## A bag has rolled and still has faces in the Tray. It is not ready, and its clock has not started.
+var holding: bool = false
+## Faces from this bag still in the Tray.
+var pending_faces: int = 0
+## Bell index of the last Jackpot that skipped this bag's reload. -2 so the opening bell (-1) can skip once.
+var jackpot_bell: int = -2
+## The next reload is skipped (a Jackpot this bag has not spent yet).
+var skip_reload: bool = false
 
 
 func _init(p_id: StringName) -> void:
@@ -26,11 +34,22 @@ func _init(p_id: StringName) -> void:
 
 
 func is_ready() -> bool:
-	return remaining <= 0
+	return remaining <= 0 and not holding
+
+
+## The roll is in the Tray. The clock stays at zero until the last face leaves.
+func begin_hold(now: int) -> void:
+	if ready_since >= 0:
+		idle_ticks += now - ready_since
+	ready_since = -1
+	holding = true
 
 
 ## Starts a cooldown of `ticks` (whole ticks, already scaled by modifiers).
 func start(ticks: int, now: int) -> void:
+	holding = false
+	pending_faces = 0
+	skip_reload = false
 	if ready_since >= 0:
 		idle_ticks += now - ready_since
 	ready_since = -1
@@ -63,7 +82,7 @@ func lock_at_least(ticks: int, now: int) -> bool:
 
 ## Removes up to `ticks` from the cooldown (Hasten, Resonance). Returns true if now ready.
 func cut_ticks(ticks: int, now: int) -> bool:
-	if remaining <= 0:
+	if remaining <= 0 or holding:
 		return false
 	remaining = maxi(remaining - ticks * SCALE, 0)
 	if remaining == 0:
@@ -74,7 +93,7 @@ func cut_ticks(ticks: int, now: int) -> bool:
 
 ## Advances one tick at `speed_percent`. Returns true on the tick it becomes ready.
 func advance(speed_percent: int, now: int) -> bool:
-	if remaining <= 0:
+	if remaining <= 0 or holding:
 		return false
 	remaining = maxi(remaining - speed_percent, 0)
 	if remaining == 0:
@@ -84,8 +103,11 @@ func advance(speed_percent: int, now: int) -> bool:
 
 
 func reset(now: int) -> void:
-	if remaining > 0:
-		remaining = 0
+	holding = false
+	pending_faces = 0
+	skip_reload = false
+	remaining = 0
+	if ready_since < 0:
 		ready_since = now
 
 

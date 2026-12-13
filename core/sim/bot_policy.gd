@@ -75,7 +75,45 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 		if u.hero.channel_target >= 0:
 			continue
 		_decide_hero(battle, u, danger, out)
+		# A bag does not reload until its faces leave the tray. Tap a leftover
+		# Ward the planned cards did not take. Motion is left for a real
+		# step: walking just to free the bag pulls the hero out of a Volley.
+		_free_held_bags(battle, u, out)
 	return out
+
+
+func _bag_holding(u: Unit) -> bool:
+	for gid: StringName in u.hero.bag_ids():
+		if u.hero.group(gid).holding:
+			return true
+	return false
+
+
+## Tap a Ward that is still holding a bag after this tick's cards. A pip
+## stays for a socket. Motion stays for a real step: spending it only to
+## free the bag walks the hero out of a Volley.
+func _free_held_bags(b: Battle, u: Unit, out: Array[BattleCommand]) -> void:
+	if not _bag_holding(u):
+		return
+	var reserved: Dictionary[int, bool] = {}
+	for c: BattleCommand in out:
+		if c.actor_id != u.id:
+			continue
+		if c.face_uid >= 0:
+			reserved[c.face_uid] = true
+		for uid: int in c.face_uids:
+			reserved[uid] = true
+	for f: Face in u.hero.tray:
+		if not _held_bag_face(u, f, reserved) or f.kind != Face.Kind.WARD:
+			continue
+		out.append(BattleCommand.tap(b.tick, u.id, f.uid))
+		reserved[f.uid] = true
+
+
+func _held_bag_face(u: Unit, f: Face, reserved: Dictionary[int, bool]) -> bool:
+	if reserved.has(f.uid) or f.source_group == &"" or not u.hero.is_bag(f.source_group):
+		return false
+	return u.hero.group(f.source_group).holding
 
 
 func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Array[BattleCommand]) -> void:

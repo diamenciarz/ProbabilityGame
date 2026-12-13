@@ -14,6 +14,8 @@ func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, _ctx: Batt
 	for i: int in mini(maxi(e.amount, 1), pool.size()):
 		var f: Face = pool[i]
 		source.hero.tray.erase(f)
+		battle._dice._note_face_left(source, f)
+		f.source_group = &""
 		var expires: int = f.expires_tick
 		battle._dice._add_face(target, f)
 		f.expires_tick = expires

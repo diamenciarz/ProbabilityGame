@@ -36,6 +36,7 @@ func _advance_clocks(t: int) -> void:
 			if f.expires_tick <= t:
 				h.tray.remove_at(i)
 				h.faces_expired += 1
+				_note_face_left(u, f)
 				battle._emit(battle.T.FACE_EXPIRED, u.id, -1, f.uid, StringName(f.label()))
 			else:
 				i += 1
@@ -75,17 +76,56 @@ func _log_speed_refund(u: Unit, extra: int) -> void:
 		ev.source_hero = battle._damage._credit_unit(sources[i].credit)
 
 
-func _start_cooldown(u: Unit, g: GroupState, seconds: float) -> void:
-	var ticks: int = roundi(seconds * float(battle.rules.tick_rate) * float(u.hero.cooldown_percent) / 100.0)
+## `percent` replaces the hero's cooldown percent. Cards pass the bag-adjusted percent
+## so hand slots slow down and dice groups do not.
+func _start_cooldown(u: Unit, g: GroupState, seconds: float, percent: int = -1) -> void:
+	var pct: int = u.hero.cooldown_percent if percent < 0 else percent
+	var ticks: int = roundi(seconds * float(battle.rules.tick_rate) * float(pct) / 100.0)
 	g.start(ticks, battle.tick)
 	battle._emit(battle.T.COOLDOWN_STARTED, u.id, -1, ticks, g.id)
+
+
+## The bag's last face has left, or the roll put nothing in the Tray.
+## A Jackpot flagged for this Bell skips the reload once.
+func _begin_bag_reload(u: Unit, g: GroupState) -> void:
+	var extra: int = g.remaining
+	var skip: bool = g.skip_reload
+	var dg: DiceGroupData = u.hero.dice_group_data(g.id)
+	var n: int = dg.dice.size() if dg != null else 1
+	var secs: float = BagPrice.reload_seconds(battle.rules, n)
+	if u.hero.ghost:
+		secs *= float(battle.rules.ghost_satchel_cooldown_percent) / 100.0
+	if skip:
+		g.skip_reload = false
+		g.holding = false
+		g.pending_faces = 0
+		g.remaining = 0
+		g.ready_since = battle.tick
+		battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, g.id)
+		return
+	_start_cooldown(u, g, secs)
+	if extra > 0:
+		g.remaining += extra
+		g.ready_since = -1
+
+
+## A face that came from a bag has left the Tray. The reload starts at zero pending.
+func _note_face_left(u: Unit, f: Face) -> void:
+	if u.hero == null or f.source_group == &"" or not u.hero.is_bag(f.source_group):
+		return
+	var g: GroupState = u.hero.group(f.source_group)
+	if g == null or not g.holding or g.pending_faces <= 0:
+		return
+	g.pending_faces -= 1
+	if g.pending_faces == 0:
+		_begin_bag_reload(u, g)
 
 func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	var h: HeroState = u.hero
 	if not h.dice_group_ids().has(cmd.group):
 		battle._reject(cmd, "not a dice group")
 		return
-	if h.ghost and cmd.group != &"satchel":
+	if h.ghost and not h.is_bag(cmd.group):
 		battle._reject(cmd, "ghost")
 		return
 	var g: GroupState = h.group(cmd.group)
@@ -110,10 +150,9 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	g.extra_dice.clear()
 	g.extra_elements.clear()
 	g.load_next = false
-	var secs: float = dg.cooldown_seconds
-	if h.ghost:
-		secs *= float(battle.rules.ghost_satchel_cooldown_percent) / 100.0
-	_start_cooldown(u, g, secs)
+	var bag: bool = h.is_bag(cmd.group)
+	if not bag:
+		_start_cooldown(u, g, dg.cooldown_seconds)
 	h.rolls += 1
 	h.faces_rolled += rolled.size()
 	var labels: PackedStringArray = PackedStringArray()
@@ -126,6 +165,8 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 		if not k.is_empty():
 			counts[k] = counts.get(k, 0) + 1
 	for f: Face in rolled:
+		if bag:
+			f.source_group = cmd.group
 		if f.kind == Face.Kind.BLANK and h.blanks_are_cracks:
 			f.kind = Face.Kind.CRACK
 		match f.kind:
@@ -141,11 +182,26 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	if best >= 3:
 		battle._emit(battle.T.JACKPOT, u.id, -1, battle.rules.jackpot_stars, cmd.group)
 		_add_stars(u, battle.rules.jackpot_stars)
-		g.reset(battle.tick)
-		battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, cmd.group)
+		if bag:
+			if g.jackpot_bell != battle.bell_index:
+				g.skip_reload = true
+				g.jackpot_bell = battle.bell_index
+		else:
+			g.reset(battle.tick)
+			battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, cmd.group)
 	elif best == 2:
 		battle._emit(battle.T.DOUBLES, u.id, -1, battle.rules.doubles_stars, cmd.group)
 		_add_stars(u, battle.rules.doubles_stars)
+	if bag:
+		var pending: int = 0
+		for f: Face in h.tray:
+			if f.source_group == cmd.group:
+				pending += 1
+		g.pending_faces = pending
+		if pending == 0:
+			_begin_bag_reload(u, g)
+		else:
+			g.begin_hold(battle.tick)
 
 func _roll_die(die: DiceData, element: StringName, loaded: bool) -> Face:
 	var f: Face = Face.from_token(die.faces[die.roll_index(battle.rng)], element)
@@ -181,6 +237,7 @@ func _add_face(u: Unit, f: Face) -> void:
 	while h.tray.size() >= h.tray_size:
 		var old: Face = h.tray.pop_front()
 		h.faces_expired += 1
+		_note_face_left(u, old)
 		battle._emit(battle.T.FACE_DISCARDED, u.id, -1, old.uid, &"overflow")
 	h.tray.append(f)
 	battle._emit(battle.T.FACE_ADDED, u.id, -1, f.uid, StringName(f.label()))
@@ -195,6 +252,7 @@ func _add_stars(u: Unit, count: int) -> void:
 
 func _spend_face(u: Unit, f: Face) -> void:
 	u.hero.tray.erase(f)
+	_note_face_left(u, f)
 	battle._emit(battle.T.FACE_SPENT, u.id, -1, f.uid, StringName(f.label()))
 
 func _cmd_tap(u: Unit, cmd: BattleCommand) -> void:

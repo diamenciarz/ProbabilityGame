@@ -55,7 +55,7 @@ func _check_roll(u: Unit, cmd: BattleCommand) -> String:
 	var h: HeroState = u.hero
 	if not h.dice_group_ids().has(cmd.group):
 		return "not a dice group"
-	if h.ghost and cmd.group != &"satchel":
+	if h.ghost and not h.is_bag(cmd.group):
 		return "ghost"
 	if not h.group(cmd.group).is_ready():
 		return "cooldown"
@@ -414,7 +414,8 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 				var need: int = battle.rules.seconds_to_ticks(float(d.amount)) * GroupState.SCALE
 				var have: int = h.hand.clocks[c.jam_slot].remaining
 				if c.jam_slot == slot:
-					have = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(h.cooldown_percent) / 100.0) * GroupState.SCALE
+					var pct: int = battle.rules.card_cooldown_percent(h.bag_count(), h.cooldown_percent)
+					have = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(pct) / 100.0) * GroupState.SCALE
 				c.free = have >= need
 				c.text = "Jam %d: slot %d %s." % [d.amount, c.jam_slot + 1, "is already locked that long" if c.free else "locks for %d s" % d.amount]
 			else:

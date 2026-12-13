@@ -23,6 +23,8 @@ enum Target {
 @export var group: Group = Group.ARTS
 ## The card's own cooldown: its hand slot stays locked this long after it is played.
 @export_range(0.0, 60.0, 0.5, "or_greater") var cooldown_seconds: float = 3.0
+## Pays sink_base + sink_per_face_value × the summed value of the faces it takes.
+@export var sink: bool = false
 @export var target: Target = Target.UNIT
 @export_range(0, 20, 1, "or_greater") var range_hexes: int = 1
 ## Line length or radius.

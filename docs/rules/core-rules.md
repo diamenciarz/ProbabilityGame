@@ -756,7 +756,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Bag reload | starts when all the bag's faces are spent; 4.0 s × 1.0 / 0.93 / 0.85 for 1 / 2 / 3 dice |
 | Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |
 | Face weights | whole numbers per face; plain dice all 1 |
-| Value budget | 6.0 per bag (average of its dice prices); die price and face prices in [dice](dice.md#31-value-budget) |
+| Value budget | 6.0 per bag (sum of its dice prices, plus the Doubles term when the bag has more than one die); die price and face prices in [dice](dice.md#31-value-budget) |
 | Sink cards | base 3 + 0.5 × summed face value of the faces taken; about 1 card in 8 |
 | Socket auto-fill priority | Needs sockets first; highest Pips; matching Essence; nearest to expiry |
 

@@ -1,6 +1,6 @@
 # Balance (current state)
 
-Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every 4 s. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero.
+Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every four seconds. These tables were measured at a four-second Bell, not the current five, and stay as measured until Playtest reruns them. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero.
 
 ## Targets
 
@@ -108,7 +108,7 @@ Current Brinebloat swarm on main, which breaks the cap:
 
 ## Old Gloam's Gloam Bell
 
-The encounter tables above do not include the Gloam Bell (core rules section 2.3). Compare `old_gloam` with it on and off, at the 4.0 s Bell. p is the players alive at fight start: Toll Ring rings are 1 / 2 / 3 / 4 for p = 1 / 2 or 3 / 4 or 5 / 6; each Clapper Swing hits ceil(p/2) heroes; each toll spawns 1, 2, 4, 7, 8, 10 adds for p = 1 to 6, at most 4 + 4p alive, and those adds have +0 / 0 / 150 / 300 / 350 / 400% HP; adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player.
+The encounter tables above do not include the Gloam Bell (core rules section 2.3). Compare `old_gloam` with it on and off, at the four-second Bell. p is the players alive at fight start: Toll Ring rings are 1 / 2 / 3 / 4 for p = 1 / 2 or 3 / 4 or 5 / 6; each Clapper Swing hits ceil(p/2) heroes; each toll spawns 1, 2, 4, 7, 8, 10 adds for p = 1 to 6, at most 4 + 4p alive, and those adds have +0 / 0 / 150 / 300 / 350 / 400% HP; adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player.
 
 | Setting | Runs |
 |---|---|
@@ -237,7 +237,7 @@ A bag's value is its useful symbols per second, in Force units ([dice 3.1](rules
 - A plain 3-dice bag matches a 1-die special only at about 0.8 dice/s spent, and is 4-10% behind at 0.1-0.4 dice/s.
 - With sinks at 1 in 8, a partly spent bag stays locked for a median of 1.5 s and a p90 of about 4.8 s.
 
-Model limits: these three results come from the bag timing sim (`sim.py` and the `exp_*` sweeps), which still rolls numbered faces with no Blanks and gives every bag a fixed reload of 4.0 s × 1.0 / 0.93 / 0.85 by size, not its own cooldown; they depend mostly on spending and reload timing, and are due a rerun on six-faced symbol dice with waiting Blanks. Welds are only priced, not simulated, and Answer refunds, rare symbols, basic uses and the Bell are not modelled.
+Model limits: these three results come from the bag timing sim (`sim.py` and the `exp_*` sweeps), which still rolls numbered faces with no Blanks and gives every bag a fixed reload of four seconds × 1.0 / 0.93 / 0.85 by size, not its own cooldown; they depend mostly on spending and reload timing, and are due a rerun on six-faced symbol dice with waiting Blanks. Welds are only priced, not simulated, and Answer refunds, rare symbols, basic uses and the Bell are not modelled.
 
 ## Bag rarity
 

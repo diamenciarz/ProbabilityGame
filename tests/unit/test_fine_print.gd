@@ -80,12 +80,12 @@ func test_the_plan_follows_the_board() -> void:
 	var after: Array[Vector2i] = b.planned_intents(hero)[0].hexes()
 	assert_false(after == before, "moving off the line changes the plan")
 	assert_true(after.has(Vector2i(0, 1)))
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	var expected: Array[Vector2i] = b.planned_intents(hero)[0].hexes()
 	b.step()
 	var started: Array[BattleEvent] = BF.events_of(b, T.TELEGRAPH_STARTED)
 	assert_eq(started[started.size() - 1].hexes, expected)
-	assert_eq(started[started.size() - 1].tick, 120)
+	assert_eq(started[started.size() - 1].tick, b.bell_ticks)
 
 
 func test_a_slow_intent_hides_the_bell_it_outlasts() -> void:
@@ -97,7 +97,7 @@ func test_a_slow_intent_hides_the_bell_it_outlasts() -> void:
 	assert_eq(b.planned_intents(hero).size(), 1, "before the first Bell, the Slow intent is the plan")
 	b.step()
 	assert_eq(b.planned_intents(hero).size(), 0, "it is still live at the next Bell")
-	BF.advance_to(b, 240)
+	BF.advance_to(b, 2 * b.bell_ticks)
 	var again: Array[PlannedIntent] = b.planned_intents(hero)
 	assert_eq(again.size(), 1, "the Bell that resolves it is when they declare again")
 	var hexes: Array[Vector2i] = again[0].hexes()
@@ -105,7 +105,7 @@ func test_a_slow_intent_hides_the_bell_it_outlasts() -> void:
 	var started: Array[BattleEvent] = BF.events_of(b, T.TELEGRAPH_STARTED)
 	var last: BattleEvent = started[started.size() - 1]
 	assert_eq(last.actor, m.id)
-	assert_eq(last.tick, 240)
+	assert_eq(last.tick, 2 * b.bell_ticks)
 	assert_eq(last.hexes, hexes)
 
 
@@ -162,7 +162,7 @@ func test_a_snap_that_owes_riposte_hides_the_next_intent() -> void:
 	assert_true(b.planned_intents(hero)[0].snap, "before the Snap, that is what the next Bell declares")
 	b.step()
 	assert_eq(b.planned_intents(hero).size(), 0, "the Snap will resolve and the next Bell is Riposte")
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	assert_eq(b.planned_intents(hero).size(), 0)
 	b.step()
 	assert_not_null(BF.last_of(b, T.RIPOSTE_RAISED))

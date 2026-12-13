@@ -33,7 +33,8 @@ func test_dice_match_core_rules() -> void:
 func test_rules_hold_section_16_numbers() -> void:
 	var r: RulesData = load("res://data/rules/core_rules.tres") as RulesData
 	assert_eq(r.tick_rate, 30)
-	assert_eq(r.bell_seconds, 4.0)
+	assert_eq(r.bell_seconds, 5.0)
+	assert_eq(r.half_bell_seconds, 2.5)
 	assert_eq(r.routine_tell_seconds, 0.6)
 	assert_eq(r.routine_wait_bells, 2)
 	assert_eq(r.attention_new_per_bell, 2)

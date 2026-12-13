@@ -20,11 +20,15 @@ func _ticks_of(b: Battle, type: BattleEvent.Type, key: StringName = &"") -> Arra
 	return out
 
 
-func test_bell_rings_every_four_seconds_with_half_bells_between() -> void:
+func test_bell_rings_every_five_seconds_with_half_bells_between() -> void:
 	var b: Battle = _battle_with_strike(3.0)
-	BF.advance_to(b, 361)
-	assert_eq(_ticks_of(b, BattleEvent.Type.BELL), [0, 120, 240, 360])
-	assert_eq(_ticks_of(b, BattleEvent.Type.HALF_BELL), [60, 180, 300])
+	var bell: int = b.bell_ticks
+	var half: int = b.half_ticks
+	assert_eq(bell, 150)
+	assert_eq(half, 75)
+	BF.advance_to(b, 2 * bell + 1)
+	assert_eq(_ticks_of(b, BattleEvent.Type.BELL), [0, bell, 2 * bell])
+	assert_eq(_ticks_of(b, BattleEvent.Type.HALF_BELL), [half, bell + half])
 
 
 func test_bell_length_comes_from_rules_data() -> void:
@@ -38,24 +42,24 @@ func test_bell_length_comes_from_rules_data() -> void:
 
 
 func test_acting_early_leaves_the_card_slot_on_cooldown() -> void:
-	# Core rules 14: a 4 s card used 3.5 s after a Bell is back at 7.5 s,
-	# too late to answer the next Bell's telegraphs (needs ready by 7.0 s).
-	var late: Battle = _battle_with_strike(4.0)
+	# Core rules 14: a 5 s card used 4.5 s after a Bell is back at 9.5 s,
+	# too late to answer the next Bell's telegraphs (needs ready by 9.0 s).
+	var late: Battle = _battle_with_strike(5.0)
 	var hero: Unit = late.heroes()[0]
 	var monster: Unit = late.monsters()[0]
-	BF.advance_to(late, 105)
+	BF.advance_to(late, 135)
 	BF.act(late, BattleCommand.play(0, hero.id, &"strike", monster.id))
-	BF.advance_to(late, 210)
-	assert_false(hero.hero.hand.clocks[0].is_ready(), "not ready by 7.0 s")
+	BF.advance_to(late, 270)
+	assert_false(hero.hero.hand.clocks[0].is_ready(), "not ready by 9.0 s")
 	assert_eq(_ticks_of(late, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [], "no ready yet")
-	BF.advance_to(late, 226)
-	assert_eq(_ticks_of(late, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [225])
-	# Acting at 0.8 s brings it back at 4.8 s, inside the next window.
-	var early: Battle = _battle_with_strike(4.0)
+	BF.advance_to(late, 286)
+	assert_eq(_ticks_of(late, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [285])
+	# Acting at 0.8 s brings it back at 5.8 s, inside the next window.
+	var early: Battle = _battle_with_strike(5.0)
 	BF.advance_to(early, 24)
 	BF.act(early, BattleCommand.play(0, early.heroes()[0].id, &"strike", early.monsters()[0].id))
-	BF.advance_to(early, 150)
-	assert_eq(_ticks_of(early, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [144])
+	BF.advance_to(early, 200)
+	assert_eq(_ticks_of(early, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [174])
 
 
 func test_acting_early_leaves_the_dice_group_on_cooldown() -> void:
@@ -111,11 +115,11 @@ func test_monsters_act_only_on_the_bell() -> void:
 	b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
 	var hero: Unit = b.heroes()[0]
 	var full: int = hero.max_hp
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	assert_eq(hero.hp, full, "no damage during the window")
 	b.step()
 	assert_eq(hero.hp, full - 3, "hit on the Bell tick")
-	assert_eq(BF.last_of(b, BattleEvent.Type.DAMAGE).tick, 120)
+	assert_eq(BF.last_of(b, BattleEvent.Type.DAMAGE).tick, b.bell_ticks)
 
 
 func test_heroes_act_on_any_tick_and_before_the_bell() -> void:
@@ -123,7 +127,7 @@ func test_heroes_act_on_any_tick_and_before_the_bell() -> void:
 	var b: Battle = BF.make([c])
 	var m: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
 	var hero: Unit = b.heroes()[0]
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	# Kill it on the Bell tick itself: hero actions resolve first, so the hit never lands.
 	BF.act(b, BattleCommand.play(0, hero.id, &"strike", m.id))
 	assert_false(m.alive)

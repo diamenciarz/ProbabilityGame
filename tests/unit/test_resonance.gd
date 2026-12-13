@@ -35,7 +35,7 @@ func test_only_the_bellringer_carries_resonance() -> void:
 func test_each_bell_cuts_one_second_from_the_satchel_only() -> void:
 	var bellringer: ClassData = load("res://data/classes/bellringer.tres") as ClassData
 	var b: Battle = _fight([bellringer, load("res://data/classes/stoker.tres") as ClassData])
-	BF.advance_to(b, 90)
+	BF.advance_to(b, b.bell_ticks - 30)
 	var hero: Unit = b.heroes()[0]
 	var other: Unit = b.heroes()[1]
 	assert_eq(hero.hero.class_data.id, &"bellringer")
@@ -46,7 +46,7 @@ func test_each_bell_cuts_one_second_from_the_satchel_only() -> void:
 	_spend_tray(b, other)
 	var hand: GroupState = hero.hero.hand.clocks[0]
 	hand.start(b.rules.seconds_to_ticks(8.0), b.tick)
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	var cut: int = b.rules.seconds_to_ticks(bellringer.resonance_seconds) * GroupState.SCALE
 	var satchel_before: int = hero.hero.group(&"satchel").remaining
 	var dice_before: int = hero.hero.group(&"class_dice").remaining
@@ -65,7 +65,7 @@ func test_each_bell_cuts_one_second_from_the_satchel_only() -> void:
 
 func test_a_ready_satchel_does_not_store_the_cut() -> void:
 	var b: Battle = _fight([load("res://data/classes/bellringer.tres") as ClassData])
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	var g: GroupState = b.heroes()[0].hero.group(&"satchel")
 	assert_true(g.is_ready())
 	assert_eq(g.uses, 0)
@@ -76,15 +76,15 @@ func test_a_ready_satchel_does_not_store_the_cut() -> void:
 
 func test_the_cut_readies_the_satchel_and_reports_it() -> void:
 	var b: Battle = _fight([load("res://data/classes/bellringer.tres") as ClassData])
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	var g: GroupState = b.heroes()[0].hero.group(&"satchel")
 	g.start(b.rules.seconds_to_ticks(0.5), b.tick)
 	b.step()
 	assert_true(g.is_ready())
-	assert_eq(g.ready_since, 120)
+	assert_eq(g.ready_since, b.bell_ticks)
 	var ready: BattleEvent = BF.last_of(b, BattleEvent.Type.COOLDOWN_READY)
 	assert_eq(ready.key, &"satchel")
-	assert_eq(ready.tick, 120)
+	assert_eq(ready.tick, b.bell_ticks)
 
 
 func test_every_bell_cuts_again_while_the_satchel_is_cooling() -> void:
@@ -92,9 +92,9 @@ func test_every_bell_cuts_again_while_the_satchel_is_cooling() -> void:
 	var b: Battle = _fight([c])
 	BF.advance_to(b, 1)
 	var g: GroupState = b.heroes()[0].hero.group(&"satchel")
-	g.start(b.rules.seconds_to_ticks(10.0), b.tick)
+	g.start(b.rules.seconds_to_ticks(12.0), b.tick)
 	var cut: int = b.rules.seconds_to_ticks(c.resonance_seconds) * GroupState.SCALE
-	for bell_tick: int in [120, 240]:
+	for bell_tick: int in [b.bell_ticks, 2 * b.bell_ticks]:
 		BF.advance_to(b, bell_tick)
 		var before: int = g.remaining
 		b.step()
@@ -107,10 +107,10 @@ func test_the_half_bell_does_not_cut() -> void:
 	BF.advance_to(b, 1)
 	var g: GroupState = b.heroes()[0].hero.group(&"satchel")
 	g.start(b.rules.seconds_to_ticks(10.0), b.tick)
-	BF.advance_to(b, 60)
+	BF.advance_to(b, b.half_ticks)
 	var before: int = g.remaining
 	b.step()
-	assert_eq(b.tick, 61)
+	assert_eq(b.tick, b.half_ticks + 1)
 	assert_eq(g.remaining, before - GroupState.SCALE, "the half-Bell resolves Snaps only")
 
 
@@ -118,11 +118,11 @@ func test_the_cut_is_the_class_value() -> void:
 	var c: ClassData = BF.hero_class()
 	c.resonance_seconds = 2.5
 	var b: Battle = _fight([c])
-	BF.advance_to(b, 90)
+	BF.advance_to(b, b.bell_ticks - 30)
 	var u: Unit = b.heroes()[0]
 	BF.act(b, BattleCommand.roll(0, u.id, &"satchel"))
 	_spend_tray(b, u)
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	var before: int = u.hero.group(&"satchel").remaining
 	b.step()
 	var cut: int = b.rules.seconds_to_ticks(2.5) * GroupState.SCALE
@@ -131,9 +131,14 @@ func test_the_cut_is_the_class_value() -> void:
 
 
 func test_carry_on_the_peal_winds_back_at_the_next_bell() -> void:
-	var b: Battle = _fight([load("res://data/classes/bellringer.tres") as ClassData])
-	# Tick 20 is still inside the 1 s beat. A 2-die bag reloads in 3.72 s, so a
-	# cooldown opened on tick 1 would already be ready before the next Bell.
+	# The bag reload is its own rule (bag_reload_seconds), not the Bell. Pin it
+	# to one Bell so a 2-die bag (x0.93) reloads in just under a Bell: a
+	# cooldown opened on tick 1 would already be ready before the next Bell,
+	# while one opened on tick 20, still inside the 1 s beat, is not.
+	var r: RulesData = BF.rules()
+	r.bag_reload_seconds = r.bell_seconds
+	var b: Battle = BF.make([load("res://data/classes/bellringer.tres") as ClassData], 1, BF.arena(6), r)
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
 	BF.advance_to(b, 20)
 	var u: Unit = b.heroes()[0]
 	u.hero.tray.clear()
@@ -142,7 +147,7 @@ func test_carry_on_the_peal_winds_back_at_the_next_bell() -> void:
 	var g: GroupState = u.hero.group(&"satchel")
 	assert_false(g.is_ready(), "the Satchel goes on cooldown without rolling")
 	assert_eq(BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size(), 0)
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	assert_false(g.is_ready(), "still cooling just before the next Bell")
 	var before: int = g.remaining
 	b.step()

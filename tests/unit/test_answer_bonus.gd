@@ -120,8 +120,8 @@ func test_expired_telegraph_adds_nothing() -> void:
 	for m: Unit in b.monsters():
 		if m.enemy != null and m.enemy.intent != null and m.enemy.intent.dread:
 			caster = m
-	# Tick 240 is the Bell the Slow telegraph resolves on. Stop just before it.
-	BF.advance_to(b, 240)
+	# Tick 2 * bell_ticks is the Bell the Slow telegraph resolves on. Stop just before it.
+	BF.advance_to(b, 2 * b.bell_ticks)
 	assert_true(_covers(b, victim.hex), "the Slow telegraph is still showing")
 	caster.hp = 0
 	caster.alive = false

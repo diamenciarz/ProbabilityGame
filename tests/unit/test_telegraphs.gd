@@ -1,5 +1,5 @@
 extends GutTest
-## Criterion 3: telegraph then execute, 2/4/8 s delays from data, area
+## Criterion 3: telegraph then execute, 2.5/5/10 s delays from data, area
 ## targeting on hexes, friendly fire and monster-on-monster hits (core rules 6, 7).
 
 const BF := preload("res://tests/helpers/battle_fixture.gd")
@@ -14,24 +14,24 @@ func _resolved_ticks(b: Battle, owner: Unit) -> Array[int]:
 	return out
 
 
-func test_standard_intent_resolves_four_seconds_later() -> void:
+func test_standard_intent_resolves_five_seconds_later() -> void:
 	var b: Battle = BF.make([BF.hero_class()])
 	var m: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 2)), Vector2i(1, 0))
-	BF.advance_to(b, 241)
-	assert_eq(_resolved_ticks(b, m), [120, 240])
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
+	assert_eq(_resolved_ticks(b, m), [b.bell_ticks, 2 * b.bell_ticks])
 	var started: BattleEvent = BF.events_of(b, BattleEvent.Type.TELEGRAPH_STARTED)[0]
 	assert_eq(started.tick, 0)
 	assert_eq(started.hexes, [Vector2i(0, 0)] as Array[Vector2i], "aimed at the hero's hex")
 
 
-func test_slow_intent_resolves_eight_seconds_later_and_blocks_new_ones() -> void:
+func test_slow_intent_resolves_ten_seconds_later_and_blocks_new_ones() -> void:
 	var b: Battle = BF.make([BF.hero_class()])
 	var m: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 2, IntentData.Speed.SLOW)), Vector2i(1, 0))
-	BF.advance_to(b, 241)
-	assert_eq(_resolved_ticks(b, m), [240])
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
+	assert_eq(_resolved_ticks(b, m), [2 * b.bell_ticks])
 	var declared: int = 0
 	for e: BattleEvent in BF.events_of(b, BattleEvent.Type.TELEGRAPH_STARTED):
-		if e.actor == m.id and e.tick < 240:
+		if e.actor == m.id and e.tick < 2 * b.bell_ticks:
 			declared += 1
 	assert_eq(declared, 1, "a Slow intent declares nothing else meanwhile")
 
@@ -43,13 +43,13 @@ func test_snap_intent_resolves_on_the_half_bell_and_respects_its_limit() -> void
 	var b: Battle = BF.make([BF.hero_class()])
 	var m: Unit = b.spawn_monster(e, Vector2i(1, 0))
 	var hero: Unit = b.heroes()[0]
-	BF.advance_to(b, 61)
-	assert_eq(_resolved_ticks(b, m), [60])
+	BF.advance_to(b, b.half_ticks + 1)
+	assert_eq(_resolved_ticks(b, m), [b.half_ticks])
 	assert_eq(hero.hp, hero.max_hp - 3)
-	BF.advance_to(b, 361)
+	BF.advance_to(b, 3 * b.bell_ticks + 1)
 	var snaps: int = 0
 	for ev: BattleEvent in BF.events_of(b, BattleEvent.Type.TELEGRAPH_STARTED):
-		if ev.actor == m.id and ev.detail == "snap" and ev.tick < 360:
+		if ev.actor == m.id and ev.detail == "snap" and ev.tick < 3 * b.bell_ticks:
 			snaps += 1
 	assert_eq(snaps, 1, "at most one Snap per 3 Bells")
 
@@ -59,8 +59,8 @@ func test_delays_are_data_driven() -> void:
 	r.slow_delay_bells = 3
 	var b: Battle = BF.make([BF.hero_class()], 1, null, r)
 	var m: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 2, IntentData.Speed.SLOW)), Vector2i(1, 0))
-	BF.advance_to(b, 361)
-	assert_eq(_resolved_ticks(b, m), [360])
+	BF.advance_to(b, 3 * b.bell_ticks + 1)
+	assert_eq(_resolved_ticks(b, m), [3 * b.bell_ticks])
 
 
 func test_aimed_intent_hits_whatever_is_there_including_monsters() -> void:
@@ -69,7 +69,7 @@ func test_aimed_intent_hits_whatever_is_there_including_monsters() -> void:
 	var lamprey: Unit = b.spawn_monster(BF.enemy(30, line3), Vector2i(3, 0))
 	var bystander: Unit = b.spawn_monster(BF.enemy(10), Vector2i(1, 0))
 	var hero: Unit = b.heroes()[0]
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(hero.hp, hero.max_hp - 4)
 	assert_eq(bystander.hp, 6, "monster-on-monster damage is full damage")
 	assert_eq(BF.events_of(b, BattleEvent.Type.TURNABOUT).size(), 1)
@@ -87,7 +87,7 @@ func test_moving_out_of_the_hexes_dodges_the_attack() -> void:
 	var hero: Unit = b.heroes()[0]
 	BF.advance_to(b, 30)
 	BF.act(b, BattleCommand.step_to(0, hero.id, Vector2i(-1, 0)))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(hero.hp, hero.max_hp)
 
 
@@ -104,7 +104,7 @@ func test_marked_area_hits_fixed_hexes_even_if_the_monster_moves() -> void:
 	for h: Unit in b.heroes():
 		if marked.has(h.hex):
 			hit_before += 1
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	var hurt: int = 0
 	for h: Unit in b.heroes():
 		if h.hp < h.max_hp:
@@ -156,9 +156,9 @@ func test_lulled_delays_each_intent_once() -> void:
 	BF.act(b, BattleCommand.play(0, hero.id, &"lull", m.id))
 	BF.advance_to(b, 100)
 	BF.act(b, BattleCommand.play(0, hero.id, &"lull", m.id))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(hero.hp, hero.max_hp, "delayed past Bell 1")
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(hero.hp, hero.max_hp - 3, "a second Lull cannot delay it again")
 
 

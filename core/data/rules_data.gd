@@ -6,9 +6,9 @@ extends Resource
 
 @export_group("Time")
 @export var tick_rate: int = 30
-@export var bell_seconds: float = 4.0
-@export var half_bell_seconds: float = 2.0
-## Telegraph delays in Bells (Standard 1 = 4 s, Slow 2 = 8 s). Snap uses the half-Bell.
+@export var bell_seconds: float = 5.0
+@export var half_bell_seconds: float = 2.5
+## Telegraph delays in Bells (Standard 1 = 5 s, Slow 2 = 10 s). Snap uses the half-Bell.
 @export var standard_delay_bells: int = 1
 @export var slow_delay_bells: int = 2
 @export var snap_every_bells: int = 3

@@ -21,9 +21,9 @@ This document is the source of truth for the combat loop and its numbers. Dice, 
 |---|---|
 | Simulation tick | 1/30 s (30 ticks per second). The host runs the simulation. |
 | Design grain | Every duration and cooldown is a multiple of 0.5 s (15 ticks). |
-| **Bell** | Every **4.0 s**. Monsters and summons act only on the Bell. |
-| Half-Bell | 2.0 s after each Bell. Only Snap intents resolve here. |
-| Projectile step | 1.0 s and 3.0 s after each Bell (0.25 and 0.75 of the Bell). Every projectile moves one hex ([projectiles](projectiles.md#2-timing-the-step)). |
+| **Bell** | Every **5.0 s**. Monsters and summons act only on the Bell. |
+| Half-Bell | 2.5 s after each Bell. Only Snap intents resolve here. |
+| Projectile step | 1.25 s and 3.75 s after each Bell (0.25 and 0.75 of the Bell). Every projectile moves one hex ([projectiles](projectiles.md#2-timing-the-step)). |
 | Durations | Statuses and passives last a whole number of Bells. A duration of N Bells ends during the Nth Bell after it started (step 5 below). |
 
 Heroes act at any moment. A hero's action resolves on the next tick (at most 1/30 s later). If two heroes act on the same tick, the host resolves them in the order it received them. Hero actions arriving on a Bell tick resolve **before** the Bell.
@@ -60,7 +60,7 @@ flowchart LR
   B[Bell rings] --> R[Due intents resolve]
   R --> S[Statuses tick]
   S --> M[Monsters move and declare]
-  M --> W[4 s window: heroes roll and play]
+  M --> W[5 s window: heroes roll and play]
   W --> B
 ```
 
@@ -68,12 +68,12 @@ flowchart LR
 
 A boss can ring a Bell of its own beside the game Bell. Today only Old Gloam does: the **Gloam Bell** ([The First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell) section 3.5). Each Gloam toll is an extra **monster turn**. The game Bell stays the only clock that hero-side effects follow, so the Gloam Bell changes when monsters act and nothing else.
 
-Seconds in this section use the 4.0 s Bell (section 16.1). The schedule is stored in Bells (`ExtraBellData`, [data formats](../data-formats.md#enemies-summons-and-encounters)), so it scales with the Bell length and with game speed.
+Seconds in this section use the 5.0 s Bell (section 16.1). The schedule is stored in Bells (`ExtraBellData`, [data formats](../data-formats.md#enemies-summons-and-encounters)), so it scales with the Bell length and with game speed.
 
 **Schedule**
 
-- **Period:** 8/3 of a Bell (10.67 s).
-- **First toll:** 0.5 Bell (2.0 s) after the boss's first game Bell, that is, the first game Bell after it surfaces. Toll *k* (from 0) rings at that Bell + (1/2 + 8k/3) Bells.
+- **Period:** 8/3 of a Bell (13.33 s).
+- **First toll:** 0.5 Bell (2.5 s) after the boss's first game Bell, that is, the first game Bell after it surfaces. Toll *k* (from 0) rings at that Bell + (1/2 + 8k/3) Bells.
 - The period is the same in every phase, and a phase break does not reset it. The Gloam Bell stops when the boss dies. Pause freezes it with every other clock.
 - **Safety rule:** if a toll would land within 0.5 s of a game Bell (possible only if the Bell length changes mid-fight), it rings 0.5 s after that game Bell instead. Only that toll moves; later tolls keep the schedule.
 
@@ -81,12 +81,12 @@ Seconds in this section use the 4.0 s Bell (section 16.1). The schedule is store
 
 | Toll in the cycle | Rings at | Place in its Bell | Nearest game Bell |
 |---|---|---|---|
-| 1st | Bell 0 + 0.5 | 2.0 s after a Bell (on the half-Bell) | 2.0 s |
-| 2nd | Bell 3 + 1/6 | 0.67 s after a Bell | 0.67 s |
-| 3rd | Bell 5 + 5/6 | 0.67 s before a Bell | 0.67 s |
+| 1st | Bell 0 + 0.5 | 2.5 s after a Bell (on the half-Bell) | 2.5 s |
+| 2nd | Bell 3 + 1/6 | 0.83 s after a Bell | 0.83 s |
+| 3rd | Bell 5 + 5/6 | 0.83 s before a Bell | 0.83 s |
 
-- No toll ever lands on a game Bell (1/2 + 2k/3 is never a whole number), and the closest any toll comes is **1/6 Bell (0.67 s)**, for the whole fight.
-- The pattern repeats every **3 tolls = 8 Bells (32 s)**, so it stays learnable: listen for "one on the half, then two that crowd a Bell".
+- No toll ever lands on a game Bell (1/2 + 2k/3 is never a whole number), and the closest any toll comes is **1/6 Bell (0.83 s)**, for the whole fight.
+- The pattern repeats every **3 tolls = 8 Bells (40 s)**, so it stays learnable: listen for "one on the half, then two that crowd a Bell".
 
 **What a Gloam toll does.** It runs only the monster parts of the Bell sequence (section 2.2):
 
@@ -106,20 +106,20 @@ It skips everything else: summon intents and declares, Ward removal, status tick
 | Riposte lasts until the monster's next turn | Surfacing, Wellsprings, add schedules ("every 3rd Bell"), the Snap limit, the Leviathan Surge |
 | A phase break between turns: its opening is due one monster turn later | Per-Bell caps on heroes (Turnabout faces), the Bellringer's beat |
 
-**Minimum warning.** An intent is due only on a monster turn at least **0.5 Bell (2.0 s)** after it was declared, the same warning as a Snap. A turn sooner than that does not count for that intent, for a Standard or a Slow one. Without this rule a toll 0.67 s after a Bell would land intents declared on that Bell with a 0.67 s warning, shorter than a practised dodge. An intent delayed by Lulled has already been on screen for its full warning, so it resolves on the very next turn.
+**Minimum warning.** An intent is due only on a monster turn at least **0.5 Bell (2.5 s)** after it was declared, the same warning as a Snap. A turn sooner than that does not count for that intent, for a Standard or a Slow one. Without this rule a toll 0.83 s after a Bell would land intents declared on that Bell with a 0.83 s warning, shorter than a practised dodge. An intent delayed by Lulled has already been on screen for its full warning, so it resolves on the very next turn.
 
-**Timing maths** (4.0 s Bell, Standard intents, checked by scaling the enumerated 8-Bell cycle):
+**Timing maths** (5.0 s Bell, Standard intents, checked by scaling the enumerated 8-Bell cycle):
 
 | Measure | Without the Gloam Bell | With it |
 |---|---|---|
-| Monster turns per minute | 15 | **20.625** (+5.625, +37.5%) |
-| Two monster turns within 1.5 s of each other | never | 2 of every 3 tolls, always 0.67 s apart: **3.75 per minute**, once every 16 s on average; 2 of every 8 Bells hold such a pair (25%) |
-| Closest two turns | 4.0 s | 0.67 s |
-| Hits per minute from one monster declaring back to back | 15 | **16.875** (+12.5%): one extra hit every 32 s |
-| Warnings that monster's hits get | 4.0 s | 2.0, 3.33, 4.0 or 4.67 s |
-| Gloam tolls in a fight of 60 / 80 / 100 / 115 s | none | 6 / 8 / 10 / 11 |
+| Monster turns per minute | 12 | **16.5** (+4.5, +37.5%) |
+| Two monster turns within 1.5 s of each other | never | 2 of every 3 tolls, always 0.83 s apart: **3 per minute**, once every 20 s on average; 2 of every 8 Bells hold such a pair (25%) |
+| Closest two turns | 5.0 s | 0.83 s |
+| Hits per minute from one monster declaring back to back | 12 | **13.5** (+12.5%): one extra hit every 40 s |
+| Warnings that monster's hits get | 5.0 s | 2.5, 4.17, 5.0 or 5.83 s |
+| Gloam tolls in a fight of 60 / 80 / 100 / 115 s | none | 5 / 6 / 8 / 9 |
 
-So the Gloam Bell is felt mostly as rhythm: a hit 2.0 s after the last one on the half-Bell, and pairs of turns 0.67 s apart in which different monsters act. With the minimum warning switched off (0 Bells) a monster could act twice 0.67 s apart, and hits per monster would rise to 20.625 a minute (+37.5%).
+So the Gloam Bell is felt mostly as rhythm: a hit 2.5 s after the last one on the half-Bell, and pairs of turns 0.83 s apart in which different monsters act. With the minimum warning switched off (0 Bells) a monster could act twice 0.83 s apart, and hits per monster would rise to 16.5 a minute (+37.5%).
 
 ## 3. Hero kit
 
@@ -368,9 +368,9 @@ At step 7 of every Bell, each monster declares an **intent**: the hexes it will 
 
 | Speed | Resolves | Who |
 |---|---|---|
-| Standard | Next Bell (4 s warning) | Most monsters |
-| Slow | Two Bells later (8 s warning) | Heavy attacks; the monster declares nothing else meanwhile |
-| Snap | Next half-Bell (2 s warning) | Elites and bosses only, at most once every 3 Bells each |
+| Standard | Next Bell (5 s warning) | Most monsters |
+| Slow | Two Bells later (10 s warning) | Heavy attacks; the monster declares nothing else meanwhile |
+| Snap | Next half-Bell (2.5 s warning) | Elites and bosses only, at most once every 3 Bells each |
 
 | Anchor | Shown as | Behaviour |
 |---|---|---|
@@ -469,7 +469,7 @@ The order badge carries **step pips**: one pip per step of the routine, the curr
 
 ### 6.7 Projectiles
 
-Some monsters attack with **Shoot** intents, and a few hero cards launch shots. A Shoot is declared and telegraphed like any aimed intent; when it resolves, a **projectile** appears on the hex in front of the shooter and then moves **one hex every 2.0 s** (on the quarter-Bells) along its line, up to range 6. It hits the **first unit in its way**: whatever stands in the hex right in front of it when it steps, or walks into its hex. Heroes, monsters and summons are all hit (a monster's shot on a monster is a Turnabout). A unit, a wall, a building or another projectile stops it: when two projectiles meet, both are removed. Its path, front hex and the unit it will hit are always drawn. Full rules, hero shots, and the grace step for heroes pushed or pulled into a path are in [projectiles](projectiles.md); the shooters are in the [monster roster](monsters.md#6-shooters).
+Some monsters attack with **Shoot** intents, and a few hero cards launch shots. A Shoot is declared and telegraphed like any aimed intent; when it resolves, a **projectile** appears on the hex in front of the shooter and then moves **one hex every 2.5 s** (on the quarter-Bells) along its line, up to range 6. It hits the **first unit in its way**: whatever stands in the hex right in front of it when it steps, or walks into its hex. Heroes, monsters and summons are all hit (a monster's shot on a monster is a Turnabout). A unit, a wall, a building or another projectile stops it: when two projectiles meet, both are removed. Its path, front hex and the unit it will hit are always drawn. Full rules, hero shots, and the grace step for heroes pushed or pulled into a path are in [projectiles](projectiles.md); the shooters are in the [monster roster](monsters.md#6-shooters).
 
 ## 7. Friendly fire
 
@@ -610,22 +610,22 @@ Every hand slot and dice group trades **reaction** against **throughput**.
 
 **Waiting costs throughput.** A ready card that sits in its slot for I seconds costs I / C plays from that slot, where C is the card's cooldown. Over a 90 s fight, a slot cycling 4 s cards can play at most 23 cards.
 
-**Acting early costs reaction.** Telegraphs are declared on the Bell and resolve on the next one. A card played t seconds after a Bell locks its slot until t + C. To answer the telegraphs declared on the next Bell a hero needs about 1 s to aim, so the slot must unlock by 7 s after the current Bell, and even then the card it draws is unknown.
+**Acting early costs reaction.** Telegraphs are declared on the Bell and resolve on the next one. A card played t seconds after a Bell locks its slot until t + C. To answer the telegraphs declared on the next Bell a hero needs about 1 s to aim, so the slot must unlock by 9 s after the current Bell, and even then the card it draws is unknown.
 
 | Card cooldown C | Latest play after a Bell whose slot is back for the next Bell's telegraphs | Same, if the play was an Answer (C / 2) |
 |---|---|---|
-| 3 s | Within 4.0 s (any time) | Any time |
-| 4 s | Within 3.0 s | Any time |
-| 5 s | Within 2.0 s | Any time |
-| 6 s | Within 1.0 s | Within 4.0 s |
-| 8 s | Misses the next Bell | Within 3.0 s |
-| 12 s | Misses the next two Bells | Misses the next Bell |
+| 3 s | Within 5.0 s (any time) | Any time |
+| 4 s | Within 5.0 s (any time) | Any time |
+| 5 s | Within 4.0 s | Any time |
+| 6 s | Within 3.0 s | Any time |
+| 8 s | Within 1.0 s | Any time |
+| 12 s | Misses the next Bell | Within 3.0 s |
 
 **The Tray adds a second clock:** faces last 8 s, so a roll made early feeds this window and the next. With a 5 s dice group, a hero who rolls immediately every time has about 1.6 rolls' worth of faces alive at once, which is what lets the Kitchen Witch's three-ingredient recipe (Force, Motion and Ward) come together on about 54% of Trays with the Satchel's roll (20% on a single Pantry roll).
 
 ### 14.1 Expected-value check: locked slots and play styles
 
-This check isolates timing in damage terms and leaves out Dread intents, guards, statuses and drawbacks; section 14.3 adds them. A Monte Carlo model (30 seeds of 900 s each) of one hero against 1.2 answerable threats per Bell, each dealing 6 damage if unanswered. Cards are worth 0.7 × cooldown (Rites half), Answers are worth 1.5× and refund half the cooldown, an opening (Exposed, Duet or combo) appears about every 4 s for 2 s and makes a card worth 1.5×, and Volleys pay ×1.25 / ×1.75. HP lost counts double, because HP is what loses fights. Five play styles:
+This check isolates timing in damage terms and leaves out Dread intents, guards, statuses and drawbacks; section 14.3 adds them. A Monte Carlo model (30 seeds of 900 s each) of one hero against 1.2 answerable threats per Bell, each dealing 6 damage if unanswered. Cards are worth 0.7 × cooldown (Rites half), Answers are worth 1.5× and refund half the cooldown, an opening (Exposed, Duet or combo) appears about every four seconds for 2 s and makes a card worth 1.5×, and Volleys pay ×1.25 / ×1.75. HP lost counts double, because HP is what loses fights. Five play styles:
 
 - **spam:** play every card the moment it is ready.
 - **keep 1:** play freely but keep 1 ready card for Answers; dump into openings.
@@ -744,27 +744,27 @@ Bell 7 (t = 28.0). The Stoker's Boiler is at 7. Two Drowned Citizens and the Kit
 
 ## 16. Starting numbers
 
-Every tunable value in one place, as explicit starting points for Monte Carlo simulation and first playtests. Times are in seconds unless marked "Bells" (1 Bell = 4.0 s). Where another document states the same rule, the value here is the one the simulation reads.
+Every tunable value in one place, as explicit starting points for Monte Carlo simulation and first playtests. Times are in seconds unless marked "Bells" (1 Bell = 5.0 s). Where another document states the same rule, the value here is the one the simulation reads.
 
 ### 16.1 Time and telegraphs
 
 | Parameter | Value |
 |---|---|
 | Simulation rate | 30 ticks per second |
-| Bell interval | 4.0 s |
-| Half-Bell (Snap resolution) | 2.0 s after each Bell |
-| Telegraph delay, Standard | 4.0 s (resolves next Bell) |
-| Telegraph delay, Slow | 8.0 s (resolves two Bells later) |
-| Telegraph delay, Snap | 2.0 s (resolves next half-Bell) |
+| Bell interval | 5.0 s |
+| Half-Bell (Snap resolution) | 2.5 s after each Bell |
+| Telegraph delay, Standard | 5.0 s (resolves next Bell) |
+| Telegraph delay, Slow | 10.0 s (resolves two Bells later) |
+| Telegraph delay, Snap | 2.5 s (resolves next half-Bell) |
 | Snap limit | 1 per elite or boss per 3 Bells |
 | Gloam Bell (Old Gloam only, section 2.3) | period 8/3 Bell; first toll 0.5 Bell after the boss's first Bell; a toll within 0.5 s of a game Bell rings 0.5 s after it; minimum warning 0.5 Bell |
 | Old Gloam party scale | p is the players alive at fight start. Toll Ring: 1 / 2 / 3 / 4 rings for p = 1 / 2–3 / 4–5 / 6. Each Clapper Swing hits ceil(p/2) heroes. Each toll spawns 1, 2, 4, 7, 8, 10 adds for p = 1 to 6, at most 4 + 4p alive. The open wells take the first of a toll; the rest of that toll surface on the nearest free hex. Adds other than the boss have +0 / 0 / 150 / 300 / 350 / 400% HP. A Toll Ring or Clapper Swing that catches 2 or more heroes spawns 1 extra Spawnling, one per hit, still inside that cap. Adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player |
 | Telegraph pulse warning | final 1.0 s |
-| Projectile step ([projectiles](projectiles.md)) | 0.5 Bell (2.0 s) per hex, at 0.25 and 0.75 of each Bell; range 6; front-hex pulse in the final 0.5 s before a step |
+| Projectile step ([projectiles](projectiles.md)) | 0.5 Bell (2.5 s) per hex, at 0.25 and 0.75 of each Bell; range 6; front-hex pulse in the final 0.5 s before a step |
 | Projectile limits | 3 per shooter; 2 + N monster shots on the board; 2 live hero shots per hero; at most 1 + N shooters alive |
 | Projectile grace step | a hero put in a front hex by a monster's push, pull, skid or leap, or by another hero's pull: that projectile holds 1 step |
 | Dread damage (Fathom 0) | Dredger Undertow 9, Abbess flower 10, Leviathan Surge 8 |
-| Dread warning | Slow (8 s), or 4 s for an elite's Standard Dread |
+| Dread warning | Slow (10 s), or 5 s for an elite's Standard Dread |
 | Stagger | locked slots and dice groups +2.0 s; ready slots lock 2.0 s |
 | Brace | 4+ Ward when a Dread intent resolves: half damage, no Stagger |
 | Dread per hero | at most 1 live at a time |
@@ -850,7 +850,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Patch Up | in the reward pick, instead of a card, bag or etching: heal 40% of max HP, rounded up and capped (`patch_up_heal_percent`) |
 | New night | decks reset to the class starter deck and every hero returns to full HP; permanent unlocks stay. Endless also resets HP at each Workshop (every 3rd wave) |
 | Bot `asap` | Every tick: roll every ready dice group; play every ready card at once in slot order, each at the nearest legal target (attacks: the monster in range with the lowest HP; support: self, then the nearest ally), with sockets filled by the bot priority (section 16.2); use Ward faces for Cover at once; make the Move only to leave a telegraph. It ignores guards, drawback previews and ally outlines. Movement and dodging otherwise follow the batch bot, so the bots differ only in what they play and when. |
-| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it, or to chip it when no unguarded monster is within 3. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. While standing in a Dread that the Move can still leave, play no cards (any card would Grip the hero, section 6.4); after 2 Bells of this, play anyway. Keep Ward cards for bracing while a monster that can cast Dread is on the board. If no monster has lost HP for 4 Bells, close in through telegraphs, past the range it usually holds. When no legal Move gets closer, it still takes one, so a ride that rolls the wrong way does not leave the hero standing until the fight times out. 2. Play any card that would be an Answer to a live intent on the hero, and play every ready card that would get the Answer bonus (section 5.3) into a telegraph the bot has seen, before it lands, instead of holding it for the Volley. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: jammed slot already locked, clear Kick path, Spoil faces within 2 s of expiry or none, Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption; Exhaust always costs); after 4 s waiting, play it anyway if the hero is above half HP. A held drawback card still joins a Volley fired under step 4. A Ward or Rind card that shields a hero standing inside a telegraph the bot has seen is played at once, its drawback included. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
+| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it, or to chip it when no unguarded monster is within 3. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. While standing in a Dread that the Move can still leave, play no cards (any card would Grip the hero, section 6.4); after 2 Bells of this, play anyway. Keep Ward cards for bracing while a monster that can cast Dread is on the board. If no monster has lost HP for 4 Bells, close in through telegraphs, past the range it usually holds. When no legal Move gets closer, it still takes one, so a ride that rolls the wrong way does not leave the hero standing until the fight times out. 2. Play any card that would be an Answer to a live intent on the hero, and play every ready card that would get the Answer bonus (section 5.3) into a telegraph the bot has seen, before it lands, instead of holding it for the Volley. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: jammed slot already locked, clear Kick path, Spoil faces within 2 s of expiry or none, Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption; Exhaust always costs); after four seconds of waiting, play it anyway if the hero is above half HP. A held drawback card still joins a Volley fired under step 4. A Ward or Rind card that shields a hero standing inside a telegraph the bot has seen is played at once, its drawback included. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
 
 **Starter decks for simulation:** 2 copies of each non-keepsake signature card, then placeholders added in this order until the deck has 10 cards: Jab, Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound, Second Wind, Flash Powder.
 

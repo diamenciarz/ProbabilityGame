@@ -95,10 +95,10 @@ func test_bell_tick_resolves_before_monster_intents() -> void:
 	var b: Battle = BF.make([BF.hero_class([card])], 1, BF.arena(6))
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 1)), Vector2i(2, 0))
-	BF.advance_to(b, 45)
+	BF.advance_to(b, b.half_ticks)
 	_play(b, u, &"wick", m.id)
-	assert_eq(_resolve_at(b, 45, 2.5), 120)
-	BF.advance_to(b, 120)
+	assert_eq(_resolve_at(b, b.half_ticks, 2.5), b.bell_ticks)
+	BF.advance_to(b, b.bell_ticks)
 	assert_eq(m.hp, 30)
 	var start: int = b.events.size()
 	b.step()
@@ -109,7 +109,7 @@ func test_bell_tick_resolves_before_monster_intents() -> void:
 		var e: BattleEvent = b.events[i]
 		if e.type == BattleEvent.Type.DAMAGE and e.key == &"wick":
 			damage_i = i
-			assert_eq(e.tick, 120)
+			assert_eq(e.tick, b.bell_ticks)
 		elif e.type == BattleEvent.Type.BELL and bell_i < 0:
 			bell_i = i
 		elif e.type == BattleEvent.Type.TELEGRAPH_RESOLVED and intent_i < 0:

@@ -200,7 +200,7 @@ func test_tapping_ward_or_star_gains_ward_which_falls_off_on_the_bell() -> void:
 	BF.act(b, BattleCommand.tap(0, u.id, w.uid))
 	BF.act(b, BattleCommand.tap(0, u.id, s.uid, Vector2i.ZERO, Face.Kind.WARD))
 	assert_eq(u.ward, 4)
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.ward, 0)
 
 

@@ -19,10 +19,10 @@ Every projectile on the board moves together, on one rhythm:
 
 | Rule | Value |
 |---|---|
-| Step interval | **0.5 Bell (2.0 s)**: one hex per step |
-| Step times | **0.25 and 0.75 of each Bell** (1.0 s and 3.0 s after it), halfway between the Bell and the half-Bell |
+| Step interval | **0.5 Bell (2.5 s)**: one hex per step |
+| Step times | **0.25 and 0.75 of each Bell** (1.25 s and 3.75 s after it), halfway between the Bell and the half-Bell |
 | Steps per Bell | 2 |
-| Longest flight | 5 steps after the muzzle: 10 s, 2.5 Bells |
+| Longest flight | 5 steps after the muzzle: 12.5 s, 2.5 Bells |
 
 The fight's sound runs on that grid: Bell, step, half-Bell, step, Bell. A projectile step never lands on a Bell or a half-Bell tick, so a step never resolves on the same tick as a monster intent, a Snap or a hero card queued for the Bell.
 
@@ -64,7 +64,7 @@ A wall stops any projectile without effect. A **building** hex stops any project
 
 ### 3.2 The grace step
 
-A hero put into a projectile's front hex by a **monster's** push, pull, skid or leap landing, or by **another hero's** pull (a Hook or a card that pulls), gets one step of grace: that projectile **holds** for its next step (it stays where it is and does not hit), then steps as usual. A hero moved by a monster on the Bell therefore has at least 3.0 s (the first step after the Bell plus one more) to leave, and a hero pulled by an ally at least 2.0 s. A hero who walks into a front hex, or a monster pushed into one by a hero, gets none. While a monster's push is aimed into a projectile's path, its push arrow ends in a red ring so the danger is visible from the moment the push is declared.
+A hero put into a projectile's front hex by a **monster's** push, pull, skid or leap landing, or by **another hero's** pull (a Hook or a card that pulls), gets one step of grace: that projectile **holds** for its next step (it stays where it is and does not hit), then steps as usual. A hero moved by a monster on the Bell therefore has at least 3.75 s (the first step after the Bell plus one more) to leave, and a hero pulled by an ally at least 2.5 s. A hero who walks into a front hex, or a monster pushed into one by a hero, gets none. While a monster's push is aimed into a projectile's path, its push arrow ends in a red ring so the danger is visible from the moment the push is declared.
 
 ## 4. Monster shots
 

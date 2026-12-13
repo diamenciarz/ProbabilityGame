@@ -15,7 +15,7 @@ With a 5 s Bell, a Fuse lit at a random moment crosses a Bell with chance N / 5 
 | 1.5 s (ally-safe only) | 30% | 70% | almost none; a short buff or heal |
 | 2.5 s | 50% | 50% | light it in the first half of the Bell, or on the half-Bell to land on the beat |
 | 3 s | 60% | 40% | the common length: a dodge's worth of warning, a real read of the Bell dial |
-| 4 s | 80% | 20% | aim where things will be after the Bell (Clung, or a monster pinned by a Slow intent) |
+| 4 s | 80% | 20% | aim where things will be once the monsters have moved (Clung, or a monster pinned by a Slow intent) |
 | 5 s | 100% | 0% | always lands one Bell later: read the next declarations (the Notary's Fine Print helps) |
 | 6 s | 100% | 0% | the longest; still under 1.25 Bells, so one Fuse never spans two declarations of the same monster |
 

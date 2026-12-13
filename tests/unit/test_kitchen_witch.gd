@@ -106,10 +106,10 @@ func test_simmer_cauldron_heals_and_feeds_adjacent_allies_each_bell() -> void:
 	assert_eq(pot.max_hp, 6)
 	assert_eq(pot.team, u.team)
 	assert_eq(u.hero.rites.size(), 1, "Simmer counts as a running Rite")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, 12, "heal 2 at the Bell")
 	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"essence:cheese", 1), 1, "one Essence of the socketed element")
-	BF.advance_to(b, 361)
+	BF.advance_to(b, 3 * b.bell_ticks + 1)
 	assert_eq(u.hp, 16, "three Bells of cooking")
 	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"essence:cheese", 1), 3)
 	assert_false(pot.alive, "the cauldron is gone after 3 Bells")
@@ -123,7 +123,7 @@ func test_simmer_skips_allies_not_adjacent_to_the_cauldron() -> void:
 	b.give_face(u, Face.Kind.ESSENCE, 0, &"milk")
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
 	b.board.place(u, Vector2i(-2, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, 10)
 	assert_eq(_events_for(b, BattleEvent.Type.FACE_ADDED, &"essence:milk", 1), 0)
 
@@ -135,7 +135,7 @@ func test_destroying_the_cauldron_ends_simmer() -> void:
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
 	var pot: Unit = b.board.unit_at(Vector2i(1, 0))
 	b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 9)), Vector2i(2, 0))
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_false(pot.alive)
 	assert_eq(u.hero.rites.size(), 0)
 
@@ -302,7 +302,7 @@ func test_pushed_monster_skids_collides_and_turns() -> void:
 	b.board.place(u, Vector2i(-2, 0))
 	var m: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0), Vector2i(2, 0)], 3)), Vector2i(0, 0))
 	var wall: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	var it: Intent = b.live_intents_of(m)[0]
 	assert_eq(it.facing, 3, "aimed west at the hero")
 	b.lay_butter(u, [Vector2i(1, 0), Vector2i(2, 0)] as Array[Vector2i])
@@ -405,7 +405,7 @@ func test_monsters_avoid_butter_unless_it_is_the_only_way() -> void:
 	var walker: Unit = b.spawn_monster(BF.enemy(30, line, 2), Vector2i(3, -3))
 	var stuck: Unit = b.spawn_monster(BF.enemy(30, line, 1), Vector2i(3, 0))
 	b.lay_butter(u, [Vector2i(2, -2), Vector2i(2, -1), Vector2i(2, 0)] as Array[Vector2i])
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_false(b.board.butter.has(walker.hex), "a monster with another way round avoids butter")
 	assert_lt(HexCoord.distance_v(walker.hex, u.hex), 3)
 	assert_eq(stuck.hex, Vector2i(1, 0), "the only way closer is butter: it skids west into the hero")
@@ -417,9 +417,9 @@ func test_butter_melts_after_three_bells() -> void:
 	var b: Battle = _witch()
 	var u: Unit = b.heroes()[0]
 	b.lay_butter(u, [Vector2i(2, 2)] as Array[Vector2i])
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_true(b.board.butter.has(Vector2i(2, 2)))
-	BF.advance_to(b, 361)
+	BF.advance_to(b, 3 * b.bell_ticks + 1)
 	assert_false(b.board.butter.has(Vector2i(2, 2)))
 
 

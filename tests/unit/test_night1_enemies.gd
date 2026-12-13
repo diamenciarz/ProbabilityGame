@@ -176,7 +176,7 @@ func test_brinebloat_burst_uses_its_stacks_and_caps_at_six() -> void:
 	assert_eq(BF.last_of(b, T.BURST).amount, 2)
 	var grown: Battle = BF.make([BF.hero_class()])
 	var bloated: Unit = grown.spawn_monster(_bloat(), Vector2i(1, 0))
-	BF.advance_to(grown, 3 * 120 + 1)
+	BF.advance_to(grown, 3 * grown.bell_ticks + 1)
 	assert_eq(bloated.stacks(&"proving"), 6)
 
 
@@ -210,7 +210,7 @@ func test_toll_taker_line_hits_heroes_and_monsters_and_pushes() -> void:
 	assert_eq(started.hexes.size(), 4)
 	assert_true(started.hexes.has(u.hex))
 	assert_true(started.hexes.has(other.hex))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp - 4)
 	assert_eq(other.hp, 16, "the line hits the monster for full damage")
 	assert_eq(other.hex, Vector2i(3, 0), "push 1")
@@ -225,7 +225,7 @@ func test_toll_taker_skids_on_butter_and_reaims() -> void:
 	var m: Unit = b.spawn_monster(_toll(), Vector2i(0, 0))
 	_pin(m, &"toll_taker_collect")
 	var wall: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	var it: Intent = b.live_intents_of(m)[0]
 	assert_eq(it.facing, 3, "aimed west along the line")
 	b.lay_butter(u, [Vector2i(1, 0), Vector2i(2, 0)] as Array[Vector2i])
@@ -510,7 +510,7 @@ func test_canal_bound_pull_and_knockback_stay_in_the_water() -> void:
 	var land: Unit = knock.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	BF.advance_to(knock, 1)
 	knock._declare(pusher, intent, 0, [] as Array[Vector2i], false)
-	BF.advance_to(knock, 121)
+	BF.advance_to(knock, knock.bell_ticks + 1)
 	assert_eq(boss.hex, Vector2i(1, 0), "a knockback stops on the last canal hex")
 	assert_eq(boss.hp, 30, "the knockback deals no Bump")
 	assert_eq(land.hp, 30, "the unit on the street is not hit")
@@ -554,7 +554,7 @@ func test_flood_drying_reels_a_canal_bound_unit_back() -> void:
 	b.board.flood[street] = 1
 	b.board.place(u, street)
 	assert_true(b.board.is_water(u.hex))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(b.board.cell(street), Board.Cell.STREET, "the flood dries")
 	assert_ne(u.hex, street)
 	assert_true(b.board.is_water(u.hex), "the tether puts it back on water")
@@ -587,7 +587,7 @@ func test_brinebloat_add_cap_and_count_are_linear() -> void:
 		BF.advance_to(held, 1)
 		var gloam: Unit = _boss_of(held)
 		held._deal_damage(hero, gloam, gloam.hp / 2, hero.id, false, &"test")
-		BF.advance_to(held, 8 * 120 + 1)
+		BF.advance_to(held, 8 * held.bell_ticks + 1)
 		assert_eq(_count_key(held, T.SURFACED, &"brinebloat"), 0, "%d players: a full cap holds the Bloats" % players)
 		assert_eq(int(_tally(held.pending_spawns()).get(&"brinebloat", 0)), 2 * players)
 		assert_lte(_adds_on(held), held.add_alive_cap())
@@ -610,15 +610,15 @@ func test_boss_encounter_spawns_spawnlings_on_bells_3_and_6() -> void:
 	var boss: Unit = b.monsters()[0]
 	assert_eq(boss.name, &"old_gloam")
 	assert_true(b.board.is_water(boss.hex))
-	BF.advance_to(b, 2 * 120 + 1)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 0)
-	BF.advance_to(b, 3 * 120 + 1)
+	BF.advance_to(b, 3 * b.bell_ticks + 1)
 	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 1, "one player: one add per toll")
-	BF.advance_to(b, 6 * 120 + 1)
+	BF.advance_to(b, 6 * b.bell_ticks + 1)
 	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 2)
-	BF.advance_to(b, 9 * 120 + 1)
+	BF.advance_to(b, 9 * b.bell_ticks + 1)
 	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 3)
-	BF.advance_to(b, 12 * 120 + 1)
+	BF.advance_to(b, 12 * b.bell_ticks + 1)
 	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 4, "the 40% share is spent")
 
 
@@ -661,12 +661,12 @@ func test_adds_scale_linearly_for_1_4_and_6_players() -> void:
 		var held: Battle = _gloam_battle(players)
 		var parked: Array[Unit] = _park_adds(held, held.add_alive_cap())
 		assert_eq(parked.size(), held.add_alive_cap())
-		BF.advance_to(held, 3 * 120 + 1)
+		BF.advance_to(held, 3 * held.bell_ticks + 1)
 		assert_eq(_count_key(held, T.SURFACED, &"spawnling"), 0, "%d players hold the queue" % players)
 		assert_eq(_tally(held.pending_spawns())[&"spawnling"], 4 * players)
 		held._deal_damage(held.heroes()[0], parked[0], parked[0].hp, held.heroes()[0].id, false, &"test")
 		assert_false(parked[0].alive)
-		BF.advance_to(held, 5 * 120 + 1)
+		BF.advance_to(held, 5 * held.bell_ticks + 1)
 		assert_eq(_count_key(held, T.SURFACED, &"spawnling"), 1, "%d players, one slot" % players)
 		assert_lte(_adds_on(held), held.add_alive_cap())
 
@@ -706,7 +706,7 @@ func test_phase_2_adds_surface_and_phase_3_seals_the_rest() -> void:
 	BF.advance_to(coming, 1)
 	coming._deal_damage(coming.heroes()[0], boss, boss.hp - 40, coming.heroes()[0].id, false, &"test")
 	assert_eq(boss.phase_index, 1)
-	BF.advance_to(coming, 4 * 120 + 1)
+	BF.advance_to(coming, 4 * coming.bell_ticks + 1)
 	assert_eq(_count_key(coming, T.SURFACED, &"toll_taker"), 1)
 	assert_eq(_count_key(coming, T.SURFACED, &"brinebloat"), 2)
 	var sealed: Battle = Battle.new(s)
@@ -715,7 +715,7 @@ func test_phase_2_adds_surface_and_phase_3_seals_the_rest() -> void:
 	sealed._deal_damage(sealed.heroes()[0], gloam, gloam.hp - 20, sealed.heroes()[0].id, false, &"test")
 	assert_true(sealed.wellsprings_sealed)
 	assert_eq(sealed.pending_spawns().size(), 0)
-	BF.advance_to(sealed, 6 * 120 + 1)
+	BF.advance_to(sealed, 6 * sealed.bell_ticks + 1)
 	assert_eq(_count_key(sealed, T.SURFACED, &"spawnling"), 0)
 	assert_eq(_count_key(sealed, T.SURFACED, &"toll_taker"), 0)
 
@@ -725,7 +725,7 @@ func test_old_gloam_stays_in_the_basin() -> void:
 	s.encounter = load("res://data/encounters/old_gloam.tres") as EncounterData
 	var b: Battle = Battle.new(s)
 	var boss: Unit = b.monsters()[0]
-	BF.advance_to(b, 4 * 120 + 1)
+	BF.advance_to(b, 4 * b.bell_ticks + 1)
 	assert_true(boss.alive)
 	assert_true(b.board.is_water(boss.hex), "its own move stays on the canal")
 

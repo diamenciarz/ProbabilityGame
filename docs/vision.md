@@ -15,7 +15,7 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 ## Pillars
 
 1. **Co-op dopamine.** 1 to 6 players over host-IP multiplayer, and solo works as a full game. Every few seconds something satisfying happens: a jackpot roll, a monster buckling under three statuses at once, a monster killed by another monster's attack.
-2. **Turns on a clock.** Monsters act on a shared Bell every 4 seconds. Heroes act whenever they like, on their own timers: every dice group has a cooldown, and every card locks its hand slot for its own cooldown. Acting early leaves you with locked slots when the next threat lands; waiting wastes reload time. This trade-off is the heart of the game.
+2. **Turns on a clock.** Monsters act on a shared Bell every 5 seconds. Heroes act whenever they like, on their own timers: every dice group has a cooldown, and every card locks its hand slot for its own cooldown. Acting early leaves you with locked slots when the next threat lands; waiting wastes reload time. This trade-off is the heart of the game.
 3. **Telegraphs you can exploit.** Monsters show their next attack a full Bell before it lands. Push, rotate, delay or kill them and their attacks hit each other. Each monster fights in a few short routines that players learn, so knowing what comes after the telegraph on screen is an edge. Misjudge it and your own spells hit your friends.
 4. **Dice and cards feed each other.** Dice produce faces made only of symbols: Force, Motion, Ward and Spring, Blanks that wait and reroll by themselves, and a few rare symbols that each add one effect to a card. No face ever hurts its owner, and every symbol has a use on its own, so a die is never dead. Cards scale in whole symbol steps, never in sums of numbers. Cards spend faces to grow stronger, and cards bend dice: flip, set, add, hasten. Every link is visible and easy to draw as a graph, yet the combinations stay deep.
 5. **Strange, specific heroes.** Ten classes at launch, each with a mechanic no other class has. No generic mage, warrior or rogue. Elements come from the city: Brine, Cheese, Milk, Steam, Ink, Rust, Gaslight, Ferment.
@@ -38,13 +38,13 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 ## Target feel
 
 - **Rhythm:** a steady tick-tock towards each Bell. Planning happens in the first second after a Bell; execution in the next three.
-- **Pressure without panic:** 4 seconds is enough to read two or three telegraphs and act, not enough to read ten. Encounter design keeps the number of live threats near each hero readable.
+- **Pressure without panic:** 5 seconds is enough to read two or three telegraphs and act, not enough to read ten. Encounter design keeps the number of live threats near each hero readable.
 - **Bursts of joy:** rolls, welds, Duets, Turnabouts and Jackpots each have a loud, distinct sound and on-screen word.
 - **Fights last 60 to 120 seconds** (15 to 30 Bells). A night is 4 to 6 fights.
 
 ## What the game is NOT
 
-- Not an action game. There is no aiming skill, no dodge-roll, no twitch reflex test beyond acting within a 4-second window.
+- Not an action game. There is no aiming skill, no dodge-roll, no twitch reflex test beyond acting within a 5-second window.
 - Not a puzzle game. No lever puzzles, keys or riddles. Every map is a fight.
 - Not a hand-management game. Draws are automatic; in a fight the only card choice is which card in hand to play and when. Deck choices happen between fights.
 - Not built on fire, water, earth and air, and not built on fireballs and sword slashes.

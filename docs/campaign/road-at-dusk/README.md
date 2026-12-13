@@ -85,7 +85,7 @@ Each file ends with 2 or 3 lines for spectators to send while voicing an enemy o
 
 ## 7. Length
 
-A beat's estimate is the Bells it takes a first-time player to meet the success condition, at 5 s a Bell (100% game speed; a slower game speed stretches Bells and cooldowns together), plus 4 s for the walk to the next corner. The final fight adds 10 s for the arrival at the meeting spot. Retries are not counted. Telemetry checks the real median per beat and per hero.
+A beat's estimate is the Bells it takes a first-time player to meet the success condition, at 5 s a Bell (100% game speed; a slower game speed stretches Bells and cooldowns together), plus four seconds for the walk to the next corner. The final fight adds 10 s for the arrival at the meeting spot. Retries are not counted. Telemetry checks the real median per beat and per hero.
 
 | Stretch | Bells | Time |
 |---|---|---|

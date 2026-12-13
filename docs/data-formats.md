@@ -98,7 +98,7 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 | `material` | `StringName` | Body material for art and sound (`iron`, `brass`, `copper`, `bone`, `moonstone`, `coin`). |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `force_range()` returns the lowest and highest `force` count among the die's faces that carry Force; Flip turns a face with n Force into one with (lowest + highest − n) Force (core rules 5.7). `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). The value budget is computed from `faces`, not stored ([dice](rules/dice.md#31-value-budget)).
+`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). The value budget is computed from `faces`, not stored ([dice](rules/dice.md#31-value-budget)).
 
 Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`, `clockwork`, and the rare dice `grapnel`, `fork`, `poppet` and `lockpick`; their faces are in [dice section 3](rules/dice.md#3-tuned-dice). `plain` (`data/dice/plain.tres`: `force x1` three times, `force x2` twice, `force x3` once) is the balance baseline and is not in any class loadout.
 

@@ -633,7 +633,7 @@ A bag's rarity class ([dice 8.5](rules/dice.md#85-rarity-classes)) is drawn on i
 
 - `assets/dice/rarity/<class>/`: `tag.svg` (the tag alone, 72 × 120 at 2×: the tag fills the top 72 × 102 like the brass `tag.svg`, so `tag_key_<n>.svg` lines up; the Eldritch bell hangs below), `bag_tag.svg` and `drawstring.svg` (on the bag's 128 × 128 canvas), `tag_glyph_<glyph>.svg` and `bag_glyph_<glyph>.svg` for each of the eight glyphs, and `tag_glow.svg` and `bag_glow.svg` for Aetherbound and Eldritch.
 - `assets/vfx/bags/reveal_<class>.tscn` (CPUParticles2D, no scripts; free after 1.5 s) and `assets/sfx/bags/reveal_<class>.wav` (at most 1.2 s).
-- Code finds them through `AssetLookup.rarity_tag(class, on_bag)`, `rarity_tag_glyph(class, glyph, on_bag)`, `rarity_drawstring(class)`, `rarity_glow(class, on_bag)`, `bag_reveal_vfx(class)` and `bag_reveal_sting(class)`, keyed by `BagData.rarity`; each gives null for a missing file, and the bag then keeps its brass tag and leather drawcord.
+- The bag reveal and the bag pool read them through `BagRevealArt` (`ui/bag/`), which draws a plain tag with a dot per rivet and stays silent for any file that is missing. Code finds them through `AssetLookup.rarity_tag(class, on_bag)`, `rarity_tag_glyph(class, glyph, on_bag)`, `rarity_drawstring(class)`, `rarity_glow(class, on_bag)`, `bag_reveal_vfx(class)` and `bag_reveal_sting(class)`, keyed by `BagData.rarity`; each gives null for a missing file, and the bag then keeps its brass tag and leather drawcord.
 
 ## 25. Answer feedback
 

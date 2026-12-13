@@ -14,8 +14,6 @@ class Entry extends RefCounted:
 	var boss: String = ""
 	## Path of the Night's NightData, or "" when it has none yet.
 	var resource_path: String = ""
-	## Rarity id -> weight for the bags a clear awards.
-	var award_weights: Dictionary[StringName, int] = {}
 
 	func has_content() -> bool:
 		return resource_path != "" and ResourceLoader.exists(resource_path)
@@ -48,10 +46,6 @@ static func load_from(path: String) -> NightList:
 		e.display_name = str(d.get("name", ""))
 		e.boss = str(d.get("boss", ""))
 		e.resource_path = str(d.get("resource", ""))
-		var weights: Variant = d.get("award_weights", {})
-		if weights is Dictionary:
-			for k: Variant in (weights as Dictionary):
-				e.award_weights[StringName(str(k))] = int((weights as Dictionary)[k])
 		if e.number > 0:
 			list.nights.append(e)
 	list.nights.sort_custom(func(a: Entry, b: Entry) -> bool: return a.number < b.number)

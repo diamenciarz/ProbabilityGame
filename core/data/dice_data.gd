@@ -50,6 +50,11 @@ func force_range() -> Vector2i:
 	return Vector2i(lo, hi)
 
 
+## True for a Blank face: it carries the Blank symbol and nothing else.
+static func is_blank_face(spec: Dictionary) -> bool:
+	return spec.has(BLANK)
+
+
 func blank_count() -> int:
 	var n: int = 0
 	for spec: Dictionary in faces:

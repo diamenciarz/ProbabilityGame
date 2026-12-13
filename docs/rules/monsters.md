@@ -20,7 +20,7 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
 
 ## 2. Fairness and learning
 
-**Time.** With the 5 s Bell of the [timing model](../design/timing.md), a standard fight of 70 to 95 s at 4 players is 14 to 19 Bells, and a solo fight of 55 to 65 s is 11 to 13. A routine of 2 to 4 Standard steps lasts 10 to 20 s; with a Slow step, one Bell longer.
+**Time.** The Bell is `bell_seconds` on CoreRules, 4 s. A standard fight of 70 to 95 s at 4 players is 18 to 24 Bells, and a solo fight of 55 to 65 s is 14 to 16. A routine of 2 to 4 Standard steps lasts 8 to 16 s; a Slow step adds one Bell.
 
 **Lengths follow how long a monster lives.** A monster that dies before its routine ends teaches nothing, so routine length is set from the typical number of Bells a monster is on the board (estimated from the party's damage per Bell in core rules section 16.8 and each monster's HP; the simulation measures it, section 6):
 

@@ -34,6 +34,11 @@ func test_rules_hold_section_16_numbers() -> void:
 	var r: RulesData = load("res://data/rules/core_rules.tres") as RulesData
 	assert_eq(r.tick_rate, 30)
 	assert_eq(r.bell_seconds, 4.0)
+	assert_eq(r.routine_tell_seconds, 0.6)
+	assert_eq(r.routine_wait_bells, 2)
+	assert_eq(r.attention_new_per_bell, 2)
+	assert_eq(r.attention_live, 3)
+	assert_eq(r.close_hp_percent, 25)
 	assert_eq(r.tray_size, 6)
 	assert_eq(r.face_lifetime_seconds, 8.0)
 	assert_eq(r.elements.size(), 8)
@@ -69,10 +74,13 @@ func test_sample_enemies_match_tiers() -> void:
 	assert_eq(lamprey.intent.damage, 6)
 	assert_eq(lamprey.intent.push, 1)
 	assert_eq(lamprey.intent.offsets.size(), 3)
+	assert_eq(lamprey.routines.size(), 3)
+	assert_eq(lamprey.routines[0].id, &"lamprey_lunge_thrash")
 	var abbess: EnemyData = load("res://data/enemies/bell_jar_abbess.tres") as EnemyData
 	assert_true(abbess.elite)
 	assert_eq(abbess.intent.speed, IntentData.Speed.SLOW)
 	assert_eq(abbess.snap_intent.speed, IntentData.Speed.SNAP)
+	assert_eq(abbess.routines.size(), 0, "the Abbess still alternates her intents")
 	var enc: EncounterData = load("res://data/encounters/standard.tres") as EncounterData
 	var hp: int = 0
 	for i: int in enc.enemies.size():

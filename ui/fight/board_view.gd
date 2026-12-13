@@ -683,6 +683,14 @@ func _draw_telegraphs() -> void:
 		var label: String = "%s%s %.1f s" % ["Dread " if it.data.dread else "", it.speed_name().capitalize(), secs]
 		if it.push > 0:
 			label += ", push %d" % it.push
+		if it.data.pull > 0:
+			label += ", pull %d" % it.data.pull
+		if it.routine_steps > 1:
+			var gap: float = 10.0
+			var origin: Vector2 = badge + Vector2(-float(it.routine_steps - 1) * gap * 0.5, -34.0)
+			for i: int in it.routine_steps:
+				var filled: bool = i + 1 <= it.routine_step
+				_telegraphs.draw_circle(origin + Vector2(float(i) * gap, 0.0), 4.0 if i + 1 == it.routine_step else 2.5, col if filled else Color(col, 0.35))
 		_telegraphs.draw_string_outline(font, anchor + Vector2(-90, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 24, 6, FightPalette.INK)
 		_telegraphs.draw_string(font, anchor + Vector2(-90, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 24, col.lightened(0.3))
 	var flash: Texture2D = AssetLookup.telegraph("impact_flash")

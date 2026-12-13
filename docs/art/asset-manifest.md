@@ -672,6 +672,104 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sprites/classes/stoker/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the stoker: class select and the intro bridge panel |
 | `res://assets/sprites/classes/the_half_drowned/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the the half drowned: class select and the intro bridge panel |
 | `res://assets/sprites/classes/underwriter/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the underwriter: class select and the intro bridge panel |
+| `res://assets/sprites/enemies/spawnling/spawnling_tell_spawnling_gnaw_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `spawnling_gnaw` tell, wind-up (animation `tell_spawnling_gnaw` in `spawnling_frames.tres`) |
+| `res://assets/sprites/enemies/spawnling/spawnling_tell_spawnling_gnaw_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `spawnling_gnaw` tell, held pose (animation `tell_spawnling_gnaw` in `spawnling_frames.tres`) |
+| `res://assets/sfx/routines/spawnling_gnaw.wav` | WAV, 0.40 s | - | - | `spawnling_gnaw` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/spawnling/spawnling_tell_spawnling_pounce_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `spawnling_pounce` tell, wind-up (animation `tell_spawnling_pounce` in `spawnling_frames.tres`) |
+| `res://assets/sprites/enemies/spawnling/spawnling_tell_spawnling_pounce_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `spawnling_pounce` tell, held pose (animation `tell_spawnling_pounce` in `spawnling_frames.tres`) |
+| `res://assets/sfx/routines/spawnling_pounce.wav` | WAV, 0.50 s | - | - | `spawnling_pounce` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_tell_brinebloat_nibble_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `brinebloat_nibble` tell, wind-up (animation `tell_brinebloat_nibble` in `brinebloat_frames.tres`) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_tell_brinebloat_nibble_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `brinebloat_nibble` tell, held pose (animation `tell_brinebloat_nibble` in `brinebloat_frames.tres`) |
+| `res://assets/sfx/routines/brinebloat_nibble.wav` | WAV, 0.35 s | - | - | `brinebloat_nibble` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_tell_brinebloat_belch_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `brinebloat_belch` tell, wind-up (animation `tell_brinebloat_belch` in `brinebloat_frames.tres`) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_tell_brinebloat_belch_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `brinebloat_belch` tell, held pose (animation `tell_brinebloat_belch` in `brinebloat_frames.tres`) |
+| `res://assets/sfx/routines/brinebloat_belch.wav` | WAV, 0.60 s | - | - | `brinebloat_belch` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/drowned_citizen/drowned_citizen_tell_citizen_old_habits_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `citizen_old_habits` tell, wind-up (animation `tell_citizen_old_habits` in `drowned_citizen_frames.tres`) |
+| `res://assets/sprites/enemies/drowned_citizen/drowned_citizen_tell_citizen_old_habits_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `citizen_old_habits` tell, held pose (animation `tell_citizen_old_habits` in `drowned_citizen_frames.tres`) |
+| `res://assets/sfx/routines/citizen_old_habits.wav` | WAV, 0.45 s | - | - | `citizen_old_habits` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/drowned_citizen/drowned_citizen_tell_citizen_last_embrace_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `citizen_last_embrace` tell, wind-up (animation `tell_citizen_last_embrace` in `drowned_citizen_frames.tres`) |
+| `res://assets/sprites/enemies/drowned_citizen/drowned_citizen_tell_citizen_last_embrace_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `citizen_last_embrace` tell, held pose (animation `tell_citizen_last_embrace` in `drowned_citizen_frames.tres`) |
+| `res://assets/sfx/routines/citizen_last_embrace.wav` | WAV, 0.60 s | - | - | `citizen_last_embrace` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_collect_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `toll_taker_collect` tell, wind-up (animation `tell_toll_taker_collect` in `toll_taker_frames.tres`) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_collect_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `toll_taker_collect` tell, held pose (animation `tell_toll_taker_collect` in `toll_taker_frames.tres`) |
+| `res://assets/sfx/routines/toll_taker_collect.wav` | WAV, 0.50 s | - | - | `toll_taker_collect` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_final_demand_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `toll_taker_final_demand` tell, wind-up (animation `tell_toll_taker_final_demand` in `toll_taker_frames.tres`) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_final_demand_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `toll_taker_final_demand` tell, held pose (animation `tell_toll_taker_final_demand` in `toll_taker_frames.tres`) |
+| `res://assets/sfx/routines/toll_taker_final_demand.wav` | WAV, 0.60 s | - | - | `toll_taker_final_demand` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_lamp_sweep_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `toll_taker_lamp_sweep` tell, wind-up (animation `tell_toll_taker_lamp_sweep` in `toll_taker_frames.tres`) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_lamp_sweep_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `toll_taker_lamp_sweep` tell, held pose (animation `tell_toll_taker_lamp_sweep` in `toll_taker_frames.tres`) |
+| `res://assets/sfx/routines/toll_taker_lamp_sweep.wav` | WAV, 0.50 s | - | - | `toll_taker_lamp_sweep` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_lunge_thrash_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `lamprey_lunge_thrash` tell, wind-up (animation `tell_lamprey_lunge_thrash` in `lamprey_frames.tres`) |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_lunge_thrash_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `lamprey_lunge_thrash` tell, held pose (animation `tell_lamprey_lunge_thrash` in `lamprey_frames.tres`) |
+| `res://assets/sfx/routines/lamprey_lunge_thrash.wav` | WAV, 0.35 s | - | - | `lamprey_lunge_thrash` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_leap_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `lamprey_leap` tell, wind-up (animation `tell_lamprey_leap` in `lamprey_frames.tres`) |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_leap_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `lamprey_leap` tell, held pose (animation `tell_lamprey_leap` in `lamprey_frames.tres`) |
+| `res://assets/sfx/routines/lamprey_leap.wav` | WAV, 0.55 s | - | - | `lamprey_leap` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_hurl_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `lamprey_hurl` tell, wind-up (animation `tell_lamprey_hurl` in `lamprey_frames.tres`) |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_hurl_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `lamprey_hurl` tell, held pose (animation `tell_lamprey_hurl` in `lamprey_frames.tres`) |
+| `res://assets/sfx/routines/lamprey_hurl.wav` | WAV, 0.55 s | - | - | `lamprey_hurl` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_dirge_echo_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `choir_dirge_echo` tell, wind-up (animation `tell_choir_dirge_echo` in `choir_singer_frames.tres`) |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_dirge_echo_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `choir_dirge_echo` tell, held pose (animation `tell_choir_dirge_echo` in `choir_singer_frames.tres`) |
+| `res://assets/sfx/routines/choir_dirge_echo.wav` | WAV, 0.60 s | - | - | `choir_dirge_echo` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_call_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `choir_call` tell, wind-up (animation `tell_choir_call` in `choir_singer_frames.tres`) |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_call_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `choir_call` tell, held pose (animation `tell_choir_call` in `choir_singer_frames.tres`) |
+| `res://assets/sfx/routines/choir_call.wav` | WAV, 0.60 s | - | - | `choir_call` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_harmony_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `choir_harmony` tell, wind-up (animation `tell_choir_harmony` in `choir_singer_frames.tres`) |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_harmony_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `choir_harmony` tell, held pose (animation `tell_choir_harmony` in `choir_singer_frames.tres`) |
+| `res://assets/sfx/routines/choir_harmony.wav` | WAV, 0.60 s | - | - | `choir_harmony` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_dredge_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `dredger_dredge` tell, wind-up (animation `tell_dredger_dredge` in `dredger_frames.tres`) |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_dredge_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `dredger_dredge` tell, held pose (animation `tell_dredger_dredge` in `dredger_frames.tres`) |
+| `res://assets/sfx/routines/dredger_dredge.wav` | WAV, 0.55 s | - | - | `dredger_dredge` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_backwash_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `dredger_backwash` tell, wind-up (animation `tell_dredger_backwash` in `dredger_frames.tres`) |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_backwash_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `dredger_backwash` tell, held pose (animation `tell_dredger_backwash` in `dredger_frames.tres`) |
+| `res://assets/sfx/routines/dredger_backwash.wav` | WAV, 0.60 s | - | - | `dredger_backwash` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_dump_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `dredger_dump` tell, wind-up (animation `tell_dredger_dump` in `dredger_frames.tres`) |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_dump_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `dredger_dump` tell, held pose (animation `tell_dredger_dump` in `dredger_frames.tres`) |
+| `res://assets/sfx/routines/dredger_dump.wav` | WAV, 0.50 s | - | - | `dredger_dump` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_vespers_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `abbess_vespers` tell, wind-up (animation `tell_abbess_vespers` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_vespers_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `abbess_vespers` tell, held pose (animation `tell_abbess_vespers` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sfx/routines/abbess_vespers.wav` | WAV, 0.60 s | - | - | `abbess_vespers` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_compline_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `abbess_compline` tell, wind-up (animation `tell_abbess_compline` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_compline_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `abbess_compline` tell, held pose (animation `tell_abbess_compline` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sfx/routines/abbess_compline.wav` | WAV, 0.60 s | - | - | `abbess_compline` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_procession_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `abbess_procession` tell, wind-up (animation `tell_abbess_procession` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_procession_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `abbess_procession` tell, held pose (animation `tell_abbess_procession` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sfx/routines/abbess_procession.wav` | WAV, 0.60 s | - | - | `abbess_procession` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_tell_gloam_clapper_drill_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_clapper_drill` tell, wind-up (animation `tell_gloam_clapper_drill` in `old_gloam_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_tell_gloam_clapper_drill_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_clapper_drill` tell, held pose (animation `tell_gloam_clapper_drill` in `old_gloam_frames.tres`) |
+| `res://assets/sfx/routines/gloam_clapper_drill.wav` | WAV, 0.50 s | - | - | `gloam_clapper_drill` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_tell_gloam_muffled_toll_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_muffled_toll` tell, wind-up (animation `tell_gloam_muffled_toll` in `old_gloam_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_tell_gloam_muffled_toll_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_muffled_toll` tell, held pose (animation `tell_gloam_muffled_toll` in `old_gloam_frames.tres`) |
+| `res://assets/sfx/routines/gloam_muffled_toll.wav` | WAV, 0.60 s | - | - | `gloam_muffled_toll` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_tell_gloam_undertoll_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_undertoll` tell, wind-up (animation `tell_gloam_undertoll` in `old_gloam_phase2_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_tell_gloam_undertoll_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_undertoll` tell, held pose (animation `tell_gloam_undertoll` in `old_gloam_phase2_frames.tres`) |
+| `res://assets/sfx/routines/gloam_undertoll.wav` | WAV, 0.60 s | - | - | `gloam_undertoll` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_tell_gloam_verdigris_swing_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_verdigris_swing` tell, wind-up (animation `tell_gloam_verdigris_swing` in `old_gloam_phase2_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_tell_gloam_verdigris_swing_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_verdigris_swing` tell, held pose (animation `tell_gloam_verdigris_swing` in `old_gloam_phase2_frames.tres`) |
+| `res://assets/sfx/routines/gloam_verdigris_swing.wav` | WAV, 0.50 s | - | - | `gloam_verdigris_swing` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_tell_gloam_last_peal_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_last_peal` tell, wind-up (animation `tell_gloam_last_peal` in `old_gloam_phase3_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_tell_gloam_last_peal_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_last_peal` tell, held pose (animation `tell_gloam_last_peal` in `old_gloam_phase3_frames.tres`) |
+| `res://assets/sfx/routines/gloam_last_peal.wav` | WAV, 0.60 s | - | - | `gloam_last_peal` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_tell_gloam_knell_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_knell` tell, wind-up (animation `tell_gloam_knell` in `old_gloam_phase3_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_tell_gloam_knell_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_knell` tell, held pose (animation `tell_gloam_knell` in `old_gloam_phase3_frames.tres`) |
+| `res://assets/sfx/routines/gloam_knell.wav` | WAV, 0.60 s | - | - | `gloam_knell` tell sound, 0.31 s after the Bell toll |
+| `res://assets/ui/icons/status_exposed.svg` | SVG | 48 × 48 | centre | Exposed, beside a Winded badge |
+| `res://assets/ui/telegraphs/paths/leap_arc_enemy.svg` | SVG | 256 × 128 | centre | Leap arc, one hex step long from its left end (0, 112): scale x by the hexes leapt, rotate to the landing hex |
+| `res://assets/ui/hud/boss_routine_plate.svg` | SVG | 320 × 48 | centre | Boss routine name plate under the boss bar (9-slice 24 × 12; the name is a Label) |
+| `res://data/art/routine_tells.tres` | RoutineTellArt | - | - | The routine tell table (see Routine tells) |
+| `res://assets/ui/telegraphs/fuse/fuse_badge.svg` | SVG, white over Ink (tint with the player colour) | 72 × 72 | centre | Hero Fuse telegraph: badge |
+| `res://assets/ui/telegraphs/fuse/fuse_carried_ring.svg` | SVG, white over Ink (tint with the player colour) | 256 × 112 | centre | Hero Fuse telegraph: carried ring |
+| `res://assets/ui/telegraphs/fuse/fuse_cord.svg` | SVG, white over Ink (tint with the player colour) | 128 × 32 | centre | Hero Fuse telegraph: cord |
+| `res://assets/ui/telegraphs/fuse/fuse_gutter_spark.svg` | SVG, white over Ink (tint with the player colour) | 40 × 40 | centre | Hero Fuse telegraph: gutter spark |
+| `res://assets/ui/telegraphs/fuse/fuse_hex_fill.svg` | SVG, white over Ink (tint with the player colour) | 256 × 296 | centre | Hero Fuse telegraph: hex fill |
+| `res://assets/ui/telegraphs/fuse/fuse_hex_outline.svg` | SVG, white over Ink (tint with the player colour) | 256 × 296 | centre | Hero Fuse telegraph: hex outline |
+| `res://assets/ui/telegraphs/fuse/fuse_ring_fill.svg` | SVG, white over Ink (tint with the player colour) | 112 × 112 | centre | Hero Fuse telegraph: ring fill |
+| `res://assets/ui/telegraphs/fuse/fuse_ring_under.svg` | SVG, white over Ink (tint with the player colour) | 112 × 112 | centre | Hero Fuse telegraph: ring under |
+| `res://assets/ui/telegraphs/fuse/fuse_socket_empty.svg` | SVG, white over Ink (tint with the player colour) | 24 × 24 | centre | Hero Fuse telegraph: socket empty |
+| `res://assets/ui/telegraphs/fuse/fuse_socket_filled.svg` | SVG, white over Ink (tint with the player colour) | 24 × 24 | centre | Hero Fuse telegraph: socket filled |
+| `res://assets/ui/telegraphs/fuse/fuse_spark.svg` | SVG, white over Ink (tint with the player colour) | 40 × 40 | centre | Hero Fuse telegraph: spark |
+| `res://assets/sfx/fuse/fuse_hiss.wav` | WAV, 1.00 s | - | - | A Fuse's final second: rising hiss |
+| `res://assets/ui/theme/fuse_telegraph_theme.tres` | Theme | - | - | Fuse tints per player slot and every Fuse texture, type `FuseTelegraph` |
 | `res://assets/ui/hud/table_surface.svg` | SVG (embedded painting) | 1920 × 320 | top left | Tabletop HUD strip under the hand; seamless left to right (tile or stretch) |
 | `res://assets/ui/hud/dice_tray.svg` | SVG | 240 × 240 | centre | Plain tray for a group without its own |
 | `res://assets/ui/hud/dice_tray_carillon.svg` | SVG | 240 × 240 | centre | Tray for the carillon dice group |
@@ -812,6 +910,11 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/telegraphs/order_badge.svg` | SVG | 64 × 64 | centre | Intent order number backplate (number as a Label) |
 | `res://assets/ui/telegraphs/order_link.svg` | SVG | 32 × 32 | centre | Chained intents: small link icon on the later intent's order badge (first-night.md 1.8, check 5) |
 | `res://assets/ui/telegraphs/push_arrow.svg` | SVG | 96 × 64 | centre | Intent pushes: arrow on the pushed edge, rotated to the push direction |
+| `res://assets/ui/telegraphs/quiet_winded_badge.svg` | SVG | 64 × 64 | centre | Winded step: lone badge over the monster, with the Exposed icon beside it |
+| `res://assets/ui/telegraphs/quiet_windup_badge.svg` | SVG | 64 × 64 | centre | Quiet wind-up step: lone badge over the monster |
+| `res://assets/ui/telegraphs/routine_pip_empty.svg` | SVG | 24 × 24 | centre | Routine step still to come: pip under the order badge |
+| `res://assets/ui/telegraphs/routine_pip_filled.svg` | SVG | 24 × 24 | centre | Routine's current step: filled pip under the order badge |
+| `res://assets/ui/telegraphs/routine_pip_lulled.svg` | SVG | 24 × 24 | centre | Routine step delayed by Lulled: milk-drop pip |
 | `res://assets/ui/telegraphs/summon_hex_fill.svg` | SVG | 256 × 296 | hex centre (128, 148) | Summon intent declared (Signal teal, dotted): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/summon_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | Summon intent declared (Signal teal, dotted): outline (full size at once) |
 | `res://assets/ui/telegraphs/turnabout_hint.svg` | SVG | 64 × 64 | centre | A monster stands in another monster's intent: Brass curling arrow on its hex (check 10) |
@@ -860,9 +963,9 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/vfx/textures/streak.svg` | SVG particle texture | 64 × 12 | centre | Used by the VFX scenes |
 | `res://assets/sfx/bell_toll.wav` | WAV, 2.60 s | - | - | Every Bell (4 s) |
 | `res://assets/sfx/card_play.wav` | WAV, 0.35 s | - | - | Hero plays a card |
-| `res://assets/sfx/dice_land.wav` | WAV, 0.40 s | - | - | A tray's tumble ends, and another hero's faces as they are added. Also the fallback when a die has no material landing sound. |
-| `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | On disk. The table HUD plays `dice_tumble` and `dice_land`. |
-| `res://assets/sfx/dice_tumble.wav` | WAV, 0.62 s | - | - | Dice tumble on the table (0.5 s). The table HUD plays this; a die without its own material sound uses it too. |
+| `res://assets/sfx/dice_land.wav` | WAV, 0.40 s | - | - | Rolled faces land in the Tray |
+| `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | Dice group rolled (older HUD) |
+| `res://assets/sfx/dice_tumble.wav` | WAV, 0.62 s | - | - | Dice tumble on the table, for a die without its own material sound (0.5 s) |
 | `res://assets/sfx/dread_impact.wav` | WAV, 1.20 s | - | - | Dread intent resolves |
 | `res://assets/sfx/dread_warn.wav` | WAV, 1.10 s | - | - | Dread intent declared, and again in its last 1 s (low drum) |
 | `res://assets/sfx/enemy_death.wav` | WAV, 0.80 s | - | - | Enemy dies |
@@ -902,7 +1005,7 @@ The fight screen looks every file up by path through `AssetLookup` (`ui/fight/as
 | `CARD_PLAYED` | `vfx/card_play_flash.tscn`, `sfx/card_play.wav` |
 | `CARD_DRAWN` (after the opening hand) | `ui/hud/draw_pop_burst.svg` on the slot, `sfx/slot_draw_pop.wav` |
 | `VOLLEY` | `ui/hud/volley_badge_x2.svg` or `volley_badge_x3.svg` over the shared target; `sfx/volley_x2.wav` or `volley_x3.wav` |
-| `DICE_ROLLED` (your hero) | The table tray tumbles (`sfx/dice_tumble.wav`, skipped if the file is missing) and lands on the event's faces; `sfx/dice_land.wav` when the tumble ends. Another hero's roll plays `dice_tumble` at once and `dice_land` as each face is added. |
+| `DICE_ROLLED`, `FACE_ADDED` | `sfx/dice_roll.wav`, `sfx/dice_land.wav` |
 | `MOVED` (Step, tapped Motion) | `vfx/step_dust.tscn` |
 | `CLASS_MOVE` | `vfx/butter_glide.tscn` on each hex of a Butter Glide; `vfx/dash_trail.tscn` for any other class Move |
 | `SKIDDED`, `BUMPED` | `vfx/enemy_skid.tscn`, `vfx/skid_collision.tscn` |
@@ -967,6 +1070,12 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | `gloam_undertoll` | `night1/gloam_undertoll_hex_outline`, `marked_hex_fill`, badge `warning_ring_slow_outer` | `sfx/bosses/old_gloam_undertoll` | `vfx/bosses/old_gloam_undertoll` (at the middle of the hexes), `sfx/dread_impact` |
 | `gloam_toll_ring_peal` | `night1/gloam_toll_ring_peal_hex_outline`, `marked_hex_fill`, centre `old_gloam/toll_ring_safe_centre` | `sfx/bosses/old_gloam_creak` | `vfx/bosses/old_gloam_toll_ring_peal` (at the middle of the hexes), `sfx/bosses/old_gloam_toll_ring_peal` |
 | `gloam_clapper_snap` | `night1/gloam_clapper_snap_hex_outline`, `aimed_hex_fill`, badge `warning_ring_snap` | `sfx/bosses/old_gloam_clapper_snap` | `vfx/bosses/old_gloam_clapper` (at the monster, turned down the line), `sfx/bosses/old_gloam_clapper_snap` |
+| `brinebloat_belch`, `brinebloat_belch_windup` | same files as `brinebloat_bite` | generic | same resolve as `brinebloat_bite` |
+| `toll_taker_coin`, `toll_taker_lamp`, `toll_taker_lamp_windup` | `toll_taker_line` outline; the coin uses `marked_hex_fill` | `sfx/enemies/toll_taker_coins` | same resolve as `toll_taker_line` |
+| `gloam_backswing` | same files as `gloam_clapper_swing` | `sfx/bosses/old_gloam_creak` | same resolve as the swing |
+| `gloam_hush`, `gloam_winded` | same files as `gloam_toll_ring`, including the safe centre | `sfx/bosses/old_gloam_creak` | same resolve as the ring |
+| `gloam_hush_peal` | same files as `gloam_toll_ring_peal` | `sfx/bosses/old_gloam_creak` | same resolve as the peal |
+| `gloam_backwash` | `gloam_undertoll` outline, `marked_hex_fill` | `sfx/bosses/old_gloam_creak` | same resolve as the ring |
 
 | Phase id (`PHASE_CHANGED` key) | Sprite | Effect and sound | Music |
 |---|---|---|---|
@@ -997,6 +1106,20 @@ Old Gloam's bell heart shows the Gloam Bell (art guide section 16.2). The `old_g
 ## Story panels and class poses
 
 `AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: `STORY_SEQUENCES` maps `night1_intro` to panels 1 to 5, `night1_approach` to panel 6 and `night1_outro` to panels 7 to 9. A missing file gives null and the story screen shows the picture's description instead. `AssetLookup.class_pose(class_id)` finds a class's pose. On the bridge panel (`night1/panel_05`) the screen stands each party member's pose at `AssetLookup.BRIDGE_SLOTS` (feet points in panel pixels) at `BRIDGE_POSE_SCALE`, with a smaller party in the middle slots; a class without a pose is left off.
+
+## Routine tells
+
+`RoutineTellArt` (`ui/fight/routine_tell_art.gd`, table `data/art/routine_tells.tres`) maps every routine id in [the monster roster](../rules/monsters.md) to its tell. When a monster declares step 1 of a routine (and again on each wind-up step), the fight should:
+
+- play `RoutineTellArt.tell_anim(routine_id)` once on the monster's `AnimatedSprite2D` and return to `idle` after `hold_seconds` (0.6 s); for Old Gloam, the animation is in the SpriteFrames of the routine's phase (`tell_frames(routine_id)`). An empty name means keep idle;
+- play `RoutineTellArt.tell_sound(routine_id)` at the monster on sound layer 3, `sound_delay` (0.3125 s) after the Bell toll. Null means silent;
+- draw the step pips under the order badge with `ui_texture("pip_empty")`, `"pip_filled"` and `"pip_lulled"`; a quiet step's badge with `"quiet_windup"` or `"quiet_winded"` (plus `AssetLookup.icon("status_exposed")`); a leap with `"leap_arc"`; a boss routine's name on `"boss_plate"`.
+
+The caption is `RoutineData.tell_caption` (data, not art).
+
+## Hero Fuse telegraph
+
+Fuse files are white over Ink; set `modulate` to `AssetLookup.fuse_colour(player_slot)` and read textures with `AssetLookup.fuse_icon(name)` (theme `FuseTelegraph` in `assets/ui/theme/fuse_telegraph_theme.tres`). Per hex: `hex_fill` under `hex_outline`. Over the anchor: `ring_under`, then `ring_fill` as a radial `TextureProgressBar` draining from 1 to 0 over the Fuse, `spark` on its leading edge, `badge` with `mark_<slot>` on it, and sockets on the rim. Clung: `cord` from the badge to the unit. Carried: `carried_ring` at the caster's feet. Last second: pulse the hexes and play `sfx/fuse/fuse_hiss`. Null from either lookup means draw the plain outline in the tint colour.
 
 ## Tabletop HUD
 

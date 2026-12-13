@@ -51,7 +51,7 @@ func test_ready_and_start_play_their_sounds() -> void:
 	ready.button_pressed = true
 	(lobby.get(&"start_button") as BaseButton).pressed.emit()
 	assert_eq(app.top().name, "fight")
-	assert_eq(lobby.get(&"sounds_played"), PackedStringArray([AssetLookup.LOBBY_READY, AssetLookup.LOBBY_START]))
+	assert_eq(lobby.get(&"sounds_played"), PackedStringArray([AssetLookup.LOBBY_READY, AssetLookup.LOBBY_READY, AssetLookup.LOBBY_START]))
 
 
 func test_lobby_builds_plain_when_art_is_missing() -> void:

@@ -339,3 +339,36 @@ At 1400 and 2200 the picture is the same: no split is best for more than 39% of 
 - The value model counts symbols, not fights. It does not know which cards a hero holds, so a playstyle is only a set of symbol worths and a spending speed; the class-gap numbers move with how different those are (table above).
 - The extra-bag card cooldown penalty (+10% per bag) is not in a bag's value. A Hedge bag near the 1200 floor (0.90 of the starter bag) may not pay for that penalty for every hero; the bag timing sim should check this once it uses per-bag cooldowns.
 - At the Long Night's cap (centre 2700) Eldritch is 84% of drops; the hidden score still sets each bag's strength, but the class says less that deep.
+
+## Rule G check
+
+`tools/balance/rule_g_check.gd` checks [core rules 5.11](rules/core-rules.md#511-a-die-on-a-card-beats-the-die-alone): for every card with sockets in each class's deck and keepsakes, it compares a face spent on the card with that face's best basic use ([dice 1.1](rules/dice.md#11-symbols)) in one unit, damage-equivalent. It reads the real card, Move and dice resources and changes nothing.
+
+```
+godot --headless --path . -s tools/balance/rule_g_check.gd -- [--class stoker] [--config f.cfg] --out rule_g.json
+```
+
+It writes `rule_g.json` (every row, counts and the five worst fails) and `rule_g.md` (a table), and prints the counts. The test is `tests/unit/test_rule_g_check.gd`.
+
+**Rates.** The conversion rates (Ward, Move hex, range, push, pull, status, a second of cooldown, a guard stripped and so on) and the model's assumptions (units hit by an area card, heroes within 1, units a dash passes) are in `tools/balance/rule_g_rates.cfg`, one comment per value. Change them there.
+
+**What is compared.**
+
+- Charge counts on the same card: +1 of the card's main number per Force, up to +3, on every unit the card hits.
+- Step is the class Move with the face in its [M] socket, valued as hexes moved, path damage and status, the cost it skips, and the Move's extra from the rates file.
+- Cover is 2 Ward per Ward, Wind is 1 s per Spring, and the rares' basic uses are Haul, Spark, Stand-in and Pick.
+- Fixed faces `x1`, `x2` and `x3` are compared one by one. A threshold such as "[F] 2+" is checked on `x2` and `x3` only. The socket's verdict uses its worst face.
+- Every card with sockets also gets one row per rare (Hook, Fork, Poppet, Key) for its rare slot.
+- The expected margin is the average over the faces of the class's dice group that fit the socket, with the share of faces that fit. When a class's dice resources do not hold symbol faces yet, the group is read from the rates file instead (`dice_source` in the JSON says which).
+
+**Verdicts.**
+
+| Verdict | Meaning |
+|---|---|
+| pass | The card beats the basic use on every face checked. |
+| equal | The card ties the basic use on its worst face. This breaks rule G. |
+| fail | The card loses to the basic use on at least one face. |
+| borderline | The pass or fail flips when any one rate moves by 25% either way; `base_verdict` and `flips_on` name the result and the rates. |
+| manual | Part of the socket has no rate (more area, more Bells, an override status, an element) and the valued part does not pass on its own. A person judges it. |
+
+**Reading current data.** A Pips socket that adds the face's value to damage is read as +1 damage per Force, which ties Charge. Essence, Star and Crack sockets are left out of the counts and listed under `skipped`, so the tool runs unchanged on decks that no longer have them. Sockets in the symbol schema (`damage_per_force`, `min_force`, `ward_per_ward`, `spring_seconds`) are read directly.

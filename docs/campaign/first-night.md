@@ -3,7 +3,7 @@
 Night 1 of the campaign, and the first 20 minutes a new player spends in Bell & Brine. This document has three parts:
 
 1. **[Game feel](#1-game-feel)**: how every hit, card, roll and kill looks and sounds. It applies to every fight, not only Night 1, and builds on the VFX and audio rules in the [art and audio guide](../art-audio-guide.md) (sections 8 and 11).
-2. **[Onboarding in Night 1](#2-onboarding)**: how the Night 1 fights practise the game by play, one idea per tide, with short edge hints that can be skipped. The Drills and Class Trials that teach before the campaign, and the pause-and-explain rules, are in [onboarding](onboarding.md).
+2. **[Onboarding in Night 1](#2-onboarding)**: how the Night 1 fights practise the game by play, one idea per tide, with short edge hints that can be skipped. The Class Trials that teach each class before the campaign, played by the whole party in parallel, and the pause-and-explain rules are in [onboarding](onboarding.md).
 3. **[The Night 1 arc](#3-the-night-1-arc)**: the story intro, the canal district map, three fights and a boss, the reward pick between fights, and the hook for Night 2.
 
 Rules and numbers referenced here are in [core rules](../rules/core-rules.md), [elements](../rules/elements.md) and the [class overview](../classes/overview.md). The new enemies and the boss are listed with the reference monsters in core rules sections 9.1 and 16.6; their full behaviour is in section 3.5 below. Every table is laid out so that it maps onto a data resource, one row per entry.
@@ -233,7 +233,7 @@ The caps below are per screen, so each of six players always sees a readable fig
 
 ### 2.1 Principles
 
-Night 1 is the third onboarding layer, after the optional Drills and Class Trials ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the Drills and Trials). A player who did the Drills plays Night 1 with almost no hints.
+Night 1 is the second onboarding layer, after the Class Trials ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the Class Trials). A player who has finished their class's trial plays Night 1 with few hints: the Basics already taught reading a telegraph, the Bell, Answers and friendly fire.
 
 - **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix, on that node's arena, makes one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
 - **Reward the right play, rather than punish the wrong one.** Players learn timing because Answers, Volleys and Turnabouts look and feel great (section 1), not because spamming loses. Night 1 runs at Fathom 0 with no Leviathan Surge, and its fights are smaller than the standard encounter, so a player who fires every card the moment it is ready still wins most fights. Some classes can do so all night (the Kitchen Witch's Butter Glide escapes every Dread area); the lessons hold for them because they are about earning more, not surviving.

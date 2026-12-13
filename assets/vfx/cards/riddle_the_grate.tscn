@@ -1,0 +1,60 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/dot_soft.svg" id="tx_dot_soft"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.5608, 0.5373, 0.4863, 0.8, 0.3529, 0.3529, 0.3765, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.9412, 0.6275, 0.3137, 1, 0.6039, 0.2902, 0.1412, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="RiddleTheGrate" type="Node2D"]
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 12
+lifetime = 0.8
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, -40)
+initial_velocity_min = 40
+initial_velocity_max = 90
+scale_amount_min = 0.6
+scale_amount_max = 1.1
+color_ramp = SubResource("grad_1")
+emission_shape = 1
+emission_sphere_radius = 20
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Cinders" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 10
+lifetime = 0.5
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_dot_soft")
+direction = Vector2(0, -1)
+spread = 60
+gravity = Vector2(0, 400)
+initial_velocity_min = 120
+initial_velocity_max = 200
+scale_amount_min = 0.3
+scale_amount_max = 0.5
+color_ramp = SubResource("grad_3")
+scale_amount_curve = SubResource("curve_4")

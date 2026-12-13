@@ -1,0 +1,135 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/droplet.svg" id="tx_droplet"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/star4.svg" id="tx_star4"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/ring.svg" id="tx_ring"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.9804, 0.9647, 0.9137, 1, 0.9804, 0.9647, 0.9137, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.9647, 0.8902, 0.1608, 1, 0.9647, 0.8902, 0.1608, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_5"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.4039, 0.451, 0.1529, 0.8, 0.4039, 0.451, 0.1529, 0)
+
+[sub_resource type="Curve" id="curve_6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Animation" id="anim_7"]
+resource_name = "play"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Ring:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.2, 0.2), Vector2(1.6, 1.6)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Ring:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.9725, 0.8235, 0.5412, 1), Color(0.9725, 0.8235, 0.5412, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_8"]
+_data = {
+&"play": SubResource("anim_7")
+}
+
+[node name="ThreeCourseSupper" type="Node2D"]
+
+[node name="Milk" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 10
+lifetime = 0.7
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_droplet")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 300)
+initial_velocity_min = 160
+initial_velocity_max = 240
+scale_amount_min = 0.5
+scale_amount_max = 0.8
+color_ramp = SubResource("grad_1")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Cheese" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 10
+lifetime = 0.7
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_star4")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 140
+initial_velocity_max = 220
+scale_amount_min = 0.4
+scale_amount_max = 0.8
+color_ramp = SubResource("grad_3")
+angular_velocity_min = -200
+angular_velocity_max = 200
+scale_amount_curve = SubResource("curve_4")
+
+[node name="Ferment" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 6
+lifetime = 0.8
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 40
+initial_velocity_max = 90
+scale_amount_min = 0.8
+scale_amount_max = 1.3
+color_ramp = SubResource("grad_5")
+emission_shape = 1
+emission_sphere_radius = 30
+scale_amount_curve = SubResource("curve_6")
+
+[node name="Ring" type="Sprite2D" parent="."]
+texture = ExtResource("tx_ring")
+scale = Vector2(0.2, 0.2)
+modulate = Color(0.9725, 0.8235, 0.5412, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib_8")
+}
+autoplay = &"play"

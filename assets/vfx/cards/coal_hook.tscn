@@ -1,0 +1,54 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/streak.svg" id="tx_streak"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/dot_soft.svg" id="tx_dot_soft"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.6196, 0.651, 0.6784, 0.9, 0.4275, 0.4549, 0.4824, 0)
+
+[sub_resource type="Gradient" id="grad_2"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.6039, 0.2902, 0.1412, 1, 0.6039, 0.2902, 0.1412, 0)
+
+[sub_resource type="Curve" id="curve_3"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="CoalHook" type="Node2D"]
+
+[node name="Chain" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 6
+lifetime = 0.3
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_streak")
+direction = Vector2(1, 0)
+spread = 8
+gravity = Vector2(0, 0)
+initial_velocity_min = 300
+initial_velocity_max = 380
+scale_amount_min = 0.7
+scale_amount_max = 1.1
+color_ramp = SubResource("grad_1")
+particle_flag_align_y = true
+
+[node name="Rust" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.4
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_dot_soft")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 300)
+initial_velocity_min = 80
+initial_velocity_max = 140
+scale_amount_min = 0.3
+scale_amount_max = 0.5
+color_ramp = SubResource("grad_2")
+scale_amount_curve = SubResource("curve_3")

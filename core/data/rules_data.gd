@@ -48,21 +48,15 @@ extends Resource
 @export var auto_roll_dice: bool = true
 @export var tray_size: int = 6
 @export var face_lifetime_seconds: float = 8.0
-@export var star_pips: int = 4
-@export var ward_tap: int = 2
 @export var socket_ward: int = 2
 ## A count of this many of one common symbol makes a symbol face bright (dice rules 1.3).
 @export var bright_count_min: int = 2
 ## Every face symbol (data/symbols); per-symbol numbers live there.
 @export var symbols: Array[SymbolData] = []
-## Force a Pips face counts as, by its value (index 0 to 6), for sockets that
-## read Force (dice rules 2: the Plain die's 1-3, 4-5 and 6 are x1, x2 and x3).
-@export var pips_force: PackedInt32Array = PackedInt32Array([0, 1, 1, 1, 2, 2, 3])
-@export var backlash_damage: int = 1
-@export var backlash_cooldown_seconds: float = 1.0
-@export var doubles_min_pips: int = 3
-@export var doubles_stars: int = 1
-@export var jackpot_stars: int = 2
+## How long a waiting Blank tumbles when it rerolls (dice rules 4.1).
+@export var blank_reroll_seconds: float = 0.5
+## A bag's Jackpot skips its next reload at most this many times per Bell.
+@export var jackpot_resets_per_bell: int = 1
 ## A bag reloads this long after its last face is spent, times the size multiplier.
 @export var bag_reload_seconds: float = 4.0
 ## Index 0 is a 1-die bag, then 2 dice, then 3.
@@ -72,14 +66,9 @@ extends Resource
 ## A bag is legal when its price is at most this. One-die bags included.
 @export var bag_budget: float = 6.0
 @export var bag_max_dice: int = 3
-## Face token and its price, in the same order. "x" is Essence.
-@export var face_price_tokens: PackedStringArray = PackedStringArray(["1", "2", "3", "4", "5", "6", "x", "motion", "ward", "star", "blank", "crack"])
-@export var face_price_values: PackedFloat32Array = PackedFloat32Array([1.2, 2.2, 3.4, 4.7, 5.7, 6.7, 1.9, 1.0, 0.5, 7.8, 0.0, -1.5])
-## What skipping a cooldown is worth inside a bag's Doubles price. Not the 7.2 estimate.
-@export var doubles_reset_price: float = 4.0
-## Sink cards deal this much plus sink_per_face_value times the summed face value.
+## Sink cards deal this much plus sink_per_force per Force on the faces taken.
 @export var sink_base: float = 3.0
-@export var sink_per_face_value: float = 0.5
+@export var sink_per_force: float = 1.0
 
 @export_group("Cards")
 @export var max_rites_running: int = 2
@@ -141,7 +130,8 @@ extends Resource
 @export var drown_max_hp: int = 6
 @export var canal_damage: int = 3
 @export var surfacing_damage: int = 2
-@export var turnabout_stars: int = 1
+## Force on each Turnabout face (core rules 6.3).
+@export var turnabout_force: int = 2
 @export var turnabout_max_per_bell: int = 2
 ## A combo deals this much damage to the target before its effect.
 @export var combo_detonation_damage: int = 2
@@ -259,8 +249,8 @@ func card_cooldown_percent(bag_count: int, hero_percent: int) -> int:
 
 
 ## Damage a sink card deals. Half values round away from zero.
-func sink_pay(face_sum: int) -> int:
-	return roundi(sink_base + sink_per_face_value * float(face_sum))
+func sink_pay(force_sum: int) -> int:
+	return roundi(sink_base + sink_per_force * float(force_sum))
 
 
 ## The symbol with this id from `symbols`, else from data/symbols. Null if unknown.
@@ -269,10 +259,3 @@ func symbol(symbol_id: StringName) -> SymbolData:
 		if s.id == symbol_id:
 			return s
 	return SymbolData.find(symbol_id)
-
-
-## Force a face showing `pips` counts as (pips_force; values above the table read as its last entry).
-func force_of_pips(pips: int) -> int:
-	if pips <= 0 or pips_force.is_empty():
-		return 0
-	return pips_force[mini(pips, pips_force.size() - 1)]

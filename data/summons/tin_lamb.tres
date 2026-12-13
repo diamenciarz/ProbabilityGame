@@ -20,5 +20,4 @@ duration_bells = 6
 move = 1
 cap = 5
 on_death_faces = 1
-on_death_face = 2
 intent = SubResource("Resource_1")

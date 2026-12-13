@@ -183,14 +183,14 @@ func generate(score: int, source: String = "", index: int = 0) -> BagData:
 
 
 ## Every rule a bag breaks (dice 8.4): the bag's own rules, each die's
-## `symbol_problems`, and the generator's caps on a face; empty when legal.
+## `problems`, and the generator's caps on a face; empty when legal.
 func legal_problems(bag: BagData) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray(bag.problems())
 	for die: DiceData in bag.dice:
-		out.append_array(die.symbol_problems(rules))
+		out.append_array(die.problems(rules))
 		if die.blank_count() > cfg.blank_max:
 			out.append("blanks")
-		for f: Dictionary in die.symbol_faces:
+		for f: Dictionary in die.faces:
 			if not DiceData.is_blank_face(f) and _face_total(f) > cfg.face_count_max:
 				out.append("face count")
 	return out
@@ -529,7 +529,7 @@ func _to_bag_data(bag: GenBag, score: int, source: String, index: int) -> BagDat
 		var faces: Array[Dictionary] = []
 		for f: Variant in d:
 			faces.append({DiceData.BLANK: 1} if (f as Dictionary).is_empty() else (f as Dictionary).duplicate())
-		die.symbol_faces = faces
+		die.faces = faces
 		die.id = &"gen_d6"
 		die.display_name = "Tuned d6"
 		out.dice.append(die)
@@ -557,7 +557,7 @@ func _from_bag(bag: BagData) -> GenBag:
 	out.cooldown = bag.cooldown_seconds
 	for die: DiceData in bag.dice:
 		var faces: Array = []
-		for f: Dictionary in die.symbol_faces:
+		for f: Dictionary in die.faces:
 			faces.append({} if DiceData.is_blank_face(f) else f.duplicate())
 		out.dice.append(faces)
 		out.themes.append("force")

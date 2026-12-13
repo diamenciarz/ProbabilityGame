@@ -12,6 +12,4 @@ func apply(battle: Battle, e: EffectData, _source: Unit, target: Unit, _ctx: Bat
 	var left: int = e.amount
 	while left > 0:
 		left -= 1
-		var f := Face.new()
-		f.kind = Face.Kind.WARD
-		battle._dice._add_face(target, f)
+		battle._dice._add_face(target, Face.of(Face.WARD, 1))

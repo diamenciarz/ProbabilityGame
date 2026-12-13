@@ -48,7 +48,6 @@ func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:
 func _apply_party_settings() -> void:
 	var bell_secs: float = battle.rules.bell_seconds
 	var life: float = battle.rules.face_lifetime_seconds
-	battle.backlash_damage = battle.rules.backlash_damage
 	battle.revive_hp = battle.rules.revive_hp
 	var revive_secs: float = battle.rules.revive_seconds
 	var extra_ws: int = 0
@@ -59,8 +58,6 @@ func _apply_party_settings() -> void:
 			bell_secs = m.bell_seconds
 		if m.face_lifetime_seconds > 0.0:
 			life = m.face_lifetime_seconds
-		if m.backlash_damage >= 0:
-			battle.backlash_damage = m.backlash_damage
 		if m.revive_seconds > 0.0:
 			revive_secs = m.revive_seconds
 		if m.revive_hp > 0:
@@ -100,7 +97,7 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	for m: ModifierData in hs.modifiers:
 		hp_percent = hp_percent * m.max_hp_percent / 100
 		h.cooldown_percent = h.cooldown_percent * m.cooldown_percent / 100
-		h.blanks_are_cracks = h.blanks_are_cracks or m.blanks_are_cracks
+		h.last_face_blank = h.last_face_blank or m.last_face_blank
 	u.max_hp = maxi(1, roundi(float(c.max_hp * hp_percent) / 100.0))
 	u.hp = u.max_hp if hs.start_hp < 0 else clampi(hs.start_hp, 1, u.max_hp)
 	u.push_immune = c.push_immune

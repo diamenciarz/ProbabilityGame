@@ -288,7 +288,7 @@ def face_file(face: dict[str, int]) -> str:
 
 def _tres_faces(path: Path) -> list[dict[str, int]]:
     out = []
-    for m in re.finditer(r"symbol_faces = Array\[Dictionary\]\(\[(.*?)\]\)", path.read_text()):
+    for m in re.finditer(r"(?:symbol_)?faces = Array\[Dictionary\]\(\[(.*?)\]\)", path.read_text()):
         for body in re.findall(r"\{([^}]*)\}", m.group(1)):
             out.append({k: int(v) for k, v in re.findall(r'"([a-z_]+)": (\d+)', body)})
     return out

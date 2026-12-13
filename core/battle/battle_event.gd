@@ -53,6 +53,9 @@ enum Type {
 	## the face uid, target the socket index, key the card). FACE_UNSOCKETED:
 	## the faces went back to the Tray untouched (amount is how many).
 	FACE_SOCKETED, FACE_UNSOCKETED,
+	## A Force face's basic use (Charge). actor is the hero, amount is the
+	## Charge now banked for the next card.
+	CHARGE,
 }
 
 var type: Type

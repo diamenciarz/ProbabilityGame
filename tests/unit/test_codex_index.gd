@@ -82,7 +82,7 @@ func test_links_are_built_from_data() -> void:
 	var stoker: CodexEntry = index.get_entry("class/stoker")
 	assert_true(stoker.linked_keys().has("card/shovel"), "class links its keepsakes")
 	assert_true(stoker.linked_keys().has("dice_group/firebox"))
-	var brass: CodexEntry = index.get_entry("die/brass_d6")
+	var brass: CodexEntry = index.get_entry("die/brass")
 	assert_true(brass.links.has("Used in groups"), "a die links back to its groups")
 	var jab: CodexEntry = index.get_entry("card/jab")
 	assert_true(jab.linked_keys().has("class/stoker"), "a card links to its class")
@@ -93,10 +93,9 @@ func test_group_odds_are_exact() -> void:
 	var index: CodexIndex = CodexIndex.build(UnlockState.new())
 	var g: DiceGroupData = DiceGroupData.new()
 	var d: DiceData = DiceData.new()
-	d.faces = PackedStringArray(["3", "X"])
+	d.faces = [{"force": 2}, {"blank": 1}] as Array[Dictionary]
 	g.dice = [d, d]
-	g.attunements = [&"steam", &"steam"]
 	var odds: Dictionary = index.group_odds(g)
-	assert_almost_eq(float(odds["pips"]), 3.0, 0.0001)
-	assert_almost_eq(float(odds["essence"]), 0.75, 0.0001)
-	assert_almost_eq(float(odds["doubles"]), 0.5, 0.0001, "3+3 and X+X")
+	assert_almost_eq(float(odds["force"]), 2.0, 0.0001, "force x2 on half the faces of each of two dice")
+	assert_almost_eq(float(odds["blank"]), 0.75, 0.0001)
+	assert_almost_eq(float(odds["doubles"]), 0.25, 0.0001, "force x2 twice")

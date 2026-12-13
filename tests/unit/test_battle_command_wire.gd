@@ -1,22 +1,22 @@
 extends GutTest
-## BattleCommand wire format, version 1, round-trips every player action.
+## BattleCommand wire format, version 2, round-trips every player action.
 
 
 func test_round_trip_every_action() -> void:
 	var samples: Array[BattleCommand] = []
-	var roll: BattleCommand = BattleCommand.roll(12, 3, &"class_dice")
-	roll.seq = 2
-	samples.append(roll)
 	var play: BattleCommand = BattleCommand.play(4, 1, &"jab", 9, Vector2i(2, -1), 3)
 	play.slot = 2
 	play.option = 1
 	play.face_uids = PackedInt32Array([7, 8, -1])
 	play.seq = 15
 	samples.append(play)
+	var roll: BattleCommand = BattleCommand.roll(3, 1, &"satchel")
+	roll.seq = 11
+	samples.append(roll)
 	var step: BattleCommand = BattleCommand.step_to(1, 2, Vector2i(-3, 4))
 	step.seq = 1
 	samples.append(step)
-	var tap: BattleCommand = BattleCommand.tap(6, 2, 44, Vector2i(1, 1), Face.Kind.STAR)
+	var tap: BattleCommand = BattleCommand.tap(6, 2, 44, Vector2i(1, 1), true)
 	tap.seq = 3
 	samples.append(tap)
 	var revive: BattleCommand = BattleCommand.revive(8, 1, 5)
@@ -53,16 +53,13 @@ func test_round_trip_every_action() -> void:
 
 
 func test_rejects_unknown_version_and_type() -> void:
-	var packed: Dictionary = BattleCommandWire.pack(BattleCommand.roll(0, 1, &"satchel"))
+	var packed: Dictionary = BattleCommandWire.pack(BattleCommand.tap(0, 1, 5))
 	var wrong_version: Dictionary = packed.duplicate()
-	wrong_version["v"] = 2
+	wrong_version["v"] = 1
 	assert_null(BattleCommandWire.unpack(wrong_version))
 	var wrong_type: Dictionary = packed.duplicate()
 	wrong_type["type"] = 99
 	assert_null(BattleCommandWire.unpack(wrong_type))
-	var wrong_star: Dictionary = packed.duplicate()
-	wrong_star["star_as"] = 99
-	assert_null(BattleCommandWire.unpack(wrong_star))
 	assert_null(BattleCommandWire.unpack({}))
 
 
@@ -75,7 +72,7 @@ func test_missing_fields_use_command_defaults() -> void:
 
 
 func test_extra_keys_are_ignored() -> void:
-	var cmd: BattleCommand = BattleCommand.tap(1, 2, 3, Vector2i.ZERO, Face.Kind.WARD)
+	var cmd: BattleCommand = BattleCommand.tap(1, 2, 3, Vector2i.ZERO)
 	var packed: Dictionary = BattleCommandWire.pack(cmd)
 	packed["note"] = "ignore"
 	_eq(cmd, BattleCommandWire.unpack(packed))
@@ -94,7 +91,6 @@ func _eq(a: BattleCommand, b: BattleCommand) -> void:
 	assert_eq(a.direction, b.direction)
 	assert_eq(a.face_uids, b.face_uids)
 	assert_eq(a.face_uid, b.face_uid)
-	assert_eq(a.star_as, b.star_as)
 	assert_eq(a.option, b.option)
 	assert_eq(a.player_id, b.player_id)
 	assert_eq(a.speed_percent, b.speed_percent)

@@ -3,10 +3,9 @@ extends RefCounted
 ## Versioned pack/unpack for every BattleCommand field.
 ##
 ## The dictionary holds only ints, strings and arrays of ints, which is what
-## an RPC can carry. Version 1 uses the enum ordinals of BattleCommand.Type
-## and Face.Kind.
+## an RPC can carry. Version 2 uses the enum ordinals of BattleCommand.Type.
 
-const VERSION: int = 1
+const VERSION: int = 2
 
 
 static func pack(cmd: BattleCommand) -> Dictionary:
@@ -28,7 +27,6 @@ static func pack(cmd: BattleCommand) -> Dictionary:
 		"direction": cmd.direction,
 		"face_uids": faces,
 		"face_uid": cmd.face_uid,
-		"star_as": int(cmd.star_as),
 		"option": cmd.option,
 		"player_id": cmd.player_id,
 		"speed_percent": cmd.speed_percent,
@@ -36,16 +34,13 @@ static func pack(cmd: BattleCommand) -> Dictionary:
 	}
 
 
-## Null when `v` is not VERSION, or type / star_as is out of range.
+## Null when `v` is not VERSION, or type is out of range.
 ## Missing fields use the same defaults as BattleCommand.new().
 static func unpack(data: Dictionary) -> BattleCommand:
 	if int(data.get("v", -1)) != VERSION:
 		return null
 	var type_i: int = int(data.get("type", -1))
 	if type_i < 0 or type_i >= BattleCommand.Type.size():
-		return null
-	var star_i: int = int(data.get("star_as", int(Face.Kind.WARD)))
-	if star_i < 0 or star_i >= Face.Kind.size():
 		return null
 	var cmd: BattleCommand = BattleCommand.new()
 	cmd.type = type_i as BattleCommand.Type
@@ -60,7 +55,6 @@ static func unpack(data: Dictionary) -> BattleCommand:
 	cmd.direction = int(data.get("direction", 0))
 	cmd.face_uids = _ints(data.get("face_uids", []))
 	cmd.face_uid = int(data.get("face_uid", -1))
-	cmd.star_as = star_i as Face.Kind
 	cmd.option = int(data.get("option", 0))
 	cmd.player_id = int(data.get("player_id", -1))
 	cmd.speed_percent = int(data.get("speed_percent", 100))

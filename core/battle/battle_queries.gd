@@ -76,14 +76,11 @@ func _check_tap(u: Unit, cmd: BattleCommand) -> String:
 	var f: Face = u.hero.find_face(cmd.face_uid)
 	if f == null:
 		return "no such face"
-	var as_kind: Face.Kind = cmd.star_as if f.kind == Face.Kind.STAR else f.kind
-	if as_kind == Face.Kind.MOTION and u.hero.class_data.move != null:
+	if f.has(Face.MOTION) and u.hero.class_data.move != null:
 		return battle._movement._plan_move(u, cmd, f).error
-	if as_kind == Face.Kind.MOTION:
+	if f.has(Face.MOTION):
 		return "" if battle._movement._can_step_to(u, cmd.target_hex) else "blocked"
-	if as_kind == Face.Kind.WARD:
-		return ""
-	return "face cannot be tapped"
+	return ""
 
 func _check_play(u: Unit, cmd: BattleCommand) -> String:
 	var h: HeroState = u.hero
@@ -105,7 +102,7 @@ func _check_play(u: Unit, cmd: BattleCommand) -> String:
 			if card.sockets[i].required:
 				return "needs socket %d" % i
 			continue
-		ctx.area_bonus += card.sockets[i].bonus_area
+		ctx.area_bonus += card.sockets[i].bonus_area * card.sockets[i].steps(fills[i])
 	var targets: Array[Unit] = battle._cards._card_targets(u, card, cmd, ctx, _line_blot(u, card))
 	if not ctx.error.is_empty():
 		return ctx.error
@@ -174,15 +171,10 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 
 func _move_cost_text(md: MoveData) -> String:
 	var parts: PackedStringArray = PackedStringArray()
-	if not md.cost_elements.is_empty():
-		var names: PackedStringArray = PackedStringArray()
-		for el: StringName in md.cost_elements:
-			names.append(String(el).capitalize())
-		parts.append(" or ".join(names) + " face")
+	if md.cost_symbol != &"":
+		parts.append(String(md.cost_symbol).capitalize() + " face")
 	if md.cost_any_face:
 		parts.append("any face")
-	if md.cost_star and (not md.cost_elements.is_empty() or md.cost_any_face):
-		parts.append("a chosen Star")
 	var text: String = ", or ".join(parts)
 	var extra: PackedStringArray = PackedStringArray()
 	if md.gauge_cost > 0:
@@ -205,7 +197,7 @@ func _move_cost_text(md: MoveData) -> String:
 ## Motion face).
 func move_command(u: Unit, hex: Vector2i, face_uid: int = -1) -> BattleCommand:
 	if face_uid >= 0:
-		return BattleCommand.tap(battle.tick, u.id, face_uid, hex, Face.Kind.MOTION)
+		return BattleCommand.tap(battle.tick, u.id, face_uid, hex)
 	if u.hero.class_data.move != null:
 		return BattleCommand.move(battle.tick, u.id, hex)
 	return BattleCommand.step_to(battle.tick, u.id, hex)

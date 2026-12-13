@@ -12,26 +12,30 @@ monsters_only = true
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("1_x")
-kind = 29
+kind = 26
 requires_elements = Array[StringName]([&"milk", &"cheese"])
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
-kind = 1
-element = ""
-apply_face_element = true
+kind = 4
+apply_element = true
+ward_per_ward = 0
+spring_seconds = 0.0
+element = &"milk"
 
 [sub_resource type="Resource" id="Resource_4"]
 script = ExtResource("2_x")
-kind = 1
-element = ""
-apply_face_element = true
+kind = 4
+apply_element = true
+ward_per_ward = 0
+spring_seconds = 0.0
+element = &"cheese"
 
 [resource]
 script = ExtResource("3_x")
 id = &"ladle_lob"
 display_name = "Ladle Lob"
-description = "Throw stew at a unit within 3: 2 damage (an ally is not damaged). Up to two [E]: applies each element in socket order, so a primer then its detonator fires the combo. Milk or Cheese also butters the target's hex."
+description = "Throw stew at a unit within 3: 2 damage (an ally is not damaged). Up to two [Any]: applies each element in socket order, so a primer then its detonator fires the combo. Milk or Cheese also butters the target's hex."
 group = 0
 cooldown_seconds = 3.0
 target = 1

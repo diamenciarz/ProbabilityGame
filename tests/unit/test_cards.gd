@@ -6,12 +6,12 @@ const BF := preload("res://tests/helpers/battle_fixture.gd")
 const K := EffectData.Kind
 
 
-func _pips_socket(required: bool = false, min_pips: int = 0) -> SocketData:
+func _force_socket(required: bool = false, min_force: int = 0) -> SocketData:
 	var s: SocketData = SocketData.new()
-	s.kind = SocketData.Kind.PIPS
-	s.add_pips_to_damage = true
+	s.kind = SocketData.Kind.FORCE
+	s.damage_per_force = 2
 	s.required = required
-	s.min_pips = min_pips
+	s.min_force = min_force
 	return s
 
 
@@ -21,49 +21,68 @@ func _battle(cards: Array[CardData], monster_hp: int = 30) -> Battle:
 	return b
 
 
-func test_pips_socket_adds_the_face_value_and_spends_it() -> void:
-	var card: CardData = BF.card(&"jab", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(K.DAMAGE, 2)], [_pips_socket()])
+func test_force_socket_adds_per_force_and_spends_the_face() -> void:
+	var card: CardData = BF.card(&"jab", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(K.DAMAGE, 2)], [_force_socket()])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.monsters()[0]
-	b.give_face(u, Face.Kind.PIPS, 2)
-	b.give_face(u, Face.Kind.PIPS, 5)
+	BF.face(b, u, "force_1")
+	BF.face(b, u, "force_3")
 	BF.act(b, BattleCommand.play(0, u.id, &"jab", m.id))
-	assert_eq(m.hp, 30 - 7, "auto-fill takes the highest Pips")
+	assert_eq(m.hp, 30 - 2 - 6, "auto-fill takes the most Force: 2 damage per Force")
 	assert_eq(u.hero.tray.size(), 1)
-	assert_eq(u.hero.tray[0].pips, 2)
+	assert_eq(u.hero.tray[0].force(), 1)
 
 
-func test_star_fills_a_pips_socket_as_four() -> void:
-	var card: CardData = BF.card(&"jab", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(K.DAMAGE, 2)], [_pips_socket()])
+func test_rare_face_goes_in_the_rare_slot_not_a_force_socket() -> void:
+	var card: CardData = BF.card(&"jab", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(K.DAMAGE, 2)], [_force_socket()])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.STAR)
+	var hook: Face = BF.face(b, u, "hook_1")
+	BF.face(b, u, "force_2")
 	BF.act(b, BattleCommand.play(0, u.id, &"jab", b.monsters()[0].id))
-	assert_eq(b.monsters()[0].hp, 30 - 6)
+	assert_eq(b.monsters()[0].hp, 30 - 2 - 4, "the Force face fills the socket")
+	assert_false(u.hero.tray.has(hook), "the rare face was spent in the rare slot")
+
+
+func test_spring_socket_unlocks_the_slot_sooner() -> void:
+	var s: SocketData = SocketData.new()
+	s.kind = SocketData.Kind.SPRING
+	var card: CardData = BF.card(&"jab", CardData.Group.ARTS, 4.0, CardData.Target.UNIT, 2, [BF.effect(K.DAMAGE, 2)], [s])
+	var b: Battle = _battle([card], 100)
+	var u: Unit = b.heroes()[0]
+	BF.face(b, u, "spring_1")
+	BF.act(b, BattleCommand.play(0, u.id, &"jab", b.monsters()[0].id))
+	BF.advance_to(b, 200)
+	var ready: Array[int] = []
+	for e: BattleEvent in BF.events_of(b, BattleEvent.Type.COOLDOWN_READY):
+		if e.key == &"slot0":
+			ready.append(e.tick)
+	assert_eq(ready, [60], "4 s card, 2 s off for one Spring")
 
 
 func test_needs_socket_blocks_the_card_when_empty() -> void:
-	var card: CardData = BF.card(&"big", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(K.DAMAGE, 2)], [_pips_socket(true, 4)])
+	var card: CardData = BF.card(&"big", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(K.DAMAGE, 2)], [_force_socket(true, 2)])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.PIPS, 3)
+	BF.face(b, u, "force_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"big", b.monsters()[0].id))
 	assert_eq(b.monsters()[0].hp, 30)
 	assert_true(u.hero.hand.clocks[0].is_ready(), "a refused play costs no cooldown")
 	assert_false(b.can_play(u, card))
-	b.give_face(u, Face.Kind.PIPS, 4)
+	BF.face(b, u, "force_2")
 	assert_true(b.can_play(u, card))
 
 
-func test_essence_socket_applies_the_face_element() -> void:
+func test_socket_element_applies_with_any_face() -> void:
 	var s: SocketData = SocketData.new()
-	s.kind = SocketData.Kind.ESSENCE
-	s.apply_face_element = true
+	s.kind = SocketData.Kind.ANY
+	s.apply_element = true
+	s.element = &"rust"
 	var card: CardData = BF.card(&"flick", CardData.Group.ARTS, 2.5, CardData.Target.UNIT, 3, [BF.effect(K.DAMAGE, 2)], [s])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"rust")
+	BF.face(b, u, "ward_1")
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, u.id, &"flick", b.monsters()[0].id))
 	assert_true(b.monsters()[0].has_status(&"corroded"))
@@ -74,7 +93,7 @@ func test_shovel_from_data_pushes_and_takes_steam() -> void:
 	var b: Battle = BF.make([BF.hero_class([shovel])])
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(1, 0))
 	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"steam")
+	BF.face(b, u, "ward_1")
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, u.id, &"shovel", m.id))
 	assert_eq(m.hp, 28)
@@ -145,27 +164,31 @@ func test_hasten_cuts_a_dice_group_cooldown() -> void:
 	var card: CardData = BF.card(&"hasten", CardData.Group.ARTS, 3.0, CardData.Target.SELF, 0, [e])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
+	BF.roll(b, b.unit(u.id), &"class_dice")
 	BF.act(b, BattleCommand.play(0, u.id, &"hasten", u.id))
 	BF.advance_to(b, 92)
 	var ready: Array[int] = []
 	for ev: BattleEvent in BF.events_of(b, BattleEvent.Type.COOLDOWN_READY):
 		if ev.key == &"class_dice":
 			ready.append(ev.tick)
-	assert_eq(ready, [90], "5 s minus 2 s, from tick 0")
+	assert_eq(ready, [89], "5 s minus 2 s; a test roll lands before tick 0's clock step")
 
 
 func test_add_die_and_load_change_the_next_roll_only() -> void:
 	var add: EffectData = BF.effect(K.ADD_DIE)
 	add.group = &"class_dice"
-	add.die = BF.die(["6"])
+	add.die = BF.die(["force_3"])
 	var card: CardData = BF.card(&"add", CardData.Group.ARTS, 3.0, CardData.Target.SELF, 0, [add])
-	var b: Battle = _battle([card])
+	var cls: ClassData = BF.hero_class([card])
+	cls.class_dice = BF.dice_group([], 5.0)
+	var b: Battle = BF.make([cls])
+	b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var u: Unit = b.heroes()[0]
 	BF.act(b, BattleCommand.play(0, u.id, &"add", u.id))
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
-	assert_eq(u.hero.tray.size(), 3, "two class dice plus the added die")
-	assert_eq(u.hero.tray[2].pips, 6)
+	u.hero.group(&"class_dice").remaining = 0
+	BF.roll(b, b.unit(u.id), &"class_dice")
+	assert_eq(u.hero.tray.size(), 1, "the class group has no dice of its own here")
+	assert_eq(u.hero.tray[0].label(), "force_3")
 	assert_true(u.hero.group(&"class_dice").extra_dice.is_empty())
 
 
@@ -174,20 +197,20 @@ func test_flip_and_gift_from_data_card() -> void:
 	var b: Battle = BF.make([BF.hero_class([odds]), BF.hero_class()])
 	b.spawn_monster(BF.enemy(30), Vector2i(3, 3))
 	var u: Unit = b.heroes()[0]
-	var f: Face = b.give_face(u, Face.Kind.MOTION)
+	var f: Face = BF.face(b, u, "motion_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"adjust_the_odds", u.id))
-	assert_eq(f.kind, Face.Kind.WARD, "Flip swaps Motion and Ward")
+	assert_eq(f.label(), "ward_1", "Flip turns Motion into Ward")
 	var gift: EffectData = BF.effect(K.GIFT_FACE, 1)
 	var giver: CardData = BF.card(&"gift", CardData.Group.ARTS, 3.0, CardData.Target.ALLY_OR_SELF, 4, [gift])
 	var b2: Battle = BF.make([BF.hero_class([giver]), BF.hero_class()])
 	b2.spawn_monster(BF.enemy(30), Vector2i(3, 3))
 	var a: Unit = b2.heroes()[0]
 	var ally: Unit = b2.heroes()[1]
-	b2.give_face(a, Face.Kind.STAR)
+	BF.face(b2, a, "force_2")
 	BF.act(b2, BattleCommand.play(0, a.id, &"gift", ally.id))
 	assert_eq(a.hero.tray.size(), 0)
 	assert_eq(ally.hero.tray.size(), 1)
-	assert_eq(ally.hero.tray[0].kind, Face.Kind.STAR)
+	assert_eq(ally.hero.tray[0].label(), "force_2")
 
 
 func test_keepsake_returns_to_its_slot() -> void:
@@ -299,7 +322,7 @@ func test_open_the_sluice_pushes_damages_and_knocks_down() -> void:
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 10)
 	assert_eq(b.live_intents_of(walker).size(), 1)
-	b.give_face(u, Face.Kind.MOTION)
+	BF.face(b, u, "motion_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"open_the_sluice", -1, Vector2i.ZERO, 0))
 	assert_eq(swimmer.hex, Vector2i(4, 0), "pushed 2 with the Motion face")
 	assert_eq(walker.hex, Vector2i(3, 0))
@@ -321,11 +344,11 @@ func test_amend_the_clause_turns_the_intent_onto_a_monster() -> void:
 	assert_eq(u.hp, u.max_hp)
 	assert_eq(other.hp, 22, "3, +2 for the amended intent, +3 Enrage")
 	assert_eq(lamprey.enrage, 0, "Enrage is spent by that intent")
-	var stars: int = 0
+	var bright: int = 0
 	for f: Face in u.hero.tray:
-		if f.kind == Face.Kind.STAR:
-			stars += 1
-	assert_gte(stars, 1, "a Star for hitting a monster")
+		if f.force() >= 2:
+			bright += 1
+	assert_gte(bright, 1, "a force x2 face for hitting a monster")
 
 
 func test_amend_the_clause_turns_120_degrees_only_with_a_socket() -> void:
@@ -337,52 +360,38 @@ func test_amend_the_clause_turns_120_degrees_only_with_a_socket() -> void:
 		var u: Unit = b.heroes()[0]
 		BF.advance_to(b, 10)
 		if with_ink:
-			b.give_face(u, Face.Kind.ESSENCE, 0, &"ink")
+			BF.face(b, u, "force_1")
 		BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
 		assert_eq(lamprey.has_status(&"exposed"), with_ink)
 		BF.advance_to(b, b.bell_ticks + 1)
 		assert_eq(other.hp, 22 if with_ink else 30)
 
 
-func test_flip_takes_a_crack_first_and_collects_the_debt() -> void:
+func test_flip_mirrors_force_on_its_die() -> void:
 	var odds: CardData = load("res://data/cards/adjust_the_odds.tres") as CardData
 	var b: Battle = BF.make([BF.hero_class([odds])])
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 1)
-	var pips: Face = b.give_face(u, Face.Kind.PIPS, 2)
-	var crack: Face = b.give_face(u, Face.Kind.CRACK)
-	BF.act(b, BattleCommand.play(0, u.id, &"adjust_the_odds", u.id))
-	assert_eq(crack.kind, Face.Kind.STAR)
-	assert_eq(pips.pips, 2, "only one face flipped")
-	assert_eq(m.hp, 27, "debt collected: 3 damage")
+	var low: Face = BF.face(b, u, "force_1+hook_1")
+	low.die = BF.die(["force_1", "force_3"])
+	var play: BattleCommand = BattleCommand.play(0, u.id, &"adjust_the_odds", u.id)
+	play.face_uids = PackedInt32Array([-1, -1])  # leave the sockets empty: the face stays in the Tray
+	BF.act(b, play)
+	assert_eq(low.force(), 3, "n Force becomes lo + hi - n")
+	assert_eq(low.count(&"hook"), 1, "rares stay")
 
 
-func test_flip_takes_the_lowest_pips_and_leaves_essence() -> void:
-	var odds: CardData = load("res://data/cards/adjust_the_odds.tres") as CardData
-	var b: Battle = BF.make([BF.hero_class([odds])])
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
-	var u: Unit = b.heroes()[0]
-	BF.advance_to(b, 1)
-	var essence: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"ink")
-	var low: Face = b.give_face(u, Face.Kind.PIPS, 1)
-	BF.act(b, BattleCommand.play(0, u.id, &"adjust_the_odds", u.id))
-	assert_eq(low.pips, 6)
-	assert_eq(essence.kind, Face.Kind.ESSENCE)
-	assert_eq(m.hp, 30)
-
-
-func test_auto_fill_uses_a_star_only_when_nothing_else_fits() -> void:
-	var s: SocketData = SocketData.new()
-	s.kind = SocketData.Kind.PIPS
-	s.add_pips_to_damage = true
-	var card: CardData = BF.card(&"poke", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 3, [BF.effect(K.DAMAGE, 1)], [s])
+func test_auto_fill_prefers_a_face_that_also_carries_a_rare() -> void:
+	var s2: SocketData = SocketData.new()
+	s2.kind = SocketData.Kind.WARD
+	var card: CardData = BF.card(&"poke", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 3, [BF.effect(K.DAMAGE, 1)], [s2])
 	var b: Battle = BF.make([BF.hero_class([card])])
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 1)
-	var star: Face = b.give_face(u, Face.Kind.STAR)
-	b.give_face(u, Face.Kind.PIPS, 1)
+	var plain: Face = BF.face(b, u, "ward_1")
+	var hook: Face = BF.face(b, u, "ward_1+hook_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"poke", m.id))
-	assert_eq(m.hp, 28, "the Pips 1 face was used")
-	assert_true(u.hero.tray.has(star))
+	assert_false(u.hero.tray.has(hook), "the Ward socket takes the face that also carries hook")
+	assert_true(u.hero.tray.has(plain))

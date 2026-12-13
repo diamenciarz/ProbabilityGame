@@ -18,6 +18,18 @@ func _drawback(kind: DrawbackData.Kind, amount: int = 1) -> DrawbackData:
 	return d
 
 
+## The class whose deck or keepsakes hold `card`.
+func _class_of(card: CardData) -> ClassData:
+	for f: String in DirAccess.get_files_at("res://data/classes"):
+		if not f.ends_with(".tres"):
+			continue
+		var c: ClassData = load("res://data/classes/" + f) as ClassData
+		for k: CardData in c.deck + c.keepsakes:
+			if k != null and k.id == card.id:
+				return c
+	return null
+
+
 func _with(card: CardData, list: Array[DrawbackData]) -> CardData:
 	card.drawbacks = list
 	return card

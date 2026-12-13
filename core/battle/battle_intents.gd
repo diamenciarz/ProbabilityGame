@@ -391,11 +391,11 @@ func _resolve_intent(it: Intent) -> void:
 			dmg += battle.rules.loud_bell_summon_damage
 		if v.team == Unit.Team.MONSTERS:
 			dmg += it.bonus_vs_monsters
-			if it.reward_stars > 0 and it.redirected_by >= 0:
+			if it.reward_faces > 0 and it.redirected_by >= 0:
 				var rh: Unit = battle.unit(it.redirected_by)
 				if rh != null and rh.hero != null and rh.alive:
-					battle._dice._add_stars(rh, it.reward_stars)
-				it.reward_stars = 0
+					battle._dice.add_force_faces(rh, it.reward_faces, 2)
+				it.reward_faces = 0
 			if it.self_hit_percent > 0 and v == owner:
 				dmg = dmg * it.self_hit_percent / 100
 		var lost: int = battle._deal_damage(owner, v, dmg, credit, false, it.data.id)

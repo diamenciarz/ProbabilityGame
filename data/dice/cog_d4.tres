@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="DiceData" format=3]
-
-[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_jpg5f"]
-
-[resource]
-script = ExtResource("1_jpg5f")
-id = &"cog_d4"
-display_name = "Cog d4"
-faces = PackedStringArray("1", "2", "motion", "ward")

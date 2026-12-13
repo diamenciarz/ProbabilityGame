@@ -6,5 +6,5 @@
 script = ExtResource("1_die")
 id = &"fork"
 display_name = "Fork"
-symbol_faces = Array[Dictionary]([{"force": 1}, {"force": 2}, {"motion": 1}, {"ward": 1}, {"force": 1, "fork": 1}, {"blank": 1}])
+faces = Array[Dictionary]([{"force": 1}, {"force": 2}, {"motion": 1}, {"ward": 1}, {"force": 1, "fork": 1}, {"blank": 1}])
 material = &"brass"

@@ -186,7 +186,7 @@ func test_ward_then_rind_absorb_damage() -> void:
 	b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 6)), Vector2i(1, 0))
 	var hero: Unit = b.heroes()[0]
 	BF.advance_to(b, b.bell_ticks - 10)
-	var w: Face = b.give_face(hero, Face.Kind.WARD)
+	var w: Face = BF.face(b, hero, "ward_1")
 	BF.act(b, BattleCommand.tap(0, hero.id, w.uid))
 	hero.rind = 3
 	BF.advance_to(b, b.bell_ticks + 1)

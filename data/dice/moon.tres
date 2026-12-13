@@ -6,5 +6,5 @@
 script = ExtResource("1_die")
 id = &"moon"
 display_name = "Moon"
-symbol_faces = Array[Dictionary]([{"force": 1}, {"force": 2}, {"motion": 1}, {"motion": 1}, {"ward": 1}, {"ward": 1}])
+faces = Array[Dictionary]([{"force": 1}, {"force": 2}, {"motion": 1}, {"motion": 1}, {"ward": 1}, {"ward": 1}])
 material = &"moonstone"

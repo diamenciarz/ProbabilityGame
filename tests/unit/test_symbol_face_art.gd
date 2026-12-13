@@ -26,7 +26,7 @@ func _data_dice() -> Array[DiceData]:
 		var name: String = file.trim_suffix(".remap")
 		if name.ends_with(".tres"):
 			var die: DiceData = load(DICE_DIR + name) as DiceData
-			if die != null and not die.symbol_faces.is_empty():
+			if die != null and not die.faces.is_empty():
 				out.append(die)
 	return out
 
@@ -35,7 +35,7 @@ func test_every_data_die_face_has_art() -> void:
 	var dice: Array[DiceData] = _data_dice()
 	assert_gt(dice.size(), 0, "symbol dice in data/dice")
 	for die: DiceData in dice:
-		for face: Dictionary in die.symbol_faces:
+		for face: Dictionary in die.faces:
 			_assert_face_art(face, String(die.id))
 
 
@@ -45,7 +45,7 @@ func test_every_starter_bag_face_has_art() -> void:
 	if cfg == null or cfg.starter_bag == null:
 		return
 	for die: DiceData in cfg.starter_bag.dice:
-		for face: Dictionary in die.symbol_faces:
+		for face: Dictionary in die.faces:
 			_assert_face_art(face, "starter bag")
 
 
@@ -60,7 +60,7 @@ func test_every_generated_face_has_art() -> void:
 			var gen: BagGenerator = BagGenerator.new(cfg, SimRng.new(score * 1000 + s))
 			var bag: BagData = gen.generate(score, "test", s)
 			for die: DiceData in bag.dice:
-				for face: Dictionary in die.symbol_faces:
+				for face: Dictionary in die.faces:
 					var name: String = AssetLookup.symbol_face_file(face)
 					if not seen.has(name):
 						seen[name] = true

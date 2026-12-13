@@ -39,9 +39,9 @@ func test_each_bell_cuts_one_second_from_the_satchel_only() -> void:
 	var hero: Unit = b.heroes()[0]
 	var other: Unit = b.heroes()[1]
 	assert_eq(hero.hero.class_data.id, &"bellringer")
-	BF.act(b, BattleCommand.roll(0, hero.id, &"satchel"))
-	BF.act(b, BattleCommand.roll(0, other.id, &"satchel"))
-	BF.act(b, BattleCommand.roll(0, hero.id, &"class_dice"))
+	BF.roll(b, b.unit(hero.id), &"satchel")
+	BF.roll(b, b.unit(other.id), &"satchel")
+	BF.roll(b, b.unit(hero.id), &"class_dice")
 	_spend_tray(b, hero)
 	_spend_tray(b, other)
 	var hand: GroupState = hero.hero.hand.clocks[0]
@@ -120,7 +120,7 @@ func test_the_cut_is_the_class_value() -> void:
 	var b: Battle = _fight([c])
 	BF.advance_to(b, b.bell_ticks - 30)
 	var u: Unit = b.heroes()[0]
-	BF.act(b, BattleCommand.roll(0, u.id, &"satchel"))
+	BF.roll(b, b.unit(u.id), &"satchel")
 	_spend_tray(b, u)
 	BF.advance_to(b, b.bell_ticks)
 	var before: int = u.hero.group(&"satchel").remaining

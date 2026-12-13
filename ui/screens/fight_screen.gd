@@ -106,6 +106,7 @@ func build() -> void:
 	hud.build(session.battle, session.hero(), app.codex)
 	hud.slot_pressed.connect(press_slot)
 	hud.roll_pressed.connect(press_roll)
+	hud.presentation_sfx.connect(play_sfx)
 	hud.move_pressed.connect(func() -> void: press_move())
 	hud.face_pressed.connect(press_face)
 	for i: int in SFX_VOICES:
@@ -252,16 +253,18 @@ func _window_focused() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _accepts_input() or not event.is_pressed() or event.is_echo():
 		return
+	var groups: Array[StringName] = session.hero().hero.dice_group_ids()
+	for i: int in mini(groups.size(), UiInput.DICE_HOTKEY_COUNT):
+		if event.is_action_pressed(UiInput.dice_action(i)):
+			press_roll(groups[i])
+			get_viewport().set_input_as_handled()
+			return
 	for i: int in hud.slots.size():
-		if event.is_action_pressed(StringName("hand_slot_%d" % (i + 1))):
+		if event.is_action_pressed(UiInput.hand_action(i)):
 			press_slot(i)
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed(&"roll_class_dice"):
-		press_roll(&"class_dice")
-	elif event.is_action_pressed(&"roll_satchel"):
-		press_roll(&"satchel")
-	elif event.is_action_pressed(&"step"):
+	if event.is_action_pressed(&"step"):
 		press_move()
 	else:
 		return
@@ -353,7 +356,7 @@ func _set_mode(m: Mode) -> void:
 	match m:
 		Mode.IDLE:
 			board.clear_highlights()
-			hud.say("Play a card (1-%d), roll dice (Q, E) or Move (Shift)." % hud.slots.size())
+			hud.say("Play a card (%s), roll dice (%s) or Move (Shift)." % [hud.card_key_list(), hud.dice_key_list()])
 		Mode.CARD:
 			var card: CardData = session.hero().hero.hand.slots[selected_slot]
 			var t: CardTargeting = session.battle.card_targeting(session.hero(), selected_slot)
@@ -440,7 +443,7 @@ func _explain(reason: String, card: CardData = null) -> void:
 			kind = "a " + _socket_name(card.sockets[i])
 		elif card == null and u.hero.class_data.move != null and i < u.hero.class_data.move.sockets.size():
 			kind = "a " + _socket_name(u.hero.class_data.move.sockets[i])
-		text = "Needs %s face in the Tray. Roll your dice (Q, E)." % kind
+		text = "Needs %s face in the Tray. Roll your dice (%s)." % [kind, hud.dice_key_list()]
 	else:
 		match reason:
 			"empty slot":
@@ -571,9 +574,12 @@ func _on_event(e: BattleEvent) -> void:
 			board.volley_badge(e.target, e.detail.to_int(), e.amount)
 			play_sfx("volley_x3" if e.detail.to_int() >= 3 else "volley_x2")
 		T.DICE_ROLLED:
-			play_sfx("dice_roll")
-		T.FACE_ADDED:
 			if e.actor == hero:
+				hud.start_roll(e.key, e.detail.split(","))
+			else:
+				play_sfx("dice_tumble")
+		T.FACE_ADDED:
+			if e.actor != hero:
 				play_sfx("dice_land")
 		T.MOVED:
 			board.vfx("step_dust", FightPalette.hex_center(e.hex))

@@ -846,9 +846,9 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/vfx/textures/streak.svg` | SVG particle texture | 64 × 12 | centre | Used by the VFX scenes |
 | `res://assets/sfx/bell_toll.wav` | WAV, 2.60 s | - | - | Every Bell (4 s) |
 | `res://assets/sfx/card_play.wav` | WAV, 0.35 s | - | - | Hero plays a card |
-| `res://assets/sfx/dice_land.wav` | WAV, 0.40 s | - | - | Rolled faces land in the Tray |
-| `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | Dice group rolled (older HUD) |
-| `res://assets/sfx/dice_tumble.wav` | WAV, 0.62 s | - | - | Dice tumble on the table, for a die without its own material sound (0.5 s) |
+| `res://assets/sfx/dice_land.wav` | WAV, 0.40 s | - | - | A tray's tumble ends, and another hero's faces as they are added. Also the fallback when a die has no material landing sound. |
+| `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | On disk. The table HUD plays `dice_tumble` and `dice_land`. |
+| `res://assets/sfx/dice_tumble.wav` | WAV, 0.62 s | - | - | Dice tumble on the table (0.5 s). The table HUD plays this; a die without its own material sound uses it too. |
 | `res://assets/sfx/dread_impact.wav` | WAV, 1.20 s | - | - | Dread intent resolves |
 | `res://assets/sfx/dread_warn.wav` | WAV, 1.10 s | - | - | Dread intent declared, and again in its last 1 s (low drum) |
 | `res://assets/sfx/enemy_death.wav` | WAV, 0.80 s | - | - | Enemy dies |
@@ -888,7 +888,7 @@ The fight screen looks every file up by path through `AssetLookup` (`ui/fight/as
 | `CARD_PLAYED` | `vfx/card_play_flash.tscn`, `sfx/card_play.wav` |
 | `CARD_DRAWN` (after the opening hand) | `ui/hud/draw_pop_burst.svg` on the slot, `sfx/slot_draw_pop.wav` |
 | `VOLLEY` | `ui/hud/volley_badge_x2.svg` or `volley_badge_x3.svg` over the shared target; `sfx/volley_x2.wav` or `volley_x3.wav` |
-| `DICE_ROLLED`, `FACE_ADDED` | `sfx/dice_roll.wav`, `sfx/dice_land.wav` |
+| `DICE_ROLLED` (your hero) | The table tray tumbles (`sfx/dice_tumble.wav`, skipped if the file is missing) and lands on the event's faces; `sfx/dice_land.wav` when the tumble ends. Another hero's roll plays `dice_tumble` at once and `dice_land` as each face is added. |
 | `MOVED` (Step, tapped Motion) | `vfx/step_dust.tscn` |
 | `CLASS_MOVE` | `vfx/butter_glide.tscn` on each hex of a Butter Glide; `vfx/dash_trail.tscn` for any other class Move |
 | `SKIDDED`, `BUMPED` | `vfx/enemy_skid.tscn`, `vfx/skid_collision.tscn` |

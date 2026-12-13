@@ -324,6 +324,8 @@ Every intent shows: its hexes, damage number, push arrow if any, an **order numb
 
 Each monster has **at most one live intent**. A monster with a live intent (including one delayed by Lulled) neither moves nor declares; it moves and declares again at the first Bell after that intent resolves or is cancelled. A summon declares its first intent as soon as it is placed, and from then on at step 7 like monsters.
 
+Which intent a monster declares is chosen by its **routines** (section 6.6): short, fixed sequences of intents on consecutive Bells that players can learn. A routine never adds a second live intent; it only decides what the next one will be.
+
 ### 6.2 Resolution
 
 - An intent hits **whatever is in its hexes when it resolves**: heroes, summons, objects, buildings and other monsters alike. Monster-on-monster damage is full damage.
@@ -354,6 +356,54 @@ Some monsters punish blind hits. Each guard has its own icon over the monster, s
 
 - **Riposte** (crossed blades): a monster that takes Riposte declares it at step 7 instead of an intent, and it lasts until the next Bell. Every hero card or Move that hits it is parried: the monster takes no damage and no status, and the hero who played the card takes 2 damage. Pushes, pulls, Bumps, the canal and other monsters' intents still hurt it normally, so the answer is to move it, turn another monster's attack onto it, or hit something else. Drowned Citizens take Riposte when no hero is in their reach; the Bell-Jar Abbess takes it at the Bell after her Snap resolves.
 - **Barnacle N** (a shell with a number): the shell absorbs damage before Ward and HP. Each hit that the shell absorbs entirely reflects 1 damage to the hitter. A single hit that deals 4 or more damage (after Pips, Exposed, Volley and Duet), any push or pull that moves the monster, or any Bump or skid collision breaks the whole shell at once, and that hit's damage goes to Ward and HP in full. A broken shell does not grow back. Lampreys have Barnacle 3, Dredgers Barnacle 4.
+
+### 6.6 Routines
+
+Monsters fight in **routines**: an ordered sequence of 2 to 4 **steps** on consecutive Bells, such as a slam, then a leap, then a throw. Each step is one intent, declared and telegraphed exactly as in section 6.1. A player who has met a routine two or three times knows what comes after the step on screen, and can save a Move, hold an Answer or line up a Turnabout for it before it is even declared. Every monster's routines are listed in the [monster roster](monsters.md).
+
+**Shape of a routine**
+
+- **Steps:** 2 to 4. Step 1 is declared at step 7 of the Bell the routine starts. Each later step is declared at step 7 of the Bell on which the previous step resolved, so a routine of Standard steps lands one step per Bell. A Slow step takes two Bells and a Snap step one, as usual (a Snap step resolves on the half-Bell, and the next step is declared at the following Bell).
+- **Kinds of step:** an **attack** (any intent: aimed, marked, Slow, Snap, Dread, push, pull or leap); a **guard** (the monster declares Riposte instead of an intent, section 6.5); or a **quiet step**, an intent with no hexes. A quiet step is either a **wind-up** (the monster gathers itself; it shows the routine's tell again) or **Winded** (the monster is spent and becomes Exposed: the next hit on it deals +3). A quiet step is still the monster's one live intent, so the monster neither moves nor declares during it.
+- **Leap:** an attack step can carry the monster with it. When a leap resolves, its hexes are hit first, then the monster lands on the leap's centre hex, or the nearest free hex beside it if that hex is occupied. Until then the monster stays where it is, and the telegraph draws a dotted arc from the monster to its landing hex.
+- **Targets:** each step picks its target afresh from where the monster stands when the step is declared, by the monster's normal targeting. A step marked **same target** keeps the hero that step 1 chose (or the nearest hero, if that one is Downed or a Ghost). A step marked **same facing** keeps the facing of the step before it, including any rotation a hero gave it. A step marked **same hexes** reuses the previous step's marked hexes or centre, wherever the heroes have gone since. Before each step the monster moves as usual at step 7, unless the step is **rooted**: then it declares from where it stands.
+- **One payoff:** each routine has one payoff step, its most dangerous or most exploitable one. The payoff is never step 1. A routine has at most one Dread step and at most one Snap step, and the Snap limit (section 16.1) still applies.
+
+**Choosing a routine**
+
+- Each monster has **2 to 4 routines**. A boss has its own set in each phase.
+- When a monster has no routine running, at step 7 it moves as usual and then starts a routine. It chooses among the routines whose **conditions** hold, at random by **weight** (the simulation uses the fight's seeded random stream).
+- Conditions are simple and readable from the board: a hero within N hexes, or none within N; the monster's HP above or below a share of its maximum; at least N other monsters within R hexes; the monster's own status stacks (a Brinebloat's Proving). A routine marked **no repeat** is not chosen twice in a row unless it is the only one whose conditions hold.
+- If no routine's conditions hold, the monster starts its first listed routine, which always has no conditions.
+- A monster whose guard is "Riposte when no hero is in reach" checks that only when it would start a routine; mid-routine steps are declared whatever the reach.
+- **Bosses** do not choose at random: each phase plays its routines in a fixed order and starts with its opening routine at the phase break. The boss bar shows the routine's name as it starts.
+
+**The opening tell**
+
+When a routine starts, the monster plays that routine's **tell**: a held pose of about 0.6 s and a short sound, positioned at the monster, at the moment step 1 is declared. Each routine of one monster has a different pose silhouette and a different sound, so it can be recognised without reading anything. With subtitles on, the tell is captioned ("Lamprey coils"). Only the current step is telegraphed; the tell is the only hint of what follows.
+
+The order badge carries **step pips**: one pip per step of the routine, the current one filled. Pips say how long the routine is and how far it has gone, not what the next step is.
+
+**Interruptions**
+
+| Event | What happens to the routine |
+|---|---|
+| The monster dies | The live step is cancelled and the routine ends. |
+| The live step is cancelled (an Answer that cancels, or a **knockdown**: a unit that is not Canal-born pushed far enough by a card that knocks down, such as Open the Sluice) | The routine is **broken**: it ends, and no later step is declared. The monster moves and starts a new routine at the next Bell, with its tell. A broken routine counts as its last routine for no repeat. |
+| **Lulled** | The live step resolves one Bell later, as section 6.2 says, and every later step moves one Bell later with it. Nothing is skipped and the order does not change. A step pip shows a milk drop while it is delayed. Each step can be delayed by Lulled once. |
+| Pushed, pulled, skidding, rotated or Blotted | The routine continues. An aimed step moves and turns with the monster as usual. The next step is declared from the monster's new hex; a same-facing step inherits the new facing. |
+| The step's target is Downed or becomes a Ghost before the next step | The next step picks a new target, unless it is a same-hexes step. |
+| A Dread step finds no hero in range who is free of Dread | It declares the step's fallback intent instead, and the routine continues. |
+| A step would break the attention cap on some hero (section 11) | The monster takes its best target that breaks no cap. If there is none, the step waits: the monster moves at step 7 and declares nothing that Bell. A routine that has waited 2 Bells in a row ends. |
+| A boss crosses a phase notch | The live step is cancelled, the routine ends, and the new phase's opening routine starts at once. |
+
+**What routines are for**
+
+- **Knowledge is an edge, never a requirement.** Every step keeps its full telegraph and its normal warning. A player who has never seen a routine is no worse off than against a monster that picks intents one at a time; a player who knows it can act a Bell early.
+- **Dodge timing.** Payoffs are built to punish the obvious dodge: a ring around the hexes a Dread flower forces you to (Backwash), a hit on the safe centre that a ring left open (Hush), a lunge along the line a leap came in on. The right answer is to dodge differently, or to dodge at the last moment.
+- **Friendly fire.** Leaps land among the party and pulls drag heroes together, so area cards aimed at the monster catch allies, and throws and pushes send heroes into each other (Bumps). Knowing the next step tells the party when to spread out.
+- **Turnabouts.** Same-facing and same-hexes steps stay put while monsters move, so a party that knows the next step can push other monsters into it.
+- **Openings.** Winded steps and guard steps reward a party that holds its Volley for the right Bell and punish one that fires everything on ready.
 
 ## 7. Friendly fire
 
@@ -392,7 +442,7 @@ The Kitchen Witch's butter (Butter Glide, and Ladle Lob fed Milk or Cheese) lies
 
 ### 9.1 Reference monsters
 
-Used for tuning card numbers. Full roster lives in a later monster document.
+Used for tuning card numbers. The intent listed is each monster's basic attack; the full roster with every routine (section 6.6) is in the [monster roster](monsters.md).
 
 | Monster | HP | Threat | Intent |
 |---|---|---|---|
@@ -635,6 +685,11 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Dread per hero | at most 1 live at a time |
 | Bot aim time (for coverage maths) | 1.0 s |
 | Moves | per class, section 16.9 (cooldown 2.5 to 4.0 s plus a cost) |
+| Routine length | 2 to 4 steps; fodder 2, soldiers 2 to 3, elites 3 to 4, bosses 3 to 4 per routine |
+| Routines per monster | 2 to 4 (per phase for a boss); the first has no conditions |
+| Routine tell | pose held 0.6 s, plus a sound, when step 1 is declared |
+| Routine wait limit | a routine whose next step has waited 2 Bells in a row for the attention cap ends |
+| Winded | quiet step; the monster becomes Exposed (next hit on it +3, lasts 2 Bells) |
 
 ### 16.2 Dice
 
@@ -832,7 +887,7 @@ Three sample tiers for simulation. Move is hexes per Bell, taken at step 7 befor
 
 Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line of 2, 6 damage; Riposte when no hero is in reach) and Choir Singer (Canal-born, 10 HP, threat 3, move 1, marked 3-hex cluster within 4, 4 damage). Night 1 uses the Brinebloat (Canal-born, 6 HP, threat 1, move 1, aimed adjacent hex, 2 damage, spawns with Proving 2), the Toll-Taker (not Canal-born, 8 HP, threat 2, move 1, aimed line of 4, 4 damage, push 1) and its boss, Old Gloam (90 HP at 1 player, scaled like an elite, three phases). Their data is in `data/enemies/`, and the tides and phase rules are in [the First Night](../campaign/first-night.md#3-the-night-1-arc).
 
-**Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes. When two placements cover the same number, the one that covers more building hexes wins, then the one that takes fewer steps. A placement that covers no hero is not used just to hit a building. Elites use Snap when a hero is adjacent and Snap is available.
+**Simulation targeting:** each monster moves towards and targets the hero it can hit with the lowest current HP; if it can hit none, it moves towards the nearest hero. Marked intents pick the placement covering the most heroes. When two placements cover the same number, the one that covers more building hexes wins, then the one that takes fewer steps. A placement that covers no hero is not used just to hit a building. Elites and bosses Snap only as a step of a routine. Monsters choose routines by weight from the fight's seeded random stream (section 6.6); within a routine, each step targets by these rules unless it is marked same target, same facing or same hexes.
 
 **Standard simulation encounter** (23 threat, 1 player): 7 Spawnlings, 3 Drowned Citizens, 1 Lamprey, 1 Dredger, 1 Choir Singer: 102 HP plus 7 shell, 109 in total. Larger parties scale the same mix by the threat multiplier, with Bell-Jar Abbesses added as in section 11 (each replacing 6 threat of the mix). 35% of the threat is present at Bell 0; the rest surfaces evenly over Bells 1 to 12, subject to the board's monster cap. Each standard arena defends a line of 3 building hexes on the rim behind the hero spawns.
 

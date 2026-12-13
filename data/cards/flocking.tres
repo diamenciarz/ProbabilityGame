@@ -7,7 +7,9 @@
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"rust"
 rite_status_override = ExtResource("2_x")
 
@@ -15,7 +17,7 @@ rite_status_override = ExtResource("2_x")
 script = ExtResource("3_x")
 id = &"flocking"
 display_name = "Flocking"
-description = "3 Bells: lambs adjacent to another lamb take no Bump damage and nibble for 2. [E:Rust]: nibbles apply Corroded 2."
+description = "3 Bells: lambs adjacent to another lamb take no Bump damage and nibble for 2. [Any] Rust: nibbles apply Corroded 2."
 group = 1
 cooldown_seconds = 11.0
 target = 0

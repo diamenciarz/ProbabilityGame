@@ -29,7 +29,7 @@ func test_two_peers_scripted_fight_hashes_match() -> void:
 	var hero_id: int = host_battle.heroes()[0].id
 	var monster_id: int = host_battle.monsters()[0].id
 	assert_eq(client_battle.monsters()[0].id, monster_id)
-	host.submit(BattleCommand.roll(0, hero_id, &"class_dice"))
+	host.submit(BattleCommand.play(0, hero_id, &"strike", monster_id))
 	client.submit(BattleCommand.play(0, hero_id, &"strike", monster_id))
 	client.submit(BattleCommand.step_to(0, hero_id, Vector2i(-1, 0)))
 	assert_true(await _until_seconds(func() -> bool: return host.queued_count() >= 3, 3.0), "commands queued on the host")

@@ -19,7 +19,7 @@ func test_landed_faces_match_the_sim_and_are_readable_at_once() -> void:
 	var hud: FightHud = built[0]
 	var battle: Battle = built[1]
 	var hero: Unit = battle.heroes()[0]
-	BF.act(battle, BattleCommand.roll(battle.tick, hero.id, &"class_dice"))
+	BF.roll(battle, battle.unit(hero.id), &"class_dice")
 	var ev: BattleEvent = BF.last_of(battle, BattleEvent.Type.DICE_ROLLED)
 	assert_not_null(ev)
 	assert_eq(ev.key, &"class_dice")
@@ -60,7 +60,7 @@ func test_tumble_does_not_change_rng_or_state() -> void:
 	var hud: FightHud = built[0]
 	var battle: Battle = built[1]
 	var hero: Unit = battle.heroes()[0]
-	BF.act(battle, BattleCommand.roll(battle.tick, hero.id, &"satchel"))
+	BF.roll(battle, battle.unit(hero.id), &"satchel")
 	var ev: BattleEvent = BF.last_of(battle, BattleEvent.Type.DICE_ROLLED)
 	var state: int = battle.rng.get_state()
 	var hash: String = BattleStateHash.of(battle)

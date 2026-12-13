@@ -402,7 +402,7 @@ func _summon_death_face(dead: Unit) -> void:
 		return
 	var left: int = s.on_death_faces
 	while left > 0:
-		battle.give_face(owner, s.on_death_face)
+		battle.give_face(owner, {s.on_death_symbol: 1})
 		left -= 1
 
 
@@ -600,6 +600,19 @@ func _parry(hero_u: Unit, target: Unit, cause: StringName) -> void:
 		hero_u.hero.guard_damage_taken += lost
 
 
+## A monster in Riposte or with a Barnacle shell left.
+func is_guarded(m: Unit) -> bool:
+	return m.riposte != null or m.shell > 0
+
+
+## Pick (the Skeleton Key): `m` drops its Riposte and its Barnacle shell.
+func pick_guards(m: Unit) -> void:
+	if m.riposte != null:
+		m.riposte = null
+		battle._emit(battle.T.RIPOSTE_ENDED, m.id, -1, 0, &"key")
+	_break_shell(m, &"key")
+
+
 ## A push, pull, Bump or skid collision breaks the whole Barnacle shell.
 func _break_shell(u: Unit, cause: StringName) -> void:
 	if u == null or u.shell <= 0:
@@ -630,7 +643,7 @@ func _shell_hit(source: Unit, target: Unit, dmg: int, cause: StringName) -> int:
 	return dmg - absorbed
 
 
-## A monster hit another monster: every active hero gains `turnabout_stars`
+## A monster hit another monster: every active hero gains `turnabout_force`
 ## Stars, clamped so a hero gains at most `turnabout_max_per_bell` Turnabout
 ## Stars in one Bell.
 func _turnabout() -> void:
@@ -643,12 +656,7 @@ func _grant_turnabout(hero: Unit) -> void:
 	var room: int = battle.rules.turnabout_max_per_bell - hero.hero.turnabout_this_bell
 	if room <= 0:
 		return
-	var grant: int = mini(battle.rules.turnabout_stars, room)
-	if grant <= 0:
-		return
+	var grant: int = mini(1, room)
 	hero.hero.turnabout_this_bell += grant
 	battle._emit(battle.T.TURNABOUT, -1, hero.id, grant)
-	var e: EffectData = EffectData.new()
-	e.kind = EffectData.Kind.ADD_STARS
-	e.amount = grant
-	EffectRegistry.apply(battle, e, hero, hero, null)
+	battle._dice.add_force_faces(hero, grant, battle.rules.turnabout_force)

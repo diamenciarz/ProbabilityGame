@@ -50,19 +50,25 @@ monsters_only = true
 
 [sub_resource type="Resource" id="Resource_8"]
 script = ExtResource("2_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"milk"
 required = true
 
 [sub_resource type="Resource" id="Resource_9"]
 script = ExtResource("2_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"cheese"
 required = true
 
 [sub_resource type="Resource" id="Resource_10"]
 script = ExtResource("2_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"ferment"
 required = true
 
@@ -70,7 +76,7 @@ required = true
 script = ExtResource("3_x")
 id = &"three_course_supper"
 display_name = "Three-Course Supper"
-description = "Needs [E:Milk], [E:Cheese], [E:Ferment]. Allies within 2 heal 4 and gain Rind 3; monsters within 2 take 4 damage, are Curdled and gain 2 Proving."
+description = "Needs three [Any] faces. Allies within 2 heal 4 and gain Rind 3; monsters within 2 take 4 damage, are Curdled and gain 2 Proving."
 group = 2
 cooldown_seconds = 14.0
 target = 4

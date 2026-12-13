@@ -51,14 +51,6 @@ func _underwriter(faces: Array[String]) -> Battle:
 	return b
 
 
-func _cracks(u: Unit) -> int:
-	var n: int = 0
-	for face: Face in u.hero.tray:
-		if face.kind == Face.Kind.CRACK:
-			n += 1
-	return n
-
-
 func test_notary_gains_ward_on_redirect_and_heals_when_it_resolves() -> void:
 	var shipped: ClassData = load("res://data/classes/notary_of_the_deep.tres") as ClassData
 	assert_eq(shipped.max_hp, 22, "Notary HP")
@@ -79,40 +71,11 @@ func test_notary_gains_ward_on_redirect_and_heals_when_it_resolves() -> void:
 	assert_eq(u.ward, 0, "Ward ends at that Bell")
 
 
-func test_underwriter_bad_debt_keeps_the_crack_and_adds_cooldown() -> void:
+func test_underwriter_trait_is_interest() -> void:
 	var shipped: ClassData = load("res://data/classes/underwriter.tres") as ClassData
-	assert_true(shipped.crack_debt)
-	assert_true(shipped.crack_debt_time)
-	assert_false(shipped.crack_debt_hp)
-	var b: Battle = _underwriter(["crack"])
-	var u: Unit = b.heroes()[0]
-	var hp: int = u.hp
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
-	assert_eq(_rejected(b), "")
-	assert_eq(u.hp, hp, "the Crack deals no HP")
-	assert_eq(BF.events_of(b, BattleEvent.Type.BACKLASH).size(), 0)
-	assert_eq(_cracks(u), 1, "the Crack stays in the Tray")
-	var started: BattleEvent = BF.last_of(b, BattleEvent.Type.COOLDOWN_STARTED)
-	var base: int = b.rules.seconds_to_ticks(5.0)
-	var penalty: int = b.rules.seconds_to_ticks(b.rules.backlash_cooldown_seconds)
-	assert_eq(started.key, &"class_dice")
-	assert_eq(started.amount, base, "5 s class cooldown")
-	assert_eq(u.hero.group(&"class_dice").remaining, (base + penalty) * GroupState.SCALE, "+1 s")
-
-
-func test_bad_debt_charges_no_hp_and_interest_per_crack() -> void:
-	var shipped: ClassData = load("res://data/classes/underwriter.tres") as ClassData
-	assert_eq(shipped.crack_interest_self, 1)
-	var b: Battle = _underwriter(["crack", "crack"])
-	var u: Unit = b.heroes()[0]
-	var hp: int = u.hp
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
-	assert_eq(u.hp, hp, "two Cracks still deal no HP Backlash")
-	assert_eq(_cracks(u), 2)
-	b.give_face(u, Face.Kind.STAR)
-	BF.advance_to(b, b.next_bell_tick + 1)
-	assert_eq(u.hp, hp - 2, "1 HP per Crack in the Tray; the Star is free")
-	assert_eq(_cracks(u), 2, "interest leaves the Cracks in the Tray")
+	assert_true(shipped.blank_interest, "Interest: a rerolled Blank lands +1 of its first symbol")
+	var b: Battle = _underwriter(["force_1"])
+	assert_true(b.heroes()[0].hero.class_data.blank_interest, "the trait stays on the class")
 
 
 func test_knell_fades_one_bell_after_the_last_toll() -> void:

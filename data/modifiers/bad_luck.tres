@@ -8,4 +8,4 @@ id = &"bad_luck"
 display_name = "Bad Luck"
 kind = 2
 reward_percent = 25
-blanks_are_cracks = true
+last_face_blank = true

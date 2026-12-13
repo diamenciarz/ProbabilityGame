@@ -67,13 +67,13 @@ func test_steam_dash() -> void:
 	# Boiler below 2: 2 HP instead, which feeds the Boiler.
 	u.hero.gauge = 1
 	_ready_move(b)
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"steam")
+	BF.face(b, u, "force_1")
 	_move(b, Vector2i(0, 0))
 	assert_eq(u.hex, Vector2i(0, 0))
 	assert_eq(u.hp, u.max_hp - 2, "2 HP")
 	assert_eq(u.hero.gauge, 3, "the lost HP feeds the Boiler")
 	assert_eq(m.hp, 26)
-	assert_eq(m.stacks(&"pressure"), 3, "[E:Steam]: +1 Pressure")
+	assert_eq(m.stacks(&"pressure"), 3, "a face in the Steam socket: +1 Pressure")
 
 
 func test_wick_jump() -> void:
@@ -89,10 +89,10 @@ func test_wick_jump() -> void:
 	assert_eq(lamp.hp, 2, "the lamp loses 2 HP")
 	assert_eq(u.hp, u.max_hp, "no Recoil with a lamp")
 	_ready_move(b)
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"gaslight")
+	BF.face(b, u, "ward_1")
 	_move(b, Vector2i(2, 1))
 	assert_eq(u.hex, Vector2i(2, 1))
-	assert_eq(lamp.hp, 2, "[E:Gaslight]: the lamp loses nothing")
+	assert_eq(lamp.hp, 2, "[W]: the lamp loses nothing")
 	# With no lamp within 6: 1 hex and Recoil 1.
 	lamp.hp = 1
 	_ready_move(b)
@@ -137,16 +137,16 @@ func test_substitution() -> void:
 	var u: Unit = b.heroes()[0]
 	var near: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	b.spawn_monster(BF.enemy(30), Vector2i(0, 3))
-	var ink: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"ink")
+	var ink: Face = BF.face(b, u, "motion_1")
 	_move(b, Vector2i(0, 3))
 	assert_eq(_rejected(b), "out of range", "monsters within 2")
 	_move(b, Vector2i(2, 0))
 	assert_eq(u.hex, Vector2i(2, 0), "swapped with the monster")
 	assert_eq(near.hex, Vector2i(0, 0))
-	assert_null(u.hero.find_face(ink.uid), "an Ink face pays")
+	assert_null(u.hero.find_face(ink.uid), "a Motion face pays")
 	assert_eq(u.hp, u.max_hp)
 	assert_eq(BF.last_of(b, BattleEvent.Type.SWAPPED).target, near.id)
-	# A summon or object within 4, without Ink: Recoil 2.
+	# A summon or object within 4, without a Motion face: Recoil 2.
 	var lamb: Unit = b.spawn_summon(u, _summon("tin_lamb"), Vector2i(2, 4))
 	_ready_move(b)
 	_move(b, Vector2i(2, 4))
@@ -158,12 +158,11 @@ func test_substitution() -> void:
 func test_carry_on_the_peal() -> void:
 	var b: Battle = _hero("bellringer")
 	var u: Unit = b.heroes()[0]
-	assert_true(u.hero.group(&"satchel").is_ready())
 	_move(b, Vector2i(3, 0))
 	assert_eq(u.hex, Vector2i(3, 0), "3 hexes in the second after a Bell")
-	assert_false(u.hero.group(&"satchel").is_ready(), "the Satchel goes on cooldown")
-	assert_eq(BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size(), 0, "without rolling")
-	assert_true(u.hero.tray.is_empty())
+	assert_false(u.hero.group(&"satchel").is_ready(), "the Satchel goes on its reload")
+	var reload: float = BagPrice.reload_seconds(b.rules, u.hero.class_data.satchel_dice.dice.size())
+	assert_eq(u.hero.group(&"satchel").remaining, b.rules.seconds_to_ticks(reload) * GroupState.SCALE, "a full reload")
 	BF.advance_to(b, 60)
 	_ready_move(b)
 	_move(b, Vector2i(1, 0))
@@ -224,7 +223,7 @@ func test_shepherds_crook() -> void:
 	b.board.remove(lamb)
 	far.alive = false
 	b.board.remove(far)
-	b.give_face(u, Face.Kind.PIPS, 3)
+	BF.face(b, u, "force_3")
 	_ready_move(b)
 	_move(b, Vector2i(0, 3))
 	assert_eq(_rejected(b), "out of range")
@@ -237,17 +236,17 @@ func test_hedged_leap() -> void:
 	var u: Unit = b.heroes()[0]
 	_move(b, Vector2i(3, 0))
 	assert_eq(_rejected(b), "no face to pay", "costs a face")
-	var star: Face = b.give_face(u, Face.Kind.STAR)
-	_move(b, Vector2i(4, 0), star.uid)
+	var motion: Face = BF.face(b, u, "motion_1")
+	_move(b, Vector2i(4, 0), motion.uid)
 	assert_eq(_rejected(b), "out of range", "3 hexes without [M]")
-	_move(b, Vector2i(3, 0), star.uid)
-	assert_eq(u.hex, Vector2i(3, 0), "a Star lands exactly")
-	assert_null(u.hero.find_face(star.uid))
+	_move(b, Vector2i(3, 0), motion.uid)
+	assert_eq(u.hex, Vector2i(3, 0), "a Motion face lands exactly")
+	assert_null(u.hero.find_face(motion.uid))
 	assert_eq(BF.events_of(b, BattleEvent.Type.COIN_TOSSED).size(), 0, "and skips the toss")
-	var crack: Face = b.give_face(u, Face.Kind.CRACK)
+	var force: Face = BF.face(b, u, "force_1")
 	_ready_move(b)
 	_move(b, Vector2i(3, -3))
-	assert_null(u.hero.find_face(crack.uid), "a Crack pays")
+	assert_null(u.hero.find_face(force.uid), "any face pays")
 	var toss: BattleEvent = BF.last_of(b, BattleEvent.Type.COIN_TOSSED)
 	assert_not_null(toss, "any other face tosses the coin")
 	if toss != null and toss.amount == 1:

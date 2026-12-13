@@ -26,16 +26,9 @@ extends Resource
 ## HP lost on every second Move that ends in a canal hex. The first, third
 ## and so on are free. 0 means off. The Lockkeeper's is 1.
 @export var canal_swim_cost: int = 0
-## HP lost at every Bell for each Crack still in the Tray. 0 means off.
-@export var crack_interest_self: int = 0
-## Cracks stay in the Tray. `crack_debt_hp` and `crack_debt_time` choose
-## which parts of Backlash still apply. Off uses the gauge's Crack rules,
-## or ordinary Backlash when the class has no gauge.
-@export var crack_debt: bool = false
-## With `crack_debt`, a Crack still deals Backlash HP.
-@export var crack_debt_hp: bool = false
-## With `crack_debt`, a Crack still adds the Backlash cooldown.
-@export var crack_debt_time: bool = false
+## Interest (the Underwriter): a Blank of this hero's dice that rerolls lands
+## with 1 more of its face's first symbol.
+@export var blank_interest: bool = false
 ## HP healed when an intent this hero redirected resolves. 0 means off.
 @export var redirect_heal: int = 0
 ## Ward gained each time this hero redirects an aimed intent. It lasts

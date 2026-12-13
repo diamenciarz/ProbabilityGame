@@ -36,5 +36,5 @@ extends Resource
 ## Faces the owner gains when this summon is killed (0 = none). Running out
 ## of Bells does not grant them. A 2-hex object grants them once.
 @export var on_death_faces: int = 0
-## Kind of those faces. The tin lamb drops Motion.
-@export var on_death_face: Face.Kind = Face.Kind.MOTION
+## Symbol on those faces, one each. The tin lamb drops `motion x1`.
+@export var on_death_symbol: StringName = &"motion"

@@ -114,7 +114,7 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	# Controls help, top right, clear of the Bell bar.
 	var dice_keys: String = "" if battle.rules.auto_roll_dice else "Bags %s   " % dice_key_list()
 	var class_keys: String = "" if battle.rules.auto_roll_dice else "   %s class dice" % UiInput.short_key(UiInput.CLASS_DICE_ACTION)
-	var help: Label = UiKit.dim("%sCards %s%s   Shift Move   click a face to tap it\nRight-click or Esc cancels   Esc or P pauses" % [dice_keys, card_key_list(), class_keys])
+	var help: Label = UiKit.dim("%sCards %s%s   Shift Move   click a face for its basic use\nRight-click or Esc cancels   Esc or P pauses" % [dice_keys, card_key_list(), class_keys])
 	help.name = "HelpKeys"
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	help.offset_left = -420.0
@@ -426,13 +426,24 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		countdown.text = ""
 
 
+const BASIC_USE_TEXT: Dictionary[StringName, String] = {
+	&"force": "Force: click to Charge your next card (+1 per Force, up to +3). Fills [F] sockets.",
+	&"motion": "Motion: click, then pick a hex to Move at once (no cooldown, no other cost). Fills [M] sockets.",
+	&"ward": "Ward: click to Cover for 2 Ward per Ward. Fills [W] sockets.",
+	&"spring": "Spring: click to wind your locked slot with the most time left, right-click to wind the Move (1 s per Spring). Fills [S] sockets.",
+	&"hook": "Hook: click to Haul the nearest monster within 3 one hex towards you. Fills the rare slot.",
+	&"fork": "Fork: click to Spark 1 damage to the nearest monster within 2. Fills the rare slot.",
+	&"poppet": "Poppet: click to give the hero with the least HP within 4 3 Ward. Fills the rare slot.",
+	&"key": "Skeleton Key: click to Pick the guards of the nearest guarded monster within 3. Fills the rare slot.",
+}
+
 ## The socket kind's art type (AssetLookup.socket_type_name), or "" for a kind
 ## with no art.
 static func socket_art_type(kind: SocketData.Kind) -> String:
 	match kind:
-		SocketData.Kind.PIPS:
+		SocketData.Kind.FORCE:
 			return "force"
-		SocketData.Kind.ESSENCE:
+		SocketData.Kind.SPRING:
 			return "spring"
 		SocketData.Kind.MOTION:
 			return "motion"
@@ -440,7 +451,7 @@ static func socket_art_type(kind: SocketData.Kind) -> String:
 			return "ward"
 		SocketData.Kind.ANY:
 			return "any"
-		SocketData.Kind.STAR:
+		SocketData.Kind.RARE:
 			return "rare"
 	return ""
 
@@ -515,18 +526,11 @@ func _play_socket_sound(kind: String, stream: AudioStream) -> void:
 
 
 func _face_tooltip(f: Face) -> String:
-	match f.kind:
-		Face.Kind.MOTION:
-			return "Motion: click, then pick a hex to Move at once (no cooldown, no other cost). Fills [M] sockets."
-		Face.Kind.WARD:
-			return "Ward: click to tap for Ward until the next Bell. Fills [W] sockets."
-		Face.Kind.STAR:
-			return "Star: click to tap as Ward, right-click to Move with it. Fills any socket."
-		Face.Kind.ESSENCE:
-			return "%s Essence: fills [E] sockets." % String(f.element).capitalize()
-		Face.Kind.PIPS:
-			return "%d pips: fills [P] sockets." % f.pips
-	return f.label()
+	var lines: PackedStringArray = PackedStringArray([f.text()])
+	for k: StringName in Face.ALL:
+		if f.has(k):
+			lines.append(BASIC_USE_TEXT.get(k, ""))
+	return "\n".join(lines)
 
 
 func _on_face_input(event: InputEvent, fv: FaceView) -> void:

@@ -38,8 +38,8 @@ static func die_grid(die: DiceData, index: int = 0) -> GridContainer:
 ## One label per face: symbols written as `force x2, hook x1`, `blank`.
 static func face_labels(die: DiceData) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
-	if not die.symbol_faces.is_empty():
-		for f: Dictionary in die.symbol_faces:
+	if not die.faces.is_empty():
+		for f: Dictionary in die.faces:
 			out.append(face_text(f))
 	else:
 		out.append_array(die.faces)
@@ -79,8 +79,8 @@ static func _cell(die: DiceData, index: int, text: String) -> Control:
 	cell.custom_minimum_size = CELL
 	cell.tooltip_text = text
 	var art: Texture2D = null
-	if index < die.symbol_faces.size():
-		art = AssetLookup.find(AssetLookup.DICE_FACE % ["d6", face_file(die.symbol_faces[index])]) as Texture2D
+	if index < die.faces.size():
+		art = AssetLookup.find(AssetLookup.DICE_FACE % ["d6", face_file(die.faces[index])]) as Texture2D
 	if art != null:
 		var pic: TextureRect = TextureRect.new()
 		pic.texture = art

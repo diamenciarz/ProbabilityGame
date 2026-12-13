@@ -27,7 +27,9 @@ element = &"steam"
 
 [sub_resource type="Resource" id="Resource_78i5g"]
 script = ExtResource("3_mfkdl")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"steam"
 effects = Array[ExtResource("1_rawg0")]([SubResource("Resource_fk5gd")])
 
@@ -39,7 +41,7 @@ kind = 1
 script = ExtResource("2_0kxt0")
 id = &"blow_the_valve"
 display_name = "Blow the Valve"
-description = "Needs Boiler 4+. Damage equal to the Boiler to every adjacent unit, push 1, Boiler to 0. [E:Steam]: Pressure +2 to all hit. Recoil 1."
+description = "Needs Boiler 4+. Damage equal to the Boiler to every adjacent unit, push 1, Boiler to 0. [Any] Steam: Pressure +2 to all hit. Recoil 1."
 group = 2
 cooldown_seconds = 8.0
 target = 5

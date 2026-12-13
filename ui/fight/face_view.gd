@@ -16,28 +16,29 @@ func _init() -> void:
 
 func show_face(f: Face, p_life: float, p_marked: bool) -> void:
 	uid = f.uid
-	var t: String = ""
-	match f.kind:
-		Face.Kind.PIPS:
-			t = str(f.pips)
-		Face.Kind.ESSENCE:
-			t = String(f.element).substr(0, 3).capitalize()
-		Face.Kind.MOTION:
-			t = "Mot"
-		Face.Kind.WARD:
-			t = "Wrd"
-		Face.Kind.STAR:
-			t = "★"
-		Face.Kind.CRACK:
-			t = "Crk"
-		_:
-			t = "-"
-	colour = FightPalette.element(f.element) if f.kind == Face.Kind.ESSENCE else FightPalette.BONE
+	var t: String = FaceView.short_text(f)
+	colour = FightPalette.LAMP if f.is_bright() else FightPalette.BONE
 	if t != face_text or not is_equal_approx(p_life, life) or p_marked != marked:
 		face_text = t
 		life = p_life
 		marked = p_marked
 		queue_redraw()
+
+
+## Short text for a face: "F2", "M", "F1+Hk"; "-" for a Blank.
+static func short_text(f: Face) -> String:
+	if f.is_blank():
+		return "-"
+	const SHORT: Dictionary[StringName, String] = {
+		&"force": "F", &"motion": "M", &"ward": "W", &"spring": "S",
+		&"hook": "Hk", &"fork": "Fk", &"poppet": "Pp", &"key": "Ky",
+	}
+	var parts: PackedStringArray = PackedStringArray()
+	for k: StringName in Face.ALL:
+		if f.has(k):
+			var n: int = f.count(k)
+			parts.append(SHORT.get(k, String(k)) + (str(n) if n > 1 or k == Face.FORCE else ""))
+	return "+".join(parts)
 
 
 func _draw() -> void:

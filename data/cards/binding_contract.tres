@@ -9,6 +9,7 @@
 script = ExtResource("1_x")
 kind = 4
 ward_per_ward = 3
+spring_seconds = 0.0
 waives_drawbacks = true
 grants_step = true
 
@@ -21,7 +22,7 @@ amount = 2
 script = ExtResource("2_x")
 id = &"binding_contract"
 display_name = "Binding Contract"
-description = "2 Bells: bind two monsters within 4; damage to one is dealt to the other. [E:Brine]: both Salted. Recoil 2. [Any]: the face pays the Recoil; a Ward face also gives you 3 Ward; a Motion face also gives a Step (your next Substitution this Bell is free)."
+description = "2 Bells: bind two monsters within 4; damage to one is dealt to the other. [Any] Brine: both Salted. Recoil 2. [Any]: the face pays the Recoil; a Ward face also gives you 3 Ward; a Motion face also gives a Step (your next Substitution this Bell is free)."
 group = 1
 cooldown_seconds = 12.0
 target = 1

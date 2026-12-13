@@ -5,9 +5,8 @@ extends Resource
 
 enum Kind { COMMON, RARE, BLANK }
 enum BasicUse { NONE, CHARGE, STEP, COVER, WIND, HAUL, SPARK, STAND_IN, PICK }
-## The socket a symbol fills. The numbers are the socket kinds of dice rules 1.2
-## (FORCE 0, MOTION 1, WARD 2, SPRING 3, RARE 5), so they carry over unchanged
-## once cards read symbols.
+## The socket a symbol fills. The numbers are the values of SocketData.Kind
+## (FORCE 0, MOTION 1, WARD 2, SPRING 3, RARE 5).
 enum Fills { NONE = -1, FORCE = 0, MOTION = 1, WARD = 2, SPRING = 3, RARE = 5 }
 
 const DIR: String = "res://data/symbols/%s.tres"

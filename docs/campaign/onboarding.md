@@ -1,24 +1,108 @@
 # Onboarding
 
-Fights run in real time, so a player has no time to read card text mid-fight. Bell & Brine therefore teaches in two layers before the campaign asks anything of the player, and keeps in-fight help down to edge hints of a few words.
+Fights run in real time, so a player has no time to read card text mid-fight. Bell & Brine therefore teaches each player their class in a short solo **Class Trial** before the campaign asks anything of them, and keeps in-fight help down to edge hints of a few words.
 
-| Layer | What | Players | Can pause to explain | Offered |
+| Layer | What | Players | Can pause to explain | When |
 |---|---|---|---|---|
-| **A. Drills** | 3 short shared tutorial fights on the core rules: telegraphs, timing, Answers, costed Moves, friendly fire and enemy-on-enemy hits | 1 to 6, any class | yes when solo; no in a party | auto-offered on a profile's first run; skippable; always in Play, Drills |
-| **B. Class Trials** | 4 to 6 short solo scenarios per class, each revealing one card, die or rule, building to the class's signature combo and Move, then a Proving at real speed | 1 (solo only) | yes, except in the Proving | suggested the first time a player picks a class; always in Play, Trials |
+| **Class Trial** | One solo trial per class: a **Basics** scenario on the core rules, three scenarios on the class's own cards, dice and Move, then a **Proving** at real speed. About 7 minutes for a first-time player | 1, on the player's own machine, even inside a party | yes, except in the Proving | before a campaign night for every player who has not finished their class's trial (section 1); always in Play, Trials |
 | Night 1 | The campaign's first night, one idea per tide, with edge hints for anything the player has not yet shown they know | 1 to 6 | no (host pause only) | the campaign itself ([the First Night](first-night.md)) |
 
-- **Never a gate.** Multiplayer, the campaign and every class are open whether or not a player has done any Drill or Trial. Layers A and B are offers, and every offer has **Not now**.
-- **One learning record.** Each profile stores which ideas it has shown it knows (`lessons_done`). A Drill, a Trial and a Night 1 tide all write to it, so a player who did the Drills sees no Night 1 lesson hints for those ideas, and a player who skipped them sees the hints there instead.
-- **Mastery badges.** Each class shows a badge on class select and on the player's row in the lobby, so a party can see at a glance who knows their class (section 3.5).
+- **One parallel block.** In a party, every player who needs a trial plays it at the same time, each alone, and the party meets on the first map when everyone is done. The game says plainly that this is intended (section 1.2).
+- **Only once per class.** A player who has finished their class's trial skips it. Solo players never wait for anyone.
+- **One learning record.** Each profile stores which ideas it has shown it knows (`lessons_done`). A trial scenario and a Night 1 tide both write to it, so Night 1 shows no edge hint for an idea the trial already taught.
+- **Mastery badges.** Each class shows a badge on class select and on the player's row in the lobby, so a party can see at a glance who knows their class (section 6.3).
+- **Current rules.** Trials use the live rules: the Bell rings every 5 s, dice groups roll themselves whenever their cooldown ends, and no die has a Blank or Crack face.
 
-## 1. Pause and explain
+## 1. The parallel trial block
 
-Pause and explain is how Drills (solo) and Trials teach: the game stops, points at one thing, says one sentence, and carries on. It is only allowed when one player is in the fight, because only then does stopping the clock cost nobody else anything.
+### 1.1 Flow
 
-### 1.1 What freezes
+```mermaid
+flowchart TD
+  L[Lobby: classes confirmed, host presses Start] --> Q{Any player without a finished trial for their class?}
+  Q -->|no| M[First campaign map]
+  Q -->|yes| C[Full-screen card: everyone trains alone]
+  C --> T[Players who need it: their own Class Trial]
+  C --> W[Players who have finished it: watch, heckle or replay]
+  T -->|Proving cleared| W
+  W --> R{Whole party done?}
+  R -->|yes| G[10 s 'Party ready' countdown]
+  R -->|host starts without a stalled or missing player| G
+  G --> M
+```
 
-A pause and explain is the host pause of core rules section 2.1 started by the game instead of the player, so everything freezes exactly as it does there:
+- The block runs after the host presses **Start** in the lobby of a campaign night, once every class is confirmed. It is skipped entirely when every player has already finished the trial for the class they picked.
+- "Finished" means the trial's Proving has been cleared on this profile at least once (the Journeyman badge, section 6.3). Medals below that do not count.
+- A player who has finished their trial goes straight to waiting (section 2). A player who has not starts their trial at once; there is no per-player Not now inside a campaign, because the rest of the party is training anyway.
+- **Solo:** a solo player who needs the trial plays it and goes straight to the first map when the Proving is cleared, with no waiting screen. A solo player who has finished it goes straight to the map.
+- Outside a campaign (Standard fight, Endless, Play, Trials), a trial is an offer: the first time a profile picks a class it has never played, class select shows "New to this class? Its trial takes about 7 minutes." with **Play Trial** and **Not now**.
+
+### 1.2 Telling the party it is intended
+
+Players should never think the game has split the party by mistake.
+
+- **Lobby line.** Once every class is confirmed in a campaign lobby, a line under the player list reads: "Everyone trains alone at the same time. You'll meet on the first map when the whole party is ready." Each player row shows **Trial, about 7 min** or **Trial done** beside the class name.
+- **Full-screen card.** When the block starts, every player sees a full-screen brass card for 6 s (any key continues early): the title **Class Trials**, the same sentence as the lobby line, and one row per player with their name, ring colour, class icon and either **Training** or **Done: you can watch**. A player who skips their trial sees **You've done this trial. Watch your friends or replay yours.**
+- The card plays the Lamp-house drill yard's bell once, so the start is heard as well as seen.
+
+### 1.3 Party progress strip
+
+A thin strip along the top edge of every screen in the block, for trainees and watchers alike, one chip per player:
+
+| Part | Shows |
+|---|---|
+| Ring colour and name | who it is (art guide section 4.5 colours and shape marks) |
+| Class icon | their class |
+| Step pips | **B**, 2, 3, 4, **P**: filled for cleared scenarios, pulsing for the current one |
+| State | Training, Explaining (a pause card is up), Paused, Done, Watching *name*, Replaying, Disconnected |
+
+- The strip never shows timers, so nobody is rushed by a countdown on their friends.
+- It sits above the HUD and never covers a telegraph; in the trainee's own view it collapses to the chips' icons while an intent is live within 2 hexes of their hero.
+- Clicking or selecting a chip (watchers only) switches to watching that player.
+
+### 1.4 Starting the first map
+
+- When the last player clears their Proving, every screen shows **The party is ready** with a 10 s countdown, then the party loads into the first map together (Night 1: the story intro, then the district map, as in [the First Night](first-night.md)).
+- Replays and watching end when the countdown ends; a replay's unfinished scenario awards nothing.
+- **Disconnects and stalls.** The host sees **Start without *name*** on a player's chip when that player has disconnected for 60 s, or has made no input for 90 s, or has been in the block for 12 minutes. Pressing it asks once to confirm, then starts the countdown. A player left behind keeps their trial progress on their profile and rejoins between fights like any late joiner. The button never appears for anyone else's client.
+
+## 2. Waiting, watching and heckling
+
+Finished players are never idle. Voice chat is assumed, so most advice and roasting happens there; the game adds a view, emotes and enemy heckles.
+
+### 2.1 Watching
+
+- **Watch** shows any unfinished player's trial, live, exactly as the trainee sees it: the arena, telegraphs, hand, Tray, cooldowns and any hint card. It is read-only: a watcher cannot pause, aim, play or skip anything.
+- Switch players with the strip chips, Q and E, or the shoulder buttons. The camera follows the trainee's camera; **Free look** (hold right mouse or the right stick) pans away and snaps back on release.
+- Several watchers can watch the same trainee. The trainee's chip shows an eye and a count, and nothing else changes for the trainee.
+
+### 2.2 Emotes
+
+- A wheel of 8 emotes, 4 cheers and 4 heckles: Bravo, Lovely Answer, Bell's on your side, Clap; and Butterfingers, Yawn, Rotten Tomato, Wrong Way.
+- One emote per watcher every 3 s. Each shows for 3 s as a small icon with the watcher's ring colour, stacked at the edge of the trainee's screen beside the strip, never over the play area.
+- Emotes cost nothing and change nothing.
+
+### 2.3 Enemy heckles
+
+- A watcher can click or select any enemy in the trial they are watching to **voice** it, then type chat lines. Each line shows as that enemy's speech bubble for about 4 s, with a small tag in the watcher's ring colour.
+- Each watcher voices one enemy at a time (selecting another enemy switches) and can send at most one bubble every 2 s. When the voiced enemy dies, the watcher is offered its nearest neighbour.
+- Heckles are purely cosmetic. They never change the enemy's AI, its intents or anything else in the fight.
+- Bubbles never cover a telegraph or an intent icon: a bubble that would overlap one moves to the nearest clear side of its enemy, and shrinks to a small speech icon if no side is clear.
+- There is no profanity filter: parties are private groups of friends.
+- The trainee has one **Mute heckles** toggle (in the pause menu and on the strip), which hides enemy heckle bubbles and heckle emotes for the rest of the trial. Cheers still show.
+
+### 2.4 Replaying
+
+- A finished player can **Replay** any scenario of their own class's trial while they wait, with Explanations on or off. Medals earned in a replay count.
+- While replaying, their chip reads Replaying and they can still be watched by other finished players, with the same emotes and heckles.
+
+## 3. Pause and explain
+
+Pause and explain is how Class Trials teach: the game stops, points at one thing, says one sentence, and carries on. Every trial is a solo fight that runs on the trainee's own machine, even when the party is training at the same time, so stopping its clock costs nobody else anything. Party fights (Night 1 and later) never pause to explain.
+
+### 3.1 What freezes
+
+A pause and explain is the pause of core rules section 2.1, started by the game instead of the player, and applied to the trainee's own trial only. Everything in that trial freezes exactly as it does there:
 
 | Freezes | Keeps running |
 |---|---|
@@ -31,16 +115,17 @@ A pause and explain is the host pause of core rules section 2.1 started by the g
 
 - Paused time does not count towards fight length, medals or any measured rate (as core rules 2.1).
 - On Continue, the 1.0 s resume countdown ring plays (core rules 2.1), then every clock restarts together.
-- A Proving scenario (section 3.3) never pauses to explain. The player can still pause it themselves.
+- A Proving (section 6.1) never pauses to explain. The trainee can still pause it themselves.
+- Spectators (section 2) see the same freeze and the same hint card, so a friend on voice chat can read along.
 
-### 1.2 The highlight
+### 3.2 The highlight
 
 - The world and HUD dim to 40% brightness, except a **cut-out** around the highlighted thing: a card in hand, a die or face in the Tray, a dice group, the Move button, a gauge, a unit, an intent or a hex.
 - The cut-out has Bone corner brackets (the focus brackets of art guide section 13.3) that close in from 1.2× to 1× over 200 ms and then pulse gently.
 - At most **two** things are highlighted at once (for example a card and the monster it should hit), joined by a thin Bone arrow.
 - Telegraphs inside or outside the cut-out keep their colours, patterns and badges; dimming never hides one.
 
-### 1.3 The hint card
+### 3.3 The hint card
 
 A small brass plaque placed beside the highlight, never over it, and never over a telegraph.
 
@@ -57,7 +142,7 @@ A small brass plaque placed beside the highlight, never over it, and never over 
 - **Try it:** when the card has a Try it line, Continue resumes the fight and a small Lamp glow marker stays on the highlighted thing until the player does it or 8 s pass. Nothing waits on the player while the clock runs: monsters in that scenario are scripted so the next threat comes after the step, not during it.
 - Text is subtitled and read by the screen reader where one is on; text size follows the accessibility setting.
 
-### 1.4 Limits
+### 3.4 Limits
 
 | Limit | Value |
 |---|---|
@@ -67,196 +152,206 @@ A small brass plaque placed beside the highlight, never over it, and never over 
 | Cards per pause | 1 (a second card means a second pause) |
 | Explain during a Proving | never |
 
-### 1.5 Skipping
+### 3.5 Skipping
 
 - **Continue** dismisses one card.
 - **Hold Esc (or B) for 1 s** on any card: skip every explanation for the rest of this scenario. The scenario plays on at full speed with the edge hints of [the First Night](first-night.md#23-hints) only.
-- **Settings, Gameplay, Explanations: On (default) or Off.** Off plays every Drill and Trial with no pauses; medals still count.
+- **Settings, Gameplay, Explanations: On (default) or Off.** Off plays every Class Trial with no pauses; medals still count.
 - A pause card already seen on this profile is shown again only when the scenario is replayed with **Show all explanations** ticked on the scenario's start panel.
 - Every hint card has its Codex entry one key away (F1 or Select), which opens the Codex with the game still paused.
 
-## 2. Layer A: Drills
+## 4. Trial structure
 
-Three shared tutorial fights at the Lamp-house drill yard, a walled practice quay where the Lamplighters' Guild trains new night-watch. Any class, solo or in a party up to 6. Each drill is 60 to 90 s of play, Fathom 0, and teaches the ideas Night 1 practises.
+### 4.1 Template
 
-| Drill | Teaches | Enemies at 1 player | Arena | Ends when |
+Every class has one **Trial**: five scenarios, solo, at Fathom 0, played in order.
+
+| Step | Scenario | Teaches | Play time |
+|---|---|---|---|
+| **B** | **Basics** | The core rules, using Jab and one card of the class (section 4.2) | 50 s |
+| 2 | Class scenario | The trait and the first signature card | 45 to 50 s |
+| 3 | Class scenario | The Move and its cost | 45 to 50 s |
+| 4 | Class scenario | The keepsake or key Rite, then the signature combo | 45 to 50 s |
+| **P** | **Proving** | A full short fight at real speed, no pauses (section 6.1) | 75 to 80 s |
+
+A class may swap steps 2 and 3 when its Move needs the trait first, but every trial starts with Basics and ends with its signature combo and the Proving.
+
+**Scripted hands.** In every scenario but the Proving the deck is not shuffled: it is a fixed list, so the card being taught is in hand when the scenario wants it and later cards arrive in a known order. A dice group may be **loaded** for one roll per scenario (a guaranteed face shown as a gold-rimmed die), so the lesson never waits on luck; a loaded roll is marked so the player knows real rolls are random. Dice groups roll themselves as in any fight. The Proving uses the class's real starter deck and fair dice.
+
+### 4.2 Basics
+
+The Basics scenario is the same lesson for every class, in the Lamp-house drill yard, a walled practice quay where the Lamplighters' Guild trains new night-watch. Its deck is Jab plus the class's Basics card (section 4.4), and a Guild cadet (a training dummy ally, 20 HP, does not act) stands 2 hexes from the hero. Bell 0: 2 Spawnlings at range 3; Bells 3 and 5: a Drowned Citizen each, whose scripted first intent is a line of 2 over the hero. It ends when every monster is down.
+
+| Pause | Highlight | Title | Rule sentence | Try it |
 |---|---|---|---|---|
-| 1. **The Bell** | Telegraphs (shape, anchor, order, countdown, the Bell), then acting now against keeping one card for the Bell | 2 Spawnlings, then 2 Drowned Citizens | small, no canal | all monsters down |
-| 2. **The Answer** | Answers (kill, move, delay or step out; the slot comes back at half time), then costed Moves | 3 Drowned Citizens arriving one per Bell, then a Lamprey and a Choir Singer by a canal edge | small, one canal edge | 3 Answers made and all monsters down |
-| 3. **Everything hits everything** | Friendly fire (the red outline, hold to confirm), enemy-on-enemy hits and Turnabouts | 3 Toll-Takers and 4 Spawnlings | small, a long street with crates | 1 Turnabout and all monsters down |
+| first intent declared | the intent and its badge | Telegraph | Orange hexes are hit when the Bell rings; the ring shows how long you have. | Hit the Spawnling first. |
+| first Bell | the Bell dial | The Bell | Monsters act only on the Bell, every 5 seconds; you act whenever you like. | none |
+| first roll lands (loaded) | the dice group and the Tray | Dice | Your dice roll themselves when ready; their faces wait in the Tray, then spoil. | none |
+| first card play | the locked slot | Cooldown | A played card locks its slot; a new card draws when the ring fills. | none |
+| first card that would be an Answer is aimed | the ½ mark on the aim preview | Answer | Stopping an attack aimed at you brings this slot back in half the time. | Play it now. |
+| first aim with the cadet in the area | the red outline | Friendly fire | Your attacks hit everything in their area, friends and yourself included. | none |
 
-Drills in a party scale like any encounter (core rules section 11) and use no pauses: each player sees the edge hints they still need. Drills played solo pause to explain:
+Keeping a card ready for the Bell, Volleys, Turnabouts and Dread are taught by Night 1's edge hints ([the First Night, section 2](first-night.md#2-onboarding)); a class whose kit is built on Turnabouts (Notary, Lockkeeper, Kitchen Witch) also teaches them in its own scenarios.
 
-| Drill | Pause | Highlight | Title | Rule sentence | Try it |
+### 4.3 Length budget
+
+Every trial targets **6 to 8 minutes for a first-time player**, and all ten classes land within about 1 minute of each other, so a party finishes close together. The estimate counts:
+
+- play time with the clock running;
+- **8 s per explain pause** (reading 20 words and pressing Continue);
+- **6 s per scenario** for its start panel and medal card;
+- **8 s** for the Proving's intro panel.
+
+It assumes no retries. A retried scenario adds its own length; telemetry (section 6.4) checks the real median.
+
+| Class | Play time B / 2 / 3 / 4 / P | Explain pauses | First-time length |
+|---|---|---|---|
+| Kitchen Witch | 50 / 45 / 50 / 45 / 80 s | 15 | 7 min 08 s |
+| Lamplighter | 50 / 50 / 45 / 45 / 75 s | 15 | 7 min 03 s |
+| Lockkeeper | 50 / 45 / 50 / 45 / 80 s | 15 | 7 min 08 s |
+| Notary of the Deep | 50 / 45 / 45 / 50 / 75 s | 15 | 7 min 03 s |
+| Bellringer | 50 / 45 / 45 / 50 / 80 s | 15 | 7 min 08 s |
+| Stoker | 50 / 45 / 45 / 50 / 80 s | 14 | 7 min 00 s |
+| Affineur | 50 / 45 / 50 / 50 / 80 s | 14 | 7 min 05 s |
+| Scrap Shepherd | 50 / 50 / 45 / 45 / 80 s | 15 | 7 min 08 s |
+| Underwriter | 50 / 45 / 45 / 50 / 75 s | 15 | 7 min 03 s |
+| The Half-Drowned | 50 / 45 / 50 / 45 / 80 s | 15 | 7 min 08 s |
+
+The spread is 8 s on paper. A class whose measured median drifts more than 30 s from the others is retuned by trimming or adding a wave in one class scenario, never by cutting a pause from Basics.
+
+### 4.4 What each trial teaches
+
+Kits are in the [class overview](../classes/overview.md). Only the Stoker and the Kitchen Witch are unlocked at the start; every other class's trial appears in Play, Trials, and in the parallel block, once that class is unlocked.
+
+| Class | Basics card | 2 | 3 | 4 | Proving Silver goal |
 |---|---|---|---|---|---|
-| 1 | first intent declared | the intent and its badge | Telegraph | Orange hexes are hit when the Bell rings; the ring shows how long you have. | Hit the Spawnling first. |
-| 1 | first Bell | the Bell dial | The Bell | Monsters act only on the Bell, every 4 seconds; you act whenever you like. | none |
-| 1 | first card play | the locked slot | Cooldown | A played card locks its slot; a new card draws when the ring fills. | none |
-| 1 | Citizens declare while every slot is locked (or Bell 6) | the hand and the Citizen's line | Keep one ready | Firing everything leaves nothing for the next Bell; keep one card for it. | Wait, then answer it. |
-| 2 | first card that would be an Answer is aimed | the ½ mark on the aim preview | Answer | Stopping an attack aimed at you brings this slot back in half the time. | Play it now. |
-| 2 | first Answer resolves | the slot's ring with the wax stamp | Half time | Answers are why a held card is worth more than a card fired at nothing. | none |
-| 2 | Choir Singer declares on the hero | the Move button and its cost | Move | Your Move costs something real; it is worth it to leave a telegraph. | Move out. |
-| 3 | first aim with an ally or self in the area | the red outline | Friendly fire | Your attacks hit everything in their area, friends and yourself included. | none |
-| 3 | a Toll-Taker's line crosses a Spawnling | the curling arrow | Turnabout | Monsters' attacks hit monsters too, and every Turnabout gives each hero a Star. | Leave the Spawnling in the line. |
+| Kitchen Witch | Ladle Lob (Milk Lulls as the Answer) | **Butter Glide**: the Move and its cost, allies glide, monsters skid, aimed attacks turn with the skid | **On the Hob**: Simmer (keepsake), Larder (8 faces), Spoil timed on a stale face | **Two Ingredients, One Ladle**: Cheese then Milk is Slumber, Ferment then Milk is Souring, wrong order fizzles | Three-Course Supper hits 3+ monsters |
+| Lamplighter | Arc the Wick (one lamp already lit) | **Light a Lamp**: the keepsake, the lamp network, Exposed at each Bell | **Wick Jump**: the Move, paid in lamp HP; the flash line hits allies too | **Pilot Flame**: wider lamps, Pressure each Bell, Recoil timed under Ward | one Arc the Wick hits 3+ monsters |
+| Lockkeeper | Open the Sluice | **Waterborn**: standing in the canal, and pushes that drown small monsters | **Lock Swim**: the Move, Jam 2, free with Brine | **High Water and the Lock Gate**: flood the street, Exhaust, gate Bumps and Corroded | 3 monsters drowned |
+| Notary of the Deep | Quill Flick | **Fine Print and Amend the Clause**: see next Bell's intents; the keepsake rotates one onto a monster; Enrage | **Substitution**: the Move, swapping into or out of a telegraph | **Countersigned**: swap order numbers so the first attack clears the second; Binding Contract with Jam 3 timed | 2 Turnabouts |
+| Bellringer | Toll (Milk Lulls everything near you as an Answer) | **Resonance**: the Satchel's cooldown shrinks at each Bell | **Carry on the Peal**: the Move, cheap in the 1 s after a Bell | **Change-Ringing and Early Bell**: faster cooldowns for friends with Exhaust; ring the Bell early to land intents on the monsters' terms, Jam 4 | Early Bell lands an intent on a monster |
+| Stoker | Shovel (keepsake; Enrage on a kill) | **Boiler**: lost HP fills it, Ward does not; Banked Coals to take the hit on purpose | **Steam Dash**: the Move, paid in Boiler or HP, hits allies on its line | **Blow the Valve**: vent a full Boiler into a crowd before it Overheats | Blow the Valve hits 3+ monsters |
+| Affineur | Bowl (one wheel already placed) | **Roll Out a Wheel and Heavy**: the keepsake as cover; stand unmoved in a Lamprey's line | **Ride the Wheel**: the Move, paid in wheel HP | **Aged Rind**: Rind on a friend with Exhaust; a long Bowl for Curdled | a Bowl of 5+ hexes |
+| Scrap Shepherd | Whistle (keepsake; two lambs already wound) | **Flock**: Wind a Lamb, lambs nibble, a fallen lamb drops a Motion face | **Shepherd's Crook**: the Move, swapping with a lamb inside a telegraph | **Flocking**: packed lambs nibble for 2 and take no Bumps; Jam 3 timed | one Whistle Bumps 3+ monsters |
+| Underwriter | Jab (Adjust the Odds Gifts a face to the cadet) | **Ledger and Adjust the Odds**: Stars, then Flip, Reroll or Gift a face in your Tray or a friend's | **Hedged Leap**: the Move's coin toss, or a Star to skip it | **Policy and Double or Nothing**: insure a friend with Exhaust; read the Tray before you toss | Double or Nothing wins with 4+ Pips gained |
+| The Half-Drowned | Grasp of the Deep | **Corruption and Let It In**: Corruption rises with your own cards, every 2 adds damage; hits apply Proving | **Drag Under**: the Move, surfacing by the canal or a Proving monster | **Spore Bloom**: burst every Proving monster at once, and keep Corruption under 10 so the deep never takes hold | Spore Bloom bursts 3+ monsters |
 
-When the last drill ends, the game offers the class's Trials (if the class has none done) or Night 1.
+Each class scenario has 3 explain pauses (2 for the Stoker's and the Affineur's Move scenarios, whose Moves need one sentence less), so every trial has 14 or 15.
 
-## 3. Layer B: Class Trials
-
-### 3.1 Template
-
-Every class has one **Trial set**: 4 or 5 teaching scenarios and a final **Proving**. Scenarios are solo, short (45 to 90 s of play), at Fathom 0, and each reveals one card, die or rule of the class at a time, in this order:
-
-| Step | Scenario reveals | Typical length |
-|---|---|---|
-| 1 | The class dice group and the first card: what the dice make and how the card spends it | 45 to 60 s |
-| 2 | The trait: the one rule no other class has | 45 to 75 s |
-| 3 | The Move and its cost | 45 to 75 s |
-| 4 | The keepsake or the class's key Rite | 60 to 90 s |
-| 5 | The signature combo, built from everything before | 60 to 90 s |
-| 6 | **Proving**: a full short fight at real speed, no pauses | 70 to 100 s |
-
-A class may merge two steps (a class with no keepsake teaches its key Rite at step 4; a class whose trait is its dice merges steps 1 and 2), but every set ends with its signature combo and the Proving.
-
-**Scripted hands.** In a teaching scenario the deck is not shuffled: it is a fixed list, so the card being taught is in hand when the scenario wants it and later cards arrive in a known order. Dice may be **loaded** for one roll per scenario (a guaranteed face shown as a gold-rimmed die), so the lesson never waits on luck; a loaded roll is marked so the player knows real rolls are random. The Proving uses the class's real starter deck and fair dice.
-
-**Medals.** Each scenario awards Bronze (clear), Silver (clear with the scenario's skill goal) and Gold (Silver plus the scenario's mastery condition). Medals never change stats or rewards outside the Trials; they feed the mastery badge.
-
-**Data.** One `TrialSetData` per class and one `TrialScenarioData` per scenario:
-
-| Field | Meaning |
-|---|---|
-| `class_id` | the class |
-| `index`, `title`, `teaches` | order in the set, display name, and the `lessons_done` id it writes |
-| `arena` | an `ArenaData` |
-| `deck_order` | fixed list of card ids, top first; empty for the Proving (real starter deck) |
-| `start` | starting HP, Tray faces, gauge values, summons and objects already placed |
-| `loaded_rolls` | Bell or trigger, dice group, the faces it shows |
-| `waves` | monsters by Bell: enemy id, hex, and an optional `scripted_intent` (the intent it declares first) |
-| `explains` | `ExplainData` rows: trigger, condition, highlight targets (1 or 2), title, rule sentence, Try it line |
-| `win` | the clear condition |
-| `silver`, `gold` | goal conditions as telemetry counters (Answers, Volleys, combos, skid collisions, faces expired, HP lost, Jam paid) |
-| `real_speed` | true for the Proving: no explains, no loaded rolls, no scripted intents |
-
-### 3.2 Suggesting Trials
-
-- **First pick of a class:** when a profile selects a class it has never played and has no Trial medal for, class select shows a banner under the class panel: "New to this class? Its Trials take about 8 minutes." with **Play Trials** and **Not now**. Not now confirms the pick and the banner never shows again for that class on that profile.
-- In a lobby, picking an unplayed class shows the same banner to that player only, with **Not now** as the default focus so nobody is held up. A player who chooses Play Trials leaves the lobby with a "Back soon" note on their row; the host is never blocked.
-- Play, **Trials** lists every class with its Trial medals, including locked classes' Trials once the class is unlocked.
-
-### 3.3 The Proving
-
-The last scenario of every set is a real fight: the class's real starter deck and dice, no pauses, no loaded rolls, a small mixed encounter (about 60% of the standard threat budget) that needs every piece the set taught. Its Silver goal asks for the signature combo at least once; Gold asks for it plus the class's skill measure (for example no Jam paid, or 3 Answers).
-
-### 3.4 Mastery badges
-
-| Badge | Earned by | Shown as |
-|---|---|---|
-| none | nothing yet | the class tile's plain frame |
-| **Apprentice** | Bronze on every teaching scenario | a brass ring around the class icon |
-| **Journeyman** | Bronze on the Proving | the ring with a single rivet star |
-| **Master** | Gold on the Proving | a full brass wreath with the class element's icon |
-
-The badge shows on class select, on the player's lobby row beside the class name, and in the night summary. It is never required for anything.
-
-### 3.5 Kitchen Witch Trials
+## 5. Kitchen Witch trial
 
 *"Cooking for the end of the world is still cooking. Mind the butter."*
 
-The Kitchen Witch's set (kit in the [class overview](../classes/overview.md#1-kitchen-witch)): the Pantry and Ladle Lob, the Larder, Butter Glide, Simmer, the two-ingredient Lob, Three-Course Supper, and the Proving. Six scenarios, about 8 minutes in all.
-
 | # | Title | Teaches | Arena | Deck order (top first) | Win | Silver | Gold |
 |---|---|---|---|---|---|---|---|
-| 1 | **Mise en Place** | Pantry, the Tray and Ladle Lob | `trial_kitchen_yard` (small, no canal) | Ladle Lob ×4, then Jab ×6 | 4 Spawnlings down | no face expires unused | clear in under 45 s |
-| 2 | **A Spoonful of Milk** | Milk Lulls (an Answer), Milk on allies heals | `trial_kitchen_yard` | Ladle Lob ×6, Jab ×4 | 3 Drowned Citizens down | 2 Answers | 3 Answers and no damage taken from a Citizen |
-| 3 | **Butter Glide** | the Move, its cost, gliding and skids | `trial_scullery_lane` (a 1-hex lane by a canal) | Ladle Lob ×6, Jab ×4 | Lamprey and 2 Toll-Takers down | 1 skid collision | 2 skid collisions and no Jam paid |
-| 4 | **On the Hob** | Simmer (keepsake), Larder (8 faces) and Spoil | `trial_kitchen_yard` | keepsake Simmer; Ladle Lob ×6, Jab ×4 | survive 8 Bells, then all monsters down | stand by the cauldron for 3 Bell heals | Spoil costs nothing (every spoiled face had under 2 s left) |
-| 5 | **Two Ingredients, One Ladle** | the in-card combo: Cheese then Milk is Slumber; Ferment then Milk is Souring; wrong order fizzles | `trial_scullery_lane` | Ladle Lob ×8, Jab ×2 | 2 Toll-Takers, 2 Brinebloats down | 1 Slumber | 2 Slumbers and no fizzle |
-| 6 | **Three-Course Supper** (Proving) | everything at real speed | `tallow_quay` | real starter deck | the encounter cleared | Three-Course Supper hits 3+ monsters once | Silver, plus 1 Slumber, no Jam paid, and 50%+ HP left |
+| B | **Mise en Place** | Basics (section 4.2) with the Pantry, Ladle Lob and Milk's Lull | `trial_drill_yard` | Ladle Lob ×4, then Jab ×6 | all monsters down | 2 Answers | 3 Answers and the cadet untouched |
+| 2 | **Butter Glide** | the Move, its cost, gliding and skids | `trial_scullery_lane` (a 1-hex lane by a canal) | Ladle Lob ×6, Jab ×4 | a Lamprey and 2 Toll-Takers down | 1 skid collision | 2 skid collisions and no Jam paid |
+| 3 | **On the Hob** | Simmer (keepsake), Larder (8 faces) and Spoil | `trial_kitchen_yard` (small, no canal) | keepsake Simmer; Ladle Lob ×6, Jab ×4 | survive 6 Bells, then all monsters down | stand by the cauldron for 3 Bell heals | Spoil costs nothing (every spoiled face was about to spoil anyway) |
+| 4 | **Two Ingredients, One Ladle** | the in-card combo: Cheese then Milk is Slumber; Ferment then Milk is Souring; wrong order fizzles | `trial_scullery_lane` | Ladle Lob ×8, Jab ×2 | 2 Toll-Takers and 2 Brinebloats down | 1 Slumber | 2 Slumbers and no fizzle |
+| P | **Three-Course Supper** (Proving) | everything at real speed | `tallow_quay` | real starter deck | the encounter cleared | Three-Course Supper hits 3+ monsters | Silver, plus 1 Slumber, no Jam paid, and 50%+ HP left |
 
-**Scenario 1, Mise en Place.** Start: full HP, empty Tray, Pantry ready, Simmer not in hand (its slot shows locked with a "later" seal). Bell 0: 1 Spawnling at range 3; Bells 2, 3, 5: one more each.
+**Mise en Place.** The Basics pauses of section 4.2, with the Kitchen Witch's words: the Dice pause highlights the Pantry ("Your Pantry rolls three Moon dice by itself: Milk, Cheese and Ferment ingredients."), its loaded roll shows Milk, Cheese and Pips 4, and the Answer pause asks for a Lob with Milk on it, which Lulls the Citizen.
 
-| Trigger | Highlight | Title | Rule | Try it |
-|---|---|---|---|---|
-| start | the Pantry group | Pantry | Your Pantry rolls three Moon dice: Milk, Cheese and Ferment ingredients. | Roll the Pantry. |
-| first roll lands (loaded: Milk, Cheese, Pips 4) | the Tray | Tray | Rolled faces wait here for 8 seconds, then spoil; use them before they go. | none |
-| Spawnling declares on the hero | Ladle Lob and the Spawnling | Ladle Lob | Throws stew 3 hexes for 2 damage, plus whatever ingredients you add. | Lob it at the Spawnling. |
-| first Lob with an Essence lands | the Spawnling's status pip | Seasoning | Each ingredient adds its element: Cheese roots a monster, Milk soothes it. | none |
-
-**Scenario 2, A Spoonful of Milk.** Start: a training dummy ally (a Lamplighters' Guild cadet, 20 HP, does not act) stands 2 hexes away, at 12 HP. Bells 0, 2 and 4: a Drowned Citizen walks in and its scripted first intent is a line of 2 covering the hero.
-
-| Trigger | Highlight | Title | Rule | Try it |
-|---|---|---|---|---|
-| first Citizen declares | its line and Ladle Lob | Lulled | Milk delays a monster's attack one Bell; delaying an attack aimed at you is an Answer. | Lob with Milk on it. |
-| first Answer | the slot's ring and its wax stamp | Answer | An Answer brings the slot back in half the time. | none |
-| cadet in Lob range, Milk face in Tray | the cadet | Milk heals | Milk on a friend heals 2 instead; Cheese on a friend gives Rind. | Feed the cadet. |
-
-**Scenario 3, Butter Glide.** Start: two Milk faces in the Tray. Bell 0: a Lamprey in the canal facing the lane. Bell 3: two Toll-Takers at the far end of the lane, which is the only way to the hero.
+**Butter Glide.** Start: two Milk faces in the Tray. Bell 0: a Lamprey in the canal facing the lane. Bell 3: two Toll-Takers at the far end of the lane, which is the only way to the hero.
 
 | Trigger | Highlight | Title | Rule | Try it |
 |---|---|---|---|---|
 | Lamprey declares a line over the hero | the Move button and its cost icon | Butter Glide | Lay 3 hexes of butter and glide along it; it costs a Milk or Cheese face. | Glide out of the line. |
 | first glide ends | the butter trail | Butter | Friends glide on butter; monsters skid until they hit something, for 2 each. | none |
 | Toll-Takers enter the lane | the lane hex and the Toll-Taker's line | Skid | A skidding monster's attack turns with it, onto whatever it faces. | Butter the lane. |
-| no Milk or Cheese face, Move ready | the Jam icon on the Move cost | Jam | Without a face the Move costs Jam 2: your next slot locks for 2 s. | none |
 
-**Scenario 4, On the Hob.** Start: Simmer in its keepsake slot, ready. A Cheese face and a Ferment face in the Tray. Spawnlings surface two at a time on Bells 1, 3, 5 and 7; one Brinebloat surfaces on Bell 4.
+**On the Hob.** Start: Simmer in its keepsake slot, ready; a Cheese face and a Ferment face in the Tray. Spawnlings surface two at a time on Bells 1, 3 and 5; one Brinebloat surfaces on Bell 4.
 
 | Trigger | Highlight | Title | Rule | Try it |
 |---|---|---|---|---|
-| start | the Simmer card and its wax seal | Keepsake | Simmer is always yours: it returns to this slot after its cooldown. | Set the cauldron. |
-| cauldron placed | the cauldron and the hexes around it | Simmer | Each Bell, friends beside the cauldron heal 2 and gain a face of its ingredient. | Stand beside it. |
+| start | the Simmer card and its wax seal | Simmer | A keepsake: set the cauldron, and friends beside it heal 2 each Bell. | Set it and stand beside it. |
 | first Simmer play | the Spoil icon and the oldest Tray face | Spoil | Simmer spoils your oldest face; play it when that face was going stale anyway. | none |
 | Tray reaches 7 faces | the Tray's 8 slots | Larder | Your Tray holds 8 faces, not 6, so you can save ingredients for a meal. | none |
 
-**Scenario 5, Two Ingredients, One Ladle.** Start: Tray loaded with Cheese, Milk, Ferment, Milk. Bell 0: a Toll-Taker declares a line over the hero. Bells 2 and 4: a Brinebloat surfaces beside the remaining monsters. Bell 5: a second Toll-Taker.
+**Two Ingredients, One Ladle.** Start: Tray loaded with Cheese, Milk, Ferment, Milk. Bell 0: a Toll-Taker declares a line over the hero. Bells 2 and 4: a Brinebloat surfaces beside the remaining monsters. Bell 5: a second Toll-Taker.
 
 | Trigger | Highlight | Title | Rule | Try it |
 |---|---|---|---|---|
 | start | Ladle Lob's two sockets and the Toll-Taker | Two ingredients | Cheese first, then Milk, in one Lob: Slumber, and its next attack is cancelled. | Lob Cheese, then Milk. |
-| first Slumber | the cancelled intent fading | Slumber | A combo cancelling an attack on you is an Answer, and a big one. | none |
 | a Brinebloat has Proving | the Bloat's Proving pip and its detonator hint icons | Souring | Ferment, then Milk, sours the milk: Curdled for 2 Bells and more Proving. | none |
-| first fizzle (if any) | the grey puff | Order | Primer first, detonator second; the other way round, nothing fires. | none |
+| first fizzle, or the first Slumber if none | the grey puff, or the cancelled intent | Order | Primer first, detonator second; the other way round, nothing fires. | none |
 
-**Scenario 6, Three-Course Supper (Proving).** The Kitchen Witch's real starter deck (Simmer keepsake, Ladle Lob, Three-Course Supper and the starter fillers), fair dice, no pauses, the `tallow_quay` arena. Encounter, 13 threat: 4 Spawnlings, 2 Brinebloats, 2 Toll-Takers and 1 Lamprey, a third at Bell 0 and the rest surfacing over Bells 1 to 8. Before it starts, one plain panel (not a pause) shows the Three-Course Supper card with the line "Needs all three ingredients. Hold them in your Larder across two rolls." This is the only place the set introduces a card without a pause; the panel waits for Continue.
+**Three-Course Supper (Proving).** The Kitchen Witch's real starter deck, fair dice, no pauses, the `tallow_quay` arena. Encounter, 13 threat: 4 Spawnlings, 2 Brinebloats, 2 Toll-Takers and 1 Lamprey, a third at Bell 0 and the rest surfacing over Bells 1 to 8. Before it starts, one plain panel (not a pause) shows the Three-Course Supper card with the line "Pays in full with all three ingredients. Hold them in your Larder across two rolls." This is the only card the trial introduces without a pause; the panel waits for Continue.
 
-### 3.6 The other nine classes
+The other nine classes' scenarios are written to the same template from the outline in section 4.4, as data, when each class is finished.
 
-One line per class: its scenarios in order, the last always the Proving.
+## 6. Proving, medals and data
 
-| Class | Trial outline |
+### 6.1 The Proving
+
+The last scenario of every trial is a real fight: the class's real starter deck and dice, no pauses, no loaded rolls, a small mixed encounter (about 60% of the standard threat budget) that needs every piece the trial taught. It runs at the trainee's chosen game speed. Its Silver goal is the class's goal in section 4.4; Gold asks for Silver plus the class's skill measure (for example no Jam paid, or 3 Answers). Clearing it finishes the trial (section 1.1).
+
+### 6.2 Medals
+
+Each scenario awards Bronze (clear), Silver (clear with the scenario's skill goal) and Gold (Silver plus the scenario's mastery condition). Medals never change stats or rewards outside the trials; they feed the mastery badge.
+
+### 6.3 Mastery badges
+
+| Badge | Earned by | Shown as |
+|---|---|---|
+| none | nothing yet | the class tile's plain frame |
+| **Apprentice** | Bronze on Basics and every class scenario | a brass ring around the class icon |
+| **Journeyman** | Bronze on the Proving: the trial is finished | the ring with a single rivet star |
+| **Master** | Gold on the Proving | a full brass wreath with the class element's icon |
+
+The badge shows on class select, on the player's lobby row beside the class name, on the party progress strip, and in the night summary.
+
+### 6.4 Data and telemetry
+
+One `TrialSetData` per class and one `TrialScenarioData` per scenario:
+
+| Field | Meaning |
 |---|---|
-| Lamplighter | Light a Lamp (the keepsake and Exposed at each Bell); Arc the Wick (damage only on lines between lamps, friends included); Wick Jump (the Move, paid in lamp HP); Pilot Flame (wider lamps, Pressure, Recoil timed under Ward); Limelight (Pressure then Gaslight along a lamp line); Proving. |
-| Lockkeeper | Sluice dice (Brine and Rust faces, Salted); Waterborn (standing in the canal); Lock Swim (the Move and its Jam, free with Brine); Open the Sluice (pushes, knockdowns and drowning small monsters); High Water and Pitting (flood, then Salted into Rust); Proving. |
-| Notary of the Deep | Fine Print (seeing next Bell's intents); Amend the Clause (the keepsake: rotate an intent onto a monster); Substitution (the Move: swap into or out of a telegraph); Binding Contract (two monsters share damage; Jam 3 timed); Countersigned (swap order numbers so the first attack clears the second); Proving. |
-| Bellringer | Carillon dice and Resonance (Satchel cooldown shrinks at each Bell); Carry on the Peal (the Move, cheap on the beat); Toll (Lull everything near you as an Answer); Change-Ringing (faster cooldowns for friends, Exhaust); Early Bell (ring the Bell early to land intents on monsters' terms); Proving. |
-| Stoker | Firebox dice and the Boiler (hurt fills it; Cracks feed it); Shovel (keepsake: hit, push 1 and Enrage timed on a kill); Steam Dash (the Move, paid in Boiler or HP); Banked Coals (take the hit on purpose); Blow the Valve (vent a full Boiler into a crowd, then Overheat avoided); Proving. |
-| Affineur | Roll Out a Wheel (the keepsake: wheels as cover); Heavy (cannot be pushed, stand in a Lamprey's line); Bowl (push a wheel for 4 + hexes); Ride the Wheel (the Move, paid in wheel HP); Aged Rind and Fondue (Rind on a friend, then Curdled into Steam); Proving. |
-| Scrap Shepherd | Flock (lambs, and Motion faces when one falls); Whistle (keepsake: herd every lamb at once into Bumps); Shepherd's Crook (the Move: swap with a lamb in a telegraph); Flocking (packed lambs nibble; Jam 3 timed); Blue Vein with Rust nibbles on a Curdled monster; Proving. |
-| Underwriter | Ledger dice and Bad Debt (Cracks stay as debt); Adjust the Odds (Flip a Crack into a Star and collect 3 damage); Hedged Leap (the Move and its coin toss, or a Star to skip it); Policy (insure a friend for Stars, Exhaust); Double or Nothing (the signature gamble, read before you toss); Proving. |
-| The Half-Drowned | Undertow dice and Corruption (Cracks feed it, +1 damage per 2); Grasp of the Deep (pull and hit, Corruption +1); Drag Under (the Move: surface by the canal or a Proving monster); Let It In (hits apply Proving; take hold avoided at 10); Spore Bloom (burst every Proving monster at once); Proving. |
+| `class_id` | the class |
+| `index`, `title`, `teaches` | order in the trial (0 is Basics), display name, and the `lessons_done` id it writes |
+| `arena` | an `ArenaData` |
+| `deck_order` | fixed list of card ids, top first; empty for the Proving (real starter deck) |
+| `start` | starting HP, Tray faces, gauge values, summons, allies and objects already placed |
+| `loaded_rolls` | Bell or trigger, dice group, the faces it shows |
+| `waves` | monsters by Bell: enemy id, hex, and an optional `scripted_intent` (the intent it declares first) |
+| `explains` | `ExplainData` rows: trigger, condition, highlight targets (1 or 2), title, rule sentence, Try it line |
+| `win` | the clear condition |
+| `silver`, `gold` | goal conditions as telemetry counters (Answers, Volleys, combos, skid collisions, faces expired, HP lost, Jam paid) |
+| `real_speed` | true for the Proving: no explains, no loaded rolls, no scripted intents |
+| `target_seconds` | the first-time length budget of section 4.3 for this scenario |
 
-## 4. How the layers fit
+Basics is one shared `TrialScenarioData` with a per-class `basics_card` and Dice-pause wording on each `TrialSetData`.
+
+Telemetry records each first-time player's real length per scenario, retries, pauses skipped, and time spent waiting in the block. Targets: median trial 6 to 8 minutes, every class's median within 1 minute of every other, and median party wait under 90 s.
+
+## 7. Technical note
+
+For the Engineer, who owns the details:
+
+- Each trial runs locally on its trainee's client as its own `Battle`, outside the host-authoritative fight. Nothing in it reaches the campaign except medals and `lessons_done` on that player's profile.
+- The host relays **progress events** (scenario started or cleared, medal, paused, explaining, finished, replaying) to every client for the strip, and a **light spectate feed** from each trainee to whoever is watching them: enough to draw the view (units, HP, intents, hand, Tray, cooldowns, the hint card on screen), not the full simulation.
+- Emotes and enemy heckle chat lines go back the other way through the same host spectate relay, tagged with the watcher and the enemy's unit id. They are drawn on the trainee's client only and never enter the trainee's `Battle`.
+- The host tracks disconnects and input idle time for the Start without button (section 1.4).
+
+## 8. How it fits
 
 ```mermaid
 flowchart LR
-  F[First run] -->|offered| D[Drills 1 to 3]
-  F -->|Not now| N1[Night 1]
-  D --> N1
-  CS[First pick of a class] -->|suggested| TR[Class Trials]
-  CS -->|Not now| L[Lobby or campaign]
-  TR --> L
+  CS[Class picked] -->|trial not finished| TR[Class Trial: Basics, 3 class scenarios, Proving]
+  CS -->|trial finished| W[Watch, heckle or replay]
+  TR --> W
+  W --> N1[Night 1, together]
   N1 --> N2[Night 2 and on]
 ```
 
-- Night 1's tides practise the Drills' ideas in a real campaign fight, with edge hints only for ideas the profile has not done ([the First Night, section 2](first-night.md#2-onboarding)).
-- Dread is taught as something to read and answer (brace with Ward, an Answer, or leaving its 2-hex area), never as a trap: its first appearance is the Night 1 boss's phase break, with a Slow 8 s warning.
+- Night 1's tides practise the trial's ideas in a real campaign fight, with edge hints only for ideas the profile has not done ([the First Night, section 2](first-night.md#2-onboarding)).
+- Dread is taught as something to read and answer (brace with Ward, an Answer, or leaving its 2-hex area), never as a trap: its first appearance is the Night 1 boss's phase break, with a Slow warning.
 
-## 5. Pillar check
+## 9. Pillar check
 
-| Pillar | How the layers serve it | Risk | Guard |
+| Pillar | How the trials serve it | Risk | Guard |
 |---|---|---|---|
-| High dopamine | Every scenario ends on its class's loudest moment (Slumber, a full Valve, a Countersigned redirect); medals and badges to chase | Pauses kill momentum | At most 6 per scenario, 6 s apart, one sentence each; skip all with one hold; the Proving has none |
-| Skill over spamming | Trials teach timing as a class skill (Spoil timed, Jam timed, combos in order) and grade it with Silver and Gold | Players learn a script, not a skill | Fixed decks only in teaching scenarios; the Proving uses the real deck and fair dice |
-| Readable telegraphs | Pauses freeze every telegraph exactly as it was, so the player can read it at leisure; dimming never hides one | none | Section 1.2 |
-| Co-op 1 to 6 | Drills run in parties; Trials are solo by design and never block a lobby; badges show who knows what | A new player holding up a party | Never gated; Not now is the default in a lobby |
+| High dopamine | Every trial ends on its class's loudest moment (Slumber, a full Valve, a Countersigned redirect); medals and badges to chase; friends cheering or voicing the monsters | Pauses kill momentum | At most 6 per scenario, 6 s apart, one sentence each; skip all with one hold; the Proving has none |
+| Skill over spamming | Trials teach timing as a class skill (Spoil timed, Jam timed, combos in order) and grade it with Silver and Gold | Players learn a script, not a skill | Fixed decks only before the Proving; the Proving uses the real deck and fair dice |
+| Readable telegraphs | Pauses freeze every telegraph exactly as it was; dimming, emotes and heckle bubbles never hide one | Heckle bubbles clutter the arena | Bubbles move off telegraphs and intent icons, one per watcher every 2 s, one Mute heckles toggle |
+| Co-op 1 to 6 | One parallel block: everyone trains at once and meets on the first map; finished players watch, heckle and replay | A slow or absent player holds up the party | Trials land within 1 minute of each other; the host can start without a disconnected or stalled player |

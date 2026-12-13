@@ -62,9 +62,9 @@ func test_acting_early_leaves_the_dice_group_on_cooldown() -> void:
 	var b: Battle = _battle_with_strike(3.0)
 	var hero: Unit = b.heroes()[0]
 	BF.advance_to(b, 9)
-	BF.act(b, BattleCommand.roll(0, hero.id, &"class_dice"))
+	BF.roll(b, b.unit(hero.id), &"class_dice")
 	BF.advance_to(b, 150)
-	BF.act(b, BattleCommand.roll(0, hero.id, &"class_dice"))
+	BF.roll(b, b.unit(hero.id), &"class_dice")
 	var rejected: BattleEvent = BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED)
 	assert_not_null(rejected)
 	assert_eq(rejected.detail, "cooldown")

@@ -74,13 +74,13 @@ func test_chipped_teacup_turns_the_first_crack_into_a_star() -> void:
 	var b: Battle = _hold([BF.hero_class([], [], 0, dice)], &"chipped_teacup")
 	b.spawn_monster(BF.enemy(50), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
+	BF.roll(b, b.unit(u.id), &"class_dice")
 	assert_eq(u.hp, u.max_hp)
 	assert_eq(BF.events_of(b, BattleEvent.Type.BACKLASH).size(), 0)
 	assert_eq(_count(u.hero, Face.Kind.STAR), 1)
 	BF.advance_to(b, 151)
 	assert_eq(BF.last_of(b, BattleEvent.Type.COOLDOWN_READY).tick, 150)
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
+	BF.roll(b, b.unit(u.id), &"class_dice")
 	assert_eq(BF.events_of(b, BattleEvent.Type.BACKLASH).size(), 1)
 	assert_eq(u.hp, u.max_hp - 1)
 	assert_eq(_count(u.hero, Face.Kind.STAR), 1, "only the first Crack is spared")
@@ -89,14 +89,14 @@ func test_chipped_teacup_turns_the_first_crack_into_a_star() -> void:
 	var gauge: Battle = _hold([stoker], &"chipped_teacup")
 	gauge.spawn_monster(BF.enemy(50), Vector2i(3, 0))
 	var su: Unit = gauge.heroes()[0]
-	BF.act(gauge, BattleCommand.roll(0, su.id, &"class_dice"))
+	BF.roll(gauge, gauge.unit(su.id), &"class_dice")
 	assert_eq(su.hero.gauge, 0, "a spared Crack grants no gauge")
 	assert_eq(_count(su.hero, Face.Kind.STAR), 1)
 	var blank: Battle = _hold([BF.hero_class([], [], 0, BF.dice_group([BF.die(["blank"])], 5.0))], &"chipped_teacup")
 	blank.spawn_monster(BF.enemy(50), Vector2i(3, 0))
 	var bu: Unit = blank.heroes()[0]
 	bu.hero.blanks_are_cracks = true
-	BF.act(blank, BattleCommand.roll(0, bu.id, &"class_dice"))
+	BF.roll(blank, blank.unit(bu.id), &"class_dice")
 	assert_eq(BF.events_of(blank, BattleEvent.Type.BACKLASH).size(), 0)
 	assert_eq(_count(bu.hero, Face.Kind.STAR), 1)
 

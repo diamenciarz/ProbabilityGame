@@ -67,7 +67,7 @@ func test_stagger_adds_time_to_locked_slots_and_dice() -> void:
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 200)
 	BF.act(b, BattleCommand.play(0, u.id, &"strike", m.id))
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
+	BF.roll(b, b.unit(u.id), &"class_dice")
 	var slot_before: int = u.hero.hand.clocks[0].remaining
 	var dice_before: int = u.hero.group(&"class_dice").remaining
 	BF.advance_to(b, 240)

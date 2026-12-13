@@ -87,7 +87,7 @@ func test_underwriter_bad_debt_keeps_the_crack_and_adds_cooldown() -> void:
 	var b: Battle = _underwriter(["crack"])
 	var u: Unit = b.heroes()[0]
 	var hp: int = u.hp
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
+	BF.roll(b, b.unit(u.id), &"class_dice")
 	assert_eq(_rejected(b), "")
 	assert_eq(u.hp, hp, "the Crack deals no HP")
 	assert_eq(BF.events_of(b, BattleEvent.Type.BACKLASH).size(), 0)
@@ -106,7 +106,7 @@ func test_bad_debt_charges_no_hp_and_interest_per_crack() -> void:
 	var b: Battle = _underwriter(["crack", "crack"])
 	var u: Unit = b.heroes()[0]
 	var hp: int = u.hp
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
+	BF.roll(b, b.unit(u.id), &"class_dice")
 	assert_eq(u.hp, hp, "two Cracks still deal no HP Backlash")
 	assert_eq(_cracks(u), 2)
 	b.give_face(u, Face.Kind.STAR)

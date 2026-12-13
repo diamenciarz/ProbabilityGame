@@ -128,5 +128,5 @@ func test_burdens_and_boons_are_personal() -> void:
 	b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	assert_eq(b.heroes()[0].max_hp, 14)
 	assert_eq(b.heroes()[1].max_hp, 20)
-	BF.act(b, BattleCommand.roll(0, b.heroes()[0].id, &"class_dice"))
+	BF.roll(b, b.unit(b.heroes()[0].id), &"class_dice")
 	assert_eq(BF.last_of(b, BattleEvent.Type.COOLDOWN_STARTED).amount, 173, "5 s x 1.15, rounded to the nearest tick")

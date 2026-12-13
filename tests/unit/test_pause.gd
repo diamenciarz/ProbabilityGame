@@ -16,7 +16,7 @@ func test_pause_freezes_cooldowns_telegraphs_and_tray() -> void:
 	var hero: Unit = b.heroes()[0]
 	BF.advance_to(b, 30)
 	BF.act(b, BattleCommand.play(0, hero.id, &"strike", b.monsters()[0].id))
-	BF.act(b, BattleCommand.roll(0, hero.id, &"class_dice"))
+	BF.roll(b, b.unit(hero.id), &"class_dice")
 	var slot_left: int = hero.hero.hand.clocks[0].remaining
 	var dice_left: int = hero.hero.group(&"class_dice").remaining
 	var due: int = b.intent_due_tick(b.intents[0])
@@ -38,11 +38,11 @@ func test_commands_are_rejected_while_paused() -> void:
 	var b: Battle = _battle()
 	BF.advance_to(b, 10)
 	b.submit(BattleCommand.pause_by(0))
-	b.submit(BattleCommand.roll(b.tick, b.heroes()[0].id, &"class_dice"))
+	b.submit(BattleCommand.play(b.tick, b.heroes()[0].id, &"strike", b.monsters()[0].id))
 	var rej: BattleEvent = BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED)
 	assert_not_null(rej)
 	assert_eq(rej.detail, "paused")
-	assert_true(b.heroes()[0].hero.group(&"class_dice").is_ready())
+	assert_true(b.heroes()[0].hero.hand.clocks[0].is_ready())
 
 
 func test_only_the_host_may_pause_or_resume() -> void:

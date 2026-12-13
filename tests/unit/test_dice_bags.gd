@@ -10,7 +10,7 @@ func test_a_bag_reloads_only_after_every_face_is_spent() -> void:
 	var b: Battle = built[0]
 	var u: Unit = built[1]
 	var g: GroupState = u.hero.group(&"satchel")
-	BF.act(b, BattleCommand.roll(0, u.id, &"satchel"))
+	BF.roll(b, b.unit(u.id), &"satchel")
 	assert_true(g.holding, "the roll is held until the faces leave")
 	assert_eq(g.remaining, 0, "the clock has not started")
 	assert_false(g.is_ready())
@@ -39,14 +39,14 @@ func test_bags_reload_independently() -> void:
 	var u: Unit = b.heroes()[0]
 	assert_eq(u.hero.bag_ids().size(), 2)
 	assert_eq(u.hero.bag_ids()[1], &"bag_2")
-	BF.act(b, BattleCommand.roll(0, u.id, &"satchel"))
+	BF.roll(b, b.unit(u.id), &"satchel")
 	_spend_group(b, u, &"satchel")
 	var first: GroupState = u.hero.group(&"satchel")
 	var other: GroupState = u.hero.group(&"bag_2")
 	assert_false(first.is_ready())
 	assert_gt(first.remaining, 0)
 	assert_true(other.is_ready(), "the other bag did not start cooling")
-	BF.act(b, BattleCommand.roll(0, u.id, &"bag_2"))
+	BF.roll(b, u, &"bag_2")
 	assert_true(other.holding)
 	assert_eq(other.remaining, 0)
 	assert_gt(first.remaining, 0, "spending nothing on the second bag leaves the first clock alone")
@@ -65,7 +65,7 @@ func test_reload_multipliers_follow_the_bag_size() -> void:
 		var built: Array = _bag_fight(n, ["ward"])
 		var b: Battle = built[0]
 		var u: Unit = built[1]
-		BF.act(b, BattleCommand.roll(0, u.id, &"satchel"))
+		BF.roll(b, b.unit(u.id), &"satchel")
 		_spend_group(b, u, &"satchel")
 		assert_eq(u.hero.group(&"satchel").remaining, _reload_ticks(b, n) * GroupState.SCALE, "size %d" % n)
 
@@ -166,7 +166,7 @@ func test_jackpot_skips_a_bag_once_per_bell() -> void:
 	var b: Battle = BF.make([c])
 	b.spawn_monster(BF.enemy(80), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
-	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
+	BF.roll(b, b.unit(u.id), &"class_dice")
 	var klass: GroupState = u.hero.group(&"class_dice")
 	assert_true(klass.is_ready(), "a class group still resets on the roll")
 	assert_eq(klass.remaining, 0)
@@ -219,7 +219,7 @@ func _spend_group(b: Battle, u: Unit, group: StringName) -> void:
 
 
 func _roll_and_empty(b: Battle, u: Unit, group: StringName) -> void:
-	BF.act(b, BattleCommand.roll(0, u.id, group))
+	BF.roll(b, u, group)
 	_spend_group(b, u, group)
 
 

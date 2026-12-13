@@ -16,10 +16,10 @@ func _hold(classes: Array[ClassData], id: StringName, hero: int = 0) -> Battle:
 	return Battle.new(s)
 
 
-func _count(h: HeroState, kind: Face.Kind) -> int:
+func _count(h: HeroState, label: String) -> int:
 	var n := 0
 	for f: Face in h.tray:
-		if f.kind == kind:
+		if f.label() == label:
 			n += 1
 	return n
 
@@ -36,25 +36,25 @@ func test_salt_pouch_puts_a_ward_face_in_the_tray_on_an_answer() -> void:
 		BF.advance_to(b, 10)
 		BF.act(b, BattleCommand.play(0, b.heroes()[0].id, &"kill", m.id))
 		assert_eq(BF.events_of(b, BattleEvent.Type.ANSWER).size(), 1)
-	assert_eq(_count(plain.heroes()[0].hero, Face.Kind.WARD), 0)
-	assert_eq(_count(held.heroes()[0].hero, Face.Kind.WARD), relic.amount)
+	assert_eq(_count(plain.heroes()[0].hero, "ward_1"), 0)
+	assert_eq(_count(held.heroes()[0].hero, "ward_1"), relic.amount)
 	var session := FightSession.create(BF.hero_class(), 1, 0, [], null, null, [relic])
 	assert_eq(session.battle.heroes()[0].hero.relics[0].id, &"salt_pouch")
 
 
-func test_toll_coin_grants_two_turnabout_stars_and_keeps_the_bell_cap() -> void:
+func test_toll_coin_raises_turnabout_faces_to_force_three() -> void:
 	var relic := _relic(&"toll_coin")
-	assert_eq(relic.amount, 2)
+	assert_eq(relic.amount, 3)
 	var line: IntentData = BF.intent([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], 4)
 	var plain: Battle = _turnabout(BF.make([BF.hero_class()]), line)
 	var held: Battle = _turnabout(_hold([BF.hero_class()], &"toll_coin"), line)
 	assert_eq(held.rules.turnabout_max_per_bell, 2)
 	assert_eq(BF.events_of(plain, BattleEvent.Type.TURNABOUT).size(), 2)
-	assert_eq(BF.events_of(plain, BattleEvent.Type.TURNABOUT)[0].amount, 1)
-	assert_eq(_count(plain.heroes()[0].hero, Face.Kind.STAR), 2)
-	assert_eq(BF.events_of(held, BattleEvent.Type.TURNABOUT).size(), 1, "the second Turnabout has no Stars left")
+	assert_eq(BF.events_of(plain, BattleEvent.Type.TURNABOUT)[0].amount, plain.rules.turnabout_force)
+	assert_eq(_count(plain.heroes()[0].hero, "force_2"), 2, "one force x2 face per Turnabout")
+	assert_eq(BF.events_of(held, BattleEvent.Type.TURNABOUT).size(), 2)
 	assert_eq(BF.last_of(held, BattleEvent.Type.TURNABOUT).amount, relic.amount)
-	assert_eq(_count(held.heroes()[0].hero, Face.Kind.STAR), relic.amount)
+	assert_eq(_count(held.heroes()[0].hero, "force_3"), 2, "Toll Coin: force x3 faces")
 
 
 func _turnabout(b: Battle, line: IntentData) -> Battle:
@@ -67,38 +67,29 @@ func _turnabout(b: Battle, line: IntentData) -> Battle:
 	return b
 
 
-func test_chipped_teacup_turns_the_first_crack_into_a_star() -> void:
+func test_chipped_teacup_lands_the_first_blank_as_force_two() -> void:
 	var relic := _relic(&"chipped_teacup")
 	assert_eq(relic.amount, 1)
-	var dice := BF.dice_group([BF.die(["crack"]), BF.die(["1"])], 5.0)
+	var dice := BF.dice_group([BF.die(["blank"]), BF.die(["force_1"])], 5.0)
 	var b: Battle = _hold([BF.hero_class([], [], 0, dice)], &"chipped_teacup")
 	b.spawn_monster(BF.enemy(50), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
-	BF.roll(b, b.unit(u.id), &"class_dice")
-	assert_eq(u.hp, u.max_hp)
-	assert_eq(BF.events_of(b, BattleEvent.Type.BACKLASH).size(), 0)
-	assert_eq(_count(u.hero, Face.Kind.STAR), 1)
+	BF.advance_to(b, 1)
+	assert_eq(_count(u.hero, "force_2"), 1, "the first Blank lands as force x2")
+	assert_eq(_count(u.hero, "force_1"), 1)
+	assert_true(u.hero.group(&"class_dice").waiting.is_empty())
 	BF.advance_to(b, 151)
-	assert_eq(BF.last_of(b, BattleEvent.Type.COOLDOWN_READY).tick, 150)
-	BF.roll(b, b.unit(u.id), &"class_dice")
-	assert_eq(BF.events_of(b, BattleEvent.Type.BACKLASH).size(), 1)
-	assert_eq(u.hp, u.max_hp - 1)
-	assert_eq(_count(u.hero, Face.Kind.STAR), 1, "only the first Crack is spared")
-	var stoker: ClassData = (load("res://data/classes/stoker.tres") as ClassData).duplicate() as ClassData
-	stoker.class_dice = BF.dice_group([BF.die(["crack"]), BF.die(["1"])], 5.0)
-	var gauge: Battle = _hold([stoker], &"chipped_teacup")
-	gauge.spawn_monster(BF.enemy(50), Vector2i(3, 0))
-	var su: Unit = gauge.heroes()[0]
-	BF.roll(gauge, gauge.unit(su.id), &"class_dice")
-	assert_eq(su.hero.gauge, 0, "a spared Crack grants no gauge")
-	assert_eq(_count(su.hero, Face.Kind.STAR), 1)
-	var blank: Battle = _hold([BF.hero_class([], [], 0, BF.dice_group([BF.die(["blank"])], 5.0))], &"chipped_teacup")
-	blank.spawn_monster(BF.enemy(50), Vector2i(3, 0))
-	var bu: Unit = blank.heroes()[0]
-	bu.hero.blanks_are_cracks = true
-	BF.roll(blank, blank.unit(bu.id), &"class_dice")
-	assert_eq(BF.events_of(blank, BattleEvent.Type.BACKLASH).size(), 0)
-	assert_eq(_count(bu.hero, Face.Kind.STAR), 1)
+	assert_eq(_count(u.hero, "force_2"), 1, "only the first Blank is spared")
+	assert_eq(u.hero.group(&"class_dice").waiting.size(), 1, "the next Blank waits on its die")
+	var bad := BF.dice_group([BF.die(["force_1"])], 5.0)
+	var luck: Battle = _hold([BF.hero_class([], [], 0, bad)], &"chipped_teacup")
+	luck.spawn_monster(BF.enemy(50), Vector2i(3, 0))
+	var lu: Unit = luck.heroes()[0]
+	lu.hero.last_face_blank = true
+	lu.hero.tray.clear()
+	lu.hero.group(&"class_dice").remaining = 0
+	BF.roll(luck, lu, &"class_dice")
+	assert_eq(_count(lu.hero, "force_2"), 1, "a Bad Luck Blank is spared too")
 
 
 func test_lock_wedge_adds_one_damage_to_both_units_in_a_bump() -> void:

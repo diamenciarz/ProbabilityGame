@@ -27,6 +27,19 @@ func hostile(it: Intent) -> bool:
 	return owner != null and owner.team == Unit.Team.MONSTERS
 
 
+## Hostile intents on `u`: x is live, y were declared this Bell.
+func attention_on(u: Unit) -> Vector2i:
+	var live: int = 0
+	var fresh: int = 0
+	for it: Intent in battle.intents:
+		if not battle.hostile(it) or not battle.intent_hexes(it).has(u.hex):
+			continue
+		live += 1
+		if it.declared_bell == battle.bell_index:
+			fresh += 1
+	return Vector2i(live, fresh)
+
+
 ## Live Dread intents covering hero `u` now.
 func dread_on(u: Unit) -> Array[Intent]:
 	var out: Array[Intent] = []

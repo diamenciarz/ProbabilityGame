@@ -98,8 +98,10 @@ func _check_play(u: Unit, cmd: BattleCommand) -> String:
 				return "needs socket %d" % i
 			continue
 		ctx.area_bonus += card.sockets[i].bonus_area
-	battle._cards._card_targets(u, card, cmd, ctx, _line_blot(u, card))
-	return ctx.error
+	var targets: Array[Unit] = battle._cards._card_targets(u, card, cmd, ctx, _line_blot(u, card))
+	if not ctx.error.is_empty():
+		return ctx.error
+	return battle._fuses.refuse(u, card, ctx, targets)
 
 ## A status that turns the hero's next line card (Blot), or null.
 func _line_blot(u: Unit, card: CardData) -> StatusInstance:
@@ -437,6 +439,9 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 			var gd: GaugeData = h.class_data.gauge
 			c.free = gd != null and h.gauge + d.amount < gd.max_value
 			c.text = "Corruption +%d: %s." % [d.amount, "the gauge absorbs it" if c.free else "the gauge fills"]
+		DrawbackData.Kind.BACKFIRE:
+			var secs: float = d.fuse_seconds if d.fuse_seconds > 0.0 else battle.rules.backfire_seconds
+			c.text = "Backfire %d: %.1f s later, you and adjacent units take %d." % [d.amount, secs, d.amount]
 		DrawbackData.Kind.KICK:
 			if not aimed or kick_dir < 0:
 				c.text = "Kick %d: pushed %d hex%s away from the target." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
@@ -451,6 +456,8 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 						c.kick_danger = true
 				c.free = not c.kick_danger
 				c.text = "Kick %d: %s." % [d.amount, "you land clear" if c.free else ("you land in the canal" if kicked.canal else ("you hit something behind you" if kicked.has_bump else "you land in a telegraph"))]
+	if d.fuse_seconds > 0.0 and d.kind != DrawbackData.Kind.BACKFIRE and not c.text.is_empty():
+		c.text = "Fuse %.1f s. %s" % [d.fuse_seconds, c.text]
 	return c
 
 

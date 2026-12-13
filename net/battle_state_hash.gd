@@ -24,6 +24,7 @@ static func snapshot(battle: Battle) -> String:
 	_board(lines, battle)
 	_units(lines, battle)
 	_intents(lines, battle)
+	_fuses(lines, battle)
 	_spawns(lines, battle, battle._spawn_queue, "spawn")
 	_spawns(lines, battle, battle._bubbling, "bubble")
 	_pending(lines, battle)
@@ -191,6 +192,24 @@ static func _intents(lines: PackedStringArray, battle: Battle) -> void:
 			_esc(String(it.redirect_card)), it.bonus_vs_monsters, it.reward_stars, _yn(it.canal),
 			_esc(String(it.routine_id)), it.routine_step, it.routine_steps, _hex(it.leap_hex),
 			it.due_tick,
+		]))
+
+
+static func _fuses(lines: PackedStringArray, battle: Battle) -> void:
+	var book: BattleFuses = battle._fuses
+	if book.live.is_empty() and book.next_id == 1 and book.next_order == 0:
+		return
+	lines.append("fuse_seq %d %d" % [book.next_id, book.next_order])
+	for f: Fuse in book.live:
+		var hexes: PackedStringArray = PackedStringArray()
+		for h: Vector2i in book.area_hexes(f):
+			hexes.append(_hex(h))
+		var dues: PackedStringArray = PackedStringArray()
+		for i: int in f.drawback_due.size():
+			dues.append("%d:%s" % [f.drawback_due[i], _yn(f.drawback_paid[i])])
+		lines.append(_row([
+			"fuse", f.id, f.order, f.caster_id, _rid(f.card), f.lit_tick, f.resolve_tick,
+			int(f.anchor), f.clung_id, _yn(f.effects_done), ",".join(hexes), ",".join(dues),
 		]))
 
 

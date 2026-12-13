@@ -782,13 +782,13 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Group | Dice | Cooldown |
 |---|---|---|
 | Starter bag (every hero) | 2 Cog | 3.7 s |
-| Kitchen Witch, Pantry | 3 Moon | 5.0 s |
+| Kitchen Witch, Pantry | 3 Moon | 4.5 s |
 | Lamplighter, Wick | 2 Brass, Fork | 4.5 s |
 | Lockkeeper, Sluice | 2 Copper, Grapnel | 3.0 s |
 | Notary, Seal | 2 Moon, Brass | 4.0 s |
 | Bellringer, Carillon | 3 Brass, Clockwork | 9.0 s |
 | Stoker, Firebox | 2 Witchbone, Cog | 3.5 s |
-| Affineur, Cellar | 2 Copper, Poppet | 5.0 s |
+| Affineur, Cellar | 2 Copper, Poppet | 4.5 s |
 | Scrap Shepherd, Flock | 3 Cog, Copper | 7.0 s |
 | Underwriter, Ledger | 2 Bent Coin, Moon | 5.0 s |
 | Half-Drowned, Undertow | 2 Witchbone, Bent Coin | 5.0 s |
@@ -856,9 +856,9 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells. The Kitchen Wit
 
 | Class | Card | Category | Cooldown | Range / area | Base effect | Sockets | Drawback |
 |---|---|---|---|---|---|---|---|
-| Kitchen Witch | Ladle Lob | Arts | 3.5 | 1 unit, range 3 | 2 damage (0 to allies); **Milk or Cheese**, chosen at play; butters the target hex | [F]: +2 per Force; [M]: pushes the target 1 and gives a Step | none |
+| Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies); **Milk or Cheese**, chosen at play; butters the target hex | [F]: +2 per Force; [M]: pushes the target 1 and gives a Step | none |
 | Kitchen Witch | Simmer | Rites | 11.5 | Cauldron on adj hex, 6 HP, 3 Bells | Each Bell: adj allies heal 2 and gain 1 `ward x1` face | [S]: +1 Bell | none |
-| Kitchen Witch | Three-Course Supper | Calls | 14.0 | Radius 2 | **Milk and Cheese.** Allies heal 4; monsters take 4 damage, Curdled and Lulled | needs [F], [M], [W] (the three ingredients): [F] +1 damage per Force, [M] +1 radius and a Step per Motion, [W] 3 Ward per Ward; [S]: −2 s lock per Spring | none |
+| Kitchen Witch | Three-Course Supper | Calls | 10.0 | Radius 2 | **Milk and Cheese.** Allies heal 4; monsters take 4 damage, Curdled and Lulled | needs [F], [M], [W] (the three ingredients): [F] +1 damage per Force, [M] +1 radius and a Step per Motion, [W] 3 Ward per Ward; [S]: −2 s lock per Spring | none |
 | Lamplighter | Light a Lamp | Calls | 5.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | **Gaslight.** Place: 1 damage to each adjacent monster. Each Bell: adj monsters Exposed | [F] 2+: lamp 8 HP; [M]: range 3 + 2 and a Step per Motion; [S]: +2 Bells | none |
 | Lamplighter | Arc the Wick | Arts | 2.0 | Line you–lamp or lamp–lamp, max 6 hexes | **Gaslight.** 1 damage to every unit on the line; monsters Exposed | [F]: +2 per Force; [W]: allies on the line take no damage and 3 Ward per Ward | none |
 | Lamplighter | Pilot Flame | Rites | 8.0 | All lamps, 2 Bells | **Steam.** Lamp radius 2; +1 Pressure per Bell to monsters in radius | [S]: +1 Bell | Recoil 1 |
@@ -874,12 +874,12 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells. The Kitchen Wit
 | Bellringer | Early Bell | Calls | 26.0 | Global | Next Bell rings 2 s sooner (at once if due within 2 s) and is a Loud Bell (section 2.2) | [S]: 1 s sooner per Spring | none |
 | Stoker | Banked Coals | Rites | 10.0 | Self, 3 Bells | You take 1 less from each hit that is not your own. A hero within 1 takes 1 less from each such hit, and you take that 1 (Ward can absorb it; your own reduction does not). +1 extra Boiler per hit you take, and +1 Boiler per HP that hit costs you; **Rust:** each monster that damages you gains Corroded 1 | [W]: you gain 3 Ward per Ward; [S]: +1 Bell | none |
 | Affineur | Roll Out a Wheel | Calls | 8.0 | Adj hex; wheel 8 HP, max 2, permanent | Lands for 2 damage to adj monsters; blocks movement and lines | [F] 2+: 12 HP | none |
-| Affineur | Bowl | Arts | 5.5 | Adj wheel rolls up to 6 hexes | **Cheese.** Struck unit: 4 + hexes travelled damage; a struck monster is Curdled | [F]: +2 per Force; [M]: +1 hex of roll per Motion | none |
+| Affineur | Bowl | Arts | 4.5 | Adj wheel rolls up to 6 hexes | **Cheese.** Struck unit: 4 + hexes travelled damage; a struck monster is Curdled | [F]: +2 per Force; [M]: +1 hex of roll per Motion | none |
 | Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | Rind +3, then +1 per Bell (max 8) | [W]: +3 Rind per Ward | none |
 | Scrap Shepherd | Wind a Lamb | Calls | 6.0 | Adj hex; lamb 5 HP, 6 Bells, max 5 | **Rust.** Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [W]: +4 HP per Ward; [S]: +2 Bells | none |
 | Scrap Shepherd | Whistle | Arts | 5.0 | All your lambs | Move up to 2 hexes in one chosen direction; each lamb Bump on an enemy deals it 2 damage | [M]: +1 hex each | none |
 | Scrap Shepherd | Flocking | Rites | 14.0 | All lambs, 4 Bells | Lambs with 1+ adj lamb: no Bump damage, nibble 3 | **Rust**, [F] 2+: nibble Corroded 2 | none |
-| Underwriter | Adjust the Odds | Arts | 6.0 | Own or ally Tray, range 4 | Flip, Set or Gift 1 face, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted | [F]: +2 per Force; [M]: range 6; [S]: also a second face | none |
+| Underwriter | Adjust the Odds | Arts | 7.0 | Own or ally Tray, range 4 | Flip, Set or Gift 1 face, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted | [F]: +2 per Force; [M]: range 6; [S]: also a second face | none |
 | Underwriter | Policy | Rites | 14.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally gains a `force x2` face, you gain a `ward x1` face | [S]: +1 Bell | none |
 | Underwriter | Double or Nothing | Calls | 16.0 | 1 hero, range 4 | 50%: every Force face in their Tray gains 1 Force (max 3) and a monster within 4 takes 2 damage per Force gained; 50%: every Force face loses 1 Force (a `force x1` face is left as it is) | [S]: toss twice, keep better (75%) | tails: Recoil 2 |
 | Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | **Ink.** Pull to adj hex, 2 damage, Blotted | [F]: +2 per Force; [M]: +1 range and a Step per Motion | Corruption +1 |

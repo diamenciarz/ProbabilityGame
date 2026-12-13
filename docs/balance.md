@@ -12,7 +12,7 @@ Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, r
 | Solo clear, Fathom 0 | 60 s (55-65 s) |
 | 4-player clear | 70-95 s |
 | HP lost, solo | 15-25 |
-| Cards per second | 0.7-0.9 |
+| Plays per second per hero (`batch`, 5 s Bell, solo and 4 players) | 0.42-0.52 |
 | DPS | within ±15% of the class goal (core rules 16.8) |
 | Old Gloam win rate, solo | about 85% |
 | Old Gloam win rate, 4 players | about 80% |
@@ -141,12 +141,39 @@ The encounter tables above do not include the Gloam Bell (core rules section 2.3
 
 Banked Coals is the ally-guard rite: 1 less from each hit that is not the holder's, and a hero within 1 hex takes that 1 while the Stoker takes it. Its row is that rule.
 
+## Play rate
+
+Plays per second per hero is `cards_per_second_per_hero` in the `FightRunner.run_batch` summary: card plays divided by hero-seconds, so time spent downed or as a ghost counts. Measured with `tools/sim_runner.gd`, `batch` bot, standard encounter, Fathom 0, 5 s Bell, seed 1, 60 fights per cell; 4-player cells are four heroes of the same class. Solo / 4 players.
+
+| Class | Plays per second | Win rate | HP lost per hero |
+|---|---|---|---|
+| Affineur | 0.52 / 0.43 | 100% / 100% | 3.0 / 1.9 |
+| Bellringer | 0.48 / 0.48 | 100% / 100% | 1.0 / 1.5 |
+| Kitchen Witch | 0.47 / 0.42 | 100% / 100% | 1.6 / 1.4 |
+| Lamplighter | 0.49 / 0.43 | 100% / 100% | 5.1 / 7.6 |
+| Lockkeeper | 0.44 / 0.43 | 100% / 100% | 10.4 / 11.5 |
+| Notary of the Deep | 0.44 / 0.24 | 100% / 95% | 8.3 / 13.9 |
+| Scrap Shepherd | 0.50 / 0.50 | 100% / 98% | 7.1 / 11.1 |
+| Stoker | 0.39 / 0.34 | 100% / 87% | 7.7 / 22.1 |
+| The Half-Drowned | 0.29 / 0.16 | 83% / 15% | 27.1 / 27.7 |
+| Underwriter | 0.51 / 0.51 | 100% / 100% | 6.0 / 7.6 |
+
+Cooldowns set the rate; card effects do not change for it. Jab, Lunge, Brace, Construct and Heavy Swing sit in several decks, so each class is tuned through its own cards and its class dice group. A Rite's cooldown is never shorter than its duration: replaying a running Rite refreshes it, so a shorter cooldown would let a player keep it up all fight.
+
+Why the classes outside the band stay there:
+
+- **Notary at 4 players.** The 4-slot hand holds three drawback cards (Amend the Clause's Enrage, Binding Contract's and Countersigned's Recoil). The `batch` bot plays a drawback card only when it is free or the hero is above half HP, so a hurt Notary holds them and the batch waits; downed time also counts. Substitution takes an ally only when a Motion face or a Step pays, which stops Recoil-paid swaps that dropped allies into telegraphs; the remaining gap is the drawback hold.
+- **Stoker.** Shovel and Blow the Valve are drawback-held keepsakes and Banked Coals and Keen Eye are Rites at their duration, so cutting cooldowns further barely moves the rate. In an all-Stoker party each Overheat hits the Stokers beside it and fills their Boilers, and faster cards make those chains, and losses, more frequent.
+- **The Half-Drowned.** Its three class cards all carry Corruption, so the `batch` bot holds them; cooldown cuts do not raise the rate. About half its HP loss is its own: Spore Bloom bursts (about 8 HP a fight) and Corruption drain (about 7). At 4 players the bursts also hit the Half-Drowned beside each bloom.
+- **Affineur and Kitchen Witch.** Their solo and 4-player rates differ by about 0.09, so one set of cooldowns puts one size at the edge of the band.
+
 ## Open issues
 
 1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
 3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
-4. **Cards/s** is far below 0.7-0.9 for every class.
+4. **Plays per second** sits outside 0.42-0.52 for the Stoker, the Half-Drowned and the Notary at 4 players, and just outside it for the Affineur and the Kitchen Witch at one size (see [Play rate](#play-rate)).
+5. **The Half-Drowned at 4 players** wins 15% of fights: Spore Bloom bursts and Corruption drain cost it about half its HP (see [Play rate](#play-rate)).
 
 ## Backlog
 
@@ -154,19 +181,16 @@ Tuning ideas not applied. Each line is the value now, then the proposed value. A
 
 - Rite cooldown rule: a Rite's cooldown is at least its duration plus one Bell; the Rite lines below apply it.
 - Banked Coals (Stoker, 3 Bells): cooldown 10.0 s, proposed 20.0 s.
-- Binding Contract (Notary, 2 Bells): cooldown 12.0 s, proposed 15.0 s.
-- Change-Ringing (Bellringer, 2 Bells): cooldown 12.0 s, proposed 15.0 s.
-- Flocking (Scrap Shepherd, 4 Bells): cooldown 11.0 s, proposed 25.0 s.
+- Binding Contract (Notary, 2 Bells): cooldown 10.0 s, proposed 15.0 s.
+- Flocking (Scrap Shepherd, 4 Bells): cooldown 14.0 s, proposed 25.0 s.
 - High Water (Lockkeeper, 3 Bells): cooldown 12.0 s, proposed 20.0 s.
 - Keen Eye (Stoker, 2 Bells): cooldown 10.0 s, proposed 15.0 s.
 - Let It In (Half-Drowned, 2 Bells): cooldown 6.0 s, proposed 15.0 s.
 - Pilot Flame (Lamplighter, 2 Bells): cooldown 8.0 s, proposed 15.0 s.
-- Policy (Underwriter, 3 Bells): cooldown 12.0 s, proposed 20.0 s.
+- Policy (Underwriter, 3 Bells): cooldown 14.0 s, proposed 20.0 s.
 - Second Wind (shared, 2 Bells): cooldown 8.0 s, proposed 15.0 s.
 - Simmer (Kitchen Witch, 3 Bells): cooldown 11.5 s, proposed 20.0 s.
-- Hand size (`hand_size_max`): 4 to 6 slots, proposed 4 to 5; Bellringer and Underwriter go from 6 to 5 slots (`asap` throughput 0.92 and 0.62 plays per second).
-- Scrap Shepherd (0.77 plays per second, 5 slots): lengthen card cooldowns instead; its Wind a Lamb is a 4.0 s Call.
-- Notary, Lockkeeper and Half-Drowned sit below the 0.42 to 0.52 plays per second band: recheck them after the Rite change before touching their cards.
+- Hand size (`hand_size_max`): 4 to 6 slots, proposed 4 to 5; Bellringer and Underwriter go from 6 to 5 slots.
 - Tray face life (`face_lifetime_seconds`): 8.0 s, proposed 10.0 s (2 Bells).
 - Long Tray easing (modifier): 12.0 s, proposed 15.0 s (3 Bells).
 - Final-warning pulse (view): last 1.0 s, proposed last 1.0 real s.

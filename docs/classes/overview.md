@@ -45,7 +45,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 *"Nobody fights well on an empty stomach, least of all against the end of the world."*
 
 - **Role:** support (healing, face supply). **Elements:** Milk, Cheese. **HP:** 22.
-- **Dice:** Pantry, Moon × 3, 5 s.
+- **Dice:** Pantry, Moon × 3, 4.5 s.
 - **Trait, Larder:** your Tray holds 8 faces instead of 6.
 - **Move, Butter Glide** (3 s; costs a Ward face, else Recoil 1): lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Allies who enter butter glide along it; monsters who enter it, and heroes pushed onto it, skid until they hit something, colliding for 2, and monsters' aimed attacks turn with the skid (core rules 8.1). Butter melts after 3 Bells, or at once under heat such as Steam. [M]: 5 hexes.
 - **Hand:** 5 slots. Why: counter space: ingredients wait in hand for the right recipe.
@@ -148,13 +148,13 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 *"Twelve months in the cave. Harder than iron and twice as stubborn."*
 
 - **Role:** defender. **Elements:** Cheese, Brine. **HP:** 24.
-- **Dice:** Cellar, Copper × 2 + Poppet, 5 s. The Poppet face gives 3 Ward to whichever hero stands nearest the card's target.
+- **Dice:** Cellar, Copper × 2 + Poppet, 4.5 s. The Poppet face gives 3 Ward to whichever hero stands nearest the card's target.
 - **Trait, Heavy:** you cannot be pushed or pulled.
 - **Move, Ride the Wheel** (4 s; the wheel loses 3 HP): step onto an adjacent wheel and ride it until it strikes something (up to 6 hexes); the struck unit takes half Bowl damage and is Curdled. When no adjacent wheel can roll at least 1 hex: 1 hex and Recoil 1. [M]: +2 hexes.
 - **Hand:** 5 slots. Why: wheels and Rind take time to age, so the cellar keeps a few in reserve.
 - **Keepsake:** Roll Out a Wheel (Calls). Why: Bowl and the class's cover game need a wheel to exist.
 - **Summon, Roll Out a Wheel** (Calls, 8 s): place a cheese wheel object (8 HP, max 2, stays until destroyed) on an adjacent hex; it lands for 2 damage to adjacent monsters, then blocks movement and lines. [F] 2+: 12 HP.
-- **Active, Bowl** (Arts, 5.5 s): push an adjacent wheel away from you; it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage, and **Cheese:** a struck monster is Curdled; the wheel stops beside it. [F]: +2 damage per Force. [M]: rolls 1 more hex per Motion. Allies in the path get bowled too.
+- **Active, Bowl** (Arts, 4.5 s): push an adjacent wheel away from you; it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage, and **Cheese:** a struck monster is Curdled; the wheel stops beside it. [F]: +2 damage per Force. [M]: rolls 1 more hex per Motion. Allies in the path get bowled too.
 - **Passive, Aged Rind** (Rites, 12 s, lasts 4 Bells): an ally within 3 (or you) gains Rind 3, and +1 Rind each Bell (max 8). [W]: +2 Rind per Ward. [S]: lasts 1 more Bell.
 - **Fuse cards:**
   - **Rind Wrap** (Fuse 3, Clung to an ally or yourself within 3; 4-second Arts): wrap them in cloth and wax; when it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell. Open [W]: Rind 6. Time it for the push that would throw them in the canal.
@@ -189,7 +189,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Move, Hedged Leap** (2.5 s; any 1 face): pick a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it, which may be inside a telegraph. Paying with a Motion face skips the toss. [M]: range 4.
 - **Hand:** 6 slots. Why: a full table of open bets; long support cards need room to wait for the right moment.
 - **Keepsake:** none, fully drawn. Why: a gambler's hand is never the same twice.
-- **Active, Adjust the Odds** (Arts, 6 s): Flip, Set or Gift one face in your Tray or in an ally's Tray within 4 hexes, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted. [F]: +2 damage per Force. [M]: range 6, and a Step. [S]: a second face too, and the hero whose Tray you changed gains 2 Ward.
+- **Active, Adjust the Odds** (Arts, 7 s): Flip, Set or Gift one face in your Tray or in an ally's Tray within 4 hexes, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted. [F]: +2 damage per Force. [M]: range 6, and a Step. [S]: a second face too, and the hero whose Tray you changed gains 2 Ward.
 - **Passive, Policy** (Rites, 14 s, lasts 3 Bells): insure an ally within 4. Once per Bell, when they take damage, they gain a `force x2` face and you gain a `ward x1` face. [W]: they gain 2 Ward per Ward now. [S]: lasts 1 more Bell.
 - **Combo, Double or Nothing** (Calls, 16 s): choose a hero within 4 and toss a coin. Heads (50%): every Force face in their Tray gains 1 Force (max 3), and a monster within 4 takes 2 damage per Force gained. Tails: every Force face with 2 or more Force loses 1. [S]: toss twice and keep the better (75% heads). Tails also **Recoil 2**.
 - **Fuse cards:**
@@ -248,14 +248,14 @@ Calculated by full enumeration of every face combination (`tools/balance/dice/sy
 | Dice group | Cooldown | Avg Force | P(1+ Motion) | P(1+ Ward) | P(1+ Spring) | P(1+ rare) | P(1+ Blank) | P(Doubles) | P(Jackpot) |
 |---|---|---|---|---|---|---|---|---|---|
 | Starter bag: 2 Cog | 3.7 s | 0.80 | 36% | 36% | 36% | 0% | 31% | 0.0% | 0.00% |
-| Kitchen Witch, Pantry: 3 Moon | 5 s | 1.50 | 70% | 70% | 0% | 0% | 0% | 7.4% | 0.46% |
-| Lamplighter, Wick: 2 Brass, Fork | 5 s | 2.00 | 49% | 49% | 36% | 20% Fork | 42% | 7.4% | 0.46% |
-| Lockkeeper, Sluice: 2 Copper, Grapnel | 5 s | 1.83 | 42% | 42% | 42% | 17% Hook | 0% | 2.8% | 0.00% |
-| Notary, Seal: 2 Moon, Brass | 5 s | 1.60 | 64% | 64% | 20% | 0% | 17% | 7.4% | 0.46% |
-| Bellringer, Carillon: 3 Brass, Clockwork | 6 s | 2.13 | 57% | 57% | 66% | 0% | 42% | 7.4% | 0.46% |
-| Stoker, Firebox: 2 Witchbone, Cog | 5 s | 2.90 | 55% | 55% | 20% | 0% | 63% | 5.6% | 0.00% |
-| Affineur, Cellar: 2 Copper, Poppet | 5 s | 1.73 | 31% | 58% | 44% | 20% Poppet | 17% | 2.8% | 0.00% |
-| Scrap Shepherd, Flock: 3 Cog, Copper | 6 s | 1.87 | 57% | 57% | 57% | 0% | 42% | 0.0% | 0.00% |
+| Kitchen Witch, Pantry: 3 Moon | 4.5 s | 1.50 | 70% | 70% | 0% | 0% | 0% | 7.4% | 0.46% |
+| Lamplighter, Wick: 2 Brass, Fork | 4.5 s | 2.00 | 49% | 49% | 36% | 20% Fork | 42% | 7.4% | 0.46% |
+| Lockkeeper, Sluice: 2 Copper, Grapnel | 3 s | 1.83 | 42% | 42% | 42% | 17% Hook | 0% | 2.8% | 0.00% |
+| Notary, Seal: 2 Moon, Brass | 4 s | 1.60 | 64% | 64% | 20% | 0% | 17% | 7.4% | 0.46% |
+| Bellringer, Carillon: 3 Brass, Clockwork | 9 s | 2.13 | 57% | 57% | 66% | 0% | 42% | 7.4% | 0.46% |
+| Stoker, Firebox: 2 Witchbone, Cog | 3.5 s | 2.90 | 55% | 55% | 20% | 0% | 63% | 5.6% | 0.00% |
+| Affineur, Cellar: 2 Copper, Poppet | 4.5 s | 1.73 | 31% | 58% | 44% | 20% Poppet | 17% | 2.8% | 0.00% |
+| Scrap Shepherd, Flock: 3 Cog, Copper | 7 s | 1.87 | 57% | 57% | 57% | 0% | 42% | 0.0% | 0.00% |
 | Underwriter, Ledger: 2 Bent Coin, Moon | 5 s | 2.50 | 33% | 33% | 0% | 0% | 75% | 0.0% | 0.00% |
 | Half-Drowned, Undertow: 2 Witchbone, Bent Coin | 5 s | 3.50 | 44% | 44% | 0% | 0% | 78% | 5.6% | 0.00% |
 

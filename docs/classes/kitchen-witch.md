@@ -11,7 +11,7 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 | Role | Support: healing, Ward, face supply, terrain |
 | Elements | **Milk** (Lulled: its live intents land 1 Bell later) and **Cheese** (Curdled: it cannot walk) |
 | HP | 22 |
-| Dice | Pantry, Moon × 3, 5 s: Force, Motion and Ward, never Spring, never a Blank. Spring comes from her bags. |
+| Dice | Pantry, Moon × 3, 4.5 s: Force, Motion and Ward, never Spring, never a Blank. Spring comes from her bags. |
 | Trait | **Larder:** her Tray holds 8 faces instead of 6 |
 | Move | **Butter Glide** (3 s; a Ward face, else Recoil 1): lay butter on 3 hexes in a line and glide along it ([core rules 8.1](../rules/core-rules.md#81-butter)) |
 | Hand | 5 slots, one of them Simmer's |
@@ -32,8 +32,8 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 | Card | Category | Cooldown | Cost | Element | In one line |
 |---|---|---|---|---|---|
 | Simmer (keepsake) | Rites | 11.5 s | none | none | A cauldron that heals and hands out Ward faces each Bell |
-| Ladle Lob | Arts | 3.5 s | none | Milk or Cheese | Her stew: damage, a status and a buttered hex |
-| Three-Course Supper | Calls | 14 s | needs [F], [M] and [W] | Milk and Cheese | Heal everyone near, hurt, Curdle and Lull every monster near |
+| Ladle Lob | Arts | 3 s | none | Milk or Cheese | Her stew: damage, a status and a buttered hex |
+| Three-Course Supper | Calls | 10 s | needs [F], [M] and [W] | Milk and Cheese | Heal everyone near, hurt, Curdle and Lull every monster near |
 | Packed Lunch | Arts | 4 s | none | none | A heal that opens on an ally 4 s later |
 | Boil-Over | Arts | 5 s | her cauldron within 4 | Milk | The pot spits on everyone beside it, then butters the ground |
 | Second Helping | Arts | 4 s | needs [Any] | none | Hands a face to an ally one symbol bigger |
@@ -156,8 +156,8 @@ Expected damage per play counts an [F] socket at +2 per Force as +1.7 (filled ab
 | Card | Expected damage per play | Per second of cooldown |
 |---|---|---|
 | Simmer | 0 (heals 2 per ally per Bell) | 0 |
-| Ladle Lob | 3.7, more from skids | 1.06 |
-| Three-Course Supper | 6.0 | 0.43 |
+| Ladle Lob | 3.7, more from skids | 1.23 |
+| Three-Course Supper | 6.0 | 0.60 |
 | Packed Lunch | 0 (heals 4) | 0 |
 | Boil-Over | 5.6 | 1.11 |
 | Second Helping | 0 (face supply) | 0 |
@@ -166,7 +166,7 @@ Expected damage per play counts an [F] socket at +2 per Force as +1.7 (filled ab
 | Butter Churn | 2.5 | 0.28 |
 | Soufflé | 5.6, less when monsters walk out | 1.01 |
 
-The deck averages 0.47 damage per second of cooldown, in the 0.45 to 0.65 range, at the low end because a third of her cards are healing, Ward and faces for others. Mean drawn cooldown is 6.1 s, so with 4 drawn slots and Simmer she makes about 0.75 plays per second before Answer refunds; the refunds lift her into the 0.8 to 0.9 target.
+The deck averages 0.51 damage per second of cooldown, in the 0.45 to 0.65 range, at the low end because a third of her cards are healing, Ward and faces for others. Mean drawn cooldown is 5.6 s, so with 4 drawn slots and Simmer she makes about 0.8 plays per second before Answer refunds; the refunds lift her into the 0.8 to 0.9 target.
 
 ## Play pattern
 

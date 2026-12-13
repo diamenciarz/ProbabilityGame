@@ -263,8 +263,9 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 		if f != null:
 			battle._dice._spend_face(u, f)
 	battle._effects._gain_socket_ward(u, md.sockets, p.fills)
-	if p.cost != null and not p.fills.has(p.cost):
-		battle._dice._spend_face(u, p.cost)
+	if p.cost != null:
+		if not p.fills.has(p.cost):
+			battle._dice._spend_face(u, p.cost)
 	elif battle._movement._has_face_cost(md) or c.fallback:
 		battle._movement._apply_drawbacks(u, md.fallback_drawbacks, -1)
 		battle._movement._apply_drawbacks_after(u, md.fallback_drawbacks, -1)

@@ -9,11 +9,9 @@ extends RefCounted
 ##
 ## The Doubles term is the expected value of the Stars and the skipped
 ## cooldown, enumerated over the bag's weighted faces. 7.2 × Σ P(v)² is
-## only a quick estimate of that term and is not used here.
-##
-## docs/rules/dice.md also says a bag's price is the average of its dice
-## prices. The budget is applied to the sum, so one strong die spends the
-## whole budget and extra dice have to share it.
+## only a quick estimate of that term and is not used here. The budget
+## applies to the sum, so one strong die spends the whole budget and extra
+## dice have to share it.
 
 
 class _Tally:

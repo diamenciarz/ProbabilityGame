@@ -290,7 +290,7 @@ func test_undertoll_centres_on_the_hero_with_the_most_hp() -> void:
 		heroes[strongest].hp = heroes[strongest].max_hp
 		heroes[1 - strongest].hp = 3
 		BF.advance_to(b, 1)
-		b._deal_damage(heroes[0], m, 32, heroes[0].id, false, &"test")
+		b._deal_damage(heroes[0], m, m.hp - m.max_hp * 64 / 100, heroes[0].id, false, &"test")
 		assert_eq(m.phase_index, 1)
 		var opened: BattleEvent = BF.last_of(b, T.TELEGRAPH_STARTED)
 		assert_eq(opened.key, &"gloam_undertoll")

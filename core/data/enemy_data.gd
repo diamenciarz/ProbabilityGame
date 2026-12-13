@@ -81,4 +81,3 @@ func _list_routine(out: Array[IntentData], seen: Array[IntentData], routine: Rou
 		if step == null:
 			continue
 		_list_intent(out, seen, step.intent)
-		_list_intent(out, seen, step.fallback_intent)

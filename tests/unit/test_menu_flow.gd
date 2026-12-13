@@ -183,7 +183,7 @@ func test_full_night_flow() -> void:
 	_press("Confirm")
 	assert_eq(app.top().name, "deck_view")
 	assert_not_null(app.session.run_deck)
-		app.session.mode = MenuSession.Mode.CAMPAIGN
+	app.session.mode = MenuSession.Mode.CAMPAIGN
 	app.session.fight_seed = 7
 	_press("StartFight")
 	assert_eq(app.top().name, "fight")

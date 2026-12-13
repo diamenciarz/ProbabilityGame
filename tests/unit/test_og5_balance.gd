@@ -109,9 +109,15 @@ func test_old_gloam_add_hp_spawns_and_cap(players: int = use_parameters([1, 4, 6
 	assert_eq(spawned, SPAWNS[index], "toll batch at %d players" % players)
 
 
+func _answer_rules() -> RulesData:
+	var r: RulesData = BF.rules()
+	r.answer_main_bonus = 1
+	return r
+
+
 func test_another_heros_answer_spares_everyone_in_the_telegraph() -> void:
 	var card: CardData = BF.strike(&"strike", 2, 3.0, 3)
-	var b: Battle = BF.make([BF.hero_class([card]), BF.hero_class()], 1, BF.arena(6))
+	var b: Battle = BF.make([BF.hero_class([card]), BF.hero_class()], 1, BF.arena(6), _answer_rules())
 	var answerer: Unit = b.heroes()[0]
 	var bystander: Unit = b.heroes()[1]
 	b.board.place(bystander, Vector2i(0, 1))
@@ -131,7 +137,7 @@ func test_another_heros_answer_spares_everyone_in_the_telegraph() -> void:
 func test_telegraph_answered_is_not_in_the_hash() -> void:
 	var strike: CardData = BF.strike(&"strike", 2, 3.0, 3)
 	var jab: CardData = BF.strike(&"jab", 1, 3.0, 3)
-	var b: Battle = BF.make([BF.hero_class([strike, jab])], 1, BF.arena(6))
+	var b: Battle = BF.make([BF.hero_class([strike, jab])], 1, BF.arena(6), _answer_rules())
 	var hero: Unit = b.heroes()[0]
 	var dummy: Unit = b.spawn_monster(BF.enemy(30, _quiet(), 0), Vector2i(1, 0))
 	var caster: Unit = _caster(b, Vector2i(3, 0))

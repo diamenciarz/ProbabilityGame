@@ -34,7 +34,7 @@ func _play(b: Battle, id: StringName, target: int = -1, hex: Vector2i = Vector2i
 ## [damage, indirect damage] credited to `card` for the first hero.
 func _stat(b: Battle, card: StringName) -> Array:
 	var st: Array = b.heroes()[0].hero.card_stat(card)
-	return [st[1], st[4]]
+	return [st[1], st[2]]
 
 
 ## Last DAMAGE event on `target`.

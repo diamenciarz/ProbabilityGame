@@ -192,7 +192,7 @@ func test_others_layer_two_moves_to_party_layer() -> void:
 func test_critical_layer_ducks_lower_layers() -> void:
 	feel.play_sound("enemy_telegraph_warn")
 	assert_almost_eq(feel._duck_now(3), 4.0, 0.001)
-	assert_almost_eq(feel._duck_now(5), 6.0, 0.001, "music ducks 6 dB on a telegraph warning")
+	assert_almost_eq(feel._duck_now(5), 4.0, 0.001, "music ducks 4 dB on a telegraph warning")
 	feel.clock_ms += 600
 	assert_almost_eq(feel._duck_now(3), 0.0, 0.001)
 

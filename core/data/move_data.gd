@@ -55,7 +55,7 @@ enum Verb {
 ## Paid instead when no cost face is found, or when the verb falls back
 ## (no anchor in reach).
 @export var fallback_drawbacks: Array[DrawbackData] = []
-## Paid on every Move (Lock Swim's Jam, Drag Under's Corruption).
+## Paid on every Move (Drag Under's Corruption).
 @export var drawbacks: Array[DrawbackData] = []
 ## Gauge points spent (Steam Dash's Boiler)...
 @export var gauge_cost: int = 0

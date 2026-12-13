@@ -66,18 +66,6 @@ func add_ticks(ticks: int, now: int) -> void:
 	remaining += ticks * SCALE
 
 
-## Keeps the clock locked for at least `ticks` (Jam). Returns true if it
-## changed anything.
-func lock_at_least(ticks: int, now: int) -> bool:
-	if remaining >= ticks * SCALE:
-		return false
-	if remaining <= 0 and ready_since >= 0:
-		idle_ticks += now - ready_since
-	ready_since = -1
-	remaining = ticks * SCALE
-	return true
-
-
 ## Removes up to `ticks` from the cooldown (Hasten, Resonance). Returns true if now ready.
 func cut_ticks(ticks: int, now: int) -> bool:
 	if remaining <= 0 or holding:

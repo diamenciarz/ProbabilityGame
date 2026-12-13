@@ -38,7 +38,7 @@ The keys show on the screen throughout: each card's number on its corner, each b
 | Key | Does |
 |---|---|
 | 1 to 9 | Select the card in that hand slot. Press it again to fire. |
-| Q, W, E, R, T, Y | With a card selected: add the best-fitting face from bag 1 to 6 |
+| Q, W, E, R | With a card selected: add the best-fitting face from bag 1 to 4 |
 | Space | With a card selected: add the best-fitting face from the class dice |
 | Shift | Select the Move; press again to move |
 | Esc | Cancel the selected card or Move: its faces go back to the Tray |

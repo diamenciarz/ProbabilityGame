@@ -1,14 +1,14 @@
 # Balance (current state)
 
-Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every four seconds. These tables were measured at a four-second Bell, not the current five, and with Dread intents, Stagger, Grip, Volley, Duet, Chilled and the Jam, Kick, Spoil and Exhaust drawbacks, none of which the rules have, and with decks filled by shared placeholder cards instead of each class's own deck; they stay as measured until Playtest reruns them. The playtest covers the Kitchen Witch and the Stoker first. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero.
+Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every four seconds. These tables predate the current rules (the 5 s Bell, the current card and monster set, and each class's dedicated deck) and stay as measured until the playtest reruns them. The playtest covers the Kitchen Witch and the Stoker first. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero.
 
 ## Targets
 
 | Measure | Target |
 |---|---|
 | Default difficulty | Fathom 0 with nothing switched on feels right for a new party: solo clear and HP lost inside the targets below |
-| Solo win, Fathom 1 (batch) | 55-80% for every class |
-| Pacing gap, Fathom 1 | batch wins 10-15 points more than asap |
+| Solo win, Fathom 1 (batch) | 85% or more for every class |
+| Firing on ready, Fathom 1 (asap) | loses most standard fights or ends them under 25% HP (core rules 16.8) |
 | Solo clear, Fathom 0 | 60 s (55-65 s) |
 | 4-player clear | 70-95 s |
 | HP lost, solo | 15-25 |
@@ -101,15 +101,15 @@ Current Brinebloat swarm on main, which breaks the cap:
 
 ## Reading it
 
-- **Solo is too easy for most classes.** At Fathom 1, Bellringer, Kitchen Witch, Lockkeeper, Stoker and Half-Drowned win 100%, and every class is at 84% or more, so eight classes sit above the 80% ceiling and none is below 55%.
-- **Pacing barely matters for most classes.** The mean batch−asap gap is 7.4 points against 10-15. Bellringer, Kitchen Witch, Lamplighter, Stoker and Half-Drowned have gaps of 0-2, and Affineur and Scrap Shepherd do better under asap (-2, -4). Only Notary (+48), Underwriter (+14) and Lockkeeper (+12) show a clear gap. Summoners and support-heavy heroes lose little by spamming.
+- **Firing on ready still wins.** At Fathom 1 the `asap` bot wins 87% of solo fights overall, against a target of losing most of them; only the Notary (36%) falls below half. The `batch` bot is at 84% or more for every class, so the Lamplighter and Notary (84%) sit just under the 85% target.
+- **Pacing barely matters for most classes.** The mean batch−asap gap is 7.4 points. Bellringer, Kitchen Witch, Lamplighter, Stoker and Half-Drowned have gaps of 0-2, and Affineur and Scrap Shepherd do better under asap (-2, -4). Only Notary (+48), Underwriter (+14) and Lockkeeper (+12) show a clear gap. Summoners and support-heavy heroes lose little by spamming.
 - **Too safe and too slow to act.** Solo HP lost is under 15 for Affineur, Bellringer, Kitchen Witch, Lamplighter (F0), Lockkeeper and Stoker. Cards/s is 0.26-0.65 solo and about 0.3 per hero in parties, against 0.7-0.9.
 - **Clear times.** Solo F0 clears run 64-97 s against 55-65 s; Lockkeeper (97 s) and Underwriter (84 s) are the slowest. 4-player means are inside 70-95 s, but two F0 windows clear in 68 s and the Lamplighter and Half-Drowned windows at F1 take 97 and 99 s. 6-player parties average 96 s.
 - **Timeouts.** Solo F0 Affineur does not time out (0 of 50).
 
 ## Old Gloam's Gloam Bell
 
-The encounter tables above do not include the Gloam Bell (core rules section 2.3). Compare `old_gloam` with it on and off, at the four-second Bell. p is the players alive at fight start: Toll Ring rings are 1 / 2 / 3 / 4 for p = 1 / 2 or 3 / 4 or 5 / 6; each Clapper Swing hits ceil(p/2) heroes; each toll spawns 1, 2, 4, 7, 8, 10 adds for p = 1 to 6, at most 4 + 4p alive, and those adds have +0 / 0 / 150 / 300 / 350 / 400% HP; adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player.
+The encounter tables above do not include the Gloam Bell (core rules section 2.3). Compare `old_gloam` with it on and off, at the 5 s Bell. p is the players alive at fight start: Toll Ring rings are 1 / 2 / 3 / 4 for p = 1 / 2 or 3 / 4 or 5 / 6; each Clapper Swing hits ceil(p/2) heroes; each toll spawns 1, 2, 4, 7, 8, 10 adds for p = 1 to 6, at most 4 + 4p alive, and those adds have +0 / 0 / 150 / 300 / 350 / 400% HP; adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player.
 
 | Setting | Runs |
 |---|---|
@@ -143,7 +143,7 @@ Banked Coals is the ally-guard rite: 1 less from each hit that is not the holder
 
 ## Open issues
 
-1. **Above the 80% ceiling at Fathom 1:** Bellringer, Kitchen Witch, Lockkeeper, Stoker and Half-Drowned at 100%, Affineur 94%, Scrap Shepherd and Underwriter 90%.
+1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
 3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
 4. **Cards/s** is far below 0.7-0.9 for every class.

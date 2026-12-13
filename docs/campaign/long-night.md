@@ -10,7 +10,7 @@ Timing and dice follow the same basis as Nights 2 to 5: a 5 s Bell, the attentio
 
 - **Players:** 1 to 6. **Fathom:** chosen once in the lobby, 0 to 8, fixed for the run, purely as the party's choice; the game makes no suggestion.
 - **Waves** are fights. Five waves make a **Watch**: three standard waves, an elite wave, then a **Bell wave** with a boss.
-- **Between waves:** no pick and no Workshop; the next wave's district and threat are shown (section 5.1).
+- **Between waves:** the next wave's district and threat are shown (section 5.1).
 - **Between Watches:** a **Rest** (section 5.4).
 - **Decks** are each class's fixed deck (core rules 16.3). **Bags:** before the run each hero takes up to 4 bags from the campaign's pool, and each Bell wave cleared awards bags into it (section 5.2).
 - **The run ends** when the party loses a wave (section 6). The score is banked wave by wave.
@@ -52,7 +52,6 @@ where w is the wave number counting from 1, N the player count, F the Fathom, an
 - **Deepening:** from wave 11, and every 5 waves after (11, 16, 21 and so on), every monster intent deals +1 damage, stacking with Fathom's damage steps.
 - **Surfacing:** 35% of the budget is on the board at Bell 0; the rest surfaces over Bells 1 to 8 when g(w) is under 1.0, and over Bells 1 to 12 from 1.0, never past the monster cap (8 + 3N).
 - **Fathom** adds its usual +10% threat and +10% monster HP per level and its damage steps at 2, 4, 6 and 8.
-- **The Leviathan Surge** runs in every standard and elite wave in the Constant, as on Night 5 (core rules 6.4), and nowhere else.
 
 ### 2.2 The district of a wave
 
@@ -162,7 +161,7 @@ The Long Night scales by the same rules as every encounter, so there is no separ
 
 ### 5.1 After every wave
 
-There is no reward pick and no Workshop: decks are fixed (core rules 16.3). The screen shows the next wave's district and threat, and heroes may hand bags to each other.
+Decks are fixed (core rules 16.3). The screen shows the next wave's district and threat, and heroes may hand bags to each other.
 
 ### 5.2 Bags
 
@@ -180,7 +179,7 @@ After each Watch's boss, the party rests at a lamplit stop in the district:
 - heroes may trade bags with each other and swap bags with the campaign's pool, including the ones just awarded (a hero still holds at most 4, [dice 4.2](../rules/dice.md#42-how-many-bags));
 - the next Watch's district is shown, with its home roster and the Deepening count.
 
-There is no card pick: the Rest's reward is the healing and the new bags.
+The Rest's reward is the healing and the new bags.
 
 ---
 
@@ -236,7 +235,7 @@ Target: a practised party at Fathom 1 reaches a median of about wave 20 (four Wa
 
 ### 8.3 HP lost per wave
 
-Using the HP model of [Nights 2 to 5](nights-2-5.md#7-night-5-scaling-estimates), a solo hero at Fathom 0 loses about 11 HP in wave 1 (a short wave) and about 12 to 14 from wave 10, as the bags keep pace with the curve (this estimate assumed a growing deck as well; decks are now fixed, so it needs a rerun); each Deepening step then adds about 3. Waves start under the 15 to 25 HP target so a run warms up, reach it after the first or second Deepening (waves 11 to 16), and pass it after that: Deepening, not wave size, is what ends a run.
+Using the HP model of [Nights 2 to 5](nights-2-5.md#7-night-5-scaling-estimates), a solo hero at Fathom 0 loses about 11 HP in wave 1 (a short wave) and about 12 to 14 from wave 10, as the bags keep pace with the curve (an estimate still to be rerun with fixed decks); each Deepening step then adds about 3. Waves start under the 15 to 25 HP target so a run warms up, reach it after the first or second Deepening (waves 11 to 16), and pass it after that: Deepening, not wave size, is what ends a run.
 
 ---
 

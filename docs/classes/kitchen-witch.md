@@ -24,7 +24,7 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 - **Cooldown** is how long the card's hand slot locks after it is played (half that when it is an Answer, [core rules 5.3](../rules/core-rules.md#53-answers)).
 - [F] Force, [M] Motion, [W] Ward, [S] Spring, [Any] any face; "[F] 2+" needs one face with 2 or more Force ([dice 1.2](../rules/dice.md#12-adding-faces-to-a-card)). **Fuse N**, **Clung**, **Set** and **open** sockets are in [core rules 5.9](../rules/core-rules.md#59-fuse-delayed-effects); **Fall Back N** is in [core rules 5.8](../rules/core-rules.md#58-drawbacks).
 - A **bold element** is the status the card puts on every monster it hits. Statuses never land on heroes, summons or objects, and never interact with each other ([elements](../rules/elements.md)).
-- **Rare slot.** Every Kitchen Witch card has one. A rare face there gives the card its rider ([dice 1.1](../rules/dice.md#11-symbols)) **and** does its basic use (Haul, Spark, Stand-in or Pick) as the card resolves. On a card that deals no damage a Fork has no rider, so it adds +1 to the card's main number (heal, Ward or Bells) instead.
+- **Rare slot.** Every Kitchen Witch card has one. A rare face there gives the card its rider ([dice 1.1](../rules/dice.md#11-symbols)) **and** does its basic use (Haul, Spark, Stand-in or Pick) as the card resolves.
 - No Kitchen Witch card has a drawback. Her risks are friendly fire on her area cards, and butter under the feet of allies who get pushed.
 
 ## The deck
@@ -145,7 +145,7 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 | Butter Churn | [F] | 1 damage per Force at each of 3 Bells: 3 per Force | Charge: +1 HP per Force on the churn | passes |
 | Butter Churn | [S] | +1 Bell per Spring: another ring of butter and another thump | Wind: 1 s | passes |
 | Soufflé | open [F] | +2 damage per Force to each unit hit | Charge: +1 per Force to each unit hit | passes |
-| Every card | rare slot | the rider and the rare's basic use, both (a Fork on a card with no damage: its Spark and +1 main number) | the basic use alone | passes: the rider is always on top |
+| Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
 No socket fails.
 

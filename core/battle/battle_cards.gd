@@ -88,7 +88,9 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	var threats: Array[Battle.ThreatSnapshot] = battle._intents._threat_snapshot()
 	battle._dice._start_cooldown(u, g, card.cooldown_seconds, _card_percent(u))
 	hand.take(slot)
-	battle._movement._apply_drawbacks(u, card.drawbacks, slot, targets)
+	if not ctx.waive_drawbacks:
+		battle._movement._apply_drawbacks(u, card.drawbacks, slot, targets)
+	h.steps_ready += ctx.steps
 	_refill_hands(u)
 	h.cards_played += 1
 	h.card_stat(card.id)[0] += 1
@@ -126,7 +128,8 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 			battle._effects._apply_effect(e, u, u, ctx)
 	for e: EffectData in ctx.self_extra:
 		battle._effects._apply_effect(e, u, u, ctx)
-	battle._movement._apply_drawbacks_after(u, card.drawbacks)
+	if not ctx.waive_drawbacks:
+		battle._movement._apply_drawbacks_after(u, card.drawbacks)
 	if battle._fuses.delays(card):
 		battle._fuses.light(u, card, slot, ctx, targets, fills, true)
 	battle._card_in_play = &""

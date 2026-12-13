@@ -17,10 +17,18 @@ kind = 1
 element = &"ink"
 required = true
 
+[sub_resource type="Resource" id="Resource_rg_exposed"]
+script = ExtResource("1_x")
+kind = 8
+amount = 1
+status = &"exposed"
+monsters_only = true
+
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
 kind = 0
 required = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_rg_exposed")])
 
 [sub_resource type="Resource" id="Resource_drawback"]
 script = ExtResource("db_x")
@@ -31,7 +39,7 @@ amount = 2
 script = ExtResource("3_x")
 id = &"countersigned"
 display_name = "Countersigned"
-description = "Needs [E:Ink] and [P]. Swap the order numbers of two intents, or the hexes of two marked intents. Recoil 2."
+description = "Needs [E:Ink] and [P]. Swap the order numbers of two intents, or the hexes of two marked intents. The [P] face Exposes the target. Recoil 2."
 group = 2
 cooldown_seconds = 10.0
 target = 1

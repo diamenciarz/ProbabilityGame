@@ -12,17 +12,24 @@ amount = 3
 value = 3
 on_self = true
 
+[sub_resource type="Resource" id="Resource_rg_ward"]
+script = ExtResource("1_x")
+kind = 3
+amount = 2
+on_self = true
+
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("2_x")
 kind = 0
 min_pips = 4
 bonus_area = 2
+effects = Array[ExtResource("1_x")]([SubResource("Resource_rg_ward")])
 
 [resource]
 script = ExtResource("3_x")
 id = &"high_water"
 display_name = "High Water"
-description = "3 Bells: up to 3 connected street hexes beside a canal, from a hex within 4, flood and become canal. Units on them are treated as pushed into the canal. [P] 4+: flood 5 hexes."
+description = "3 Bells: up to 3 connected street hexes beside a canal, from a hex within 4, flood and become canal. Units on them are treated as pushed into the canal. [P] 4+: flood 5 hexes, and you gain 2 Ward."
 group = 1
 cooldown_seconds = 12.0
 target = 7

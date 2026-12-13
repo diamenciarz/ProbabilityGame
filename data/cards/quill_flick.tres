@@ -12,7 +12,7 @@ amount = 1
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("2_x")
 kind = 0
-add_pips_to_damage = true
+damage_per_force = 2
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
@@ -24,7 +24,7 @@ apply_face_element = true
 script = ExtResource("3_x")
 id = &"quill_flick"
 display_name = "Quill Flick"
-description = "1 damage at range 3. [P] adds pips. [E] applies."
+description = "1 damage at range 3. [P]: +2 damage, +4 at 4+, +6 at 6. [E] applies."
 group = 0
 cooldown_seconds = 3.5
 target = 1

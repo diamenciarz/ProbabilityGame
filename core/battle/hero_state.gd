@@ -19,6 +19,8 @@ var gauge: int = 0
 ## Moves this fight that ended in a canal hex. Every second one pays
 ## ClassData.canal_swim_cost.
 var canal_swims: int = 0
+## Steps a card socket granted this Bell (SocketData.grants_step); cleared at the Bell.
+var steps_ready: int = 0
 ## Running Rites, oldest first.
 var rites: Array[RiteRecord] = []
 var cooldown_percent: int = 100

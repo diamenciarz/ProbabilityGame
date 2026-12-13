@@ -12,7 +12,7 @@ amount = 1
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("2_x")
 kind = 0
-add_pips_to_damage = true
+damage_per_force = 2
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
@@ -24,7 +24,7 @@ apply_face_element = true
 script = ExtResource("3_x")
 id = &"arc_the_wick"
 display_name = "Arc the Wick"
-description = "Flame runs along a line of up to 6 hexes: 1 damage to every unit on it, allies included. [P] adds pips. [E:Gaslight]: Exposed."
+description = "Flame runs along a line of up to 6 hexes: 1 damage to every unit on it, allies included. [P]: +2 damage, +4 at 4+, +6 at 6. [E:Gaslight]: Exposed."
 group = 0
 cooldown_seconds = 4.5
 target = 3

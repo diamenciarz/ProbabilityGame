@@ -10,14 +10,14 @@ amount = 1
 
 [sub_resource type="Resource" id="Resource_eyink"]
 script = ExtResource("3_vn5as")
-add_pips_to_damage = true
+damage_per_force = 2
 
 [resource]
 script = ExtResource("2_55u4c")
 id = &"jab"
 cooldown_seconds = 3.5
 display_name = "Jab"
-description = "1 damage, range 2. [P]: + value."
+description = "1 damage, range 2. [P]: +2 damage, +4 at 4+, +6 at 6."
 range_hexes = 2
 effects = Array[ExtResource("1_6uckr")]([SubResource("Resource_usotc")])
 sockets = Array[ExtResource("3_vn5as")]([SubResource("Resource_eyink")])

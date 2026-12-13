@@ -143,7 +143,8 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 		o.description = md.description
 		o.is_class_move = true
 		o.cost_text = _move_cost_text(md)
-		if paid == null and not h.group(&"move").is_ready():
+		var step: bool = paid == null and h.steps_ready > 0 and not h.group(&"move").is_ready()
+		if paid == null and not step and not h.group(&"move").is_ready():
 			o.reason = "cooldown"
 		elif battle._intents._blocks_own_move(u):
 			o.reason = "cannot move"
@@ -151,7 +152,8 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 		for i: int in md.sockets.size():
 			if fills[i] == null and md.sockets[i].required and o.reason.is_empty():
 				o.reason = "needs socket %d" % i
-		for c: Battle.MoveChoice in battle._movement._move_choices(u, md, battle._movement._move_bonus(md, fills)):
+		var bonus: int = battle._movement._move_bonus(md, fills) + (battle._movement._step_bonus(md, fills) if step else 0)
+		for c: Battle.MoveChoice in battle._movement._move_choices(u, md, bonus):
 			if not o.paths.has(c.dest):
 				o.destinations.append(c.dest)
 				o.paths[c.dest] = c.path

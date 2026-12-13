@@ -36,11 +36,6 @@ var held_by: int = -1
 ## Revive channel: target id and tick it completes (-1 = none).
 var channel_target: int = -1
 var channel_end: int = -1
-## Volley in progress (core rules 13): tick of its first card, cards so far,
-## and the units every card so far has hit.
-var volley_start: int = -1000000
-var volley_count: int = 0
-var volley_units: Array[int] = []
 
 # Stats
 var damage_dealt: int = 0
@@ -53,26 +48,18 @@ var cards_played: int = 0
 var answers: int = 0
 ## Plays that got the Answer bonus (ANSWER_TRIGGERED, core rules 5.3).
 var answer_triggers: int = 0
-var volleys: int = 0
 var moves: int = 0
-var spoiled: int = 0
-var jams: int = 0
-var volley_bonus_cards: int = 0
-var volley_bonus_damage: int = 0
-## Dread and guards (core rules 6.4, 6.5).
-var staggered: int = 0
-var braced: int = 0
+## Guards (core rules 6.5).
 var parried: int = 0
 var guard_damage_taken: int = 0
-## Per card id: [plays, damage dealt, Volley bonus cards, Volley bonus damage,
-## indirect damage]. Indirect damage is the part of damage dealt that came
+## Per card id: [plays, damage dealt, indirect damage]. Indirect damage is the part of damage dealt that came
 ## after the play (statuses, redirects, Bumps, summons, Binding Contract).
 var card_stats: Dictionary[StringName, Array] = {}
 
 
 func card_stat(card_id: StringName) -> Array:
 	if not card_stats.has(card_id):
-		card_stats[card_id] = [0, 0, 0, 0, 0]
+		card_stats[card_id] = [0, 0, 0]
 	return card_stats[card_id]
 var rolls: int = 0
 var faces_rolled: int = 0

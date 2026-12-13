@@ -7,28 +7,14 @@ const BF := preload("res://tests/helpers/battle_fixture.gd")
 const RULES_DOC: String = "res://docs/rules/core-rules.md"
 
 const KINDS: Dictionary[String, DrawbackData.Kind] = {
-	"Spoil": DrawbackData.Kind.SPOIL, "Jam": DrawbackData.Kind.JAM, "Enrage": DrawbackData.Kind.ENRAGE,
-	"Recoil": DrawbackData.Kind.RECOIL, "Exhaust": DrawbackData.Kind.EXHAUST,
-	"Corruption": DrawbackData.Kind.CORRUPTION, "Kick": DrawbackData.Kind.KICK,
+	"Enrage": DrawbackData.Kind.ENRAGE, "Recoil": DrawbackData.Kind.RECOIL,
+	"Corruption": DrawbackData.Kind.CORRUPTION, "Backfire": DrawbackData.Kind.BACKFIRE,
 }
 
-## Exhaust cards: the die core rules 16.4 names, and the element that picks the
-## same die in the current data. DrawbackData still picks the die by element; when
-## DiceData is re-faced as six-symbol d6s (docs/rules/dice.md) the drawback names a
-## die id instead, and the second column goes.
-const EXHAUST_DIE: Dictionary = {
-	"High Water": ["copper", "brine"],
-	"Change-Ringing": ["clockwork", "gaslight"],
-	"Aged Rind": ["copper", "cheese"],
-	"Policy": ["moon", "ink"],
-}
-
-
-func _drawback(kind: DrawbackData.Kind, amount: int = 1, element: StringName = &"") -> DrawbackData:
+func _drawback(kind: DrawbackData.Kind, amount: int = 1) -> DrawbackData:
 	var d: DrawbackData = DrawbackData.new()
 	d.kind = kind
 	d.amount = amount
-	d.element = element
 	return d
 
 
@@ -120,45 +106,12 @@ func test_every_drawback_in_the_docs_is_card_data() -> void:
 			assert_eq(d.amount, int(amount), "%s: amount" % card_name)
 		elif word == "Enrage":
 			assert_eq(d.amount, 3, "%s: Enrage is +3 (core rules 16.1)" % card_name)
-		if word == "Exhaust":
-			var die: String = text.get_slice("(", 1).trim_prefix("a ").trim_prefix("the ").get_slice(" ", 0).to_lower()
-			assert_true(EXHAUST_DIE.has(card_name), "%s: Exhaust card listed" % card_name)
-			if EXHAUST_DIE.has(card_name):
-				assert_eq(die, EXHAUST_DIE[card_name][0], "%s: Exhaust die named in the doc" % card_name)
-				assert_eq(String(d.element), EXHAUST_DIE[card_name][1], "%s: Exhaust die in the data" % card_name)
 		assert_string_contains(c.description, word, "%s: drawback in the card text" % card_name)
 		checked += 1
 	assert_gte(checked, 6, "drawback cards checked")
 
 
 # --- Keywords ------------------------------------------------------------------
-
-func test_kick_pushes_the_player_away_after_the_card_resolves() -> void:
-	var card: CardData = _line(&"sluice", [_drawback(DrawbackData.Kind.KICK, 1)])
-	var b: Battle = _battle([card])
-	var u: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), _dir(0) * 2)
-	BF.act(b, BattleCommand.play(0, u.id, &"sluice", -1, Vector2i.ZERO, 0))
-	assert_eq(m.hp, 29, "the card resolved")
-	assert_eq(u.hex, _dir(3), "kicked 1 hex straight back from the line")
-	assert_not_null(BF.last_of(b, BattleEvent.Type.KICKED))
-
-
-func test_kick_into_a_unit_bumps() -> void:
-	var card: CardData = _with(BF.strike(&"shove", 2, 3.0, 1), [_drawback(DrawbackData.Kind.KICK, 1)])
-	var b: Battle = _battle([card])
-	var u: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), _dir(0))
-	var behind: Unit = b.spawn_monster(BF.enemy(30), _dir(3))
-	var p: AimPreview = b.aim_preview(u, 0, m.hex)
-	var kick: AimPreview.DrawbackCost = p.cost_of(DrawbackData.Kind.KICK)
-	assert_true(kick.kick_danger, "the preview warns of the Bump")
-	assert_false(kick.free)
-	BF.act(b, BattleCommand.play(0, u.id, &"shove", m.id))
-	assert_eq(u.hex, Vector2i.ZERO, "blocked")
-	assert_eq(u.hp, u.max_hp - b.rules.bump_damage_per_hex, "Bump damage")
-	assert_eq(behind.hp, 30 - b.rules.bump_damage_per_hex)
-
 
 func test_recoil_lands_after_the_card_so_its_ward_absorbs_it() -> void:
 	var card: CardData = BF.card(&"brace_up", CardData.Group.ARTS, 3.0, CardData.Target.SELF, 0, [BF.effect(EffectData.Kind.WARD, 2)])
@@ -196,51 +149,14 @@ func test_preview_enrage_knows_if_the_target_survives() -> void:
 	assert_string_contains(lives.text, "+3")
 
 
-func test_preview_jam_names_the_slot_and_is_free_if_already_locked() -> void:
-	var card: CardData = _with(BF.strike(&"poke", 1), [_drawback(DrawbackData.Kind.JAM, 2)])
-	var b: Battle = _battle([card, BF.strike(&"other")])
-	var u: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), _dir(0))
-	var jam: AimPreview.DrawbackCost = b.aim_preview(u, 0, m.hex).cost_of(DrawbackData.Kind.JAM)
-	assert_eq(jam.jam_slot, 1)
-	assert_eq(jam.jam_seconds, 2.0)
-	assert_false(jam.free, "slot 2 is ready, so the Jam costs it 2 s")
-	u.hero.hand.clocks[1].start(b.rules.seconds_to_ticks(3.0), b.tick)
-	assert_true(b.aim_preview(u, 0, m.hex).cost_of(DrawbackData.Kind.JAM).free, "slot 2 is locked longer anyway")
-
-
-func test_preview_spoil_lists_the_oldest_faces_left_after_sockets() -> void:
-	var card: CardData = _with(BF.strike(&"poke", 1), [_drawback(DrawbackData.Kind.SPOIL, 1)])
-	var pips: SocketData = SocketData.new()
-	pips.kind = SocketData.Kind.PIPS
-	pips.add_pips_to_damage = true
-	card.sockets = [pips]
-	var b: Battle = _battle([card])
-	var u: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), _dir(0))
-	assert_true(b.aim_preview(u, 0, m.hex).cost_of(DrawbackData.Kind.SPOIL).free, "empty Tray: nothing to lose")
-	var ward: Face = b.give_face(u, Face.Kind.WARD)
-	var three: Face = b.give_face(u, Face.Kind.PIPS, 3)
-	var sp: AimPreview.DrawbackCost = b.aim_preview(u, 0, m.hex).cost_of(DrawbackData.Kind.SPOIL)
-	assert_eq(sp.spoil_faces, [ward.uid] as Array[int], "the socket takes the 3, Spoil the oldest left")
-	assert_false(sp.free)
-	ward.expires_tick = b.tick + 10
-	assert_true(b.aim_preview(u, 0, m.hex).cost_of(DrawbackData.Kind.SPOIL).free, "about to expire anyway")
-	BF.act(b, BattleCommand.play(0, u.id, &"poke", m.id))
-	assert_null(u.hero.find_face(ward.uid), "the previewed face was the one spoiled")
-	assert_null(u.hero.find_face(three.uid), "socketed")
-
-
-func test_preview_recoil_exhaust_and_corruption() -> void:
+func test_preview_recoil_and_corruption() -> void:
 	var card: CardData = BF.card(&"selfish", CardData.Group.RITES, 5.0, CardData.Target.SELF, 0, [])
-	_with(card, [_drawback(DrawbackData.Kind.RECOIL, 2), _drawback(DrawbackData.Kind.EXHAUST, 1, &"ink")])
+	_with(card, [_drawback(DrawbackData.Kind.RECOIL, 2)])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
 	var p: AimPreview = b.aim_preview(u, 0, u.hex)
 	assert_true(p.aimed, "a self card needs no aim")
 	assert_false(p.cost_of(DrawbackData.Kind.RECOIL).free)
-	assert_false(p.cost_of(DrawbackData.Kind.EXHAUST).free, "Exhaust always costs")
-	assert_string_contains(p.cost_of(DrawbackData.Kind.EXHAUST).text, "Ink")
 	u.ward = 2
 	assert_true(b.aim_preview(u, 0, u.hex).cost_of(DrawbackData.Kind.RECOIL).free, "Ward up takes it")
 	var hd: ClassData = load(FightRunner.CLASS_DIR.path_join("the_half_drowned.tres")) as ClassData
@@ -255,26 +171,6 @@ func test_preview_recoil_exhaust_and_corruption() -> void:
 	assert_true(b2.aim_preview(h, 0, h.hex).cost_of(DrawbackData.Kind.CORRUPTION).free, "a low gauge absorbs it")
 	h.hero.gauge = hd.gauge.max_value - 2
 	assert_false(b2.aim_preview(h, 0, h.hex).cost_of(DrawbackData.Kind.CORRUPTION).free, "it would fill the gauge")
-
-
-func test_preview_kick_path_and_telegraph() -> void:
-	var card: CardData = _line(&"sluice", [_drawback(DrawbackData.Kind.KICK, 1)])
-	var b: Battle = _battle([card])
-	var u: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), _dir(0) * 2)
-	var none: AimPreview = b.aim_preview(u, 0, u.hex)
-	assert_false(none.aimed, "no direction picked yet")
-	assert_eq(none.cost_of(DrawbackData.Kind.KICK).kick_path.size(), 0)
-	var p: AimPreview = b.aim_preview(u, 0, _dir(0))
-	assert_eq(p.hit_hexes, [_dir(0), _dir(0) * 2, _dir(0) * 3] as Array[Vector2i])
-	var kick: AimPreview.DrawbackCost = p.cost_of(DrawbackData.Kind.KICK)
-	assert_eq(kick.kick_path, [_dir(3)] as Array[Vector2i])
-	assert_true(kick.free, "clear behind")
-	var marked: IntentData = BF.intent([], 4, IntentData.Speed.SLOW, IntentData.Anchor.MARKED)
-	b._declare(m, marked, 0, [_dir(3)] as Array[Vector2i], false)
-	kick = b.aim_preview(u, 0, _dir(0)).cost_of(DrawbackData.Kind.KICK)
-	assert_true(kick.kick_danger, "the landing hex is in a telegraph")
-	assert_false(kick.free)
 
 
 func test_preview_marks_allies_the_card_would_hurt() -> void:
@@ -293,7 +189,7 @@ func test_preview_marks_allies_the_card_would_hurt() -> void:
 
 
 func test_preview_reason_matches_check_command() -> void:
-	var card: CardData = _with(BF.strike(&"poke", 1, 3.0, 1), [_drawback(DrawbackData.Kind.JAM, 2)])
+	var card: CardData = _with(BF.strike(&"poke", 1, 3.0, 1), [_drawback(DrawbackData.Kind.ENRAGE, 2)])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), _dir(0) * 3)
@@ -306,8 +202,8 @@ func test_preview_reason_matches_check_command() -> void:
 
 func test_preview_changes_nothing() -> void:
 	var cards: Array[CardData] = [
-		_line(&"sluice", [_drawback(DrawbackData.Kind.KICK, 1), _drawback(DrawbackData.Kind.SPOIL, 2)]),
-		_with(BF.strike(&"poke", 2, 3.0, 2), [_drawback(DrawbackData.Kind.ENRAGE, 3), _drawback(DrawbackData.Kind.JAM, 2)]),
+		_line(&"sluice", [_drawback(DrawbackData.Kind.RECOIL, 1), _drawback(DrawbackData.Kind.CORRUPTION, 2)]),
+		_with(BF.strike(&"poke", 2, 3.0, 2), [_drawback(DrawbackData.Kind.ENRAGE, 3), _drawback(DrawbackData.Kind.RECOIL, 2)]),
 	]
 	var a: Battle = BF.make([BF.hero_class(cards)], 5, BF.arena(6))
 	var c: Battle = BF.make([BF.hero_class(cards)], 5, BF.arena(6))
@@ -334,7 +230,7 @@ func test_codex_card_entries_explain_their_drawbacks() -> void:
 			found = true
 	assert_true(found, "Recoil line in the Codex")
 	for kind: int in DrawbackData.Kind.size():
-		assert_ne(CodexIndex.drawback_text(_drawback(kind as DrawbackData.Kind, 2, &"ink")), "", "text for every keyword")
+		assert_ne(CodexIndex.drawback_text(_drawback(kind as DrawbackData.Kind, 2)), "", "text for every keyword")
 
 
 func test_preview_shows_damage_guards_would_reflect() -> void:

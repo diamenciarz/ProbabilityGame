@@ -93,7 +93,6 @@ func stats() -> Dictionary:
 		"seconds": float(r["seconds"]),
 		"hp_lost": int(row.get("damage_taken", 0)),
 		"cards_played": int(row.get("cards_played", 0)),
-		"volleys": int(row.get("volleys", 0)),
 		"damage_dealt": int(row.get("damage_dealt", 0)),
 		"monsters_killed": int((r["monsters"] as Dictionary)["killed"]),
 		"result": r,

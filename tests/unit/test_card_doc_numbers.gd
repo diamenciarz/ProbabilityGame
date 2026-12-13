@@ -7,7 +7,7 @@ extends GutTest
 
 
 class QuotedDrawback:
-	var kind: DrawbackData.Kind = DrawbackData.Kind.SPOIL
+	var kind: DrawbackData.Kind = DrawbackData.Kind.ENRAGE
 	var amount: int = 0
 	var has_amount: bool = false
 	var label: String = ""
@@ -21,8 +21,8 @@ var _word_rx: RegEx
 
 func before_all() -> void:
 	_cooldown_rx = _compile("\\((Arts|Rites|Calls), (\\d+(?:\\.\\d+)?) s\\b")
-	_bold_rx = _compile("\\*\\*(Spoil|Jam|Enrage|Recoil|Exhaust|Corruption|Kick)(?:\\s+\\+?(\\d+))?\\.?\\*\\*")
-	_word_rx = _compile("\\b(Spoil|Jam|Enrage|Recoil|Exhaust|Corruption|Kick)(?:\\s+\\+?(\\d+))?\\b")
+	_bold_rx = _compile("\\*\\*(Enrage|Recoil|Corruption)(?:\\s+\\+?(\\d+))?\\.?\\*\\*")
+	_word_rx = _compile("\\b(Enrage|Recoil|Corruption)(?:\\s+\\+?(\\d+))?\\b")
 	for file_name: String in DirAccess.get_files_at("res://data/cards"):
 		if not file_name.ends_with(".tres"):
 			continue
@@ -166,22 +166,14 @@ func _quoted(rx: RegEx, text: String) -> Array[QuotedDrawback]:
 
 func _kind_of(label: String) -> DrawbackData.Kind:
 	match label:
-		"Spoil":
-			return DrawbackData.Kind.SPOIL
-		"Jam":
-			return DrawbackData.Kind.JAM
 		"Enrage":
 			return DrawbackData.Kind.ENRAGE
 		"Recoil":
 			return DrawbackData.Kind.RECOIL
-		"Exhaust":
-			return DrawbackData.Kind.EXHAUST
 		"Corruption":
 			return DrawbackData.Kind.CORRUPTION
-		"Kick":
-			return DrawbackData.Kind.KICK
 		_:
-			return DrawbackData.Kind.SPOIL
+			return DrawbackData.Kind.ENRAGE
 
 
 func _assert_drawbacks(card: CardData, quoted: Array[QuotedDrawback], where: String) -> void:

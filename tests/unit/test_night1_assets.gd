@@ -44,7 +44,7 @@ const SFX: Array[String] = [
 	"bosses/old_gloam_undertoll", "bosses/old_gloam_phase2", "bosses/old_gloam_phase3", "bosses/old_gloam_death",
 	"enemies/brinebloat_spit", "enemies/brinebloat_swell", "enemies/brinebloat_burst",
 	"enemies/toll_taker_strike", "enemies/toll_taker_coins",
-	"feel/answer_stamp", "feel/combo_sting", "feel/duet", "feel/turnabout", "feel/doubles", "feel/jackpot",
+	"feel/answer_stamp", "feel/combo_sting", "feel/turnabout", "feel/doubles", "feel/jackpot",
 	"feel/overheat", "feel/tide_turned", "feel/drawback_paid", "feel/drawback_free", "feel/card_reject",
 	"feel/kill_fodder", "feel/kill_elite", "feel/citizen_saved", "feel/room_clear_chord", "feel/heartbeat",
 ]
@@ -112,7 +112,7 @@ func test_every_sound_game_feel_names_exists() -> void:
 ## Check 11 of the readability list: every bright telegraph outline is at least
 ## 7 px at 2x, so it stays 2 px on screen at 0.6x zoom (summons use 14 px dots).
 func test_telegraph_outlines_survive_zoom() -> void:
-	var dirs: Array[String] = ["res://assets/ui/telegraphs", "res://assets/ui/telegraphs/dread", "res://assets/ui/telegraphs/old_gloam"]
+	var dirs: Array[String] = ["res://assets/ui/telegraphs", "res://assets/ui/telegraphs/old_gloam"]
 	var re: RegEx = RegEx.create_from_string("stroke-width=\"([0-9.]+)\"")
 	for dir: String in dirs:
 		for file_name: String in DirAccess.get_files_at(dir):

@@ -12,18 +12,8 @@ class DrawbackCost:
 	var free: bool = false
 	## One line for the player, built from data.
 	var text: String = ""
-	## Jam: the slot that would lock (-1 for none) and for how long.
-	var jam_slot: int = -1
-	var jam_seconds: float = 0.0
-	## Spoil: uids of the Tray faces it would discard.
-	var spoil_faces: Array[int] = []
 	## Enrage: hexes of the monsters it would enrage that survive the hit.
 	var enraged_survivors: Array[Vector2i] = []
-	## Kick: hexes the player would be pushed through (the last is where
-	## they land), and whether that path is unsafe (a telegraph, the canal
-	## or a Bump).
-	var kick_path: Array[Vector2i] = []
-	var kick_danger: bool = false
 
 
 var slot: int = -1

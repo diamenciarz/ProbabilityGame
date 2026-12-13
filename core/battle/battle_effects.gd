@@ -1,6 +1,6 @@
 class_name BattleEffects
 extends RefCounted
-## Elements, statuses, sockets, card effects, Volley scaling and Rites.
+## Elements, statuses, sockets, card effects and Rites.
 ## Battle owns the fight state. This reads and changes it through `battle`.
 
 const AUTO_CARD: StringName = Battle.AUTO_CARD
@@ -14,51 +14,6 @@ func _init(p_battle: Battle) -> void:
 
 ## Fills every empty, unlocked hand slot (fight start, or after a play
 ## when a slot found nothing to draw).
-
-## Core rules 13: one hero's Arts or Calls cards within the Volley window
-## of the Volley's first card, every one hitting a unit all the earlier
-## cards hit. A card that shares no unit starts a new Volley.
-func _volley(u: Unit, card: CardData, targets: Array[Unit], ctx: Battle.PlayContext) -> void:
-	if card.group == CardData.Group.RITES:
-		return
-	var h: HeroState = u.hero
-	var hits: Array[int] = []
-	for v: Unit in targets:
-		if v != u and v.on_board() and not hits.has(v.id):
-			hits.append(v.id)
-	var shared: Array[int] = []
-	if h.volley_count > 0 and battle.tick - h.volley_start <= battle.rules.seconds_to_ticks(battle.rules.volley_window_seconds):
-		for id: int in h.volley_units:
-			if hits.has(id):
-				shared.append(id)
-	if shared.is_empty():
-		h.volley_start = battle.tick
-		h.volley_count = 0 if hits.is_empty() else 1
-		h.volley_units = hits
-		return
-	h.volley_count += 1
-	h.volley_units = shared
-	var p: PackedInt32Array = battle.rules.volley_percents
-	ctx.volley_percent = p[mini(h.volley_count, p.size()) - 1] if not p.is_empty() else 100
-	if h.volley_count == 2:
-		h.volleys += 1
-	h.volley_bonus_cards += 1
-	h.card_stat(card.id)[2] += 1
-	battle._emit(battle.T.VOLLEY, u.id, shared[0], ctx.volley_percent, card.id, str(h.volley_count))
-
-## Applies a card's Volley percent, rounding halves up, and records the bonus.
-func _scale_amount(ctx: Battle.PlayContext, amount: int) -> int:
-	if ctx == null or ctx.volley_percent == 100 or amount <= 0:
-		return amount
-	return (amount * ctx.volley_percent + 50) / 100
-
-
-func _scaled(ctx: Battle.PlayContext, amount: int) -> int:
-	var out: int = battle._effects._scale_amount(ctx, amount)
-	if out != amount and battle._card_hero != null:
-		battle._card_hero.volley_bonus_damage += out - amount
-		battle._card_hero.card_stat(battle._card_in_play)[3] += out - amount
-	return out
 
 ## What a filled socket adds to the play. Pure: a Ward socket's Ward is
 ## gained when the play commits (_gain_socket_ward).
@@ -103,8 +58,7 @@ func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
 			return e
 	return null
 
-## Damage the card's own damage effects deal `target` before the Volley
-## percent, or -1 if they do not hit it. Pure.
+## Damage the card's own damage effects deal `target`, or -1 if they do not hit it. Pure.
 func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit) -> int:
 	var dmg: int = 0
 	var has_damage: bool = false
@@ -141,23 +95,21 @@ func _apply_card_to(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Un
 	var dmg: int = battle._effects._card_damage(u, card, ctx, target)
 	if dmg >= 0:
 		var bonus_raw: int = u.status_sum(&"damage_dealt_bonus")
-		var scaled: int = battle._effects._scaled(ctx, dmg)
 		var bonuses: Array[Battle.Share] = []
 		if bonus_raw > 0 and dmg > 0:
-			var bonus_scaled: int = scaled - battle._effects._scale_amount(ctx, dmg - bonus_raw)
 			var weights: Array[StatusInstance] = []
 			for inst: StatusInstance in u.statuses.values():
 				if inst.data.damage_dealt_bonus > 0:
 					weights.append(inst)
-			var left: int = bonus_scaled
+			var left: int = bonus_raw
 			for i: int in weights.size():
 				var part: int = left
 				if i < weights.size() - 1:
-					part = bonus_scaled * weights[i].data.damage_dealt_bonus / bonus_raw
+					part = bonus_raw * weights[i].data.damage_dealt_bonus / bonus_raw
 					left -= part
 				if part > 0:
 					bonuses.append(Battle.Share.new(weights[i].source_id, weights[i].source_card, part))
-		battle._deal_damage(u, target, scaled, u.id, true, card.id, true, Battle.AUTO_CARD, [], bonuses)
+		battle._deal_damage(u, target, dmg, u.id, true, card.id, true, Battle.AUTO_CARD, [], bonuses)
 		if target.on_board() and target.team != u.team:
 			for inst: StatusInstance in u.statuses.values():
 				if inst.data.hits_apply_status != &"":

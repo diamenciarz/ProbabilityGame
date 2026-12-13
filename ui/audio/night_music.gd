@@ -6,7 +6,7 @@ extends Node
 ## ambience and night always, the boss layer while a boss is up, and the peal
 ## layer on top in a boss's last phase. A phase break drops to the ambience
 ## for one Bell and brings the next layers back on a Bell downbeat. Music is
-## layer 5 of the sound layers, so GameFeel's ducking (Dread declares, warnings,
+## layer 5 of the sound layers, so GameFeel's ducking (warnings,
 ## your own sounds) is applied on top of the fades.
 
 ## Tempo and Bell length the stems were written to (tools/art/gen_music.py).

@@ -23,7 +23,6 @@ func _play(b: Battle, u: Unit, id: StringName, target: int = -1) -> void:
 		if k != null and k.id == id:
 			u.hero.hand.clocks[i].reset(b.tick)
 			u.hero.hand.fill(i, b.rng)
-	u.hero.volley_count = 0
 	BF.act(b, BattleCommand.play(0, u.id, id, target))
 
 
@@ -239,7 +238,7 @@ func test_batch_plays_flocking_when_a_lamb_or_ally_is_telegraphed() -> void:
 	var u: Unit = b.heroes()[0]
 	b.spawn_summon(u, load("res://data/summons/tin_lamb.tres") as SummonData, Vector2i(1, 0))
 	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
-	assert_false(_played(bot.decide(b), &"flocking"), "Jam holds Flocking while nothing is telegraphed")
+	assert_false(_played(bot.decide(b), &"flocking"), "the batch bot holds Flocking while nothing is telegraphed")
 	var m: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(2, 0))
 	b._declare(m, m.enemy.intent, 3, [], false)
 	assert_true(_played(bot.decide(b), &"flocking"))

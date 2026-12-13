@@ -3552,524 +3552,380 @@
    "aged_rind": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 191,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 191
    },
    "bowl": {
     "damage": 1274,
     "indirect_damage": 0,
-    "plays": 262,
-    "volley_bonus_damage": 94,
-    "volleys": 57
+    "plays": 262
    },
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 135,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 135
    },
    "construct": {
     "damage": 205,
     "indirect_damage": 205,
-    "plays": 138,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 138
    },
    "heavy_swing": {
     "damage": 426,
     "indirect_damage": 0,
-    "plays": 117,
-    "volley_bonus_damage": 16,
-    "volleys": 11
+    "plays": 117
    },
    "jab": {
     "damage": 692,
     "indirect_damage": 0,
-    "plays": 247,
-    "volley_bonus_damage": 22,
-    "volleys": 27
+    "plays": 247
    },
    "lunge": {
     "damage": 368,
     "indirect_damage": 0,
-    "plays": 119,
-    "volley_bonus_damage": 46,
-    "volleys": 34
+    "plays": 119
    },
    "roll_out_a_wheel": {
     "damage": 178,
     "indirect_damage": 0,
-    "plays": 171,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 171
    }
   },
   "bellringer": {
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 328,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 328
    },
    "change_ringing": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 525,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 525
    },
    "early_bell": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 604,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 604
    },
    "jab": {
     "damage": 1210,
     "indirect_damage": 0,
-    "plays": 412,
-    "volley_bonus_damage": 55,
-    "volleys": 60
+    "plays": 412
    },
    "lunge": {
     "damage": 589,
     "indirect_damage": 0,
-    "plays": 198,
-    "volley_bonus_damage": 134,
-    "volleys": 114
+    "plays": 198
    },
    "toll": {
     "damage": 1161,
     "indirect_damage": 0,
-    "plays": 383,
-    "volley_bonus_damage": 314,
-    "volleys": 174
+    "plays": 383
    }
   },
   "kitchen_witch": {
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 118,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 118
    },
    "construct": {
     "damage": 242,
     "indirect_damage": 242,
-    "plays": 118,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 118
    },
    "heavy_swing": {
     "damage": 484,
     "indirect_damage": 0,
-    "plays": 107,
-    "volley_bonus_damage": 20,
-    "volleys": 9
+    "plays": 107
    },
    "jab": {
     "damage": 997,
     "indirect_damage": 0,
-    "plays": 244,
-    "volley_bonus_damage": 28,
-    "volleys": 26
+    "plays": 244
    },
    "ladle_lob": {
     "damage": 636,
     "indirect_damage": 96,
-    "plays": 229,
-    "volley_bonus_damage": 100,
-    "volleys": 91
+    "plays": 229
    },
    "lunge": {
     "damage": 431,
     "indirect_damage": 0,
-    "plays": 117,
-    "volley_bonus_damage": 80,
-    "volleys": 50
+    "plays": 117
    },
    "simmer": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 299,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 299
    },
    "three_course_supper": {
     "damage": 762,
     "indirect_damage": 132,
-    "plays": 128,
-    "volley_bonus_damage": 129,
-    "volleys": 27
+    "plays": 128
    }
   },
   "lamplighter": {
    "arc_the_wick": {
     "damage": 738,
     "indirect_damage": 28,
-    "plays": 197,
-    "volley_bonus_damage": 29,
-    "volleys": 25
+    "plays": 197
    },
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 108,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 108
    },
    "construct": {
     "damage": 205,
     "indirect_damage": 205,
-    "plays": 104,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 104
    },
    "heavy_swing": {
     "damage": 516,
     "indirect_damage": 0,
-    "plays": 111,
-    "volley_bonus_damage": 2,
-    "volleys": 2
+    "plays": 111
    },
    "jab": {
     "damage": 646,
     "indirect_damage": 0,
-    "plays": 226,
-    "volley_bonus_damage": 10,
-    "volleys": 10
+    "plays": 226
    },
    "light_a_lamp": {
     "damage": 705,
     "indirect_damage": 705,
-    "plays": 381,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 381
    },
    "lunge": {
     "damage": 303,
     "indirect_damage": 0,
-    "plays": 108,
-    "volley_bonus_damage": 16,
-    "volleys": 16
+    "plays": 108
    },
    "pilot_flame": {
     "damage": 6,
     "indirect_damage": 6,
-    "plays": 167,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 167
    }
   },
   "lockkeeper": {
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 185,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 185
    },
    "high_water": {
     "damage": 18,
     "indirect_damage": 0,
-    "plays": 6,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 6
    },
    "jab": {
     "damage": 1048,
     "indirect_damage": 0,
-    "plays": 366,
-    "volley_bonus_damage": 40,
-    "volleys": 40
+    "plays": 366
    },
    "lunge": {
     "damage": 542,
     "indirect_damage": 0,
-    "plays": 173,
-    "volley_bonus_damage": 55,
-    "volleys": 50
+    "plays": 173
    },
    "open_the_sluice": {
     "damage": 887,
     "indirect_damage": 83,
-    "plays": 351,
-    "volley_bonus_damage": 21,
-    "volleys": 65
+    "plays": 351
    },
    "rusted_lock_gate": {
     "damage": 1,
     "indirect_damage": 1,
-    "plays": 308,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 308
    }
   },
   "notary_of_the_deep": {
    "amend_the_clause": {
     "damage": 624,
     "indirect_damage": 624,
-    "plays": 612,
-    "volley_bonus_damage": 0,
-    "volleys": 38
+    "plays": 612
    },
    "binding_contract": {
     "damage": 265,
     "indirect_damage": 265,
-    "plays": 53,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 53
    },
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 71,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 71
    },
    "countersigned": {
     "damage": 124,
     "indirect_damage": 124,
-    "plays": 134,
-    "volley_bonus_damage": 0,
-    "volleys": 72
+    "plays": 134
    },
    "jab": {
     "damage": 462,
     "indirect_damage": 0,
-    "plays": 142,
-    "volley_bonus_damage": 120,
-    "volleys": 102
+    "plays": 142
    },
    "lunge": {
     "damage": 200,
     "indirect_damage": 0,
-    "plays": 66,
-    "volley_bonus_damage": 59,
-    "volleys": 36
+    "plays": 66
    },
    "quill_flick": {
     "damage": 516,
     "indirect_damage": 0,
-    "plays": 149,
-    "volley_bonus_damage": 130,
-    "volleys": 111
+    "plays": 149
    }
   },
   "scrap_shepherd": {
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 123,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 123
    },
    "construct": {
     "damage": 242,
     "indirect_damage": 242,
-    "plays": 129,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 129
    },
    "heavy_swing": {
     "damage": 446,
     "indirect_damage": 0,
-    "plays": 113,
-    "volley_bonus_damage": 15,
-    "volleys": 15
+    "plays": 113
    },
    "jab": {
     "damage": 714,
     "indirect_damage": 0,
-    "plays": 250,
-    "volley_bonus_damage": 13,
-    "volleys": 14
+    "plays": 250
    },
    "lunge": {
     "damage": 379,
     "indirect_damage": 0,
-    "plays": 124,
-    "volley_bonus_damage": 36,
-    "volleys": 33
+    "plays": 124
    },
    "whistle": {
     "damage": 144,
     "indirect_damage": 0,
-    "plays": 124,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 124
    },
    "wind_a_lamb": {
     "damage": 148,
     "indirect_damage": 148,
-    "plays": 249,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 249
    }
   },
   "stoker": {
    "banked_coals": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 133,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 133
    },
    "blow_the_valve": {
     "damage": 288,
     "indirect_damage": 0,
-    "plays": 76,
-    "volley_bonus_damage": 20,
-    "volleys": 4
+    "plays": 76
    },
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 62,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 62
    },
    "brass_hound": {
     "damage": 125,
     "indirect_damage": 125,
-    "plays": 63,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 63
    },
    "construct": {
     "damage": 63,
     "indirect_damage": 63,
-    "plays": 64,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 64
    },
    "heavy_swing": {
     "damage": 277,
     "indirect_damage": 0,
-    "plays": 58,
-    "volley_bonus_damage": 1,
-    "volleys": 1
+    "plays": 58
    },
    "jab": {
     "damage": 493,
     "indirect_damage": 0,
-    "plays": 131,
-    "volley_bonus_damage": 13,
-    "volleys": 14
+    "plays": 131
    },
    "keen_eye": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 67,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 67
    },
    "lunge": {
     "damage": 211,
     "indirect_damage": 0,
-    "plays": 57,
-    "volley_bonus_damage": 25,
-    "volleys": 22
+    "plays": 57
    },
    "shovel": {
     "damage": 1880,
     "indirect_damage": 1,
-    "plays": 449,
-    "volley_bonus_damage": 76,
-    "volleys": 62
+    "plays": 449
    }
   },
   "the_half_drowned": {
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 101,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 101
    },
    "grasp_of_the_deep": {
     "damage": 1078,
     "indirect_damage": 0,
-    "plays": 199,
-    "volley_bonus_damage": 52,
-    "volleys": 18
+    "plays": 199
    },
    "jab": {
     "damage": 871,
     "indirect_damage": 0,
-    "plays": 182,
-    "volley_bonus_damage": 212,
-    "volleys": 93
+    "plays": 182
    },
    "let_it_in": {
     "damage": 7,
     "indirect_damage": 7,
-    "plays": 214,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 214
    },
    "lunge": {
     "damage": 246,
     "indirect_damage": 0,
-    "plays": 74,
-    "volley_bonus_damage": 84,
-    "volleys": 33
+    "plays": 74
    },
    "spore_bloom": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 150,
-    "volley_bonus_damage": 0,
-    "volleys": 26
+    "plays": 150
    }
   },
   "underwriter": {
    "adjust_the_odds": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 606,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 606
    },
    "brace": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 325,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 325
    },
    "double_or_nothing": {
     "damage": 371,
     "indirect_damage": 0,
-    "plays": 210,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 210
    },
    "jab": {
     "damage": 1804,
     "indirect_damage": 0,
-    "plays": 613,
-    "volley_bonus_damage": 61,
-    "volleys": 77
+    "plays": 613
    },
    "lunge": {
     "damage": 902,
     "indirect_damage": 0,
-    "plays": 285,
-    "volley_bonus_damage": 106,
-    "volleys": 68
+    "plays": 285
    },
    "policy": {
     "damage": 0,
     "indirect_damage": 0,
-    "plays": 160,
-    "volley_bonus_damage": 0,
-    "volleys": 0
+    "plays": 160
    }
   }
  }

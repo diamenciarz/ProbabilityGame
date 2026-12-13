@@ -300,7 +300,7 @@ def class_select() -> str:
     return page(body)
 
 
-# ------------------------------------------------------------------ deck view, reward pick, Workshop, night summary
+# ------------------------------------------------------------------ deck view, reward pick, night summary
 
 def card_row(name, cat, n, cd, dps, sel=False):
     style = "outline:3px solid #D9B98A;outline-offset:2px;" if sel else ""
@@ -369,31 +369,11 @@ def reward_pick() -> str:
     return page(body)
 
 
-def workshop() -> str:
-    body = header("Workshop", "After fight 2 · remove one card or upgrade one card") + f"""
-<div class="abs panel" style="left:64px;top:190px;width:900px;height:780px">{deck_list("Jab")}</div>
-<div class="abs panel" style="left:992px;top:190px;width:864px;height:780px">
-  <div class="tabs" style="margin:-8px 0 16px"><div class="tab">Remove</div><div class="tab sel">Upgrade</div></div>
-  <h2>Upgrade Jab</h2>
-  <div class="row" style="gap:30px;align-items:flex-start;justify-content:center;margin-top:10px">
-    <div style="text-align:center"><div class="dimtxt">Before</div><img src="{H}/card_frame_arts.svg" width="230">
-      <div class="rules">2 damage, range 1<br>Cooldown 2.5 s</div></div>
-    <div style="font-family:Cinzel;font-size:64px;color:#E8CB86;margin-top:130px">›</div>
-    <div style="text-align:center"><div class="dimtxt">After</div><img src="{H}/card_frame_arts.svg" width="230" style="outline:3px solid #D9B98A;outline-offset:3px">
-      <div class="rules"><b style="color:#FFF6E2">3 damage</b>, range 1<br>Cooldown 2.5 s</div></div>
-  </div>
-  <div class="tip" style="margin-top:22px"><span class="rules">Remove is blocked at the minimum of 8 cards. This deck has 9, so one removal is allowed.</span></div>
-  <div class="row" style="gap:18px;margin-top:24px;justify-content:center"><div class="btn" style="width:240px">Cancel</div><div class="btn hover focus" style="width:320px">Upgrade Jab</div></div>
-</div>
-""" + footer([("Tab", "Remove or Upgrade"), ("Enter", "Confirm"), ("F1", "Codex entry"), ("Esc", "Back")])
-    return page(body)
-
-
 def night_summary() -> str:
     stats = "".join(f'<div class="row" style="justify-content:space-between;margin:8px 0"><span>{a}</span><span style="font-weight:700">{b}</span></div>'
                     for a, b in (("Fights won", "5 of 5"), ("Buildings saved", "11 of 13"), ("Renown earned", "+64")))
     party = "".join(f'<div class="row" style="justify-content:space-between;margin:6px 0"><span>{a}</span><span>{b}</span></div>'
-                    for a, b in (("Damage", "2,914"), ("Answers", "38"), ("Volleys", "21"), ("Duets", "17"), ("Turnabouts", "9"), ("Jackpots", "1")))
+                    for a, b in (("Damage", "2,914"), ("Answers", "38"), ("Turnabouts", "9"), ("Jackpots", "1")))
     unlocks = "".join(f'<div class="slot row" style="height:84px;margin-bottom:10px;gap:14px">{el(e, 34)}<div><b>{n}</b><div class="dimtxt">{k} · Codex link</div></div></div>'
                       for e, n, k in (("brine", "Fish-Hook Throw", "Card"), ("cheese", "Affineur", "Class"), ("ferment", "The Undercroft", "Lore")))
     body = header("Dawn over Lockhaven", "Night 3 won") + f"""
@@ -657,26 +637,10 @@ def hud() -> str:
                  f'<img src="{H}/dice_group_timer_fill.svg" style="position:absolute;left:8px;top:84px;width:{196 * frac:.0f}px;height:12px;object-fit:cover;object-position:left">'
                  + ('<div style="position:absolute;inset:-3px;border:3px solid #D9B98A;border-radius:14px"></div>' if ready else "")
                  + f'<div class="key" style="position:absolute;right:12px;top:44px">{"Q" if name == "Pantry" else "E"}</div></div>')
-    vx, vy = mx + 130, my - 30
-    volley = (f'<div class="abs" style="left:{vx - 84:.0f}px;top:{vy - 84:.0f}px;width:168px;height:168px">'
-              f'<img src="{H}/volley_window_ring_under.svg" width="168" style="position:absolute;left:0;top:0">'
-              f'<div style="position:absolute;inset:0;-webkit-mask:url({H}/volley_window_ring_fill.svg) center/contain;'
-              f'background:conic-gradient(#E6E0D2 0deg 216deg, transparent 216deg)"></div>'
-              f'<img src="{H}/volley_badge_x3.svg" width="140" style="position:absolute;left:14px;top:14px">'
-              f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Cinzel;font-weight:900;'
-              f'font-size:44px;color:#FFF6E2;text-shadow:0 0 4px #0E1420,0 3px 0 #0E1420">×3</div></div>'
-              f'<div class="abs" style="left:{vx + 96:.0f}px;top:{vy - 34:.0f}px;font-family:Cinzel;font-weight:700;font-size:26px;color:#E8CB86;'
-              f'text-shadow:0 0 4px #000,0 2px 0 #000">VOLLEY ×1.75</div>'
-              f'<div class="abs" style="left:{vx + 96:.0f}px;top:{vy + 2:.0f}px;font-weight:700;font-size:30px;color:#FFF6E2;'
-              f'text-shadow:0 0 4px #000,0 2px 0 #000">−9</div>')
-    volley_x2 = (f'<div class="abs tip" style="left:1180px;top:520px;width:300px"><div class="row" style="gap:12px">'
-                 f'<div style="position:relative;width:76px;height:76px"><img src="{H}/volley_badge_x2.svg" width="76">'
-                 f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Cinzel;font-weight:900;font-size:24px;color:#FFF6E2">×2</div></div>'
-                 f'<div class="rules" style="font-size:17px">2nd card: round plate, ×1.25. 3rd and later: toothed plate with rays, ×1.75. Ring = 1.5 s window.</div></div></div>')
     bell_frac = 0.62
     ang = bell_frac * 360
     body = board() + "".join(tel) + f"""
-<div class="abs" style="left:20px;top:20px">{party}</div>{volley}{volley_x2}
+<div class="abs" style="left:20px;top:20px">{party}</div>
 <div class="abs" style="left:872px;top:14px;width:176px;text-align:center">
   <div style="position:relative;width:176px;height:176px"><img src="{H}/bell_dial_frame.svg" width="176">
     <div style="position:absolute;inset:0;-webkit-mask:url({H}/bell_dial_fill.svg) center/contain;background:conic-gradient(#E8CB86 0deg {ang}deg, transparent {ang}deg)"></div>
@@ -741,7 +705,7 @@ def theme_states() -> str:
 MOCKUPS = {
     "theme_states": theme_states,
     "play_menu": play_menu, "lobby": lobby, "class_select": class_select,
-    "deck_view": deck_view, "reward_pick": reward_pick, "workshop": workshop, "night_summary": night_summary,
+    "deck_view": deck_view, "reward_pick": reward_pick, "night_summary": night_summary,
     "settings": settings, "credits": credits, "codex": codex, "fight_hud": hud, "pause_menu": pause,
 }
 

@@ -15,7 +15,6 @@ var lit_bell: int = 0
 var resolve_tick: int = 0
 var anchor: CardData.FuseAnchor = CardData.FuseAnchor.SET
 var direction: int = -1
-var kick_dir: int = -1
 ## Last hex of a Carried caster or a Clung unit.
 var origin: Vector2i = Vector2i.ZERO
 ## SET: the hex whose becoming canal snuffs the Fuse (the first aimed hex).

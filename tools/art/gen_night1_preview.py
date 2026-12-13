@@ -94,13 +94,13 @@ def page() -> str:
     b.append(img(f"{T}/order_badge.svg", sx + 108, sy - 150, 40, 40) + img(f"{T}/warning_ring_fill.svg", sx + 108, sy - 150, 40, 40)
              + txt(sx + 98, sy - 142, "1", 18, w=60))
     b.append(txt(sx - 20, sy + 168, "Clapper Swing: line of 3, push 2", 14, w=420))
-    ux = 1180   # Undertoll: Dread flower + Snap ring
+    ux = 1180   # Undertoll: marked flower + slow outer ring
     for q, r in ((0, 0), (1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)):
         px, py = hx(ux, cy, q, r)
         b.append(floor(px, py))
-    b.append(img(f"{T}/dread/dread_marked_flower7_outline.svg", ux - 196, cy - 189, 392, 378))
-    b.append(img(f"{T}/dread/dread_badge.svg", ux - 20, cy - 20, 40, 40) + img(f"{T}/warning_ring_slow_outer.svg", ux - 25, cy - 25, 50, 50))
-    b.append(txt(ux - 150, cy + 168, "Undertoll: Slow Dread flower (outer ring)", 14, w=300))
+    b.append(img(f"{T}/marked_flower7_outline.svg", ux - 196, cy - 189, 392, 378))
+    b.append(img(f"{T}/order_badge.svg", ux - 20, cy - 20, 40, 40) + img(f"{T}/warning_ring_slow_outer.svg", ux - 25, cy - 25, 50, 50))
+    b.append(txt(ux - 150, cy + 168, "Undertoll: slow flower (outer ring)", 14, w=300))
     b.append(section(1380, 470, "Readability extras"))
     for k, (src, label, w) in enumerate(((f"{T}/warning_ring_snap.svg", "Snap ring", 48), (f"{T}/warning_ring_slow_outer.svg", "Slow outer ring", 48),
                                          (f"{T}/order_link.svg", "Chained order", 32), (f"{T}/turnabout_hint.svg", "Will hit a monster", 48),
@@ -117,8 +117,7 @@ def page() -> str:
                                                   ("2", 24, HOSTILE, "hurt ally"))):
         b.append(number(80 + k * 95, 960 - size / 2 + 14, s, size, colour, label))
     b.append(section(740, 900, "Pops"))
-    for s, size, colour, x, y in (("×2", 40, BRASS, 790, 950), ("×3", 52, LAMP, 900, 950), ("COMBO", 48, BRASS, 1080, 950),
-                                  ("DUET", 30, BRASS, 790, 1015), ("JACKPOT", 56, LAMP, 990, 1015), ("TIDE TURNED", 44, BONE, 1300, 1015)):
+    for s, size, colour, x, y in (("COMBO", 48, BRASS, 810, 950), ("JACKPOT", 56, LAMP, 1010, 950), ("TIDE TURNED", 44, BONE, 1300, 1015)):
         b.append(pop(x, y - size / 2, s, size, colour))
     b.append(pop(1570, 920, "½", 48, BRASS) + txt(1490, 985, "Answer stamp", 13, w=160))
     b.append(section(1660, 900, "Shake tiers"))

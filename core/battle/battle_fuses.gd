@@ -58,7 +58,7 @@ func refuse(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[Uni
 
 ## Lights a Fuse for a card whose effects wait (`effects_already` false),
 ## or for fused drawbacks of a card that already resolved.
-func light(u: Unit, card: CardData, slot: int, ctx: Battle.PlayContext, targets: Array[Unit], kick_dir: int, fills: Array[Face], effects_already: bool) -> void:
+func light(u: Unit, card: CardData, slot: int, ctx: Battle.PlayContext, targets: Array[Unit], fills: Array[Face], effects_already: bool) -> void:
 	var f: Fuse = Fuse.new()
 	f.id = next_id
 	next_id += 1
@@ -69,7 +69,6 @@ func light(u: Unit, card: CardData, slot: int, ctx: Battle.PlayContext, targets:
 	f.slot = slot
 	f.lit_tick = battle.tick
 	f.lit_bell = battle.bell_index
-	f.kick_dir = kick_dir
 	f.ctx = ctx
 	f.sealed = card.fuse_sealed
 	_lock_direction(u, card, ctx, targets)
@@ -292,7 +291,7 @@ func _deferred(card: CardData) -> Array[DrawbackData]:
 	for d: DrawbackData in card.drawbacks:
 		if d.kind == DrawbackData.Kind.BACKFIRE or d.fuse_seconds > 0.0:
 			out.append(d)
-		elif card.fuse_seconds > 0.0 and (d.kind == DrawbackData.Kind.RECOIL or d.kind == DrawbackData.Kind.KICK):
+		elif card.fuse_seconds > 0.0 and d.kind == DrawbackData.Kind.RECOIL:
 			out.append(d)
 	return out
 
@@ -406,7 +405,6 @@ func _resolve_effects(f: Fuse) -> void:
 	if f.card.group == CardData.Group.RITES and (f.card.rite_status != null or f.ctx.rite_status != null or placed != null):
 		battle._effects._start_rite(u, f.card, f.ctx, targets, placed)
 	var threats: Array[Battle.ThreatSnapshot] = battle._intents._threat_snapshot()
-	battle._effects._volley(u, f.card, targets, f.ctx)
 	if f.card.target == CardData.Target.LINE and battle._effects._effect_of(f.card, EffectData.Kind.PUSH) != null:
 		targets.reverse()
 	for target: Unit in targets:
@@ -473,8 +471,8 @@ func _pay_due(f: Fuse, t: int) -> void:
 
 func _pay_one(u: Unit, f: Fuse, d: DrawbackData) -> void:
 	match d.kind:
-		DrawbackData.Kind.RECOIL, DrawbackData.Kind.KICK:
-			battle._movement._apply_drawbacks_after(u, [d], f.kick_dir, true)
+		DrawbackData.Kind.RECOIL:
+			battle._movement._apply_drawbacks_after(u, [d], true)
 		DrawbackData.Kind.BACKFIRE:
 			_backfire(u, d.amount, f.card.id)
 		DrawbackData.Kind.ENRAGE:

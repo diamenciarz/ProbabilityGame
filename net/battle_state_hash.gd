@@ -150,10 +150,8 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 		"hero", u.id, _rid(h.class_data), h.player_id, h.gauge, h.tray_size, h.cooldown_percent,
 		_yn(h.blanks_are_cracks), _yn(h.downed), _yn(h.ghost), h.bleed_bells,
 		_yn(h.last_breath), h.turnabout_this_bell, h.cracks_spared, h.backlash_bell, h.backlash_hp, h.held_by, h.channel_target, h.channel_end,
-		h.volley_start, _ints_join(h.volley_units), h.volley_count,
 		h.damage_dealt, h.support_damage, h.damage_taken, h.healing_done,
-		h.cards_played, h.answers, h.volleys, h.moves, h.spoiled, h.jams,
-		h.volley_bonus_cards, h.volley_bonus_damage, h.staggered, h.braced,
+		h.cards_played, h.answers, h.moves,
 		h.parried, h.guard_damage_taken, h.rolls, h.faces_rolled, h.faces_expired,
 		h.times_downed, h.canal_swims,
 	]))
@@ -234,11 +232,6 @@ static func _private(lines: PackedStringArray, battle: Battle) -> void:
 	lines.append("ws_cursor %d" % battle._ws_cursor)
 	lines.append("butter_seq %d" % battle._butter_seq)
 	lines.append("add_shares %s" % _int_list(battle._add_shares))
-	var hits: PackedStringArray = PackedStringArray()
-	for id: int in _int_keys(battle._last_card_hit):
-		var at: Vector2i = _lookup(battle._last_card_hit, id) as Vector2i
-		hits.append("%d@%s" % [id, _hex(at)])
-	lines.append("last_hits %s" % ",".join(hits))
 	lines.append("card_in_play %s" % _esc(String(battle._card_in_play)))
 	lines.append("card_override %s" % _esc(String(battle._card_override)))
 	lines.append("card_hero %d" % _hero_unit(battle, battle._card_hero))
@@ -252,9 +245,9 @@ static func _private(lines: PackedStringArray, battle: Battle) -> void:
 static func _events(lines: PackedStringArray, battle: Battle) -> void:
 	var logged: Array[BattleEvent] = []
 	for e: BattleEvent in battle.events:
-		# The +1 pop, the answered notice and the chill notice are presentation.
-		# The answered flag and the Chilled status are hashed with the units.
-		if e.type == BattleEvent.Type.ANSWER_TRIGGERED or e.type == BattleEvent.Type.TELEGRAPH_ANSWERED or e.type == BattleEvent.Type.CHILL_APPLIED:
+		# The +1 pop and the answered notice are presentation. The answered
+		# flag is hashed with the units.
+		if e.type == BattleEvent.Type.ANSWER_TRIGGERED or e.type == BattleEvent.Type.TELEGRAPH_ANSWERED:
 			continue
 		logged.append(e)
 	lines.append("events %d" % logged.size())
@@ -284,9 +277,9 @@ static func _group(g: GroupState) -> String:
 	var dice: PackedStringArray = PackedStringArray()
 	for d: DiceData in g.extra_dice:
 		dice.append(_rid(d))
-	return "%s %d %d %d %d %s %s %s %s %s %d %d %s" % [
+	return "%s %d %d %d %d %s %s %s %s %d %d %s" % [
 		_esc(String(g.id)), g.remaining, g.ready_since, g.idle_ticks, g.uses,
-		_yn(g.load_next), ",".join(dice), _names(g.extra_elements), _names(g.exhausted),
+		_yn(g.load_next), ",".join(dice), _names(g.extra_elements),
 		_yn(g.holding), g.pending_faces, g.jackpot_bell, _yn(g.skip_reload),
 	]
 

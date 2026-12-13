@@ -27,7 +27,6 @@ var push: int = 0
 var lulled: bool = false
 ## True once a hero's play emitted ANSWER_TRIGGERED on one of this
 ## telegraph's hexes. The first time, the fight emits TELEGRAPH_ANSWERED.
-## An unanswered enemy telegraph chills every hero it hits.
 var answered: bool = false
 ## Hero who last redirected it (Blot, rotation); credited for monster-on-monster hits.
 var redirected_by: int = -1
@@ -46,13 +45,6 @@ var routine_step: int = 0
 var routine_steps: int = 0
 ## Marked centre a leap lands on.
 var leap_hex: Vector2i = Vector2i.ZERO
-## Grip (core rules 6.4), Dread only: ids of heroes who played a card while
-## standing in its hexes.
-var gripped: Dictionary[int, bool] = {}
-
-
-func dread() -> bool:
-	return data.dread
 
 
 ## Hexes the intent hits now, given its owner's current hex.

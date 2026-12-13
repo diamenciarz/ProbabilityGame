@@ -9,6 +9,8 @@
 #   SIM_FIGHTS  default 3 (the CI smoke size)
 #   SIM_SEED    default 42
 #   SIM_BASE    commit to generate the baseline from
+#   SIM_IGNORE_KEYS  comma-separated JSON keys dropped from both outputs before
+#               comparing, for a change that removes result fields
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -53,6 +55,25 @@ echo "sim_parity: parent sim --fights ${FIGHTS} --seed ${SEED}"
 echo "sim_parity: current sim --fights ${FIGHTS} --seed ${SEED}"
 "$GODOT" --headless --path "$ROOT" -s tools/sim_runner.gd -- \
   --fights "$FIGHTS" --seed "$SEED" --out "$tmp/current.json"
+
+if [[ -n "${SIM_IGNORE_KEYS:-}" ]]; then
+  for side in parent current; do
+    python3 - "$tmp/$side.json" "$SIM_IGNORE_KEYS" <<'PY'
+import json, sys
+path, keys = sys.argv[1], set(sys.argv[2].split(","))
+def strip(v):
+    if isinstance(v, dict):
+        return {k: strip(x) for k, x in v.items() if k not in keys}
+    if isinstance(v, list):
+        return [strip(x) for x in v]
+    return v
+with open(path) as f:
+    data = strip(json.load(f))
+with open(path, "w") as f:
+    json.dump(data, f, indent=1)
+PY
+  done
+fi
 
 if cmp -s "$tmp/parent.json" "$tmp/current.json"; then
   echo "sim_parity: byte-identical ($(wc -c < "$tmp/current.json") bytes)"

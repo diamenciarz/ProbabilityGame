@@ -143,10 +143,7 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 		for i: int in md.sockets.size():
 			if fills[i] == null and md.sockets[i].required and o.reason.is_empty():
 				o.reason = "needs socket %d" % i
-		var held: Dictionary[Vector2i, bool] = battle._intents.grip_hexes(u)
 		for c: Battle.MoveChoice in battle._movement._move_choices(u, md, battle._movement._move_bonus(md, fills)):
-			if not held.is_empty() and not held.has(c.dest):
-				continue
 			if not o.paths.has(c.dest):
 				o.destinations.append(c.dest)
 				o.paths[c.dest] = c.path
@@ -161,8 +158,6 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 			if battle._movement._can_step_to(u, c):
 				o.destinations.append(c)
 				o.paths[c] = [c]
-	if o.reason.is_empty() and o.destinations.is_empty() and battle._intents.gripped(u):
-		o.reason = "gripped by Dread"
 	if o.reason.is_empty() and o.destinations.is_empty():
 		o.reason = "nowhere to go"
 	return o
@@ -328,12 +323,9 @@ func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
 		if fills[i] != null:
 			battle._effects._apply_socket(u, card.sockets[i], fills[i], ctx)
 	var targets: Array[Unit] = []
-	var kick_dir: int = -1
 	if p.aimed:
 		targets = battle._cards._card_targets(u, card, cmd, ctx, _line_blot(u, card))
-		if ctx.error.is_empty():
-			kick_dir = battle._movement._kick_direction(u, card, ctx, targets)
-		else:
+		if not ctx.error.is_empty():
 			targets = []
 	for v: Unit in targets:
 		if v != u and v.team == u.team and _harms_ally(u, card, ctx, v):
@@ -344,12 +336,12 @@ func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
 			p.guard_hexes.append(v.hex)
 			p.reflected_damage += back
 	for d: DrawbackData in card.drawbacks:
-		p.drawbacks.append(_drawback_cost(u, card, slot, d, fills, ctx, targets, p.aimed, kick_dir))
+		p.drawbacks.append(_drawback_cost(u, card, d, fills, ctx, targets, p.aimed))
 	return p
 
 ## Damage a guard on `v` would deal `u` back if the card hit it (core rules
 ## 6.5): a Riposte parries any hit; a Barnacle shell reflects a hit it absorbs
-## whole. Before Volley and status bonuses. Pure.
+## whole. Before status bonuses. Pure.
 func _reflected(u: Unit, card: CardData, ctx: Battle.PlayContext, v: Unit) -> int:
 	if battle.parries(u, v):
 		return v.riposte.parry_damage
@@ -373,54 +365,13 @@ func _harms_ally(u: Unit, card: CardData, ctx: Battle.PlayContext, v: Unit) -> b
 			return true
 	return false
 
-## Hexes covered by live intents of `u`'s enemies.
-func _hostile_hexes(u: Unit) -> Dictionary[Vector2i, bool]:
-	var out: Dictionary[Vector2i, bool] = {}
-	for it: Intent in battle.intents:
-		var owner: Unit = battle.unit(it.owner_id)
-		if owner == null or owner.team == u.team:
-			continue
-		for h: Vector2i in battle.intent_hexes(it):
-			out[h] = true
-	return out
-
 ## What drawback `d` would cost if the card in `slot` were played now
 ## (core rules 5.8, "Costs nothing when").
-func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: Array[Face], ctx: Battle.PlayContext, targets: Array[Unit], aimed: bool, kick_dir: int) -> AimPreview.DrawbackCost:
+func _drawback_cost(u: Unit, card: CardData, d: DrawbackData, fills: Array[Face], ctx: Battle.PlayContext, targets: Array[Unit], aimed: bool) -> AimPreview.DrawbackCost:
 	var c: AimPreview.DrawbackCost = AimPreview.DrawbackCost.new()
 	c.data = d
 	var h: HeroState = u.hero
 	match d.kind:
-		DrawbackData.Kind.SPOIL:
-			var soon: int = battle.tick + battle.rules.seconds_to_ticks(battle.rules.spoil_free_seconds)
-			c.free = true
-			for f: Face in h.tray:
-				if c.spoil_faces.size() >= d.amount:
-					break
-				if fills.has(f):
-					continue
-				c.spoil_faces.append(f.uid)
-				if f.expires_tick > soon:
-					c.free = false
-			if c.spoil_faces.is_empty():
-				c.text = "Spoil %d: nothing in the Tray to lose." % d.amount
-			else:
-				c.text = "Spoil %d: discards %d Tray face%s%s." % [d.amount, c.spoil_faces.size(), "" if c.spoil_faces.size() == 1 else "s", " about to expire anyway" if c.free else ""]
-		DrawbackData.Kind.JAM:
-			var n: int = h.hand.slots.size()
-			if n > 0:
-				c.jam_slot = (slot + 1) % n
-				c.jam_seconds = float(d.amount)
-				var need: int = battle.rules.seconds_to_ticks(float(d.amount)) * GroupState.SCALE
-				var have: int = h.hand.clocks[c.jam_slot].remaining
-				if c.jam_slot == slot:
-					var pct: int = battle.rules.card_cooldown_percent(h.bag_count(), h.cooldown_percent)
-					have = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(pct) / 100.0) * GroupState.SCALE
-				c.free = have >= need
-				c.text = "Jam %d: slot %d %s." % [d.amount, c.jam_slot + 1, "is already locked that long" if c.free else "locks for %d s" % d.amount]
-			else:
-				c.free = true
-				c.text = "Jam %d: no slot to lock." % d.amount
 		DrawbackData.Kind.ENRAGE:
 			var hit: int = 0
 			for v: Unit in targets:
@@ -439,8 +390,6 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 		DrawbackData.Kind.RECOIL:
 			c.free = u.ward >= d.amount
 			c.text = "Recoil %d: %s." % [d.amount, "your Ward takes it" if c.free else "you take %d damage" % d.amount]
-		DrawbackData.Kind.EXHAUST:
-			c.text = "Exhaust: your %s die sits out the next class roll." % String(d.element).capitalize()
 		DrawbackData.Kind.CORRUPTION:
 			var gd: GaugeData = h.class_data.gauge
 			c.free = gd != null and h.gauge + d.amount < gd.max_value
@@ -448,20 +397,6 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 		DrawbackData.Kind.BACKFIRE:
 			var secs: float = d.fuse_seconds if d.fuse_seconds > 0.0 else battle.rules.backfire_seconds
 			c.text = "Backfire %d: %.1f s later, you and adjacent units take %d." % [d.amount, secs, d.amount]
-		DrawbackData.Kind.KICK:
-			if not aimed or kick_dir < 0:
-				c.text = "Kick %d: pushed %d hex%s away from the target." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
-			else:
-				var from: Vector2i = ctx.lunge_to if ctx.lunge else u.hex
-				var kicked: PathForecast = battle._movement.predict_push(u, from, kick_dir, d.amount, null, PathForecast.Source.CARD, u.id)
-				c.kick_path = kicked.path
-				var hostile: Dictionary[Vector2i, bool] = _hostile_hexes(u)
-				c.kick_danger = kicked.has_bump or kicked.canal
-				for kh: Vector2i in kicked.path:
-					if hostile.has(kh):
-						c.kick_danger = true
-				c.free = not c.kick_danger
-				c.text = "Kick %d: %s." % [d.amount, "you land clear" if c.free else ("you land in the canal" if kicked.canal else ("you hit something behind you" if kicked.has_bump else "you land in a telegraph"))]
 	if d.fuse_seconds > 0.0 and d.kind != DrawbackData.Kind.BACKFIRE and not c.text.is_empty():
 		c.text = "Fuse %.1f s. %s" % [d.fuse_seconds, c.text]
 	return c
@@ -505,7 +440,7 @@ func telegraph_paths() -> Array[PathForecast]:
 	return out
 
 
-## Push, pull, Kick and skid paths of playing `slot` at `hex`, in the order
+## Push, pull and skid paths of playing `slot` at `hex`, in the order
 ## the card resolves them (a line push moves the far end first). Pure.
 func card_paths(u: Unit, slot: int, hex: Vector2i) -> Array[PathForecast]:
 	var out: Array[PathForecast] = []
@@ -549,18 +484,6 @@ func card_paths(u: Unit, slot: int, hex: Vector2i) -> Array[PathForecast]:
 			_forecast_one(out, shift, e, u, u, ctx)
 	for e: EffectData in ctx.self_extra:
 		_forecast_one(out, shift, e, u, u, ctx)
-	var kick_dir: int = battle._movement._kick_direction(u, card, ctx, targets)
-	if kick_dir >= 0 and u.on_board():
-		for d: DrawbackData in card.drawbacks:
-			if d.kind != DrawbackData.Kind.KICK:
-				continue
-			var from: Vector2i = battle._movement.standing(u, shift)
-			if ctx.lunge and from == u.hex:
-				from = ctx.lunge_to
-			var kicked: PathForecast = battle._movement.predict_push(u, from, kick_dir, d.amount, shift, PathForecast.Source.CARD, u.id)
-			if not kicked.empty():
-				out.append(kicked)
-				shift.commit(kicked, u)
 	return out
 
 

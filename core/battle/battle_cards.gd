@@ -71,7 +71,6 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		battle._reject(cmd, ctx.error)
 		return
 	_note_answer(u, card, ctx, targets)
-	var kick_dir: int = battle._movement._kick_direction(u, card, ctx, targets)
 	var fuse_why: String = battle._fuses.refuse(u, card, ctx, targets)
 	if not fuse_why.is_empty():
 		battle._reject(cmd, fuse_why)
@@ -89,7 +88,6 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	_refill_hands(u)
 	h.cards_played += 1
 	h.card_stat(card.id)[0] += 1
-	battle._intents.grip(u, card)
 	battle._card_in_play = card.id
 	battle._card_hero = h
 	var played: BattleEvent = battle._emit(battle.T.CARD_PLAYED, u.id, cmd.target_id, slot, card.id, battle.category_name(card))
@@ -105,7 +103,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if ctx.lunge:
 		battle._movement._move(u, ctx.lunge_to)
 	if card.fuse_seconds > 0.0:
-		battle._fuses.light(u, card, slot, ctx, targets, kick_dir, fills, false)
+		battle._fuses.light(u, card, slot, ctx, targets, fills, false)
 		battle._card_in_play = &""
 		battle._card_hero = null
 		return
@@ -114,7 +112,6 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		placed = battle._spawning._summon(u, card, ctx)
 	if card.group == CardData.Group.RITES and (card.rite_status != null or ctx.rite_status != null or placed != null):
 		battle._effects._start_rite(u, card, ctx, targets, placed)
-	battle._effects._volley(u, card, targets, ctx)
 	if card.target == CardData.Target.LINE and battle._effects._effect_of(card, EffectData.Kind.PUSH) != null:
 		# Push the far end of the line first so near units are not blocked by it.
 		targets.reverse()
@@ -125,10 +122,9 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 			battle._effects._apply_effect(e, u, u, ctx)
 	for e: EffectData in ctx.self_extra:
 		battle._effects._apply_effect(e, u, u, ctx)
-	# A Kick's collision is still this card's.
-	battle._movement._apply_drawbacks_after(u, card.drawbacks, kick_dir)
+	battle._movement._apply_drawbacks_after(u, card.drawbacks)
 	if battle._fuses.delays(card):
-		battle._fuses.light(u, card, slot, ctx, targets, kick_dir, fills, true)
+		battle._fuses.light(u, card, slot, ctx, targets, fills, true)
 	battle._card_in_play = &""
 	battle._card_hero = null
 	if battle._intents._answered(threats):

@@ -62,14 +62,6 @@ static func bump_bonus(battle: Battle, credit: int) -> int:
 	return relic.amount
 
 
-## Mess Tin: Duet bonus when this hero completes the Duet.
-static func duet_bonus(battle: Battle, hero: Unit) -> int:
-	var relic := _first(hero, &"duet_bonus")
-	if relic != null and relic.amount > 0:
-		return relic.amount
-	return battle.rules.duet_bonus
-
-
 static func _first(hero: Unit, effect: StringName) -> RelicData:
 	if hero == null or hero.hero == null:
 		return null

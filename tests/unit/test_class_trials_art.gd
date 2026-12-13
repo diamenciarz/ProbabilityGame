@@ -268,7 +268,7 @@ func test_emote_sounds_are_distinct_from_existing_sounds() -> void:
 	for e: StringName in AssetLookup.EMOTE_IDS:
 		var mine: AudioStreamWAV = AssetLookup.sfx(AssetLookup.emote_sound(e)) as AudioStreamWAV
 		for other: String in ["bell_toll", "feel/answer_chime", "feel/answer_stamp", "card_play", "slot_draw_pop", "dice_land",
-				"dice/brass_land_1", "volley_x2", "win_sting", "lobby/lobby_ready", "lobby/lobby_start", "hit_light"]:
+				"dice/brass_land_1", "win_sting", "lobby/lobby_ready", "lobby/lobby_start", "hit_light"]:
 			var s: AudioStreamWAV = AssetLookup.sfx(other) as AudioStreamWAV
 			assert_not_null(s, other)
 			assert_ne(s.data, mine.data, "%s differs from %s" % [e, other])

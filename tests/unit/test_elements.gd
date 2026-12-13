@@ -32,7 +32,6 @@ func _play(b: Battle, card: CardData, target: Unit) -> void:
 	var i: int = u.hero.hand.keepsake_of.find(card)
 	u.hero.hand.clocks[i].reset(b.tick)
 	u.hero.hand.fill(i, b.rng)
-	u.hero.volley_count = 0  # element checks, not Volleys
 	BF.act(b, BattleCommand.play(0, u.id, card.id, target.id))
 
 

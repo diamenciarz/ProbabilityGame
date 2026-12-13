@@ -71,9 +71,7 @@ func _begin_node() -> void:
 	if run == null or not app.session.hosting:
 		return
 	var next: CampaignRun.Phase = run.begin_from_map()
-	if next == CampaignRun.Phase.WORKSHOP:
-		app.push(&"workshop")
-	elif next == CampaignRun.Phase.APPROACH:
+	if next == CampaignRun.Phase.APPROACH:
 		app.push(&"story_intro", {"sequence": "approach"})
 	elif next == CampaignRun.Phase.TIDE:
 		app.push(&"deck_view")

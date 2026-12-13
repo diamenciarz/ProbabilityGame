@@ -233,7 +233,6 @@ def sfx() -> dict[str, tuple[np.ndarray, float]]:
     seal = thud(140, 0.25, 22) + lp(noise(0.25), 0.3) * env(0.25, 0.001, 40) * 0.6
     o["feel/answer_stamp"] = (mix(0.8, [(seal, 0, 1.0), (bell(1319, 0.5, 6), 0.08, 0.5), (bell(1760, 0.5, 6), 0.16, 0.5)]), -1.0)
     o["feel/combo_sting"] = (mix(0.9, [(bell(659, 0.8, 4), 0, 0.7), (bell(988, 0.8, 4), 0.06, 0.6), (bell(1319, 0.8, 4), 0.12, 0.5), (thud(120, 0.3, 14), 0, 0.6)]), -1.0)
-    o["feel/duet"] = (mix(0.9, [(bell(784, 0.8, 4), 0, 0.8), (bell(1175, 0.8, 4), 0.12, 0.8)]), -2.0)
     ratchet = mix(0.3, [(bell(2200, 0.02, 120, ((1, 1),)), k * 0.025, 0.5) for k in range(10)])
     crowd = lp(noise(0.8), 0.05) * np.sin(np.linspace(0, np.pi, int(S.SR * 0.8))) * (1 + 0.3 * np.sin(2 * np.pi * 4 * t_(0.8)))
     o["feel/turnabout"] = (mix(1.0, [(ratchet, 0, 0.8), (crowd, 0.2, 0.8)]), -2.0)
@@ -363,7 +362,7 @@ ART_TABLE = {
         "gloam_toll_ring": {"hex_outline": "night1/gloam_toll_ring_hex_outline", "hex_fill": "marked_hex_fill", "centre": "old_gloam/toll_ring_safe_centre",
                             "declare_sfx": "bosses/old_gloam_creak", "resolve_vfx": "bosses/old_gloam_toll_ring", "resolve_sfx": "bosses/old_gloam_toll_ring", "aim": "centre"},
         "gloam_undertoll": {"hex_outline": "night1/gloam_undertoll_hex_outline", "hex_fill": "marked_hex_fill", "badge_ring": "warning_ring_slow_outer",
-                            "declare_sfx": "bosses/old_gloam_undertoll", "resolve_vfx": "bosses/old_gloam_undertoll", "resolve_sfx": "dread_impact", "aim": "centre"},
+                            "declare_sfx": "bosses/old_gloam_undertoll", "resolve_vfx": "bosses/old_gloam_undertoll", "resolve_sfx": "enemy_strike", "aim": "centre"},
         "gloam_toll_ring_peal": {"hex_outline": "night1/gloam_toll_ring_peal_hex_outline", "hex_fill": "marked_hex_fill", "centre": "old_gloam/toll_ring_safe_centre",
                                  "declare_sfx": "bosses/old_gloam_creak", "resolve_vfx": "bosses/old_gloam_toll_ring_peal", "resolve_sfx": "bosses/old_gloam_toll_ring_peal", "aim": "centre"},
         "gloam_clapper_snap": {"hex_outline": "night1/gloam_clapper_snap_hex_outline", "hex_fill": "aimed_hex_fill", "badge_ring": "warning_ring_snap",

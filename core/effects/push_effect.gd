@@ -16,7 +16,7 @@ func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx: Battl
 	var spec: Vector2i = _spec(e, source, target, ctx)
 	var moved: int = battle._push(target, spec.y, spec.x, credit)
 	if e.per_hex_damage > 0 and moved > 0 and target.on_board():
-		battle._deal_damage(source, target, battle._effects._scaled(ctx, moved * e.per_hex_damage), credit, false, &"effect")
+		battle._deal_damage(source, target, moved * e.per_hex_damage, credit, false, &"effect")
 	_knockdown(battle, e, target, moved, credit)
 
 

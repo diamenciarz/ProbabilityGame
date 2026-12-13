@@ -295,58 +295,6 @@ def resume_ring(part: str) -> str:
     return svg_doc(S, S, f'<path d="{ring_path(c, c, c - 6, c - 20)}" fill="{BONE}" fill-rule="evenodd"/>')
 
 
-# ------------------------------------------------------------------ Volley
-
-def volley_badge(tier: int) -> str:
-    """Backplate for the Volley counter that pops on the shared target.
-
-    Tier 2 (x1.25): a round brass plate. Tier 3+ (x1.75): a larger toothed
-    plate with a Lamp glow and Bone rays, so escalation reads by size and
-    outline, not colour. The number (x2, x3, x4...) is a Label on top.
-    """
-    S = 128 if tier == 2 else 176
-    c = S / 2
-    if tier == 2:
-        b = [f'<circle cx="{c}" cy="{c}" r="{c - 18}" fill="{INK}"/>',
-             f'<circle cx="{c}" cy="{c}" r="{c - 22}" fill="{BRASS}"/>',
-             f'<circle cx="{c}" cy="{c}" r="{c - 30}" fill="{BRASS_DEEP}"/>',
-             f'<path d="{ring_path(c, c, c - 22, c - 26)}" fill="{BRASS_LIGHT}" fill-rule="evenodd" opacity="0.8"/>']
-        return svg_doc(S, S, "".join(b))
-    defs = rad("vglow", [(0, LAMP, 0.7), (0.55, LAMP, 0.25), (1, LAMP, 0)])
-    teeth = 12
-    pts = []
-    for i in range(teeth * 2):
-        a = math.radians(i * 180 / teeth - 90)
-        rr = (c - 20) if i % 2 == 0 else (c - 34)
-        pts.append(f"{f(c + math.cos(a) * rr)} {f(c + math.sin(a) * rr)}")
-    gear = "M " + " L ".join(pts) + " Z"
-    b = [f'<circle cx="{c}" cy="{c}" r="{c}" fill="url(#vglow)"/>']
-    for i in range(8):
-        a = math.radians(i * 45 + 22.5)
-        x0, y0 = c + math.cos(a) * (c - 30), c + math.sin(a) * (c - 30)
-        x1, y1 = c + math.cos(a) * (c - 2), c + math.sin(a) * (c - 2)
-        nx, ny = -math.sin(a) * 5, math.cos(a) * 5
-        b.append(f'<path d="M {f(x0 + nx)} {f(y0 + ny)} L {f(x1)} {f(y1)} L {f(x0 - nx)} {f(y0 - ny)} Z" fill="{BONE}"/>')
-    b += [f'<path d="{gear}" fill="{INK}" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/>',
-          f'<path d="{gear}" fill="{BRASS_LIGHT}"/>',
-          f'<circle cx="{c}" cy="{c}" r="{c - 44}" fill="{BRASS_DEEP}"/>',
-          f'<path d="{ring_path(c, c, c - 42, c - 46)}" fill="{LAMP}" fill-rule="evenodd"/>']
-    return svg_doc(S, S, "".join(b), defs)
-
-
-def volley_window_ring(part: str) -> str:
-    """1.5 s Volley window: drains anticlockwise around the counter; dashed track."""
-    S = 168
-    c = S / 2
-    if part == "under":
-        b = [f'<path d="{ring_path(c, c, c - 2, c - 12)}" fill="{INK}" fill-rule="evenodd" opacity="0.85"/>']
-        # 3 ticks: one per 0.5 s of the window
-        for i in range(3):
-            b.append(rect(c - 2, 1, 4, 12, BONE, extra=f' transform="rotate({i * 120} {c} {c})"'))
-        return svg_doc(S, S, "".join(b))
-    return svg_doc(S, S, f'<path d="{ring_path(c, c, c - 4, c - 10)}" fill="{BONE}" fill-rule="evenodd"/>')
-
-
 # ------------------------------------------------------------------ icons
 
 def player_mark(kind: str) -> str:
@@ -442,10 +390,6 @@ if __name__ == "__main__":
         f"{HUD}/pause_icon.svg": pause_icon(),
         f"{HUD}/resume_ring_under.svg": resume_ring("under"),
         f"{HUD}/resume_ring_fill.svg": resume_ring("fill"),
-        f"{HUD}/volley_badge_x2.svg": volley_badge(2),
-        f"{HUD}/volley_badge_x3.svg": volley_badge(3),
-        f"{HUD}/volley_window_ring_under.svg": volley_window_ring("under"),
-        f"{HUD}/volley_window_ring_fill.svg": volley_window_ring("fill"),
         f"{ICONS}/player_ring.svg": player_ring(False),
         f"{ICONS}/player_ring_keyline.svg": player_ring(True),
         f"{ICONS}/codex_lock.svg": lock_icon(),

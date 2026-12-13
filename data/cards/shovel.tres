@@ -32,7 +32,6 @@ effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_x2pse")])
 
 [sub_resource type="Resource" id="Resource_drawback"]
 script = ExtResource("db_x")
-kind = 2
 amount = 3
 
 [resource]

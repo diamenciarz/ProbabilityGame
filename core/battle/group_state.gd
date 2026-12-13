@@ -17,8 +17,6 @@ var uses: int = 0
 var extra_dice: Array[DiceData] = []
 var extra_elements: Array[StringName] = []
 var load_next: bool = false
-## Exhaust: dice attuned to these elements sit out the next roll.
-var exhausted: Array[StringName] = []
 ## A bag has rolled and still has faces in the Tray. It is not ready, and its clock has not started.
 var holding: bool = false
 ## Faces from this bag still in the Tray.
@@ -66,18 +64,6 @@ func add_ticks(ticks: int, now: int) -> void:
 			idle_ticks += now - ready_since
 		ready_since = -1
 	remaining += ticks * SCALE
-
-
-## Keeps the clock locked for at least `ticks` (Jam). Returns true if it
-## changed anything.
-func lock_at_least(ticks: int, now: int) -> bool:
-	if remaining >= ticks * SCALE:
-		return false
-	if remaining <= 0 and ready_since >= 0:
-		idle_ticks += now - ready_since
-	ready_since = -1
-	remaining = ticks * SCALE
-	return true
 
 
 ## Removes up to `ticks` from the cooldown (Hasten, Resonance). Returns true if now ready.

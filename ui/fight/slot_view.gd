@@ -15,8 +15,6 @@ var locked_fraction: float = 0.0
 var playable: bool = false
 var selected: bool = false
 var key_text: String = ""
-## Seconds a Jam on the card being aimed would lock this slot for (0: none).
-var jam_preview: float = 0.0
 ## True while a telegraph is showing and playing this card would Answer it
 ## (Battle.answer_eligible) and the slot is ready: a faint brass edge glow
 ## pulses on the card. The HUD sets it every frame.
@@ -68,10 +66,9 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func show_state(p_card: CardData, p_keepsake: bool, secs: float, frac: float, p_playable: bool, p_selected: bool, p_jam: float = 0.0) -> void:
-	if p_card == card and p_keepsake == keepsake and is_equal_approx(secs, seconds_left) and p_playable == playable and p_selected == selected and is_equal_approx(p_jam, jam_preview):
+func show_state(p_card: CardData, p_keepsake: bool, secs: float, frac: float, p_playable: bool, p_selected: bool) -> void:
+	if p_card == card and p_keepsake == keepsake and is_equal_approx(secs, seconds_left) and p_playable == playable and p_selected == selected:
 		return
-	jam_preview = p_jam
 	card = p_card
 	keepsake = p_keepsake
 	seconds_left = secs
@@ -137,12 +134,4 @@ func _draw() -> void:
 		draw_arc(c, 44.0, 0.0, TAU, 40, Color(FightPalette.DIM, 0.6), 8.0)
 		draw_arc(c, 44.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - locked_fraction), 40, FightPalette.LAMP, 8.0)
 		draw_string(font, c + Vector2(-44, 8), "%.1f s" % seconds_left, HORIZONTAL_ALIGNMENT_CENTER, 88.0, 22, FightPalette.BONE)
-	if jam_preview > 0.0:
-		var chain: Texture2D = AssetLookup.hud("drawback_jam_slot")
-		if chain != null:
-			draw_texture_rect(chain, r, false)
-		else:
-			draw_rect(r, Color(FightPalette.HOSTILE, 0.25))
-			draw_rect(r.grow(-2.0), FightPalette.HOSTILE, false, 4.0)
-		draw_string(font, Vector2(0, 28), "Jam %s s" % str(snappedf(jam_preview, 0.1)), HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, FightPalette.HOSTILE.lightened(0.3))
 	draw_string(font, Vector2(0, size.y - 6), key_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, FightPalette.LAMP)

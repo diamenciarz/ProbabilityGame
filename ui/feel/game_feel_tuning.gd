@@ -7,7 +7,7 @@ extends Resource
 
 @export_group("Hit-stop (1.2)")
 ## Freeze length per event kind: hit_light, hit_medium, hit_heavy, combo,
-## volley_late, kill_standard, kill_elite, jackpot, dread_hit, boss_phase.
+## kill_standard, kill_elite, jackpot, boss_phase.
 @export var hitstop_ms: Dictionary[StringName, int] = {}
 ## What freezes per event kind: 0 nothing, 1 the target, 2 target and hitter, 3 the Tray.
 @export var hitstop_freezes: Dictionary[StringName, int] = {}
@@ -43,9 +43,9 @@ extends Resource
 @export var heal_rise_factor: float = 1.0
 
 @export_group("Pops (1.5)")
-## Pops: answer, duet, volley_x2, volley_x3, combo, turnabout, doubles, jackpot, overheat, tide_turned.
+## Pops: answer, combo, turnabout, doubles, jackpot, overheat, tide_turned.
 @export var pop_sizes: Dictionary[StringName, int] = {}
-## 0 = lasts while its window lasts (Volley plates).
+## 0 = lasts while its window lasts.
 @export var pop_life_ms: Dictionary[StringName, int] = {}
 @export var pop_hitstop_ms: Dictionary[StringName, int] = {}
 @export var pop_peak_scale: float = 1.0
@@ -100,8 +100,6 @@ extends Resource
 @export var repeat_window_ms: int = 0
 @export var repeat_step_db: float = 0.0
 @export var repeat_pitch_cents: float = 0.0
-@export var dread_music_duck_db: float = 0.0
-@export var dread_music_duck_ms: int = 0
 ## Sound file (as AssetLookup.sfx takes it) to layer 1 to 5. Unlisted files are layer 2.
 @export var sound_layers: Dictionary[String, int] = {}
 

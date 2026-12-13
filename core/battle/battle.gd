@@ -84,8 +84,6 @@ var _spawn_queue: Array[Spawn] = []
 var _bubbling: Array[Spawn] = []
 var _ws_cursor: int = 0
 var _butter_seq: int = 0
-## Monster id -> (hero id, tick) of the last card hit, for Duet.
-var _last_card_hit: Dictionary[int, Vector2i] = {}
 var _vent_status: StatusData
 
 ## Card being resolved and its player's state, for per-card stats.
@@ -193,8 +191,6 @@ class PlayContext:
 	## Extra stacks of a placed object's Bump status.
 	var bump_stacks: int = 0
 	var rotation_up_to: int = 0
-	## Volley percent for this card's damage and healing (core rules 13).
-	var volley_percent: int = 100
 	## Sink cards deal this instead of their listed damage. -1 means not a sink.
 	var sink_pay: int = -1
 	var elements: Array[StringName] = []
@@ -335,10 +331,6 @@ func live_intents_of(u: Unit) -> Array[Intent]:
 ## True for an intent that threatens heroes: a monster's or the canal's.
 func hostile(it: Intent) -> bool:
 	return _intents.hostile(it)
-
-## Live Dread intents covering hero `u` now.
-func dread_on(u: Unit) -> Array[Intent]:
-	return _intents.dread_on(u)
 
 ## Tick an intent will resolve on, assuming no Early Bell.
 func intent_due_tick(it: Intent) -> int:
@@ -481,14 +473,7 @@ func result() -> Dictionary:
 			"cards_played": h.cards_played,
 			"answers": h.answer_triggers,
 			"cooldown_answers": h.answers,
-			"volleys": h.volleys,
-			"volley_bonus_cards": h.volley_bonus_cards,
-			"volley_bonus_damage": h.volley_bonus_damage,
 			"moves": h.moves,
-			"faces_spoiled": h.spoiled,
-			"jams": h.jams,
-			"staggered": h.staggered,
-			"braced": h.braced,
 			"parried": h.parried,
 			"guard_damage_taken": h.guard_damage_taken,
 			"cards": _card_rows(h),
@@ -529,15 +514,14 @@ func result() -> Dictionary:
 		},
 	}
 
-## Per card id: plays, damage (including indirect damage), indirect damage,
-## Volley bonus cards and Volley bonus damage.
+## Per card id: plays, damage (including indirect damage) and indirect damage.
 static func _card_rows(h: HeroState) -> Dictionary:
 	var ids: Array[StringName] = h.card_stats.keys()
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	var out: Dictionary = {}
 	for id: StringName in ids:
 		var st: Array = h.card_stats[id]
-		out[String(id)] = {"plays": st[0], "damage": st[1], "indirect_damage": st[4], "volleys": st[2], "volley_bonus_damage": st[3]}
+		out[String(id)] = {"plays": st[0], "damage": st[1], "indirect_damage": st[2]}
 	return out
 
 # --- Setup ------------------------------------------------------------------
@@ -712,7 +696,7 @@ func telegraph_paths() -> Array[PathForecast]:
 	return _queries.telegraph_paths()
 
 
-## Push, pull, Kick and skid paths of playing `slot` at `hex`. Pure.
+## Push, pull and skid paths of playing `slot` at `hex`. Pure.
 func card_paths(u: Unit, slot: int, hex: Vector2i) -> Array[PathForecast]:
 	return _queries.card_paths(u, slot, hex)
 

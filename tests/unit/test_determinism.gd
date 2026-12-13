@@ -68,11 +68,10 @@ func test_summary_has_per_card_stats() -> void:
 	var r: Dictionary = FightRunner.run_batch(1, 42)
 	var cards: Dictionary = r["summary"]["cards"]
 	assert_true(cards.has("shovel"))
-	for key: String in ["plays", "damage", "indirect_damage", "volleys", "volley_bonus_damage"]:
+	for key: String in ["plays", "damage", "indirect_damage"]:
 		assert_true((cards["shovel"] as Dictionary).has(key), key)
 	var hero: Dictionary = r["results"][0]["heroes"][0]
 	assert_true(hero.has("cards"))
-	assert_true(hero.has("volley_bonus_damage"))
 	var plays: int = 0
 	for id: String in hero["cards"]:
 		plays += int(hero["cards"][id]["plays"])

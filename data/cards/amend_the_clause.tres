@@ -36,7 +36,6 @@ rotation_up_to = 2
 
 [sub_resource type="Resource" id="Resource_5"]
 script = ExtResource("4_x")
-kind = 2
 amount = 3
 
 [resource]

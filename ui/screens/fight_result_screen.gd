@@ -1,6 +1,6 @@
 extends MenuScreen
 ## Win or lose screen after a fight: the outcome and the fight's stats
-## (time, HP lost, cards played, Volleys). A Standard fight goes back to the
+## (time, HP lost, cards played). A Standard fight goes back to the
 ## menu; a fight in a night carries on to the reward pick (win) or the night
 ## summary (loss), with the same bookkeeping as the rest of the night.
 ##
@@ -27,7 +27,6 @@ func build() -> void:
 		["Time", "%d:%02d" % [int(secs) / 60, int(secs) % 60]],
 		["HP lost", str(int(stats.get("hp_lost", 0)))],
 		["Cards played", str(int(stats.get("cards_played", 0)))],
-		["Volleys", str(int(stats.get("volleys", 0)))],
 		["Damage dealt", str(int(stats.get("damage_dealt", 0)))],
 		["Monsters defeated", str(int(stats.get("monsters_killed", 0)))],
 	]:
@@ -59,7 +58,6 @@ func build() -> void:
 func _bookkeeping(stats: Dictionary) -> void:
 	var s: MenuSession = app.session
 	s.stats["Damage"] = int(s.stats.get("Damage", 0)) + int(stats.get("damage_dealt", 0))
-	s.stats["Volleys"] = int(s.stats.get("Volleys", 0)) + int(stats.get("volleys", 0))
 	var r: Dictionary = stats.get("result", {})
 	var rows: Array = r.get("heroes", [])
 	if won:

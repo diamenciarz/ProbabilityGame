@@ -43,7 +43,7 @@ const DEFAULTS: Dictionary = {
 		"high_contrast_hud": false, "subtitles": true, "reduced_motion": false,
 	},
 	"gameplay": {
-		"answer_volley_previews": true, "drawback_previews": true, "skid_path_previews": true,
+		"answer_previews": true, "drawback_previews": true, "skid_path_previews": true,
 		"damage_numbers": true, "ally_hit_warnings": true, "auto_fill_sockets": true,
 		"hints": "New only", "explanations": "On",
 	},

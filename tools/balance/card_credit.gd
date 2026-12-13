@@ -13,8 +13,8 @@ const SELF_HARM := ["steam_dash", "boiler", "backlash", "recoil"]
 func row(card: String) -> Dictionary:
 	if not rows.has(card):
 		rows[card] = {"plays": 0, "damage_credited": 0, "damage_uncredited_after_play": 0, "burst_after_play": 0, "parried": 0,
-			"heal": 0, "ward": 0, "status_applied": 0, "summons": 0, "answers": 0, "pushes": 0, "volleys": 0,
-			"bell_moved": 0, "bell_seconds_saved": 0.0, "slots_jammed_by_card": 0,
+			"heal": 0, "ward": 0, "status_applied": 0, "summons": 0, "answers": 0, "pushes": 0,
+			"bell_moved": 0, "bell_seconds_saved": 0.0,
 			"rite_plays": 0, "rite_seconds": 0.0, "hits_on_monsters_in_rite": 0, "hero_hits_taken_in_rite": 0,
 			"hero_damage_taken_in_rite": 0, "plays_in_rite": 0, "proving_applied_in_rite": 0, "heals_in_rite": 0,
 			"prevented": 0, "dealt_bonus": 0, "cooldown_seconds": 0.0, "heal_from_card": 0,
@@ -160,18 +160,12 @@ func analyse(battle: Battle) -> void:
 				if resolving != "":
 					row(resolving)["bell_moved"] = int(row(resolving)["bell_moved"]) + 1
 					row(resolving)["bell_seconds_saved"] = float(row(resolving)["bell_seconds_saved"]) + maxf(float((last_bell + bell_ticks) - e.amount) / 30.0, 0.0)
-			BattleEvent.Type.SLOT_JAMMED:
-				if resolving != "":
-					row(resolving)["slots_jammed_by_card"] = int(row(resolving)["slots_jammed_by_card"]) + 1
 			BattleEvent.Type.ANSWER:
 				if resolving != "":
 					row(resolving)["answers"] = int(row(resolving)["answers"]) + 1
 			BattleEvent.Type.PUSHED:
 				if resolving != "" and e.actor == hid:
 					row(resolving)["pushes"] = int(row(resolving)["pushes"]) + 1
-			BattleEvent.Type.VOLLEY:
-				if resolving != "":
-					row(resolving)["volleys"] = int(row(resolving)["volleys"]) + 1
 			_:
 				pass
 	if rite != "":

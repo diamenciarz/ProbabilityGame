@@ -129,7 +129,7 @@ func test_lobby_sounds_are_distinct_from_existing_sounds() -> void:
 	var ready: AudioStreamWAV = AssetLookup.sfx(AssetLookup.LOBBY_READY) as AudioStreamWAV
 	var start: AudioStreamWAV = AssetLookup.sfx(AssetLookup.LOBBY_START) as AudioStreamWAV
 	for other: String in ["bell_toll", "feel/answer_chime", "feel/answer_stamp", "card_play", "slot_draw_pop",
-			"dice_land", "dice/brass_land_1", "volley_x2", "win_sting"]:
+			"dice_land", "dice/brass_land_1", "win_sting"]:
 		var s: AudioStreamWAV = AssetLookup.sfx(other) as AudioStreamWAV
 		assert_not_null(s, other)
 		assert_ne(s.data, ready.data, "%s differs from ready" % other)

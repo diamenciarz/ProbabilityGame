@@ -82,7 +82,7 @@ intents = Dictionary[StringName, Dictionary]({
 "badge_ring": "warning_ring_slow_outer",
 "declare_sfx": "bosses/old_gloam_undertoll",
 "resolve_vfx": "bosses/old_gloam_undertoll",
-"resolve_sfx": "dread_impact",
+"resolve_sfx": "enemy_strike",
 "aim": "centre"
 },
 &"gloam_toll_ring_peal": {

@@ -16,22 +16,9 @@ extends Resource
 @export var step_cooldown_seconds: float = 2.5
 @export var step_distance: int = 1
 
-@export_group("Dread")
-## A hero hit by a Dread intent is Staggered: locked hand slots and dice
-## groups on cooldown gain this many seconds, and ready slots lock for it.
-@export var stagger_seconds: float = 2.0
-## A hero with at least this much Ward when a Dread intent resolves braces:
-## damage times brace_damage_percent (rounded down) and no Stagger.
-@export var brace_ward: int = 4
-@export var brace_damage_percent: int = 50
-## Grip (core rules 6.4): a hero who plays any card while standing in a Dread
-## intent's hexes is gripped by it until it resolves or ends. Their Move,
-## by its usual cost or by tapping a Motion face, must end inside that
-## intent. Cards that move the hero, pushes and pulls still work.
-@export var dread_grips: bool = true
+@export_group("Leviathan Surge")
 ## Leviathan Surge (core rules 12.1): from this Fathom, every surge_every_bells
-## Bells the canal declares surge_intent centred on each hero not already
-## targeted by a Dread intent.
+## Bells the canal declares surge_intent centred on each hero.
 @export var surge_from_fathom: int = 1
 @export var surge_every_bells: int = 6
 @export var surge_intent: IntentData
@@ -78,25 +65,12 @@ extends Resource
 ## adds this much to its main number, once per play. Overlapping telegraphs
 ## do not stack. 0 turns the bonus off. Hero Fuses are not enemy telegraphs.
 @export var answer_main_bonus: int = 1
-## Unanswered enemy telegraph: every hero it hits gains
-## `unanswered_chill_status` for this many Bells. One hero's
-## ANSWER_TRIGGERED on any of its hexes answers it for everyone it hits.
-## 0 turns the chill off.
-@export var unanswered_chill_bells: int = 0
-## Status applied by `unanswered_chill_bells`. Chilled slows cooldowns.
-@export var unanswered_chill_status: StringName = &"chilled"
-## Volley: one hero's Arts or Calls cards resolving within this many seconds
-## of the Volley's first card, all hitting a shared unit.
-@export var volley_window_seconds: float = 1.5
-## Damage and healing percent by position in a Volley: index 0 is the 1st
-## card, 1 the 2nd; the last entry applies to every later card.
-@export var volley_percents: PackedInt32Array = PackedInt32Array([100, 125, 175])
 ## keep1 bot: ready Arts or Calls cards kept for Answers...
 @export var bot_keep_ready: int = 1
 ## ...one more from this hand size.
 @export var bot_keep_extra_from_hand: int = 6
 ## Simulation play rule (batch): the bot holds Arts and Calls until this many
-## are ready, then fires them together as a Volley.
+## are ready, then fires them together.
 @export var bot_batch_cards: int = 3
 ## ...or until a telegraph on the hero is this close to landing.
 @export var bot_batch_telegraph_seconds: float = 1.5
@@ -111,21 +85,12 @@ extends Resource
 @export var starting_deck: int = 10
 @export var deck_min: int = 8
 @export var deck_max: int = 20
-@export var draft_card_choices: int = 3
-@export var draft_dice_choices: int = 2
-## Fight numbers within a night after which a Workshop opens.
-@export var workshop_after_fights: PackedInt32Array = PackedInt32Array([2, 4])
-## In endless mode a Workshop opens every this many waves.
-@export var workshop_every_waves: int = 3
+@export var reward_dice_choices: int = 2
 ## After each won fight every hero heals this percent of max HP, rounded up.
 ## A Ghost returns at that same share.
 @export var fight_heal_percent: int = 30
-## Patch Up, taken instead of a reward card, heals this percent of max HP, rounded up.
+## Patch Up, taken instead of a reward, heals this percent of max HP, rounded up.
 @export var patch_up_heal_percent: int = 40
-@export var upgrade_damage: int = 1
-@export var upgrade_cooldown_seconds: float = 0.5
-@export var upgrade_bells: int = 1
-@export var upgrade_range: int = 1
 
 @export_group("Fuse")
 ## Shortest Fuse a card may be authored with (content rule; the sim does not refuse others).
@@ -155,17 +120,12 @@ extends Resource
 @export var drown_max_hp: int = 6
 @export var canal_damage: int = 3
 @export var surfacing_damage: int = 2
-@export var duet_window_seconds: float = 1.0
-@export var duet_bonus: int = 2
 @export var turnabout_stars: int = 1
 @export var turnabout_max_per_bell: int = 2
 ## A combo deals this much damage to the target before its effect.
 @export var combo_detonation_damage: int = 2
 ## HP of each building hex at the start of a fight (core rules 1, 10, 16.5).
 @export var building_hp: int = 12
-## Spoil costs nothing when the faces it takes expire within this long anyway
-## (core rules 5.8; drawback preview only).
-@export var spoil_free_seconds: float = 2.0
 
 @export_group("Butter")
 ## Butter melts after this many Bells.
@@ -277,6 +237,6 @@ func card_cooldown_percent(bag_count: int, hero_percent: int) -> int:
 	return (100 + extra) * hero_percent / 100
 
 
-## Damage a sink card deals before the Volley percent. Half values round away from zero.
+## Damage a sink card deals. Half values round away from zero.
 func sink_pay(face_sum: int) -> int:
 	return roundi(sink_base + sink_per_face_value * float(face_sum))

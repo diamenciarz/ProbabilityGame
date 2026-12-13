@@ -21,7 +21,6 @@ anchor = 1
 offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
 marked_range = 3
 damage = 9
-dread = false
 centre_on_hero = true
 
 [sub_resource type="Resource" id="Resource_wash"]
@@ -52,13 +51,11 @@ intent = SubResource("Resource_rake")
 [sub_resource type="Resource" id="Step_d2"]
 script = ExtResource("6_st")
 intent = SubResource("Resource_undertow")
-fallback_intent = SubResource("Resource_rake")
 is_payoff = true
 
 [sub_resource type="Resource" id="Step_b1"]
 script = ExtResource("6_st")
 intent = SubResource("Resource_undertow")
-fallback_intent = SubResource("Resource_rake")
 
 [sub_resource type="Resource" id="Step_b2"]
 script = ExtResource("6_st")
@@ -93,7 +90,6 @@ tell_caption = "Raises the rake high; a sucking drain"
 weight = 2
 no_repeat = true
 hero_within = 3
-dread_free_within = 3
 steps = Array[ExtResource("6_st")]([SubResource("Step_b1"), SubResource("Step_b2")])
 
 [sub_resource type="Resource" id="Routine_dump"]

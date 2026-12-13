@@ -18,13 +18,6 @@ func _line(id: StringName, damage: int, seconds: float = 2.5) -> CardData:
 	return c
 
 
-func _kick(amount: int) -> DrawbackData:
-	var d: DrawbackData = DrawbackData.new()
-	d.kind = DrawbackData.Kind.KICK
-	d.amount = amount
-	return d
-
-
 ## One hero at tick 1, plus `allies` more with empty hands. A monster is
 ## already on the board, so the first tick does not end the fight.
 func _battle(cards: Array[CardData], allies: int = 0, at: Vector2i = Vector2i(2, 0), hp: int = 30) -> Battle:
@@ -140,7 +133,7 @@ func test_same_tick_fuses_resolve_in_lighting_order() -> void:
 		if e.type == BattleEvent.Type.DAMAGE and (e.key == &"wick_a" or e.key == &"wick_b"):
 			keys.append(e.key)
 	assert_eq(keys, [&"wick_a", &"wick_b"] as Array[StringName])
-	assert_lt(m.hp, 30, "both hits land; a Volley may raise the second")
+	assert_lt(m.hp, 30, "both hits land")
 
 
 func test_friendly_fire_hits_whoever_is_there() -> void:
@@ -182,7 +175,6 @@ func test_friendly_fire_uses_the_percent() -> void:
 
 func test_downed_caster_snuffs_the_fuse() -> void:
 	var card: CardData = _wick(&"wick", 4)
-	card.drawbacks = [_kick(1)]
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
 	u.hero.last_breath = false
@@ -198,7 +190,6 @@ func test_downed_caster_snuffs_the_fuse() -> void:
 	var hp: int = m.hp
 	BF.advance_to(b, _resolve_at(b, 1, 2.5) + 1)
 	assert_eq(m.hp, hp, "a snuffed Fuse does not hit")
-	assert_eq(BF.events_of(b, BattleEvent.Type.KICKED).size(), 0, "its Kick is not paid")
 
 
 func test_a_hit_that_does_not_down_leaves_the_fuse() -> void:

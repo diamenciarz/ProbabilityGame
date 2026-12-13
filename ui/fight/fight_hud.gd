@@ -352,17 +352,6 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		tray_box.add_child(fv)
 		faces.append(fv)
 	var targeting: CardTargeting = b.card_targeting(u, selected_slot) if selected_slot >= 0 else null
-	var spoil: Array[int] = []
-	var jam_slot: int = -1
-	var jam_secs: float = 0.0
-	if preview != null:
-		var sc: AimPreview.DrawbackCost = preview.cost_of(DrawbackData.Kind.SPOIL)
-		if sc != null:
-			spoil = sc.spoil_faces
-		var jc: AimPreview.DrawbackCost = preview.cost_of(DrawbackData.Kind.JAM)
-		if jc != null and not jc.free:
-			jam_slot = jc.jam_slot
-			jam_secs = jc.jam_seconds
 	show_drawbacks(preview)
 	for i: int in faces.size():
 		var fv: FaceView = faces[i]
@@ -372,7 +361,7 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		var f: Face = h.tray[i]
 		var life: float = clampf(float(f.expires_tick - b.tick) / float(maxi(f.expires_tick - f.added_tick, 1)), 0.0, 1.0)
 		var marked: bool = (targeting != null and targeting.fills.has(f)) or f.uid == move_face
-		fv.show_face(f, life, marked, spoil.has(f.uid))
+		fv.show_face(f, life, marked)
 		fv.tooltip_text = _face_tooltip(f)
 	# Hand.
 	for i: int in slots.size():
@@ -393,7 +382,7 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		if slots[i].key_text != key_text:
 			slots[i].key_text = key_text
 			slots[i].queue_redraw()
-		slots[i].show_state(card, h.hand.keepsake_of[i] != null, secs, frac, playable, i == selected_slot, jam_secs if i == jam_slot else 0.0)
+		slots[i].show_state(card, h.hand.keepsake_of[i] != null, secs, frac, playable, i == selected_slot)
 		# Answer glow: ready cards that would hit, move or shield a telegraphed hex.
 		slots[i].set_glow_pulse(glow_pulse)
 		slots[i].set_answer_glow(playable and b.answer_eligible(u, card))

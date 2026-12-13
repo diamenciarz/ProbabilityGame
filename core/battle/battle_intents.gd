@@ -65,15 +65,6 @@ func mark_answered(hexes: Array[Vector2i], hero_id: int) -> void:
 		battle._emit(battle.T.TELEGRAPH_ANSWERED, hero_id, -1, it.uid, key)
 
 
-## Live Dread intents covering hero `u` now.
-func dread_on(u: Unit) -> Array[Intent]:
-	var out: Array[Intent] = []
-	for it: Intent in battle.intents:
-		if it.data.dread and battle.hostile(it) and battle.intent_hexes(it).has(u.hex):
-			out.append(it)
-	return out
-
-
 ## Tick an intent will resolve on, assuming no Early Bell.
 func intent_due_tick(it: Intent) -> int:
 	if it.due_tick >= 0:
@@ -369,7 +360,7 @@ func _resolve_intent(it: Intent) -> void:
 		flock = battle._movement._flock(owner)
 		if owner.hero != null and owner.hero.held_by == it.uid:
 			battle._damage._release_hold(owner)
-	var e: BattleEvent = battle._emit(battle.T.TELEGRAPH_RESOLVED, owner.id if owner != null else -1, -1, it.uid, it.data.id, "dread" if it.data.dread else "")
+	var e: BattleEvent = battle._emit(battle.T.TELEGRAPH_RESOLVED, owner.id if owner != null else -1, -1, it.uid, it.data.id, "")
 	e.hexes = hexes
 	var victims: Array[Unit] = []
 	if it.self_hit_percent > 0 and owner != null and owner.on_board():
@@ -379,11 +370,6 @@ func _resolve_intent(it: Intent) -> void:
 			var v: Unit = battle.board.unit_at(h)
 			if v != null and v != owner and v.on_board() and not (it.data.spares_allies and v.team == owner.team):
 				victims.append(v)
-	# An unanswered enemy telegraph chills every hero it hits, including an
-	# ally caught in the same blast (core rules 5.3).
-	var chill: StatusData = null
-	if battle.rules.unanswered_chill_bells > 0 and not it.answered and hostile(it):
-		chill = battle.rules.status(battle.rules.unanswered_chill_status)
 	var prev: StringName = battle._card_override
 	for v: Unit in victims:
 		var credit: int = owner.id if owner != null else -1
@@ -412,29 +398,9 @@ func _resolve_intent(it: Intent) -> void:
 				it.reward_stars = 0
 			if it.self_hit_percent > 0 and v == owner:
 				dmg = dmg * it.self_hit_percent / 100
-		# Dread (core rules 6.4): 4+ Ward braces for half damage and no Stagger.
-		var dread_hero: bool = it.data.dread and v.hero != null
-		var braced: bool = dread_hero and v.ward >= battle.rules.brace_ward
-		if braced:
-			dmg = dmg * battle.rules.brace_damage_percent / 100
-			v.hero.braced += 1
-			battle._emit(battle.T.BRACED, owner.id if owner != null else -1, v.id, dmg, it.data.id)
 		var lost: int = battle._deal_damage(owner, v, dmg, credit, false, it.data.id)
-		if dread_hero and not braced and v.on_board() and not v.hero.downed:
-			battle._damage._stagger(v, it)
 		if owner != null and owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
 			battle._damage._turnabout()
-		if chill != null and v.is_hero() and v.on_board() and not v.hero.downed:
-			# Intents resolve before this Bell's status tick, which would
-			# spend a 1-Bell chill at once. One extra Bell leaves it on
-			# until the next Bell. A Snap, or any hit off the Bell, has no
-			# status tick on this step, so the written duration is enough.
-			var bells: int = battle.rules.unanswered_chill_bells
-			if battle.tick == battle.last_bell_tick:
-				bells += 1
-			battle._apply_status(v, chill, 1, owner, bells)
-			if v.has_status(chill.id):
-				battle._emit(battle.T.CHILL_APPLIED, v.id, -1, battle.rules.unanswered_chill_bells, chill.id)
 		if it.data.status != &"" and v.on_board():
 			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
 			battle._apply_status(v, battle.rules.status(it.data.status), st, battle.unit(credit) if credit >= 0 else owner)
@@ -476,41 +442,6 @@ func _blocks_own_move(u: Unit) -> bool:
 		if inst.data.blocks_own_movement:
 			return true
 	return false
-
-
-## Grip (core rules 6.4): any card `u` plays while standing in Dread intents
-## lets every one of them grip `u`. Summons, Rites and cards on yourself
-## grip the same way a strike does.
-func grip(u: Unit, card: CardData) -> void:
-	if not battle.rules.dread_grips or card == null:
-		return
-	for it: Intent in dread_on(u):
-		it.gripped[u.id] = true
-
-
-## Grip (core rules 6.4): true while a Dread intent that gripped `u` still
-## covers them; their Move (by cost or by Motion face) cannot leave its hexes.
-func gripped(u: Unit) -> bool:
-	return not grip_hexes(u).is_empty()
-
-
-## The hexes `u`'s Move must stay inside while gripped (core rules 6.4): the
-## hexes shared by every Dread intent that grips them. Empty when not gripped.
-func grip_hexes(u: Unit) -> Dictionary[Vector2i, bool]:
-	var out: Dictionary[Vector2i, bool] = {}
-	if u.hero == null:
-		return out
-	var first: bool = true
-	for it: Intent in dread_on(u):
-		if not it.gripped.has(u.id):
-			continue
-		var next: Dictionary[Vector2i, bool] = {}
-		for h: Vector2i in battle.intent_hexes(it):
-			if first or out.has(h):
-				next[h] = true
-		out = next
-		first = false
-	return out
 
 
 func _monster_act(m: Unit) -> void:
@@ -640,7 +571,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 	if data.anchor == IntentData.Anchor.MARKED:
 		marked_choice = battle._intents._marked_plan(m, data, reach, targets)
 		if marked_choice.is_empty() and data != main:
-			# No hero free of Dread in range: use the main intent this Bell.
+			# No hero in range of the alternate: use the main intent this Bell.
 			data = main
 			alternating = false
 	if data.anchor == IntentData.Anchor.AIMED:
@@ -684,10 +615,6 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 	if marked_choice.is_empty():
 		marked_choice = battle._intents._marked_plan(m, data, reach, targets)
 	act.moves = true
-	if marked_choice.is_empty() and data.dread:
-		# Every hero in range is already under Dread: close in, declare nothing.
-		act.move_to = battle._intents._toward(reach, targets)
-		return act
 	var best_hex_m: Vector2i = m.hex
 	var best_center: Vector2i = m.hex
 	if marked_choice.is_empty():
@@ -713,14 +640,9 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 
 ## Best placement of a marked intent: [hex to move to, centre], or [] when it
 ## covers no hero. Ties break toward buildings (more building hexes, then
-## fewer steps). A Dread intent never covers a hero another Dread intent
-## already targets (core rules 6.4); `centre_on_hero` centres it on a hero.
+## fewer steps). `centre_on_hero` centres it on a hero.
 func _marked_plan(m: Unit, data: IntentData, reach: Dictionary[Vector2i, int], targets: Array[Unit], avoid: Array[Unit] = []) -> Array:
 	var taken: Array[Unit] = []
-	if data.dread:
-		for u: Unit in targets:
-			if not battle.dread_on(u).is_empty():
-				taken.append(u)
 	for u: Unit in avoid:
 		if not taken.has(u):
 			taken.append(u)
@@ -878,8 +800,6 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 	it.push = data.push
 	battle.intents.append(it)
 	var detail: String = it.speed_name()
-	if data.dread:
-		detail += ",dread"
 	if data.leap:
 		detail += ",leap"
 	if owner != null and owner.routine != null and not owner.routine.steps.is_empty():
@@ -889,7 +809,7 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 
 
 ## Core rules 12.1: from the surge Fathom, every few Bells the canal
-## declares a Dread intent centred on each hero not already under Dread.
+## declares its Surge intent centred on each hero.
 func _leviathan_surge() -> void:
 	var data: IntentData = battle.rules.surge_intent
 	if data == null or battle.setup.fathom < battle.rules.surge_from_fathom or battle.rules.surge_every_bells <= 0:
@@ -897,7 +817,7 @@ func _leviathan_surge() -> void:
 	if battle.bell_index <= 0 or battle.bell_index % battle.rules.surge_every_bells != 0:
 		return
 	for u: Unit in battle.heroes():
-		if not u.active() or not battle.dread_on(u).is_empty():
+		if not u.active():
 			continue
 		var hexes: Array[Vector2i] = []
 		for o: Vector2i in data.offsets:

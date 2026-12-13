@@ -7,10 +7,9 @@ const BF := preload("res://tests/helpers/battle_fixture.gd")
 const FLOWER: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
 
 
-func _dread() -> IntentData:
+func _flower() -> IntentData:
 	var i: IntentData = BF.intent(FLOWER, 1, IntentData.Speed.SLOW, IntentData.Anchor.MARKED, 3)
-	i.id = &"test_dread"
-	i.dread = true
+	i.id = &"test_flower"
 	i.centre_on_hero = true
 	return i
 
@@ -22,10 +21,10 @@ func _rules(bonus: int = 1) -> RulesData:
 
 
 ## Caster sits 2 hexes from the hero, inside marked_range 3, so the flower
-## centres on the hero. (0, 4) is out of range and the Dread declares nothing.
+## centres on the hero. (0, 4) is out of range and the flower declares nothing.
 func _fight(card: CardData, bonus: int = 1) -> Battle:
 	var b: Battle = BF.make([BF.hero_class([card])], 1, BF.arena(6), _rules(bonus))
-	b.spawn_monster(BF.enemy(40, _dread()), Vector2i(0, 2))
+	b.spawn_monster(BF.enemy(40, _flower()), Vector2i(0, 2))
 	return b
 
 
@@ -34,7 +33,6 @@ func _show(b: Battle) -> void:
 
 
 func _play(b: Battle, card: CardData, target: int) -> void:
-	b.heroes()[0].hero.volley_count = 0
 	BF.act(b, BattleCommand.play(0, b.heroes()[0].id, card.id, target))
 
 
@@ -118,7 +116,7 @@ func test_expired_telegraph_adds_nothing() -> void:
 	var victim: Unit = b.spawn_monster(BF.enemy(30), Vector2i(1, 0))
 	var caster: Unit = null
 	for m: Unit in b.monsters():
-		if m.enemy != null and m.enemy.intent != null and m.enemy.intent.dread:
+		if m.enemy != null and m.enemy.intent != null and m.enemy.intent.centre_on_hero:
 			caster = m
 	# Tick 2 * bell_ticks is the Bell the Slow telegraph resolves on. Stop just before it.
 	BF.advance_to(b, 2 * b.bell_ticks)

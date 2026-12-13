@@ -1,6 +1,6 @@
 class_name BattleDamage
 extends RefCounted
-## Damage, healing, Ward, Rind, credit, Dread's Stagger, Riposte and Barnacle.
+## Damage, healing, Ward, Rind, credit, Riposte and Barnacle.
 ## Battle owns the fight state. This reads and changes it through `battle`.
 
 const AUTO_CARD: StringName = Battle.AUTO_CARD
@@ -73,7 +73,7 @@ func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, 
 		var st: Array = ch.card_stat(card)
 		st[1] += amount
 		if indirect:
-			st[4] += amount
+			st[2] += amount
 	return true
 
 
@@ -92,15 +92,6 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		base -= x.amount
 		parts.append(x)
 	var dmg: int = amount
-	if from_card and source != null and source.is_hero() and target.team == Unit.Team.MONSTERS:
-		if battle._last_card_hit.has(target.id):
-			var last: Vector2i = battle._last_card_hit[target.id]
-			if last.x != source.id and battle.tick - last.y <= battle.rules.seconds_to_ticks(battle.rules.duet_window_seconds):
-				var bonus: int = RelicEffects.duet_bonus(battle, source)
-				dmg += bonus
-				base += bonus
-				battle._emit(battle.T.DUET, source.id, target.id, bonus)
-		battle._last_card_hit[target.id] = Vector2i(source.id, battle.tick)
 	var spent: Array[StringName] = []
 	for inst: StatusInstance in target.statuses.values():
 		var per_stack: int = inst.data.extra_damage_taken_per_stack
@@ -575,24 +566,6 @@ func _gain_gauge(u: Unit, amount: int) -> void:
 
 
 # --- The Bell ---------------------------------------------------------------
-
-## Core rules 6.4: every locked hand slot and dice group on cooldown gains
-## the Stagger time, and every ready slot locks for it (its card stays).
-func _stagger(u: Unit, it: Intent) -> void:
-	var h: HeroState = u.hero
-	var ticks: int = battle.rules.seconds_to_ticks(battle.rules.stagger_seconds)
-	for g: GroupState in h.hand.clocks:
-		if g.is_ready():
-			g.lock_at_least(ticks, battle.tick)
-		else:
-			g.add_ticks(ticks, battle.tick)
-	for gid: StringName in h.dice_group_ids():
-		var dg: GroupState = h.group(gid)
-		if not dg.is_ready():
-			dg.add_ticks(ticks, battle.tick)
-	h.staggered += 1
-	battle._emit(battle.T.STAGGERED, it.owner_id, u.id, ticks, it.data.id)
-
 
 # --- Guards (core rules 6.5) -------------------------------------------------
 

@@ -31,8 +31,6 @@ func _step(run: CampaignRun) -> void:
 		CampaignRun.Phase.REWARD:
 			run.skip_reward()
 			run.finish_reward()
-		CampaignRun.Phase.WORKSHOP:
-			run.leave_workshop()
 		CampaignRun.Phase.APPROACH:
 			run.finish_approach()
 		CampaignRun.Phase.OUTRO:
@@ -56,17 +54,15 @@ func test_night1_data_is_resources() -> void:
 	assert_not_null(night)
 	assert_eq(night.id, &"night1")
 	assert_eq(night.map.id, &"tallow_reach")
-	assert_eq(night.map.nodes.size(), 5)
+	assert_eq(night.map.nodes.size(), 4)
 	assert_eq(night.map.nodes[0].id, &"lamp_quay")
 	assert_eq(night.map.nodes[0].tide_ids, PackedStringArray(["1a", "1b"]))
 	assert_eq(night.map.nodes[1].id, &"brewers_steps")
-	assert_eq(night.map.nodes[2].id, &"chandlery")
-	assert_eq(night.map.nodes[2].kind, MapNodeData.Kind.WORKSHOP)
-	assert_eq(night.map.nodes[3].id, &"tallow_lock")
-	assert_eq(night.map.nodes[4].id, &"sunken_steps")
-	assert_eq(night.map.nodes[4].kind, MapNodeData.Kind.BOSS)
+	assert_eq(night.map.nodes[2].id, &"tallow_lock")
+	assert_eq(night.map.nodes[3].id, &"sunken_steps")
+	assert_eq(night.map.nodes[3].kind, MapNodeData.Kind.BOSS)
 	assert_eq(night.map.nodes[0].arena.id, &"tallow_quay")
-	assert_eq(night.map.nodes[4].arena.id, &"sunken_steps")
+	assert_eq(night.map.nodes[3].arena.id, &"sunken_steps")
 	assert_eq(night.tides.id, &"night1_tides")
 	assert_eq(night.tides.tides.size(), 7)
 	assert_eq(night.tides.tide(&"2a").enemy_ids[0], "brinebloat")
@@ -79,7 +75,7 @@ func test_night1_data_is_resources() -> void:
 	assert_true(night.rewards.band_after(2).etchings)
 	assert_false(night.rewards.band_after(2).relics)
 	assert_true(night.rewards.band_after(3).relics)
-	assert_eq(night.rewards.relics.size(), 6)
+	assert_eq(night.rewards.relics.size(), 4)
 	assert_eq(night.rewards.etchings.size(), 5)
 	assert_eq(night.intro.panels.size(), 5)
 	assert_eq(night.outro.panels.size(), 3)
@@ -110,39 +106,29 @@ func test_reward_pick_is_applied() -> void:
 	var run := _run()
 	var deck := _deck()
 	_until(run, CampaignRun.Phase.REWARD, 1)
-	var before := deck.deck.size()
-	run.prepare_offers(deck, deck.deck.duplicate(), [])
+	run.prepare_offers(deck, [])
 	assert_eq(run.pending_dice.size(), 0)
+	assert_eq(run.pending_etchings.size(), 0)
 	assert_eq(run.pending_relics.size(), 0)
-	assert_gt(run.pending_cards.size(), 0)
-	var picked: CardData = run.pending_cards[0]
-	assert_true(run.apply_card(picked, deck))
-	assert_eq(deck.deck.size(), before + 1)
-	assert_eq(run.last_reward_id, picked.id)
-	assert_false(run.apply_card(picked, deck), "a second pick is refused")
+	run.skip_reward()
+	assert_eq(run.last_reward_id, &"skip")
 	run.finish_reward()
 	assert_eq(run.phase, CampaignRun.Phase.MAP)
 	assert_eq(run.current_node().id, &"brewers_steps")
 
 
-func test_etching_changes_a_satchel_face_and_metronome_widens_volley() -> void:
+func test_etching_changes_a_satchel_face() -> void:
 	var run := _run()
 	var deck := _deck()
 	_until(run, CampaignRun.Phase.REWARD, 2)
 	var cog := load("res://data/dice/cog_d4.tres") as DiceData
-	run.prepare_offers(deck, deck.deck.duplicate(), [cog])
+	run.prepare_offers(deck, [cog])
 	assert_gt(run.pending_etchings.size(), 0)
 	var before_0 := deck.satchel.dice[0].faces.duplicate()
 	var before_1 := deck.satchel.dice[1].faces.duplicate()
 	assert_true(run.apply_etching(run.pending_etchings[0], 0, deck))
 	var changed: bool = deck.satchel.dice[0].faces != before_0 or deck.satchel.dice[1].faces != before_1
 	assert_true(changed, "an etching rewrites a Satchel face")
-	var rules := load(RULES_PATH) as RulesData
-	var metronome: RelicData = run.content.night.rewards.relic(&"brass_metronome")
-	run.relics.append(metronome)
-	var adjusted := run.adjusted_rules(rules)
-	assert_eq(adjusted.volley_window_seconds, 2.0)
-	assert_eq(rules.volley_window_seconds, 1.5)
 
 
 func test_class_ink_attunes_the_class_element() -> void:
@@ -154,24 +140,6 @@ func test_class_ink_attunes_the_class_element() -> void:
 	assert_true(run.apply_etching(ink, 0, deck))
 	assert_eq(deck.satchel.dice[0].faces[0], "X")
 	assert_eq(deck.satchel.attunements[0], &"steam")
-
-
-func test_mess_tin_is_offered_only_in_a_party() -> void:
-	var run := _run()
-	run.party_size = 1
-	assert_false(_ids(run).has("mess_tin"))
-	run.party_size = 2
-	assert_true(_ids(run).has("mess_tin"))
-
-
-func test_workshop_entry_and_exit() -> void:
-	var run := _run()
-	_until(run, CampaignRun.Phase.WORKSHOP)
-	assert_eq(run.current_node().id, &"chandlery")
-	assert_eq(run.fights_cleared, 2)
-	run.leave_workshop()
-	assert_eq(run.phase, CampaignRun.Phase.MAP)
-	assert_eq(run.current_node().id, &"tallow_lock")
 
 
 func test_outro_is_reached_after_the_boss() -> void:
@@ -243,7 +211,7 @@ func test_boss_tide_uses_old_gloam_phases() -> void:
 	var bloats := run.current_encounter()
 	assert_eq(bloats.enemies[0].id, &"brinebloat")
 	assert_null(bloats.boss)
-	run.node_index = 3
+	run.node_index = 2
 	run.tide_index = 0
 	var tolls := run.current_encounter()
 	assert_eq(tolls.enemies[0].id, &"toll_taker")

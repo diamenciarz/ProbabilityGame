@@ -123,28 +123,3 @@ func _bump(b: Battle) -> Battle:
 	BF.advance_to(b, 10)
 	BF.act(b, BattleCommand.play(0, b.heroes()[0].id, &"shove", b.units[1].id))
 	return b
-
-
-func test_mess_tin_raises_the_duet_the_holder_completes() -> void:
-	var relic := _relic(&"mess_tin")
-	assert_eq(relic.amount, 3)
-	var done: Battle = _duet(1)
-	var duet: BattleEvent = BF.last_of(done, BattleEvent.Type.DUET)
-	assert_eq(duet.actor, done.heroes()[1].id)
-	assert_eq(duet.amount, relic.amount)
-	assert_eq(done.units[2].hp, 40 - 2 - (2 + relic.amount))
-	var first: Battle = _duet(0)
-	assert_eq(BF.last_of(first, BattleEvent.Type.DUET).amount, first.rules.duet_bonus)
-	assert_eq(first.rules.duet_bonus, 2)
-
-
-func _duet(holder: int) -> Battle:
-	var strike := BF.strike(&"jab", 2, 3.0, 6)
-	var s: BattleSetup = BF.setup([BF.hero_class([strike]), BF.hero_class([strike])], 1, null, BF.legacy_rules())
-	s.heroes[holder].relics.append(_relic(&"mess_tin"))
-	var b := Battle.new(s)
-	b.spawn_monster(BF.enemy(40), Vector2i(1, 0))
-	BF.advance_to(b, 10)
-	BF.act(b, BattleCommand.play(0, b.heroes()[0].id, &"jab", b.units[2].id))
-	BF.act(b, BattleCommand.play(0, b.heroes()[1].id, &"jab", b.units[2].id))
-	return b

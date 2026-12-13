@@ -197,7 +197,7 @@ func _accessibility(box: VBoxContainer) -> void:
 
 
 func _gameplay(box: VBoxContainer) -> void:
-	_check(box, "Show Answer and Volley previews", "gameplay", "answer_volley_previews")
+	_check(box, "Show Answer previews", "gameplay", "answer_previews")
 	_check(box, "Show drawback previews while aiming", "gameplay", "drawback_previews")
 	var skid: CheckButton = _check(box, "Show skid-path previews", "gameplay", "skid_path_previews")
 	skid.name = "SkidPathPreviews"

@@ -77,7 +77,7 @@ func _targets(b: Battle, cmds: Array[BattleCommand]) -> Dictionary:
 	return out
 
 
-func test_batch_bot_holds_then_volleys_into_the_telegraph() -> void:
+func test_batch_bot_holds_then_fires_into_the_telegraph() -> void:
 	var b: Battle = _fight(true)
 	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
 	var u: Unit = b.heroes()[0]
@@ -94,8 +94,8 @@ func test_batch_bot_holds_then_volleys_into_the_telegraph() -> void:
 	assert_eq(BF.events_of(b, BattleEvent.Type.ANSWER_TRIGGERED).size(), 2, "both plays got the bonus")
 
 
-func test_batch_bot_aims_a_firing_volley_as_before() -> void:
-	# A one-slot hand cannot fill up, so the Volley fires at once and keeps
+func test_batch_bot_aims_a_firing_batch_as_before() -> void:
+	# A one-slot hand cannot fill up, so the batch fires at once and keeps
 	# its usual target: the batch bot only answers out of a hold.
 	var b: Battle = _fight(false)
 	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")

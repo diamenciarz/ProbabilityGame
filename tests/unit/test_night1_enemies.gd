@@ -109,7 +109,7 @@ func test_old_gloam_phases_match_the_design() -> void:
 	assert_eq(p2.hp_below_percent, 65)
 	assert_eq(p2.intent.id, &"gloam_undertoll")
 	assert_eq(p2.intent.speed, IntentData.Speed.SLOW)
-	assert_true(p2.intent.dread)
+	assert_true(p2.intent.target_highest_hp)
 	assert_true(p2.intent.centre_on_hero)
 	assert_eq(p2.intent.offsets, FLOWER)
 	assert_eq(p2.intent.marked_range, 4)
@@ -280,6 +280,24 @@ func test_old_gloam_opens_on_clapper_drill() -> void:
 	assert_false(ring.hexes.has(centre), "the centre hex is not hit")
 
 
+func test_undertoll_centres_on_the_hero_with_the_most_hp() -> void:
+	for strongest: int in [0, 1]:
+		var b: Battle = BF.make([BF.hero_class(), BF.hero_class()], 1, BF.arena(6))
+		var m: Unit = b.spawn_monster(_gloam(), Vector2i(2, 0))
+		var heroes: Array[Unit] = b.heroes()
+		b.board.place(heroes[0], Vector2i(-2, 0))
+		b.board.place(heroes[1], Vector2i(-2, 3))
+		heroes[strongest].hp = heroes[strongest].max_hp
+		heroes[1 - strongest].hp = 3
+		BF.advance_to(b, 1)
+		b._deal_damage(heroes[0], m, m.hp - m.max_hp * 64 / 100, heroes[0].id, false, &"test")
+		assert_eq(m.phase_index, 1)
+		var opened: BattleEvent = BF.last_of(b, T.TELEGRAPH_STARTED)
+		assert_eq(opened.key, &"gloam_undertoll")
+		assert_true(opened.hexes.has(heroes[strongest].hex), "Undertoll centres on the hero with the most HP")
+		assert_false(opened.hexes.has(heroes[1 - strongest].hex), "and not on the other hero")
+
+
 func test_phase_breaks_keep_damage_and_play_in_order() -> void:
 	var b: Battle = BF.make([BF.hero_class()])
 	var m: Unit = b.spawn_monster(_gloam(), Vector2i(2, 0))
@@ -298,7 +316,6 @@ func test_phase_breaks_keep_damage_and_play_in_order() -> void:
 	assert_eq(changed.key, &"cracked")
 	var opened: BattleEvent = BF.last_of(b, T.TELEGRAPH_STARTED)
 	assert_eq(opened.key, &"gloam_undertoll")
-	assert_string_contains(opened.detail, "dread")
 	assert_eq(opened.hexes.size(), 7)
 	assert_true(opened.hexes.has(u.hex), "Undertoll centres on the hero")
 	var opened_it: Intent = b.live_intents_of(m)[0]

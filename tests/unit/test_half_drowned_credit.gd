@@ -44,7 +44,6 @@ func _play(b: Battle, u: Unit, id: StringName, target: int = -1, dir: int = 0) -
 		if k != null and k.id == id:
 			u.hero.hand.clocks[i].reset(b.tick)
 			u.hero.hand.fill(i, b.rng)
-	u.hero.volley_count = 0
 	BF.act(b, BattleCommand.play(0, u.id, id, target, Vector2i.ZERO, dir))
 
 

@@ -57,7 +57,7 @@ func test_full_fight_through_the_screen_matches_the_core() -> void:
 		assert_eq(app.top().name, "fight_result")
 		var time_label: Label = app.top().find_child("Time", true, false) as Label
 		assert_not_null(time_label, "time stat shown")
-		for stat: String in ["HPlost", "Cardsplayed", "Volleys"]:
+		for stat: String in ["HPlost", "Cardsplayed"]:
 			assert_not_null(app.top().find_child(stat, true, false), stat)
 		var back: Button = app.top().find_child("BackToMenu", true, false) as Button
 		assert_not_null(back)
@@ -204,16 +204,7 @@ func test_aiming_previews_targets_friendly_fire_and_drawbacks() -> void:
 	var b: Battle = screen.session.battle
 	var u: Unit = screen.session.hero()
 	var shovel: CardData = load("res://data/cards/shovel.tres") as CardData
-	var jammer: CardData = (load("res://data/cards/quill_flick.tres") as CardData).duplicate() as CardData
-	var jam: DrawbackData = DrawbackData.new()
-	jam.kind = DrawbackData.Kind.JAM
-	jam.amount = 2
-	var spoil: DrawbackData = DrawbackData.new()
-	spoil.kind = DrawbackData.Kind.SPOIL
-	jammer.drawbacks = [jam, spoil]
 	_set_slot(screen, 0, shovel)
-	_set_slot(screen, 1, jammer)
-	_set_slot(screen, 2, BattleFixture.strike())
 	var m: Unit = b.spawn_monster(BattleFixture.enemy(30), _free_beside(b, u.hex))
 	# Shovel: the target hex, and Enrage on a target that survives.
 	screen.press_slot(0)
@@ -228,51 +219,6 @@ func test_aiming_previews_targets_friendly_fire_and_drawbacks() -> void:
 	screen.cancel()
 	screen.run_ticks(0)
 	assert_eq(screen.hud.drawback_box.get_child_count(), 0, "nothing aimed, no preview")
-	# Jam and Spoil: the slot that would lock and the face that would go.
-	var face: Face = b.give_face(u, Face.Kind.WARD)
-	screen.press_slot(1)
-	board_hover(screen, m.hex)
-	screen.run_ticks(0)
-	assert_eq(screen.hud.slots[2].jam_preview, 2.0, "slot 3 shows the Jam")
-	var spoiled: bool = false
-	for fv: FaceView in screen.hud.faces:
-		if fv.visible and fv.uid == face.uid:
-			spoiled = fv.spoiled
-	assert_true(spoiled, "the Tray marks the face Spoil would take")
-	assert_not_null(screen.hud.drawback_box.find_child("Drawback_jam", true, false))
-	assert_not_null(screen.hud.drawback_box.find_child("Drawback_spoil", true, false))
-	screen.cancel()
-
-
-func test_kick_landing_is_previewed_on_the_board() -> void:
-	var screen: FightScreen = _fight("stoker")
-	var b: Battle = screen.session.battle
-	var u: Unit = screen.session.hero()
-	# Kick is no longer on any card; the preview code is still there.
-	var sluice: CardData = (load("res://data/cards/open_the_sluice.tres") as CardData).duplicate() as CardData
-	var kick_drawback: DrawbackData = DrawbackData.new()
-	kick_drawback.kind = DrawbackData.Kind.KICK
-	kick_drawback.amount = 1
-	sluice.drawbacks = [kick_drawback] as Array[DrawbackData]
-	_set_slot(screen, 0, sluice)
-	var d: int = -1
-	for k: int in 6:
-		var front: Vector2i = u.hex + HexCoord.DIRECTIONS[k]
-		var back: Vector2i = u.hex + HexCoord.DIRECTIONS[(k + 3) % 6]
-		if not b.board.is_solid(front) and b.board.cell(back) == Board.Cell.STREET and b.board.unit_at(back) == null:
-			d = k
-			break
-	assert_gt(d, -1, "a direction with room behind")
-	screen.press_slot(0)
-	board_hover(screen, u.hex + HexCoord.DIRECTIONS[d])
-	screen.run_ticks(0)
-	var kick: AimPreview.DrawbackCost = screen.preview.cost_of(DrawbackData.Kind.KICK)
-	assert_not_null(kick)
-	assert_eq(screen.board.kick_path, kick.kick_path)
-	assert_eq(screen.board.kick_path.back(), u.hex + HexCoord.DIRECTIONS[(d + 3) % 6], "lands straight behind")
-	screen.cancel()
-	screen.run_ticks(0)
-	assert_true(screen.board.kick_path.is_empty(), "cleared on cancel")
 
 
 func test_skid_path_setting_reaches_the_board() -> void:
@@ -291,30 +237,20 @@ func board_hover(screen: FightScreen, h: Vector2i) -> void:
 	screen.board.set_hover(h, true)
 
 
-## Dread telegraphs and guard icons draw with the art and, without it, as
-## shapes; the screen reacts to the Dread and guard events.
-func test_dread_telegraph_and_guards_show_with_and_without_art() -> void:
+## Guard icons draw with the art and, without it, as shapes; the screen reacts
+## to the guard events.
+func test_guards_show_with_and_without_art() -> void:
 	for art: bool in [true, false]:
 		AssetLookup.enabled = art
 		var screen: FightScreen = _fight("stoker")
 		screen.run_ticks(2)
 		var b: Battle = screen.session.battle
-		var u: Unit = b.unit(screen.session.hero_id)
-		var hexes: Array[Vector2i] = []
-		# No intent is Dread in the data any more; the Dread view code is still there.
-		var surge: IntentData = b.rules.surge_intent.duplicate() as IntentData
-		surge.dread = true
-		for o: Vector2i in surge.offsets:
-			hexes.append(u.hex + o)
-		b._declare(null, surge, 0, hexes, false)
 		var m: Unit = b.monsters()[0]
 		b._raise_riposte(m, load("res://data/guards/riposte_unreached.tres") as GuardData)
 		m.shell = 3
 		screen.run_ticks(1)
 		await get_tree().process_frame
 		await get_tree().process_frame
-		assert_eq(b.dread_on(u).size(), 1)
-		assert_true(screen.sounds_played.has("dread_warn"), "low drum on declare")
 		var v: UnitView = screen.board.view_of(m.id)
 		assert_true(v.riposte, "Riposte icon over the monster")
 		assert_eq(v.shell, 3, "shell number over the monster")

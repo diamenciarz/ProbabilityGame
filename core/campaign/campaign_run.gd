@@ -8,7 +8,7 @@ extends RefCounted
 
 const RENOWN_PER_FIGHT: int = 10
 
-enum Phase { INTRO, MAP, TIDE, REWARD, WORKSHOP, APPROACH, OUTRO, SUMMARY, DEFEATED }
+enum Phase { INTRO, MAP, TIDE, REWARD, APPROACH, OUTRO, SUMMARY, DEFEATED }
 
 var content: NightContent
 var rng: SimRng
@@ -24,7 +24,6 @@ var party_size: int = 1
 var offers_ready: bool = false
 var reward_resolved: bool = false
 var last_reward_id: StringName = &""
-var pending_cards: Array[CardData] = []
 var pending_dice: Array[DiceData] = []
 var pending_etchings: Array[EtchingData] = []
 var pending_relics: Array[RelicData] = []
@@ -85,16 +84,13 @@ func finish_intro() -> Phase:
 	return phase
 
 
-## From the map, enter the current node: a workshop, the boss approach, or a tide.
+## From the map, enter the current node: the boss approach or a tide.
 func begin_from_map() -> Phase:
 	if phase != Phase.MAP:
 		return phase
 	var node := current_node()
 	if node == null:
 		phase = Phase.OUTRO
-		return phase
-	if node.kind == MapNodeData.Kind.WORKSHOP:
-		phase = Phase.WORKSHOP
 		return phase
 	if node.kind == MapNodeData.Kind.BOSS and not approach_done:
 		phase = Phase.APPROACH
@@ -148,15 +144,6 @@ func finish_reward() -> Phase:
 	reward_resolved = false
 	offers_ready = false
 	_clear_offers()
-	node_index += 1
-	tide_index = 0
-	phase = Phase.MAP
-	return phase
-
-
-func leave_workshop() -> Phase:
-	if phase != Phase.WORKSHOP:
-		return phase
 	node_index += 1
 	tide_index = 0
 	phase = Phase.MAP
@@ -261,45 +248,19 @@ func _boss_add_percent(boss_enemy: EnemyData) -> int:
 	return 50
 
 
-## Rules for the next fight. A Brass Metronome widens the Volley window.
-func adjusted_rules(rules: RulesData) -> RulesData:
-	if rules == null:
-		return null
-	var window: float = rules.volley_window_seconds
-	for relic: RelicData in relics:
-		if relic.effect == &"volley_window_seconds" and relic.seconds > 0.0:
-			window = relic.seconds
-	if window == rules.volley_window_seconds:
-		return rules
-	var copy := rules.duplicate() as RulesData
-	copy.volley_window_seconds = window
-	return copy
-
-
-func prepare_offers(deck: RunDeck, card_pool: Array[CardData], dice_pool: Array[DiceData]) -> void:
+func prepare_offers(deck: RunDeck, dice_pool: Array[DiceData]) -> void:
 	if phase != Phase.REWARD or offers_ready or deck == null:
 		return
 	offers_ready = true
 	var band: RewardBandData = content.night.rewards.band_after(fights_cleared)
 	if band == null:
 		return
-	if band.cards and band.card_choices > 0:
-		pending_cards = deck.draft_offer(card_pool, rng, band.card_choices)
 	if band.dice and band.dice_choices > 0:
 		pending_dice = _pick_dice(dice_pool, band.dice_choices)
 	if band.etchings and band.etching_choices > 0:
 		pending_etchings = _pick_etchings(deck, band.etching_choices)
 	if band.relics and band.relic_choices > 0:
 		pending_relics = _pick_relics(band.relic_choices)
-
-
-func apply_card(card: CardData, deck: RunDeck) -> bool:
-	if not _can_take() or card == null or not pending_cards.has(card):
-		return false
-	if not deck.add_card(card):
-		return false
-	_taken(card.id)
-	return true
 
 
 func apply_die(die: DiceData, die_index: int, deck: RunDeck) -> bool:
@@ -391,7 +352,6 @@ func _owns(id: StringName) -> bool:
 
 
 func _clear_offers() -> void:
-	pending_cards.clear()
 	pending_dice.clear()
 	pending_etchings.clear()
 	pending_relics.clear()

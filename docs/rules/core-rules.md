@@ -460,7 +460,7 @@ The order badge carries **step pips**: one pip per step of the routine, the curr
 
 ### 6.7 Projectiles
 
-Some monsters attack with **Shoot** intents, and a few hero cards launch shots. A Shoot is declared and telegraphed like any aimed intent; when it resolves, a **projectile** appears on the hex in front of the shooter and then moves **one hex every 2.0 s** (on the quarter-Bells) along its line, up to range 6. It hits the **first unit in its way**: whatever stands in the hex right in front of it when it steps, or walks into its hex. Heroes, monsters and summons are all hit (a monster's shot on a monster is a Turnabout). A unit, a wall, a building or another projectile stops it: when two projectiles meet, both are removed. Its path, front hex and the unit it will hit are always drawn. Full rules, hero shots, the grace step for heroes pushed into a path, and the dodge estimates behind the speed are in [projectiles](projectiles.md); the shooters are in the [monster roster](monsters.md#6-shooters).
+Some monsters attack with **Shoot** intents, and a few hero cards launch shots. A Shoot is declared and telegraphed like any aimed intent; when it resolves, a **projectile** appears on the hex in front of the shooter and then moves **one hex every 2.0 s** (on the quarter-Bells) along its line, up to range 6. It hits the **first unit in its way**: whatever stands in the hex right in front of it when it steps, or walks into its hex. Heroes, monsters and summons are all hit (a monster's shot on a monster is a Turnabout). A unit, a wall, a building or another projectile stops it: when two projectiles meet, both are removed. Its path, front hex and the unit it will hit are always drawn. Full rules, hero shots, and the grace step for heroes pushed or pulled into a path are in [projectiles](projectiles.md); the shooters are in the [monster roster](monsters.md#6-shooters).
 
 ## 7. Friendly fire
 
@@ -743,7 +743,7 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Telegraph pulse warning | final 1.0 s |
 | Projectile step ([projectiles](projectiles.md)) | 0.5 Bell (2.0 s) per hex, at 0.25 and 0.75 of each Bell; range 6; front-hex pulse in the final 0.5 s before a step |
 | Projectile limits | 3 per shooter; 2 + N monster shots on the board; 2 live hero shots per hero; at most 1 + N shooters alive |
-| Projectile grace step | a hero put in a front hex by a monster's push, pull, skid or leap: that projectile holds 1 step |
+| Projectile grace step | a hero put in a front hex by a monster's push, pull, skid or leap, or by another hero's pull: that projectile holds 1 step |
 | Dread damage (Fathom 0) | Dredger Undertow 9, Abbess flower 10, Leviathan Surge 8 |
 | Dread warning | Slow (8 s), or 4 s for an elite's Standard Dread |
 | Stagger | locked slots and dice groups +2.0 s; ready slots lock 2.0 s |

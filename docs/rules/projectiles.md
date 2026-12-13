@@ -2,7 +2,7 @@
 
 This document is the source of truth for **projectiles**: slow shots that travel across the board one hex at a time. Some monsters fire them (the shooters in the [monster roster](monsters.md#6-shooters)) and a few hero cards launch them ([class overview](../classes/overview.md)). The combat loop they plug into is in [core rules](core-rules.md); the fields are in [data formats](../data-formats.md#projectiles); the look is in the [fight HUD](../ui/hud.md#projectiles) and the [art and audio guide](../art-audio-guide.md#28-projectiles).
 
-A projectile is a telegraph that walks. It is a visible object on the board with a facing and a drawn path, it moves on a fixed rhythm that every player can learn, and it hits the first thing that stands in its way: hero, monster or summon. Two projectiles that meet destroy each other, so players can shoot a monster's shot down, and monsters that walk into each other's shots hurt each other.
+A projectile is a telegraph that walks. It is a visible object on the board with a facing and a drawn path, it moves on a fixed rhythm that every player can learn, and it hits the first thing that stands in its way: hero, monster, summon or object. Two projectiles that meet destroy each other, so players can shoot a monster's shot down, and monsters that walk into each other's shots hurt each other.
 
 ## 1. The projectile
 
@@ -48,7 +48,7 @@ Several projectiles that hit the same unit on one step all hit it, in the order 
 A projectile hits **the first unit in its way**, and only that unit:
 
 - **On a step:** the unit in its front hex (section 2.1).
-- **At launch:** a unit standing on the muzzle hex is hit at once, as the shot is fired. A projectile fired onto a hex that already holds a projectile clashes with it at once; both are removed.
+- **At launch:** a unit standing on the muzzle hex is hit at once, as the shot is fired, and the projectile is removed. A projectile fired onto a hex that already holds a projectile clashes with it at once; both are removed.
 - **Walking into it:** a unit that enters a projectile's own hex, by its own movement, a Move, a push, a pull, a skid or a leap landing, is hit at once and the projectile is removed. The unit's movement carries on. Projectiles do not hit units whose hex they leave.
 
 What a hit does:
@@ -64,7 +64,7 @@ A wall stops any projectile without effect. A **building** hex stops any project
 
 ### 3.2 The grace step
 
-A hero put into a projectile's front hex by a **monster's** push, pull, skid or leap landing gets one step of grace: that projectile **holds** for its next step (it stays where it is and does not hit), then steps as usual. The hero therefore has at least 3.0 s (the first step after the Bell plus one more) to leave. The grace is only for heroes moved by monsters: a hero who walks into a front hex, or a monster pushed into one by a hero, gets none. While a monster's push is aimed into a projectile's path, its push arrow ends in a red ring so the danger is visible from the moment the push is declared.
+A hero put into a projectile's front hex by a **monster's** push, pull, skid or leap landing, or by **another hero's** pull (a Hook or a card that pulls), gets one step of grace: that projectile **holds** for its next step (it stays where it is and does not hit), then steps as usual. A hero moved by a monster on the Bell therefore has at least 3.0 s (the first step after the Bell plus one more) to leave, and a hero pulled by an ally at least 2.0 s. A hero who walks into a front hex, or a monster pushed into one by a hero, gets none. While a monster's push is aimed into a projectile's path, its push arrow ends in a red ring so the danger is visible from the moment the push is declared.
 
 ## 4. Monster shots
 
@@ -136,7 +136,7 @@ The board shows every path in full, every step lands on the same grid, and no pr
 | Hook (pulls) | Pulls a monster into a path, or a hero out of one. |
 | Butter | Skidding units are hit when they pass through a projectile's hex or stop in a front hex. Heat shots melt butter. |
 | Summons and objects | Are units: they stop shots and take the hit. A lamb, wheel, gate or lamp placed in a path is cover for whoever stands behind it. A summon placed in a front hex is an Answer if a hero was the shot's first unit. |
-| Riposte, Barnacle | Riposte parries hero shots only (the hero takes the parry damage). Barnacle absorbs and breaks as for any hit. |
+| Riposte, Barnacle | Riposte parries hero shots only (the hero takes the parry damage). Barnacle absorbs and breaks as for any hit; the 1 damage a shell reflects goes to the shooter (the monster, or the hero who launched the shot), wherever it stands. |
 | Lulled, Blotted | Delay or turn a declared Shoot; no effect on a projectile in flight. |
 | Salted, Enrage | Change a shooter's damage when it fires, not later. |
 | Corroded, Exposed, Knell | Add to the damage a unit takes when it is hit. |
@@ -145,34 +145,6 @@ The board shows every path in full, every step lands on the same grid, and no pr
 | Answers and Chilled | A monster projectile in flight is a live enemy telegraph whose hexes are its path up to and including the first unit. Moving out of that path, blocking it, pushing a monster into it in front of a hero, or shooting it down is an Answer; a shot that hits a hero unanswered Chills them (core rules 5.3). |
 | Pause, game speed | Freeze and scale steps like every other clock. |
 
-## 8. Why these numbers
+## 8. Measuring it
 
-The pillars ask that shots are **readable**, **dodgeable**, give **high dopamine** and never land **unfair off-screen hits**. Two speeds were compared, one hex per second and one hex per two seconds, with a simple reaction model:
-
-- **Fast** player: notices and acts in about 1.3 s (log-normal spread). **Slow** player: about 2.6 s.
-- The Move is ready 65% of the time; otherwise a Motion face in the Tray (40%) dodges at once; otherwise the hero waits out the rest of the Move cooldown (up to 3.25 s).
-- **Busy fight:** half the time the hero is in the middle of another answer and starts 2.0 s (fast) or 3.0 s (slow) later.
-- Warning for a shot at a hero d hexes away = the Shoot intent's Bell (4.0 s) + the first step + one step per further hex.
-
-Share of shots dodged (200,000 trials each):
-
-| Case | Warning at 1 hex/s | Fast / slow, quiet | Fast / slow, busy | Warning at 1 hex/2 s | Fast / slow, quiet | Fast / slow, busy |
-|---|---|---|---|---|---|---|
-| Targeted, 2 hexes away | 4.5 s | 98 / 81% | 91 / 45% | 5.0 s | 99 / 87% | 94 / 55% |
-| Targeted, 3 away | 5.5 s | 100 / 91% | 96 / 65% | 7.0 s | 100 / 97% | 100 / 86% |
-| Targeted, 4 away | 6.5 s | 100 / 96% | 99 / 81% | 9.0 s | 100 / 100% | 100 / 97% |
-| Targeted, 5 away | 7.5 s | 100 / 98% | 100 / 90% | 11.0 s | 100 / 100% | 100 / 99% |
-| Pushed by a monster into the front hex, with the grace step | 1.5 s | 52 / 8% | 27 / 4% | 3.0 s | 89 / 52% | 53 / 26% |
-| Ends own Move 2 hexes ahead of a shot | 1 to 2 s | 49 / 9% | not run | 2 to 4 s | 88 / 51% | not run |
-
-What the loop decided:
-
-- **2 s per hex.** At one hex a second a busy slow player dodged under half of the close shots and almost none of the shots they were pushed into, even with grace; at two seconds every targeted shot at range 3 or more is dodged 86% or more by a busy slow player, and a fast player dodges nearly everything. The threat of a shot is the Move it costs, the lane it closes and the pushes that drive heroes into it, not reaction speed.
-- **Steps on the quarter-Bells.** Steps never share a tick with the Bell or a Snap, so a monster's push always lands a hero at least 1.0 s before the next step, and the grace step makes that 3.0 s.
-- **The grace step** exists because the pushed-into-the-front-hex case was 1% (slow, quiet) without it. A walk into a front hex gets no grace: the path is drawn, and the Move preview marks front hexes in red.
-- **One speed for every projectile**, so a player who has learnt the rhythm reads every shot, and head-on shoot-downs always work.
-- **Range 6 and the caps** keep the board readable: at most 2 + N monster shots, 3 per shooter, 2 per hero, each gone within 2.5 Bells.
-- **Dopamine** comes from what slow shots make possible: a monster walking into another's shot (Turnabout), a clash shot down in mid-air, a lamb thrown in front of a friend, a Clinker rolling into a crowd a Bell after it was shovelled.
-- **Damage** is set like a Standard intent's, 3 to 6, because almost every shot is dodgeable on its own. Shooters' damage per Bell on paper is about half a melee soldier's; their threat values (2 to 4) reflect that, and what they add is pressure on Moves and positions.
-
-The simulation measures, per shooter type: shots fired, shots that hit a hero, a monster (Turnabouts) or a building, shots that fizzled, shots shot down, and hits on heroes pushed into a path. Targets: under 35% of a shooter's shots hit a hero for the batch bot, at least one Turnabout from a shot per fight with two or more shooters, and under 10% of hero hits from shots coming from a monster push.
+The simulation records, per shooter type: shots fired, shots that hit a hero, a monster (Turnabouts) or a building, shots that fizzled, shots shot down, and hits on heroes pushed into a path. Targets: under 35% of a shooter's shots hit a hero for the batch bot, at least one Turnabout from a shot per fight with two or more shooters, and under 10% of hero hits from shots coming from a monster push.

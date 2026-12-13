@@ -150,7 +150,15 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 			if fills[i] == null and md.sockets[i].required and o.reason.is_empty():
 				o.reason = "needs socket %d" % i
 		var bonus: int = battle._movement._move_bonus(md, fills) + (battle._movement._step_bonus(md, fills) if step else 0)
+		var face_paid: bool = paid != null or step
+		if not face_paid and battle._movement._has_face_cost(md):
+			for f: Face in h.tray:
+				if battle._movement._pays_move(f, md, false):
+					face_paid = true
+					break
 		for c: Battle.MoveChoice in battle._movement._move_choices(u, md, bonus):
+			if battle._movement._swap_ally_blocked(u, md, c.other_id, face_paid):
+				continue
 			if not o.paths.has(c.dest):
 				o.destinations.append(c.dest)
 				o.paths[c.dest] = c.path

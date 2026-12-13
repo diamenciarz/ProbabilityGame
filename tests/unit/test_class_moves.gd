@@ -155,6 +155,32 @@ func test_substitution() -> void:
 	assert_eq(u.hp, u.max_hp - 2, "Recoil 2")
 
 
+
+## Proposal: an ally is a Substitution target only when a face pays, so a
+## Recoil-paid swap never drops a friend into the Notary's telegraph.
+func test_substitution_ally_needs_a_face() -> void:
+	var c: ClassData = load("res://data/classes/notary_of_the_deep.tres") as ClassData
+	var b: Battle = BF.make([c, c], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	u.hero.tray.clear()
+	var start: Vector2i = u.hex
+	var ally_hex: Vector2i = ally.hex
+	assert_false(b.move_option(u).destinations.has(ally_hex), "no face: the ally is not offered")
+	_move(b, ally_hex)
+	assert_eq(_rejected(b), "ally needs a paid swap")
+	assert_eq(u.hex, start)
+	assert_eq(u.hp, u.max_hp, "a refused swap costs nothing")
+	BF.face(b, u, "motion_1")
+	assert_true(b.move_option(u).destinations.has(ally_hex), "a Motion face: the ally is offered")
+	_move(b, ally_hex)
+	assert_eq(u.hex, ally_hex, "swapped with the ally")
+	assert_eq(ally.hex, start)
+	assert_eq(u.hp, u.max_hp)
+
+
 func test_carry_on_the_peal() -> void:
 	var b: Battle = _hero("bellringer")
 	var u: Unit = b.heroes()[0]

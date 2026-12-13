@@ -9,4 +9,4 @@ script = ExtResource("3_2e43c")
 id = &"pantry"
 display_name = "Pantry"
 dice = Array[ExtResource("1_7257n")]([ExtResource("sym_moon"), ExtResource("sym_moon"), ExtResource("sym_moon")])
-cooldown_seconds = 4.5
+cooldown_seconds = 5.0

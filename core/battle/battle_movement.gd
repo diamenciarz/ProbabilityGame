@@ -126,7 +126,18 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		if md.verb == MoveData.Verb.GLIDE and battle._movement._move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):
 			p.error = "blocked"
 		return p
+	if _swap_ally_blocked(u, md, p.choice.other_id, p.cost != null or p.step or p.waived):
+		p.error = "ally needs a paid swap"
+		return p
 	return p
+
+## SWAP with `swap_allies_need_face`: an allied hero is not a target when the
+## Move would be paid with its fallback drawbacks instead of a face or a Step.
+func _swap_ally_blocked(u: Unit, md: MoveData, other_id: int, paid: bool) -> bool:
+	if paid or not md.swap_allies_need_face or md.verb != MoveData.Verb.SWAP or other_id < 0:
+		return false
+	var v: Unit = battle.unit(other_id)
+	return v != null and v.is_hero() and v.team == u.team
 
 func _has_face_cost(md: MoveData) -> bool:
 	return md.cost_symbol != &"" or md.cost_any_face

@@ -73,6 +73,9 @@ enum Verb {
 @export var anchor_range: int = 0
 ## SWAP: range for monsters.
 @export var swap_monster_range: int = 0
+## SWAP: an allied hero is a target only when the Move is paid with a face
+## (or a Step), not with its fallback drawbacks (Recoil, Enrage).
+@export var swap_allies_need_face: bool = false
 ## BEAT: seconds after a Bell that count as on the beat.
 @export var beat_window_seconds: float = 1.0
 

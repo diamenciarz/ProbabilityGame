@@ -1,4 +1,6 @@
 extends GutTest
+
+const BagFixture := preload("res://tests/helpers/bag_fixture.gd")
 ## Night select and the bag pool screen (docs/ui/menus.md): Nights listed with
 ## locked or unlocked state from the save, and starting one launches it.
 
@@ -74,7 +76,7 @@ func test_the_save_decides_which_nights_are_open() -> void:
 func test_the_slot_list_reads_the_save() -> void:
 	var save: CampaignSave = CampaignSave.new()
 	save.record_clear(1)
-	save.award(&"wet_pennies", 2)
+	BagFixture.award(save, &"wet_pennies", 2)
 	save.save_to(PATH)
 	_press("PlayButton")
 	_press("Campaign")
@@ -125,7 +127,7 @@ func test_the_pool_screen_equips_up_to_four_bags_and_saves_on_ready() -> void:
 	var save: CampaignSave = CampaignSave.new()
 	save.record_clear(1)
 	for id: StringName in [&"wet_pennies", &"old_ladle", &"gaffers_pocket", &"cellar_dust"]:
-		save.award(id)
+		BagFixture.award(save, id)
 	save.save_to(PATH)
 	_open_slot()
 	app.session.chosen_class = load("res://data/classes/stoker.tres") as ClassData
@@ -154,7 +156,7 @@ func test_a_cleared_night_awards_bags_and_returns_them_to_the_pool() -> void:
 	var s: MenuSession = app.session
 	s.night = 1
 	s.players = [{"name": "Ada", "class_id": &"stoker", "ready": true, "ping": 0, "local": true}, {"name": "Bo", "class_id": &"lamplighter", "ready": true, "ping": 0, "local": false}]
-	s.save.award(&"wet_pennies")
+	BagFixture.award(s.save, &"wet_pennies")
 	s.save.equip(&"stoker", &"wet_pennies")
 	app.push(&"night_summary", {"won": true})
 	assert_true(s.save.is_cleared(1))

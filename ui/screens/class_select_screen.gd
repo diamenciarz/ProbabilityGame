@@ -90,8 +90,9 @@ func confirm() -> void:
 	var in_intro: bool = s.campaign != null and s.campaign.phase == CampaignRun.Phase.INTRO
 	if in_intro:
 		s.campaign.party_size = maxi(s.players.size(), 1)
-	if s.save != null and s.mode == MenuSession.Mode.CAMPAIGN and not s.quick_fight:
-		# Before each Night the hero takes bags from the campaign's pool.
+	if s.save != null and not s.quick_fight:
+		# Before each Night, and before a Long Night run, the hero takes bags
+		# from the campaign's pool.
 		app.push(&"bag_pool", {"next": "intro" if in_intro else "deck_view"})
 	elif in_intro:
 		app.push(&"story_intro", {"sequence": "intro"})

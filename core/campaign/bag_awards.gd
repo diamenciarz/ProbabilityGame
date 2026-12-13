@@ -1,59 +1,41 @@
 class_name BagAwards
 extends RefCounted
-## The bags a cleared Night puts into the pool: one per hero in the party
-## (docs/rules/dice.md 8.7). The rarity is drawn from the Night's weights
-## (`nights.json`, dice 8.5 Night 1, 3 and 5), tilted up by `FATHOM_TILT` per
-## Fathom level and per rarity step, so a higher Fathom raises the odds of the
-## better bags. The bag is then drawn from the hand-written bags of that
-## rarity; a rarity with none falls back to the nearest one below, then above.
-
-## Extra weight per Fathom level for each step above Hedge (0.1 = +10%).
-const FATHOM_TILT: float = 0.1
+## The bags a cleared Night or a Long Night Bell wave puts into the pool: one
+## per hero in the party (docs/rules/dice.md 8.7). Every bag is generated
+## (`BagGenerator`) at the curve centre of the Night, or of the wave, with
+## `BagGenData.fathom_centre_step` added per Fathom level. The host draws with
+## the run's `SimRng`, so one seed gives one set of bags.
 
 
-## Bag ids for `party_size` heroes, drawn with `rng`. Empty for a Night the
-## list does not have or a catalog with no pool bags.
-static func draw(catalog: BagCatalog, entry: NightList.Entry, party_size: int, fathom: int, rng: SimRng) -> Array[StringName]:
-	var out: Array[StringName] = []
-	if entry == null or rng == null or catalog.pool_bags().is_empty():
+## Bags for `party_size` heroes after a clear of campaign Night `night`.
+## Empty for a Night the list does not have.
+static func for_night(cfg: BagGenData, night: int, party_size: int, fathom: int, rng: SimRng) -> Array[BagData]:
+	var out: Array[BagData] = []
+	if cfg == null or rng == null or night < 1:
 		return out
+	var gen: BagGenerator = BagGenerator.new(cfg, rng)
 	for i: int in maxi(party_size, 0):
-		var rarity: StringName = _draw_rarity(entry, fathom, rng)
-		var bag: BagData = _draw_bag(catalog, rarity, rng)
-		if bag != null:
-			out.append(bag.id)
+		out.append(gen.for_night(night, fathom, i))
 	return out
 
 
-static func _draw_rarity(entry: NightList.Entry, fathom: int, rng: SimRng) -> StringName:
-	var weights: Array[float] = []
-	var total: float = 0.0
-	for i: int in BagData.RARITIES.size():
-		var w: float = float(entry.award_weights.get(BagData.RARITIES[i], 0))
-		w *= 1.0 + FATHOM_TILT * float(maxi(fathom, 0)) * float(i)
-		weights.append(w)
-		total += w
-	if total <= 0.0:
-		return BagData.RARITIES[0]
-	var roll: float = rng.next_float() * total
-	for i: int in weights.size():
-		roll -= weights[i]
-		if roll < 0.0 and weights[i] > 0.0:
-			return BagData.RARITIES[i]
-	return BagData.RARITIES[BagData.RARITIES.size() - 1]
+## Bags for `party_size` heroes after Long Night wave `wave` (a Bell wave,
+## every 5th).
+static func for_long_night(cfg: BagGenData, wave: int, party_size: int, fathom: int, rng: SimRng) -> Array[BagData]:
+	var out: Array[BagData] = []
+	if cfg == null or rng == null or wave < 1:
+		return out
+	var gen: BagGenerator = BagGenerator.new(cfg, rng)
+	for i: int in maxi(party_size, 0):
+		out.append(gen.for_long_night(wave, fathom, i))
+	return out
 
 
-static func _draw_bag(catalog: BagCatalog, rarity: StringName, rng: SimRng) -> BagData:
-	var at: int = BagData.RARITIES.find(rarity)
-	var order: Array[int] = [at]
-	for step: int in range(1, BagData.RARITIES.size()):
-		if at - step >= 0:
-			order.append(at - step)
-	for step: int in range(1, BagData.RARITIES.size()):
-		if at + step < BagData.RARITIES.size():
-			order.append(at + step)
-	for i: int in order:
-		var options: Array[BagData] = catalog.of_rarity(BagData.RARITIES[i])
-		if not options.is_empty():
-			return options[rng.pick_index(options.size())]
-	return null
+## Puts `bags` into the save's pool and returns their ids, in order.
+static func put_in_pool(save: CampaignSave, bags: Array[BagData]) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for b: BagData in bags:
+		var id: StringName = save.award_bag(b)
+		if id != &"":
+			ids.append(id)
+	return ids

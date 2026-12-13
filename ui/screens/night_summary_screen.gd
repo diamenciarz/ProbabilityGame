@@ -1,26 +1,31 @@
 extends MenuScreen
 ## Night summary (menus.md): fights won, buildings saved, the bags a cleared
 ## Night put into the pool, unlocks gained with Codex links, and party stats.
-## Continue returns to the lobby. A win is recorded in the campaign save here:
-## the clear, the awarded bags, and every bag back in the pool.
+## Each awarded bag arrives closed and is revealed one after another (`BagReveal`);
+## any key or click skips to the end. Continue returns to the lobby. A win is
+## recorded in the campaign save here: the clear, the awarded bags, and every
+## bag back in the pool.
+
+## The reveals of the awarded bags, in the order they play.
+var reveals: Array[BagReveal] = []
+var _next_reveal: int = 0
 
 
 func build() -> void:
 	var won: bool = bool(args.get("won", false))
 	var s: MenuSession = app.session
 	_save_progress(won)
-	var c: VBoxContainer = layout("Night %s" % ("won" if won else "lost"), false)
+	var title: String = "The Long Night: wave %d" % s.fights_won if s.mode == MenuSession.Mode.ENDLESS else "Night %s" % ("won" if won else "lost")
+	var c: VBoxContainer = layout(title, false)
 	c.add_child(UiKit.label("Fights won: %d" % s.fights_won))
 	c.add_child(UiKit.label("Buildings saved: %d" % s.buildings_saved))
-	if won and s.save != null:
+	if (won or s.mode == MenuSession.Mode.ENDLESS) and s.save != null:
 		c.add_child(UiKit.header("Bags for the pool"))
-		for id: StringName in s.bags_awarded:
-			var bag: BagData = s.save.catalog.bag(id)
-			if bag != null:
-				c.add_child(UiKit.label("%s · %s · %s s" % [bag.name, String(bag.rarity).capitalize(), str(bag.cooldown_seconds)]))
 		if s.bags_awarded.is_empty():
 			c.add_child(UiKit.dim("None this time."))
-		var next: NightList.Entry = s.save.nights.entry(s.night + 1)
+		else:
+			c.add_child(_reveal_grid(s))
+		var next: NightList.Entry = s.save.nights.entry(s.night + 1) if s.mode == MenuSession.Mode.CAMPAIGN else null
 		if next != null:
 			c.add_child(UiKit.dim("Night %d, %s, is open." % [next.number, next.display_name]))
 	c.add_child(UiKit.header("Unlocks gained"))
@@ -36,20 +41,77 @@ func build() -> void:
 	footer.add_child(cont)
 
 
+## The awarded bags as cards in two columns, each with its reveal. The first
+## starts at once; each next one starts when the one before it finishes.
+func _reveal_grid(s: MenuSession) -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.name = "Awards"
+	grid.columns = 2
+	grid.add_theme_constant_override(&"h_separation", 32)
+	grid.add_theme_constant_override(&"v_separation", 12)
+	var cfg: BagGenData = BagGenData.load_default()
+	var reduced: bool = app.settings.get_bool("accessibility", "reduced_motion")
+	for id: StringName in s.bags_awarded:
+		var bag: BagData = s.save.bag(id)
+		if bag == null:
+			continue
+		var r: BagReveal = BagReveal.create(bag, cfg.rarity(bag.rarity) if cfg != null else null, reduced)
+		reveals.append(r)
+		grid.add_child(r)
+	for i: int in reveals.size():
+		reveals[i].finished.connect(_play_next)
+	_play_next.call_deferred()
+	return grid
+
+
+func _play_next() -> void:
+	if _next_reveal < reveals.size():
+		var r: BagReveal = reveals[_next_reveal]
+		_next_reveal += 1
+		if is_instance_valid(r) and r.is_inside_tree():
+			r.play()
+
+
+## Any key or click: every reveal jumps to its end.
+func skip_reveals() -> void:
+	_next_reveal = reveals.size()
+	for r: BagReveal in reveals:
+		if is_instance_valid(r):
+			r.skip()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if reveals.is_empty():
+		return
+	if (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
+		var playing: bool = false
+		for r: BagReveal in reveals:
+			playing = playing or (is_instance_valid(r) and not r.done)
+		if playing:
+			skip_reveals()
+			get_viewport().set_input_as_handled()
+
+
 ## Endless keeps its best wave. A campaign Night, won or lost, sends every bag
 ## back to the pool; a win also records the clear and awards one bag per hero.
 func _save_progress(won: bool) -> void:
 	var s: MenuSession = app.session
 	if s.mode == MenuSession.Mode.ENDLESS:
 		app.unlocks.best_wave = maxi(app.unlocks.best_wave, s.fights_won)
+		if s.save != null and s.campaign_slot >= 0:
+			# The Long Night draws on the campaign's pool: every Bell wave
+			# cleared awards one bag per hero, and every bag goes back.
+			var party: int = maxi(s.players.size(), 1)
+			s.bags_awarded = LongNightBags.award_run(BagGenData.load_default(), s.save, s.fights_won, party, s.fathom, s.rng)
+			LongNightBags.finish_run(s.save)
+			s.save.save_to(CampaignSave.slot_path(s.campaign_slot))
+			if app.lobby.campaign != null:
+				app.lobby.publish_campaign()
 	elif s.save != null and s.campaign_slot >= 0:
 		s.bags_awarded.clear()
 		if won and s.save.record_clear(s.night, s.fathom):
 			var party: int = maxi(s.players.size(), 1)
-			var entry: NightList.Entry = s.save.nights.entry(s.night)
-			s.bags_awarded = BagAwards.draw(s.save.catalog, entry, party, s.fathom, s.rng)
-			for id: StringName in s.bags_awarded:
-				s.save.award(id)
+			s.bags_awarded = BagAwards.put_in_pool(s.save, BagAwards.for_night(BagGenData.load_default(), s.night, party, s.fathom, s.rng))
 		s.save.return_bags()
 		s.save.save_to(CampaignSave.slot_path(s.campaign_slot))
 		if app.lobby.campaign != null:

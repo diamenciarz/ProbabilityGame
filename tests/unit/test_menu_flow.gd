@@ -15,6 +15,8 @@ func before_each() -> void:
 
 func after_all() -> void:
 	Fixture.clean()
+	if FileAccess.file_exists(CampaignSave.slot_path(0)):
+		DirAccess.remove_absolute(CampaignSave.slot_path(0))
 
 
 func _press(screen_node_name: String) -> void:
@@ -171,8 +173,13 @@ func test_campaign_reaches_lobby_through_map_and_intro() -> void:
 
 
 func test_full_night_flow() -> void:
+	# The Long Night plays from a campaign's pool, so it needs a slot that cleared Night 1.
+	var campaign: CampaignSave = CampaignSave.new()
+	campaign.record_clear(1)
+	campaign.save_to(CampaignSave.slot_path(0))
 	_press("PlayButton")
 	_press("Endless")
+	_press("LongSlot1")
 	_press("OpenLobby")
 	assert_eq(app.top().name, "lobby")
 	var lobby: Node = app.top()
@@ -183,6 +190,8 @@ func test_full_night_flow() -> void:
 	assert_eq(app.top().name, "class_select")
 	_press("stoker")
 	_press("Confirm")
+	assert_eq(app.top().name, "bag_pool", "the Long Night draws its bags from the campaign's pool first")
+	_press("Done")
 	assert_eq(app.top().name, "deck_view")
 	assert_not_null(app.session.run_deck)
 	app.session.mode = MenuSession.Mode.CAMPAIGN

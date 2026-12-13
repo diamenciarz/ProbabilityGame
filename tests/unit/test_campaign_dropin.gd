@@ -1,4 +1,6 @@
 extends GutTest
+
+const BagFixture := preload("res://tests/helpers/bag_fixture.gd")
 ## Drop-in (docs/campaign/nights-2-5.md 1.3, docs/ui/menus.md): a player who
 ## joins a campaign gets the host's campaign state and a valid loadout from the
 ## pool. The host owns the campaign; a client asks and shows the copy it gets.
@@ -22,8 +24,8 @@ func _campaign() -> CampaignSave:
 	var s: CampaignSave = CampaignSave.new()
 	s.record_clear(1)
 	s.record_clear(2)
-	s.award(&"wet_pennies", 1)
-	s.award(&"old_ladle", 2)
+	BagFixture.award(s, &"wet_pennies", 1)
+	BagFixture.award(s, &"old_ladle", 2)
 	s.drop_in(&"stoker")
 	s.equip(&"stoker", &"old_ladle")
 	return s

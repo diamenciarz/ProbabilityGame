@@ -13,7 +13,45 @@ intents = Dictionary[StringName, Dictionary]({
 "resolve_sfx": "enemies/brinebloat_spit",
 "aim": "line"
 },
+&"brinebloat_belch_windup": {
+"hex_outline": "night1/brinebloat_bite_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/brinebloat_bite",
+"resolve_sfx": "enemies/brinebloat_spit",
+"aim": "line"
+},
+&"brinebloat_belch": {
+"hex_outline": "night1/brinebloat_bite_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/brinebloat_bite",
+"resolve_sfx": "enemies/brinebloat_spit",
+"aim": "centre"
+},
 &"toll_taker_line": {
+"hex_outline": "night1/toll_taker_line_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"declare_sfx": "enemies/toll_taker_coins",
+"resolve_vfx": "enemies/toll_taker_strike",
+"resolve_sfx": "enemies/toll_taker_strike",
+"aim": "line"
+},
+&"toll_taker_coin": {
+"hex_outline": "night1/toll_taker_line_hex_outline",
+"hex_fill": "marked_hex_fill",
+"declare_sfx": "enemies/toll_taker_coins",
+"resolve_vfx": "enemies/toll_taker_strike",
+"resolve_sfx": "enemies/toll_taker_strike",
+"aim": "centre"
+},
+&"toll_taker_lamp_windup": {
+"hex_outline": "night1/toll_taker_line_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"declare_sfx": "enemies/toll_taker_coins",
+"resolve_vfx": "enemies/toll_taker_strike",
+"resolve_sfx": "enemies/toll_taker_strike",
+"aim": "line"
+},
+&"toll_taker_lamp": {
 "hex_outline": "night1/toll_taker_line_hex_outline",
 "hex_fill": "aimed_hex_fill",
 "declare_sfx": "enemies/toll_taker_coins",
@@ -64,6 +102,48 @@ intents = Dictionary[StringName, Dictionary]({
 "resolve_vfx": "bosses/old_gloam_clapper",
 "resolve_sfx": "bosses/old_gloam_clapper_snap",
 "aim": "line"
+},
+&"gloam_backswing": {
+"hex_outline": "night1/gloam_clapper_swing_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_clapper",
+"resolve_sfx": "bosses/old_gloam_clapper_swing",
+"aim": "line"
+},
+&"gloam_hush": {
+"hex_outline": "night1/gloam_toll_ring_hex_outline",
+"hex_fill": "marked_hex_fill",
+"centre": "old_gloam/toll_ring_safe_centre",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_toll_ring",
+"resolve_sfx": "bosses/old_gloam_toll_ring",
+"aim": "centre"
+},
+&"gloam_hush_peal": {
+"hex_outline": "night1/gloam_toll_ring_peal_hex_outline",
+"hex_fill": "marked_hex_fill",
+"centre": "old_gloam/toll_ring_safe_centre",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_toll_ring_peal",
+"resolve_sfx": "bosses/old_gloam_toll_ring_peal",
+"aim": "centre"
+},
+&"gloam_backwash": {
+"hex_outline": "night1/gloam_undertoll_hex_outline",
+"hex_fill": "marked_hex_fill",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_toll_ring",
+"resolve_sfx": "bosses/old_gloam_toll_ring",
+"aim": "centre"
+},
+&"gloam_winded": {
+"hex_outline": "night1/gloam_toll_ring_hex_outline",
+"hex_fill": "marked_hex_fill",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_toll_ring",
+"resolve_sfx": "bosses/old_gloam_toll_ring",
+"aim": "centre"
 }
 })
 phases = Dictionary[StringName, Dictionary]({

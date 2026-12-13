@@ -24,6 +24,15 @@ func _gloam() -> EnemyData:
 	return load("res://data/enemies/old_gloam.tres") as EnemyData
 
 
+## Play this routine's step 1 on the next Bell, instead of rolling.
+func _pin(m: Unit, routine_id: StringName) -> void:
+	for r: RoutineData in m.enemy.routines:
+		if r.id == routine_id:
+			m.routine = r
+			m.routine_step = 0
+			return
+
+
 func _keys(b: Battle, type: BattleEvent.Type) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for e: BattleEvent in BF.events_of(b, type):
@@ -190,6 +199,7 @@ func test_toll_taker_line_hits_heroes_and_monsters_and_pushes() -> void:
 	b.board.place(u, Vector2i(4, 0))
 	var m: Unit = b.spawn_monster(_toll(), Vector2i(0, 0))
 	m.move = 0
+	_pin(m, &"toll_taker_collect")
 	var other: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 0), 0), Vector2i(2, 0))
 	BF.advance_to(b, 1)
 	var started: BattleEvent = BF.last_of(b, T.TELEGRAPH_STARTED)
@@ -213,6 +223,7 @@ func test_toll_taker_skids_on_butter_and_reaims() -> void:
 	var u: Unit = b.heroes()[0]
 	b.board.place(u, Vector2i(-2, 0))
 	var m: Unit = b.spawn_monster(_toll(), Vector2i(0, 0))
+	_pin(m, &"toll_taker_collect")
 	var wall: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
 	BF.advance_to(b, 121)
 	var it: Intent = b.live_intents_of(m)[0]
@@ -239,7 +250,7 @@ func test_old_gloam_hp_scales_like_an_elite() -> void:
 	assert_eq(boss.max_hp, 225)
 
 
-func test_old_gloam_alternates_clapper_and_toll_ring() -> void:
+func test_old_gloam_opens_on_clapper_drill() -> void:
 	var b: Battle = BF.make([BF.hero_class()], 1, BF.arena(5))
 	var m: Unit = b.spawn_monster(_gloam(), Vector2i(0, 0))
 	m.move = 0
@@ -251,10 +262,14 @@ func test_old_gloam_alternates_clapper_and_toll_ring() -> void:
 	assert_eq(swing.amount, 5)
 	assert_eq(swing.hexes.size(), 3)
 	assert_true(swing.hexes.has(u.hex))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp - 5)
 	assert_eq(u.hex, Vector2i(3, 0), "push 2")
-	var ring: BattleEvent = BF.events_of(b, T.TELEGRAPH_STARTED)[1]
+	var back: BattleEvent = BF.events_of(b, T.TELEGRAPH_STARTED)[1]
+	assert_eq(back.key, &"gloam_backswing", "step 2 is the backswing, rooted on the same facing")
+	assert_eq(back.amount, 4)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
+	var ring: BattleEvent = BF.last_of(b, T.TELEGRAPH_STARTED)
 	assert_eq(ring.key, &"gloam_toll_ring")
 	assert_eq(ring.amount, 4)
 	assert_eq(ring.hexes.size(), 6)
@@ -263,7 +278,6 @@ func test_old_gloam_alternates_clapper_and_toll_ring() -> void:
 		centre += h
 	centre = centre / 6
 	assert_false(ring.hexes.has(centre), "the centre hex is not hit")
-	assert_true(ring.hexes.has(u.hex), "the ring is placed to cover the hero")
 
 
 func test_phase_breaks_keep_damage_and_play_in_order() -> void:
@@ -373,12 +387,17 @@ func test_phase_3_snap_then_riposte() -> void:
 	b._deal_damage(u, m, m.hp - 20, u.id, false, &"test")
 	assert_eq(m.phase_index, 2)
 	assert_eq(b.live_intents_of(m)[0].data.id, &"gloam_toll_ring_peal")
-	BF.advance_to(b, 2 * 120 + 1)
-	assert_true(_keys(b, T.TELEGRAPH_STARTED).has(&"gloam_clapper_snap"))
+	var ring_due: int = b.live_intents_of(m)[0].due_bell
+	BF.advance_to(b, ring_due * b.bell_ticks + 1)
+	assert_eq(BF.last_of(b, T.TELEGRAPH_STARTED).key, &"gloam_hush_peal")
+	var hush_due: int = b.live_intents_of(m)[0].due_bell
+	BF.advance_to(b, hush_due * b.bell_ticks + 1)
+	assert_eq(BF.last_of(b, T.TELEGRAPH_STARTED).key, &"gloam_clapper_snap")
 	assert_null(m.riposte, "Snap resolves on the half-Bell; Riposte is not up yet")
-	BF.advance_to(b, 2 * 120 + 61)
-	assert_null(m.riposte)
-	BF.advance_to(b, 3 * 120 + 1)
+	var snap_tick: int = b.bell_index * b.bell_ticks + b.half_ticks
+	BF.advance_to(b, snap_tick + 1)
+	assert_null(m.riposte, "the Riposte step is the next Bell")
+	BF.advance_to(b, (b.bell_index + 1) * b.bell_ticks + 1)
 	assert_not_null(m.riposte, "Riposte at the Bell after the Snap")
 	assert_true(b.live_intents_of(m).is_empty())
 

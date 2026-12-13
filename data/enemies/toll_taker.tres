@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
 
 [sub_resource type="Resource" id="Resource_line"]
 script = ExtResource("1_int")
@@ -10,6 +12,88 @@ offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vecto
 damage = 4
 push = 1
 
+[sub_resource type="Resource" id="Resource_coin"]
+script = ExtResource("1_int")
+id = &"toll_taker_coin"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0)])
+marked_range = 5
+damage = 2
+centre_on_hero = true
+exposes = true
+
+[sub_resource type="Resource" id="Resource_wind"]
+script = ExtResource("1_int")
+id = &"toll_taker_lamp_windup"
+offsets = Array[Vector2i]([])
+
+[sub_resource type="Resource" id="Resource_lamp"]
+script = ExtResource("1_int")
+id = &"toll_taker_lamp"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, 1)])
+damage = 5
+push = 1
+
+[sub_resource type="Resource" id="Step_c1"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_line")
+
+[sub_resource type="Resource" id="Step_c2"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_line")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_f1"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_coin")
+
+[sub_resource type="Resource" id="Step_f2"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_line")
+same_target = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_l1"]
+script = ExtResource("4_st")
+kind = 2
+intent = SubResource("Resource_wind")
+replay_tell = true
+
+[sub_resource type="Resource" id="Step_l2"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_lamp")
+rooted = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Routine_collect"]
+script = ExtResource("3_rt")
+id = &"toll_taker_collect"
+display_name = "Collect the Toll"
+tell_caption = "Taps the toll-pole twice on the cobbles; coin clink"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("Step_c1"), SubResource("Step_c2")])
+
+[sub_resource type="Resource" id="Routine_demand"]
+script = ExtResource("3_rt")
+id = &"toll_taker_final_demand"
+display_name = "Final Demand"
+tell_caption = "Holds out an open palm; a single coin rings"
+weight = 2
+hero_within = 5
+steps = Array[ExtResource("4_st")]([SubResource("Step_f1"), SubResource("Step_f2")])
+
+[sub_resource type="Resource" id="Routine_lamp"]
+script = ExtResource("3_rt")
+id = &"toll_taker_lamp_sweep"
+display_name = "Lamp Sweep"
+tell_caption = "Lifts the toll-lamp high; lamp creak"
+weight = 1
+no_repeat = true
+units_in_area_at_least = 2
+steps = Array[ExtResource("4_st")]([SubResource("Step_l1"), SubResource("Step_l2")])
+
 [resource]
 script = ExtResource("2_en")
 id = &"toll_taker"
@@ -17,5 +101,6 @@ display_name = "Toll-Taker"
 max_hp = 8
 threat = 2
 intent = SubResource("Resource_line")
+routines = Array[ExtResource("3_rt")]([SubResource("Routine_collect"), SubResource("Routine_demand"), SubResource("Routine_lamp")])
 codex_text = "Collected the toll at the Tallow Lock for thirty years. Still does. The fee has gone up. His line of 4 is the longest aimed shape on Night 1, and it hits every unit in it, monsters included. Beating him brings him home."
 keywords = PackedStringArray("citizen", "line", "push", "turnabout")

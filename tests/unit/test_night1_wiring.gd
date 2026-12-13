@@ -13,16 +13,12 @@ func _enemy(id: String) -> EnemyData:
 	return load("res://data/enemies/%s.tres" % id) as EnemyData
 
 
-## Every intent a Night 1 monster can declare, read from its data.
+## Every intent a Night 1 monster can declare, including routine steps.
 func _intent_ids() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id: String in ENEMIES:
-		var e: EnemyData = _enemy(id)
-		var all: Array[IntentData] = [e.intent, e.alternate_intent, e.snap_intent]
-		for p: BossPhaseData in e.phases:
-			all.append_array([p.intent, p.alternate_intent, p.snap_intent, p.opening_intent])
-		for it: IntentData in all:
-			if it != null and not out.has(it.id):
+		for it: IntentData in _enemy(id).listed_intents():
+			if not out.has(it.id):
 				out.append(it.id)
 	return out
 

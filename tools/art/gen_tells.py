@@ -142,7 +142,7 @@ TELLS: dict[str, dict] = {
     "abbess_procession": dict(m="bell_jar_abbess", q=dict(reach=-0.35, step=1), t=(1.0, 0.84, 6, 0, 0), acc=lambda: "".join(
         f'<path d="M {x} -2 l 10 -6 l 8 6" stroke="#C9D8D4" stroke-width="3" fill="none"/>' for x in (-70, -40, 30, 60))),
     "gloam_clapper_drill": dict(m="old_gloam", q=dict(reach=-1.0, arm=-60), t=(0.94, 1.04, -10, 0, 0), acc=lambda: star(-90, -150, 22)),
-    "gloam_muffled_toll": dict(m="old_gloam", q=dict(arm=90), t=(1.0, 0.98, 0, 0, 0), sway=True, acc=lambda: ripples(-2, 120, 22)),
+    "gloam_muffled_toll": dict(m="old_gloam", q=dict(arm=90), t=(1.08, 0.86, -8, 0, 0), sway=True, acc=lambda: ripples(-2, 120, 22)),
     "gloam_undertoll": dict(m="old_gloam_phase2", q=dict(), t=(1.02, 0.86, 0, 0, 24), acc=lambda:
                             f'<path d="M 18 -308 L 4 -252 L 30 -216 L 8 -162 L 26 -98" stroke="#9DD07A" stroke-width="12" fill="none" opacity="0.6"/>'
                             + wave_line(-160, -60, 80, 6) + wave_line(90, -60, 80, 6)),

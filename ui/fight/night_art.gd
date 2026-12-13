@@ -14,6 +14,11 @@ extends Resource
 ## layer for the phase: "boss" or "peal").
 ## Enemy keys: surface_vfx, surface_sfx, burst_vfx, burst_sfx, swell_vfx,
 ## swell_sfx, death_vfx, death_sfx, death_sting, footprint.
+## Old Gloam's bell heart (art guide section 16.2): clapper, clapper_strike_l,
+## clapper_strike_r (SpriteFrames, about 120 ms), clapper_strike_sfx and its
+## _l / _r variants, clapper_fallback_sfx, gloam_icon, gloam_icon_clapper, plus
+## the values clapper_pivot, clapper_rim_degrees and gloam_icon_pivot. Each
+## phase entry carries clapper_hinge, the hinge pixel on that phase's frames.
 
 const PATH: String = "res://data/art/night%d_art.tres"
 ## Keys whose values name files, and the AssetLookup folder each lives in.
@@ -23,6 +28,14 @@ const KINDS: Dictionary[String, String] = {
 	"burst_sfx": "sfx", "swell_sfx": "sfx", "death_sfx": "sfx", "resolve_vfx": "vfx", "enter_vfx": "vfx",
 	"surface_vfx": "vfx", "burst_vfx": "vfx", "swell_vfx": "vfx", "death_vfx": "vfx", "icon": "hud",
 	"frames": "path", "sting": "path", "death_sting": "path",
+	"clapper": "path", "clapper_strike_l": "path", "clapper_strike_r": "path", "clapper_strike_sfx": "sfx",
+	"clapper_strike_sfx_l": "sfx", "clapper_strike_sfx_r": "sfx", "clapper_fallback_sfx": "sfx",
+	"gloam_icon": "hud", "gloam_icon_clapper": "hud",
+}
+## If a key's file is missing, find_in() tries the key named here next.
+const FALLBACKS: Dictionary[String, String] = {
+	"clapper_strike_sfx_l": "clapper_strike_sfx", "clapper_strike_sfx_r": "clapper_strike_sfx",
+	"clapper_strike_sfx": "clapper_fallback_sfx",
 }
 
 @export var night: int = 1
@@ -96,6 +109,18 @@ static func find(key: String, value: String) -> Resource:
 	if value.is_empty():
 		return null
 	return AssetLookup.find(resolve(key, value))
+
+
+## The resource an entry names under `key`, following FALLBACKS while a file is
+## missing; null if nothing in the chain exists (the art is then left out).
+static func find_in(entry: Dictionary, key: String) -> Resource:
+	var k: String = key
+	while not k.is_empty():
+		var res: Resource = find(k, String(entry.get(k, "")))
+		if res != null:
+			return res
+		k = FALLBACKS.get(k, "")
+	return null
 
 
 ## Every file the table names that does not exist, as "section/id/key: path".

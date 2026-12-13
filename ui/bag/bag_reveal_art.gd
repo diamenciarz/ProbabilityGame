@@ -1,10 +1,9 @@
 class_name BagRevealArt
 extends RefCounted
 ## The art and sound of a bag's rarity class (art guide 24.7), reached through
-## the art registry accessors `rarity_tag`, `rarity_drawstring`,
-## `bag_reveal_vfx` and `bag_reveal_sting`, each taking the rarity id. Art and
-## Audio adds those to `AssetLookup`; until they exist, and whenever a file is
-## missing, a lookup gives null and the reveal draws plain shapes and stays
+## the art registry accessors `rarity_tag`, `rarity_drawstring`, `rarity_glow`,
+## `bag_reveal_vfx` and `bag_reveal_sting` of `AssetLookup`, each taking the
+## rarity id. Whenever an accessor is missing or a file is missing, a lookup gives null and the reveal draws plain shapes and stays
 ## silent. Nothing here depends on the accessors being present.
 
 ## The object whose methods are asked. Null means `AssetLookup`. A test points
@@ -33,6 +32,11 @@ static func tag(rarity: StringName) -> Texture2D:
 ## The drawstring texture of a class, or null.
 static func drawstring(rarity: StringName) -> Texture2D:
 	return _ask(&"rarity_drawstring", rarity) as Texture2D
+
+
+## The tag's glow layer (Aetherbound and Eldritch only), or null.
+static func glow(rarity: StringName) -> Texture2D:
+	return _ask(&"rarity_glow", rarity) as Texture2D
 
 
 ## The reveal flash, as a scene, or null.

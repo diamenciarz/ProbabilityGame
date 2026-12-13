@@ -99,8 +99,14 @@ func test_face_text_and_file_names() -> void:
 
 # --- Reveal ---------------------------------------------------------------------
 
+## A source with none of the accessors.
+class NoAccessors extends RefCounted:
+	pass
+
+
 func test_the_reveal_plays_to_the_end_with_the_art_accessors_missing() -> void:
-	# On main the accessors do not exist: no source override, plain visuals, silence.
+	# No accessor at all: the has_method check gives null, plain visuals, silence.
+	BagRevealArt.source = NoAccessors.new()
 	for score: int in [1250, 2600]:
 		var r: BagReveal = _reveal(score, false)
 		assert_false(r.done)
@@ -115,6 +121,17 @@ func test_the_reveal_plays_to_the_end_with_the_art_accessors_missing() -> void:
 		assert_null(r.find_child("TagArt", true, false), "no tag art: a plain plate")
 		assert_null(BagRevealArt.tag(r.rarity_id()))
 		assert_null(BagRevealArt.sting(r.rarity_id()))
+
+
+func test_the_reveal_uses_the_registry_art_when_it_has_files() -> void:
+	# The real registry (no override): a drawn tag where the files exist, never an error.
+	for score: int in [1250, 2100, 2600]:
+		var r: BagReveal = _reveal(score, false)
+		r.play()
+		await wait_seconds(0.1)
+		r.skip()
+		assert_true(r.done)
+		assert_eq(r.find_child("TagArt", true, false) != null, BagRevealArt.tag(r.rarity_id()) != null)
 
 
 func test_null_accessors_fall_back_to_plain_visuals_and_silence() -> void:

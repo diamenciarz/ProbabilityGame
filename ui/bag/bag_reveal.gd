@@ -30,6 +30,7 @@ var tag_panel: PanelContainer
 var tag_face: Control
 var tag_back: Control
 var rivet_row: HBoxContainer
+var glow_rect: TextureRect
 var drawstring: Control
 var dice: Control
 var edge_dim: ColorRect
@@ -65,8 +66,8 @@ func _build() -> void:
 	add_child(head)
 	tag_panel = PanelContainer.new()
 	tag_panel.name = "Tag"
-	tag_panel.custom_minimum_size = Vector2(84, 44)
-	tag_panel.pivot_offset = Vector2(42, 22)
+	tag_panel.custom_minimum_size = Vector2(84, 64)
+	tag_panel.pivot_offset = Vector2(42, 32)
 	head.add_child(tag_panel)
 	tag_back = UiKit.dim("?")
 	tag_back.name = "TagBack"
@@ -107,8 +108,19 @@ func _build_tag_face() -> Control:
 		pic.texture = art
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(80, 40)
+		pic.custom_minimum_size = Vector2(36, 60)
 		box.add_child(pic)
+		var glow: Texture2D = BagRevealArt.glow(rarity_id())
+		if glow != null:
+			glow_rect = TextureRect.new()
+			glow_rect.name = "TagGlow"
+			glow_rect.texture = glow
+			glow_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			glow_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			glow_rect.custom_minimum_size = Vector2(36, 60)
+			glow_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			glow_rect.modulate.a = 0.6
+			box.add_child(glow_rect)
 	else:
 		var l: Label = UiKit.dim(_class_name())
 		l.name = "TagName"
@@ -199,6 +211,17 @@ func play() -> void:
 	_tween.tween_property(drawstring, "modulate:a", 0.55, LOOSEN_SECONDS)
 	_tween.tween_property(dice, "modulate:a", 1.0, SLIDE_SECONDS)
 	_tween.tween_callback(_finish)
+	_pulse_glow()
+
+
+## The glow pulses slowly (4 s, Eldritch 6 s); still with reduced motion.
+func _pulse_glow() -> void:
+	if glow_rect == null or reduced_motion or not is_inside_tree():
+		return
+	var period: float = 6.0 if rarity_id() == &"eldritch" else 4.0
+	var t: Tween = glow_rect.create_tween().set_loops()
+	t.tween_property(glow_rect, "modulate:a", 0.25, period / 2.0)
+	t.tween_property(glow_rect, "modulate:a", 0.6, period / 2.0)
 
 
 ## Any key or click (the screen calls it): jump to the end.

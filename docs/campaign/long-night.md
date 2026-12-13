@@ -2,7 +2,7 @@
 
 The endless mode: the party keeps the Constant ringing against wave after wave until the night beats them. It is built from the campaign's districts, monsters, bosses and rewards ([the First Night](first-night.md), [Nights 2 to 5](nights-2-5.md)) and adds only the rules for generating waves, pacing them and scoring them. Like the campaign it is fighting only.
 
-Timing and dice follow the same basis as Nights 2 to 5: a 5 s Bell, the attention cap (2 new and 3 live telegraphs per hero, 4 live from Fathom 3), dice that roll themselves, and cards whose rolls only add Bonuses. Rules and numbers not stated here are in [core rules](../rules/core-rules.md).
+Timing and dice follow the same basis as Nights 2 to 5: a 5 s Bell, the attention cap (2 new and 3 live telegraphs per hero, 4 live from Fathom 3), and symbol dice that roll themselves ([dice](../rules/dice.md)). Rules and numbers not stated here are in [core rules](../rules/core-rules.md).
 
 ---
 
@@ -10,7 +10,7 @@ Timing and dice follow the same basis as Nights 2 to 5: a 5 s Bell, the attentio
 
 - **Players:** 1 to 6. **Fathom:** chosen once in the lobby, 0 to 8, fixed for the run. The lobby suggests one from the party's average Renown, as for the campaign.
 - **Waves** are fights. Five waves make a **Watch**: three standard waves, an elite wave, then a **Bell wave** with a boss.
-- **Between waves:** every hero makes one reward pick (cards, dice or relics, as in the campaign) and the next wave's district and threat are shown.
+- **Between waves:** every hero makes one reward pick (cards, dice, Patch Up or skip, as in the campaign) and the next wave's district and threat are shown.
 - **Between Watches:** a **Rest**, then a **Tide Mark** (section 5).
 - **Decks** start from the class starter deck and grow through the run; they do not reset, but the deck limits (core rules 16.3) still apply. A **Workshop** follows every 3rd wave (core rules 16.3).
 - **The run ends** when the party loses a wave, unless it still has its **Lantern Vigil** (section 6). The score is banked wave by wave.
@@ -56,14 +56,14 @@ where w is the wave number counting from 1, N the player count, F the Fathom, an
 
 ### 2.2 The district of a wave
 
-Every wave takes place in one **district**: one of the campaign nights the party's host has unlocked (section 7). The district sets the arena (one of that night's fight arenas, chosen at random without repeats inside a Watch), the building defended, and the **home roster** the wave draws from. Each Watch moves through districts in campaign order, so a run that has every night unlocked visits the Tallow Reach, then the Chancery Cut, and so on, and loops. The Brewery Wharves joins this list once Night 2 is designed.
+Every wave takes place in one **district**: one of the campaign nights the party's host has unlocked (section 7). The district sets the arena (one of that night's fight arenas, chosen at random without repeats inside a Watch), the building defended, and the **home roster** the wave draws from. Each Watch moves through districts in campaign order, so a run that has every night unlocked visits the Tallow Reach, then the Chancery Cut, and so on, and loops. Nights 2 to 4 join this list once their fights are designed; until then their rows below are provisional.
 
 | District | Home roster |
 |---|---|
 | The Tallow Reach | Spawnling, Brinebloat, Drowned Citizen, Toll-Taker, Lamprey, Choir Singer |
 | The Chancery Cut | Spawnling, Drowned Citizen, Witness, Repossessor, Galley Press, Lamprey, Dredger |
 | The Foundry Locks | Spawnling, Toll-Taker, Slag Hauler, Riveter, Kiln Toad, Lamprey, Dredger |
-| The Constant | Spawnling, Drowned Citizen, Hush Acolyte, Leviathan Tendril, Choir Singer, Galley Press |
+| The Constant | Spawnling, Drowned Citizen, Hush Acolyte, Leviathan Tendril, Choir Singer, Lamprey |
 
 A wave may also take **one guest**: one monster type from any other unlocked district's roster, chosen at random, spending at most 25% of the budget.
 
@@ -108,8 +108,8 @@ The generator builds each wave in this order, with the host's seeded RNG:
 
 Every 5th wave is a **Bell wave**: one campaign boss on its own arena, with its phases, adds and scaling exactly as in the campaign (boss HP × (0.5 + 0.5N), the add list repeated once per player, at most 4 + 2N adds alive).
 
-- **Rotation:** Old Gloam, the Auditor, the Unrung, the Precentor, in campaign order, using only bosses the host has unlocked. When the rotation loops, each boss returns **Deeper**: +15% boss HP and +10% add threat per loop.
-- **Bell-wave objective:** the boss's own building rules apply. The finale's Critical building (the Constant) stays critical: losing it loses the wave.
+- **Rotation:** Old Gloam, the Vat-Mother, the Auditor, the Unrung, the Precentor, in campaign order, using only bosses the host has unlocked. When the rotation loops, each boss returns **Deeper**: +15% boss HP and +10% add threat per loop.
+- **Bell-wave objective:** the boss's own rules apply. The Precentor's Bell wave is the Night 5 finale whole: the stave, the Choir's song, the two Tuning Weights and the Leviathan, won when he is beaten and the Slumber meter is full ([Nights 2 to 5](nights-2-5.md) section 5.6). Which Weight does what is drawn again for each Precentor wave.
 - A Bell wave is never also an elite wave.
 
 ---
@@ -163,27 +163,21 @@ The Long Night scales by the same rules as every encounter, so there is no separ
 
 ### 5.1 After every wave
 
-Every hero makes one reward pick: 1 of 3 cards, 1 of 2 dice rewards (a Satchel die or a face etching), or 1 of 2 relics, or skip. Relics in the Long Night last the whole run, at most 3 per hero; taking a 4th replaces one. The pools are the union of every unlocked night's pools.
+Every hero makes one reward pick, as in the campaign: 1 of 3 cards, 1 of 2 dice rewards, Patch Up (heal 40% of max HP), or skip. The pools are the union of every unlocked night's pools.
 
 ### 5.2 Workshops
 
 After waves 3, 8, 13 and so on (the 3rd wave of each Watch) the party visits a Workshop: remove or upgrade one card, as in core rules 16.3.
 
-### 5.3 Wounds
+### 5.3 HP between waves
 
-Every wave starts at full HP, as campaign fights do. What carries over is **Wounds**:
-
-- A hero who goes Down in a wave takes 1 Wound; a hero who becomes a Lantern Ghost takes 2. A solo hero who uses Last Breath takes 1.
-- Each Wound lowers that hero's max HP by 3 until the next Rest. At most 3 Wounds per hero.
-- Wounds show on the hero's HUD panel as cracked lamp icons, so the party sees who is fragile.
-
-Wounds make a careless wave cost something later without draining HP every fight, and they make the Rest worth reaching.
+HP carries from wave to wave as it does from fight to fight in a campaign night: each hero heals 30% of max HP after every won wave, and Patch Up in the reward pick heals 40% more. A careless wave costs something later, and the Rest is worth reaching.
 
 ### 5.4 The Rest (after every Bell wave)
 
 After each Watch's boss, the party rests at a lamplit stop in the district:
 
-- every Wound heals and Lantern Ghosts return in full;
+- every hero heals to full HP and Lantern Ghosts return in full;
 - each hero picks one **Boon** for the rest of the run, 1 of 3 (section 5.6);
 - the party takes a **Tide Mark** (section 5.5).
 
@@ -194,7 +188,7 @@ At each Rest the host is offered 2 Omens and must take 1 (the party can ping a p
 | Omen | Effect |
 |---|---|
 | **Black Water** | Every wave has one more guest type (still at most 25% of the budget each). |
-| **Choir in the Fog** | Hush Acolytes may appear in every district. |
+| **Choir in the Fog** | Hush Acolytes may appear in every district; outside the Constant, where there are no Tuning Weights, they only Call the Deep. |
 | **Low Tide** | Wellsprings bubble for half a Bell instead of a full Bell before a monster surfaces. |
 | **Rusted Bells** | Elite waves add one more elite. |
 | **Gnawed Rope** | Building hexes have 8 HP instead of 12. |
@@ -218,8 +212,8 @@ Each Boon can be taken once per run.
 
 ## 6. Defeat and the Lantern Vigil
 
-- A wave is lost when every hero is Down or a Ghost, or when a Critical building falls.
-- Once per run, the party has a **Lantern Vigil**: after a loss it may replay the wave from the start (same mix, new seed for dice), with every hero at full HP and their Wounds kept. A wave won on a Vigil scores half.
+- A wave is lost when every hero is Down or a Ghost.
+- Once per run, the party has a **Lantern Vigil**: after a loss it may replay the wave from the start (same mix, new seed for dice), with every hero at the HP they started it with. A wave won on a Vigil scores half.
 - A second loss ends the run. Pressing **End the night** at any reward screen also ends it and banks the score.
 - A run can be **saved and left** between waves by the host and resumed later with the same party size; a resumed run's score is marked as resumed on the leaderboard.
 
@@ -233,7 +227,7 @@ Each Boon can be taken once per run.
 | Fight arenas | The arena pool of each district; boss arenas only for Bell waves |
 | Monsters | The home rosters (section 2.2), with roles in their data |
 | Bosses | Bell-wave rotation (section 2.5) |
-| Relics, etchings, card pools | The union of every unlocked night's pools |
+| Card and dice reward pools | The union of every unlocked night's pools |
 | Building objectives | Each arena keeps its building; Hold objectives give their Renown bonus |
 | Hints | Off in the Long Night except the one-time hint for a monster the profile has never met |
 | Story | One painted panel at the start ("Keep the Bell ringing until dawn") and one at the end, which names the wave reached and the district where the night ended |
@@ -253,7 +247,7 @@ Feats reward the plays the game is built around, not speed or raw damage:
 | Feat | Points |
 |---|---|
 | Turnabout kill (a monster killed by another monster's intent) | 20 |
-| Combo fired | 10 |
+| Detune interrupted | 5 |
 | Volley card at ×1.75 | 5 |
 | Answer | 3 |
 | Building hex saved | 15 |
@@ -280,7 +274,7 @@ The model holds Renown fixed. Because the lobby suggests a Fathom from Renown, a
 
 ### 8.3 HP lost per wave
 
-Using the HP model of [Nights 2 to 5](nights-2-5.md#72-clear-time-and-hp-lost), a solo hero at Fathom 0 loses about 11 HP in wave 1 (a short wave) and about 12 to 14 from wave 10, as the deck keeps pace with the curve; each Deepening step then adds about 3. Waves start under the 15 to 25 HP target so a run warms up, reach it after the first or second Deepening (waves 11 to 16), and pass it after that: Deepening and Tide Marks, not wave size, are what end a run.
+Using the HP model of [Nights 2 to 5](nights-2-5.md#7-night-5-scaling-estimates), a solo hero at Fathom 0 loses about 11 HP in wave 1 (a short wave) and about 12 to 14 from wave 10, as the deck keeps pace with the curve; each Deepening step then adds about 3. Waves start under the 15 to 25 HP target so a run warms up, reach it after the first or second Deepening (waves 11 to 16), and pass it after that: Deepening and Tide Marks, not wave size, are what end a run.
 
 ---
 
@@ -295,9 +289,9 @@ The Long Night needs no new effect kinds beyond those of [Nights 2 to 5](nights-
 | `DistrictData` | A night's Long Night entry: its arenas, home roster and boss; built from its `NightData` |
 | `EliteAffixData` (`data/long_night/affixes/`) | The five affixes, each a guard, a `snap_intent`, `start_statuses` or the `ink_aim` flag |
 | `ModifierData` | The five new Omens; Boons as personal modifiers |
-| Run state | A `LongNightRun` beside `CampaignRun`: wave number, Watch, Wounds per hero, Vigil used, Omens taken, score, seed |
+| Run state | A `LongNightRun` beside `CampaignRun`: wave number, Watch, HP per hero, Vigil used, Omens taken, score, seed |
 
-New hooks: the generator itself, Wounds on max HP, the `ink_aim` declare rule, Riposte's new `When` (after an intent that hits nothing), and the Omens' rules (extra guest, Acolytes anywhere, half-Bell bubbling, extra elite, building HP).
+New hooks: the generator itself, the `ink_aim` declare rule, Riposte's new `When` (after an intent that hits nothing), and the Omens' rules (extra guest, Acolytes anywhere, half-Bell bubbling, extra elite, building HP).
 
 ---
 
@@ -305,9 +299,9 @@ New hooks: the generator itself, Wounds on max HP, the `ink_aim` declare rule, R
 
 | Pillar | How the Long Night serves it | Risk | Guard |
 |---|---|---|---|
-| High dopamine | A pick after every wave, a boss every 5, a Boon at every Rest, a score that rises on Turnabouts and combos, a daily shared seed | Waves blur together | Each Watch moves to a new district with its own arenas and monsters, and ends on a boss |
+| High dopamine | A pick after every wave, a boss every 5, a Boon at every Rest, a score that rises on Turnabouts and Answers, a daily shared seed | Waves blur together | Each Watch moves to a new district with its own arenas and monsters, and ends on a boss |
 | Readable telegraphs | Waves use only campaign monsters, at most 5 types and 2 the player barely knows; role limits cap Movers and Artillery; the attention cap holds at runtime | Generated mixes that stack threats on one hero | The 60% Line, Artillery and Dread reroll, and the per-hero Dread limit |
-| Timing choice matters | Score has no speed term, feats come from Answers, Volleys, combos and Turnabouts, and Keeper's Patience and Ringer's Ear reward timed play | Endless modes reward farming | Threat cleared is fixed per wave, so there is nothing to farm |
+| Timing choice matters | Score has no speed term, feats come from Answers, Volleys and Turnabouts, and Keeper's Patience and Ringer's Ear reward timed play | Endless modes reward farming | Threat cleared is fixed per wave, so there is nothing to farm |
 | Deep but easy to graph | Every rule is a multiplier on the standard budget or a role count; no Long Night monster or effect is new | Hidden escalation | The next wave's district, threat and the Deepening count are shown before it starts |
-| Co-op 1 to 6 | Standard scaling, per-size leaderboards, Wounds shown per hero, Burdens and Boons for mixed skill | Six-player chaos at high waves | The curve caps at 1.40 standard; escalation is damage and Omens, which do not add bodies |
+| Co-op 1 to 6 | Standard scaling, per-size leaderboards, HP carried between waves, Burdens and Boons for mixed skill | Six-player chaos at high waves | The curve caps at 1.40 standard; escalation is damage and Omens, which do not add bodies |
 | Fighting only | Every beat is a fight or a pick | none | none |

@@ -512,7 +512,7 @@ After the boss's room clear, three panels, about 30 s, skippable:
 | 2 | The ringer, wrapped in a blanket, pointing upriver to the brewery chimneys | "'I wasn't ringing it,' he says. 'I was trying to stop it. It was answering something.'" |
 | 3 | Far upriver in the Brewery Wharves, a second dark ring opens in the water, and on a rooftop a hooded figure with a tentacle arm watches | "Somewhere upriver, another bell has started to ring." |
 
-- **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster, and the Leviathan Surge begins when the party plays at Fathom 1 or higher. Its design waits for the Night 1 playtest; Nights 3 to 5 are in [Nights 2 to 5](nights-2-5.md); the endless mode is [the Long Night](long-night.md).
+- **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster, and the Leviathan Surge begins when the party plays at Fathom 1 or higher. Its story and boss idea are in [Nights 2 to 5](nights-2-5.md), and its fights wait for the Night 1 playtest; the endless mode is [the Long Night](long-night.md).
 - The hooded figure is the Half-Drowned, seen before they are playable; the Codex gains a Seen entry for them (menus, Codex: Known, Seen, Locked).
 - The night summary shows citizens brought home, the best moment of each fight, and Renown earned; unlocks follow the data-driven unlock rules (no class is unlocked by Night 1 alone).
 

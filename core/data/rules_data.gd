@@ -42,6 +42,23 @@ extends Resource
 @export var doubles_min_pips: int = 3
 @export var doubles_stars: int = 1
 @export var jackpot_stars: int = 2
+## A bag reloads this long after its last face is spent, times the size multiplier.
+@export var bag_reload_seconds: float = 4.0
+## Index 0 is a 1-die bag, then 2 dice, then 3.
+@export var bag_reload_multipliers: PackedFloat32Array = PackedFloat32Array([1.0, 0.93, 0.85])
+## Each bag after the first slows hand-slot cooldowns by this many percent, added.
+@export var extra_bag_cooldown_percent: int = 10
+## A bag is legal when its price is at most this. One-die bags included.
+@export var bag_budget: float = 6.0
+@export var bag_max_dice: int = 3
+## Face token and its price, in the same order. "x" is Essence.
+@export var face_price_tokens: PackedStringArray = PackedStringArray(["1", "2", "3", "4", "5", "6", "x", "motion", "ward", "star", "blank", "crack"])
+@export var face_price_values: PackedFloat32Array = PackedFloat32Array([1.2, 2.2, 3.4, 4.7, 5.7, 6.7, 1.9, 1.0, 0.5, 7.8, 0.0, -1.5])
+## What skipping a cooldown is worth inside a bag's Doubles price. Not the 7.2 estimate.
+@export var doubles_reset_price: float = 4.0
+## Sink cards deal this much plus sink_per_face_value times the summed face value.
+@export var sink_base: float = 3.0
+@export var sink_per_face_value: float = 0.5
 
 @export_group("Cards")
 @export var max_rites_running: int = 2
@@ -185,3 +202,15 @@ func combo_for(primer: StringName, detonator: StringName) -> ComboData:
 
 func seconds_to_ticks(seconds: float) -> int:
 	return roundi(seconds * float(tick_rate))
+
+
+## Hand-slot cooldown percent. Each bag after the first adds extra_bag_cooldown_percent.
+## Dice groups and the Move do not use this.
+func card_cooldown_percent(bag_count: int, hero_percent: int) -> int:
+	var extra: int = maxi(bag_count - 1, 0) * extra_bag_cooldown_percent
+	return (100 + extra) * hero_percent / 100
+
+
+## Damage a sink card deals before the Volley percent. Half values round away from zero.
+func sink_pay(face_sum: int) -> int:
+	return roundi(sink_base + sink_per_face_value * float(face_sum))

@@ -173,6 +173,8 @@ class PlayContext:
 	var rotation_up_to: int = 0
 	## Volley percent for this card's damage and healing (core rules 13).
 	var volley_percent: int = 100
+	## Sink cards deal this instead of their listed damage. -1 means not a sink.
+	var sink_pay: int = -1
 	var elements: Array[StringName] = []
 	var extra: Array[EffectData] = []
 	var self_extra: Array[EffectData] = []

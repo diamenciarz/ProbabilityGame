@@ -84,6 +84,18 @@ func dice_group_data(id: StringName) -> DiceGroupData:
 	return class_data.dice_group(id)
 
 
+func bag_ids() -> Array[StringName]:
+	return class_data.bag_ids()
+
+
+func bag_count() -> int:
+	return bag_ids().size()
+
+
+func is_bag(id: StringName) -> bool:
+	return class_data.is_bag(id)
+
+
 func find_face(uid: int) -> Face:
 	for f: Face in tray:
 		if f.uid == uid:

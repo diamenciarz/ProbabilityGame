@@ -48,6 +48,7 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Ar
 				for k: int in mini(d.amount, h.tray.size()):
 					var old: Face = h.tray.pop_front()
 					h.spoiled += 1
+					battle._dice._note_face_left(u, old)
 					battle._emit(battle.T.FACE_DISCARDED, u.id, -1, old.uid, &"spoil")
 			DrawbackData.Kind.JAM:
 				var n: int = h.hand.slots.size()
@@ -268,7 +269,8 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 			else:
 				battle._deal_damage(null, u, md.hp_cost_if_gauge_short, -1, false, md.id)
 		if md.costs_satchel_roll and h.class_data.satchel_dice != null:
-			battle._dice._start_cooldown(u, h.group(&"satchel"), h.class_data.satchel_dice.cooldown_seconds)
+			var reload: float = BagPrice.reload_seconds(battle.rules, h.class_data.satchel_dice.dice.size())
+			battle._dice._start_cooldown(u, h.group(&"satchel"), reload)
 	battle._interrupt_channel(u)
 	if pays_own_cost:
 		battle._dice._start_cooldown(u, h.group(&"move"), md.cooldown_seconds)

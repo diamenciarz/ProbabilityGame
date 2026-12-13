@@ -100,7 +100,7 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	gloam_icon.position = Vector2(176, 36)
 	add_child(gloam_icon)
 	# Controls help, top right, clear of the Bell bar.
-	var help: Label = UiKit.dim("Dice %s   Cards %s   Shift Move   click a face to tap it\nRight-click cancels   Esc or P pauses" % [dice_key_list(), card_key_list()])
+	var help: Label = UiKit.dim("Bags %s   Cards %s   %s class dice   Shift Move   click a face to tap it\nRight-click cancels   Esc or P pauses" % [dice_key_list(), card_key_list(), UiInput.short_key(&"roll_class_dice")])
 	help.name = "HelpKeys"
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	help.offset_left = -420.0
@@ -159,7 +159,7 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 		b.name = "Roll_" + String(group_id)
 		b.focus_mode = Control.FOCUS_NONE
 		b.clip_text = true
-		b.tooltip_text = _group_tooltip(dg)
+		b.tooltip_text = _group_tooltip(dg, battle.rules, h.is_bag(group_id))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tray.root.add_child(b)
 		tray.button = b
@@ -250,11 +250,13 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	_tooltips(h, codex)
 
 
-func _group_tooltip(dg: DiceGroupData) -> String:
+func _group_tooltip(dg: DiceGroupData, rules: RulesData, bag: bool) -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for d: DiceData in dg.dice:
 		names.append(d.display_name if not d.display_name.is_empty() else String(d.id))
-	return "%s: %s. Cooldown %s s." % [dg.display_name, ", ".join(names), str(dg.cooldown_seconds)]
+	var secs: float = BagPrice.reload_seconds(rules, dg.dice.size()) if bag else dg.cooldown_seconds
+	var word: String = "Reload" if bag else "Cooldown"
+	return "%s: %s. %s %s s." % [dg.display_name, ", ".join(names), word, str(secs)]
 
 
 var _codex: CodexIndex
@@ -324,12 +326,13 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		var g: GroupState = h.group(gid)
 		var dg: DiceGroupData = h.dice_group_data(gid)
 		var secs: float = float(g.remaining) / float(GroupState.SCALE) / rate
-		var state: String = "READY" if g.is_ready() else "%.1f s" % secs
-		var key: String = UiInput.short_key(UiInput.dice_action(i)) if i < UiInput.DICE_HOTKEY_COUNT else ""
+		var state: String = "READY" if g.is_ready() else ("HOLD" if g.holding else "%.1f s" % secs)
+		var key: String = _tray_key(h, gid)
 		tray.button.text = "%s  %s  [%s]" % [dg.display_name, state, key]
 		tray.button.disabled = not g.is_ready()
-		var total: float = maxf(dg.cooldown_seconds * rate * GroupState.SCALE, 1.0)
-		tray.bar.value = 1.0 - clampf(float(g.remaining) / total, 0.0, 1.0)
+		var total_secs: float = BagPrice.reload_seconds(b.rules, dg.dice.size()) if h.is_bag(gid) else dg.cooldown_seconds
+		var total: float = maxf(total_secs * rate * GroupState.SCALE, 1.0)
+		tray.bar.value = 0.0 if g.holding else 1.0 - clampf(float(g.remaining) / total, 0.0, 1.0)
 	# Move.
 	var mo: MoveOption = b.move_option(u)
 	var mg: GroupState = h.group(&"move")
@@ -484,11 +487,26 @@ func layout_for(viewport: Vector2) -> void:
 	_fit_table()
 
 
+func _tray_key(h: HeroState, gid: StringName) -> String:
+	if gid == ClassData.CLASS_DICE_GROUP:
+		return UiInput.short_key(&"roll_class_dice")
+	var belt: int = h.bag_ids().find(gid)
+	if belt >= 0 and belt < UiInput.DICE_HOTKEY_COUNT:
+		return UiInput.short_key(UiInput.dice_action(belt))
+	return ""
+
+
 func dice_key_list() -> String:
+	var n: int = UiInput.DICE_HOTKEY_COUNT
+	if not trays.is_empty():
+		var bags: int = 0
+		for tray: DiceTray in trays:
+			if tray.id != ClassData.CLASS_DICE_GROUP:
+				bags += 1
+		n = mini(maxi(bags, 1), UiInput.DICE_HOTKEY_COUNT)
+	if n >= UiInput.DICE_HOTKEY_COUNT:
+		return "%s-%s" % [UiInput.short_key(UiInput.dice_action(0)), UiInput.short_key(UiInput.dice_action(n - 1))]
 	var parts: PackedStringArray = PackedStringArray()
-	var n: int = mini(trays.size() if not trays.is_empty() else UiInput.DICE_HOTKEY_COUNT, UiInput.DICE_HOTKEY_COUNT)
-	if trays.is_empty():
-		n = UiInput.DICE_HOTKEY_COUNT
 	for i: int in n:
 		parts.append(UiInput.short_key(UiInput.dice_action(i)))
 	return ", ".join(parts)

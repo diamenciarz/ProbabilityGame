@@ -54,6 +54,12 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 				return
 			continue
 		battle._effects._apply_socket(u, s, fills[i], ctx)
+	if card.sink:
+		var face_sum: int = 0
+		for f: Face in fills:
+			if f != null:
+				face_sum += _sink_face_value(f)
+		ctx.sink_pay = battle.rules.sink_pay(face_sum)
 	var blot: StatusInstance = null
 	if card.target == CardData.Target.LINE:
 		for inst: StatusInstance in u.statuses.values():
@@ -72,7 +78,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	battle._effects._gain_socket_ward(u, card.sockets, fills)
 	battle._interrupt_channel(u)
 	var threats: Array[Battle.ThreatSnapshot] = battle._intents._threat_snapshot()
-	battle._dice._start_cooldown(u, g, card.cooldown_seconds)
+	battle._dice._start_cooldown(u, g, card.cooldown_seconds, _card_percent(u))
 	hand.take(slot)
 	battle._movement._apply_drawbacks(u, card.drawbacks, slot, targets)
 	_refill_hands(u)
@@ -109,10 +115,24 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	battle._card_hero = null
 	if battle._intents._answered(threats):
 		h.answers += 1
-		var ticks: int = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(h.cooldown_percent * battle.rules.answer_cooldown_percent) / 10000.0)
+		var answer_pct: int = _card_percent(u) * battle.rules.answer_cooldown_percent / 100
+		var ticks: int = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(answer_pct) / 100.0)
 		if not g.is_ready():
 			g.remaining = maxi(ticks, 0) * GroupState.SCALE
 		battle._emit(battle.T.ANSWER, u.id, -1, ticks, card.id)
+
+func _card_percent(u: Unit) -> int:
+	return battle.rules.card_cooldown_percent(u.hero.bag_count(), u.hero.cooldown_percent)
+
+
+## Pips count as their number. A Star counts as star_pips. Other faces count as 0.
+func _sink_face_value(f: Face) -> int:
+	if f.kind == Face.Kind.PIPS:
+		return f.pips
+	if f.kind == Face.Kind.STAR:
+		return battle.rules.star_pips
+	return 0
+
 
 ## Element a Star becomes in a generic [E] socket: the class's first attunement.
 func _default_element(u: Unit) -> StringName:

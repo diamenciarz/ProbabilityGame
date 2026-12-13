@@ -161,9 +161,10 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 			_ints_join(rec.target_ids), _ints_join(rec.summon_ids),
 		])
 	for f: Face in h.tray:
-		lines.append("face %d %d %d %d %s %s %s %d %d" % [
+		lines.append("face %d %d %d %d %s %s %s %d %d %s" % [
 			u.id, f.uid, int(f.kind), f.pips, _esc(String(f.element)),
 			_rid(f.die), _esc(String(f.die_element)), f.added_tick, f.expires_tick,
+			_esc(String(f.source_group)),
 		])
 	var hand: CardHand = h.hand
 	lines.append("hand %d %d" % [u.id, hand.draws])
@@ -250,9 +251,10 @@ static func _group(g: GroupState) -> String:
 	var dice: PackedStringArray = PackedStringArray()
 	for d: DiceData in g.extra_dice:
 		dice.append(_rid(d))
-	return "%s %d %d %d %d %s %s %s %s" % [
+	return "%s %d %d %d %d %s %s %s %s %s %d %d %s" % [
 		_esc(String(g.id)), g.remaining, g.ready_since, g.idle_ticks, g.uses,
 		_yn(g.load_next), ",".join(dice), _names(g.extra_elements), _names(g.exhausted),
+		_yn(g.holding), g.pending_faces, g.jackpot_bell, _yn(g.skip_reload),
 	]
 
 

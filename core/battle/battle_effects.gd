@@ -112,7 +112,7 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 		if e.on_self or (e.monsters_only and target.team == u.team) or (e.allies_only and target.team != u.team):
 			continue
 		if e.kind == EffectData.Kind.DAMAGE:
-			dmg += e.amount
+			dmg += ctx.sink_pay if ctx != null and ctx.sink_pay >= 0 else e.amount
 			has_damage = true
 		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 			dmg += u.hero.gauge

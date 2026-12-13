@@ -22,8 +22,13 @@ const REBINDABLE: Dictionary = {
 	&"ui_tab_prev": "Previous tab",
 	&"open_codex": "Open Codex",
 	&"pause_menu": "Pause menu",
-	&"roll_dice_1": "Roll dice group 1",
-	&"roll_dice_2": "Roll dice group 2",
+	&"roll_class_dice": "Class dice",
+	&"roll_dice_1": "Bag 1",
+	&"roll_dice_2": "Bag 2",
+	&"roll_dice_3": "Bag 3",
+	&"roll_dice_4": "Bag 4",
+	&"roll_dice_5": "Bag 5",
+	&"roll_dice_6": "Bag 6",
 	&"step": "Move",
 	&"hand_slot_1": "Hand slot 1",
 	&"hand_slot_2": "Hand slot 2",
@@ -33,9 +38,9 @@ const REBINDABLE: Dictionary = {
 	&"hand_slot_6": "Hand slot 6",
 }
 
-## Dice groups, in tray order. Every class has two (class dice, then Satchel).
-const DICE_HOTKEY_COUNT: int = 2
-const DICE_KEYS: Array[Key] = [KEY_1, KEY_2]
+## Bags, in belt order. Keys 1 to 6. Bags past the sixth stay on the table, with no default key.
+const DICE_HOTKEY_COUNT: int = 6
+const DICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
 ## Hand slots. Number keys belong to the dice groups; cards use this row.
 const CARD_KEYS: Array[Key] = [KEY_Z, KEY_X, KEY_C, KEY_V, KEY_B, KEY_N]
 
@@ -57,6 +62,7 @@ static func setup() -> void:
 	_add_key(PAUSE_MENU, KEY_P)
 	_add_joy(PAUSE_MENU, JOY_BUTTON_START)
 	_add_key(&"step", KEY_SHIFT)
+	_add_key(&"roll_class_dice", KEY_Q)
 	for i: int in DICE_HOTKEY_COUNT:
 		_add_key(dice_action(i), DICE_KEYS[i])
 	for i: int in CARD_KEYS.size():
@@ -153,7 +159,7 @@ static func deserialize(s: String) -> InputEvent:
 	return null
 
 
-## `roll_dice_1` is the first dice tray, then the Satchel.
+## `roll_dice_1` is the first bag in belt order.
 static func dice_action(index: int) -> StringName:
 	return StringName("roll_dice_%d" % (index + 1))
 

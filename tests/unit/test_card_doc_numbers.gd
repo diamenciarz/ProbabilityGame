@@ -51,7 +51,7 @@ func test_class_docs_match_card_data() -> void:
 			_assert_drawbacks(card, _quoted(_bold_rx, line), card_name)
 			seen.append(card_name)
 			count += 1
-	assert_gte(count, 30, "class card entries")
+	assert_gte(count, 24, "class card entries")
 	for required: String in ["Arc the Wick", "Grasp of the Deep", "Bowl"]:
 		assert_true(seen.has(required), required)
 

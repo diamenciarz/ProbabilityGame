@@ -31,10 +31,10 @@
 - **Enemies:** Bell 0: a Drowned Citizen (9 HP) and 2 Spawnlings, adjacent or one step away. Bell 5: a Drowned Citizen and a Spawnling.
 - **Street line:** "Shovel the ones it will kill."
 - **Codex note** (*Shovel*): "2 damage and push 1 to the hex in front of you. Each Force on the face adds 2."
-- **Edge hint** (first aim at a monster that would survive): "If it survives to the Bell, its next attack hits +3. A kill costs nothing."
-- **Success:** 3 Shovel kills, and no Enraged attack lands on the hero.
+- **Edge hint** (first aim at a monster that would survive): "Wait for a big face. A Shovel that kills ends its swing too."
+- **Success:** 3 Shovel kills, at least one of them with a Force face added.
 - **Failure:** Downed, or Bell 18.
-- **Now or wait:** a Shovel on the Citizen now makes its swing hit 9. Shovel the Spawnling now, and the Citizen once a big face makes it a kill.
+- **Now or wait:** a Shovel on the Citizen now leaves it alive to swing for 6. Shovel the Spawnling now, and the Citizen once a big face makes it a kill.
 
 ## Beat 3: The Boiler (trait)
 

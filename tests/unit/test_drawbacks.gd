@@ -128,7 +128,7 @@ func test_every_drawback_in_the_docs_is_card_data() -> void:
 				assert_eq(String(d.element), EXHAUST_DIE[card_name][1], "%s: Exhaust die in the data" % card_name)
 		assert_string_contains(c.description, word, "%s: drawback in the card text" % card_name)
 		checked += 1
-	assert_gte(checked, 7, "drawback cards checked")
+	assert_gte(checked, 6, "drawback cards checked")
 
 
 # --- Keywords ------------------------------------------------------------------

@@ -19,12 +19,15 @@ extends RefCounted
 ##   self_keys: Array         rate keys in per_count/flat that land on the caster, not on each unit hit
 ##   spring_seconds: float    seconds off the card's slot per Spring (capped at half its cooldown)
 ##   ward_allies: int         1 when the Ward also goes to each hero within 1 ([model] allies_within_1)
+##   per_force: Dictionary    rate key -> amount per Force, counted per Force even past a threshold
+##   step: bool               a Motion face here also makes the class Move as Step (dice 1.1)
 ##   manual: Array[String]    parts the model cannot value
 ## A card context is a Dictionary:
 ##   id, name, units_hit: float, cooldown: float, main_key: String ("damage", "heal", "ward" or ""),
 ##   first_damage: int, move: Resource (the class Move, or null)
 
 const DEFAULT_CONFIG: String = "res://tools/balance/rule_g_rates.cfg"
+const RULES_PATH: String = "res://data/rules/core_rules.tres"
 const COMMONS: Array[String] = ["force", "motion", "ward", "spring"]
 const RARES: Array[String] = ["hook", "fork", "poppet", "key"]
 const SYMBOL_TAGS: Dictionary = {"force": "[F]", "motion": "[M]", "ward": "[W]", "spring": "[S]"}
@@ -41,13 +44,16 @@ var model: Dictionary = {}
 var move_extra: Dictionary = {}
 var fallback_dice: Dictionary = {}
 var fallback_groups: Dictionary = {}
+var legacy_faces: Dictionary = {}
+## Force per Pips value, index = pips (RulesData.pips_force), for pre-symbol dice and sockets.
+var pips_force: Array = [0, 1, 1, 1, 2, 2, 3]
 
 
 func _init(config_path: String = DEFAULT_CONFIG) -> void:
 	var cfg: ConfigFile = ConfigFile.new()
 	var err: Error = cfg.load(config_path)
 	assert(err == OK, "rule G config %s did not load" % config_path)
-	for section: String in ["rates", "model", "move_extra", "fallback_dice", "fallback_groups"]:
+	for section: String in ["rates", "model", "move_extra", "fallback_dice", "fallback_groups", "legacy_faces"]:
 		var d: Dictionary = {}
 		if cfg.has_section(section):
 			for key: String in cfg.get_section_keys(section):
@@ -63,6 +69,19 @@ func _init(config_path: String = DEFAULT_CONFIG) -> void:
 				fallback_dice = d
 			"fallback_groups":
 				fallback_groups = d
+			"legacy_faces":
+				legacy_faces = d
+	var rules: Resource = load(RULES_PATH) if ResourceLoader.exists(RULES_PATH) else null
+	var table: Variant = prop(rules, "pips_force", null)
+	if table != null and (table as PackedInt32Array).size() > 0:
+		pips_force = Array(table as PackedInt32Array)
+
+
+## Force a Pips value counts as (RulesData.pips_force).
+func force_of_pips(pips: int) -> int:
+	if pips <= 0 or pips_force.is_empty():
+		return 0
+	return int(pips_force[mini(pips, pips_force.size() - 1)])
 
 
 # --- Reading resources by name -------------------------------------------------------------
@@ -132,6 +151,10 @@ func socket_specs(card: Object) -> Dictionary:
 	var specs: Array[Dictionary] = []
 	var skipped: Array[Dictionary] = []
 	var has_rare_socket: bool = false
+	var drawback_hp: int = 0
+	for d: Object in prop(card, "drawbacks", []):
+		if enum_name(d, "Kind", int(prop(d, "kind", 0))) == "RECOIL":
+			drawback_hp += int(prop(d, "amount", 0))
 	for s: Object in prop(card, "sockets", []):
 		var k: String = kind_name(s)
 		if k in REMOVED_KINDS:
@@ -141,18 +164,18 @@ func socket_specs(card: Object) -> Dictionary:
 			continue
 		match k:
 			"PIPS":
-				specs.append(_legacy_pips_spec(s))
+				specs.append(_waive(_legacy_pips_spec(s), s, card, drawback_hp))
 			"FORCE":
-				specs.append(_symbol_spec(s, "force"))
+				specs.append(_waive(_symbol_spec(s, "force"), s, card, drawback_hp))
 			"MOTION":
-				specs.append(_symbol_spec(s, "motion"))
+				specs.append(_waive(_symbol_spec(s, "motion"), s, card, drawback_hp))
 			"WARD":
-				specs.append(_symbol_spec(s, "ward"))
+				specs.append(_waive(_symbol_spec(s, "ward"), s, card, drawback_hp))
 			"SPRING":
-				specs.append(_symbol_spec(s, "spring"))
+				specs.append(_waive(_symbol_spec(s, "spring"), s, card, drawback_hp))
 			"ANY":
 				for sym: String in COMMONS:
-					var sp: Dictionary = _symbol_spec(s, sym)
+					var sp: Dictionary = _waive(_symbol_spec(s, sym), s, card, drawback_hp)
 					sp["label"] = "[Any] " + sym.capitalize()
 					specs.append(sp)
 			"RARE":
@@ -173,10 +196,27 @@ func socket_specs(card: Object) -> Dictionary:
 	return {"specs": specs, "skipped": skipped}
 
 
+## A socket that waives the card's drawbacks when filled: the Recoil it saves is valued as
+## HP not paid; any other drawback it waives is left to a person.
+func _waive(sp: Dictionary, s: Object, card: Object, drawback_hp: int) -> Dictionary:
+	if not bool(prop(s, "waives_drawbacks", false)):
+		return sp
+	var fl: Dictionary = sp["flat"]
+	if drawback_hp > 0:
+		fl["hp_cost"] = float(fl.get("hp_cost", 0.0)) + drawback_hp
+		if not "hp_cost" in sp["self_keys"]:
+			(sp["self_keys"] as Array).append("hp_cost")
+	for d: Object in prop(card, "drawbacks", []):
+		var dk: String = enum_name(d, "Kind", int(prop(d, "kind", 0)))
+		if dk != "RECOIL":
+			(sp["manual"] as Array).append("waives %s" % dk.capitalize())
+	return sp
+
+
 ## A blank spec for `symbol` with `label`.
 static func new_spec(symbol: String, label: String) -> Dictionary:
-	return {"label": label, "symbol": symbol, "min_force": 0, "open": false, "per_count": {}, "flat": {},
-		"self_keys": [], "spring_seconds": 0.0, "manual": []}
+	return {"label": label, "symbol": symbol, "min_force": 0, "open": false, "per_count": {}, "per_force": {},
+		"flat": {}, "self_keys": [], "spring_seconds": 0.0, "step": false, "manual": []}
 
 
 ## The rare slot's rider for `rare` (dice 1.1). `extra` adds a RARE socket's own effects.
@@ -203,7 +243,9 @@ func _symbol_spec(s: Object, symbol: String) -> Dictionary:
 		"force":
 			var dpf: int = int(prop(s, "damage_per_force", 0))
 			if dpf > 0:
-				pc["damage"] = dpf
+				(sp["per_force"] as Dictionary)["damage"] = dpf
+		"motion":
+			sp["step"] = bool(prop(s, "grants_step", false))
 		"ward":
 			var wpw: int = int(prop(s, "ward_per_ward", -1))
 			if wpw < 0:
@@ -223,14 +265,24 @@ func _symbol_spec(s: Object, symbol: String) -> Dictionary:
 	return sp
 
 
-## Pre-symbol PIPS socket: adding the face's value to damage reads as +1 damage per Force.
+## Pre-symbol PIPS socket. Adding the face's value to damage reads as +1 damage per Force;
+## `damage_per_force` is read as it stands. A Pips threshold is the Force of that Pips value
+## (pips 4+ is "[F] 2+"); the threshold's own bonus counts once.
 func _legacy_pips_spec(s: Object) -> Dictionary:
-	var sp: Dictionary = new_spec("force", "[F] (Pips)")
+	var min_pips: int = int(prop(s, "min_pips", 0))
+	var min_force: int = force_of_pips(min_pips)
+	var label: String = "[F] (Pips)"
+	if min_pips > 0:
+		label = "[F] %d+ (Pips %d+)" % [min_force, min_pips]
+	var sp: Dictionary = new_spec("force", label)
 	sp["open"] = bool(prop(s, "open", false))
-	if int(prop(s, "min_pips", 0)) > 0:
-		(sp["manual"] as Array).append("Pips threshold %d has no Force equivalent" % int(prop(s, "min_pips", 0)))
+	sp["min_force"] = min_force
+	var pf: Dictionary = sp["per_force"]
 	if bool(prop(s, "add_pips_to_damage", false)):
-		(sp["per_count"] as Dictionary)["damage"] = 1
+		pf["damage"] = 1
+	var dpf: int = int(prop(s, "damage_per_force", 0))
+	if dpf > 0:
+		pf["damage"] = int(pf.get("damage", 0)) + dpf
 	_add_bonuses(s, sp)
 	var fx: Dictionary = _effects_spec(s)
 	sp["flat"] = fx["flat"]
@@ -317,6 +369,12 @@ func card_value(spec: Dictionary, count: int, ctx: Dictionary, r: Dictionary) ->
 		if key == "ward" and "ward" in self_keys:
 			mult = 1.0 + float(model.get("allies_within_1", 0)) * float(spec.get("ward_allies", 0))
 		v += float(pc[key]) * steps * _rate(r, key) * mult
+	var pf: Dictionary = spec.get("per_force", {})
+	for key: String in pf:
+		var mult3: float = units if (key in PER_UNIT_KEYS and not key in self_keys) else 1.0
+		v += float(pf[key]) * count * _rate(r, key) * mult3
+	if symbol == "motion" and bool(spec.get("step", false)):
+		v += maxf(step_value(ctx.get("move", null), count, r), 0.0)
 	var fl: Dictionary = spec.get("flat", {})
 	for key: String in fl:
 		var mult2: float = units if (key in PER_UNIT_KEYS and not key in self_keys) else 1.0
@@ -332,7 +390,7 @@ func card_value(spec: Dictionary, count: int, ctx: Dictionary, r: Dictionary) ->
 		"hook":
 			v += 1.0 * _rate(r, "pull")
 		"fork":
-			v += ceilf(float(ctx["first_damage"]) / 2.0) * _rate(r, "damage")
+			v += maxf(ceilf(float(ctx["first_damage"]) / 2.0), float(model.get("fork_min_damage", 0))) * _rate(r, "damage")
 		"poppet":
 			v += float(model.get("stand_in_ward", 3)) * _rate(r, "ward")
 		"key":
@@ -488,6 +546,7 @@ func expected_margin(spec: Dictionary, ctx: Dictionary, dice_faces: Array) -> Di
 # --- Dice ------------------------------------------------------------------------------------
 
 ## Parses "force x2, hook x1" or "blank" into {"force": 2, "hook": 1} ({} for a Blank).
+## "none" is a face that lands and fits no socket ({"none": 1}).
 ## Returns null for a face that is not a symbol face (pre-symbol numbers, "star", "crack").
 static func parse_face(face: Variant) -> Variant:
 	if face is Dictionary:
@@ -499,6 +558,8 @@ static func parse_face(face: Variant) -> Variant:
 	var s: String = String(face).strip_edges()
 	if s == "blank":
 		return {}
+	if s == "none":
+		return {"none": 1}
 	var out: Dictionary = {}
 	for part: String in s.split(","):
 		var bits: PackedStringArray = part.strip_edges().split(" x")
@@ -511,20 +572,41 @@ static func parse_face(face: Variant) -> Variant:
 	return out
 
 
-## The non-Blank faces of a class's dice group, from the data when its dice hold symbol
-## faces, else from [fallback_groups]. Returns {"faces": Array, "source": String}.
+## One die face as symbol counts: a symbol face as it stands, or a pre-symbol token read
+## through [legacy_faces] and pips_force (a Pips value is that much Force). Null if unknown.
+func face_symbols(raw: Variant) -> Variant:
+	var f: Variant = parse_face(raw)
+	if f != null:
+		return f
+	var token: String = String(raw).strip_edges()
+	if token.is_valid_int():
+		var force: int = force_of_pips(token.to_int())
+		return {"force": force} if force > 0 else {}
+	if legacy_faces.has(token):
+		return parse_face(legacy_faces[token])
+	return null
+
+
+## The non-Blank faces of a class's dice group, read from its DiceGroupData and DiceData:
+## each face once per its weight. Falls back to [fallback_groups] only when the class has
+## no dice group or a die holds a face that cannot be read. Returns {"faces", "source"}.
 func class_faces(class_data: Object) -> Dictionary:
 	var faces: Array = []
 	var group: Object = prop(class_data, "class_dice", null)
 	var ok: bool = group != null
 	if group != null:
 		for die: Object in prop(group, "dice", []):
-			for raw: Variant in prop(die, "faces", []):
-				var f: Variant = parse_face(raw)
+			var raw_faces: Array = Array(prop(die, "faces", []))
+			var weights: Array = Array(prop(die, "face_weights", PackedInt32Array()))
+			for i: int in raw_faces.size():
+				var f: Variant = face_symbols(raw_faces[i])
 				if f == null:
 					ok = false
 					break
-				if not (f as Dictionary).is_empty():
+				if (f as Dictionary).is_empty():
+					continue
+				var w: int = int(weights[i]) if i < weights.size() else 1
+				for _n: int in maxi(w, 1):
 					faces.append(f)
 			if not ok:
 				break

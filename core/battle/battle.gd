@@ -176,6 +176,10 @@ class ActPlan:
 
 class PlayContext:
 	var damage_bonus: int = 0
+	## A filled socket waives the card's drawbacks.
+	var waive_drawbacks: bool = false
+	## Steps granted by filled sockets (SocketData.grants_step).
+	var steps: int = 0
 	var push_bonus: int = 0
 	var area_bonus: int = 0
 	var bells_bonus: int = 0
@@ -644,6 +648,8 @@ class MoveChoice:
 ## Everything a class Move would do, worked out without changing any state.
 class MovePlan:
 	var error: String = ""
+	## The Move is a Step granted by a card socket: no cooldown, no cost.
+	var step: bool = false
 	var fills: Array[Face] = []
 	var choice: MoveChoice
 	var cost: Face
@@ -822,6 +828,8 @@ func _ring_bell(t: int) -> void:
 	# 4. Ward is removed.
 	for u: Unit in units:
 		u.ward = 0
+		if u.hero != null:
+			u.hero.steps_ready = 0
 	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
 	_effects._summons_tend()
 	_effects._tick_statuses()

@@ -43,15 +43,19 @@ func test_every_menu_screen_loads() -> void:
 		assert_eq(app.top().name, "title", "back to title after %s" % id)
 
 
-## The fight has no skid-path overlay, so Settings must not offer the toggle.
-## The gameplay key stays so a later overlay can read the stored value.
-func test_skid_path_toggle_is_hidden() -> void:
+## Gameplay offers the skid-path overlay, on by default, and the checkbox stores the bool.
+func test_skid_path_toggle_is_shown() -> void:
 	var screen: MenuScreen = app.push(&"settings")
 	var texts: PackedStringArray = _check_button_texts(screen)
-	assert_false(texts.has("Show skid-path previews"), "skid-path toggle stays off the settings screen")
+	assert_true(texts.has("Show skid-path previews"), "skid-path toggle is on the settings screen")
 	assert_true(texts.has("Show drawback previews while aiming"), "the other gameplay toggles stay")
-	assert_true(app.settings.get_bool("gameplay", "skid_path_previews"), "the stored key stays, default on")
-	assert_true(app.settings.set_value("gameplay", "skid_path_previews", false), "the stored key still accepts a value")
+	var box: CheckButton = screen.find_child("SkidPathPreviews", true, false) as CheckButton
+	assert_not_null(box, "named checkbox")
+	assert_true(box.button_pressed, "default on")
+	assert_true(app.settings.get_bool("gameplay", "skid_path_previews"))
+	box.button_pressed = false
+	box.toggled.emit(false)
+	assert_false(app.settings.get_bool("gameplay", "skid_path_previews"), "the checkbox stores the bool")
 	await get_tree().process_frame
 
 

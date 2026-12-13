@@ -125,6 +125,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		if not g.is_ready():
 			g.remaining = maxi(ticks, 0) * GroupState.SCALE
 		battle._emit(battle.T.ANSWER, u.id, -1, ticks, card.id)
+		RelicEffects.on_answer(battle, u)
 
 ## Element a Star becomes in a generic [E] socket: the class's first attunement.
 func _default_element(u: Unit) -> StringName:

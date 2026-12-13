@@ -469,7 +469,7 @@ After every won fight each hero makes **one** pick on their own screen (menus, R
 
 - **Cards:** as core rules section 16.3 (1 of 3 from the unlocked pool, with the Party combo tag).
 - **Dice rewards** are either a Satchel die (as section 16.3) or a **face etching**: replace one face of one Satchel die for the rest of the night. The screen shows the die's faces before and after and its face odds.
-- **Relics** are small passive rules that last the rest of the night. A hero holds at most 3 relics; relics reset with the deck at the start of each night. Each relic's icon sits under the hero's HUD panel and lights when it triggers.
+- **Relics** are small passive rules that last the rest of the night. A hero holds at most 3 relics; relics reset with the deck at the start of each night.
 
 | Etching | Face removed | Face added | Allowed on |
 |---|---|---|---|
@@ -489,6 +489,8 @@ Night 1's relic pool (later nights add more through Renown unlocks):
 | **Chipped Teacup** | Nobody knows why this works. | The first Crack you roll each fight becomes a Star. | Dice |
 | **Lock Wedge** | A wooden wedge from the Tallow Lock gates. | Bumps you cause deal +1 damage to both units. | Pushes |
 | **Mess Tin** | Dented from a hundred shared suppers. | Duets you complete deal +3 instead of +2. Offered only in a party. | Co-op |
+
+The hero who holds the relic is the only one it changes. Salt Pouch adds its `amount` of Ward faces to that hero's Tray on each Answer; those faces expire with the Tray. Toll Coin grants its `amount` of Stars on a Turnabout, and that hero still gains at most `turnabout_max_per_bell` Turnabout Stars in one Bell. A Turnabout with no Stars left to give does not fire. Chipped Teacup turns the first `amount` Cracks that hero rolls each fight into Stars, including a Blank that this hero treats as a Crack. Those faces take no Backlash and grant no gauge. Lock Wedge adds its `amount` to a Bump that hero is credited for, once on each unit that Bump damages. A wall Bump damages only the mover. A stop at the canal edge is not a Bump, and neither is a skid. Mess Tin replaces `duet_bonus` with its `amount` on a Duet that hero completes (the second hit).
 
 | Relic data field | Meaning |
 |---|---|

@@ -564,6 +564,10 @@ func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName)
 	if blocker != null and blocker.summon != null and blocker.summon.bump_extra_damage > 0:
 		mover_dmg += blocker.summon.bump_extra_damage
 		extra.append(Battle.Share.new(blocker.owner_id, blocker.summon_card, blocker.summon.bump_extra_damage))
+	var bonus: int = 0
+	if cause == &"bump":
+		bonus = RelicEffects.bump_bonus(battle, credit)
+	mover_dmg += bonus
 	var mover_flock: StatusInstance = battle._movement._flock_instance(mover)
 	if mover_flock == null or not mover_flock.data.flock_no_bump:
 		battle._deal_damage(null, mover, mover_dmg, credit, false, cause, true, AUTO_CARD, extra)
@@ -571,9 +575,9 @@ func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName)
 		battle._movement._log_bump_avoided(mover, mover_dmg, mover_flock, cause)
 	var blocker_flock: StatusInstance = battle._movement._flock_instance(blocker)
 	if blocker != null and (blocker_flock == null or not blocker_flock.data.flock_no_bump):
-		battle._deal_damage(null, blocker, dmg, credit, false, cause)
+		battle._deal_damage(null, blocker, dmg + bonus, credit, false, cause)
 	elif blocker_flock != null and blocker_flock.data.flock_no_bump:
-		battle._movement._log_bump_avoided(blocker, dmg, blocker_flock, cause)
+		battle._movement._log_bump_avoided(blocker, dmg + bonus, blocker_flock, cause)
 	if blocker != null and blocker.summon != null and blocker.summon.bump_status != &"" and mover.on_board():
 		battle._apply_status(mover, battle.rules.status(blocker.summon.bump_status), maxi(blocker.bump_stacks, 1), battle.unit(blocker.owner_id), -1, blocker.summon_card)
 
@@ -754,7 +758,7 @@ func _pull(target: Unit, toward: Unit, n: int) -> void:
 
 ## Where pushing `target` `n` hexes along `dir` from `from` would leave it.
 ## Pure: the same _plan_push and _plan_skid the sim resolves with.
-func predict_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.ENEMY) -> PathForecast:
+func predict_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.ENEMY, credit: int = -1) -> PathForecast:
 	var f: PathForecast = battle._movement._blank_forecast(target, from, posmod(dir, 6), kind)
 	if target == null:
 		return f
@@ -768,7 +772,8 @@ func predict_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathFor
 	elif p.bump > 0:
 		blocker = p.blocker
 		var stop: Vector2i = f.landing() + HexCoord.DIRECTIONS[f.direction]
-		battle._movement._finish_bump(f, target, blocker, stop, p.bump * battle.rules.bump_damage_per_hex)
+		var bump_dmg: int = p.bump * battle.rules.bump_damage_per_hex + RelicEffects.bump_bonus(battle, credit)
+		battle._movement._finish_bump(f, target, blocker, stop, bump_dmg)
 	elif not p.path.is_empty() and battle.board.butter.has(p.path.back()) and battle._movement._skids_on_butter(target, true):
 		blocker = battle._movement._append_skid(f, target, f.direction, shift)
 	battle._movement._seal(f, target, blocker)

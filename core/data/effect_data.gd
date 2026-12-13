@@ -40,6 +40,7 @@ enum Kind {
 	GAUGE_ADD,         ## The target's gauge rises by `amount`.
 	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
 	SWAP_WITH_PLAYER,  ## The caster and the target trade hexes (and so their places in telegraphs).
+	ADD_WARD_FACE,     ## Add `amount` Ward faces to the target hero's Tray.
 }
 
 @export var kind: Kind = Kind.DAMAGE

@@ -53,7 +53,7 @@ A thin strip along the top edge of every screen in the block, for trainees and w
 |---|---|
 | Ring colour and name | who it is (art guide section 4.5 colours and shape marks) |
 | Class icon | their class |
-| Step pips | **B**, 2, 3, 4, **P**: filled for cleared scenarios, pulsing for the current one |
+| Step pips | One pip per beat of that class's Trial script (6 for every current script): filled for cleared beats, pulsing for the current one |
 | State | Training, Explaining (a pause card is up), Paused, Done, Watching *name*, Replaying, Disconnected |
 
 - The strip never shows timers, so nobody is rushed by a countdown on their friends.
@@ -164,7 +164,7 @@ A small brass plaque placed beside the highlight, never over it, and never over 
 
 ### 4.1 Template
 
-Every class has one **Trial**: five scenarios, solo, at Fathom 0, played in order.
+Every class has one **Trial**, solo, at Fathom 0: it follows the beats of that class's script in [Class Trials](trials/README.md) (six beats in every current script), played in order. The table below is the shared shape those beats build on.
 
 | Step | Scenario | Teaches | Play time |
 |---|---|---|---|

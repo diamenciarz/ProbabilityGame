@@ -11,7 +11,7 @@ Fights run in real time, so a player has no time to read card text mid-fight. Be
 - **Only once per class.** A player who has finished their class's trial skips it. Solo players never wait for anyone.
 - **One learning record.** Each profile stores which ideas it has shown it knows (`lessons_done`). A trial scenario and a Night 1 tide both write to it, so Night 1 shows no edge hint for an idea the trial already taught.
 - **Mastery badges.** Each class shows a badge on class select and on the player's row in the lobby, so a party can see at a glance who knows their class (section 6.3).
-- **Current rules.** Trials use the live rules: the Bell rings every 5 s, dice groups roll themselves whenever their cooldown ends, and no die has a Blank or Crack face.
+- **Current rules.** Trials use the live rules: the Bell rings every 5 s, dice groups roll themselves whenever their cooldown ends, and no die has a Blank or Crack face, except where a class trait uses Cracks (the Stoker, Underwriter and Half-Drowned have Crack-fed traits).
 
 ## 1. The parallel trial block
 

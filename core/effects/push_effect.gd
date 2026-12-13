@@ -29,7 +29,8 @@ func forecast(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx: Ba
 	var from: Vector2i = battle._movement.standing(target, shift)
 	var origin: Vector2i = ctx.lunge_to if ctx != null and ctx.lunge else battle._movement.standing(source, shift)
 	var dir: int = ctx.direction if ctx != null and ctx.direction >= 0 else HexCoord.direction_between(origin, from)
-	return battle._movement.predict_push(target, from, dir, n, shift, PathForecast.Source.CARD)
+	var credit: int = source.id if source != null else -1
+	return battle._movement.predict_push(target, from, dir, n, shift, PathForecast.Source.CARD, credit)
 
 
 func _knockdown(battle: Battle, e: EffectData, target: Unit, moved: int, credit: int) -> void:

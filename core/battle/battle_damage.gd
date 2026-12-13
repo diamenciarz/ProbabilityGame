@@ -96,9 +96,10 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		if battle._last_card_hit.has(target.id):
 			var last: Vector2i = battle._last_card_hit[target.id]
 			if last.x != source.id and battle.tick - last.y <= battle.rules.seconds_to_ticks(battle.rules.duet_window_seconds):
-				dmg += battle.rules.duet_bonus
-				base += battle.rules.duet_bonus
-				battle._emit(battle.T.DUET, source.id, target.id, battle.rules.duet_bonus)
+				var bonus: int = RelicEffects.duet_bonus(battle, source)
+				dmg += bonus
+				base += bonus
+				battle._emit(battle.T.DUET, source.id, target.id, bonus)
 		battle._last_card_hit[target.id] = Vector2i(source.id, battle.tick)
 	var spent: Array[StringName] = []
 	for inst: StatusInstance in target.statuses.values():
@@ -599,7 +600,5 @@ func _shell_hit(source: Unit, target: Unit, dmg: int, cause: StringName) -> int:
 
 func _turnabout() -> void:
 	for u: Unit in battle.heroes():
-		if u.active() and u.hero.turnabout_this_bell < battle.rules.turnabout_max_per_bell:
-			u.hero.turnabout_this_bell += 1
-			battle._emit(battle.T.TURNABOUT, -1, u.id, battle.rules.turnabout_stars)
-			battle._dice._add_stars(u, battle.rules.turnabout_stars)
+		if u.active():
+			RelicEffects.grant_turnabout(battle, u)

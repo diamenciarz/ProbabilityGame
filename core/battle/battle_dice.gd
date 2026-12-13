@@ -173,7 +173,11 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 			Face.Kind.BLANK:
 				battle._emit(battle.T.FACE_DISCARDED, u.id, -1, 0, &"blank")
 			Face.Kind.CRACK:
-				_crack(u, g, f)
+				if RelicEffects.spare_crack(u):
+					f.kind = Face.Kind.STAR
+					_add_face(u, f)
+				else:
+					_crack(u, g, f)
 			_:
 				_add_face(u, f)
 	var best: int = 0

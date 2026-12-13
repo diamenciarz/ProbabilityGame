@@ -157,6 +157,24 @@ func _roll_die(die: DiceData, element: StringName, loaded: bool) -> Face:
 	f.die_element = element
 	return f
 
+## Backlash from a card effect, capped per hero per Bell when `cap` is positive.
+func apply_capped_backlash(u: Unit, amount: int, cap: int) -> void:
+	if u.hero == null or amount <= 0:
+		return
+	var h: HeroState = u.hero
+	if h.backlash_bell != battle.bell_index:
+		h.backlash_bell = battle.bell_index
+		h.backlash_hp = 0
+	var room: int = amount
+	if cap > 0:
+		room = mini(amount, maxi(0, cap - h.backlash_hp))
+	if room <= 0:
+		return
+	h.backlash_hp += room
+	battle._emit(battle.T.BACKLASH, u.id, u.id, room, &"flip")
+	battle._deal_damage(u, u, room, -1, false, &"backlash")
+
+
 func _crack(u: Unit, g: GroupState, f: Face) -> void:
 	var gauge: GaugeData = u.hero.class_data.gauge
 	if gauge != null and gauge.per_crack > 0:

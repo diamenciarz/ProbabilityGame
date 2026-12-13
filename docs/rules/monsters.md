@@ -131,8 +131,8 @@ Not Canal-born. 24 HP (elite scaling), threat 6, move 1. Guard: Riposte at the B
 
 Canal-born, canal-bound, 90 HP at 1 player (elite and boss scaling), move 1 along the basin. Phases, adds and breaks are in [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell). Old Gloam never leaps. Its attacks:
 
-- **Clapper Swing:** aimed line of 3, 5, push 2. **Backswing:** the same line behind it, 4, push 2.
-- **Toll Ring:** marked ring of 6 within 4, placed to cover the most heroes, with a safe centre; 4 (5 in the Last Peal). **Hush:** the Toll Ring's centre hex alone, 6 (7 in the Last Peal).
+- **Clapper Swing:** aimed line of 3, 5, push 2. One swing strikes ceil(N/2) heroes (1, 1, 2, 2, 3, 3 for 1 to 6 heroes alive at the start of the fight), each on its own facing from the same hex, as one telegraph. **Backswing:** the same line behind it, 4, push 2. Backswing stays one line.
+- **Toll Ring:** marked concentric rings within 4, placed to cover the most heroes, with a safe centre; 4 (5 in the Last Peal). The ring count is 1, 2, 2, 3, 3, 4 for 1 to 6 heroes alive at the start of the fight. Ring 1 is the 6 hexes around the centre; each further ring is the next hex ring out. **Hush:** the Toll Ring's centre hex alone, 6 (7 in the Last Peal).
 - **Undertoll:** Slow **Dread** marked 7-hex flower centred on a hero within 4, 9. **Backwash:** ring of 12 around the Undertoll's centre, 3, push 1 outward.
 - **Clapper Snap:** Snap, adjacent hex, 6.
 

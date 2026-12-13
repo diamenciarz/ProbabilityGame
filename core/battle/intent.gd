@@ -16,6 +16,10 @@ var due_tick: int = -1
 var snap: bool = false
 ## AIMED: facing direction 0..5. MARKED: unused.
 var facing: int = 0
+## Further facings of the same aimed shape, from the same stand hex.
+var strike_facings: Array[int] = []
+## Redirect with no other monster: percent of monster damage dealt to the maker. 0 = off.
+var self_hit_percent: int = 0
 ## MARKED: fixed hexes.
 var marked_hexes: Array[Vector2i] = []
 var damage: int = 0
@@ -48,10 +52,28 @@ func dread() -> bool:
 func hexes(owner_hex: Vector2i) -> Array[Vector2i]:
 	if data.anchor == IntentData.Anchor.MARKED:
 		return marked_hexes.duplicate()
-	var out: Array[Vector2i] = []
-	for o: Vector2i in data.offsets:
-		out.append(owner_hex + HexCoord.rotate_v(o, facing))
-	return out
+	if self_hit_percent > 0:
+		var own: Array[Vector2i] = [owner_hex]
+		return own
+	if strike_facings.is_empty():
+		var out: Array[Vector2i] = []
+		for o: Vector2i in data.offsets:
+			out.append(owner_hex + HexCoord.rotate_v(o, facing))
+		return out
+	var seen: Dictionary = {}
+	var many: Array[Vector2i] = []
+	var faces: Array[int] = [facing]
+	for f: int in strike_facings:
+		if f != facing:
+			faces.append(f)
+	for f: int in faces:
+		for o: Vector2i in data.offsets:
+			var h: Vector2i = owner_hex + HexCoord.rotate_v(o, f)
+			if seen.has(h):
+				continue
+			seen[h] = true
+			many.append(h)
+	return many
 
 
 func speed_name() -> String:

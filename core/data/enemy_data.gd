@@ -35,6 +35,8 @@ extends Resource
 @export var start_status_stacks: PackedInt32Array = PackedInt32Array()
 ## Boss phases, in order. The first is the starting phase. Empty for other monsters.
 @export var phases: Array[BossPhaseData] = []
+## Party-size tables for rings, swings, toll spawns and add attention. Null for other monsters.
+@export var party_scale: PartyScaleData
 @export_multiline var codex_text: String = ""
 @export var keywords: PackedStringArray = PackedStringArray()
 

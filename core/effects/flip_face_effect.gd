@@ -20,6 +20,8 @@ func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, _ctx: Batt
 		var f: Face = pool[i]
 		var was_crack: bool = f.kind == Face.Kind.CRACK
 		battle._effects._flip(f)
+		if was_crack and e.backlash > 0 and source != null and source.hero != null:
+			battle._dice.apply_capped_backlash(source, e.backlash, e.backlash_cap_per_bell)
 		if was_crack and e.value > 0 and source != null:
 			battle._effects._collect_debt(source, e.value, e.radius)
 		battle._emit(battle.T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))

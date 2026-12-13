@@ -20,6 +20,9 @@ var ghost: bool = false
 var bleed_bells: int = 0
 var last_breath: bool = false
 var turnabout_this_bell: int = 0
+## Bell index of the last capped Backlash from a flip, and HP dealt that Bell.
+var backlash_bell: int = -1
+var backlash_hp: int = 0
 ## Corruption took hold: the hero cannot act until this intent uid resolves
 ## (-1 = free; 0 = declares at the next Bell).
 var held_by: int = -1

@@ -630,7 +630,25 @@ func _shell_hit(source: Unit, target: Unit, dmg: int, cause: StringName) -> int:
 	return dmg - absorbed
 
 
+## A monster hit another monster: every active hero gains `turnabout_stars`
+## Stars, clamped so a hero gains at most `turnabout_max_per_bell` Turnabout
+## Stars in one Bell.
 func _turnabout() -> void:
 	for u: Unit in battle.heroes():
-		if u.active():
-			RelicEffects.grant_turnabout(battle, u)
+		if u.active() and u.hero != null:
+			_grant_turnabout(u)
+
+
+func _grant_turnabout(hero: Unit) -> void:
+	var room: int = battle.rules.turnabout_max_per_bell - hero.hero.turnabout_this_bell
+	if room <= 0:
+		return
+	var grant: int = mini(battle.rules.turnabout_stars, room)
+	if grant <= 0:
+		return
+	hero.hero.turnabout_this_bell += grant
+	battle._emit(battle.T.TURNABOUT, -1, hero.id, grant)
+	var e: EffectData = EffectData.new()
+	e.kind = EffectData.Kind.ADD_STARS
+	e.amount = grant
+	EffectRegistry.apply(battle, e, hero, hero, null)

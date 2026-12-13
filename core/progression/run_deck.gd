@@ -36,6 +36,23 @@ static func _copy_group(g: DiceGroupData) -> DiceGroupData:
 	return copy
 
 
+## Replaces the hero's bags with `loadout`, in belt order: the first becomes the
+## Satchel, the rest follow it. Refused (and nothing changes) when the loadout
+## is empty, longer than 4 or holds a bag that is over the budget.
+func apply_loadout(loadout: Array[BagData]) -> bool:
+	if loadout.is_empty() or loadout.size() > CampaignSave.LOADOUT_MAX:
+		return false
+	var groups: Array[DiceGroupData] = []
+	for bag: BagData in loadout:
+		var g: DiceGroupData = bag.to_group()
+		if not BagPrice.legal(rules, g.dice, g.attunements):
+			return false
+		groups.append(g)
+	satchel = groups[0]
+	bags = groups.slice(1)
+	return true
+
+
 ## Every bag in belt order, first bag first.
 func bag_list() -> Array[DiceGroupData]:
 	var out: Array[DiceGroupData] = []

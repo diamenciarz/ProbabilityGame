@@ -6,8 +6,10 @@ extends RefCounted
 
 
 ## Null when `class_ids` is empty or longer than NetSession.MAX_PEERS. A class
-## id that is empty or unknown becomes the first registered class.
-static func build(class_ids: Array[StringName], rng_seed: int) -> Battle:
+## id that is empty or unknown becomes the first registered class. With a
+## campaign `save`, each hero carries the bags of their loadout (the starter
+## bag when they have none) instead of the class's own Satchel.
+static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null) -> Battle:
 	if class_ids.is_empty() or class_ids.size() > NetSession.MAX_PEERS:
 		return null
 	var registry: Array[ClassData] = FightRunner.class_registry()
@@ -19,7 +21,10 @@ static func build(class_ids: Array[StringName], rng_seed: int) -> Battle:
 	setup.rng_seed = rng_seed
 	setup.host_player_id = 0
 	for class_id: StringName in class_ids:
-		setup.add_hero(_find(registry, class_id), setup.heroes.size())
+		var kit: ClassData = _find(registry, class_id)
+		if save != null:
+			kit = save.kit_for(kit)
+		setup.add_hero(kit, setup.heroes.size())
 	return Battle.new(setup)
 
 

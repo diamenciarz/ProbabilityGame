@@ -14,12 +14,6 @@ func _run() -> CampaignRun:
 	return CampaignRun.start(_content(), SimRng.new(7))
 
 
-func _deck() -> RunDeck:
-	var rules := load(RULES_PATH) as RulesData
-	var hero := load(STOKER_PATH) as ClassData
-	return RunDeck.from_class(hero, rules)
-
-
 func _step(run: CampaignRun) -> void:
 	match run.phase:
 		CampaignRun.Phase.INTRO:
@@ -28,9 +22,6 @@ func _step(run: CampaignRun) -> void:
 			run.begin_from_map()
 		CampaignRun.Phase.TIDE:
 			run.on_tide_cleared()
-		CampaignRun.Phase.REWARD:
-			run.skip_reward()
-			run.finish_reward()
 		CampaignRun.Phase.APPROACH:
 			run.finish_approach()
 		CampaignRun.Phase.OUTRO:
@@ -69,14 +60,6 @@ func test_night1_data_is_resources() -> void:
 	assert_eq(night.tides.fallback(&"brinebloat"), &"spawnling")
 	assert_eq(night.tides.fallback(&"toll_taker"), &"drowned_citizen")
 	assert_eq(night.tides.fallback(&"old_gloam"), &"bell_jar_abbess")
-	assert_eq(night.rewards.bands.size(), 3)
-	assert_false(night.rewards.band_after(1).dice)
-	assert_true(night.rewards.band_after(2).dice)
-	assert_true(night.rewards.band_after(2).etchings)
-	assert_false(night.rewards.band_after(2).relics)
-	assert_true(night.rewards.band_after(3).relics)
-	assert_eq(night.rewards.relics.size(), 4)
-	assert_eq(night.rewards.etchings.size(), 5)
 	assert_eq(night.intro.panels.size(), 5)
 	assert_eq(night.outro.panels.size(), 3)
 	assert_eq(night.approach.panels.size(), 1)
@@ -97,49 +80,21 @@ func test_a_node_is_one_fight_of_waves() -> void:
 	assert_eq(enc.next_waves[0].enemies[0].id, &"drowned_citizen")
 	assert_eq(enc.enemies[0].id, &"spawnling")
 	run.on_tide_cleared()
-	assert_eq(run.phase, CampaignRun.Phase.REWARD, "both tides are one fight")
+	assert_eq(run.phase, CampaignRun.Phase.MAP, "both tides are one fight, and the next fight is up")
+	assert_eq(run.current_node().id, &"brewers_steps", "nothing is picked between fights")
 	assert_eq(run.fights_cleared, 1)
 	assert_eq(run.buildings_saved, 1)
 
 
-func test_reward_pick_is_applied() -> void:
+func test_a_won_fight_opens_the_next_with_no_pick() -> void:
 	var run := _run()
-	var deck := _deck()
-	_until(run, CampaignRun.Phase.REWARD, 1)
-	run.prepare_offers(deck, [])
-	assert_eq(run.pending_dice.size(), 0)
-	assert_eq(run.pending_etchings.size(), 0)
-	assert_eq(run.pending_relics.size(), 0)
-	run.skip_reward()
-	assert_eq(run.last_reward_id, &"skip")
-	run.finish_reward()
-	assert_eq(run.phase, CampaignRun.Phase.MAP)
+	_until(run, CampaignRun.Phase.MAP, 1)
 	assert_eq(run.current_node().id, &"brewers_steps")
-
-
-func test_etching_changes_a_satchel_face() -> void:
-	var run := _run()
-	var deck := _deck()
-	_until(run, CampaignRun.Phase.REWARD, 2)
-	var cog := load("res://data/dice/cog_d4.tres") as DiceData
-	run.prepare_offers(deck, [cog])
-	assert_gt(run.pending_etchings.size(), 0)
-	var before_0 := deck.satchel.dice[0].faces.duplicate()
-	var before_1 := deck.satchel.dice[1].faces.duplicate()
-	assert_true(run.apply_etching(run.pending_etchings[0], 0, deck))
-	var changed: bool = deck.satchel.dice[0].faces != before_0 or deck.satchel.dice[1].faces != before_1
-	assert_true(changed, "an etching rewrites a Satchel face")
-
-
-func test_class_ink_attunes_the_class_element() -> void:
-	var run := _run()
-	var deck := _deck()
-	var ink: EtchingData = run.content.night.rewards.etching(&"class_ink")
-	run.phase = CampaignRun.Phase.REWARD
-	run.pending_etchings.append(ink)
-	assert_true(run.apply_etching(ink, 0, deck))
-	assert_eq(deck.satchel.dice[0].faces[0], "X")
-	assert_eq(deck.satchel.attunements[0], &"steam")
+	assert_eq(run.begin_from_map(), CampaignRun.Phase.TIDE)
+	run.on_tide_cleared()
+	assert_eq(run.phase, CampaignRun.Phase.MAP)
+	assert_eq(run.current_node().id, &"tallow_lock")
+	assert_eq(run.fights_cleared, 2)
 
 
 func test_outro_is_reached_after_the_boss() -> void:
@@ -225,13 +180,6 @@ func test_exact_mix_keeps_authored_counts() -> void:
 	assert_true(enc.exact_mix)
 	assert_eq(_count(_battle(enc, 1), &"spawnling"), 4)
 	assert_eq(_count(_battle(enc, 2), &"spawnling"), 8)
-
-
-func _ids(run: CampaignRun) -> PackedStringArray:
-	var out := PackedStringArray()
-	for relic: RelicData in run.relic_candidates():
-		out.append(String(relic.id))
-	return out
 
 
 func _battle(enc: EncounterData, players: int) -> Battle:

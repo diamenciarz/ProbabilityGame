@@ -28,8 +28,8 @@ var facets: Dictionary = {}
 ## Lower-case text the search matches: name, rules text and keywords.
 var search_text: String = ""
 var unlock_hint: String = ""
-## How the entry unlocks: "always", "renown" or "sightings".
-var unlock_rule: StringName = &"renown"
+## How the entry unlocks: "always", "campaign" or "sightings".
+var unlock_rule: StringName = &"campaign"
 ## Sort keys.
 var sort_cooldown: float = 0.0
 var sort_class: String = ""

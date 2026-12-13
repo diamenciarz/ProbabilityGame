@@ -138,7 +138,7 @@ func state_of(key: String) -> UnlockState.State:
 	var e: CodexEntry = entries.get(key)
 	if e == null:
 		return UnlockState.State.LOCKED
-	if e.unlock_rule == &"always" or unlocks.renown_unlocks.has(key):
+	if e.unlock_rule == &"always" or unlocks.campaign_unlocks.has(key):
 		return UnlockState.State.KNOWN
 	if e.unlock_rule == &"sightings":
 		var n: int = unlocks.sightings_of(key)
@@ -387,8 +387,8 @@ func _is_starter_class(c: ClassData) -> bool:
 
 func _class_entry(c: ClassData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"class", &"classes", c.id, c.display_name, c)
-	e.unlock_rule = &"always" if _is_starter_class(c) else &"renown"
-	e.unlock_hint = "Unlocked with Renown"
+	e.unlock_rule = &"always" if _is_starter_class(c) else &"campaign"
+	e.unlock_hint = "Unlocked by clearing Nights"
 	var role: Variant = c.get(&"role")
 	e.summary = "Class" + (" · %s" % role if role is String and role != "" else "")
 	e.sort_class = c.display_name
@@ -441,8 +441,8 @@ func _card_entry(card: CardData) -> CodexEntry:
 	var group_name: String = GROUP_NAMES[card.group] if card.group < GROUP_NAMES.size() else "?"
 	e.summary = "%s · %s s cooldown" % [group_name, _num(card.cooldown_seconds)]
 	e.sort_cooldown = card.cooldown_seconds
-	e.unlock_rule = &"always" if _is_starter_class(owner) else &"renown"
-	e.unlock_hint = "Unlocked with %s Renown" % owner.display_name if owner != null else "Unlocked with Renown"
+	e.unlock_rule = &"always" if _is_starter_class(owner) else &"campaign"
+	e.unlock_hint = "Unlocked with %s" % owner.display_name if owner != null else "Unlocked by campaign progress"
 	if card.description != "":
 		e.rules.append(card.description)
 	var target_name: String = String(CardData.Target.keys()[card.target]).capitalize()
@@ -505,8 +505,8 @@ func _die_entry(d: DiceData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"die", &"dice", d.id, d.display_name, d)
 	e.icon = d.icon
 	e.summary = "Die · d%d" % d.face_count()
-	e.unlock_rule = &"always" if starters.base_dice.has(d.id) else &"renown"
-	e.unlock_hint = "Unlocked with Renown as a Satchel die"
+	e.unlock_rule = &"always" if starters.base_dice.has(d.id) else &"campaign"
+	e.unlock_hint = "Unlocked by campaign progress"
 	e.rules.append("Faces: " + " ".join(d.faces))
 	var odds: Dictionary = die_odds(d)
 	e.rules.append("Average pips %s · Essence %d%% · Star %d%% · Crack %d%%" % [_num(odds["pips"]), roundi(odds["essence"] * 100.0), roundi(odds["star"] * 100.0), roundi(odds["crack"] * 100.0)])
@@ -520,7 +520,7 @@ func _group_entry(g: DiceGroupData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"dice_group", &"dice", g.id, g.display_name, g)
 	e.summary = "Dice group · %s s cooldown" % _num(g.cooldown_seconds)
 	e.sort_cooldown = g.cooldown_seconds
-	e.unlock_rule = &"renown"
+	e.unlock_rule = &"campaign"
 	e.unlock_hint = "Unlocked with its class"
 	for c: ClassData in classes:
 		if c.class_dice == g or c.satchel_dice == g:
@@ -713,7 +713,7 @@ func _modifier_entry(m: ModifierData) -> CodexEntry:
 func _lore_entry(l: LoreData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"lore", &"lore", l.id, l.display_name, l)
 	e.icon = l.icon
-	e.unlock_rule = &"always" if l.always_known else &"renown"
+	e.unlock_rule = &"always" if l.always_known else &"campaign"
 	e.unlock_hint = l.unlock_hint if l.unlock_hint != "" else "Unlocked in the campaign"
 	e.summary = "Lore" + (" · %s" % l.place if l.place != "" else "")
 	e.lore = l.codex_text

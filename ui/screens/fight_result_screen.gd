@@ -1,7 +1,7 @@
 extends MenuScreen
 ## Win or lose screen after a fight: the outcome and the fight's stats
 ## (time, HP lost, cards played). A Standard fight goes back to the
-## menu; a fight in a night carries on to the reward pick (win) or the night
+## menu; a fight in a night carries on to the next fight (win) or the night
 ## summary (loss), with the same bookkeeping as the rest of the night.
 ##
 ## Args: stats (FightSession.stats()), quick (bool), class_name (String).
@@ -54,7 +54,7 @@ func build() -> void:
 		footer.add_child(cont)
 
 
-## Night totals the reward pick and night summary read.
+## Night totals the night summary reads.
 func _bookkeeping(stats: Dictionary) -> void:
 	var s: MenuSession = app.session
 	s.stats["Damage"] = int(s.stats.get("Damage", 0)) + int(stats.get("damage_dealt", 0))
@@ -71,7 +71,6 @@ func _bookkeeping(stats: Dictionary) -> void:
 	if won:
 		s.fight_number += 1
 		s.fights_won += 1
-		s.renown_earned += 10
 
 
 func _continue() -> void:
@@ -87,8 +86,7 @@ func _continue() -> void:
 			app.push(&"night_summary", {"won": false})
 		return
 	if won:
-		app.pop()
-		app.push(&"reward_pick")
+		app.return_to(&"deck_view")
 	else:
 		app.pop()
 		app.push(&"night_summary", {"won": false})
@@ -108,16 +106,14 @@ func _sync_campaign(run: CampaignRun) -> void:
 	s.fights_won = run.fights_cleared
 	s.fight_number = run.fights_cleared
 	s.buildings_saved = run.buildings_saved
-	s.renown_earned = run.fights_cleared * CampaignRun.RENOWN_PER_FIGHT
 
 
 func _after_campaign_win(next: CampaignRun.Phase) -> void:
 	if next == CampaignRun.Phase.TIDE:
 		app.pop()
 		return
-	if next == CampaignRun.Phase.REWARD:
-		app.pop()
-		app.push(&"reward_pick")
+	if next == CampaignRun.Phase.MAP:
+		app.return_to(&"tallow_map")
 		return
 	if next == CampaignRun.Phase.OUTRO:
 		app.pop()

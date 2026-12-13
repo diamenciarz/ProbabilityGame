@@ -210,7 +210,7 @@ Each symbol answers one design pillar ([vision](../vision.md)) and has one job n
 
 ## 8. Bag generation and rarity
 
-Every bag a cleared Night awards is generated: a hidden **score** is rolled, the score becomes a **value target**, and the generator builds a bag that lands on it. The score's class sets the bag's shape (how many Blanks, how long a cooldown); the rest of the value goes into its faces. The reference implementation is `tools/balance/dice/bag_gen.py`; `bag_rarity_sim.py` checks it ([balance](../balance.md#bag-rarity)). Every number below is in `BagGenData` ([data formats](../data-formats.md#baggendata)).
+Every bag a cleared Night awards is generated: a hidden **score** is rolled, the score becomes a **value target**, and the generator builds a bag that lands on it. The score's class sets the bag's shape (how many Blanks, how long a cooldown); the rest of the value goes into its faces. The reference implementation is `tools/balance/dice/bag_gen.py`; `bag_rarity_sim.py` checks it ([balance](../balance.md#bag-rarity)). These numbers are the generator's input.
 
 ### 8.1 Score and drift
 

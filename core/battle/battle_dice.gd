@@ -91,8 +91,7 @@ func _begin_bag_reload(u: Unit, g: GroupState) -> void:
 	var extra: int = g.remaining
 	var skip: bool = g.skip_reload
 	var dg: DiceGroupData = u.hero.dice_group_data(g.id)
-	var n: int = dg.dice.size() if dg != null else 1
-	var secs: float = BagPrice.reload_seconds(battle.rules, n)
+	var secs: float = dg.reload_seconds(battle.rules) if dg != null else BagPrice.reload_seconds(battle.rules, 1)
 	if u.hero.ghost:
 		secs *= float(battle.rules.ghost_satchel_cooldown_percent) / 100.0
 	if skip:
@@ -169,11 +168,7 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 			Face.Kind.BLANK:
 				battle._emit(battle.T.FACE_DISCARDED, u.id, -1, 0, &"blank")
 			Face.Kind.CRACK:
-				if RelicEffects.spare_crack(u):
-					f.kind = Face.Kind.STAR
-					_add_face(u, f)
-				else:
-					_crack(u, g, f)
+				_crack(u, g, f)
 			_:
 				_add_face(u, f)
 	var best: int = 0

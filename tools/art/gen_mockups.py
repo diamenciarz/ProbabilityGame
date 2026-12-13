@@ -202,7 +202,7 @@ def lobby() -> str:
 </div>
 <div class="abs panel" style="left:952px;top:190px;width:904px;height:520px">
   <h2>Difficulty <span class="dimtxt" style="font-family:Atkinson;font-size:18px">(host sets, everyone sees)</span></h2>
-  <div class="row" style="justify-content:space-between"><h3 style="margin:0">Fathom</h3><span class="dimtxt">Suggested 2 from average Renown · rewards ×1.30</span></div>
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">Fathom</h3><span class="dimtxt">Each level raises the odds of better bags</span></div>
   <div class="row" style="gap:8px;margin:10px 0 18px">{fathom}</div>
   <div class="row" style="align-items:flex-start;gap:40px">
     <div style="flex:1"><h3>Omens (harder)</h3>{check(True, "Restless Tide", note="+20%")}{check(False, "Iron Rain", note="+20%")}{check(False, "Choir at Dusk", note="+20%")}</div>
@@ -270,7 +270,7 @@ def class_select() -> str:
         cnt = f'<span class="badge" style="position:absolute;right:16px;top:14px">×{count}</span>' if count else ""
         lock = "" if unlocked else f'<img src="{I}/codex_lock.svg" style="position:absolute;left:16px;top:14px;width:30px">'
         label = name if unlocked else "???"
-        hint = "" if unlocked else '<div class="dimtxt" style="font-size:16px;text-align:center">Unlocks at 40 Renown</div>'
+        hint = "" if unlocked else '<div class="dimtxt" style="font-size:16px;text-align:center">Clear Night 2 to unlock</div>'
         pips = "".join(el(e, 24) for e in els) if unlocked else ""
         tiles += (f'<div class="{cls}" style="position:relative;width:236px;height:330px;{outline}display:flex;flex-direction:column;align-items:center;'
                   f'justify-content:space-between;padding:6px 0">{cnt}{lock}{silhouette(kind, fill)}'
@@ -300,7 +300,7 @@ def class_select() -> str:
     return page(body)
 
 
-# ------------------------------------------------------------------ deck view, reward pick, night summary
+# ------------------------------------------------------------------ deck view, night summary
 
 def card_row(name, cat, n, cd, dps, sel=False):
     style = "outline:3px solid #D9B98A;outline-offset:2px;" if sel else ""
@@ -340,38 +340,9 @@ def deck_view() -> str:
     return page(body)
 
 
-def reward_pick() -> str:
-    offers = [("arts", "Fish-Hook Throw", "Arts · 3.5 s", "avg cooldown −0.2 s", "Party combo: Salt Crust with Wren (Brine)", True),
-              ("rites", "Rising Dough", "Rites · 8.0 s", "avg cooldown +0.3 s", "", False),
-              ("calls", "Pot Golem", "Calls · 12.0 s", "avg cooldown +0.6 s", "", False)]
-    cards = ""
-    for cat, name, meta, delta, tag, sel in offers:
-        cls = "slot focus" if sel else "slot"
-        ol = "outline:3px solid #D9B98A;outline-offset:-10px;" if sel else ""
-        t = f'<div class="tip" style="margin-top:8px;font-size:17px">★ {tag}</div>' if tag else '<div style="height:52px"></div>'
-        cards += (f'<div class="{cls}" style="width:380px;height:560px;{ol};display:flex;flex-direction:column;align-items:center;padding:10px 0;position:relative">'
-                  f'<img src="{H}/card_frame_{cat}.svg" width="220"><h3 style="margin-top:10px">{name}</h3>'
-                  f'<div class="rules">{meta}</div><div class="dimtxt">{delta}</div>{t}</div>')
-    dice = "".join(
-        f'<div class="slot" style="width:400px;height:150px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">{n}</h3>'
-        f'<span class="dimtxt">{c}</span></div><div class="rules" style="font-size:18px">{o}</div></div>'
-        for n, c, o in (("Copper d8 (Brine)", "vs Cog d4", "Essence 25% · Crack 12.5% · 1.25 pips"), ("Brass d6 (Milk)", "vs Cog d4", "Essence 16.7% · Ward 16.7% · 1.0 pips")))
-    strip = "".join(f'<div class="row" style="gap:8px">{player_badge(n, 40)}<span class="dimtxt" style="font-size:17px">{t}</span></div>'
-                    for n, t in ((1, "choosing"), (2, "done"), (3, "done"), (4, "choosing"), (5, "done")))
-    body = header("Choose a reward", "After fight 2 of Night 3") + f"""
-<div class="abs row" style="left:64px;top:190px;gap:30px">{cards}</div>
-<div class="abs panel" style="left:1330px;top:190px;width:526px;height:560px">
-  <h2>Or a Satchel die</h2><div class="dimtxt" style="margin-bottom:12px">Swaps into your Satchel group, face odds against the current one</div>
-  <div class="col">{dice}</div></div>
-<div class="abs row" style="left:64px;top:790px;gap:30px">{strip}</div>
-<div class="abs row" style="right:64px;top:780px;gap:18px"><div class="btn" style="width:200px">Skip</div><div class="btn hover" style="width:300px">Take Fish-Hook Throw</div></div>
-""" + footer([("Arrows", "Browse"), ("Enter", "Take"), ("F1", "Codex entry")], "Each player picks on their own screen")
-    return page(body)
-
-
 def night_summary() -> str:
     stats = "".join(f'<div class="row" style="justify-content:space-between;margin:8px 0"><span>{a}</span><span style="font-weight:700">{b}</span></div>'
-                    for a, b in (("Fights won", "5 of 5"), ("Buildings saved", "11 of 13"), ("Renown earned", "+64")))
+                    for a, b in (("Fights won", "5 of 5"), ("Buildings saved", "11 of 13"), ("Bags for the pool", "+3")))
     party = "".join(f'<div class="row" style="justify-content:space-between;margin:6px 0"><span>{a}</span><span>{b}</span></div>'
                     for a, b in (("Damage", "2,914"), ("Answers", "38"), ("Turnabouts", "9"), ("Jackpots", "1")))
     unlocks = "".join(f'<div class="slot row" style="height:84px;margin-bottom:10px;gap:14px">{el(e, 34)}<div><b>{n}</b><div class="dimtxt">{k} · Codex link</div></div></div>'
@@ -705,7 +676,7 @@ def theme_states() -> str:
 MOCKUPS = {
     "theme_states": theme_states,
     "play_menu": play_menu, "lobby": lobby, "class_select": class_select,
-    "deck_view": deck_view, "reward_pick": reward_pick, "night_summary": night_summary,
+    "deck_view": deck_view, "night_summary": night_summary,
     "settings": settings, "credits": credits, "codex": codex, "fight_hud": hud, "pause_menu": pause,
 }
 

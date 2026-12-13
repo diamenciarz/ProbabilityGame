@@ -24,11 +24,6 @@ func after_fight(hero_rows: Array, rules: RulesData) -> void:
 	heal(rules.fight_heal_percent)
 
 
-## Patch Up: the reward pick's alternative to a card.
-func patch_up(rules: RulesData) -> void:
-	heal(rules.patch_up_heal_percent)
-
-
 ## Heals every known hero by `percent` of max HP, rounded up, capped at max.
 func heal(percent: int) -> void:
 	for id: int in _hp:

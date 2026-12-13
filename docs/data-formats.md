@@ -14,7 +14,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/symbols/` | `SymbolData` | The 9 face symbols, one file each, with their socket, basic use, card rule numbers and price. |
 | `data/dice/` | `DiceData` | Die types, every one a d6, including `plain`, the balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
-| `data/bags/` | `BagData` | Bags: the starter bag and bags written for the story. Bags a Night awards are generated (`BagGenData`) and saved in the campaign's pool. |
+| `data/bags/` | `BagData` | Bags: the starter bag and every other bag a cleared Night can award into the campaign's pool. |
 | `data/cards/` | `CardData` | Cards. |
 | `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its fixed class deck (core rules 16.3). |
 | `data/elements/` | `ElementData` | The 8 elements. |
@@ -26,7 +26,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/projectiles/` | `ProjectileData` | Projectiles fired by Shoot intents and launched by cards ([projectiles](rules/projectiles.md)). |
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
 | `data/arenas/` | `ArenaData` | Hex maps. |
-| `data/campaign/` | `NightData` and the resources it points at | A campaign night: its fight sequence, tide list and story sequences. |
+| `data/campaign/` | `NightData` and the resources it points at, and `nights.json` | A campaign night: its fight sequence, tide list and story sequences. `nights.json` lists the campaign's Nights. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
 | `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
@@ -112,27 +112,28 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 | --- | --- | --- |
 | `dice` | `Array[DiceData]` | Dice rolled together. |
 | `cooldown_seconds` | `float` | Group cooldown after a roll. Dice groups keep their own timers; cards do not share them. |
+| `own_cooldown` | `bool` | True for a pool bag (`BagData.to_group()` sets it): the bag reloads after `cooldown_seconds`. False for a class's own Satchel group, which reloads by `RulesData.bag_reload_seconds` and `bag_reload_multipliers`. `reload_seconds(rules)` gives the one that applies. |
 | `colour`, `pattern` | `StringName` | The class group's default look ([art guide 24](art-audio-guide.md#24-dice-bags)). |
 
 ## BagData
 
-`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). Bags made during a run live in the run's save, with the same fields. `BagData` is not in code yet; these field names are the ones to use.
+`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). `BagCatalog` (`core/campaign/bag_catalog.gd`) scans the directory by id, so a new `.tres` needs no code change. The starter bag is `starter` (two Cog dice, 3.7 s, score 1310) and never runs out; every other bag is in the pool only as many times as the campaign has been awarded it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `StringName` | Id. |
-| `name` | `String` | The player's name for the bag, asked for when the bag joins a loadout ([menus](ui/menus.md#naming-a-bag)); starts as a generated name. Shown wherever the bag appears. |
-| `dice` | `Array[DiceData]` | 1 to 3 dice, by reference. Generated bags carry their own tuned dice, stored inside the bag. |
+| `name` | `String` | The name shown wherever the bag appears. |
+| `dice` | `Array[DiceData]` | 1 to 3 dice, by reference. |
 | `cooldown_seconds` | `float` | The bag's cooldown, 2.5 to 9.0 s in 0.1 s steps (the starter bag, written by hand, has 3.7). It starts once every face of the bag is spent ([dice 4.1](rules/dice.md#41-rolling-blanks-and-reloading)). |
 | `score` | `int` | Hidden score ([dice 8.1](rules/dice.md#81-score-and-drift)). Never shown to players. Hand-made bags carry the score their value gives (the starter bag 1310). |
-| `rarity` | `StringName` | Visible class id: `hedge`, `tinkered`, `hexed`, `gilded`, `aetherbound` or `eldritch`. Set from `score` when the bag is made and stored, so a later change to the bands never re-classes a bag a player owns. |
+| `rarity` | `StringName` | Visible class id: `hedge`, `tinkered`, `hexed`, `gilded`, `aetherbound` or `eldritch`, the last class whose minimum score (`BagData.MIN_SCORES`: 0, 1400, 1650, 1850, 2050, 2400) the `score` reaches. Stored with the bag; `BagData.rarity_for_score()` gives the class for a score. |
 | `colour` | `StringName` | The bag's colour id (`soot`, `russet`, `ochre`, `mustard`, `moss`, `woad`, `prussian`, `mulberry`). The bag and all its dice are drawn in it. |
 | `pattern` | `StringName` | The bag's pattern id (`checks`, `stripes`, `chevrons`, `dots`, `waves`, `diamonds`, `crosshatch`, `scales`). The bag and all its dice carry it. |
-| `wear` | `int` | Cosmetic wear level, raised over a run. |
+| `wear` | `int` | Cosmetic wear level. |
 
-`RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `value(style)` returns the bag's useful symbols per second ([dice 3.1](rules/dice.md#31-value-model)), using `SymbolData.price` for the reference worths. When a bag joins a loadout, its `colour` and `pattern` start as the first look that differs in both parts from every other group the hero carries; in a fight, a group whose look an earlier group in the party has is drawn with a free pattern (art guide 24.1). `rarity` never changes the look: it picks the tag, the drawstring and the rivet count (art guide 24.7).
+`RulesData.extra_bag_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `BagData.problems()` lists every rule a bag breaks (1 to 3 dice, cooldown 2.5 to 9.0 s, known rarity, colour and pattern), and `BagPrice.legal` checks it against `RulesData.bag_budget`. `to_group()` gives the `DiceGroupData` a fight rolls. The pool and the loadouts are in the [campaign save](#campaign-save).
 
-### BagGenData
+## BagGenData
 
 `core/data/bag_gen_data.gd`, stored as `data/rules/bag_gen.tres`. Every number of bag generation ([dice section 8](rules/dice.md#8-bag-generation-and-rarity)). Not in code yet.
 
@@ -344,7 +345,30 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 | `TideData` | `tide_data.gd` | One wave of a node, at 1 player: `enemy_ids`, `counts`, `threat`, `max_bells`, `lesson`. `max_bells` is bells from the Bell that wave surfaces before the next wave is due; 0 means no cap. The node's tides become one fight: the first tide is the opening mix, and each later tide is a `WaveData` on `EncounterData.next_waves`. |
 | `StorySequenceData` | `story_sequence_data.gd` | Intro, approach or outro. `panels` are `StoryPanelData` (`picture`, `caption`). |
 
-`tallow_reach.tres` is the Night 1 chart. `night1_tides.tres` is the tide list. `night1.tres` ties them to `night1_intro.tres`, `night1_approach.tres` and `night1_outro.tres`. The bags a cleared Night awards follow [dice 8.7](rules/dice.md#87-the-bag-pool).
+`tallow_reach.tres` is the Night 1 chart. `night1_tides.tres` is the tide list. `night1.tres` ties them to `night1_intro.tres`, `night1_approach.tres` and `night1_outro.tres`. A Night has no reward resource: nothing is picked between fights.
+
+### Night list
+
+`data/campaign/nights.json`, read by `NightList` (`core/campaign/night_list.gd`), lists the campaign's Nights in order (the five Nights of [nights 2 to 5](campaign/nights-2-5.md)). Each entry has `number`, `name`, `boss`, `resource` (the path of the Night's `NightData`, or `""` for a Night that has none yet; such a Night opens a short story intro and the lobby) and `award_weights`, the weight of each rarity class among the bags a clear awards (the Night 1, 3 and 5 columns of [dice 8.5](rules/dice.md#85-rarity-classes), the others between them). Night 1 is always open; Night N opens when Night N-1 is cleared.
+
+### Campaign save
+
+`CampaignSave` (`core/campaign/campaign_save.gd`) is one saved campaign. A slot is `user://campaign_slot_N.json` for N from 1 to 3, written through a temporary file and a rename. The file is JSON:
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `format_version` | `int` | 1. A file with another value, or none, is unreadable. |
+| `clears` | `{night: count}` | Times each Night was cleared. A Night is cleared when its count is above 0. |
+| `best_fathom` | `{night: fathom}` | The highest Fathom a clear was played at. |
+| `pool` | `{bag id: count}` | The bags the party owns, never the starter bag. |
+| `loadouts` | `{class id: [bag id]}` | Each hero's bags in belt order, at most 4, on keys Q, W, E and R. |
+
+Loading never fails. A missing file is a new campaign, and a file that is not JSON, not a dictionary, has no supported `format_version` or has the wrong types is also a new campaign (`status` is `RECOVERED`, and the file is untouched until the next save). Inside a readable file, entries that name an unknown Night or bag are dropped, and the loadouts are cut to 4 bags and to what the pool holds, so a loaded campaign is always valid. A saved valid campaign loads back with the same `to_dict()`.
+
+A bag can be equipped as many times as the pool holds it, summed over every hero; the starter bag has no limit. `equip_problem()` says why a bag cannot go into a slot, `drop_in()` gives a hero the starter bag when they have no loadout, `release()` returns a hero's bags, and `return_bags()` returns every hero's at the end of a Night.
+
+`BagAwards` (`core/campaign/bag_awards.gd`) draws the bags a clear awards: one per hero, a rarity from the Night's `award_weights` with each Fathom level adding 10% weight per rarity step above Hedge, then a bag of that rarity from `data/bags/` (the nearest class with bags when that one has none). The awards come from the hand-written bags in the directory.
+
 
 ## Tests
 

@@ -39,6 +39,7 @@ enum Kind {
 	FLOOD,             ## Up to `amount` connected street hexes beside a canal, from the target hex, become canal for the card's Bells.
 	GAUGE_ADD,         ## The target's gauge rises by `amount`.
 	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
+	SWAP_WITH_PLAYER,  ## The caster and the target trade hexes (and so their places in telegraphs).
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -74,3 +75,11 @@ enum Kind {
 @export var bonus_vs_monsters: int = 0
 ## ROTATE_INTENTS: Stars the card's player gains if the rotated intent hits a monster.
 @export var reward_stars: int = 0
+## The effect applies only within `beat_seconds` after a Bell, or on the Bell tick.
+@export var on_beat_only: bool = false
+## Extra damage per Star in the caster's Tray when the effect resolves. 0 adds nothing.
+@export var per_star_damage: int = 0
+## Cap on Stars that `per_star_damage` counts. 0 counts every Star.
+@export var max_stars: int = 0
+## PUSH: keep the board direction from the play, including after the caster moves.
+@export var direction_from_play: bool = false

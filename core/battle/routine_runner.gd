@@ -755,15 +755,10 @@ func _capped(targets: Array[Unit]) -> Array[Unit]:
 	var live_lim: int = battle.rules.attention_live
 	var new_lim: int = battle.rules.attention_new_per_bell
 	for u: Unit in targets:
-		var live: int = 0
-		var fresh: int = 0
-		for it: Intent in battle.intents:
-			if not battle.hostile(it) or not battle.intent_hexes(it).has(u.hex):
-				continue
-			live += 1
-			if it.declared_bell == battle.bell_index:
-				fresh += 1
-		if live >= live_lim or fresh >= new_lim:
+		var load: Vector2i = battle._intents.attention_on(u)
+		load.x += battle._fuses.covering(u, false)
+		load.y += battle._fuses.covering(u, true)
+		if load.x >= live_lim or load.y >= new_lim:
 			out.append(u)
 	return out
 

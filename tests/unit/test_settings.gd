@@ -63,3 +63,39 @@ func test_bindings_serialise() -> void:
 	jb.button_index = JOY_BUTTON_Y
 	assert_eq((UiInput.deserialize(UiInput.serialize(jb)) as InputEventJoypadButton).button_index, JOY_BUTTON_Y)
 	UiInput.apply_bindings({})
+
+
+func test_duplicate_binding_is_reported_per_context() -> void:
+	UiInput.apply_bindings({})
+	var q: InputEventKey = InputEventKey.new()
+	q.physical_keycode = KEY_Q
+	assert_eq(UiInput.conflicts(&"dice_bag_2", q), [&"dice_bag_1"] as Array[StringName])
+	assert_true(UiInput.conflicts(&"dice_bag_1", q).is_empty(), "its own key is no clash")
+	var w: InputEventKey = InputEventKey.new()
+	w.physical_keycode = KEY_W
+	assert_true(UiInput.conflicts(&"ui_up", w).is_empty(), "WASD for menus does not clash with a bag key")
+	assert_eq(UiInput.conflicts(&"dice_bag_3", w), [&"dice_bag_2"] as Array[StringName])
+	var p: InputEventKey = InputEventKey.new()
+	p.physical_keycode = KEY_P
+	assert_eq(UiInput.conflicts(&"hand_slot_1", p), [&"pause_menu"] as Array[StringName])
+
+
+func test_rebound_keys_persist_across_a_restart() -> void:
+	UiInput.apply_bindings({})
+	var path: String = "user://test_rebind.cfg"
+	var s: GameSettings = GameSettings.new()
+	InputMap.action_erase_events(&"dice_bag_1")
+	var j: InputEventKey = InputEventKey.new()
+	j.physical_keycode = KEY_J
+	InputMap.action_add_event(&"dice_bag_1", j)
+	s.set_value("controls", "bindings", UiInput.current_bindings())
+	s.save(path)
+	UiInput.apply_bindings({})
+	assert_eq(UiInput.short_key(&"dice_bag_1"), "Q")
+	var loaded: GameSettings = GameSettings.new()
+	loaded.load_from(path)
+	UiInput.apply_bindings(loaded.get_value("controls", "bindings"))
+	assert_eq(UiInput.short_key(&"dice_bag_1"), "J")
+	assert_eq(UiInput.short_key(&"dice_bag_2"), "W", "others keep their defaults")
+	DirAccess.remove_absolute(path)
+	UiInput.apply_bindings({})

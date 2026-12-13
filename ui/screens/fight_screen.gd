@@ -194,11 +194,6 @@ func run_ticks(ticks: int) -> void:
 
 # --- Input --------------------------------------------------------------------
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion or event is InputEventMouseButton:
-		_pointer_inside = true
-
-
 func _gui_input(event: InputEvent) -> void:
 	if not _accepts_input():
 		return
@@ -252,8 +247,16 @@ func _window_focused() -> bool:
 	return DisplayServer.window_is_focused()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Read before the GUI, so a fight key never moves focus or presses a button
+## (W, A, S, D and Space are menu keys too).
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_pointer_inside = true
 	if not _accepts_input() or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed(&"ui_cancel") and mode != Mode.IDLE:
+		cancel()
+		get_viewport().set_input_as_handled()
 		return
 	var bags: Array[StringName] = session.hero().hero.bag_ids()
 	for i: int in mini(bags.size(), UiInput.DICE_HOTKEY_COUNT):
@@ -261,7 +264,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			press_roll(bags[i])
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed(&"roll_class_dice"):
+	if event.is_action_pressed(UiInput.CLASS_DICE_ACTION):
 		press_roll(ClassData.CLASS_DICE_GROUP)
 		get_viewport().set_input_as_handled()
 		return
@@ -371,10 +374,10 @@ func _set_mode(m: Mode) -> void:
 				what = "an empty hex"
 			elif t.pick == CardTargeting.Pick.DIRECTION:
 				what = "a direction"
-			hud.say("%s: pick %s. Right-click cancels." % [card.display_name, what])
+			hud.say("%s: pick %s. Right-click or Esc cancels." % [card.display_name, what])
 		Mode.MOVE:
 			var mo: MoveOption = session.battle.move_option(session.hero(), move_face)
-			hud.say("%s%s: pick a highlighted hex. Right-click cancels." % [mo.display_name, " (paid by the tapped face)" if move_face >= 0 else ""])
+			hud.say("%s%s: pick a highlighted hex. Right-click or Esc cancels." % [mo.display_name, " (paid by the tapped face)" if move_face >= 0 else ""])
 
 
 ## Sends `cmd` through the core's check. Returns true if it was submitted.

@@ -6,6 +6,7 @@ var tabs: TabContainer
 var _listening_action: StringName = &""
 var _listening_pad: bool = false
 var _listen_label: Label
+var _warn_label: Label
 var _bindings_box: VBoxContainer
 
 
@@ -80,9 +81,12 @@ func _controls(box: VBoxContainer) -> void:
 	_check(box, "Hold to confirm friendly-fire plays", "controls", "hold_to_confirm_friendly_fire")
 	var edge: CheckButton = _check(box, "Pan at the screen edge", "controls", "edge_pan")
 	edge.name = "EdgePan"
-	box.add_child(UiKit.dim("Select a binding, then press the new key or button. Hand slots default to 1 to 6; set controller chords for them here."))
+	box.add_child(UiKit.dim("Select a binding, then press the new key or button. Hand slots default to 1 to 9; set controller chords for them here."))
 	_listen_label = UiKit.label("")
 	box.add_child(_listen_label)
+	_warn_label = UiKit.label("")
+	_warn_label.name = "BindingWarning"
+	box.add_child(_warn_label)
 	_bindings_box = UiKit.vbox(4)
 	box.add_child(_bindings_box)
 	box.add_child(UiKit.button("Reset all bindings", func() -> void:
@@ -141,6 +145,12 @@ func rebind(action: StringName, event: InputEvent) -> void:
 		if old_pad == pad:
 			InputMap.action_erase_event(action, old)
 	var saved: InputEvent = UiInput.deserialize(UiInput.serialize(event))
+	var clashes: Array[StringName] = UiInput.conflicts(action, event)
+	if _warn_label != null:
+		var names: PackedStringArray = PackedStringArray()
+		for other: StringName in clashes:
+			names.append(str(UiInput.REBINDABLE[other]))
+		_warn_label.text = "Warning: %s is also bound to %s." % [UiInput.describe_event(event), ", ".join(names)] if not names.is_empty() else ""
 	if saved != null:
 		InputMap.action_add_event(action, saved)
 	app.save_settings()

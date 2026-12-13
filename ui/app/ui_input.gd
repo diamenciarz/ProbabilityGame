@@ -3,7 +3,9 @@ extends RefCounted
 ## Input actions for menus and fights (menus.md, Navigation), added in code so
 ## project.godot stays untouched. Arrows and WASD move focus, Enter or Space
 ## confirms, Esc goes back, Tab / Shift+Tab or LB / RB switch tabs, F1 or
-## Select opens the Codex, Start opens the pause menu.
+## Select opens the Codex, Start opens the pause menu. In a fight the keys
+## are the table's (docs/ui/hud.md): Space is the class dice, Q W E R bags 1
+## to 4 and 1 to 9 the hand slots. WASD moves focus in menus only.
 
 const TAB_NEXT: StringName = &"ui_tab_next"
 const TAB_PREV: StringName = &"ui_tab_prev"
@@ -22,13 +24,11 @@ const REBINDABLE: Dictionary = {
 	&"ui_tab_prev": "Previous tab",
 	&"open_codex": "Open Codex",
 	&"pause_menu": "Pause menu",
-	&"roll_class_dice": "Class dice",
-	&"roll_dice_1": "Bag 1",
-	&"roll_dice_2": "Bag 2",
-	&"roll_dice_3": "Bag 3",
-	&"roll_dice_4": "Bag 4",
-	&"roll_dice_5": "Bag 5",
-	&"roll_dice_6": "Bag 6",
+	&"dice_class": "Class dice",
+	&"dice_bag_1": "Bag 1",
+	&"dice_bag_2": "Bag 2",
+	&"dice_bag_3": "Bag 3",
+	&"dice_bag_4": "Bag 4",
 	&"step": "Move",
 	&"hand_slot_1": "Hand slot 1",
 	&"hand_slot_2": "Hand slot 2",
@@ -36,13 +36,23 @@ const REBINDABLE: Dictionary = {
 	&"hand_slot_4": "Hand slot 4",
 	&"hand_slot_5": "Hand slot 5",
 	&"hand_slot_6": "Hand slot 6",
+	&"hand_slot_7": "Hand slot 7",
+	&"hand_slot_8": "Hand slot 8",
+	&"hand_slot_9": "Hand slot 9",
 }
 
-## Bags, in belt order. Keys 1 to 6. Bags past the sixth stay on the table, with no default key.
-const DICE_HOTKEY_COUNT: int = 6
-const DICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
-## Hand slots. Number keys belong to the dice groups; cards use this row.
-const CARD_KEYS: Array[Key] = [KEY_Z, KEY_X, KEY_C, KEY_V, KEY_B, KEY_N]
+## Actions that work on the menu screens. Two of them may not share a key.
+const MENU_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_accept", &"ui_cancel", &"ui_tab_next", &"ui_tab_prev"]
+## Actions that work at the fight table, and nowhere else.
+const FIGHT_ACTIONS: Array[StringName] = [&"dice_class", &"dice_bag_1", &"dice_bag_2", &"dice_bag_3", &"dice_bag_4", &"step", &"hand_slot_1", &"hand_slot_2", &"hand_slot_3", &"hand_slot_4", &"hand_slot_5", &"hand_slot_6", &"hand_slot_7", &"hand_slot_8", &"hand_slot_9"]
+## The class dice.
+const CLASS_DICE_ACTION: StringName = &"dice_class"
+
+## Bags, in belt order: Q, W, E, R. Bags past the fourth stay on the table, with no default key.
+const DICE_HOTKEY_COUNT: int = 4
+const DICE_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E, KEY_R]
+## Hand slots, left to right: the number keys 1 to 9.
+const CARD_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
 
 static var _defaults: Dictionary = {}
 
@@ -62,7 +72,7 @@ static func setup() -> void:
 	_add_key(PAUSE_MENU, KEY_P)
 	_add_joy(PAUSE_MENU, JOY_BUTTON_START)
 	_add_key(&"step", KEY_SHIFT)
-	_add_key(&"roll_class_dice", KEY_Q)
+	_add_key(CLASS_DICE_ACTION, KEY_SPACE)
 	for i: int in DICE_HOTKEY_COUNT:
 		_add_key(dice_action(i), DICE_KEYS[i])
 	for i: int in CARD_KEYS.size():
@@ -159,9 +169,9 @@ static func deserialize(s: String) -> InputEvent:
 	return null
 
 
-## `roll_dice_1` is the first bag in belt order.
+## `dice_bag_1` is the first bag in belt order.
 static func dice_action(index: int) -> StringName:
-	return StringName("roll_dice_%d" % (index + 1))
+	return StringName("dice_bag_%d" % (index + 1))
 
 
 ## `hand_slot_1` is the leftmost card.
@@ -190,3 +200,41 @@ static func describe(action: StringName, pad: bool) -> String:
 		if is_pad == pad:
 			parts.append(ev.as_text().replace(" (Physical)", ""))
 	return " / ".join(parts) if not parts.is_empty() else "unbound"
+
+
+## The other actions that already use `event` in the same context as `action`
+## (menu, or fight table), so a rebind can warn. Pause and Codex clash with
+## every action. Events of another device type never clash.
+static func conflicts(action: StringName, event: InputEvent) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var want: String = serialize(event)
+	if want == "":
+		return out
+	for other: StringName in REBINDABLE:
+		if other == action or not _share_context(action, other):
+			continue
+		for ev: InputEvent in InputMap.action_get_events(other):
+			if serialize(ev) == want:
+				out.append(other)
+				break
+	return out
+
+
+static func _share_context(a: StringName, b: StringName) -> bool:
+	var ga: int = _context(a)
+	var gb: int = _context(b)
+	return ga == 0 or gb == 0 or ga == gb
+
+
+## 1 menu, 2 fight table, 0 both.
+static func _context(action: StringName) -> int:
+	if MENU_ACTIONS.has(action):
+		return 1
+	if FIGHT_ACTIONS.has(action):
+		return 2
+	return 0
+
+
+## Readable text for one event, such as "Q".
+static func describe_event(ev: InputEvent) -> String:
+	return ev.as_text().replace(" (Physical)", "")

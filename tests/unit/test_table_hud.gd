@@ -72,31 +72,72 @@ func test_tumble_does_not_change_rng_or_state() -> void:
 	assert_eq(hud.landed_tokens(&"satchel"), ev.detail.split(","))
 
 
-func test_number_keys_roll_bags_in_belt_order() -> void:
+func test_docs_keys_are_bound_by_default() -> void:
+	UiInput.apply_bindings({})
+	assert_eq(_bound_key(UiInput.CLASS_DICE_ACTION), KEY_SPACE)
+	var bag_keys: Array[Key] = [KEY_Q, KEY_W, KEY_E, KEY_R]
+	for i: int in bag_keys.size():
+		assert_eq(_bound_key(UiInput.dice_action(i)), bag_keys[i], "bag %d" % (i + 1))
+	for i: int in 9:
+		assert_eq(_bound_key(UiInput.hand_action(i)), (KEY_1 + i) as Key, "hand slot %d" % (i + 1))
+
+
+func test_keys_roll_bags_and_ignore_cooling_groups() -> void:
 	var app: MenuApp = Fixture.make_app()
 	add_child_autofree(app)
 	app.session.quick_fight = true
 	var cls: ClassData = load("res://data/classes/stoker.tres") as ClassData
 	var screen: FightScreen = app.push(&"fight", {"class_data": cls, "seed": 3}) as FightScreen
 	var hero: HeroState = screen.session.hero().hero
-	assert_eq(hero.bag_ids().size(), 1)
 	assert_eq(hero.bag_ids()[0], &"satchel")
-	assert_eq(_bound_key(UiInput.dice_action(0)), KEY_1)
-	assert_eq(_bound_key(UiInput.dice_action(5)), KEY_6)
-	assert_eq(_bound_key(UiInput.hand_action(0)), KEY_Z)
-	assert_eq(_bound_key(&"roll_class_dice"), KEY_Q)
-	_press_key(screen, KEY_1)
-	screen.run_ticks(1)
-	assert_false(hero.group(&"satchel").is_ready(), "key 1 rolls the first bag")
-	assert_true(hero.group(&"class_dice").is_ready(), "key 1 leaves the class dice")
-	assert_eq(BF.last_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).key, &"satchel")
 	_press_key(screen, KEY_Q)
 	screen.run_ticks(1)
-	assert_false(hero.group(&"class_dice").is_ready(), "Q rolls the class dice")
+	assert_false(hero.group(&"satchel").is_ready(), "Q rolls the first bag")
+	assert_true(hero.group(&"class_dice").is_ready(), "Q leaves the class dice")
 	var rolls: int = BF.events_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).size()
-	_press_key(screen, KEY_Z)
+	_press_key(screen, KEY_Q)
 	screen.run_ticks(1)
-	assert_eq(BF.events_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).size(), rolls, "a card key does not roll")
+	assert_eq(BF.events_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).size(), rolls, "a cooling bag ignores its key")
+	_press_key(screen, KEY_W)
+	screen.run_ticks(1)
+	assert_eq(BF.events_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).size(), rolls, "a bag the hero lacks does nothing")
+	_press_key(screen, KEY_SPACE)
+	screen.run_ticks(1)
+	assert_false(hero.group(&"class_dice").is_ready(), "Space rolls the class dice")
+	rolls = BF.events_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).size()
+	_press_key(screen, KEY_SPACE)
+	screen.run_ticks(1)
+	assert_eq(BF.events_of(screen.session.battle, BattleEvent.Type.DICE_ROLLED).size(), rolls, "cooling class dice ignore Space")
+
+
+func test_number_keys_select_cards_and_esc_cancels() -> void:
+	var app: MenuApp = Fixture.make_app()
+	add_child_autofree(app)
+	app.session.quick_fight = true
+	var cls: ClassData = load("res://data/classes/stoker.tres") as ClassData
+	var screen: FightScreen = app.push(&"fight", {"class_data": cls, "seed": 3}) as FightScreen
+	var u: Unit = screen.session.hero()
+	var aimed: int = -1
+	for i: int in u.hero.hand.slots.size():
+		var t: CardTargeting = screen.session.battle.card_targeting(u, i)
+		if t.card != null and t.reason.is_empty() and t.pick != CardTargeting.Pick.NONE:
+			aimed = i
+			break
+	if aimed < 0:
+		pending("no aimed card ready in the opening hand")
+		return
+	_press_key(screen, (KEY_1 + aimed) as Key)
+	assert_eq(screen.mode, FightScreen.Mode.CARD)
+	assert_eq(screen.selected_slot, aimed)
+	_press_key(screen, KEY_ESCAPE)
+	assert_eq(screen.mode, FightScreen.Mode.IDLE, "Esc cancels the aim")
+	var cooling: int = -1
+	for i: int in u.hero.hand.slots.size():
+		if screen.session.battle.card_targeting(u, i).reason == "cooldown":
+			cooling = i
+	if cooling >= 0:
+		_press_key(screen, (KEY_1 + cooling) as Key)
+		assert_eq(screen.mode, FightScreen.Mode.IDLE, "a cooling card ignores its key")
 
 
 func test_layout_has_no_overlaps_at_720p_or_1080p() -> void:
@@ -123,7 +164,7 @@ func _press_key(screen: FightScreen, key: Key) -> void:
 	ev.physical_keycode = key
 	ev.keycode = key
 	ev.pressed = true
-	screen._unhandled_input(ev)
+	screen._input(ev)
 
 
 func _bound_key(action: StringName) -> Key:

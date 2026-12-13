@@ -221,7 +221,7 @@ The spread is 8 s on paper. A class whose measured median drifts more than 30 s 
 
 ### 4.4 What each trial teaches
 
-Kits are in the [class overview](../classes/overview.md). Only the Stoker and the Kitchen Witch are unlocked at the start; every other class's trial appears in Play, Trials, and in the parallel block, once that class is unlocked.
+Kits are in the [class overview](../classes/overview.md). Six classes are open at the start and the other four join one per night ([campaign roster](../classes/overview.md#campaign-roster)); each class's trial appears in Play, Trials, and in the parallel block, once that class is unlocked.
 
 | Class | Basics card | 2 | 3 | 4 | Proving Silver goal |
 |---|---|---|---|---|---|

@@ -125,7 +125,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Hand:** 4 slots. Why: two hands and a shovel; short, brutal cards come back fast.
 - **Keepsakes:** Shovel (Arts) and Blow the Valve (Calls). Why: Boiler management needs a guaranteed hit and a guaranteed release valve, or the Stoker cooks the party.
 - **Active, Shovel** (Arts, 5 s): 2 damage to an adjacent unit and push 1. [P] adds pips. [E:Steam]: +2 Pressure. **Enrage.**
-- **Passive, Banked Coals** (Rites, 10 s, lasts 3 Bells): take 1 less damage from every hit; every hit adds 1 extra to the Boiler. [E:Rust]: anything that damages you gains Corroded 1.
+- **Passive, Banked Coals** (Rites, 10 s, lasts 3 Bells): you take 1 less from each hit that is not your own (Overheat, Recoil and Backlash are not reduced). Another hero within 1 hex takes 1 less from each such hit, and you take that 1 instead. Ward on you can absorb it, and your own reduction does not apply to it. Every hit you take adds 1 extra to the Boiler, and each HP that hit costs you adds 1 more. [E:Rust]: anything that damages you gains Corroded 1. The nearest living hero who has Banked Coals guards; the lowest id wins a tie. A downed hero does not guard. Summons are not guarded.
 - **Combo, Blow the Valve** (Calls, 8 s). Needs Boiler 4+. Deal damage equal to the Boiler to every adjacent unit and push them 1; Boiler to 0. [E:Steam]: everything hit gains 2 Pressure. **Recoil 1** (it feeds the next Boiler).
 - **Fuse card in the pool:**
   - **Hot Coal in the Pocket** (Fuse 3, Carried; 6 s Arts): drop a live coal in your coat; in 3 s it bursts: 2 damage and +1 Pressure to every unit within 1 of you, you included (your share feeds the Boiler). Open [P] 4+: +2 damage. Light it, Steam Dash into the pack, and hope nothing shoves you out before it goes.
@@ -138,7 +138,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** defender. **Elements:** Cheese, Brine. **HP:** 24.
 - **Dice:** Cellar, Copper d8 (Cheese) × 2 + Brass d6 (Brine), 5 s.
 - **Trait, Heavy:** you cannot be pushed or pulled.
-- **Move, Ride the Wheel** (4 s; the wheel loses 3 HP): step onto an adjacent wheel and ride it until it strikes something (up to 6 hexes); the struck unit takes half Bowl damage and is Curdled. With no wheel: 1 hex and Jam 2. [M]: +2 hexes.
+- **Move, Ride the Wheel** (4 s; the wheel loses 3 HP): step onto an adjacent wheel and ride it until it strikes something (up to 6 hexes); the struck unit takes half Bowl damage and is Curdled. When no adjacent wheel can roll at least 1 hex: 1 hex and Jam 2. [M]: +2 hexes.
 - **Hand:** 5 slots. Why: wheels and Rind take time to age, so the cellar keeps a few in reserve.
 - **Keepsake:** Roll Out a Wheel (Calls). Why: Bowl and the class's cover game need a wheel to exist.
 - **Summon, Roll Out a Wheel** (Calls, 8 s): place a cheese wheel object (8 HP, max 2, stays until destroyed) on an adjacent hex; it lands for 2 damage to adjacent monsters, then blocks movement and lines. [E:Cheese]: 12 HP.

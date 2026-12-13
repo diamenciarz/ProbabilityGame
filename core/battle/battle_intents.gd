@@ -430,20 +430,14 @@ func _blocks_own_move(u: Unit) -> bool:
 	return false
 
 
-## Grip (core rules 6.4): a strike (a card aimed at a unit, a line or an
-## area: not a summon, terrain or a card on yourself) that `u` plays while
-## standing in Dread intents lets every one of them grip `u`.
+## Grip (core rules 6.4): any card `u` plays while standing in Dread intents
+## lets every one of them grip `u`. Summons, Rites and cards on yourself
+## grip the same way a strike does.
 func grip(u: Unit, card: CardData) -> void:
-	if not battle.rules.dread_grips or not strikes(card):
+	if not battle.rules.dread_grips or card == null:
 		return
 	for it: Intent in dread_on(u):
 		it.gripped[u.id] = true
-
-
-## True for a card that grips (core rules 6.4): aimed at a unit, a line or
-## an area around the player.
-static func strikes(card: CardData) -> bool:
-	return card.summon == null and card.target in [CardData.Target.UNIT, CardData.Target.LINE, CardData.Target.RADIUS, CardData.Target.ADJACENT]
 
 
 ## Grip (core rules 6.4): true while a Dread intent that gripped `u` still

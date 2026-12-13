@@ -21,7 +21,7 @@ Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, r
 
 | Class | F0 batch win | F0 clear (s, won) | F0 HP lost | F0 cards/s | F1 batch win | F1 asap win | Gap | F1 clear (s, won) | F1 HP lost | F1 cards/s |
 |---|---|---|---|---|---|---|---|---|---|---|
-| affineur | 84% (4 timeouts) | 68 | 12.7 | 0.34 | 94% | 96% | -2 | 75 | 13.4 | 0.43 |
+| affineur | 96% | 69 | 6.1 | 0.43 | 94% | 96% | -2 | 75 | 13.4 | 0.43 |
 | bellringer | 100% | 66 | 2.3 | 0.58 | 100% | 100% | +0 | 65 | 3.1 | 0.56 |
 | kitchen witch | 100% | 73 | 4.9 | 0.33 | 100% | 100% | +0 | 73 | 6.1 | 0.34 |
 | lamplighter | 100% | 74 | 13.9 | 0.34 | 84% | 82% | +2 | 71 | 18.5 | 0.36 |
@@ -32,7 +32,7 @@ Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, r
 | the half drowned | 100% | 64 | 23.7 | 0.31 | 100% | 98% | +2 | 64 | 28.6 | 0.32 |
 | underwriter | 92% | 84 | 19.7 | 0.45 | 90% | 76% | +14 | 83 | 19.3 | 0.47 |
 
-All classes together: F0 batch 96% wins, F1 batch 94%, F1 asap 87%. Mean pacing gap 7.4 points. No F1 fight times out; the only timeouts are 4 of 50 solo F0 Affineur fights, which end at 300 s with 11 or 12 of 13 monsters killed.
+All classes together: F0 batch 96% wins, F1 batch 94%, F1 asap 87%. Mean pacing gap 7.4 points. No F1 fight times out. Solo F0 Affineur does not time out (0 of 50; 48 wins and 2 losses).
 
 ## 4 and 6 players
 
@@ -101,10 +101,10 @@ Current Brinebloat swarm on main, which breaks the cap:
 ## Reading it
 
 - **Solo is too easy for most classes.** At Fathom 1, Bellringer, Kitchen Witch, Lockkeeper, Stoker and Half-Drowned win 100%, and every class is at 84% or more, so eight classes sit above the 80% ceiling and none is below 55%.
-- **Pacing barely matters for most classes.** The mean batch−asap gap is 7.4 points against 10-15. Bellringer, Kitchen Witch, Lamplighter, Stoker and Half-Drowned have gaps of 0-2, and Affineur and Scrap Shepherd do better under asap (-2, -4). Only Notary (+48), Underwriter (+14) and Lockkeeper (+12) show a clear gap. Grip punishes strikes, but summoners and support-heavy heroes lose little by spamming.
+- **Pacing barely matters for most classes.** The mean batch−asap gap is 7.4 points against 10-15. Bellringer, Kitchen Witch, Lamplighter, Stoker and Half-Drowned have gaps of 0-2, and Affineur and Scrap Shepherd do better under asap (-2, -4). Only Notary (+48), Underwriter (+14) and Lockkeeper (+12) show a clear gap. Grip holds any card played inside a Dread telegraph. Summoners and support-heavy heroes lose little by spamming.
 - **Too safe and too slow to act.** Solo HP lost is under 15 for Affineur, Bellringer, Kitchen Witch, Lamplighter (F0), Lockkeeper and Stoker. Cards/s is 0.26-0.65 solo and about 0.3 per hero in parties, against 0.7-0.9.
 - **Clear times.** Solo F0 clears run 64-97 s against 55-65 s; Lockkeeper (97 s) and Underwriter (84 s) are the slowest. 4-player means are inside 70-95 s, but two F0 windows clear in 68 s and the Lamplighter and Half-Drowned windows at F1 take 97 and 99 s. 6-player parties average 96 s.
-- **Timeouts.** Solo F0 Affineur times out in 4 of 50 fights with one or two monsters left.
+- **Timeouts.** Solo F0 Affineur does not time out (0 of 50).
 
 ## Old Gloam's Gloam Bell
 
@@ -134,9 +134,11 @@ The encounter tables above do not include the Gloam Bell (core rules section 2.3
 | Let It In | 2.25 heal | useful |
 | Early Bell | Bell pulled forward on 86% of plays, 1.32 s per play | useful |
 | Flocking | 2.73 Bump damage avoided | useful |
-| Banked Coals | 0.85 damage prevented | being reworked |
+| Banked Coals | 1 less on a hit that is not the holder's; a hero within 1 hex takes that 1 and the Stoker takes it | ally guard |
 | Keen Eye | +0.60 damage | useful |
 | Change Ringing | 7.82 s cooldown refunded | useful |
+
+Banked Coals is the ally-guard rite: 1 less from each hit that is not the holder's, and a hero within 1 hex takes that 1 while the Stoker takes it. Its row is that rule.
 
 ## Open issues
 
@@ -144,7 +146,6 @@ The encounter tables above do not include the Gloam Bell (core rules section 2.3
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
 3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
 4. **Cards/s** is far below 0.7-0.9 for every class.
-5. **Solo F0 Affineur timeouts:** 4 of 50.
 
 ## Dice bags
 

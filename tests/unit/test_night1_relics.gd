@@ -108,11 +108,13 @@ func test_lock_wedge_adds_one_damage_to_both_units_in_a_bump() -> void:
 	var card := BF.card(&"shove", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [push])
 	var plain: Battle = _bump(BF.make([BF.hero_class([card])]))
 	var held: Battle = _bump(_hold([BF.hero_class([card])], &"lock_wedge"))
-	var base: int = plain.rules.bump_damage_per_hex
-	assert_eq(plain.units[1].hp, 30 - base)
-	assert_eq(plain.units[2].hp, 30 - base)
-	assert_eq(held.units[1].hp, 30 - base - relic.amount)
-	assert_eq(held.units[2].hp, 30 - base - relic.amount)
+	# The second monster aims through the shoved hex, so the push is 2.
+	# A push stopped on the first hex bumps for the whole push. Lock Wedge adds its 1.
+	var bumped: int = plain.rules.bump_damage_per_hex * (push.amount + plain.rules.answer_main_bonus)
+	assert_eq(plain.units[1].hp, 30 - bumped)
+	assert_eq(plain.units[2].hp, 30 - bumped)
+	assert_eq(held.units[1].hp, 30 - bumped - relic.amount)
+	assert_eq(held.units[2].hp, 30 - bumped - relic.amount)
 
 
 func _bump(b: Battle) -> Battle:

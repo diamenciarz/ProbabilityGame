@@ -6,7 +6,7 @@ func kind() -> EffectData.Kind:
 	return EffectData.Kind.PUSH
 
 func _spec(e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext) -> Vector2i:
-	var n: int = e.amount + (ctx.push_bonus if ctx != null else 0)
+	var n: int = e.amount + (ctx.push_bonus if ctx != null else 0) + (ctx.main_bonus(EffectData.Kind.PUSH) if ctx != null else 0)
 	var dir: int = ctx.direction if ctx != null and ctx.direction >= 0 else HexCoord.direction_between(source.hex, target.hex)
 	return Vector2i(n, dir)
 
@@ -23,7 +23,7 @@ func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx: Battl
 func forecast(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext, shift: PathForecast.Shift = null) -> PathForecast:
 	if source == null or target == null or not target.on_board():
 		return null
-	var n: int = e.amount + (ctx.push_bonus if ctx != null else 0)
+	var n: int = e.amount + (ctx.push_bonus if ctx != null else 0) + (ctx.main_bonus(EffectData.Kind.PUSH) if ctx != null else 0)
 	if n <= 0:
 		return null
 	var from: Vector2i = battle._movement.standing(target, shift)

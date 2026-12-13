@@ -53,6 +53,116 @@ func test_banked_coals_logs_damage_prevented() -> void:
 	assert_true(ev.dealt_bonus.is_empty())
 
 
+func test_banked_coals_does_not_reduce_self_damage() -> void:
+	var b: Battle = _battle([_card("banked_coals")])
+	var u: Unit = b.heroes()[0]
+	_play(b, u, &"banked_coals")
+	var hp: int = u.hp
+	b._deal_damage(u, u, 5, u.id, false, &"overheat")
+	assert_eq(u.hp, hp - 5, "Overheat is not reduced")
+	b._deal_damage(null, u, 3, -1, false, &"recoil")
+	assert_eq(u.hp, hp - 8, "Recoil is not reduced")
+
+
+func _guard_battle() -> Battle:
+	var coals: CardData = _card("banked_coals")
+	var stoker: ClassData = BF.hero_class([coals], [], 0, null, 32)
+	var gauge: GaugeData = GaugeData.new()
+	gauge.id = &"boiler"
+	gauge.per_damage_taken = 1
+	stoker.gauge = gauge
+	var ally_cls: ClassData = BF.hero_class([], [], 1, null, 20)
+	var b: Battle = BF.make([stoker, ally_cls], 1, BF.arena(6))
+	# A monster keeps the fight from ending before the rite is played.
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	return b
+
+
+func test_banked_coals_guards_an_adjacent_hero() -> void:
+	var b: Battle = _guard_battle()
+	var u: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	b.board.place(ally, Vector2i(1, 0))
+	_play(b, u, &"banked_coals")
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	var ally_hp: int = ally.hp
+	var own_hp: int = u.hp
+	b._deal_damage(m, ally, 5, m.id, false, &"hit")
+	assert_eq(ally.hp, ally_hp - 4, "the ally takes 1 less")
+	assert_eq(u.hp, own_hp - 1, "the Stoker takes that 1")
+	assert_eq(u.hero.gauge, 2, "1 per HP lost and 1 extra per hit")
+	var ev: BattleEvent = _hit(b, ally)
+	assert_eq(ev.prevented.size(), 1)
+	assert_eq(ev.prevented[0]["card"], "banked_coals")
+	assert_eq(ev.prevented[0]["hero"], u.id)
+	assert_eq(ev.prevented[0]["amount"], 1)
+
+
+func test_banked_coals_does_not_guard_at_range_2() -> void:
+	var b: Battle = _guard_battle()
+	var u: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	b.board.place(ally, Vector2i(2, 0))
+	_play(b, u, &"banked_coals")
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
+	var ally_hp: int = ally.hp
+	var own_hp: int = u.hp
+	b._deal_damage(m, ally, 5, m.id, false, &"hit")
+	assert_eq(ally.hp, ally_hp - 5)
+	assert_eq(u.hp, own_hp)
+
+
+func test_banked_coals_downed_does_not_guard() -> void:
+	var b: Battle = _guard_battle()
+	var u: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	b.board.place(ally, Vector2i(1, 0))
+	_play(b, u, &"banked_coals")
+	u.hero.downed = true
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	var ally_hp: int = ally.hp
+	var own_hp: int = u.hp
+	b._deal_damage(m, ally, 5, m.id, false, &"hit")
+	assert_eq(ally.hp, ally_hp - 5)
+	assert_eq(u.hp, own_hp)
+
+
+func test_banked_coals_ward_absorbs_the_redirect() -> void:
+	var b: Battle = _guard_battle()
+	var u: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	b.board.place(ally, Vector2i(1, 0))
+	_play(b, u, &"banked_coals")
+	u.ward = 2
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	var own_hp: int = u.hp
+	b._deal_damage(m, ally, 5, m.id, false, &"hit")
+	assert_eq(u.hp, own_hp, "Ward absorbs the redirected 1")
+	assert_eq(u.ward, 1)
+	assert_eq(u.hero.gauge, 1, "the extra Boiler still ticks on a hit that dealt no HP")
+
+
+func test_banked_coals_rust_corrodes_the_attacker() -> void:
+	var b: Battle = _guard_battle()
+	var u: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	b.board.place(ally, Vector2i(1, 0))
+	var face: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"rust")
+	var cmd: BattleCommand = BattleCommand.play(0, u.id, &"banked_coals", u.id)
+	cmd.face_uids = PackedInt32Array([face.uid])
+	for i: int in u.hero.hand.slots.size():
+		var k: CardData = u.hero.hand.keepsake_of[i]
+		if k != null and k.id == &"banked_coals":
+			u.hero.hand.clocks[i].reset(b.tick)
+			u.hero.hand.fill(i, b.rng)
+	BF.act(b, cmd)
+	assert_true(u.has_status(&"banked_coals_rust"))
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	b._deal_damage(m, ally, 5, m.id, false, &"hit")
+	assert_true(m.has_status(&"corroded"), "the redirected hit still rusts the attacker")
+
+
 func test_keen_eye_bonus_is_its_own_field() -> void:
 	var b: Battle = _battle([_card("keen_eye"), BF.strike(&"strike", 2)])
 	var u: Unit = b.heroes()[0]

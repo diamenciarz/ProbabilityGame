@@ -34,7 +34,7 @@ The full input flow is in [core rules section 5.5](core-rules.md#55-sockets-dice
 
 - A face goes into **one socket** that reads one of its symbols, and that socket reads only its own symbol: Force in [F], Motion in [M], Ward in [W], Spring in [S]. A card with two [F] sockets adds both faces' Force.
 - An **[Any]** socket takes any face. The card says what each symbol gives in it, as in "[Any]: +2 damage per Force, +1 range per Motion, 2 Ward per Ward, 2 s less lock per Spring".
-- **Rare faces.** Every card has one **rare slot** that takes any face with a rare symbol. In the rare slot only the rare symbol counts. A rare face in a socket that reads its common symbol counts both. A card applies each rare symbol once, unless a welded face carries it twice.
+- **Rare faces.** Every card has one **rare slot** that takes any face with a rare symbol. In the rare slot only the rare symbol counts. A Hook, Poppet or Skeleton Key there gives the card its rider and also does its basic use (Haul, Stand-in or Pick) as the card resolves; a Fork gives its rider. A rare face in a socket that reads its common symbol counts both. A card applies each rare symbol once, unless a welded face carries it twice.
 - "[F] 2+" needs one face with 2 or more Force. Two `force x1` faces in two [F] sockets do not meet it.
 - **A Step on a card.** A card can say that a Motion face in its [M] socket also gives a **Step**: the hero's next class Move before the next Bell ignores its cooldown and its cost, and counts that face in its own [M] socket, exactly as Step does. An unused Step is lost at the Bell. This is how an [M] rider beats Step: the card gives Step and its own rider on top.
 

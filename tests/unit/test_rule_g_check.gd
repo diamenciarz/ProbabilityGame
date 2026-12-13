@@ -106,12 +106,16 @@ func test_banked_coals_ward_fails_with_no_hero_within_1() -> void:
 	assert_eq(_verdict(sp, ctx), "pass", "passes with one hero within 1")
 
 
-func test_hook_poppet_and_key_riders_tie_their_basic_uses_on_one_target() -> void:
+func test_hook_poppet_and_key_add_their_basic_use_to_the_rider() -> void:
 	var ctx: Dictionary = _ctx("shovel", 2, false, STEAM_DASH)
+	var expect: Dictionary = {"hook": 0.75, "poppet": 1.8, "key": 2.0}
+	for r: String in expect:
+		var row: Dictionary = m.call("check", RuleG.rare_spec(r, {}), ctx)
+		assert_eq(String(row["verdict"]), "pass", r)
+		assert_almost_eq(float(row["worst_margin"]), float(expect[r]), 0.001, "%s: the rider on top of the basic use" % r)
+	(m.get("model") as Dictionary)["rare_slot_basic_use"] = []
 	for r: String in ["hook", "poppet", "key"]:
-		assert_eq(_verdict(RuleG.rare_spec(r, {}), ctx), "equal", r)
-	var area: Dictionary = _ctx("tap_the_slag", 2, true, STEAM_DASH)
-	assert_eq(_verdict(RuleG.rare_spec("key", {}), area), "pass", "Key breaks the guard of every unit hit")
+		assert_eq(_verdict(RuleG.rare_spec(r, {}), ctx), "equal", "%s rider alone ties its basic use" % r)
 
 
 func test_fork_rider_beats_spark_on_every_card() -> void:
@@ -256,15 +260,15 @@ func test_reads_the_real_dice_groups() -> void:
 	assert_eq(got["faces"], [{"force": 1}, {"force": 1}, {"force": 2}, {"none": 1}])
 
 
-func test_real_data_has_no_failing_card_socket_or_fork() -> void:
+func test_real_data_has_no_failing_card_socket_or_rare_slot() -> void:
 	var report: Dictionary = Check.call("run", m, "")
 	var cs: Dictionary = report["counts_card_sockets"]
 	assert_eq(int(cs["fail"]), 0, "card sockets failing")
 	assert_eq(int(cs["equal"]), 0, "card sockets equal")
 	assert_eq(int(cs["manual"]), 0, "card sockets left to a person")
 	for row: Dictionary in report["rows"]:
-		if String(row["socket"]) == "rare: Fork":
-			assert_eq(String(row["verdict"]), "pass", "%s Fork" % row["card"])
+		if String(row["socket"]).begins_with("rare: "):
+			assert_eq(String(row["verdict"]), "pass", "%s %s" % [row["card"], row["socket"]])
 
 
 func test_tool_lists_every_class_card_with_sockets() -> void:

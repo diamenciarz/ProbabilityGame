@@ -122,7 +122,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Move, Carry on the Peal** (2.5 s; the Satchel group goes on cooldown without rolling): up to 3 hexes in the 1 s after a Bell, otherwise 1 hex. Moving on the beat is cheap for the Bellringer, because Resonance winds the Satchel back down at every Bell. [M]: +1 hex.
 - **Hand:** 6 slots. Why: six bells in the tower; long tempo cards need more slots to stay responsive.
 - **Keepsake:** none, fully drawn. Why: change-ringing is a sequence that never repeats; the deck cycles through peals.
-- **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes, and each gains **Knell** 1: +1 damage taken per stack, grows by 1 at every Bell (max 3), fades 1 Bell after the last Toll. **Milk**, [W]: they are all Lulled. [F] 2+: radius 3, +1 damage per Force and +1 Knell. [M]: centre it on a hex up to 1 away per Motion. Knell is the Bellringer's solo win condition: toll, keep the peal going, and every Bell makes the crowd softer.
+- **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes, and each gains **Knell** 1: +1 damage taken per stack, grows by 1 at every Bell (max 3), fades 1 Bell after the last Toll. **Milk**, [W]: they are all Lulled. [F] 2+: radius 3, +1 damage per Force and +1 Knell. [M]: centre it on a hex up to 1 away per Motion, and a Step. Knell is the Bellringer's solo win condition: toll, keep the peal going, and every Bell makes the crowd softer.
 - **Passive, Change-Ringing** (Rites, 12 s, lasts 2 Bells): allies within 3 hexes (and you) have every cooldown run 20% faster. **Gaslight**, [F] 2+: at the next Bell, every monster adjacent to an ally becomes Exposed. [S]: lasts 1 more Bell.
 - **Call, Early Bell** (Calls, 14 s): the next Bell rings 2 s sooner (at once if it is due within 2 s) and is a **Loud Bell**, with its own chime the whole party hears: every summon's attack at it deals +2 damage, and Proving, Knell and every other growing status grow twice. Bells then continue at the normal rhythm from that one. [S]: 1 s sooner per Spring.
 - **Fuse cards:**
@@ -189,7 +189,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Move, Hedged Leap** (2.5 s; any 1 face): pick a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it, which may be inside a telegraph. Paying with a Motion face skips the toss. [M]: range 4.
 - **Hand:** 6 slots. Why: a full table of open bets; long support cards need room to wait for the right moment.
 - **Keepsake:** none, fully drawn. Why: a gambler's hand is never the same twice.
-- **Active, Adjust the Odds** (Arts, 3 s): Flip, Set or Gift one face in your Tray or in an ally's Tray within 4 hexes, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted. [F]: +2 damage per Force. [M]: range 6. [S]: a second face too, and the hero whose Tray you changed gains 2 Ward.
+- **Active, Adjust the Odds** (Arts, 3 s): Flip, Set or Gift one face in your Tray or in an ally's Tray within 4 hexes, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted. [F]: +2 damage per Force. [M]: range 6, and a Step. [S]: a second face too, and the hero whose Tray you changed gains 2 Ward.
 - **Passive, Policy** (Rites, 12 s, lasts 3 Bells): insure an ally within 4. Once per Bell, when they take damage, they gain a `force x2` face and you gain a `ward x1` face. [W]: they gain 2 Ward per Ward now. [S]: lasts 1 more Bell.
 - **Combo, Double or Nothing** (Calls, 12 s): choose a hero within 4 and toss a coin. Heads (50%): every Force face in their Tray gains 1 Force (max 3), and a monster within 4 takes 2 damage per Force gained. Tails: every Force face with 2 or more Force loses 1. [S]: toss twice and keep the better (75% heads). Tails also **Recoil 2**.
 - **Fuse cards:**
@@ -239,7 +239,7 @@ The [rule G checker](../balance.md#rule-g-check) checks every socket of every ca
 | Whistle | Scrap Shepherd | [M] | +1 hex for every lamb, 2 Ward, and a Step | Step (Shepherd's Crook) | +2.0 / +2.7 / +3.5 |
 | Adjust the Odds | Underwriter | [F] | a second face, and that hero gains 2 Ward | Charge (no main number) | +1.2 / +1.2 / +1.2 |
 
-**Rare slot.** The Fork's rider (at least 2 damage to a second monster) beats Spark on every card. The Hook, Poppet and Skeleton Key riders tie their basic uses (Haul, Stand-in, Pick) on a card that hits one unit; the Key beats Pick on a card that hits an area. The playtest classes pass because their rare slot gives the rider and the basic use together.
+**Rare slot.** Every rare slot passes. The Fork's rider (at least 2 damage to a second monster) beats Spark on every card. A Hook, Poppet or Skeleton Key in the rare slot gives its rider and also does its basic use (Haul, Stand-in or Pick), so it beats the basic use alone by the rider: +0.75 for a Hook, +1.8 for a Poppet, +2 or more for a Key.
 
 ## Dice group figures
 

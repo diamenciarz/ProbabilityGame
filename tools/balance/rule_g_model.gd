@@ -395,6 +395,8 @@ func card_value(spec: Dictionary, count: int, ctx: Dictionary, r: Dictionary) ->
 			v += float(model.get("stand_in_ward", 3)) * _rate(r, "ward")
 		"key":
 			v += units * _rate(r, "guard_strip")
+	if symbol in RARES and symbol in Array(model.get("rare_slot_basic_use", [])):
+		v += basic_value(symbol, count, ctx, r)
 	return v
 
 

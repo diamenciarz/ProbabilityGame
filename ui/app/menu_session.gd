@@ -31,6 +31,8 @@ var quick_fight: bool = false
 ## Seed for the next fight (-1 = a new random seed each fight).
 var fight_seed: int = -1
 var run_deck: RunDeck
+## Hero HP carried between this night's fights.
+var run_hp: RunHp = RunHp.new()
 ## Fights finished this night (1-based number of the last one).
 var fight_number: int = 0
 var fights_won: int = 0
@@ -50,6 +52,7 @@ func start_lobby(local_name: String) -> void:
 	chat = PackedStringArray()
 	chosen_class = null
 	run_deck = null
+	run_hp.reset()
 	fight_number = 0
 	fights_won = 0
 	buildings_saved = 0

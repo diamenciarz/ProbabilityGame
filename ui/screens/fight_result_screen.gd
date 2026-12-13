@@ -62,6 +62,8 @@ func _bookkeeping(stats: Dictionary) -> void:
 	s.stats["Volleys"] = int(s.stats.get("Volleys", 0)) + int(stats.get("volleys", 0))
 	var r: Dictionary = stats.get("result", {})
 	var rows: Array = r.get("heroes", [])
+	if won:
+		s.run_hp.after_fight(rows, app.rules)
 	if not rows.is_empty():
 		s.stats["Answers"] = int(s.stats.get("Answers", 0)) + int((rows[0] as Dictionary).get("answers", 0))
 	# A campaign night counts a cleared fight node, not each tide. The run

@@ -12,7 +12,9 @@ const CLASS_DIR: String = "res://data/classes"
 ## party; omitted means the first class in class_registry()), fathom (int),
 ## modifiers (Array of modifier ids), max_seconds (float),
 ## bot (play policy: batch, keep1 or asap), encounter (id under data/encounters/,
-## default standard).
+## default standard), night (bool: the fights are one Night, so hero HP carries
+## from a won fight to the next, with the heal from RulesData; a lost fight
+## starts a fresh night).
 static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> Dictionary:
 	var rules: RulesData = load(RULES_PATH) as RulesData
 	var encounter_id: String = String(options.get("encounter", "standard"))
@@ -23,6 +25,8 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 	var mod_ids: PackedStringArray = PackedStringArray(options.get("modifiers", []))
 	var max_seconds: float = float(options.get("max_seconds", 300.0))
 	var bot_mode: String = String(options.get("bot", "batch"))
+	var night: bool = bool(options.get("night", false))
+	var run_hp: RunHp = RunHp.new()
 	var master: SimRng = SimRng.new(batch_seed)
 	var fights: Array = []
 	var wins: int = 0
@@ -50,8 +54,15 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 			setup.modifiers.append(load("res://data/modifiers/%s.tres" % m) as ModifierData)
 		for p: int in players:
 			var cid: String = class_ids[p % class_ids.size()]
-			setup.add_hero(load(CLASS_DIR.path_join(cid + ".tres")) as ClassData)
+			var hero: HeroSetup = setup.add_hero(load(CLASS_DIR.path_join(cid + ".tres")) as ClassData)
+			if night:
+				hero.start_hp = run_hp.start_hp(hero.player_id)
 		var row: Dictionary = run_one(setup, bot_mode)
+		if night:
+			if bool(row["win"]):
+				run_hp.after_fight(row["heroes"], rules)
+			else:
+				run_hp.reset()
 		row["index"] = i
 		row["seed"] = setup.rng_seed
 		fights.append(row)

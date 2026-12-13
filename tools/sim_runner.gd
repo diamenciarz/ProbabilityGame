@@ -4,7 +4,10 @@ extends SceneTree
 ## Usage:
 ##   godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json
 ##     [--players P] [--classes stoker,stoker] [--fathom F] [--modifiers id,id]
-##     [--bot batch|keep1|asap] [--encounter id]
+##     [--bot batch|keep1|asap] [--encounter id] [--night]
+##
+## --night treats the fights as one Night: hero HP carries from a won fight
+## to the next (with the fight heal), and a lost fight starts a fresh night.
 ##
 ## Runs N real fights (bot party against the standard encounter) through the
 ## deterministic core sim and writes a JSON summary.
@@ -80,8 +83,11 @@ func _run(args: PackedStringArray) -> int:
 					return _fail("--encounter needs an id under data/encounters/")
 				options["encounter"] = value
 				i += 2
+			"--night":
+				options["night"] = true
+				i += 1
 			"-h", "--help":
-				print("Usage: godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--modifiers a,b] [--bot batch|keep1|asap] [--encounter id]")
+				print("Usage: godot --headless -s tools/sim_runner.gd -- --fights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--modifiers a,b] [--bot batch|keep1|asap] [--encounter id] [--night]")
 				return 0
 			_:
 				return _fail("unknown argument: %s" % arg)

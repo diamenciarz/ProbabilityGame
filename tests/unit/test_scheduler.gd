@@ -20,11 +20,15 @@ func _ticks_of(b: Battle, type: BattleEvent.Type, key: StringName = &"") -> Arra
 	return out
 
 
-func test_bell_rings_every_four_seconds_with_half_bells_between() -> void:
+func test_bell_rings_every_five_seconds_with_half_bells_between() -> void:
 	var b: Battle = _battle_with_strike(3.0)
-	BF.advance_to(b, 361)
-	assert_eq(_ticks_of(b, BattleEvent.Type.BELL), [0, 120, 240, 360])
-	assert_eq(_ticks_of(b, BattleEvent.Type.HALF_BELL), [60, 180, 300])
+	var bell: int = b.bell_ticks
+	var half: int = b.half_ticks
+	assert_eq(bell, 150)
+	assert_eq(half, 75)
+	BF.advance_to(b, 2 * bell + 1)
+	assert_eq(_ticks_of(b, BattleEvent.Type.BELL), [0, bell, 2 * bell])
+	assert_eq(_ticks_of(b, BattleEvent.Type.HALF_BELL), [half, bell + half])
 
 
 func test_bell_length_comes_from_rules_data() -> void:
@@ -111,11 +115,11 @@ func test_monsters_act_only_on_the_bell() -> void:
 	b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
 	var hero: Unit = b.heroes()[0]
 	var full: int = hero.max_hp
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	assert_eq(hero.hp, full, "no damage during the window")
 	b.step()
 	assert_eq(hero.hp, full - 3, "hit on the Bell tick")
-	assert_eq(BF.last_of(b, BattleEvent.Type.DAMAGE).tick, 120)
+	assert_eq(BF.last_of(b, BattleEvent.Type.DAMAGE).tick, b.bell_ticks)
 
 
 func test_heroes_act_on_any_tick_and_before_the_bell() -> void:
@@ -123,7 +127,7 @@ func test_heroes_act_on_any_tick_and_before_the_bell() -> void:
 	var b: Battle = BF.make([c])
 	var m: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
 	var hero: Unit = b.heroes()[0]
-	BF.advance_to(b, 120)
+	BF.advance_to(b, b.bell_ticks)
 	# Kill it on the Bell tick itself: hero actions resolve first, so the hit never lands.
 	BF.act(b, BattleCommand.play(0, hero.id, &"strike", m.id))
 	assert_false(m.alive)

@@ -20,7 +20,7 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
 
 ## 2. Fairness and learning
 
-**Time.** The Bell is `bell_seconds` on CoreRules, 4 s. A standard fight of 70 to 95 s at 4 players is 18 to 24 Bells, and a solo fight of 55 to 65 s is 14 to 16. A routine of 2 to 4 Standard steps lasts 8 to 16 s; a Slow step adds one Bell.
+**Time.** The Bell is `bell_seconds` on CoreRules, 5 s. A standard fight of 70 to 95 s at 4 players is 14 to 19 Bells, and a solo fight of 55 to 65 s is 11 to 13. A routine of 2 to 4 Standard steps lasts 10 to 20 s; a Slow step adds one Bell.
 
 **Lengths follow how long a monster lives.** A monster that dies before its routine ends teaches nothing, so routine length is set from the typical number of Bells a monster is on the board (estimated from the party's damage per Bell in core rules section 16.8 and each monster's HP; the simulation measures it, section 6):
 
@@ -28,8 +28,8 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
 |---|---|---|---|
 | Fodder (Spawnling, Brinebloat) | 2 to 4 Bells | 2 steps | 1 to 2 |
 | Soldier (Drowned Citizen, Toll-Taker, Lamprey, Choir Singer, Dredger) | 4 to 8 Bells | 2 to 3 steps | 2 to 3 |
-| Elite (Bell-Jar Abbess) | 8 to 12 Bells | 3 to 4 steps | 2 to 3 |
-| Boss (per phase) | 6 to 9 Bells | 3 to 4 steps | each routine of the phase at least once |
+| Elite (Bell-Jar Abbess) | 8 to 12 Bells | three to four steps | 2 to 3 |
+| Boss (per phase) | 6 to 9 Bells | three to four steps | each routine of the phase at least once |
 
 **Learnable within 2 to 3 encounters.** A routine is learnt after it has been seen about 3 times, the same count at which the Codex marks an enemy Known. Two rules keep every routine above that bar:
 

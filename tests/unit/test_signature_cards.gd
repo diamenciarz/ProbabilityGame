@@ -109,7 +109,7 @@ func test_flocking_lambs_nibble_harder_and_ignore_bumps() -> void:
 	var alone: Unit = b.board.unit_at(Vector2i(-1, 0))
 	b._bump(alone, null, 1, u.id, &"bump")
 	assert_eq(alone.hp, 4, "a lamb with no lamb beside it still Bumps")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(m.hp, 27, "a lamb beside 1 other nibbles for 3")
 	assert_eq(m.stacks(&"corroded"), 1, "Corroded 2 from the nibble, less 1 decay at the Bell")
 
@@ -159,7 +159,7 @@ func test_lamb_timeout_and_other_summons_drop_no_face() -> void:
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
 	var lamb: Unit = b.board.unit_at(Vector2i(1, 0))
 	lamb.bells_left = 1
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_false(lamb.alive)
 	assert_eq(BF.last_of(b, BattleEvent.Type.SUMMON_EXPIRED).target, lamb.id)
 	assert_eq(u.hero.tray.size(), 0, "running out of Bells is not a death")
@@ -218,7 +218,7 @@ func test_early_bell_rings_the_next_bell_early() -> void:
 	BF.advance_to(b, due - 59)
 	assert_eq(b.bell_index, 1)
 	assert_false(b._intents.loud_bell, "only one Bell is loud")
-	assert_eq(b.next_bell_tick, due - 60 + 120, "Bells continue every 4 s from that one")
+	assert_eq(b.next_bell_tick, due - 60 + b.bell_ticks, "Bells continue at the normal interval from that one")
 	BF.advance_to(b, b.next_bell_tick - 30)
 	t = b.tick
 	_play(b, &"early_bell")
@@ -231,7 +231,7 @@ func test_loud_bell_doubles_growth_and_summon_attacks() -> void:
 	var quiet: Unit = b.spawn_monster(BF.enemy(30), Vector2i(-3, 0))
 	# Lasts 3 Bells here so Loud growth is still on the monster after the Bell.
 	b._apply_status(quiet, b.rules.status(&"knell"), 1, null, 3)
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(quiet.stacks(&"knell"), 2, "a normal Bell grows Knell by 1")
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
 	_play(b, &"early_bell")
@@ -247,11 +247,11 @@ func test_amend_the_clause_enrages_the_blotted_monster() -> void:
 	var b: Battle = _battle([_card("amend_the_clause")])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	_play(b, &"amend_the_clause", m.id)
 	assert_eq(m.enrage, 3, "Enrage: its next intent deals +3")
 	assert_eq(BF.last_of(b, BattleEvent.Type.ENRAGED).target, m.id)
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp, "the amended intent misses the Notary")
 	assert_eq(m.enrage, 0)
 
@@ -339,9 +339,9 @@ func test_high_water_floods_and_drowns() -> void:
 	assert_eq(big.hp, 27, "canal damage")
 	assert_eq(b.board.cell(big.hex), Board.Cell.STREET, "climbs out")
 	assert_true(u.hero.group(&"class_dice").exhausted.has(&"brine"), "Exhaust (Brine die)")
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.CANAL)
-	BF.advance_to(b, 361)
+	BF.advance_to(b, 3 * b.bell_ticks + 1)
 	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.STREET, "dry after 3 Bells")
 
 
@@ -357,7 +357,7 @@ func test_rusted_lock_gate_spans_two_hexes_blocks_and_corrodes() -> void:
 	var b: Battle = _battle([_card("rusted_lock_gate")])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], 5)), Vector2i(3, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	var it: Intent = b.live_intents_of(m)[0]
 	assert_true(b.intent_hexes(it).has(Vector2i(0, 0)), "aimed at the hero")
 	_play(b, &"rusted_lock_gate", -1, Vector2i(1, 0), 0)
@@ -365,7 +365,7 @@ func test_rusted_lock_gate_spans_two_hexes_blocks_and_corrodes() -> void:
 	assert_eq(gate.size(), 2, "2 hexes")
 	assert_eq(gate[1].hex, Vector2i(1, -1), "the second hex stays beside the Lockkeeper")
 	assert_false(b.intent_hexes(it).has(Vector2i(0, 0)), "the gate blocks the line")
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp)
 	assert_eq(gate[0].hp, 5, "the gate took the hit")
 	assert_eq(gate[1].hp, 5, "one HP pool")
@@ -386,7 +386,7 @@ func test_light_a_lamp_exposes_adjacent_monsters() -> void:
 	b.lay_butter(u, [Vector2i(2, -1)] as Array[Vector2i])
 	_play(b, &"light_a_lamp", -1, Vector2i(2, 0))
 	assert_eq(_summons(b, &"lamp").size(), 1)
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_true(near.has_status(&"exposed"), "adjacent to the lamp")
 	assert_false(far.has_status(&"exposed"))
 	assert_false(b.board.butter.has(Vector2i(2, -1)), "the lamp melts adjacent butter")
@@ -399,7 +399,7 @@ func test_pilot_flame_widens_lamps_and_adds_pressure() -> void:
 	_play(b, &"light_a_lamp", -1, Vector2i(2, 0))
 	_play(b, &"pilot_flame")
 	assert_eq(u.hp, u.max_hp - 1, "Recoil 1")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_true(far.has_status(&"exposed"), "radius 2")
 	assert_eq(far.stacks(&"pressure"), 1, "+1 Pressure per Bell")
 
@@ -437,7 +437,7 @@ func test_let_it_in() -> void:
 	assert_eq(u.hp, 10, "Let It In leaves HP where it was")
 	_play(b, &"strike", m.id)
 	assert_eq(m.stacks(&"proving"), 1, "your hits apply 1 Proving")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, 10, "Corruption 2 does not drain, and the rite does not heal")
 
 
@@ -452,7 +452,7 @@ func test_let_it_in_does_not_heal_beside_the_canal() -> void:
 	var u: Unit = b.heroes()[0]
 	u.hp = 10
 	_play(b, &"let_it_in")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, 10, "standing beside the canal adds no heal")
 
 
@@ -468,7 +468,7 @@ func test_spore_bloom_seeds_and_bursts_at_the_bell() -> void:
 	assert_false(beside.has_status(&"proving"), "only monsters within 2")
 	assert_eq(u.hero.gauge, 2, "Corruption +2")
 	var before: int = m.hp
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_true(m.alive, "it survives")
 	assert_false(m.has_status(&"proving"), "Proving is removed")
 	assert_eq(before - m.hp, 4, "it takes its Proving after growth")
@@ -484,11 +484,11 @@ func test_corruption_adds_arts_damage_and_takes_hold() -> void:
 	assert_eq(m.hp, 26, "2 + 1 per 2 Corruption")
 	b._gain_gauge(u, 6)
 	assert_eq(u.hero.held_by, 0, "at 10 the deep takes hold at the next Bell")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_gt(u.hero.held_by, 0)
 	_play(b, &"strike", m.id)
 	assert_eq(_rejected(b), "taken hold")
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(m.hp, 20, "its intent hits the nearest unit for 6")
 	assert_eq(u.hero.held_by, -1)
 	assert_eq(u.hero.gauge, 0)
@@ -507,10 +507,10 @@ func test_take_hold_aims_at_enemies_and_skips_allies() -> void:
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	var ally_hp: int = ally.hp
 	b._gain_gauge(u, 10)
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_gt(u.hero.held_by, 0, "threshold 10 still takes hold")
 	b.board.place(ally, Vector2i(1, 0))
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(m.hp, 24, "aimed past the nearer ally at the nearest enemy, 6 damage")
 	assert_eq(ally.hp, ally_hp, "the ally in the line is not hit")
 	assert_eq(u.hero.gauge, 0)

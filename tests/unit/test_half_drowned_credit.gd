@@ -75,7 +75,7 @@ func test_take_hold_credits_the_half_drowned() -> void:
 	var m: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(3, 0))
 	b._gain_gauge(hd, 10)
 	assert_eq(hd.hero.held_by, 0)
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(m.hp, 24, "the hold hits for 6")
 	assert_eq(hd.hero.damage_dealt, 6)
 	assert_eq(_others(b, hd), 0)
@@ -117,7 +117,7 @@ func test_spore_bloom_credits_the_caster_not_the_applier() -> void:
 	b._apply_status(m, b.rules.status(&"proving"), 3, ally, -1, &"from_ally")
 	_play(b, hd, &"spore_bloom")
 	assert_true(m.has_status(&"blooming"))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_true(m.alive)
 	assert_false(m.has_status(&"proving"))
 	var burst: int = 30 - beside.hp
@@ -171,7 +171,7 @@ func test_bump_and_status_credit_whoever_applied_them() -> void:
 	var splash: Unit = b.spawn_monster(BF.enemy(30), victim.hex + Vector2i(0, 1))
 	b._apply_status(victim, b.rules.status(&"proving"), 2, hd, -1, &"from_a")
 	b._apply_status(victim, b.rules.status(&"proving"), 1, ally, -1, &"from_b")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(victim.stacks(&"proving"), 4, "one stack of Bell growth")
 	assert_eq(victim.statuses[&"proving"].source_id, ally.id, "growth stays with the last applier")
 	victim.hp = 1

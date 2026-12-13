@@ -64,7 +64,7 @@ SFX_EVENT = {
     "card_play": "Hero plays a card", "dice_roll": "Dice group rolled (older HUD)", "dice_tumble": "Dice tumble on the table, for a die without its own material sound (0.5 s)", "dice_land": "Rolled faces land in the Tray",
     "slot_draw_pop": "Hand slot unlocks and draws", "hit_light": "Hit of 1 to 4 damage", "hit_heavy": "Hit of 5 or more damage",
     "enemy_telegraph_warn": "Last 1 s before an intent resolves", "enemy_strike": "Enemy intent resolves",
-    "hero_hurt": "Hero takes damage", "enemy_death": "Enemy dies", "bell_toll": "Every Bell (4 s)",
+    "hero_hurt": "Hero takes damage", "enemy_death": "Enemy dies", "bell_toll": "Every Bell (5 s)",
     "win_sting": "Fight won", "lose_sting": "Fight lost", "volley_x2": "Volley reaches x2", "volley_x3": "Volley reaches x3 or more",
     "dread_warn": "Dread intent declared, and again in its last 1 s (low drum)", "dread_impact": "Dread intent resolves",
 }

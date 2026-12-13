@@ -110,7 +110,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Passive, Change-Ringing** (Rites, 12 s, lasts 2 Bells): allies within 3 hexes (and you) have every cooldown run 25% faster. [E:Gaslight]: at the next Bell, every monster adjacent to an ally becomes Exposed. **Exhaust** (Gaslight die).
 - **Call, Early Bell** (Calls, 12 s): the next Bell rings 2 s sooner (at once if it is due within 2 s) and is a **Loud Bell**, with its own chime the whole party hears: every summon's attack at it deals +2 damage, and Proving, Knell and every other growing status grow twice. Bells then continue at the normal rhythm from that one. **Jam 2.**
 - **Fuse cards in the pool:**
-  - **Wake-Up Chime** (Fuse 2.5, Clung to an ally or yourself within 4; 4 s Arts): a chime set to ring in their ear; every locked hand slot of theirs is Hastened 1 s. On the beat (it lands within 1 s after a Bell) it Hastens 1.5 s and also their Move and both dice groups. Open [E]: Milk heals them 2, Gaslight gives them a Star. Light it on the half-Bell and it lands on the beat.
+  - **Wake-Up Chime** (Fuse 2.5, Clung to an ally or yourself within 4; 4-second Arts): a chime set to ring in their ear; every locked hand slot of theirs is Hastened 1 s. On the beat (it lands within 1 s after a Bell) it Hastens 1.5 s and also their Move and both dice groups. Open [E]: Milk heals them 2, Gaslight gives them a Star. Light it on the half-Bell and it lands on the beat.
   - **Cracked Bell** (Fuse 3, Carried; 8 s Calls): carry a cracked handbell as it builds to a peal: 3 damage to every unit within 2 of you, you and allies included, and every monster hit is Lulled. Open [W]: you gain 4 Ward as it rings. Walk it into the crowd and away from your friends.
 - **Plays differently:** the only hero who changes the shared clock. Early Bell cashes in redirected attacks before monsters can re-aim and doubles the party's growing statuses, but also lands attacks on allies who haven't moved yet. Needs voice or ping communication.
 
@@ -145,7 +145,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Active, Bowl** (Arts, 5 s): push an adjacent wheel away from you; it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage and is Curdled; the wheel stops beside it. [P] adds pips. Allies in the path get bowled too. **Spoil 1.**
 - **Passive, Aged Rind** (Rites, 12 s, lasts 4 Bells): an ally within 3 (or you) gains Rind 4, and +1 Rind each Bell (max 8). [E:Brine]: also removes all statuses from them. **Exhaust** (one Cheese die).
 - **Fuse cards in the pool:**
-  - **Rind Wrap** (Fuse 3, Clung to an ally or yourself within 3; 4 s Arts): wrap them in cloth and wax; when it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell. Open [E:Cheese]: Rind 6. Time it for the push that would throw them in the canal.
+  - **Rind Wrap** (Fuse 3, Clung to an ally or yourself within 3; 4-second Arts): wrap them in cloth and wax; when it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell. Open [E:Cheese]: Rind 6. Time it for the push that would throw them in the canal.
   - **Washed-Rind Parcel** (Fuse 4, Clung to a unit within 3; 5 s Arts): a parcel of over-ripe cheese stuck to a monster; when it bursts, 4 damage to that unit and 1 to every unit adjacent to it, allies included, all Curdled. Open [E:Brine]: Salted. **Spoil 1 (Fuse 4)**: the smell gets into your stores.
 - **Plays differently:** moves cover around the board and does more damage the further the wheel travels, so positioning is the damage stat.
 
@@ -159,7 +159,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Move, Shepherd's Crook** (3 s; that lamb loses 1 Bell): swap places with one of your lambs within 5; the lamb takes your place in every telegraph. Or vault 1 hex on the crook for Spoil 1, lambs or not. [M]: range 7.
 - **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
 - **Keepsakes:** Whistle (Arts) and Wind a Lamb (Calls). Why: the whistle hangs on a lanyard and the winding key never leaves the shepherd's pocket; the flock is the damage, so it must never stall.
-- **Summon, Wind a Lamb** (Calls, 4 s): a tin lamb (5 HP, lasts 6 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units.
+- **Summon, Wind a Lamb** (Calls, 4-second cooldown): a tin lamb (5 HP, lasts 6 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units.
 - **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 2 damage. Whistling the flock into the crowd is the Shepherd's main burst.
 - **Passive, Flocking** (Rites, 10 s, lasts 4 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 3. [E:Rust]: nibbles apply Corroded 2. **Jam 1.** Two lambs side by side are a flock.
 - **Fuse cards in the pool:**

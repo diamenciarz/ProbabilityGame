@@ -190,10 +190,10 @@ func test_period_and_rim_ratio_come_from_data() -> void:
 	var clock: SimClock = SimClock.new(rules.tick_rate)
 	var long: int = GloamClapper.period_ticks(Vector2i(8, 3), rules, clock)
 	assert_eq(long, clock.seconds_to_ticks(rules.bell_seconds * 8.0 / 3.0))
-	rules.bell_seconds = 4.0
+	rules.bell_seconds = 6.0
 	var short: int = GloamClapper.period_ticks(Vector2i(8, 3), rules, clock)
-	assert_eq(short, clock.seconds_to_ticks(4.0 * 8.0 / 3.0))
-	assert_ne(long, short, "a 4 s Bell and a 5 s Bell are different periods")
+	assert_eq(short, clock.seconds_to_ticks(6.0 * 8.0 / 3.0))
+	assert_ne(long, short, "a 6 s Bell and a 5 s Bell are different periods")
 	var ring: GloamPhase = GloamClapper.from_elapsed(long, long)
 	assert_eq(ring.swing_index, 1)
 	assert_almost_eq(ring.phase, 0.0, 0.000001, "one swing ends on the next ring")

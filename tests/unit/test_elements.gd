@@ -64,7 +64,7 @@ func test_corroded_stacks_add_damage_and_decay_each_bell() -> void:
 	assert_eq(m.stacks(&"corroded"), 2)
 	_play(b, hit, m)
 	assert_eq(m.hp, 26, "2 + 2 stacks")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(m.stacks(&"corroded"), 1)
 
 
@@ -98,7 +98,7 @@ func test_proving_grows_and_bursts_on_death() -> void:
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var near: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	_play(b, ferment, m)
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(m.stacks(&"proving"), 3)
 	_play(b, kill, m)
 	assert_false(m.alive)
@@ -167,7 +167,7 @@ func test_combo_can_keep_a_status() -> void:
 	assert_eq(BF.last_of(b, BattleEvent.Type.COMBO).key, &"pitting")
 	assert_true(m.has_status(&"salted"), "Pitting keeps Salted")
 	assert_eq(m.stacks(&"corroded"), 3)
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(m.stacks(&"corroded"), 3, "no decay while Salted")
 
 
@@ -186,11 +186,11 @@ func test_ward_then_rind_absorb_damage() -> void:
 	var b: Battle = BF.make([BF.hero_class()])
 	b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 6)), Vector2i(1, 0))
 	var hero: Unit = b.heroes()[0]
-	BF.advance_to(b, 110)
+	BF.advance_to(b, b.bell_ticks - 10)
 	var w: Face = b.give_face(hero, Face.Kind.WARD)
 	BF.act(b, BattleCommand.tap(0, hero.id, w.uid))
 	hero.rind = 3
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(hero.ward, 0)
 	assert_eq(hero.rind, 0)
 	assert_eq(hero.hp, hero.max_hp - 1)

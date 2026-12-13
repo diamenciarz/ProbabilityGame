@@ -30,5 +30,5 @@ qq=[0,1/12,1/10,1/8,1/6,1/4]
 ax[2].plot([q*100 for q in qq],[c[('c','2xplain3',q)]['part_med'] for q in qq],'o-',label='median partly-spent time')
 ax[2].plot([q*100 for q in qq],[c[('c','2xplain3',q)]['part_p90'] for q in qq],'o-',label='p90 partly-spent time')
 ax[2].plot([q*100 for q in qq],[c[('c','2xplain3',q)]['lock_med'] for q in qq],'s--',label='median roll-to-empty')
-ax[2].axhline(4,color='r',ls=':',label='1 Bell (4 s)'); ax[2].set_xlabel('sink cards, % of deck'); ax[2].set_ylabel('seconds'); ax[2].set_title('3-dice bag lock time (2 bags of 3)'); ax[2].legend(fontsize=8); ax[2].grid(alpha=.3)
+ax[2].axhline(5,color='r',ls=':',label='1 Bell (5 s)'); ax[2].set_xlabel('sink cards, % of deck'); ax[2].set_ylabel('seconds'); ax[2].set_title('3-dice bag lock time (2 bags of 3)'); ax[2].legend(fontsize=8); ax[2].grid(alpha=.3)
 plt.tight_layout(); plt.savefig(OUT+'/bag_reload_sinks.png',dpi=120)

@@ -47,14 +47,14 @@ func test_intent_damages_a_building_and_zero_hp_fells_it() -> void:
 	BF.advance_to(b, 1)
 	var it: Intent = b.intents[0]
 	assert_true(b.intent_hexes(it).has(Vector2i(1, 0)), "the tie-break covers the building")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(b.board.building_hp_of(Vector2i(1, 0)), 4)
 	assert_eq(b.board.cell(Vector2i(1, 0)), Board.Cell.BUILDING)
 	var hit: BattleEvent = BF.last_of(b, T.BUILDING_DAMAGED)
 	assert_eq(hit.amount, 4)
 	assert_eq(hit.hex, Vector2i(1, 0))
 	assert_false(b.ended, "a hurt building does not end the fight")
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(b.board.cell(Vector2i(1, 0)), Board.Cell.STREET)
 	assert_eq(b.board.building_hp_of(Vector2i(1, 0)), 0)
 	assert_eq(BF.last_of(b, T.BUILDING_FELL).key, &"damage")
@@ -70,7 +70,7 @@ func test_aimed_line_strikes_a_building_and_stops() -> void:
 	var hexes: Array[Vector2i] = b.intent_hexes(b.intents[0])
 	assert_eq(hexes.size(), 1)
 	assert_eq(hexes[0], Vector2i(1, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(b.heroes()[0].hp, b.heroes()[0].max_hp, "the hero behind the building is safe")
 	assert_eq(b.board.building_hp_of(Vector2i(1, 0)), 15)
 
@@ -82,7 +82,7 @@ func test_aimed_line_passes_a_wall_and_stops_on_a_building() -> void:
 	var b: Battle = BF.make([BF.hero_class()], 1, a)
 	b.board.place(b.heroes()[0], Vector2i(2, 0))
 	b.spawn_monster(BF.enemy(20, BF.intent(line, 5)), Vector2i(0, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(b.heroes()[0].hp, b.heroes()[0].max_hp - 5, "a wall does not stop the ray")
 	assert_eq(b.board.cell(Vector2i(1, 0)), Board.Cell.WALL)
 
@@ -127,7 +127,7 @@ func test_marked_intent_does_not_aim_at_a_building_alone() -> void:
 	var aimed_away: Array[Vector2i] = b.intent_hexes(b.intents[0])
 	assert_eq(aimed_away.size(), 1)
 	assert_eq(aimed_away[0], Vector2i(0, 1))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(b.board.building_hp_of(Vector2i(1, 0)), 12)
 	assert_eq(b.board.cell(Vector2i(1, 0)), Board.Cell.BUILDING)
 
@@ -147,7 +147,7 @@ func test_bump_into_a_building_does_not_damage_it() -> void:
 func test_loss_fells_standing_buildings() -> void:
 	var b: Battle = BF.make([BF.hero_class()], 1, _arena([Vector2i(0, 2)]), _rules(12, false))
 	b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 80)), Vector2i(1, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(b.outcome, "loss")
 	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.STREET)
 	assert_eq(BF.last_of(b, T.BUILDING_FELL).key, &"loss")
@@ -163,7 +163,7 @@ func test_win_saves_buildings_still_standing() -> void:
 	var buildings: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 2)]
 	var b: Battle = BF.make([BF.hero_class([BF.strike()])], 1, _arena(buildings), _rules(4))
 	var m: Unit = b.spawn_monster(BF.enemy(2, _marked(_pair(), 4, 4), 0), Vector2i(0, 3))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(b.board.cell(Vector2i(1, 0)), Board.Cell.STREET, "the covered hex fell")
 	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.BUILDING)
 	assert_false(b.ended)

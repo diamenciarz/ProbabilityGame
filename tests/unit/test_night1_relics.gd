@@ -61,7 +61,7 @@ func _turnabout(b: Battle, line: IntentData) -> Battle:
 	b.spawn_monster(BF.enemy(30, line), Vector2i(3, 0))
 	var near: Unit = b.spawn_monster(BF.enemy(10), Vector2i(1, 0))
 	var far: Unit = b.spawn_monster(BF.enemy(10), Vector2i(2, 0))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_lt(near.hp, near.max_hp, "the near monster was hit")
 	assert_lt(far.hp, far.max_hp, "the far monster was hit")
 	return b

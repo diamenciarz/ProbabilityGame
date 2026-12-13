@@ -47,9 +47,9 @@ func test_dread_intent_telegraphs_slow_and_staggers_on_resolve() -> void:
 	assert_eq(started.hexes.size(), 7, "7-hex flower")
 	assert_true(started.hexes.has(u.hex), "centred on the hero")
 	assert_eq(b.dread_on(u).size(), 1)
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	var resolved: BattleEvent = BF.last_of(b, T.TELEGRAPH_RESOLVED)
-	assert_eq(resolved.tick, 240, "Slow: 8 s of warning")
+	assert_eq(resolved.tick, 2 * b.bell_ticks, "Slow: 10 s of warning")
 	assert_eq(resolved.detail, "dread")
 	assert_eq(u.hp, u.max_hp - 9)
 	var st: BattleEvent = BF.last_of(b, T.STAGGERED)
@@ -65,12 +65,12 @@ func test_stagger_adds_time_to_locked_slots_and_dice() -> void:
 	var b: Battle = BF.make([BF.hero_class([BF.strike()])])
 	var m: Unit = b.spawn_monster(BF.enemy(30, _dread()), Vector2i(2, 0))
 	var u: Unit = b.heroes()[0]
-	BF.advance_to(b, 200)
+	BF.advance_to(b, 2 * b.bell_ticks - 40)
 	BF.act(b, BattleCommand.play(0, u.id, &"strike", m.id))
 	BF.act(b, BattleCommand.roll(0, u.id, &"class_dice"))
 	var slot_before: int = u.hero.hand.clocks[0].remaining
 	var dice_before: int = u.hero.group(&"class_dice").remaining
-	BF.advance_to(b, 240)
+	BF.advance_to(b, 2 * b.bell_ticks)
 	b.step()
 	var per_tick: int = GroupState.SCALE
 	assert_eq(u.hero.hand.clocks[0].remaining, slot_before - 39 * per_tick + 60 * per_tick, "+2 s on a locked slot")
@@ -81,9 +81,9 @@ func test_brace_halves_dread_damage_and_prevents_stagger() -> void:
 	var b: Battle = BF.make([BF.hero_class([BF.strike()])])
 	b.spawn_monster(BF.enemy(30, _dread()), Vector2i(2, 0))
 	var u: Unit = b.heroes()[0]
-	BF.advance_to(b, 200)
+	BF.advance_to(b, 2 * b.bell_ticks - 40)
 	u.ward = 4
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp, "9 halved to 4, all absorbed by the 4 Ward")
 	assert_not_null(BF.last_of(b, T.BRACED))
 	assert_null(BF.last_of(b, T.STAGGERED), "braced: no Stagger")
@@ -94,9 +94,9 @@ func test_three_ward_does_not_brace() -> void:
 	var b: Battle = BF.make([BF.hero_class()])
 	b.spawn_monster(BF.enemy(30, _dread()), Vector2i(2, 0))
 	var u: Unit = b.heroes()[0]
-	BF.advance_to(b, 200)
+	BF.advance_to(b, 2 * b.bell_ticks - 40)
 	u.ward = 3
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp - 6)
 	assert_null(BF.last_of(b, T.BRACED))
 	assert_not_null(BF.last_of(b, T.STAGGERED))
@@ -107,9 +107,9 @@ func test_brace_card_braces() -> void:
 	var b: Battle = BF.make([BF.hero_class([brace])])
 	b.spawn_monster(BF.enemy(30, _dread(10)), Vector2i(2, 0))
 	var u: Unit = b.heroes()[0]
-	BF.advance_to(b, 200)
+	BF.advance_to(b, 2 * b.bell_ticks - 40)
 	BF.act(b, BattleCommand.play(0, u.id, &"brace", u.id))
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	# Brace's 4 Ward is played inside the Dread telegraph, so Answer makes it 5.
 	assert_eq(u.hp, u.max_hp, "10 halved to 5, all absorbed by Ward 5")
 	assert_null(BF.last_of(b, T.STAGGERED))
@@ -138,12 +138,12 @@ func test_dredger_dredges_then_starts_another_routine() -> void:
 	m.routine = dredger.routines[0]
 	m.routine_step = 0
 	assert_eq(m.shell, 4)
-	BF.advance_to(b, 241)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
 	var ids: Array[StringName] = []
 	for e: BattleEvent in BF.events_of(b, T.TELEGRAPH_STARTED):
 		ids.append(e.key)
 	assert_eq(ids, [&"dredger_rake", &"dredger_undertow"] as Array[StringName], "Rake, then Undertow")
-	BF.advance_to(b, 481)
+	BF.advance_to(b, 4 * b.bell_ticks + 1)
 	ids.clear()
 	for e: BattleEvent in BF.events_of(b, T.TELEGRAPH_STARTED):
 		ids.append(e.key)
@@ -158,7 +158,7 @@ func test_leviathan_surge_from_fathom_one() -> void:
 		var b: Battle = Battle.new(s)
 		b.spawn_monster(BF.enemy(200), Vector2i(4, 0))
 		var u: Unit = b.heroes()[0]
-		BF.advance_to(b, 6 * 120 + 1)
+		BF.advance_to(b, 6 * b.bell_ticks + 1)
 		var surge: Array[Intent] = b.dread_on(u)
 		if fathom == 0:
 			assert_true(surge.is_empty(), "no Surge at Fathom 0")
@@ -166,7 +166,7 @@ func test_leviathan_surge_from_fathom_one() -> void:
 		assert_eq(surge.size(), 1, "Bell 6: the canal declares on the hero")
 		assert_true(surge[0].canal)
 		assert_eq(surge[0].damage, 8)
-		BF.advance_to(b, 8 * 120 + 1)
+		BF.advance_to(b, 8 * b.bell_ticks + 1)
 		assert_eq(u.hp, u.max_hp - 8, "resolves 2 Bells later")
 		assert_not_null(BF.last_of(b, T.STAGGERED))
 
@@ -184,7 +184,7 @@ func test_riposte_when_no_hero_in_reach_parries_cards() -> void:
 	assert_eq(m.hp, 20, "parried: no damage")
 	assert_eq(u.hp, u.max_hp - 2, "the hitter takes 2")
 	assert_not_null(BF.last_of(b, T.PARRIED))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_not_null(BF.last_of(b, T.RIPOSTE_ENDED), "lasts until the next Bell")
 
 
@@ -213,9 +213,9 @@ func test_riposte_after_snap() -> void:
 	e.snap_intent = BF.intent([Vector2i(1, 0)], 5, IntentData.Speed.SNAP)
 	var b: Battle = BF.make([BF.hero_class()])
 	var m: Unit = b.spawn_monster(e, Vector2i(1, 0))
-	BF.advance_to(b, 61)
+	BF.advance_to(b, b.half_ticks + 1)
 	assert_null(m.riposte, "Snap resolves on the half-Bell")
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_not_null(m.riposte, "Riposte at the Bell after the Snap")
 	assert_true(b.live_intents_of(m).is_empty())
 

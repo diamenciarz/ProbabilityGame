@@ -984,7 +984,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/vfx/textures/spark.svg` | SVG particle texture | 16 × 48 | centre | Used by the VFX scenes |
 | `res://assets/vfx/textures/star4.svg` | SVG particle texture | 32 × 32 | centre | Used by the VFX scenes |
 | `res://assets/vfx/textures/streak.svg` | SVG particle texture | 64 × 12 | centre | Used by the VFX scenes |
-| `res://assets/sfx/bell_toll.wav` | WAV, 2.60 s | - | - | Every Bell (4 s) |
+| `res://assets/sfx/bell_toll.wav` | WAV, 2.60 s | - | - | Every Bell (5 s) |
 | `res://assets/sfx/card_play.wav` | WAV, 0.35 s | - | - | Hero plays a card |
 | `res://assets/sfx/dice_land.wav` | WAV, 0.40 s | - | - | Rolled faces land in the Tray |
 | `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | Dice group rolled (older HUD) |

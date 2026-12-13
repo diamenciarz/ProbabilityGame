@@ -40,7 +40,7 @@ flowchart LR
 
 ## Title screen
 
-- Game title **Bell & Brine**, a slow canal scene behind it, the Bell tolling every 4 s.
+- Game title **Bell & Brine**, a slow canal scene behind it, the Bell tolling every 5 s.
 - **Play**, **Codex**, **Settings**, **Credits**, **Quit**.
 - Corner: build version, and a note if a newer save format needs converting.
 

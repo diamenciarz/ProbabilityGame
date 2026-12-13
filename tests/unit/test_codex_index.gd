@@ -82,7 +82,7 @@ func test_links_are_built_from_data() -> void:
 	var stoker: CodexEntry = index.get_entry("class/stoker")
 	assert_true(stoker.linked_keys().has("card/shovel"), "class links its keepsakes")
 	assert_true(stoker.linked_keys().has("dice_group/firebox"))
-	var brass: CodexEntry = index.get_entry("die/brass_d6")
+	var brass: CodexEntry = index.get_entry("die/brass")
 	assert_true(brass.links.has("Used in groups"), "a die links back to its groups")
 	var jab: CodexEntry = index.get_entry("card/jab")
 	assert_true(jab.linked_keys().has("class/stoker"), "a card links to its class")

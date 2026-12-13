@@ -34,7 +34,7 @@ func test_bags_reload_independently() -> void:
 	var second: DiceGroupData = BF.dice_group([d], 9.0)
 	second.id = &"second"
 	c.extra_bags = [second]
-	var b: Battle = BF.make([c])
+	var b: Battle = BF.make([c], 1, null, BF.auto_rules())
 	b.spawn_monster(BF.enemy(40), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
 	assert_eq(u.hero.bag_ids().size(), 2)
@@ -86,7 +86,7 @@ func test_each_extra_bag_adds_ten_percent_to_card_cooldowns() -> void:
 		for i: int in bags - 1:
 			extras.append(BF.dice_group([BF.die(["ward_1"])], 4.0))
 		c.extra_bags = extras
-		var b: Battle = BF.make([c])
+		var b: Battle = BF.make([c], 1, null, BF.auto_rules())
 		b.spawn_monster(BF.enemy(40), Vector2i(3, 0))
 		var u: Unit = b.heroes()[0]
 		assert_eq(u.hero.bag_count(), bags)
@@ -163,7 +163,7 @@ func test_jackpot_skips_a_bag_once_per_bell() -> void:
 	var c: ClassData = BF.hero_class()
 	c.class_dice = BF.dice_group([two, two, two], 5.0)
 	c.satchel_dice = BF.dice_group([two, two, two], 4.0)
-	var b: Battle = BF.make([c])
+	var b: Battle = BF.make([c], 1, null, BF.auto_rules())
 	b.spawn_monster(BF.enemy(80), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
 	BF.roll(b, b.unit(u.id), &"class_dice")
@@ -173,7 +173,7 @@ func test_jackpot_skips_a_bag_once_per_bell() -> void:
 	assert_false(klass.is_ready(), "a class group resets once per Bell")
 	var c2: ClassData = BF.hero_class()
 	c2.satchel_dice = BF.dice_group([two, two, two], 4.0)
-	var b2: Battle = BF.make([c2])
+	var b2: Battle = BF.make([c2], 1, null, BF.auto_rules())
 	b2.spawn_monster(BF.enemy(80), Vector2i(3, 0))
 	var u2: Unit = b2.heroes()[0]
 	var g: GroupState = u2.hero.group(&"satchel")
@@ -201,7 +201,7 @@ func _bag_fight(count: int, faces: Array[String]) -> Array:
 		dice.append(BF.die(faces))
 	var c: ClassData = BF.hero_class()
 	c.satchel_dice = BF.dice_group(dice, 9.0)
-	var b: Battle = BF.make([c])
+	var b: Battle = BF.make([c], 1, null, BF.auto_rules())
 	return [b, b.heroes()[0]]
 
 

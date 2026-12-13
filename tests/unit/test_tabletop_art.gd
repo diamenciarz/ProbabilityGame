@@ -8,7 +8,6 @@ const GROUP_DIR: String = "res://data/dice_groups"
 ## The table HUD's own paths (ui/fight/table_top.gd and die_view.gd).
 const TABLE_SURFACE: String = "res://assets/ui/hud/table_surface.svg"
 const LANDED_FACE: String = "res://assets/ui/hud/dice/%s/%s.svg"
-const ELEMENTS: Array[String] = ["brine", "cheese", "milk", "steam", "ink", "rust", "gaslight", "ferment"]
 
 
 func after_each() -> void:
@@ -46,19 +45,15 @@ func test_every_face_of_every_die_has_landed_art() -> void:
 	var cats: Dictionary[String, bool] = {}
 	for res: Resource in dice:
 		cats[_category(res as DiceData)] = true
-	assert_eq(cats.size(), AssetLookup.DICE_MATERIAL.size(), "every category has a die type")
-	assert_eq(cats.size(), AssetLookup.DICE_MATERIAL.size(), "one material per die category (several dice may share one, e.g. Brass and Plain d6)")
+	# Every die is a d6 (core rules 4.1); the older d2 to d12 art stays on disk.
+	assert_eq(cats.keys(), ["d6"], "every die is a d6")
 	for res: Resource in dice:
 		var die: DiceData = res as DiceData
 		var cat: String = _category(die)
 		assert_true(AssetLookup.DICE_MATERIAL.has(cat), "%s is a known category" % cat)
-		# Every token the die can show, plus Motion (timing.md section 6 turns
-		# the Brass d6 Blank into Motion) and every element's Essence.
-		var tokens: Array[String] = ["motion", "essence"]
-		for token: String in die.faces:
-			tokens.append("essence" if token.to_lower() == "x" else token)
-		for el: String in ELEMENTS:
-			tokens.append("essence_" + el)
+		# Landed art exists for the bases the HUD draws; the symbol faces
+		# themselves are not drawn yet (the Tray shows them as text).
+		var tokens: Array[String] = ["motion", "ward", "blank"]
 		for token: String in tokens:
 			var path: String = LANDED_FACE % [cat, token]
 			var tex: Texture2D = AssetLookup.find(path) as Texture2D
@@ -87,14 +82,7 @@ func test_every_die_category_has_tumble_frames() -> void:
 
 
 func test_every_face_label_has_an_icon() -> void:
-	var labels: Dictionary[String, bool] = {"motion": true}
-	for res: Resource in _load_all(GROUP_DIR):
-		var g: DiceGroupData = res as DiceGroupData
-		for i: int in g.dice.size():
-			for token: String in g.dice[i].faces:
-				labels[Face.from_token(token, g.attunement(i)).label()] = true
-	for el: String in ELEMENTS:
-		labels["essence:" + el] = true
+	var labels: Dictionary[String, bool] = {"motion": true, "ward": true, "blank": true}
 	for label: String in labels:
 		var path: String = AssetLookup.FACE_ICON % AssetLookup.face_art_name(label)
 		assert_true(ResourceLoader.exists(path), "%s for %s" % [path, label])

@@ -179,7 +179,10 @@ func test_add_die_and_load_change_the_next_roll_only() -> void:
 	add.group = &"class_dice"
 	add.die = BF.die(["force_3"])
 	var card: CardData = BF.card(&"add", CardData.Group.ARTS, 3.0, CardData.Target.SELF, 0, [add])
-	var b: Battle = _battle([card])
+	var cls: ClassData = BF.hero_class([card])
+	cls.class_dice = BF.dice_group([], 5.0)
+	var b: Battle = BF.make([cls])
+	b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var u: Unit = b.heroes()[0]
 	BF.act(b, BattleCommand.play(0, u.id, &"add", u.id))
 	u.hero.group(&"class_dice").remaining = 0
@@ -370,12 +373,13 @@ func test_flip_mirrors_force_on_its_die() -> void:
 	b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 1)
-	var hook: Face = BF.face(b, u, "hook_1")
-	var low: Face = BF.face(b, u, "force_1")
+	var low: Face = BF.face(b, u, "force_1+hook_1")
 	low.die = BF.die(["force_1", "force_3"])
-	BF.act(b, BattleCommand.play(0, u.id, &"adjust_the_odds", u.id))
+	var play: BattleCommand = BattleCommand.play(0, u.id, &"adjust_the_odds", u.id)
+	play.face_uids = PackedInt32Array([-1, -1])  # leave the sockets empty: the face stays in the Tray
+	BF.act(b, play)
 	assert_eq(low.force(), 3, "n Force becomes lo + hi - n")
-	assert_eq(hook.label(), "hook_1", "rares stay")
+	assert_eq(low.count(&"hook"), 1, "rares stay")
 
 
 func test_auto_fill_prefers_a_face_that_also_carries_a_rare() -> void:

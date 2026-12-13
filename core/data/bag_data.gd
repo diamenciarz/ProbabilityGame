@@ -68,10 +68,6 @@ func to_group() -> DiceGroupData:
 	g.id = id
 	g.display_name = name
 	g.dice = dice.duplicate()
-	var atts: Array[StringName] = []
-	atts.resize(dice.size())
-	atts.fill(&"")
-	g.attunements = atts
 	g.cooldown_seconds = cooldown_seconds
 	g.own_cooldown = true
 	return g

@@ -30,9 +30,11 @@ func check_command(cmd: BattleCommand) -> String:
 		return "no such hero"
 	if u.hero.downed:
 		return "downed"
-	if u.hero.ghost:
+	if u.hero.ghost and cmd.type != BattleCommand.Type.ROLL_DICE:
 		return "ghost"
 	match cmd.type:
+		BattleCommand.Type.ROLL_DICE:
+			return _check_roll(u, cmd)
 		BattleCommand.Type.PLAY_CARD:
 			return _check_play(u, cmd)
 		BattleCommand.Type.SOCKET_FACE:

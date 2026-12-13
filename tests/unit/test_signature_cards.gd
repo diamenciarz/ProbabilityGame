@@ -19,7 +19,7 @@ func _battle(cards: Array[CardData], a: ArenaData = null, hp: int = 20) -> Battl
 
 
 ## Plays `id` now, readying its slot first. Extra command fields via `cmd`.
-func _play(b: Battle, id: StringName, target: int = -1, hex: Vector2i = Vector2i.ZERO, dir: int = 0, option: int = 0) -> void:
+func _play(b: Battle, id: StringName, target: int = -1, hex: Vector2i = Vector2i.ZERO, dir: int = 0, option: int = 0, leave_empty: bool = false) -> void:
 	var u: Unit = b.heroes()[0]
 	for i: int in u.hero.hand.slots.size():
 		var k: CardData = u.hero.hand.keepsake_of[i]
@@ -28,6 +28,8 @@ func _play(b: Battle, id: StringName, target: int = -1, hex: Vector2i = Vector2i
 			u.hero.hand.fill(i, b.rng)
 	var cmd: BattleCommand = BattleCommand.play(0, u.id, id, target, hex, dir)
 	cmd.option = option
+	if leave_empty:
+		cmd.face_uids = PackedInt32Array([-1, -1, -1])
 	BF.act(b, cmd)
 
 
@@ -266,16 +268,16 @@ func test_adjust_the_odds_flip_set_or_gift() -> void:
 	var u: Unit = b.heroes()[0]
 	var ally: Unit = b.heroes()[1]
 	var ward: Face = BF.face(b, u, "ward_1")
-	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 0)
+	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 0, true)
 	assert_eq(ward.label(), "spring_1", "Flip: Ward becomes Spring")
 	u.hero.tray.clear()
 	var gift: Face = BF.face(b, u, "force_1")
-	_play(b, &"adjust_the_odds", ally.id, Vector2i.ZERO, 0, 2)
+	_play(b, &"adjust_the_odds", ally.id, Vector2i.ZERO, 0, 2, true)
 	assert_not_null(ally.hero.find_face(gift.uid), "Gift: the face moves to the ally")
 	u.hero.tray.clear()
 	var low: Face = BF.face(b, u, "force_1")
 	low.die = BF.die(["force_1", "blank", "force_3", "motion_1"])
-	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 1)
+	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 1, true)
 	assert_eq(low.label(), "force_3", "Set: the best other face of its die, never a Blank")
 	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 3)
 	assert_eq(_rejected(b), "no such option")

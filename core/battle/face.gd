@@ -13,7 +13,7 @@ var die: DiceData
 var die_element: StringName = &""
 var added_tick: int = 0
 var expires_tick: int = 0
-## Bag whose roll put this face in the Tray. Empty for class dice, Stars and gifted faces.
+## Dice group whose roll put this face in the Tray (a bag or the class dice). Empty for Stars and gifted faces.
 var source_group: StringName = &""
 
 

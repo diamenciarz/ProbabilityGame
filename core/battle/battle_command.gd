@@ -3,7 +3,7 @@ extends RefCounted
 ## A player intent sent into a Battle. `tick` is when it should resolve;
 ## commands stamped in the past resolve on the current tick.
 
-enum Type { ROLL_DICE, PLAY_CARD, STEP, TAP_FACE, REVIVE, PAUSE, RESUME, MOVE, SET_SPEED }
+enum Type { ROLL_DICE, PLAY_CARD, STEP, TAP_FACE, REVIVE, PAUSE, RESUME, MOVE, SET_SPEED, SOCKET_FACE, UNSOCKET }
 
 var type: Type = Type.STEP
 var tick: int = 0
@@ -11,9 +11,10 @@ var tick: int = 0
 var actor_id: int = -1
 ## Submission order, set by Battle.
 var seq: int = 0
-## ROLL_DICE: class_dice or satchel.
+## ROLL_DICE: class_dice or satchel. SOCKET_FACE: the group whose face goes in.
 var group: StringName = &""
 ## PLAY_CARD: card id (the first unlocked slot holding it), and/or a slot index.
+## SOCKET_FACE: the slot of the selected card.
 var card_id: StringName = &""
 var slot: int = -1
 var target_id: int = -1
@@ -42,6 +43,27 @@ static func roll(t: int, actor: int, group_id: StringName) -> BattleCommand:
 	c.tick = t
 	c.actor_id = actor
 	c.group = group_id
+	return c
+
+
+## The selected card's next open socket takes a face of `group_id` from the
+## Tray (docs/rules/core-rules.md 5.5). Nothing is spent until the card fires.
+static func socket_face(t: int, actor: int, card_slot: int, group_id: StringName) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.SOCKET_FACE
+	c.tick = t
+	c.actor_id = actor
+	c.slot = card_slot
+	c.group = group_id
+	return c
+
+
+## Cancels the selection: every socketed face goes back to the Tray.
+static func unsocket(t: int, actor: int) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.UNSOCKET
+	c.tick = t
+	c.actor_id = actor
 	return c
 
 

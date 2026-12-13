@@ -43,7 +43,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if not card.options.is_empty() and (cmd.option < 0 or cmd.option >= card.options.size()):
 		battle._reject(cmd, "no such option")
 		return
-	var fills: Array[Face] = _fill_sockets(u, card, cmd.face_uids)
+	var fills: Array[Face] = _play_fills(u, slot, card, cmd.face_uids)
 	var ctx: Battle.PlayContext = Battle.PlayContext.new()
 	ctx.option = cmd.option
 	for i: int in card.sockets.size():
@@ -75,7 +75,11 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if not fuse_why.is_empty():
 		battle._reject(cmd, fuse_why)
 		return
-	# Commit.
+	# Commit. Faces socketed for another card go back to the Tray first.
+	if h.socket_slot != slot or not cmd.face_uids.is_empty():
+		_return_socketed(u)
+	h.socket_slot = -1
+	h.socketed.clear()
 	for f: Face in fills:
 		if f != null:
 			battle._dice._spend_face(u, f)
@@ -189,6 +193,134 @@ func _face_rank(f: Face, s: SocketData) -> int:
 		SocketData.Kind.ANY:
 			primary = -f.worth()
 	return primary * 100000 - f.expires_tick
+
+## The faces a play of `slot` spends: the ones socketed by hand for that card
+## (core rules 5.5: nothing else fills a socket), else the explicit uids, else
+## auto-fill.
+func _play_fills(u: Unit, slot: int, card: CardData, explicit: PackedInt32Array) -> Array[Face]:
+	var h: HeroState = u.hero
+	if explicit.is_empty() and h.socket_slot == slot and h.socketed_count() > 0:
+		var out: Array[Face] = []
+		out.resize(card.sockets.size())
+		for i: int in mini(out.size(), h.socketed.size()):
+			out[i] = h.socketed[i]
+		return out
+	return _fill_sockets(u, card, explicit)
+
+
+## What one key press would socket: the best-fitting face of `group` for the
+## first open socket that reads it. Reads state only.
+class SocketPick:
+	var reason: String = ""
+	var face: Face
+	var index: int = -1
+
+
+func socket_pick(u: Unit, slot: int, group: StringName) -> SocketPick:
+	var pick: SocketPick = SocketPick.new()
+	var h: HeroState = u.hero
+	if slot < 0 or slot >= h.hand.slots.size() or h.hand.slots[slot] == null:
+		pick.reason = "no such card"
+		return pick
+	if not h.hand.clocks[slot].is_ready():
+		pick.reason = "cooldown"
+		return pick
+	if not h.dice_group_ids().has(group):
+		pick.reason = "not a dice group"
+		return pick
+	var card: CardData = h.hand.slots[slot]
+	if card.sockets.is_empty():
+		pick.reason = "no sockets"
+		return pick
+	# Faces socketed for another card would go back to the Tray first.
+	var held: Array[Face] = []
+	var pool: Array[Face] = h.tray.duplicate()
+	if h.socket_slot == slot:
+		held.assign(h.socketed)
+	else:
+		for f: Face in h.socketed:
+			if f != null:
+				pool.append(f)
+	held.resize(card.sockets.size())
+	var open: Array[int] = []
+	for i: int in card.sockets.size():
+		if held[i] == null:
+			open.append(i)
+	var from_group: Array[Face] = []
+	for f: Face in pool:
+		if f.source_group == group:
+			from_group.append(f)
+	if open.is_empty():
+		pick.reason = "sockets full"
+		return pick
+	if from_group.is_empty():
+		pick.reason = "group cooling"
+		return pick
+	var best_rank: int = 0
+	for f: Face in from_group:
+		for i: int in open:
+			if not _face_fits(f, card.sockets[i]):
+				continue
+			var r: int = _face_rank(f, card.sockets[i])
+			if pick.face == null or r > best_rank:
+				pick.face = f
+				pick.index = i
+				best_rank = r
+			break
+	if pick.face == null:
+		pick.reason = "no socket fits"
+	return pick
+
+
+func _cmd_socket(u: Unit, cmd: BattleCommand) -> void:
+	var h: HeroState = u.hero
+	var pick: SocketPick = socket_pick(u, cmd.slot, cmd.group)
+	if not pick.reason.is_empty():
+		battle._reject(cmd, pick.reason)
+		return
+	var card: CardData = h.hand.slots[cmd.slot]
+	if h.socket_slot != cmd.slot:
+		_return_socketed(u)
+		h.socket_slot = cmd.slot
+	h.socketed.resize(card.sockets.size())
+	h.tray.erase(pick.face)
+	h.socketed[pick.index] = pick.face
+	battle._emit(battle.T.FACE_SOCKETED, u.id, pick.index, pick.face.uid, card.id)
+
+
+func _cmd_unsocket(u: Unit, cmd: BattleCommand) -> void:
+	if u.hero.socketed_count() == 0:
+		battle._reject(cmd, "nothing socketed")
+		return
+	_return_socketed(u)
+
+
+## Socketed faces go back to the Tray as they were: same uid, same expiry,
+## in the order they were rolled. Nothing is spent.
+func _return_socketed(u: Unit) -> void:
+	var h: HeroState = u.hero
+	var back: Array[Face] = []
+	for f: Face in h.socketed:
+		if f != null:
+			back.append(f)
+	h.socket_slot = -1
+	h.socketed.clear()
+	if back.is_empty():
+		return
+	for f: Face in back:
+		var at: int = h.tray.size()
+		for i: int in h.tray.size():
+			if h.tray[i].uid > f.uid:
+				at = i
+				break
+		h.tray.insert(at, f)
+	while h.tray.size() > h.tray_size:
+		var old: Face = h.tray.pop_front()
+		h.faces_expired += 1
+		battle._dice._note_face_left(u, old)
+		battle._emit(battle.T.FACE_DISCARDED, u.id, -1, old.uid, &"overflow")
+	battle._emit(battle.T.FACE_UNSOCKETED, u.id, -1, back.size())
+
 
 func _fill_sockets(u: Unit, card: CardData, explicit: PackedInt32Array) -> Array[Face]:
 	return _fill_socket_list(u, card.sockets, explicit, null, true)

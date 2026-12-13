@@ -436,6 +436,11 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 func move_command(u: Unit, hex: Vector2i, face_uid: int = -1) -> BattleCommand:
 	return _queries.move_command(u, hex, face_uid)
 
+## What a dice key would put in the open sockets of the card in `slot`: the
+## best-fitting face of `group` and its socket, or why nothing would go in.
+func socket_pick(u: Unit, slot: int, group: StringName) -> BattleCards.SocketPick:
+	return _cards.socket_pick(u, slot, group)
+
 ## How the card in hand slot `slot` is aimed, and whether it can be played.
 func card_targeting(u: Unit, slot: int) -> CardTargeting:
 	return _queries.card_targeting(u, slot)
@@ -664,6 +669,10 @@ func _execute(cmd: BattleCommand) -> void:
 			_dice._cmd_roll(u, cmd)
 		BattleCommand.Type.PLAY_CARD:
 			_cards._cmd_play(u, cmd)
+		BattleCommand.Type.SOCKET_FACE:
+			_cards._cmd_socket(u, cmd)
+		BattleCommand.Type.UNSOCKET:
+			_cards._cmd_unsocket(u, cmd)
 		BattleCommand.Type.STEP:
 			_movement._cmd_step(u, cmd)
 		BattleCommand.Type.MOVE:

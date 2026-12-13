@@ -30,6 +30,15 @@ func _advance_clocks(t: int) -> void:
 				battle._cards._fill_slot(u, i)
 			refund += battle._dice._speed_extra(before_clock, clock.remaining)
 		battle._dice._log_speed_refund(u, refund)
+		for k: int in h.socketed.size():
+			var held: Face = h.socketed[k]
+			if held != null and held.expires_tick <= t:
+				h.socketed[k] = null
+				h.faces_expired += 1
+				_note_face_left(u, held)
+				battle._emit(battle.T.FACE_EXPIRED, u.id, -1, held.uid, StringName(held.label()))
+		if h.socket_slot >= 0 and (h.socket_slot >= h.hand.slots.size() or h.hand.slots[h.socket_slot] == null or not h.hand.clocks[h.socket_slot].is_ready()):
+			battle._cards._return_socketed(u)
 		var i: int = 0
 		while i < h.tray.size():
 			var f: Face = h.tray[i]
@@ -189,8 +198,7 @@ func _roll_group(u: Unit, gid: StringName) -> void:
 		if not k.is_empty():
 			counts[k] = counts.get(k, 0) + 1
 	for f: Face in rolled:
-		if bag:
-			f.source_group = gid
+		f.source_group = gid
 		if f.kind == Face.Kind.BLANK and h.blanks_are_cracks:
 			f.kind = Face.Kind.CRACK
 		match f.kind:

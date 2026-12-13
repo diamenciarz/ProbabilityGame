@@ -49,6 +49,10 @@ enum Type {
 	## Game speed (docs/design/game-speed.md). SPEED_QUEUED: a change waits
 	## for the next Bell; SPEED_CHANGED: it applies. amount is the percent.
 	SPEED_QUEUED, SPEED_CHANGED,
+	## A face moved from the Tray into the selected card's socket (amount is
+	## the face uid, target the socket index, key the card). FACE_UNSOCKETED:
+	## the faces went back to the Tray untouched (amount is how many).
+	FACE_SOCKETED, FACE_UNSOCKETED,
 }
 
 var type: Type

@@ -269,6 +269,11 @@ func test_real_data_has_no_failing_card_socket_or_rare_slot() -> void:
 	assert_eq(int(counts["equal"]), 0, "no tied card socket")
 	assert_eq(int(counts["manual"]), 0, "every card socket is valued")
 	assert_gt(int(counts["pass"]), 70, "every card socket is counted")
+	var all: Dictionary = report["counts"]
+	for k: String in ["fail", "equal", "borderline", "manual"]:
+		assert_eq(int(all[k]), 0, "no socket (rare slots included) is %s" % k)
+	assert_eq(int(all["pass"]), (report["rows"] as Array).size(), "every row passes")
+	assert_true((report["skipped"] as Array).is_empty(), "no socket is skipped as unscorable")
 
 
 func test_no_card_or_move_has_an_any_or_element_socket() -> void:

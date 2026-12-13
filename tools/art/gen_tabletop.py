@@ -12,8 +12,8 @@ Paths match the tabletop HUD code (PR 70, ui/fight/table_top.gd and die_view.gd)
   (SVG with paint filters, rasterised, made seamless left to right) and then
   wrapped as an embedded image in an SVG, which Godot's importer reads.
 - Dice trays: res://assets/ui/hud/dice_tray_<group id>.svg, 240 x 240 at
-  1x: a brass-rimmed baize well with a chalk circle and the group's sigil on a
-  tag. dice_tray.svg is the plain fallback.
+  1x: a brass-rimmed baize well with a chalk circle and the group's bag glyph
+  stamped on a tag. dice_tray.svg is the plain fallback.
 - Landed faces: res://assets/ui/hud/dice/<category>/<token>.svg, 160 x 160:
   the die body (flat vector, no filters) with the face in its window. The
   category is d2, d4, d6, d8, d10 or d12 (the die's face count); the token is
@@ -188,25 +188,18 @@ def table_svg() -> str:
 
 # ------------------------------------------------------------------ dice spots
 
-SIGILS = {
-    # one simple engraved mark per dice group, drawn in a 40 x 40 box
-    "firebox": "M 8 36 L 32 36 M 10 30 L 30 30 M 20 4 C 28 14 30 20 26 26 C 24 20 22 18 20 16 C 18 20 14 22 14 26 C 10 20 12 14 20 4 Z",
-    "pantry": "M 12 8 L 28 8 L 28 12 L 30 14 L 30 34 L 10 34 L 10 14 L 12 12 Z M 10 20 L 30 20",
-    "cellar": "M 4 26 A 16 8 0 0 0 36 26 L 36 18 A 16 8 0 0 0 4 18 Z M 4 18 A 16 8 0 0 0 36 18 M 20 18 L 30 14",
-    "carillon": "M 20 4 C 28 4 30 12 30 20 C 30 26 32 29 36 32 L 4 32 C 8 29 10 26 10 20 C 10 12 12 4 20 4 Z M 17 36 A 3 3 0 0 0 23 36",
-    "wick": "M 14 16 L 26 16 L 26 36 L 14 36 Z M 20 16 L 20 12 M 20 2 C 25 7 24 11 20 12 C 16 11 15 7 20 2 Z",
-    "ledger": "M 4 10 Q 12 6 20 10 Q 28 6 36 10 L 36 32 Q 28 28 20 32 Q 12 28 4 32 Z M 20 10 L 20 32",
-    "seal": "M 20 6 A 12 12 0 1 0 20.01 6 Z M 14 28 L 10 38 L 15 35 L 18 38 L 20 30 M 26 28 L 30 38 L 25 35 L 22 38 L 20 30 M 20 12 L 22 17 L 27 18 L 23 21 L 24 26 L 20 23 L 16 26 L 17 21 L 13 18 L 18 17 Z",
-    "sluice": "M 8 4 L 8 30 M 32 4 L 32 30 M 8 8 L 32 8 L 32 20 L 8 20 Z M 4 28 Q 10 24 16 28 Q 22 32 28 28 Q 34 24 38 28 M 4 35 Q 10 31 16 35 Q 22 39 28 35 Q 34 31 38 35",
-    "flock": "M 30 4 C 34 4 36 8 34 12 C 32 14 28 14 28 10 M 28 10 L 26 36 M 10 18 A 7 6 0 1 0 10.01 18 Z M 6 24 L 6 32 M 14 24 L 14 32",
-    "undertow": "M 20 20 m -2 0 a 2 2 0 1 1 4 0 a 6 6 0 1 1 -10 0 a 10 10 0 1 1 18 0 a 14 14 0 1 1 -26 0",
-    "satchel_starter": "M 6 16 L 34 16 L 32 36 L 8 36 Z M 6 16 Q 20 26 34 16 M 14 16 Q 14 6 20 6 Q 26 6 26 16 M 20 22 L 20 27",
-}
+# The tray tag carries the same glyph as the group's bag (gen_dice_bags.py, art guide section 24), so a tray,
+# its bag and its dice share one symbol.
+import gen_dice_bags as BAGS  # noqa: E402
+
+
+def tray_glyph(group: str) -> str:
+    return BAGS.STYLES[BAGS.GROUPS[group]][4]
 
 
 def spot_svg(group: str | None) -> str:
     """A round baize well in a brass ring, a chalk circle inside, and a brass
-    tag at the bottom that carries the group's sigil (empty on the fallback)."""
+    tag at the bottom stamped with the group's bag glyph (empty on the fallback)."""
     S, c = SPOT, SPOT / 2
     defs = (f'<radialGradient id="baize" cx="0.45" cy="0.4" r="0.6"><stop offset="0" stop-color="#22372F"/>'
             f'<stop offset="0.8" stop-color="#16251F"/><stop offset="1" stop-color="#0D1612"/></radialGradient>'
@@ -243,10 +236,11 @@ def spot_svg(group: str | None) -> str:
     body.append(f'<path d="M {f(tx)} {f(ty + 6)} Q {f(tx)} {f(ty)} {f(tx + 6)} {f(ty)} L {f(tx + tw - 6)} {f(ty)} Q {f(tx + tw)} {f(ty)} {f(tx + tw)} {f(ty + 6)} '
                 f'L {f(tx + tw)} {f(ty + th - 10)} L {f(c)} {f(ty + th)} L {f(tx)} {f(ty + th - 10)} Z" fill="url(#tag)" stroke="{BRASS_DEEP}" stroke-width="2"/>')
     if group:
-        d = SIGILS[group]
-        g = f'transform="translate({f(c - 13)} {f(ty + 4)}) scale(0.65)"'
-        body.append(f'<path {g} d="{d}" fill="none" stroke="{BRASS_DEEP}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>')
-        body.append(f'<path {g} d="{d}" fill="none" stroke="{BRASS_LIGHT}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.5"/>')
+        gs = 26
+        gx, gy = c - gs / 2, ty + 4
+        name = tray_glyph(group)
+        body.append(BAGS.glyph(name, BRASS_LIGHT, gx + 0.8, gy + 0.8, gs))
+        body.append(BAGS.glyph(name, BRASS_DEEP, gx, gy, gs))
     else:
         body.append(f'<circle cx="{c}" cy="{f(ty + 16)}" r="5" fill="{BRASS_DEEP}"/>')
     return svg_doc(S, S, "".join(body), defs)

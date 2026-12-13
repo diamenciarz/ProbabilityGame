@@ -331,6 +331,45 @@ func _clump_arena() -> ArenaData:
 	return a
 
 
+## FightRunner is the path tools/sim_runner.gd uses. party_at_start comes from
+## the heroes alive when the battle is built, not from a test assigning it.
+func test_sim_runner_reports_old_gloam_party_scale(players: int = use_parameters([4, 6])) -> void:
+	var index: int = players - 1
+	var batch: Dictionary = FightRunner.run_batch(1, 42, {
+		"players": players,
+		"encounter": "old_gloam",
+		"bot": "batch",
+		"max_seconds": 16.0,
+	})
+	var results: Array = batch["results"]
+	var fight: Dictionary = results[0]
+	assert_eq(int(fight["party_at_start"]), players, "sim sets party_at_start at %d" % players)
+	assert_eq(int(fight["add_cap"]), 4 + 2 * players, "add cap at %d" % players)
+	var rules: RulesData = load("res://data/rules/core_rules.tres") as RulesData
+	assert_eq(int(fight["attention_wait"]), maxi(0, rules.routine_wait_bells - SOONER[index]), "attention wait at %d" % players)
+	var rings: Array = fight["toll_rings"]
+	assert_gt(rings.size(), 0, "a toll rang at %d" % players)
+	for n: Variant in rings:
+		assert_eq(int(n), RINGS[index], "ring count at %d" % players)
+	var swings: Array = fight["clapper_hits"]
+	assert_gt(swings.size(), 0, "a clapper swing at %d" % players)
+	var spawned: Array = fight["toll_spawns"]
+	assert_gt(spawned.size(), 0, "a toll spawned adds at %d" % players)
+	assert_eq(int(spawned[0]), SPAWNS[index], "first toll batch at %d" % players)
+
+
+func test_standard_sim_omits_party_scale_fields() -> void:
+	var plain: Dictionary = FightRunner.run_batch(1, 42, {"max_seconds": 1.0})
+	var results: Array = plain["results"]
+	var fight: Dictionary = results[0]
+	assert_false(fight.has("party_at_start"))
+	assert_false(fight.has("add_cap"))
+	assert_false(fight.has("attention_wait"))
+	assert_false(fight.has("toll_rings"))
+	assert_false(fight.has("clapper_hits"))
+	assert_false(fight.has("toll_spawns"))
+
+
 func _play(b: Battle, u: Unit, id: StringName, target: int, option: int = -1) -> void:
 	for i: int in u.hero.hand.slots.size():
 		var keep: CardData = u.hero.hand.keepsake_of[i]

@@ -828,14 +828,22 @@ func _process(_delta: float) -> void:
 			_frozen_until.erase(id)
 			_freeze_view(id, false)
 	if board != null and board.camera != null:
-		if not _zoom_known:
-			_base_zoom = board.camera.zoom
-			_zoom_known = true
+		# Punch multiplies the player's zoom and then puts it back, so a
+		# wheel zoom during the punch is not thrown away.
+		var user: Vector2 = board.user_zoom
+		if user.x <= 0.0:
+			user = board.camera.zoom
 		board.camera.offset = shake_offset()
 		if now < _punch_end:
-			board.camera.zoom = _base_zoom * tuning.punch_zoom
-		elif board.camera.zoom == _base_zoom * tuning.punch_zoom:
-			board.camera.zoom = _base_zoom
+			_base_zoom = user
+			_zoom_known = true
+			board.camera.zoom = user * tuning.punch_zoom
+		elif _zoom_known and board.camera.zoom.is_equal_approx(_base_zoom * tuning.punch_zoom):
+			board.camera.zoom = user
+			_base_zoom = user
+		else:
+			_base_zoom = user
+			_zoom_known = true
 		_fade_over_telegraphs()
 	for l: int in 5:
 		if now >= _duck_until[l]:

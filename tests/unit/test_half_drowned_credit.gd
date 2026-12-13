@@ -88,7 +88,7 @@ func test_take_hold_credits_the_half_drowned() -> void:
 	assert_eq(hit.source_card, &"")
 
 
-func test_let_it_in_proving_and_heal_credit_the_half_drowned() -> void:
+func test_let_it_in_proving_credits_the_half_drowned() -> void:
 	var b: Battle = _party([_card("let_it_in"), BF.strike(&"hd_strike", 2, 3.0, 8)])
 	var hd: Unit = _hd(b)
 	var ally: Unit = b.heroes()[0]
@@ -96,11 +96,7 @@ func test_let_it_in_proving_and_heal_credit_the_half_drowned() -> void:
 	var beside: Unit = b.spawn_monster(BF.enemy(30), victim.hex + Vector2i(1, 0))
 	hd.hp = 10
 	_play(b, hd, &"let_it_in")
-	assert_eq(hd.hp, 11, "heal 1 now")
-	var heal: BattleEvent = BF.last_of(b, BattleEvent.Type.HEAL)
-	assert_eq(heal.source_card, &"let_it_in")
-	assert_eq(heal.source_hero, hd.id)
-	assert_eq(heal.amount, 1)
+	assert_eq(hd.hp, 10, "Let It In leaves HP where it was")
 	_play(b, hd, &"hd_strike", victim.id)
 	assert_eq(victim.stacks(&"proving"), 1)
 	assert_eq(victim.statuses[&"proving"].source_id, hd.id)

@@ -229,7 +229,8 @@ func test_loud_bell_doubles_growth_and_summon_attacks() -> void:
 	var b: Battle = _battle([_card("early_bell"), _card("wind_a_lamb")])
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var quiet: Unit = b.spawn_monster(BF.enemy(30), Vector2i(-3, 0))
-	b._apply_status(quiet, b.rules.status(&"knell"), 1, null)
+	# Lasts 3 Bells here so Loud growth is still on the monster after the Bell.
+	b._apply_status(quiet, b.rules.status(&"knell"), 1, null, 3)
 	BF.advance_to(b, 121)
 	assert_eq(quiet.stacks(&"knell"), 2, "a normal Bell grows Knell by 1")
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
@@ -433,14 +434,14 @@ func test_let_it_in() -> void:
 	u.hp = 10
 	_play(b, &"let_it_in")
 	assert_eq(u.hero.gauge, 2, "gain 2 Corruption now")
-	assert_eq(u.hp, 11, "heal 1 now")
+	assert_eq(u.hp, 10, "Let It In leaves HP where it was")
 	_play(b, &"strike", m.id)
 	assert_eq(m.stacks(&"proving"), 1, "your hits apply 1 Proving")
 	BF.advance_to(b, 121)
-	assert_eq(u.hp, 12, "heal 1 at the Bell away from the canal")
+	assert_eq(u.hp, 10, "Corruption 2 does not drain, and the rite does not heal")
 
 
-func test_let_it_in_heals_more_by_the_canal() -> void:
+func test_let_it_in_does_not_heal_beside_the_canal() -> void:
 	var a: ArenaData = BF.arena(6)
 	a.canal = [Vector2i(0, 1), Vector2i(1, 1)]
 	var c: ClassData = BF.hero_class([_card("let_it_in")])
@@ -452,7 +453,7 @@ func test_let_it_in_heals_more_by_the_canal() -> void:
 	u.hp = 10
 	_play(b, &"let_it_in")
 	BF.advance_to(b, 121)
-	assert_eq(u.hp, 13, "1 now, then 2 at the Bell beside the canal")
+	assert_eq(u.hp, 10, "standing beside the canal adds no heal")
 
 
 func test_spore_bloom_seeds_and_bursts_at_the_bell() -> void:

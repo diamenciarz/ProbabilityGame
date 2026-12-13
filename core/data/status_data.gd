@@ -31,7 +31,7 @@ extends Resource
 ## status (Proving) at once: it and every adjacent unit take damage equal to
 ## the stacks (Spore Bloom).
 @export var bursts_on_end: bool = false
-## Extra heal_per_bell while the unit stands in or beside a canal hex (Let It In).
+## Extra heal_per_bell while the unit stands in or beside a canal hex.
 @export var canal_heal_bonus: int = 0
 ## Each live intent resolves this many Bells later, once per intent.
 @export var delays_intents_bells: int = 0

@@ -16,8 +16,8 @@ Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W]
 | Stoker | Tank and burst | Steam, Rust | 32 | 4 | 2 | Boiler gauge fills when hit; vents on everyone nearby |
 | Affineur | Defender | Cheese, Brine | 24 | 5 | 1 | Rolls cheese wheels as cover and bowling balls |
 | Scrap Shepherd | Swarm summoner | Rust, Steam | 22 | 5 | 2 | Herds up to five clockwork lambs |
-| Underwriter | Dice support | Ink, Stars | 18 | 6 | 0 | Keeps Cracks and turns them into Stars for others |
-| The Half-Drowned | Risk bruiser | Ink, Ferment | 30 | 4 | 0 | Cracks feed Corruption; at full, the deep takes control |
+| Underwriter | Dice support | Ink, Stars | 18 | 6 | 0 | Keeps Cracks as debt (cooldown and Bell interest) and turns them into Stars |
+| The Half-Drowned | Risk bruiser | Ink, Ferment | 24 | 4 | 0 | Cracks feed Corruption; at 4+ it drains 1 HP per Bell; at full, the deep takes control |
 
 Every element appears in two or three classes. Roles never repeat.
 
@@ -87,7 +87,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Move, Substitution** (4 s; an Ink face, else Recoil 2): swap places with an ally, summon or object within 4, or a monster within 2. The other unit takes your place in every telegraph, so a monster swapped into another's attack is a Turnabout, and an ally swapped carelessly takes your hit. [M]: +2 range.
 - **Hand:** 4 slots. Why: a slim case, one clause always on top; the Notary wins with a few precise edits, not volume.
 - **Keepsake:** Amend the Clause (Arts). Why: redirecting an intent is the class; it must be there when the right telegraph appears.
-- **Active, Amend the Clause** (Arts, 5 s). Blot a monster within 4 hexes and choose the rotation (60° either way). The amended intent deals +2 damage to every monster it hits, and if it hits one the Notary gains a Star. When that aim has no other monster in it, the hit lands on the monster that made the intent for 50% of its damage, rounded down the way Brace halves damage. [E:Ink] or [P] 4+: up to 120°; [E:Ink] also Exposes the target. **Enrage** (the Blotted monster).
+- **Active, Amend the Clause** (Arts, 5 s). Blot a monster within 4 hexes and choose the rotation (60° either way). The amended intent deals +2 damage to every monster it hits, and if it hits one the Notary gains a Star. When that aim has no other monster in it, the hit lands on the monster that made the intent for 50% of its damage, rounded down the way Brace halves damage. Redirecting an aimed intent gives the Notary Ward 3 until the next Bell, and heals them 4 when that intent resolves. [E:Ink] or [P] 4+: up to 120°; [E:Ink] also Exposes the target. **Enrage** (the Blotted monster).
 - **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]. Bind a monster within 4 hexes and the monster nearest it (also within 4): whenever one takes damage, the other takes the same (no chains). [E:Brine]: both are Salted. **Jam 3.**
 - **Combo, Countersigned** (Calls, 10 s). Needs [E:Ink] and [P]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). **Recoil 2.**
 - **Also in the pool:** Quill Flick (Arts, 3.5 s): 1 damage at range 3; [P] adds pips; [E] applies.
@@ -106,7 +106,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Move, Carry on the Peal** (2.5 s; the Satchel group goes on cooldown without rolling): up to 3 hexes in the 1 s after a Bell, otherwise 1 hex. Moving on the beat is cheap for the Bellringer, because Resonance winds the Satchel back down at every Bell. [M]: +1 hex.
 - **Hand:** 6 slots. Why: six bells in the tower; long tempo cards need more slots to stay responsive.
 - **Keepsake:** none, fully drawn. Why: change-ringing is a sequence that never repeats; the deck cycles through peals.
-- **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes, and each gains **Knell** 1: +1 damage taken per stack, grows by 1 at every Bell (max 3), fades 3 Bells after the last Toll. [E:Milk]: they are all Lulled. [P] 4+: radius 3. Knell is the Bellringer's solo win condition: toll, keep the peal going, and every Bell makes the crowd softer.
+- **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes, and each gains **Knell** 1: +1 damage taken per stack, grows by 1 at every Bell (max 3), fades 1 Bell after the last Toll. [E:Milk]: they are all Lulled. [P] 4+: radius 3. Knell is the Bellringer's solo win condition: toll, keep the peal going, and every Bell makes the crowd softer.
 - **Passive, Change-Ringing** (Rites, 12 s, lasts 2 Bells): allies within 3 hexes (and you) have every cooldown run 25% faster. [E:Gaslight]: at the next Bell, every monster adjacent to an ally becomes Exposed. **Exhaust** (Gaslight die).
 - **Call, Early Bell** (Calls, 12 s): the next Bell rings 2 s sooner (at once if it is due within 2 s) and is a **Loud Bell**, with its own chime the whole party hears: every summon's attack at it deals +2 damage, and Proving, Knell and every other growing status grow twice. Bells then continue at the normal rhythm from that one. **Jam 2.**
 - **Fuse cards in the pool:**
@@ -173,7 +173,7 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** dice support. **Elements:** Ink and Stars. **HP:** 18.
 - **Dice:** Ledger, Bent Coin × 2 + Moon d12 (Ink), 5 s. At least one Star on 77% of rolls, at least one Crack on 77%.
-- **Trait, Bad Debt:** your Cracks cause no Backlash. They stay in your Tray (expiring normally) and a Flip turns them into Stars.
+- **Trait, Bad Debt:** your Cracks deal no HP Backlash. They stay in your Tray (expiring normally), add 1 s to that dice group's cooldown, and a Flip turns them into Stars. Each Crack still in the Tray costs 1 HP at every Bell.
 - **Move, Hedged Leap** (2.5 s; any 1 face, Cracks included): pick a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it, which may be inside a telegraph. Paying with a Star skips the toss. [M]: range 4.
 - **Hand:** 6 slots. Why: a full table of open bets; long support cards need room to wait for the right moment.
 - **Keepsake:** none, fully drawn. Why: a gambler's hand is never the same twice.
@@ -189,14 +189,14 @@ Every element appears in two or three classes. Roles never repeat.
 
 *"The canal took my sister. It took half of me. I'm here for the rest."*
 
-- **Role:** risk bruiser. **Elements:** Ink, Ferment. **HP:** 30.
+- **Role:** risk bruiser. **Elements:** Ink, Ferment. **HP:** 24.
 - **Dice:** Undertow, Witchbone d10 (Ink) + Witchbone d10 (Ferment) + Bent Coin, 5 s. At least one Crack on 68% of rolls.
-- **Trait, Corruption:** a gauge from 0 to 10. Each Crack you roll adds 1 Corruption instead of Backlash and stays in your Tray. Every 2 Corruption gives +1 damage on your Arts. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest enemy, 6 damage to enemies only) and cannot act until it resolves. Then Corruption returns to 0.
+- **Trait, Corruption:** a gauge from 0 to 10. Each Crack you roll adds 1 Corruption instead of Backlash and stays in your Tray. Every 2 Corruption gives +1 damage on your Arts. At 4 or more, you lose 1 HP at every Bell. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest enemy, 6 damage to enemies only) and cannot act until it resolves. Then Corruption returns to 0.
 - **Move, Drag Under** (3 s; Corruption +1): sink and surface on a free hex within 4 that is canal, beside the canal, or beside a Proving unit, which gains 1 Proving. [M]: range 6.
 - **Hand:** 4 slots. Why: the canal took half of them: fewer cards, harder hits.
 - **Keepsake:** none, fully drawn. Why: the deep gives what it wants, when it wants.
 - **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 2 damage. [P] adds pips. [E:Ink]: Blot it. **Corruption +1.**
-- **Passive, Let It In** (Rites, 6 s, lasts 2 Bells): gain 2 Corruption now and let the brine in: heal 1 now and 1 at each Bell, 2 at a Bell while you stand in or beside the canal. Your hits apply 1 Proving.
+- **Passive, Let It In** (Rites, 6 s, lasts 2 Bells): gain 2 Corruption now and let the brine in. Your hits apply 1 Proving.
 - **Call, Spore Bloom** (Calls, 10 s): every monster within 2 hexes gains Proving 2 and starts **Blooming**. At the next Bell, after Proving grows, each Blooming monster bursts: it and every unit beside it take damage equal to its Proving, which is removed. [E:Ferment]: +1 Proving. **Corruption +2.**
 - **Fuse cards in the pool:**
   - **Borrowed Breath** (4 s Arts): pull a unit up to 3 hexes away in a line to the hex next to you; 3 damage. **Backfire 2**: 3 s later the deep wants the breath back, from you and everyone beside you. Pull a monster in, then step away from your friends.

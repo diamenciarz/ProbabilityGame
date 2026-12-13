@@ -782,12 +782,41 @@ func _update_channels(t: int) -> void:
 
 # --- The Bell ---------------------------------------------------------------
 
+## A gauge at or above its drain point costs HP. Downed heroes and ghosts do not pay.
+func _tick_gauge_drains() -> void:
+	for u: Unit in heroes():
+		if u.hero.class_data == null or not u.active():
+			continue
+		var gauge: GaugeData = u.hero.class_data.gauge
+		if gauge == null or gauge.drain_at <= 0 or u.hero.gauge < gauge.drain_at:
+			continue
+		_deal_damage(u, u, gauge.drain_hp, -1, false, &"drain")
+
+
+## Each Crack still in the Tray costs `crack_interest_self` HP.
+func _tick_crack_interest() -> void:
+	for u: Unit in heroes():
+		if u.hero.class_data == null:
+			continue
+		var per_crack: int = u.hero.class_data.crack_interest_self
+		if per_crack <= 0:
+			continue
+		var owed: int = 0
+		for face: Face in u.hero.tray:
+			if face.kind == Face.Kind.CRACK:
+				owed += per_crack
+		if owed > 0:
+			_deal_damage(u, u, owed, -1, false, &"backlash")
+
+
 func _ring_bell(t: int) -> void:
 	bell_index += 1
 	last_bell_tick = t
 	next_bell_tick = t + bell_ticks
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
+	_tick_gauge_drains()
+	_tick_crack_interest()
 	# Resonance (core rules 3) lands with the ring, before due intents.
 	_apply_resonance()
 	_damage._end_ripostes()

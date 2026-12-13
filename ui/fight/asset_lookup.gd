@@ -15,6 +15,10 @@ const VFX_LABELS: String = "res://assets/vfx/%s.tres"
 const SFX: String = "res://assets/sfx/%s.wav"
 const STORY_PANEL: String = "res://assets/story/%s/panel_%02d.png"
 const CLASS_POSE: String = "res://assets/sprites/classes/%s/pose.png"
+const GLOAM_CLAPPER: String = "res://assets/sprites/enemies/old_gloam/clapper.png"
+const GLOAM_CLAPPER_STRIKE: String = "res://assets/sfx/bosses/old_gloam_clapper_strike.wav"
+const GLOAM_CLAPPER_ICON: String = "res://assets/ui/hud/gloam_clapper_icon.svg"
+const GLOAM_CLAPPER_ICON_CLAPPER: String = "res://assets/ui/hud/gloam_clapper_icon_clapper.svg"
 
 ## Story sequence id -> [art folder under assets/story, number of its first
 ## panel]. Panel i of a sequence (from 0) is panel_<first + i>.png.
@@ -114,3 +118,19 @@ static func story_panel_path(sequence_id: StringName, index: int) -> String:
 ## A class's showcase pose (feet at POSE_FEET), or null.
 static func class_pose(class_id: StringName) -> Texture2D:
 	return find(CLASS_POSE % class_id) as Texture2D
+
+
+static func gloam_clapper() -> Texture2D:
+	return find(GLOAM_CLAPPER) as Texture2D
+
+
+static func gloam_clapper_strike() -> AudioStream:
+	return find(GLOAM_CLAPPER_STRIKE) as AudioStream
+
+
+static func gloam_clapper_icon() -> Texture2D:
+	return find(GLOAM_CLAPPER_ICON) as Texture2D
+
+
+static func gloam_clapper_icon_clapper() -> Texture2D:
+	return find(GLOAM_CLAPPER_ICON_CLAPPER) as Texture2D

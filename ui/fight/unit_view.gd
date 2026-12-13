@@ -4,6 +4,8 @@ extends Node2D
 ## player ring, HP bar, Ward and statuses. It only shows state the Battle
 ## already has and plays animations the fight screen asks for.
 
+signal clapper_struck(anim: StringName)
+
 const BAR_WIDTH: float = 100.0
 const BAR_Y: float = -168.0
 ## Height of the drawn shape when there is no sprite.
@@ -27,6 +29,8 @@ var dead: bool = false
 var riposte: bool = false
 var shell: int = 0
 var sprite: AnimatedSprite2D
+## Old Gloam only. Hidden until a Gloam phase is supplied.
+var clapper: GloamClapperView
 var _shape_colour: Color = FightPalette.BONE
 var _flash: float = 0.0
 var _tween: Tween
@@ -59,8 +63,29 @@ func setup(u: Unit, frames: SpriteFrames) -> void:
 		add_child(sprite)
 		sprite.animation_finished.connect(_on_animation_finished)
 		play(&"idle")
+	if u.enemy != null and u.enemy.id == &"old_gloam":
+		_add_clapper()
 	position = FightPalette.hex_center(u.hex)
 	sync(u)
+
+
+func _add_clapper() -> void:
+	clapper = GloamClapperView.new()
+	clapper.name = "Clapper"
+	clapper.visible = false
+	clapper.rim_hit.connect(func(anim: StringName) -> void: clapper_struck.emit(anim))
+	if sprite != null:
+		clapper.position = GloamClapper.pivot_on_sprite()
+		sprite.add_child(clapper)
+	else:
+		clapper.position = Vector2(0, -70)
+		add_child(clapper)
+
+
+## Shows the Gloam swing, or hides the clapper when `phase` is null.
+func apply_gloam(phase: GloamPhase) -> void:
+	if clapper != null:
+		clapper.apply_phase(phase)
 
 
 ## Copies what the view shows from the unit.

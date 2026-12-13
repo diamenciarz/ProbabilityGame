@@ -24,12 +24,22 @@ extends Resource
 ## damage times brace_damage_percent (rounded down) and no Stagger.
 @export var brace_ward: int = 4
 @export var brace_damage_percent: int = 50
+## Grip (core rules 6.4): a hero who plays a strike (a card aimed at a unit,
+## a line or an area) while standing in a Dread intent's hexes is gripped by it: until it resolves or ends they cannot
+## make their Move, by its usual cost or by tapping a Motion face. Cards that
+## move the hero, pushes and pulls still work.
+@export var dread_grips: bool = true
 ## Leviathan Surge (core rules 12.1): from this Fathom, every surge_every_bells
 ## Bells the canal declares surge_intent centred on each hero not already
 ## targeted by a Dread intent.
 @export var surge_from_fathom: int = 1
 @export var surge_every_bells: int = 6
 @export var surge_intent: IntentData
+
+@export_group("Loud Bell")
+## Loud Bell (Early Bell): summon intents that resolve on it deal this much
+## more damage, and statuses that grow at the Bell grow twice.
+@export var loud_bell_summon_damage: int = 2
 
 @export_group("Dice and Tray")
 @export var tray_size: int = 6
@@ -173,6 +183,22 @@ extends Resource
 @export var fathom_reward_percent: int = 15
 ## Every this many Fathom levels, monster intents deal +1 damage.
 @export var fathom_damage_step: int = 2
+
+@export_group("Routines")
+## How long a routine's tell is held when the routine starts, and again on a
+## wind-up step. Read through `seconds_to_ticks`; never a fixed tick count.
+@export var routine_tell_seconds: float = 0.6
+## Bells a routine waits for a legal target before it ends (core rules 6.6).
+@export var routine_wait_bells: int = 2
+## New hostile intents one hero may receive in a single Bell.
+@export var attention_new_per_bell: int = 2
+## Hostile intents one hero may have live at once.
+@export var attention_live: int = 3
+## At or below this percent of max HP, a monster closes to the nearest hero
+## instead of standing where a longer attack already hits.
+@export var close_hp_percent: int = 25
+## A Gloam toll's big hit warns for this percent of its normal telegraph.
+@export var gloam_toll_warning_percent: int = 70
 
 
 func element(element_id: StringName) -> ElementData:

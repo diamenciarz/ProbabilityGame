@@ -153,6 +153,23 @@ class ActPlan:
 	var marked: Array[Vector2i] = []
 	var snap: bool = false
 	var flip_alternate: bool = false
+	## Set when RoutineRunner owns this act. The other fields still describe
+	## the move and the telegraph; execute hands the act to the runner.
+	var routine_act: bool = false
+	var routine_data: RoutineData
+	var routine_index: int = 0
+	var routine_starting: bool = false
+	var routine_opening: bool = false
+	var routine_wait: bool = false
+	## A Snap step whose limit has not elapsed. Does not count as a wait.
+	var routine_delay: bool = false
+	var routine_replay: bool = false
+	var routine_miss: bool = false
+	## Raise Riposte and leave the routine step where it is.
+	var routine_hold: bool = false
+	var routine_centre: Vector2i = Vector2i.ZERO
+	var routine_has_centre: bool = false
+	var routine_target: int = -1
 
 class PlayContext:
 	var damage_bonus: int = 0
@@ -252,10 +269,12 @@ func step() -> void:
 	_dice._advance_clocks(t)
 	_resolve_commands(t)
 	_update_channels(t)
+	_intents._resolve_scheduled(t)
 	if t == next_bell_tick:
 		_ring_bell(t)
 	elif t == half_bell_tick:
 		_half_bell(t)
+	_movement._reel_bound()
 	_check_end(t)
 	clock.step()
 

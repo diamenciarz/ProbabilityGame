@@ -521,9 +521,14 @@ func _tick_statuses() -> void:
 	for u: Unit in battle.units:
 		if not u.on_board():
 			continue
+		var blooms: Array[StatusInstance] = []
+		var by_canal: bool = _by_canal(u)
 		for heal_inst: StatusInstance in u.statuses.values():
-			if heal_inst.data.heal_per_bell > 0:
-				battle._damage._heal(u, heal_inst.data.heal_per_bell, u, heal_inst.source_card)
+			var heal: int = heal_inst.data.heal_per_bell
+			if heal > 0 and by_canal:
+				heal += heal_inst.data.canal_heal_bonus
+			if heal > 0:
+				battle._damage._heal(u, heal, u, heal_inst.source_card)
 		for id: StringName in u.statuses.keys():
 			if not u.statuses.has(id):
 				continue
@@ -533,21 +538,51 @@ func _tick_statuses() -> void:
 				if other.data.freezes_status == id:
 					frozen = true
 			if not frozen:
-				inst.stacks = mini(inst.stacks - inst.data.decay_per_bell + inst.data.growth_per_bell, maxi(inst.data.max_stacks, 1))
+				var grow: int = inst.data.growth_per_bell * (2 if battle._intents.loud_bell else 1)
+				inst.stacks = mini(inst.stacks - inst.data.decay_per_bell + grow, maxi(inst.data.max_stacks, 1))
 				inst.sync_stacks()
 			if inst.bells_left > 0:
 				inst.bells_left -= 1
 				if inst.bells_left == 0:
 					battle._effects._remove_status(u, id)
+					if inst.data.bursts_on_end:
+						blooms.append(inst)
 					continue
 			if inst.stacks <= 0:
 				battle._effects._remove_status(u, id)
+		# Blooms burst after Proving has grown this Bell.
+		for inst: StatusInstance in blooms:
+			_bloom(u, inst)
 		for id: StringName in u.statuses.keys():
 			var link: StringName = u.statuses[id].data.ends_with
 			if link != &"" and not u.statuses.has(link):
 				battle._effects._remove_status(u, id)
 		if battle.board.terrain.has(u.hex):
 			battle._movement._terrain_enter(u)
+	battle._intents.loud_bell = false
+
+
+## True if `u` stands in or beside a canal hex.
+func _by_canal(u: Unit) -> bool:
+	if battle.board.is_water(u.hex):
+		return true
+	for i: int in 6:
+		if battle.board.is_water(u.hex + HexCoord.DIRECTIONS[i]):
+			return true
+	return false
+
+
+## Spore Bloom (bursts_on_end): `u` bursts its Proving now: it takes the
+## stacks as damage, then every adjacent unit does (core rules, Proving).
+func _bloom(u: Unit, cause: StatusInstance) -> void:
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.burst_on_death and inst.stacks > 0:
+			var st: int = inst.stacks
+			var card: StringName = cause.source_card
+			battle._effects._remove_status(u, inst.data.id)
+			battle._deal_damage(null, u, st, cause.source_id, false, &"burst", true, card)
+			battle._damage._burst(u, st, cause.source_id, card)
+			return
 
 func _tick_rites() -> void:
 	for u: Unit in battle.heroes():

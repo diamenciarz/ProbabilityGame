@@ -27,6 +27,12 @@ extends Resource
 @export var vent_damage: int = 0
 @export var vent_push: int = 0
 @export var burst_on_death: bool = false
+## When this status runs out of Bells, the unit bursts its burst_on_death
+## status (Proving) at once: it and every adjacent unit take damage equal to
+## the stacks (Spore Bloom).
+@export var bursts_on_end: bool = false
+## Extra heal_per_bell while the unit stands in or beside a canal hex (Let It In).
+@export var canal_heal_bonus: int = 0
 ## Each live intent resolves this many Bells later, once per intent.
 @export var delays_intents_bells: int = 0
 ## Rotates aimed intents this many 60° steps (on heroes: the next aimed card).

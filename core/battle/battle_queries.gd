@@ -141,7 +141,10 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 		for i: int in md.sockets.size():
 			if fills[i] == null and md.sockets[i].required and o.reason.is_empty():
 				o.reason = "needs socket %d" % i
+		var held: Dictionary[Vector2i, bool] = battle._intents.grip_hexes(u)
 		for c: Battle.MoveChoice in battle._movement._move_choices(u, md, battle._movement._move_bonus(md, fills)):
+			if not held.is_empty() and not held.has(c.dest):
+				continue
 			if not o.paths.has(c.dest):
 				o.destinations.append(c.dest)
 				o.paths[c.dest] = c.path
@@ -156,6 +159,8 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 			if battle._movement._can_step_to(u, c):
 				o.destinations.append(c)
 				o.paths[c] = [c]
+	if o.reason.is_empty() and o.destinations.is_empty() and battle._intents.gripped(u):
+		o.reason = "gripped by Dread"
 	if o.reason.is_empty() and o.destinations.is_empty():
 		o.reason = "nowhere to go"
 	return o
@@ -466,7 +471,7 @@ func telegraph_paths() -> Array[PathForecast]:
 		return a.order < b.order if a.declared_tick == b.declared_tick else a.declared_tick < b.declared_tick)
 	var shift: PathForecast.Shift = PathForecast.Shift.new()
 	for it: Intent in ordered:
-		if it.push <= 0 or not battle.hostile(it):
+		if (it.push <= 0 and it.data.pull <= 0) or not battle.hostile(it):
 			continue
 		var owner: Unit = battle.unit(it.owner_id)
 		if owner == null or not owner.alive or owner.team != Unit.Team.MONSTERS:
@@ -478,12 +483,17 @@ func telegraph_paths() -> Array[PathForecast]:
 				continue
 			if it.data.spares_allies and v.team == owner.team:
 				continue
-			var dir: int = it.facing if aimed else HexCoord.direction_between(battle._movement.standing(owner, shift), h)
-			var f: PathForecast = battle._movement.predict_push(v, h, dir, it.push, shift, PathForecast.Source.ENEMY)
-			if f.empty():
-				continue
-			out.append(f)
-			shift.commit(f, v)
+			if it.push > 0:
+				var dir: int = it.facing if aimed else HexCoord.direction_between(battle._movement.standing(owner, shift), h)
+				var f: PathForecast = battle._movement.predict_push(v, h, dir, it.push, shift, PathForecast.Source.ENEMY)
+				if not f.empty():
+					out.append(f)
+					shift.commit(f, v)
+			if it.data.pull > 0:
+				var pulled: PathForecast = battle.predict_pull(v, owner, it.data.pull, shift, PathForecast.Source.ENEMY)
+				if pulled != null and not pulled.empty():
+					out.append(pulled)
+					shift.commit(pulled, v)
 	return out
 
 

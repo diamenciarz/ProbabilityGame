@@ -16,7 +16,7 @@ var ward: int = 0
 var rind: int = 0
 var alive: bool = true
 var canal_born: bool = false
-## Own steps stay on canal and wellspring hexes.
+## Steps, pushes and pulls stay on canal and wellspring hexes. An edge stop deals no Bump.
 var canal_bound: bool = false
 var push_immune: bool = false
 var canal_walker: bool = false
@@ -53,6 +53,24 @@ var alternate_next: bool = false
 ## Index into EnemyData.phases. 0 for a monster with no phases.
 var phase_index: int = 0
 var facing: int = 0
+## Routine in progress (core rules 6.6). Null between routines.
+var routine: RoutineData
+var routine_step: int = 0
+var routine_waits: int = 0
+## Hero the routine is committed to. -1 until an attack step names one.
+var routine_target_id: int = -1
+## Facing locked by same_facing, including a rotation a hero gave the previous step.
+var routine_facing: int = 0
+## Marked centre reused by a same_hexes step. Rings do not include this hex.
+var routine_centre: Vector2i = Vector2i.ZERO
+var routine_has_centre: bool = false
+## Next routine index for a boss phase, which plays its list in order.
+var routine_order: int = 0
+var last_routine_id: StringName = &""
+## Live intent that belongs to the current step. -1 when the step has no intent.
+var routine_intent_uid: int = -1
+## The previous routine step increased the distance to the nearest hero.
+var retreated_last_step: bool = false
 
 # Heroes
 var hero: HeroState

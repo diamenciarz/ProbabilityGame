@@ -64,22 +64,40 @@ func setup(u: Unit, frames: SpriteFrames) -> void:
 		sprite.animation_finished.connect(_on_animation_finished)
 		play(&"idle")
 	if u.enemy != null and u.enemy.id == &"old_gloam":
-		_add_clapper()
+		_add_clapper(u)
 	position = FightPalette.hex_center(u.hex)
 	sync(u)
 
 
-func _add_clapper() -> void:
+func _add_clapper(u: Unit) -> void:
 	clapper = GloamClapperView.new()
 	clapper.name = "Clapper"
 	clapper.visible = false
 	clapper.rim_hit.connect(func(anim: StringName) -> void: clapper_struck.emit(anim))
+	_place_clapper(u)
 	if sprite != null:
-		clapper.position = GloamClapper.pivot_on_sprite()
 		sprite.add_child(clapper)
 	else:
-		clapper.position = Vector2(0, -70)
 		add_child(clapper)
+
+
+## The boss phase id, or empty when this unit has no phases.
+func _boss_phase_id(u: Unit) -> StringName:
+	if u.enemy == null or u.enemy.phases.is_empty():
+		return &""
+	var i: int = clampi(u.phase_index, 0, u.enemy.phases.size() - 1)
+	return u.enemy.phases[i].id
+
+
+## Hinge from the art table when the boss sprite is there. The shape
+## fallback keeps its own offset, and a missing hinge keeps the hard-coded mouth.
+func _place_clapper(u: Unit) -> void:
+	if clapper == null:
+		return
+	if sprite == null:
+		clapper.position = Vector2(0, -70)
+		return
+	clapper.position = GloamClapper.pivot_for_phase(_boss_phase_id(u))
 
 
 ## Shows the Gloam swing, or hides the clapper when `phase` is null.
@@ -112,6 +130,7 @@ func sync(u: Unit) -> void:
 		status_text = st
 		downed = now_downed
 		queue_redraw()
+	_place_clapper(u)
 
 
 ## Plays a sprite animation if the art has it; idle comes back afterwards.

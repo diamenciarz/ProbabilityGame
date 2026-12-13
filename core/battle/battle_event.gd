@@ -23,6 +23,11 @@ enum Type {
 	KICKED, BUILDING_DAMAGED, BUILDING_FELL, PHASE_CHANGED, FLED,
 	COOLDOWN_REFUND, BUMP_AVOIDED,
 	WAVE_ADVANCED,
+	## A routine's tell: key is the routine id, amount is the tell in ticks,
+	## detail is the display name and caption.
+	ROUTINE_TELL,
+	## A routine ended. detail is finished, waited, broken, died or phase.
+	ROUTINE_ENDED,
 }
 
 var type: Type

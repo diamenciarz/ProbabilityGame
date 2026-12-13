@@ -132,6 +132,10 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		if c.dest == cmd.target_hex:
 			p.choice = c
 			break
+	var held: Dictionary[Vector2i, bool] = battle._intents.grip_hexes(u)
+	if p.choice != null and not held.is_empty() and not held.has(p.choice.dest):
+		p.error = "gripped by Dread"
+		return p
 	if p.choice == null:
 		p.error = "out of range"
 		if md.verb == MoveData.Verb.GLIDE and battle._movement._move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):
@@ -379,6 +383,9 @@ func _tick_flood() -> void:
 	if not dry.is_empty():
 		var e: BattleEvent = battle._emit(battle.T.TERRAIN_SET, -1, -1, 0, &"street")
 		e.hexes = dry
+		# The hex under a canal-bound unit just became street. Put it back
+		# on the nearest water before anyone acts from the dry hex.
+		battle._movement._reel_bound()
 
 func _flood(source: Unit, start: Vector2i, count: int, bells: int) -> void:
 	var hexes: Array[Vector2i] = battle.board.flood_hexes(start, count)
@@ -474,6 +481,10 @@ func _plan_skid(m: Unit, from: Vector2i, dir: int, shift: PathForecast.Shift = n
 	var step: Vector2i = HexCoord.DIRECTIONS[posmod(dir, 6)]
 	for k: int in battle.rules.skid_max_hexes:
 		var nxt: Vector2i = at + step
+		# The canal tether is not a wall. Stop on the last water hex with no
+		# collision. The map edge stays a skid collision (core rules 8.1).
+		if m.canal_bound and not battle.board.is_water(nxt):
+			break
 		var blocker: Unit = battle._movement._occupant(nxt, shift)
 		if blocker != null or battle.board.is_solid(nxt) or not (battle.board.can_stand(m, nxt) or battle.board.is_water(nxt)):
 			p.collided = true
@@ -482,7 +493,7 @@ func _plan_skid(m: Unit, from: Vector2i, dir: int, shift: PathForecast.Shift = n
 			break
 		at = nxt
 		p.path.append(nxt)
-		if battle.board.is_water(nxt) and not (m.canal_born or m.canal_walker):
+		if battle.board.is_water(nxt) and not (m.canal_born or m.canal_walker or m.canal_bound):
 			p.water = true
 			break
 	return p
@@ -504,6 +515,7 @@ func _skid(m: Unit, dir: int, credit: int) -> void:
 		var se: BattleEvent = battle._emit(battle.T.SKIDDED, m.id, credit, HexCoord.distance_v(start, m.hex))
 		se.hex = m.hex
 		battle._movement._enter_canal(m, credit)
+		battle._movement._reel_in(m)
 		return
 	var e: BattleEvent = battle._emit(battle.T.SKIDDED, m.id, credit, HexCoord.distance_v(start, m.hex))
 	e.hex = m.hex
@@ -518,8 +530,12 @@ func _skid(m: Unit, dir: int, credit: int) -> void:
 		battle._bump(m, p.blocker, battle.rules.skid_collision_damage, credit, &"skid")
 	if m.on_board():
 		battle._movement._terrain_enter(m)
+	battle._movement._reel_in(m)
 
 func _move(u: Unit, to: Vector2i) -> void:
+	if u.canal_bound and not battle.board.is_water(to):
+		battle._movement._reel_in(u)
+		return
 	var from: Vector2i = u.hex
 	battle.board.place(u, to)
 	var e: BattleEvent = battle._emit(battle.T.MOVED, u.id, -1, HexCoord.distance_v(from, to))
@@ -607,6 +623,36 @@ func _log_bump_avoided(mover: Unit, dmg: int, inst: StatusInstance, cause: Strin
 	ev.source_hero = battle._damage._credit_unit(inst.source_id)
 
 
+## The map edge, or a canal-bound unit's next hex leaving the water.
+## Either stop deals no Bump. A wall, a building or a unit still does.
+func _edge_stop(u: Unit, h: Vector2i) -> bool:
+	if battle.board.is_arena_edge(h):
+		return true
+	return u != null and u.canal_bound and not battle.board.is_water(h)
+
+
+## Every canal-bound unit that is standing on dry ground goes back to water.
+func _reel_bound() -> void:
+	for u: Unit in battle.units:
+		battle._movement._reel_in(u)
+
+
+## Moves `u` to the nearest empty water hex when the tether has been left
+## behind (a flood dried, or a step that landed on the street). No Bump.
+func _reel_in(u: Unit) -> void:
+	if u == null or not u.alive or not u.canal_bound or not u.on_board():
+		return
+	if battle.board.is_water(u.hex):
+		return
+	var dest: Vector2i = battle.board.nearest_water(u, u.hex)
+	if dest == u.hex or not battle.board.is_water(dest):
+		return
+	var from: Vector2i = u.hex
+	battle.board.place(u, dest)
+	var e: BattleEvent = battle._emit(battle.T.MOVED, u.id, -1, HexCoord.distance_v(from, dest))
+	e.hex = dest
+
+
 func _plan_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathForecast.Shift = null) -> Battle.PushPlan:
 	var p: Battle.PushPlan = Battle.PushPlan.new()
 	if n <= 0 or not target.on_board() or target.push_immune:
@@ -614,21 +660,18 @@ func _plan_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathForec
 	var at: Vector2i = from
 	for k: int in n:
 		var nxt: Vector2i = at + HexCoord.DIRECTIONS[posmod(dir, 6)]
+		# The map edge, and the canal tether, stop the move on the last legal
+		# hex and deal no Bump. A unit standing past that edge is not hit.
+		if battle._movement._edge_stop(target, nxt):
+			break
 		var blocker: Unit = battle._movement._occupant(nxt, shift)
 		if battle.board.is_solid(nxt) or (blocker != null and blocker != target):
 			p.bump = n - k
 			p.blocker = blocker
 			break
-		# Canal-bound units stop at the water's edge. The edge is a Bump, the
-		# same as a lamb that runs into a hex it cannot enter: 1 damage per
-		# hex of push still unused, and only the pushed unit is hit when the
-		# next hex is empty. A unit already standing there was caught above.
-		if target.canal_bound and not battle.board.is_water(nxt):
-			p.bump = n - k
-			break
 		at = nxt
 		p.path.append(nxt)
-		if battle.board.is_water(nxt) and not target.canal_born:
+		if battle.board.is_water(nxt) and not target.canal_born and not target.canal_bound:
 			p.water = true
 			break
 		if battle.board.butter.has(nxt) and battle._movement._skids_on_butter(target, true):
@@ -656,6 +699,7 @@ func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 		e.hex = target.hex
 		battle._movement._terrain_enter(target)
 		battle._movement._enter_butter(target, posmod(dir, 6), credit, true)
+	battle._movement._reel_in(target)
 	return moved
 
 ## Where `u` stands once `shift` (earlier moves in this preview) is applied.
@@ -681,6 +725,8 @@ func _plan_pull(target: Unit, toward: Unit, n: int, shift: PathForecast.Shift = 
 	for k: int in n:
 		var dir: int = HexCoord.direction_between(at, toward_hex)
 		var nxt: Vector2i = at + HexCoord.DIRECTIONS[dir]
+		if battle._movement._edge_stop(target, nxt):
+			break
 		if not battle.board.can_stand(target, nxt) or battle._movement._occupant(nxt, shift) != null:
 			break
 		at = nxt
@@ -702,6 +748,7 @@ func _pull(target: Unit, toward: Unit, n: int) -> void:
 	var e: BattleEvent = battle._emit(battle.T.PUSHED, target.id, toward.id, -HexCoord.distance_v(start, target.hex))
 	e.hex = target.hex
 	battle._movement._enter_butter(target, p.last_dir, toward.id)
+	battle._movement._reel_in(target)
 
 ## Where pushing `target` `n` hexes along `dir` from `from` would leave it.
 ## Pure: the same _plan_push and _plan_skid the sim resolves with.
@@ -781,7 +828,7 @@ func _finish_bump(f: PathForecast, mover: Unit, blocker: Unit, hex: Vector2i, dm
 func _finish_canal(f: PathForecast, u: Unit) -> void:
 	f.canal = true
 	f.final_hex = f.landing()
-	if u.canal_walker:
+	if u.canal_walker or u.canal_bound:
 		return
 	if not u.is_hero() and u.max_hp <= battle.rules.drown_max_hp:
 		f.drown = true
@@ -812,7 +859,7 @@ func _harms_hero(mover: Unit, blocker: Unit, f: PathForecast) -> bool:
 
 
 func _enter_canal(u: Unit, credit: int) -> void:
-	if u.canal_walker:
+	if u.canal_walker or u.canal_bound:
 		return
 	if not u.is_hero() and u.max_hp <= battle.rules.drown_max_hp:
 		var de: BattleEvent = battle._emit(battle.T.DROWNED, u.id, credit, u.hp)
@@ -833,7 +880,8 @@ func _enter_canal(u: Unit, credit: int) -> void:
 # --- Elements and statuses --------------------------------------------------
 
 ## Whistle: each of `owner`'s moving summons moves up to `n` hexes in `dir`,
-## the farthest along first. One that runs into a unit or wall Bumps; water stops it.
+## the farthest along first. One that runs into a unit or wall Bumps; the map
+## edge and a canal tether stop it for free; water stops it.
 ## Each Bump into an enemy unit also deals it `bump_hit` damage from `owner`'s card.
 func _move_summons(owner: Unit, dir: int, n: int, bump_hit: int = 0) -> void:
 	if owner == null:
@@ -853,6 +901,8 @@ func _move_summons(owner: Unit, dir: int, n: int, bump_hit: int = 0) -> void:
 		var start: Vector2i = v.hex
 		for k: int in n:
 			var nxt: Vector2i = v.hex + step
+			if battle._movement._edge_stop(v, nxt):
+				break
 			var blocker: Unit = battle.board.unit_at(nxt)
 			if battle.board.is_solid(nxt) or blocker != null:
 				battle._emit(battle.T.BUMPED, v.id, blocker.id if blocker != null else -1, n - k)

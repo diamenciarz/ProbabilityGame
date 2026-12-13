@@ -24,6 +24,18 @@ var drawback_wait_ticks: int = 0
 ## batch: "hero id:card id" -> tick the bot first held that card back
 ## because its drawback would cost something.
 var _drawback_held: Dictionary[String, int] = {}
+## Hero id -> tick the hero started hushing in Dread (paced play). A hero
+## that has hushed for hush_limit_ticks strikes anyway (a Dread that keeps
+## re-centring on it would otherwise silence it for good).
+var _hush_since: Dictionary[int, int] = {}
+var _hush_last: Dictionary[int, int] = {}
+## Stall breaker: total monster HP last seen and the tick it last fell. When
+## it has not fallen for stall_ticks, heroes close in through danger (a
+## Dread that re-centres on a hero can otherwise keep it at bay for good).
+var _foe_hp: int = -1
+var _progress_tick: int = 0
+var stall_ticks: int = 0
+var hush_limit_ticks: int = 0
 
 
 func _init(rules: RulesData, p_mode: String = "batch") -> void:
@@ -36,12 +48,20 @@ func _init(rules: RulesData, p_mode: String = "batch") -> void:
 	aim_ticks = clock.seconds_to_ticks(rules.bot_aim_seconds)
 	batch_ticks = clock.seconds_to_ticks(rules.bot_batch_telegraph_seconds)
 	drawback_wait_ticks = clock.seconds_to_ticks(rules.bot_drawback_wait_seconds)
+	hush_limit_ticks = clock.seconds_to_ticks(rules.bell_seconds * 2.0)
+	stall_ticks = clock.seconds_to_ticks(rules.bell_seconds * 4.0)
 
 
 ## Commands for this tick, for every hero in the battle.
 func decide(battle: Battle) -> Array[BattleCommand]:
 	var out: Array[BattleCommand] = []
 	var danger: Dictionary[Vector2i, int] = _danger(battle)
+	var foe_hp: int = 0
+	for m: Unit in battle.monsters():
+		foe_hp += m.hp
+	if foe_hp != _foe_hp:
+		_foe_hp = foe_hp
+		_progress_tick = battle.tick
 	for u: Unit in battle.heroes():
 		if not u.alive or u.hero.downed:
 			continue
@@ -159,11 +179,15 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	if not played and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
 		if own_move != null:
 			if not _any_in_reach(b, u, _want_distance(h)):
-				var glide: Vector2i = _move_dest(b, u, danger, false)
+				var stalled: bool = mode != "asap" and t - _progress_tick > stall_ticks
+				var no_danger: Dictionary[Vector2i, int] = {}
+				var glide: Vector2i = _move_dest(b, u, no_danger if stalled else danger, false)
 				if glide != u.hex:
 					out.append(BattleCommand.move(t, u.id, glide))
 			return
-		var dest: Vector2i = _step_toward_monsters(b, u, danger)
+		var stuck: bool = mode != "asap" and t - _progress_tick > stall_ticks
+		var calm: Dictionary[Vector2i, int] = {}
+		var dest: Vector2i = _step_toward_monsters(b, u, calm if stuck else danger)
 		if dest != u.hex:
 			out.append(BattleCommand.step_to(t, u.id, dest))
 
@@ -209,16 +233,35 @@ func _ward_card(card: CardData) -> bool:
 
 
 ## Batch play rule 0 (core rules 16.3): never hit a monster in Riposte with a
-## card, and hit a Barnacle shell only with a hit that breaks it or a card
-## that moves the monster. The asap bot ignores guards.
-func _guard_ok(u: Unit, card: CardData, v: Unit) -> bool:
+## card, and hit a Barnacle shell only with a hit that breaks it (counting
+## the target's damage-taken statuses), a card that moves the monster, or
+## when no unguarded monster is within 3 hexes (chipping the shell is then
+## the only way forward). The asap bot ignores guards.
+func _guard_ok(u: Unit, card: CardData, v: Unit, b: Battle = null) -> bool:
 	if mode == "asap" or v.team == u.team:
 		return true
 	if v.riposte != null:
 		return false
 	if v.shell > 0 and v.shell_guard != null:
-		return _moves(card) or _damage_of(u, card) >= v.shell_guard.break_damage
+		if _moves(card) or _damage_of(u, card) + _taken_bonus(v) >= v.shell_guard.break_damage:
+			return true
+		return b != null and not _unguarded_near(b, u)
 	return true
+
+
+## Extra damage `v` takes from each hit (Exposed, Corroded, Knell and the like).
+func _taken_bonus(v: Unit) -> int:
+	var out: int = 0
+	for inst: StatusInstance in v.statuses.values():
+		out += inst.data.extra_damage_taken_per_stack * inst.stacks + inst.data.next_hit_bonus
+	return out
+
+
+func _unguarded_near(b: Battle, u: Unit) -> bool:
+	for f: Unit in b.monsters():
+		if HexCoord.distance_v(u.hex, f.hex) <= 3 and f.riposte == null and f.shell <= 0:
+			return true
+	return false
 
 
 ## Hexes about to be hit by monster intents the bot has had time to read, with damage.
@@ -336,8 +379,21 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var ready: Array[CardData] = []
 	## Drawback cards held back by rule 5; they still join a Volley.
 	var held: Array[CardData] = []
+	# Paced play (core rules 6.4): while standing in a Dread area that the
+	# hero's Move can still leave before it lands, play nothing (a card
+	# would grip the hero); move out first.
+	var hush: bool = mode != "asap" and _can_leave_dread(b, u)
+	if hush:
+		# A gap of over a Bell without hushing starts a new count.
+		if not _hush_since.has(u.id) or b.tick - _hush_last.get(u.id, b.tick) > hush_limit_ticks / 2:
+			_hush_since[u.id] = b.tick
+		_hush_last[u.id] = b.tick
+		if b.tick - _hush_since[u.id] > hush_limit_ticks:
+			hush = false
 	for card: CardData in hand.playable():
 		if not b.can_play(u, card):
+			continue
+		if hush and BattleIntents.strikes(card):
 			continue
 		if card.group == CardData.Group.RITES:
 			if _rite_running(u, card):
@@ -357,6 +413,10 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 			var rite_plan: Array = _plan(b, u, card)
 			if not rite_plan.is_empty() and _drawback_ok(b, u, card, rite_plan[1]):
 				return [rite_plan[1]]
+			continue
+		if mode != "asap" and _ward_card(card) and _dread_threat(b):
+			# Ward cards wait in hand to Brace against Dread (_brace)
+			# while a monster that can cast Dread is on the board.
 			continue
 		if mode == "batch" and not card.drawbacks.is_empty():
 			var dp: Array = _plan(b, u, card)
@@ -394,6 +454,12 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 		elif bonus == 0 and plan[0] > best_kept_score:
 			best_kept_score = plan[0]
 			best_kept = plan[1]
+	if hush:
+		# Only non-strikes are left in `ready`: play the best of them.
+		var calm: Array[BattleCommand] = []
+		if best_kept != null:
+			calm.append(best_kept)
+		return calm
 	if best != null:
 		return [best]
 	if mode == "keep1":
@@ -472,6 +538,42 @@ func _rite_running(u: Unit, card: CardData) -> bool:
 	return false
 
 
+## True if `u` stands in a Dread area and their Move (or a Motion face) can
+## take them out of every Dread hex before the first of those intents lands.
+## True while a monster on the board can cast a Dread intent.
+func _dread_threat(b: Battle) -> bool:
+	for m: Unit in b.monsters():
+		var e: EnemyData = m.enemy
+		if e == null:
+			continue
+		for d: IntentData in [e.intent, e.alternate_intent, e.snap_intent]:
+			if d != null and d.dread:
+				return true
+	return false
+
+
+func _can_leave_dread(b: Battle, u: Unit) -> bool:
+	var dreads: Array[Intent] = b.dread_on(u)
+	if dreads.is_empty():
+		return false
+	var due: int = 1000000000
+	var bad: Dictionary[Vector2i, bool] = {}
+	for it: Intent in dreads:
+		due = mini(due, b.intent_due_tick(it))
+		for hx: Vector2i in b.intent_hexes(it):
+			bad[hx] = true
+	var motion: Face = _face_of(u.hero, Face.Kind.MOTION)
+	var opt: MoveOption = b.move_option(u, motion.uid if motion != null else -1)
+	if not opt.reason.is_empty() and opt.reason != "cooldown":
+		return false
+	if opt.reason == "cooldown" and u.hero.group(&"move").remaining / GroupState.SCALE >= due - b.tick:
+		return false
+	for h: Vector2i in opt.destinations:
+		if not bad.has(h):
+			return true
+	return false
+
+
 ## True if a live intent covering the hero lands within the batch time.
 func _telegraph_landing(b: Battle, u: Unit) -> bool:
 	for it: Intent in b.intents:
@@ -526,7 +628,7 @@ func _plans_by_target(b: Battle, u: Unit, card: CardData) -> Array:
 	var t: int = b.tick
 	if card.target == CardData.Target.UNIT:
 		for f: Unit in b.monsters():
-			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f):
+			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f, b):
 				by_target[f.id] = BattleCommand.play(t, u.id, card.id, f.id, f.hex)
 	var plan: Array = _plan(b, u, card)
 	if plan.is_empty():
@@ -583,7 +685,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 			var reach: int = card.range_hexes
 			var target: Unit = null
 			for f: Unit in foes:
-				if HexCoord.distance_v(u.hex, f.hex) <= reach and _guard_ok(u, card, f) and (target == null or f.hp < target.hp):
+				if HexCoord.distance_v(u.hex, f.hex) <= reach and _guard_ok(u, card, f, b) and (target == null or f.hp < target.hp):
 					target = f
 			if target != null and card.second_monster:
 				var second: Unit = b.second_monster(u, card, target)
@@ -601,7 +703,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 				if v.team == u.team and not _monsters_only(card):
 					return []
 				if v.team != u.team:
-					if not _guard_ok(u, card, v):
+					if not _guard_ok(u, card, v, b):
 						return []
 					hits.append(v)
 			if not hits.is_empty():
@@ -615,7 +717,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 				for hx: Vector2i in b.board.line(u.hex, d, card.area):
 					var v: Unit = b.board.unit_at(hx)
 					if v != null:
-						if v.team == u.team or not _guard_ok(u, card, v):
+						if v.team == u.team or not _guard_ok(u, card, v, b):
 							ally = true
 						else:
 							hits.append(v)

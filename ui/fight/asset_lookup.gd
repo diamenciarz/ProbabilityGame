@@ -19,6 +19,10 @@ const GLOAM_CLAPPER: String = "res://assets/sprites/enemies/old_gloam/clapper.pn
 const GLOAM_CLAPPER_STRIKE: String = "res://assets/sfx/bosses/old_gloam_clapper_strike.wav"
 const GLOAM_CLAPPER_ICON: String = "res://assets/ui/hud/gloam_clapper_icon.svg"
 const GLOAM_CLAPPER_ICON_CLAPPER: String = "res://assets/ui/hud/gloam_clapper_icon_clapper.svg"
+## Hero Fuse telegraph (core rules 5.9): a Theme of type FuseTelegraph with a
+## tint colour per player slot (player_1 to player_6) and every Fuse texture.
+const FUSE_THEME: String = "res://assets/ui/theme/fuse_telegraph_theme.tres"
+const FUSE_THEME_TYPE: StringName = &"FuseTelegraph"
 ## Flat table under the hand and the dice trays.
 const TABLE_SURFACE: String = "res://assets/ui/hud/table_surface.svg"
 ## One face per die category (d2, d4, d6, d8, d10, d12) and face token.
@@ -90,6 +94,45 @@ static func hud(file: String) -> Texture2D:
 
 static func icon(file: String) -> Texture2D:
 	return find(ICONS % file) as Texture2D
+
+
+# ---- Class card frames and card art (art guide section 23).
+
+const CARD_FRAME: String = "res://assets/ui/hud/cards/frame_%s.svg"
+const CARD_ART: String = "res://assets/ui/hud/cards/art/%s.png"
+## Class frames are 300 x 420 (2x of the 150 x 210 card); card art is
+## 512 x 360 (2x of the art window).
+const CARD_FRAME_SIZE: Vector2 = Vector2(300, 420)
+## Slots in class-frame pixels; scale them with the frame. The art window is a
+## hole through the frame: draw the card art under it. Frames hold no text.
+const CARD_SLOTS: Dictionary[StringName, Rect2] = {
+	&"cost": Rect2(10, 10, 52, 52),
+	&"name": Rect2(66, 16, 168, 40),
+	&"cooldown": Rect2(238, 10, 52, 52),
+	&"art": Rect2(22, 66, 256, 180),
+	&"category": Rect2(62, 256, 216, 22),
+	&"text": Rect2(26, 284, 248, 120),
+}
+## Category frames used when a class has no frame of its own (CardData.Group order).
+const CARD_CATEGORY_FRAMES: Array[String] = ["card_frame_arts", "card_frame_rites", "card_frame_calls"]
+
+
+## A class's card frame, or null (then use card_category_frame).
+static func card_frame(class_id: StringName) -> Texture2D:
+	return find(CARD_FRAME % class_id) as Texture2D
+
+
+## The placeholder frame for a card category (0 Arts, 1 Rites, 2 Calls), or null.
+static func card_category_frame(group: int) -> Texture2D:
+	if group < 0 or group >= CARD_CATEGORY_FRAMES.size():
+		return null
+	return hud(CARD_CATEGORY_FRAMES[group])
+
+
+## A card's painted illustration for the art window, or null (the window
+## stays dark).
+static func card_art(card_id: StringName) -> Texture2D:
+	return find(CARD_ART % card_id) as Texture2D
 
 
 static func vfx(file: String) -> PackedScene:
@@ -226,6 +269,31 @@ static func gloam_clapper_icon() -> Texture2D:
 
 static func gloam_clapper_icon_clapper() -> Texture2D:
 	return find(GLOAM_CLAPPER_ICON_CLAPPER) as Texture2D
+
+
+## The Fuse telegraph theme, or null.
+static func fuse_theme() -> Theme:
+	return find(FUSE_THEME) as Theme
+
+
+## A Fuse texture by its theme name (hex_outline, hex_fill, ring_under,
+## ring_fill, spark, badge, socket_empty, socket_filled, gutter_spark, cord,
+## carried_ring, mark_<slot>), or null (draw the plain hex outline instead).
+static func fuse_icon(name: StringName) -> Texture2D:
+	var theme: Theme = fuse_theme()
+	if theme == null or not theme.has_icon(name, FUSE_THEME_TYPE):
+		return null
+	return theme.get_icon(name, FUSE_THEME_TYPE)
+
+
+## The tint for a caster's Fuse: their player slot colour (1 to 6). White if
+## the theme is missing, so the untinted art still shows.
+static func fuse_colour(player_slot: int) -> Color:
+	var theme: Theme = fuse_theme()
+	var key := StringName("player_%d" % player_slot)
+	if theme == null or not theme.has_color(key, FUSE_THEME_TYPE):
+		return Color.WHITE
+	return theme.get_color(key, FUSE_THEME_TYPE)
 
 
 ## The tabletop under the hand and dice trays, or null (a plank is drawn).

@@ -37,3 +37,4 @@ func _knockdown(battle: Battle, e: EffectData, target: Unit, moved: int, credit:
 		for it: Intent in battle.live_intents_of(target):
 			battle.intents.erase(it)
 			battle._emit(battle.T.TELEGRAPH_CANCELLED, credit, target.id, it.uid, &"knocked down")
+		battle._intents.runner.break_routine(target, "broken")

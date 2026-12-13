@@ -84,6 +84,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	_refill_hands(u)
 	h.cards_played += 1
 	h.card_stat(card.id)[0] += 1
+	battle._intents.grip(u, card)
 	battle._card_in_play = card.id
 	battle._card_hero = h
 	var played: BattleEvent = battle._emit(battle.T.CARD_PLAYED, u.id, cmd.target_id, slot, card.id, battle.category_name(card))

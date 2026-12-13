@@ -6,9 +6,9 @@
 script = ExtResource("1_x")
 id = &"let_it_in"
 display_name = "Let It In"
+element = &"brine"
 harmful = false
 hits_apply_status = &"proving"
 hits_apply_stacks = 1
-heal_on_death_of = &"proving"
-heal_on_death_radius = 2
-heal_on_death_amount = 1
+heal_per_bell = 1
+canal_heal_bonus = 1

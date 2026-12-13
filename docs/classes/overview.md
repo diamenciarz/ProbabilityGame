@@ -47,11 +47,11 @@ Every element appears in two or three classes. Roles never repeat.
 
 - **Role:** zone control. **Elements:** Gaslight, Steam. **HP:** 18.
 - **Dice:** Wick, Brass d6 (Gaslight) × 2 + Copper d8 (Steam), 5 s.
-- **Trait, Lamp Network:** your lamps are objects (4 HP, last 4 Bells, max 3). At each Bell, every monster adjacent to a lamp becomes Exposed.
+- **Trait, Lamp Network:** your lamps are objects (4 HP, last 4 Bells, max 3). Placing a lamp deals 1 damage to each adjacent monster. At each Bell, every monster adjacent to a lamp becomes Exposed.
 - **Move, Wick Jump** (3 s; the lamp loses 2 HP): jump to a hex beside one of your lamps within 6; the flame flashes along the line you crossed for 1 damage to every unit on it, allies included. With no lamp: 1 hex and Recoil 1. [E:Gaslight]: the lamp loses nothing.
 - **Hand:** 4 slots. Why: one hand holds the pole; each card is placed with care around the lamps.
 - **Keepsake:** Light a Lamp (Calls). Why: every other card needs lamps on the board, so the lamp is never out of reach.
-- **Summon, Light a Lamp** (Calls, 10 s): place a lamp on an empty hex within 3. [E:Gaslight]: the lamp has 8 HP.
+- **Summon, Light a Lamp** (Calls, 10 s): place a lamp on an empty hex within 3. Placing it deals 1 damage to each adjacent monster. [E:Gaslight]: the lamp has 8 HP.
 - **Active, Arc the Wick** (Arts, 4 s): flame runs along a straight line between you and a lamp, or between two lamps (up to 6 hexes): 1 damage to every unit on it, allies included. [P] adds pips to the damage. [E:Gaslight]: applies Exposed (which the next lamp-adjacent hit cashes in). **Jam 2.**
 - **Passive, Pilot Flame** (Rites, 8 s, lasts 2 Bells): lamps affect monsters within 2 hexes instead of 1 and add 1 Pressure at each Bell to every monster in range. [E:Steam]: lasts 1 more Bell. **Recoil 1.**
 - **Fuse cards in the pool:**
@@ -66,7 +66,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Role:** displacement and terrain. **Elements:** Brine, Rust. **HP:** 22.
 - **Dice:** Sluice, Copper d8 (Brine) + Copper d8 (Rust) + Cog d4, 5 s.
 - **Trait, Waterborn:** you can move into and stand in canal hexes, and being pushed into the canal deals you no damage.
-- **Move, Lock Swim** (2.5 s; Jam 2): swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. [M]: +2 canal hexes. [E:Brine]: no Jam.
+- **Move, Lock Swim** (2.5 s; Jam 2): swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. Every second swim that ends in the canal costs 1 HP. [M]: +2 canal hexes. [E:Brine]: no Jam.
 - **Hand:** 5 slots. Why: terrain cards are slow to come back, so a few must wait ready for the right push.
 - **Keepsake:** none, fully drawn. Why: the canal gives what it gives; terrain cards come and go with the tide.
 - **Active, Open the Sluice** (Arts, 4 s): choose a direction; push every unit in the 4 hexes of that line 1 hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born and is pushed 2 or more hexes is knocked down: its live intent is cancelled. Each [M] adds 1 to the push. [E:Brine]: every pushed unit is Salted. **Kick 1.**

@@ -78,10 +78,12 @@ extends Resource
 ## adds this much to its main number, once per play. Overlapping telegraphs
 ## do not stack. 0 turns the bonus off. Hero Fuses are not enemy telegraphs.
 @export var answer_main_bonus: int = 1
-## Unanswered telegraphs: an enemy telegraph that lands with no Answer
-## (ANSWER_TRIGGERED) on any of its hexes gives every hero it hits this many
-## Bells of unanswered_chill_status. 0 turns it off.
+## Unanswered enemy telegraph: every hero it hits gains
+## `unanswered_chill_status` for this many Bells. One hero's
+## ANSWER_TRIGGERED on any of its hexes answers it for everyone it hits.
+## 0 turns the chill off.
 @export var unanswered_chill_bells: int = 0
+## Status applied by `unanswered_chill_bells`. Chilled slows cooldowns.
 @export var unanswered_chill_status: StringName = &"chilled"
 ## Volley: one hero's Arts or Calls cards resolving within this many seconds
 ## of the Volley's first card, all hitting a shared unit.

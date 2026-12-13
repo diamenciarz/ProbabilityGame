@@ -374,9 +374,10 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	# Answer (core rules 5.3): while the bot holds for the batch and a seen
 	# telegraph is about to land, the held cards go into it as a Volley: the
 	# others on the answered monster, the Answer cards last so the Volley
-	# percent lifts their bonus too. A lone Answer card waits for company (it
-	# would spend a card the next Volley needs), and a Volley that fires
-	# anyway keeps its own shared target.
+	# percent lifts their bonus too. A lone damage Answer waits for company.
+	# A shield or other answer with no damage is played at once, so it still
+	# lands inside the telegraph. A Volley that fires anyway keeps its own
+	# shared target.
 	var answers: Array[BattleCommand] = _answer_plays(b, u, true)
 	if not answers.is_empty() and (cmds.is_empty() or _telegraph_landing(b, u)):
 		var taken: Dictionary[StringName, int] = {}

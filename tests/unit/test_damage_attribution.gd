@@ -62,15 +62,15 @@ func test_exposed_bonus_goes_to_the_lamp_card() -> void:
 	BF.advance_to(b, 121)
 	assert_true(m.has_status(&"exposed"))
 	_play(b, &"strike", m.id)
-	assert_eq(m.hp, 25, "2 + Exposed 3")
+	assert_eq(m.hp, 24, "lamp 1, then 2 + Exposed 3")
 	var e: BattleEvent = _hit(b, m)
 	assert_eq(e.source_card, &"strike", "the hit's own card")
 	assert_eq(e.source_hero, u.id)
 	assert_eq(_share(e, "strike"), 2)
 	assert_eq(_share(e, "light_a_lamp"), 3)
 	assert_eq(_stat(b, &"strike"), [2, 0])
-	assert_eq(_stat(b, &"light_a_lamp"), [3, 3], "indirect")
-	assert_eq(u.hero.damage_dealt, 5)
+	assert_eq(_stat(b, &"light_a_lamp"), [4, 3], "1 on placement, 3 indirect")
+	assert_eq(u.hero.damage_dealt, 6)
 	var d: Dictionary = e.to_dict()
 	assert_eq(d["source_card"], "strike")
 	assert_eq((d["shares"] as Array).size(), 2)
@@ -229,8 +229,8 @@ func test_sim_card_rows_include_indirect_damage() -> void:
 	var r: Dictionary = FightRunner.run_batch(2, 42, {"classes": ["lamplighter"]})
 	var lamp: Dictionary = r["summary"]["cards"]["light_a_lamp"]
 	assert_true(lamp.has("indirect_damage"))
-	assert_gt(int(lamp["damage"]), 0, "Exposed bonuses reach Light a Lamp")
-	assert_eq(int(lamp["damage"]), int(lamp["indirect_damage"]))
+	assert_gt(int(lamp["indirect_damage"]), 0, "Exposed bonuses reach Light a Lamp")
+	assert_gt(int(lamp["damage"]), int(lamp["indirect_damage"]), "placing the lamp is direct damage")
 	var total: int = 0
 	var hero: Dictionary = r["results"][0]["heroes"][0]
 	for id: String in hero["cards"]:

@@ -43,20 +43,29 @@ func attention_on(u: Unit) -> Vector2i:
 	return Vector2i(live, fresh)
 
 
-## Live Dread intents covering hero `u` now.
-## Unanswered telegraphs (core rules 5.3): an Answer (ANSWER_TRIGGERED) on
-## any hex of a live enemy telegraph marks it answered for everyone it hits.
-func mark_answered(hexes: Array[Vector2i]) -> void:
+## Marks each live enemy telegraph that covers one of `hexes` as answered.
+## The first time a telegraph is marked, the fight emits TELEGRAPH_ANSWERED
+## once: `hero_id` and that telegraph. Later plays on it do not emit again.
+func mark_answered(hexes: Array[Vector2i], hero_id: int) -> void:
+	if hexes.is_empty():
+		return
 	for it: Intent in battle.intents:
 		if it.answered or not hostile(it):
 			continue
 		var cover: Array[Vector2i] = battle.intent_hexes(it)
+		var hit: bool = false
 		for h: Vector2i in hexes:
 			if cover.has(h):
-				it.answered = true
+				hit = true
 				break
+		if not hit:
+			continue
+		it.answered = true
+		var key: StringName = it.data.id if it.data != null else &""
+		battle._emit(battle.T.TELEGRAPH_ANSWERED, hero_id, -1, it.uid, key)
 
 
+## Live Dread intents covering hero `u` now.
 func dread_on(u: Unit) -> Array[Intent]:
 	var out: Array[Intent] = []
 	for it: Intent in battle.intents:
@@ -370,8 +379,8 @@ func _resolve_intent(it: Intent) -> void:
 			var v: Unit = battle.board.unit_at(h)
 			if v != null and v != owner and v.on_board() and not (it.data.spares_allies and v.team == owner.team):
 				victims.append(v)
-	# An enemy telegraph nobody answered chills every hero it hits, allies
-	# caught by friendly fire included (core rules 5.3).
+	# An unanswered enemy telegraph chills every hero it hits, including an
+	# ally caught in the same blast (core rules 5.3).
 	var chill: StatusData = null
 	if battle.rules.unanswered_chill_bells > 0 and not it.answered and hostile(it):
 		chill = battle.rules.status(battle.rules.unanswered_chill_status)
@@ -416,7 +425,16 @@ func _resolve_intent(it: Intent) -> void:
 		if owner != null and owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
 			battle._damage._turnabout()
 		if chill != null and v.is_hero() and v.on_board() and not v.hero.downed:
-			battle._apply_status(v, chill, 1, owner, battle.rules.unanswered_chill_bells)
+			# Intents resolve before this Bell's status tick, which would
+			# spend a 1-Bell chill at once. One extra Bell leaves it on
+			# until the next Bell. A Snap, or any hit off the Bell, has no
+			# status tick on this step, so the written duration is enough.
+			var bells: int = battle.rules.unanswered_chill_bells
+			if battle.tick == battle.last_bell_tick:
+				bells += 1
+			battle._apply_status(v, chill, 1, owner, bells)
+			if v.has_status(chill.id):
+				battle._emit(battle.T.CHILL_APPLIED, v.id, -1, battle.rules.unanswered_chill_bells, chill.id)
 		if it.data.status != &"" and v.on_board():
 			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
 			battle._apply_status(v, battle.rules.status(it.data.status), st, battle.unit(credit) if credit >= 0 else owner)

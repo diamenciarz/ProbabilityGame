@@ -11,6 +11,8 @@ var hand: CardHand
 var tray: Array[Face] = []
 var tray_size: int = 6
 var gauge: int = 0
+## Moves this fight that ended in a canal hex. Every second one pays
+## ClassData.canal_swim_cost.
 var canal_swims: int = 0
 ## Running Rites, oldest first.
 var rites: Array[RiteRecord] = []

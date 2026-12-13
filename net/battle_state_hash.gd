@@ -155,7 +155,7 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 		h.cards_played, h.answers, h.volleys, h.moves, h.spoiled, h.jams,
 		h.volley_bonus_cards, h.volley_bonus_damage, h.staggered, h.braced,
 		h.parried, h.guard_damage_taken, h.rolls, h.faces_rolled, h.faces_expired,
-		h.times_downed,
+		h.times_downed, h.canal_swims,
 	]))
 	for gid: String in _name_keys(h.groups):
 		lines.append("group %d %s" % [u.id, _group(h.group(StringName(gid)))])
@@ -193,7 +193,7 @@ static func _intents(lines: PackedStringArray, battle: Battle) -> void:
 			it.damage, it.push, _yn(it.lulled), it.redirected_by,
 			_esc(String(it.redirect_card)), it.bonus_vs_monsters, it.reward_stars, _yn(it.canal),
 			_esc(String(it.routine_id)), it.routine_step, it.routine_steps, _hex(it.leap_hex),
-			it.due_tick, _ints_join(it.strike_facings), it.self_hit_percent,
+			it.due_tick, _ints_join(it.strike_facings), it.self_hit_percent, _yn(it.answered),
 		]))
 
 
@@ -252,8 +252,9 @@ static func _private(lines: PackedStringArray, battle: Battle) -> void:
 static func _events(lines: PackedStringArray, battle: Battle) -> void:
 	var logged: Array[BattleEvent] = []
 	for e: BattleEvent in battle.events:
-		# The +1 pop is presentation. Peers still play the same card.
-		if e.type == BattleEvent.Type.ANSWER_TRIGGERED:
+		# The +1 pop, the answered notice and the chill notice are presentation.
+		# The answered flag and the Chilled status are hashed with the units.
+		if e.type == BattleEvent.Type.ANSWER_TRIGGERED or e.type == BattleEvent.Type.TELEGRAPH_ANSWERED or e.type == BattleEvent.Type.CHILL_APPLIED:
 			continue
 		logged.append(e)
 	lines.append("events %d" % logged.size())

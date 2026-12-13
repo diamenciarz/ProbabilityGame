@@ -562,12 +562,12 @@ func test_flood_drying_reels_a_canal_bound_unit_back() -> void:
 
 
 ## Brinebloats spend Old Gloam's add budget: the 1-player count (2) repeated
-## once per player, and they count toward the 4 + 2N cap.
+## once per player, and they count toward the 4 + 4N cap.
 func test_brinebloat_add_cap_and_count_are_linear() -> void:
 	var one: int = -1
 	for players: int in [1, 4, 6]:
 		var b: Battle = _gloam_battle(players)
-		assert_eq(b.add_alive_cap(), 4 + 2 * players, "cap at %d players" % players)
+		assert_eq(b.add_alive_cap(), 4 + 4 * players, "cap at %d players" % players)
 		var boss: Unit = _boss_of(b)
 		BF.advance_to(b, 1)
 		b._deal_damage(b.heroes()[0], boss, boss.hp / 2, b.heroes()[0].id, false, &"test")
@@ -640,13 +640,13 @@ func _gloam_battle(players: int) -> Battle:
 
 ## The 1-player add list, repeated once per player. Phase 1 is 4 Spawnlings.
 ## Phase 2 is 1 Toll-Taker, 2 Brinebloats, and 1 Spawnling for the 3 threat
-## the equal split does not spend. At most 4 + 2N of them are alive at once.
+## the equal split does not spend. At most 4 + 4N of them are alive at once.
 func test_adds_scale_linearly_for_1_4_and_6_players() -> void:
 	for players: int in [1, 4, 6]:
 		var b: Battle = _gloam_battle(players)
 		var boss: Unit = b.monsters()[0]
 		assert_eq(boss.max_hp, 45 * (players + 1), "elite HP × (0.5 + 0.5N)")
-		assert_eq(b.add_alive_cap(), 4 + 2 * players)
+		assert_eq(b.add_alive_cap(), 4 + 4 * players)
 		var queued: Dictionary = _tally(b.pending_spawns())
 		assert_eq(queued[&"spawnling"], 4 * players, "%d players, phase 1" % players)
 		assert_eq(queued.size(), 1)

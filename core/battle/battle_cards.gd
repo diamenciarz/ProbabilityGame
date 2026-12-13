@@ -99,7 +99,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		h.answer_triggers += 1
 		var triggered: BattleEvent = battle._emit(battle.T.ANSWER_TRIGGERED, u.id, -1, ctx.answer_bonus, card.id)
 		triggered.hex = ctx.answer_hex
-		battle._intents.mark_answered(ctx.answer_hexes)
+		battle._intents.mark_answered(ctx.answer_hexes, u.id)
 	if blot != null:
 		battle._effects._remove_status(u, blot.data.id)
 	if ctx.lunge:

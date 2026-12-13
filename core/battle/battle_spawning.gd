@@ -315,6 +315,7 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	var u: Unit = battle._spawning._new_unit(Unit.Kind.MONSTER, Unit.Team.MONSTERS, e.id)
 	u.enemy = e
 	var hp: float = float(e.max_hp) * (1.0 + float(battle.setup.fathom * battle.rules.fathom_hp_percent) / 100.0)
+	# Adds take the party-scale HP percent. The boss does not.
 	if not e.boss:
 		var scale: PartyScaleData = party_scale()
 		if scale != null:
@@ -465,8 +466,8 @@ func scaled_offsets(data: IntentData) -> Array[Vector2i]:
 
 ## One ring or swing that caught enough heroes spawns `clump_adds` adds.
 ## One resolving intent spawns that many, not one per hero. A full add cap
-## or monster cap spawns none. The hex is the first free wellspring in
-## arena order, else the nearest free hex in board order.
+## spawns none. The hex is the first free wellspring in arena order, else
+## the nearest free hex in board order.
 func clump_on_hit(owner: Unit, it: Intent, victims: Array[Unit]) -> void:
 	if owner == null or owner.enemy == null or it == null or it.data == null:
 		return
@@ -482,7 +483,6 @@ func clump_on_hit(owner: Unit, it: Intent, victims: Array[Unit]) -> void:
 	if caught < scale.clump_heroes:
 		return
 	var room: int = battle.add_alive_cap() - _adds_alive() - battle._bubbling.size()
-	room = mini(room, battle.monster_cap() - battle.monsters().size() - battle._bubbling.size())
 	var left: int = mini(scale.clump_adds, room)
 	while left > 0:
 		var want: Vector2i = _clump_hex(scale.clump_add, owner.hex)
@@ -557,28 +557,46 @@ func _adds_alive() -> int:
 func _bubble() -> void:
 	if battle.wellsprings_sealed:
 		return
+	var boss_fight: bool = battle.setup.encounter != null and battle.setup.encounter.boss != null
+	# A boss fight's adds follow the add cap. The boss does not take one of
+	# those slots, and the ordinary monster cap does not cut the toll short.
 	var room: int = battle.monster_cap() - battle.monsters().size() - battle._bubbling.size()
-	if battle.setup.encounter != null and battle.setup.encounter.boss != null:
-		room = mini(room, battle.add_alive_cap() - battle._spawning._adds_alive() - battle._bubbling.size())
+	if boss_fight:
+		room = battle.add_alive_cap() - battle._spawning._adds_alive() - battle._bubbling.size()
 	var active: Array[Vector2i] = []
 	for i: int in mini(battle.wellspring_count, battle.board.arena.wellsprings.size()):
 		active.append(battle.board.arena.wellsprings[i])
-	if active.is_empty():
+	if active.is_empty() and not boss_fight:
 		return
 	var used: int = 0
 	for s: Battle.Spawn in battle._spawn_queue.duplicate():
 		if s.bell > battle.bell_index + 1:
 			continue
-		if used >= active.size() or used >= room:
+		if used >= room:
 			s.bell = battle.bell_index + 2
 			continue
-		s.hex = active[battle._ws_cursor % active.size()]
-		battle._ws_cursor += 1
+		# A toll larger than the open wells still comes up together. The
+		# rest take the nearest free hex, the same way a clump add does.
+		if used < active.size():
+			s.hex = active[battle._ws_cursor % active.size()]
+			battle._ws_cursor += 1
+		elif boss_fight:
+			s.hex = battle._spawning._clump_hex(s.enemy, _boss_hex())
+		else:
+			s.bell = battle.bell_index + 2
+			continue
 		used += 1
 		battle._spawn_queue.erase(s)
 		battle._bubbling.append(s)
 		var e: BattleEvent = battle._emit(battle.T.WELLSPRING_BUBBLING, -1, -1, 0, s.enemy.id)
 		e.hex = s.hex
+
+
+func _boss_hex() -> Vector2i:
+	for m: Unit in battle.monsters():
+		if m.enemy != null and m.enemy.boss:
+			return m.hex
+	return Vector2i.ZERO
 
 
 # --- Boss phases (Night 1: Old Gloam) ---------------------------------------

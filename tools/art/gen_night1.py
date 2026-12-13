@@ -11,6 +11,8 @@ import math
 import numpy as np
 
 import gen_sfx as S
+from gen_gloam_heart import CLAPPER_PIVOT, ICON_PIVOT
+from gen_sprites import HEART_RIM_DEG, heart_hinge_canvas
 from gen_board import AIMED, MARKED, R, axial, doc, hex_pts, rune, shape_canvas, tel_fill, tel_outline
 from gen_vfx import BONE, BRASS, INK, LAMP, WHITE, Scene, burst, col
 from svgkit import write
@@ -369,18 +371,29 @@ ART_TABLE = {
     },
     "phases": {
         "muffled": {"frames": "res://assets/sprites/enemies/old_gloam/old_gloam_frames.tres", "icon": "boss_phase_icon_1",
-                    "enter_vfx": "bosses/old_gloam_rise", "enter_sfx": "bosses/old_gloam_rise", "music": "boss"},
+                    "enter_vfx": "bosses/old_gloam_rise", "enter_sfx": "bosses/old_gloam_rise", "music": "boss",
+                    "clapper_hinge": heart_hinge_canvas(1)},
         "cracked": {"frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase2_frames.tres", "icon": "boss_phase_icon_2",
-                    "enter_vfx": "bosses/old_gloam_phase2", "enter_sfx": "bosses/old_gloam_phase2", "sting": "res://assets/music/night1/sting_cracked.ogg", "music": "boss"},
+                    "enter_vfx": "bosses/old_gloam_phase2", "enter_sfx": "bosses/old_gloam_phase2", "sting": "res://assets/music/night1/sting_cracked.ogg", "music": "boss",
+                    "clapper_hinge": heart_hinge_canvas(2)},
         "last_peal": {"frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase3_frames.tres", "icon": "boss_phase_icon_3",
-                      "enter_vfx": "bosses/old_gloam_phase3", "enter_sfx": "bosses/old_gloam_phase3", "sting": "res://assets/music/night1/sting_last_peal.ogg", "music": "peal"},
+                      "enter_vfx": "bosses/old_gloam_phase3", "enter_sfx": "bosses/old_gloam_phase3", "sting": "res://assets/music/night1/sting_last_peal.ogg", "music": "peal",
+                      "clapper_hinge": heart_hinge_canvas(3)},
     },
     "enemies": {
         "brinebloat": {"surface_vfx": "enemies/brinebloat_surface", "surface_sfx": "enemies/brinebloat_surface",
                        "burst_vfx": "enemies/brinebloat_burst", "burst_sfx": "enemies/brinebloat_burst", "swell_vfx": "enemies/brinebloat_swell", "swell_sfx": "enemies/brinebloat_swell"},
         "toll_taker": {"surface_vfx": "enemies/toll_taker_surface", "surface_sfx": "enemies/toll_taker_coins"},
         "old_gloam": {"surface_vfx": "bosses/old_gloam_rise", "surface_sfx": "bosses/old_gloam_rise", "death_vfx": "bosses/old_gloam_death",
-                      "death_sfx": "bosses/old_gloam_death", "death_sting": "res://assets/music/night1/sting_defeated.ogg", "footprint": "old_gloam/boss_footprint"},
+                      "death_sfx": "bosses/old_gloam_death", "death_sting": "res://assets/music/night1/sting_defeated.ogg", "footprint": "old_gloam/boss_footprint",
+                      # the Gloam Bell's bell heart (art guide 16.2, gen_gloam_heart.py); clapper_hinge is per phase
+                      "clapper": "res://assets/sprites/enemies/old_gloam/clapper.png",
+                      "clapper_strike_l": "res://assets/sprites/enemies/old_gloam/clapper_strike_l.tres",
+                      "clapper_strike_r": "res://assets/sprites/enemies/old_gloam/clapper_strike_r.tres",
+                      "clapper_pivot": CLAPPER_PIVOT, "clapper_rim_degrees": HEART_RIM_DEG,
+                      "clapper_strike_sfx": "bosses/old_gloam_clapper_strike", "clapper_strike_sfx_l": "bosses/old_gloam_clapper_strike_l",
+                      "clapper_strike_sfx_r": "bosses/old_gloam_clapper_strike_r", "clapper_fallback_sfx": "bosses/old_gloam_clapper_snap",
+                      "gloam_icon": "gloam_clapper_icon", "gloam_icon_clapper": "gloam_clapper_icon_clapper", "gloam_icon_pivot": ICON_PIVOT},
     },
     "music": {
         "ambience": "res://assets/music/night1/ambience.ogg", "night": "res://assets/music/night1/night.ogg",
@@ -390,8 +403,15 @@ ART_TABLE = {
 
 
 def art_table_tres() -> str:
-    def d(entries: dict[str, str]) -> str:
-        return "{\n" + ",\n".join(f'"{k}": "{v}"' for k, v in entries.items()) + "\n}"
+    def val(v) -> str:
+        if isinstance(v, tuple):
+            return f"Vector2({v[0]:g}, {v[1]:g})"
+        if isinstance(v, float):
+            return f"{v:g}.0" if v == int(v) else f"{v:g}"
+        return f'"{v}"'
+
+    def d(entries: dict) -> str:
+        return "{\n" + ",\n".join(f'"{k}": {val(v)}' for k, v in entries.items()) + "\n}"
     parts = ['[gd_resource type="Resource" script_class="NightArt" format=3]', "",
              '[ext_resource type="Script" path="res://ui/fight/night_art.gd" id="1_art"]', "", "[resource]", 'script = ExtResource("1_art")', "night = 1"]
     for key in ("intents", "phases", "enemies"):

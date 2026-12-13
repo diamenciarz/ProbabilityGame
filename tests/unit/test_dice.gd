@@ -39,6 +39,73 @@ func test_rolling_puts_every_category_in_the_tray() -> void:
 	assert_eq(_labels(u.hero), ["3", "essence:rust", "motion"], "Blank is discarded on landing")
 
 
+func test_plain_d6_faces_are_fair() -> void:
+	var die: DiceData = load("res://data/dice/plain_d6.tres") as DiceData
+	assert_not_null(die, "plain d6 loads through data/dice")
+	assert_eq(die.id, &"plain_d6")
+	assert_eq(Array(die.faces), ["1", "2", "3", "4", "5", "6"])
+	assert_eq(Array(die.face_weights), [1, 1, 1, 1, 1, 1])
+	var starters: StarterUnlocks = load("res://data/progression/starter_unlocks.tres") as StarterUnlocks
+	assert_false(starters.base_dice.has(die.id), "not a starter die")
+	for file_name: String in DirAccess.get_files_at("res://data/dice_groups"):
+		if not file_name.ends_with(".tres"):
+			continue
+		var group: DiceGroupData = load("res://data/dice_groups".path_join(file_name)) as DiceGroupData
+		for slotted: DiceData in group.dice:
+			if slotted != null:
+				assert_ne(slotted.id, die.id, "%s is not in %s" % [die.id, file_name])
+	const ROLLS := 60000
+	# Within 1% of 1/6: |share - 1/6| <= 0.01 * (1/6).
+	const TOLERANCE := 0.01 / 6.0
+	var counts: Array[int] = [0, 0, 0, 0, 0, 0]
+	# Seed 3: 60k rolls of this stream keep every face inside the band above.
+	var rng: SimRng = SimRng.new(3)
+	for _n: int in ROLLS:
+		counts[die.roll_index(rng)] += 1
+	for i: int in counts.size():
+		assert_almost_eq(float(counts[i]) / float(ROLLS), 1.0 / 6.0, TOLERANCE, "face %d" % (i + 1))
+
+
+func test_uniform_weights_match_a_uniform_draw() -> void:
+	var blank: DiceData = DiceData.new()
+	blank.faces = PackedStringArray(["1", "2", "3", "4", "5", "6"])
+	var explicit: DiceData = DiceData.new()
+	explicit.faces = PackedStringArray(["1", "2", "3", "4", "5", "6"])
+	explicit.face_weights = PackedInt32Array([1, 1, 1, 1, 1, 1])
+	_assert_matches_uniform(blank)
+	_assert_matches_uniform(explicit)
+	var brass: DiceData = load("res://data/dice/brass_d6.tres") as DiceData
+	assert_eq(brass.face_weights.size(), 0, "shipped dice keep the empty default")
+	_assert_matches_uniform(brass)
+
+
+func _assert_matches_uniform(die: DiceData) -> void:
+	var rolled: SimRng = SimRng.new(42)
+	var uniform: SimRng = SimRng.new(42)
+	for _n: int in 200:
+		assert_eq(die.roll_index(rolled), uniform.pick_index(die.face_count()), die.id)
+
+
+func test_face_weights_walk_a_whole_number_draw() -> void:
+	var die: DiceData = DiceData.new()
+	die.id = &"heavy_one"
+	die.faces = PackedStringArray(["1", "2", "3", "4", "5", "6"])
+	die.face_weights = PackedInt32Array([2, 1, 1, 1, 1, 1])
+	var weights: Array[int] = [2, 1, 1, 1, 1, 1]
+	var rng: SimRng = SimRng.new(11)
+	var mirror: SimRng = SimRng.new(11)
+	for _n: int in 400:
+		var draw: int = mirror.range_int(0, 6)
+		var acc: int = 0
+		var expected: int = 0
+		for i: int in weights.size():
+			acc += weights[i]
+			if draw < acc:
+				expected = i
+				break
+		assert_eq(die.roll_index(rng), expected)
+
+
 func test_real_dice_roll_only_their_faces() -> void:
 	var d12: DiceData = load("res://data/dice/moon_d12.tres") as DiceData
 	var rng: SimRng = SimRng.new(5)

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from gen_classes_preview import floor, hexc, section, spr, txt
 from gen_slice_preview import A, img
+from gen_gloam_heart import CLAPPER_PIVOT, CLAPPER_SIZE
+from gen_sprites import heart_hinge_canvas
 from svgkit import write
 
 T = f"{A}/ui/telegraphs"
@@ -15,9 +17,20 @@ G = f"{T}/old_gloam"
 BONE, BRASS, LAMP, HOSTILE, WHITE = "#E6E0D2", "#B08D46", "#E8CB86", "#E5484D", "#FAF6E9"
 
 
-def boss(x: float, y: float, name: str, frame: str = "idle_0", scale: float = 1.0) -> str:
+def boss(x: float, y: float, name: str, frame: str = "idle_0", scale: float = 1.0, clapper_deg: float = 0.0) -> str:
+    """Old Gloam at 1x with the bell heart's clapper on its hinge, turned clapper_deg (clockwise, like Godot)."""
     w, h = 256 * scale, 296 * scale
-    return img(f"{A}/sprites/enemies/old_gloam/{name}_{frame}.png", x - w / 2, y - 190 * scale, w, h)
+    top = y - 190 * scale
+    out = img(f"{A}/sprites/enemies/old_gloam/{name}_{frame}.png", x - w / 2, top, w, h)
+    phase = {"old_gloam": 1, "old_gloam_phase2": 2, "old_gloam_phase3": 3}[name]
+    hx, hy = heart_hinge_canvas(phase)
+    px, py = CLAPPER_PIVOT
+    cw, ch = CLAPPER_SIZE
+    k = scale / 2
+    left, ctop = x - w / 2 + (hx - px) * k, top + (hy - py) * k
+    out += img(f"{A}/sprites/enemies/old_gloam/clapper.png", left, ctop, cw * k, ch * k,
+               f"transform-origin:{px * k:.1f}px {py * k:.1f}px;transform:rotate({clapper_deg:g}deg)")
+    return out
 
 
 def hx(cx: float, cy: float, q: int, r: int) -> tuple[float, float]:
@@ -54,7 +67,7 @@ def page() -> str:
             px, py = hx(x, 310, q, r)
             b.append(floor(px, py, canal=(q, r) == (0, 0)))
         b.append(hexc(x, 310, "boss_footprint", "ui/telegraphs/old_gloam"))
-        b.append(boss(x, 310, name, "idle_0"))
+        b.append(boss(x, 310, name, "idle_0", clapper_deg=(-20, 0, 28)[k]))
         b.append(img(f"{A}/ui/hud/boss_phase_icon_{k + 1}.svg", x - 120, 112, 40, 40))
         b.append(txt(x - 140, 372, label, 15, w=280))
     # boss bar with phase notches

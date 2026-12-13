@@ -72,7 +72,8 @@ phases = Dictionary[StringName, Dictionary]({
 "icon": "boss_phase_icon_1",
 "enter_vfx": "bosses/old_gloam_rise",
 "enter_sfx": "bosses/old_gloam_rise",
-"music": "boss"
+"music": "boss",
+"clapper_hinge": Vector2(256, 160)
 },
 &"cracked": {
 "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase2_frames.tres",
@@ -80,7 +81,8 @@ phases = Dictionary[StringName, Dictionary]({
 "enter_vfx": "bosses/old_gloam_phase2",
 "enter_sfx": "bosses/old_gloam_phase2",
 "sting": "res://assets/music/night1/sting_cracked.ogg",
-"music": "boss"
+"music": "boss",
+"clapper_hinge": Vector2(256, 148)
 },
 &"last_peal": {
 "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase3_frames.tres",
@@ -88,7 +90,8 @@ phases = Dictionary[StringName, Dictionary]({
 "enter_vfx": "bosses/old_gloam_phase3",
 "enter_sfx": "bosses/old_gloam_phase3",
 "sting": "res://assets/music/night1/sting_last_peal.ogg",
-"music": "peal"
+"music": "peal",
+"clapper_hinge": Vector2(256, 100)
 }
 })
 enemies = Dictionary[StringName, Dictionary]({
@@ -110,7 +113,19 @@ enemies = Dictionary[StringName, Dictionary]({
 "death_vfx": "bosses/old_gloam_death",
 "death_sfx": "bosses/old_gloam_death",
 "death_sting": "res://assets/music/night1/sting_defeated.ogg",
-"footprint": "old_gloam/boss_footprint"
+"footprint": "old_gloam/boss_footprint",
+"clapper": "res://assets/sprites/enemies/old_gloam/clapper.png",
+"clapper_strike_l": "res://assets/sprites/enemies/old_gloam/clapper_strike_l.tres",
+"clapper_strike_r": "res://assets/sprites/enemies/old_gloam/clapper_strike_r.tres",
+"clapper_pivot": Vector2(112, 0),
+"clapper_rim_degrees": 35.0,
+"clapper_strike_sfx": "bosses/old_gloam_clapper_strike",
+"clapper_strike_sfx_l": "bosses/old_gloam_clapper_strike_l",
+"clapper_strike_sfx_r": "bosses/old_gloam_clapper_strike_r",
+"clapper_fallback_sfx": "bosses/old_gloam_clapper_snap",
+"gloam_icon": "gloam_clapper_icon",
+"gloam_icon_clapper": "gloam_clapper_icon_clapper",
+"gloam_icon_pivot": Vector2(24, 8)
 }
 })
 music = Dictionary[String, String]({

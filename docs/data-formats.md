@@ -11,7 +11,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | Folder | Class | Contents |
 | --- | --- | --- |
 | `data/rules/` | `RulesData` | `core_rules.tres`, the starting numbers from core rules section 16. |
-| `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12). |
+| `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12), including `plain_d6`, the equal-weight balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
 | `data/bags/` | `BagData` | Bags: the starter bag and bags given by rewards or story. |
 | `data/cards/` | `CardData` | Cards. |
@@ -29,6 +29,11 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
 | `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
+| `data/ui/` | `TableUiConfig` | `table_hud.tres`: presentation numbers for the table HUD. The simulation does not read them. |
+
+## TableUiConfig
+
+`ui/fight/table_ui_config.gd`, stored as `data/ui/table_hud.tres`. Presentation only. `tumble_seconds` (0.5) is how long a dice tray tumbles before it shows the faces the simulation already rolled. See [the table HUD](design/ui-table.md).
 
 ## RulesData
 
@@ -59,13 +64,12 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | --- | --- | --- |
 | `id`, `display_name` | | Id and name. |
 | `faces` | `PackedStringArray` | One token per face, in face order. `"1"`–`"6"` are Pips, `"X"` is an Essence of the die's attuned element, and `"motion"`, `"ward"`, `"star"`, `"blank"`, `"crack"` are the other face categories. Any number of faces is allowed. |
+| `face_weights` | `PackedInt32Array` | Weight of each face, by index, as a whole number of 1 or more. Empty means every face weighs 1. A tuned die uses weights such as `2, 1, 1, 1, 1, 1` (the first face twice as likely as each other). Never percentages or decimals. |
 | `icon` | `Texture2D` | Optional icon. |
 
-| `face_weights` | `PackedInt32Array` | Weight of each face, by index, as whole numbers of 1 or more. Empty means every face weighs 1 (a plain die). Never percentages or decimals. |
+`roll_index(rng)` draws a face with the simulation RNG. Empty weights, or every weight 1, draw uniformly with the same call as a die of that many faces. Any other weights draw a whole number below the total and walk the faces until the draw falls on one. `pip_range()` returns the lowest and highest Pips on the die. Re-faced dice are ordinary `faces` lists, such as `["2", "3", "4", "5", "6", "6"]`. The value budget is computed from `faces` and `face_weights`, not stored ([dice](rules/dice.md#31-value-budget)).
 
-`roll_index(rng)` picks a face with the simulation RNG: a whole number below the total weight, then the face it falls on, so seeded rolls stay deterministic. `pip_range()` returns the lowest and highest Pips on the die. Re-faced dice are ordinary `faces` lists, such as `["2", "3", "4", "5", "6", "6"]`. The value budget is computed from `faces` and `face_weights`, not stored ([dice](rules/dice.md#31-value-budget)).
-
-`face_weights` and `BagData` are not in code yet; these are the names to use.
+Shipped dice: Bent Coin d2, Cog d4, Brass d6, Plain d6, Copper d8, Witchbone d10, Moon d12. Plain d6 (`data/dice/plain_d6.tres`, id `plain_d6`) is the balance baseline: faces `1` `2` `3` `4` `5` `6` with equal weights. It is not in any class loadout.
 
 ## DiceGroupData
 
@@ -79,7 +83,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 
 ## BagData
 
-`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). Bags made during a run live in the run's save, with the same fields.
+`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). Bags made during a run live in the run's save, with the same fields. `BagData` is not in code yet; these field names are the ones to use.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

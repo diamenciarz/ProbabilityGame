@@ -1,6 +1,6 @@
 # Core rules
 
-This document is the source of truth for the combat loop and its numbers. Elements and their statuses are in [elements.md](elements.md). Classes are in [../classes/overview.md](../classes/overview.md).
+This document is the source of truth for the combat loop and its numbers. Dice, bags and the Tray are in [dice.md](dice.md). Elements and their statuses are in [elements.md](elements.md). Classes are in [../classes/overview.md](../classes/overview.md).
 
 ## 1. The board
 
@@ -68,15 +68,15 @@ Every hero has, at all times:
 |---|---|---|
 | **Move** | The class's own way of moving (section 3.1). | 2.5 to 4 s, plus its cost |
 | **Class dice group** | 2 to 4 dice fixed by class. | 4 to 6 s (by class) |
-| **Satchel dice group** | Swappable loot dice. Starting Satchel: 2 Cog d4. | 4 s for the starter |
+| **Satchel** | Bags of 1 to 3 loot dice; each bag is its own dice group. Starting Satchel: one bag of 2 Cog d4. | 3.72 s for the starter bag; a bag reloads only once all its dice are spent ([dice](dice.md#4-bags)) |
 | **Hand** | 4 to 6 card slots, set by class. Each slot holds one card or is locked. | Each slot locks for the cooldown of the card played from it |
 | **Tray** | Up to 6 rolled faces. | Each face lasts 8 s |
 
-Every hero runs several independent clocks: Move, two dice groups, one per hand slot, and the Tray. None of them is tied to the Bell (the Bellringer's Resonance trait, which trims a dice cooldown, is the one exception); only monsters and summons act on the Bell.
+Every hero runs several independent clocks: Move, the class dice group, one per bag, one per hand slot, and the Tray. None of them is tied to the Bell (the Bellringer's Resonance trait, which trims a dice cooldown, is the one exception); only monsters and summons act on the Bell.
 
-**Dice cooldown rule:** rolling a dice group puts that group on its cooldown. Cooldowns start counting on the tick the action resolves. A ready group simply waits; it does not store extra charges.
+**Dice cooldown rule:** a dice group rolls itself when its cooldown ends. The class group's cooldown starts on the roll; a bag's starts once all its faces are spent. Full rules in [dice](dice.md#41-rolling-and-reloading).
 
-**Card cooldown rule:** every card has its own cooldown. Playing a card empties its hand slot and locks that slot for the card's cooldown. When the slot unlocks it draws the top card of the class deck at once. See section 5.2.
+**Card cooldown rule:** every card has its own cooldown. Playing a card empties its hand slot and locks that slot for the card's cooldown. When the slot unlocks it draws the top card of the class deck at once. See section 5.2. In combat, each bag a hero holds beyond the first makes all that hero's card cooldowns 10% slower, additively ([dice](dice.md#42-how-many-bags)).
 
 ### 3.1 Moves
 
@@ -104,45 +104,7 @@ Full values are in section 16.9 and each class's entry in the [class overview](.
 
 ## 4. Dice
 
-### 4.1 Face categories
-
-| Face | Symbol | What it does |
-|---|---|---|
-| **Pips** (a number) | 1 to 6 | Fills [P] sockets; adds its value. |
-| **Essence** | element icon | Fills [E] sockets; applies that element (see elements.md). The element is fixed by the die's attunement. |
-| **Motion** | arrow | Fills [M] sockets, **or tap it to make your class Move at once**, ignoring its cooldown and paying with the face instead of the Move's cost. |
-| **Ward** | shield | Fills [W] sockets, **or tap it to gain 2 Ward.** |
-| **Star** | star | Wild. Becomes any face you choose: Pips 4, any Essence, Motion or Ward. |
-| **Blank** | none | Nothing. Discarded on landing. |
-| **Crack** | crack | Resolves immediately when rolled: **Backlash**, you take 1 damage and this dice group's cooldown grows by 1 s. Then it is discarded. Some classes change this. |
-
-### 4.2 Die types
-
-A die with an Essence face is attuned to one element, written as e.g. "Copper d8 (Brine)".
-
-| Die | Faces | Avg pips per roll | P(Essence) | P(Star) | P(Crack) | Identity |
-|---|---|---|---|---|---|---|
-| Cog d4 | 1, 2, Motion, Ward | 0.75 | 0% | 0% | 0% | Safe, reactive |
-| Brass d6 | 1, 2, 3, X, Ward, Blank | 1.00 | 16.7% | 0% | 0% | Safe, light element |
-| Copper d8 | 1, 2, 3, 4, X, X, Motion, Crack | 1.25 | 25.0% | 0% | 12.5% | Workhorse |
-| Witchbone d10 | 2, 3, 4, 5, 6, X, X, Star, Crack, Crack | 2.00 | 20.0% | 10.0% | 20.0% | High pips, risky |
-| Moon d12 | 1, 2, 3, 4, 5, 6, X, X, X, X, Star, Crack | 1.75 | 33.3% | 8.3% | 8.3% | Essence-rich |
-| Bent Coin d2 | Star, Crack | 0 | 0% | 50.0% | 50.0% | Pure gamble |
-
-### 4.3 Dice groups
-
-A dice group is rolled as one action and puts all its faces in the Tray. Rule of thumb for cooldown: 2 dice 4 s, 3 dice 5 s, 4 dice 6 s. A Bent Coin does not add to the cooldown.
-
-**Doubles:** if one roll shows two identical faces that are either the same Essence or the same Pips value of 3 or more, gain 1 bonus Star. **Jackpot:** three identical such faces: gain 2 Stars and the dice group's cooldown resets at once.
-
-Reference figures for every class group are in [../classes/overview.md](../classes/overview.md#dice-group-figures). Across the ten class groups: 1.75 to 5.25 expected pips per roll, 25 to 70% chance of at least one Essence, Doubles 0 to 16%, Jackpot under 0.5%.
-
-### 4.4 The Tray
-
-- Holds up to **6 faces**. If a roll would overflow it, the oldest faces are discarded.
-- Each face lasts **8 s** (two Bells), shown as a ring that drains.
-- Faces are spent by filling sockets on cards, or by tapping (Motion, Ward, Star).
-- Faces never move between heroes unless a card says so (Gift).
+Dice, tuned dice, bags and the Tray are in [dice.md](dice.md). In short: each hero has a class dice group and a Satchel of bags (1 to 3 dice each). Groups roll themselves into the hero's Tray, a bag reloads only after all its faces are spent, and faces fill card sockets or are tapped.
 
 ## 5. Cards
 
@@ -460,7 +422,7 @@ Used for tuning card numbers. The intent listed is each monster's basic attack; 
 
 - At 0 HP a hero is **Downed**: cannot act, Tray emptied, bleeds out after **3 Bells**.
 - **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
-- If bleed-out ends, the hero becomes a **Lantern Ghost** for the rest of the fight: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift any of its faces to an ally. They return at 50% HP after the fight.
+- If bleed-out ends, the hero becomes a **Lantern Ghost** for the rest of the fight: they cannot be targeted, their bags still reload at double cooldown, and they can Gift any of their faces to an ally. They return at 50% HP after the fight.
 - **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, every dice group, hand slot and the Move are ready at once, and adjacent units are pushed 1.
 - The fight is lost when every hero is Downed or a Ghost. Every building still standing falls, and the party may retry the fight. Buildings still standing when the fight is won are saved. A timeout leaves them standing and saves none.
 
@@ -693,22 +655,13 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 
 ### 16.2 Dice
 
-**Faces per die type** (X = the die's attuned element):
-
-| Die | Faces |
-|---|---|
-| Cog d4 | 1, 2, Motion, Ward |
-| Brass d6 | 1, 2, 3, X, Ward, Blank |
-| Copper d8 | 1, 2, 3, 4, X, X, Motion, Crack |
-| Witchbone d10 | 2, 3, 4, 5, 6, X, X, Star, Crack, Crack |
-| Moon d12 | 1, 2, 3, 4, 5, 6, X, X, X, X, Star, Crack |
-| Bent Coin d2 | Star, Crack |
+Faces per die type are in [dice](dice.md#2-die-types).
 
 **Dice group cooldowns:**
 
 | Group | Dice | Cooldown |
 |---|---|---|
-| Satchel (every hero, starter) | 2 Cog d4 | 4.0 s |
+| Starter bag (every hero) | 2 Cog d4 | 3.72 s |
 | Kitchen Witch, Pantry | Moon d12 (Milk), Moon d12 (Cheese), Moon d12 (Ferment) | 5.0 s |
 | Lamplighter, Wick | 2 Brass d6 (Gaslight), Copper d8 (Steam) | 5.0 s |
 | Lockkeeper, Sluice | Copper d8 (Brine), Copper d8 (Rust), Cog d4 | 5.0 s |
@@ -730,9 +683,15 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Star used as Pips | 4 |
 | Ward face tapped | +2 Ward |
 | Motion face tapped | make your class Move now, ignoring its cooldown; the face pays its cost |
-| Crack Backlash | 1 damage to the roller, +1.0 s on that dice group's current cooldown |
+| Crack Backlash | 1 damage to the roller, +1.0 s on that dice group's next cooldown |
 | Doubles (2 matching Essences, or 2 matching Pips of 3+) | +1 Star |
-| Jackpot (3 matching) | +2 Stars, dice group cooldown reset to 0 |
+| Jackpot (3 matching) | +2 Stars, that dice group's next cooldown skipped; for a bag, at most once per Bell |
+| Bag size | 1 to 3 dice; no limit on bags held |
+| Bag reload | starts when all the bag's faces are spent; 4.0 s × 1.0 / 0.93 / 0.85 for 1 / 2 / 3 dice |
+| Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |
+| Face weights | whole numbers per face; plain dice all 1 |
+| Value budget | 6.0 per bag (average of its dice prices); die price and face prices in [dice](dice.md#31-value-budget) |
+| Sink cards | base 3 + 0.5 × summed face value of the faces taken; about 1 card in 8 |
 | Socket auto-fill priority | Needs sockets first; highest Pips; matching Essence; nearest to expiry |
 
 ### 16.3 Cards, hand and deck
@@ -747,7 +706,7 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 |---|---|
 | Hand size | 4 to 6 slots by class (class overview), keepsake slots included |
 | Keepsakes | 0 to 2 per class; each has its own slot and returns after its cooldown |
-| Slot lock | the played card's cooldown |
+| Slot lock | the played card's cooldown, +10% per bag held beyond the first (additive) |
 | Answer | slot lock is half the card's cooldown |
 | Volley | 2+ Arts or Calls from one hero within 1.5 s, all hitting a shared unit: 2nd card ×1.25, 3rd and later ×1.75 (damage and healing) |
 | Drawbacks | Enrage +3 on the target's next intent; Jam N; Kick N; Spoil N; Recoil N; Exhaust 1 die for 1 roll; Corruption +N; Backfire N; any of Kick, Recoil, Jam and Spoil fused (section 5.8); max 2 per card |

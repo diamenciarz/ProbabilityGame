@@ -13,6 +13,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/rules/` | `RulesData` | `core_rules.tres`, the starting numbers from core rules section 16. |
 | `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12), including `plain_d6`, the equal-weight balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
+| `data/bags/` | `BagData` | Bags: the starter bag and bags given by rewards or story. |
 | `data/cards/` | `CardData` | Cards. |
 | `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its section 16.3 starter deck. |
 | `data/elements/` | `ElementData` | The 8 elements. |
@@ -66,7 +67,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `face_weights` | `PackedInt32Array` | Weight of each face, by index, as a whole number of 1 or more. Empty means every face weighs 1. A tuned die uses weights such as `2, 1, 1, 1, 1, 1` (the first face twice as likely as each other). Never percentages or decimals. |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` draws a face with the simulation RNG. Empty weights, or every weight 1, draw uniformly with the same call as a die of that many faces. Any other weights draw a whole number below the total and walk the faces until the draw falls on one. `pip_range()` returns the lowest and highest Pips on the die.
+`roll_index(rng)` draws a face with the simulation RNG. Empty weights, or every weight 1, draw uniformly with the same call as a die of that many faces. Any other weights draw a whole number below the total and walk the faces until the draw falls on one. `pip_range()` returns the lowest and highest Pips on the die. Re-faced dice are ordinary `faces` lists, such as `["2", "3", "4", "5", "6", "6"]`. The value budget is computed from `faces` and `face_weights`, not stored ([dice](rules/dice.md#31-value-budget)).
 
 Shipped dice: Bent Coin d2, Cog d4, Brass d6, Plain d6, Copper d8, Witchbone d10, Moon d12. Plain d6 (`data/dice/plain_d6.tres`, id `plain_d6`) is the balance baseline: faces `1` `2` `3` `4` `5` `6` with equal weights. It is not in any class loadout.
 
@@ -79,6 +80,20 @@ Shipped dice: Bent Coin d2, Cog d4, Brass d6, Plain d6, Copper d8, Witchbone d10
 | `dice` | `Array[DiceData]` | Dice rolled together. |
 | `attunements` | `Array[StringName]` | Element of each die's Essence faces, by index. |
 | `cooldown_seconds` | `float` | Group cooldown after a roll. Dice groups keep their own timers; cards do not share them. |
+
+## BagData
+
+`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). Bags made during a run live in the run's save, with the same fields. `BagData` is not in code yet; these field names are the ones to use.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id`, `display_name` | | Id and name. `display_name` is the player's name for the bag, or a generated one. |
+| `dice` | `Array[DiceData]` | 1 to 3 dice, by reference. |
+| `attunements` | `Array[StringName]` | Element of each die's Essence faces, by index. |
+| `style` | `int` | Index of the bag's colour and pattern pair on the HUD. |
+| `wear` | `int` | Cosmetic wear level, raised over a run. |
+
+The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0) and `face_prices` (by face token) follow the exact price table ([dice](rules/dice.md#31-value-budget)). `match_price_factor` (7.2) is only a quick estimate of that table. `jackpot_resets_per_bell` (1) caps Jackpot resets per bag.
 
 ## CardData
 

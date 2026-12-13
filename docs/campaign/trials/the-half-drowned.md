@@ -16,13 +16,13 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 1: The Undertow (dice group)
 
 - **Board:** quay. The hero starts on the bank.
-- **Hand and dice:** deck Grasp of the Deep ×6. Tray empty. The first Undertow roll, at 1 s, is loaded: `force x3` (Witchbone die), `force x2` (Witchbone die), Star.
+- **Hand and dice:** deck Grasp of the Deep ×6. Tray empty. The first Undertow roll, at 1 s, is loaded: `force x3` (Witchbone die), `force x2` (Witchbone die), `force x1` (Bent Coin).
 - **Enemies:** Bell 0: 3 Spawnlings 3 hexes out in straight lines from the hero. Bell 5: 2 Brinebloats surface.
-- **Opening card:** *The Undertow.* "Your Undertow rolls two heavy dice and a coin every 5 seconds by itself. Each Force adds 2 to Grasp." Prompt: "Grasp only what the Force will kill."
+- **Opening card:** *The Undertow.* "Your Undertow rolls two heavy dice and a coin every 5 seconds by itself. Big faces come with Blanks that wait and roll again. Each Force adds 2 to Grasp." Prompt: "Grasp only what the Force will kill."
 - **Mid card** (first Grasp that leaves a monster alive beside you): *Too close.* "Grasp pulls it next to you. If it lives, it bites at the Bell."
 - **Success:** 3 kills by Grasps carrying Force.
 - **Failure:** Downed, or Bell 16.
-- **Now or wait:** the 5 and the 4 each kill a Spawnling (2 + 4 is 6). Fired with a later 2, Grasp leaves one at your elbow. Spend the big faces on the pulls that kill.
+- **Now or wait:** the `force x3` and the `force x2` faces each kill a Spawnling. Fired with the `force x1`, Grasp leaves one at your elbow. Spend the big faces on the pulls that kill.
 
 ## Beat 2: Spore Bloom (signature card)
 
@@ -38,7 +38,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 3: Corruption (trait)
 
 - **Board:** quay. The hero starts on the bank with Corruption 3.
-- **Hand and dice:** deck Grasp of the Deep ×6. The first Undertow roll is loaded: Crack, `force x2`, Crack.
+- **Hand and dice:** deck Grasp of the Deep ×6. The first Undertow roll is loaded: Motion, `force x2`, `force x1`.
 - **Enemies:** Bell 0: 2 Drowned Citizens and a Spawnling, 3 hexes out. Bell 5: a Toll-Taker and 2 Spawnlings.
 - **Opening card:** *Corruption.* "Each 2 Corruption adds 1 to Arts. From 4 you lose 1 HP a Bell; at 10 the deep takes you." Prompt: "Ride Corruption high; stop short of 10."
 - **Mid card** (Corruption reaches 4): *The drain.* "Your Grasps now hit +2, and every Bell costs 1 HP. Kill fast while it lasts."
@@ -49,7 +49,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 4: Deep Bloom (combo: dice modify cards)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Spore Bloom, then Grasp of the Deep ×5. The first Undertow roll is loaded: `force x2`, `force x1`, Star.
+- **Hand and dice:** deck Spore Bloom, then Grasp of the Deep ×5. The first Undertow roll is loaded: `force x2`, `force x3`, `force x1`.
 - **Enemies:** Bell 0: 3 Toll-Takers in a tight triangle 3 hexes east. At Bell 1 they step to 2 hexes and declare Thrusts at the hero.
 - **Opening card:** *Deep Bloom.* "Spore Bloom is Ferment. With two Force, every monster it reaches gains 3 Proving, not 2, and bursts that much on its neighbours at the next Bell." Prompt: "Bloom the pack with two Force."
 - **Mid card** (first Bloom): *Packed tight.* "Each burst hits every unit beside it, you included. Step back before the Bell."
@@ -80,4 +80,4 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 
 - Drowned Citizen: "Half of you is already ours. We are patient about the other half."
 - Spawnling: "Sister? Sister is here. Sister is very small now. Sister has teeth."
-- Toll-Taker: "Every crack lets more of us in. Keep rolling."
+- Toll-Taker: "Every Blank is a breath held. Keep waiting."

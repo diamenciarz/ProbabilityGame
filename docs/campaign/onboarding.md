@@ -11,7 +11,7 @@ Fights run in real time, so a player has no time to read card text mid-fight. Be
 - **Only once per class.** A player who has finished their class's trial skips it. Solo players never wait for anyone.
 - **One learning record.** Each profile stores which ideas it has shown it knows (`lessons_done`). A trial scenario and a Night 1 tide both write to it, so Night 1 shows no edge hint for an idea the trial already taught.
 - **Mastery badges.** Each class shows a badge on class select and on the player's row in the lobby, so a party can see at a glance who knows their class (section 6.3).
-- **Current rules.** Trials use the live rules: the Bell rings every 5 s, dice groups roll themselves whenever their cooldown ends, and no die has a Blank or Crack face, except where a class trait uses Cracks (the Stoker's Boiler, the Underwriter's Bad Debt and the Half-Drowned's Corruption).
+- **Current rules.** Trials use the live rules: the Bell rings every 5 s, dice groups roll themselves whenever their cooldown ends, and every die is a d6 with its real faces, Blanks included (a Blank waits and rerolls by itself). Scripted rolls are loaded only where a beat says so.
 
 ## 1. The parallel trial block
 
@@ -186,8 +186,8 @@ The Basics scenario is the same lesson for every class, in the Lamp-house drill 
 |---|---|---|---|---|
 | first intent declared | the intent and its badge | Telegraph | Orange hexes are hit when the Bell rings; the ring shows how long you have. | Hit the Spawnling first. |
 | first Bell | the Bell dial | The Bell | Monsters act only on the Bell, every 5 seconds; you act whenever you like. | none |
-| first roll lands (loaded) | the dice group and the Tray | Dice | Your dice roll themselves when ready; their faces wait in the Tray, then spoil. | none |
-| first card play | the locked slot | Cooldown | A played card locks its slot; a new card draws when the ring fills. | none |
+| first roll lands (loaded) | the dice group, the Tray and a face's basic-use icon | Dice | Your dice roll themselves; faces wait in the Tray, then spoil. Click one on its own for its basic use. | Click the Ward face. |
+| first card selected | its lit sockets and the Fire button | Play a card | Click lit faces into the card, then fire with the button or its key again; its slot locks until the ring fills. | Add a Force face, then fire. |
 | first card that would be an Answer is aimed | the ½ mark on the aim preview | Answer | Stopping an attack aimed at you brings this slot back in half the time. | Play it now. |
 | first aim with the cadet in the area | the red outline | Friendly fire | Your attacks hit everything in their area, friends and yourself included. | none |
 
@@ -225,16 +225,16 @@ Kits are in the [class overview](../classes/overview.md). Only the Stoker and th
 
 | Class | Basics card | 2 | 3 | 4 | Proving Silver goal |
 |---|---|---|---|---|---|
-| Kitchen Witch | Ladle Lob (Milk Lulls as the Answer) | **Butter Glide**: the Move and its cost, allies glide, monsters skid, aimed attacks turn with the skid | **On the Hob**: Simmer (keepsake), Larder (8 faces), Spoil timed on a stale face | **Two Ingredients, One Ladle**: a Cheese Lob then a Milk Lob is Slumber, a Milk Lob on a Brinebloat's Proving is Souring, wrong order fizzles | Three-Course Supper hits 3+ monsters |
+| Kitchen Witch | Ladle Lob (Milk Lulls as the Answer) | **Butter Glide**: the Move and its cost, allies glide, monsters skid, aimed attacks turn with the skid | **On the Hob**: Simmer (keepsake), Larder (8 faces), Spoil timed on a stale face | **Two Ingredients, One Ladle**: Cheese Curdles, Milk Lulls; layer both on one monster, Milk only once its attack is showing | Three-Course Supper hits 3+ monsters |
 | Lamplighter | Arc the Wick (one lamp already lit) | **Light a Lamp**: the keepsake, the lamp network, 1 damage to each adjacent monster when placed, Exposed at each Bell | **Wick Jump**: the Move, paid in lamp HP; the flash line hits allies too | **Pilot Flame**: wider lamps, Pressure each Bell, Recoil timed under Ward | one Arc the Wick hits 3+ monsters |
 | Lockkeeper | Open the Sluice | **Waterborn**: standing in the canal, and pushes that drown small monsters | **Lock Swim**: the Move, Jam 2, none with a Ward face, 1 HP on every second swim that ends in the canal | **High Water and the Lock Gate**: flood the street, Exhaust, gate Bumps and Corroded | 3 monsters drowned |
 | Notary of the Deep | Quill Flick | **Fine Print and Amend the Clause**: see next Bell's intents; the keepsake rotates one onto a monster; Enrage | **Substitution**: the Move, swapping into or out of a telegraph | **Countersigned**: swap order numbers so the first attack clears the second; Binding Contract with Jam 3 timed | 2 Turnabouts |
 | Bellringer | Toll (Knell 1, fades 1 Bell after the last Toll; Milk Lulls as an Answer) | **Resonance**: the Satchel's cooldown shrinks at each Bell | **Carry on the Peal**: the Move, cheap in the 1 s after a Bell | **Change-Ringing and Early Bell**: faster cooldowns for friends, Exhaust; Early Bell is a Loud Bell (growing statuses, Knell included, grow twice), Jam 2 | a Loud Bell doubles Knell |
-| Stoker | Shovel (keepsake; Enrage on a kill) | **Boiler**: lost HP fills it, Ward does not; Cracks add 2 instead of Backlash; Banked Coals to take the hit on purpose | **Steam Dash**: the Move, paid in Boiler or HP, hits allies on its line | **Blow the Valve**: vent a full Boiler into a crowd before it Overheats | Blow the Valve hits 3+ monsters |
+| Stoker | Shovel (keepsake; Enrage on a kill) | **Boiler**: lost HP fills it, Ward does not; Banked Coals to take the hit on purpose | **Steam Dash**: the Move, paid in Boiler or HP, hits allies on its line | **Blow the Valve**: vent a full Boiler into a crowd before it Overheats | Blow the Valve hits 3+ monsters |
 | Affineur | Bowl (one wheel already placed) | **Roll Out a Wheel and Heavy**: the keepsake as cover; stand unmoved in a Lamprey's line | **Ride the Wheel**: the Move, paid in wheel HP | **Aged Rind**: Rind on a friend with Exhaust; a long Bowl for Curdled | a Bowl of 5+ hexes |
 | Scrap Shepherd | Whistle (keepsake; two lambs already wound) | **Flock**: Wind a Lamb (also a keepsake), lambs nibble, a fallen lamb drops a Motion face | **Shepherd's Crook**: the Move, swapping with a lamb inside a telegraph | **Flocking**: packed lambs nibble for 3 and take no Bumps; Jam 1 | one Whistle Bumps 3+ monsters |
-| Underwriter | Jab (Adjust the Odds Gifts a face to the cadet) | **Bad Debt**: Cracks stay in the Tray, +1 s cooldown, no HP Backlash; each Crack still in the Tray costs 1 HP at every Bell | **Hedged Leap**: the Move's coin toss, or a Star to skip it | **Adjust the Odds, Policy and Double or Nothing**: Flip a Crack into a Star for 3 damage and 1 Backlash; insure a friend for Stars, Exhaust; read the Tray before you toss | Double or Nothing wins with 2+ Force gained |
-| The Half-Drowned | Grasp of the Deep | **Corruption**: Cracks feed it and stay in the Tray, +1 damage per 2; at 4 or more, 1 HP per Bell. **Let It In** applies Proving and does not heal | **Drag Under**: the Move, surfacing by the canal or a Proving monster | **Spore Bloom**: monsters gain Proving and Bloom, then burst at the next Bell; keep Corruption under 10 so the deep never takes hold | Spore Bloom bursts 3+ monsters |
+| Underwriter | Jab (Adjust the Odds Gifts a face to the cadet) | **Interest**: Blanks wait, then reroll one symbol bigger, so spending fast brings bets back | **Hedged Leap**: the Move's coin toss, or a Motion face to skip it | **Adjust the Odds, Policy and Double or Nothing**: Flip, Set or Gift a face, then collect 2 and Blot; insure a friend for `force x2` faces, Exhaust; read the Tray before you toss | Double or Nothing wins with 2+ Force gained |
+| The Half-Drowned | Grasp of the Deep | **Corruption**: your own cards and Drag Under feed it, +1 damage per 2; at 4 or more, 1 HP per Bell. **Let It In** applies Proving and does not heal | **Drag Under**: the Move, surfacing by the canal or a Proving monster | **Spore Bloom**: monsters gain Proving and Bloom, then burst at the next Bell; keep Corruption under 10 so the deep never takes hold | Spore Bloom bursts 3+ monsters |
 
 Each class scenario has 3 explain pauses (2 for the Stoker's and the Affineur's Move scenarios, whose Moves need one sentence less), so every trial has 14 or 15.
 
@@ -247,8 +247,8 @@ Each class scenario has 3 explain pauses (2 for the Stoker's and the Affineur's 
 | B | **Mise en Place** | Basics (section 4.2) with the Pantry, Ladle Lob and Milk's Lull | `trial_drill_yard` | Ladle Lob ×4, then Jab ×6 | all monsters down | 2 Answers | 3 Answers and the cadet untouched |
 | 2 | **Butter Glide** | the Move, its cost, gliding and skids | `trial_scullery_lane` (a 1-hex lane by a canal) | Ladle Lob ×6, Jab ×4 | a Lamprey and 2 Toll-Takers down | 1 skid collision | 2 skid collisions and no Jam paid |
 | 3 | **On the Hob** | Simmer (keepsake), Larder (8 faces) and Spoil | `trial_kitchen_yard` (small, no canal) | keepsake Simmer; Ladle Lob ×6, Jab ×4 | survive 6 Bells, then all monsters down | stand by the cauldron for 3 Bell heals | Spoil costs nothing (every spoiled face was about to spoil anyway) |
-| 4 | **Two Ingredients, One Ladle** | the combo: a Cheese Lob then a Milk Lob is Slumber; a Milk Lob on a Brinebloat's Proving is Souring; wrong order fizzles | `trial_scullery_lane` | Ladle Lob ×8, Jab ×2 | 2 Toll-Takers and 2 Brinebloats down | 1 Slumber | 2 Slumbers and no fizzle |
-| P | **Three-Course Supper** (Proving) | everything at real speed | `tallow_quay` | real starter deck | the encounter cleared | Three-Course Supper hits 3+ monsters | Silver, plus 1 Slumber, no Jam paid, and 50%+ HP left |
+| 4 | **Two Ingredients, One Ladle** | layering: Cheese Curdles, Milk Lulls a live attack; both on one monster at once | `trial_scullery_lane` | Ladle Lob ×8, Jab ×2 | 2 Toll-Takers and 2 Brinebloats down | 1 monster Curdled and Lulled at once | 2 such monsters and no Milk Lob wasted before an attack shows |
+| P | **Three-Course Supper** (Proving) | everything at real speed | `tallow_quay` | real starter deck | the encounter cleared | Three-Course Supper hits 3+ monsters | Silver, plus 1 monster Curdled and Lulled at once, no Jam paid, and 50%+ HP left |
 
 **Mise en Place.** The Basics pauses of section 4.2, with the Kitchen Witch's words: the Dice pause highlights the Pantry ("Your Pantry rolls three Moon dice by itself: Force, Motion and Ward ingredients."), its loaded roll shows Motion, Ward and `force x2`, and the Answer pause asks for a Lob with Milk chosen, which Lulls the Citizen.
 
@@ -272,9 +272,9 @@ Each class scenario has 3 explain pauses (2 for the Stoker's and the Affineur's 
 
 | Trigger | Highlight | Title | Rule | Try it |
 |---|---|---|---|---|
-| start | Ladle Lob's element choice and the Toll-Taker | Two ingredients | A Cheese Lob, then a Milk Lob on the same monster: Slumber, and its next attack is cancelled. | Lob Cheese, then Milk. |
-| a Brinebloat has Proving | the Bloat's Proving pip and its detonator hint icons | Souring | A Milk Lob on Proving sours the milk: Curdled for 2 Bells and more Proving. | none |
-| first fizzle, or the first Slumber if none | the grey puff, or the cancelled intent | Order | Primer first, detonator second; the other way round, nothing fires. | none |
+| start | Ladle Lob's element choice and the Toll-Taker | Two ingredients | Cheese Curdles: it cannot walk. Milk Lulls: its live attack lands a Bell later. | Lob Cheese at it. |
+| the Toll-Taker's line is showing | the live intent and the Milk choice | Milk now | Lulled works on attacks already showing, so Milk goes in after the line appears. | Lob Milk. |
+| first monster with both | its two status pips | Both at once | Statuses never cancel each other: stack them and it is slow and late at once. | none |
 
 **Three-Course Supper (Proving).** The Kitchen Witch's real starter deck, fair dice, no pauses, the `tallow_quay` arena. Encounter, 13 threat: 4 Spawnlings, 2 Brinebloats, 2 Toll-Takers and 1 Lamprey, a third at Bell 0 and the rest surfacing over Bells 1 to 8. Before it starts, one plain panel (not a pause) shows the Three-Course Supper card with the line "Pays in full with all three ingredients. Hold them in your Larder across two rolls." This is the only card the trial introduces without a pause; the panel waits for Continue.
 
@@ -316,7 +316,7 @@ One `TrialSetData` per class and one `TrialScenarioData` per scenario:
 | `waves` | monsters by Bell: enemy id, hex, and an optional `scripted_intent` (the intent it declares first) |
 | `explains` | `ExplainData` rows: trigger, condition, highlight targets (1 or 2), title, rule sentence, Try it line |
 | `win` | the clear condition |
-| `silver`, `gold` | goal conditions as telemetry counters (Answers, Volleys, combos, skid collisions, faces expired, HP lost, Jam paid) |
+| `silver`, `gold` | goal conditions as telemetry counters (Answers, Volleys, statuses layered, skid collisions, faces expired, HP lost, Jam paid) |
 | `real_speed` | true for the Proving: no explains, no loaded rolls, no scripted intents |
 | `target_seconds` | the first-time length budget of section 4.3 for this scenario |
 
@@ -351,7 +351,7 @@ flowchart LR
 
 | Pillar | How the trials serve it | Risk | Guard |
 |---|---|---|---|
-| High dopamine | Every trial ends on its class's loudest moment (Slumber, a full Valve, a Countersigned redirect); medals and badges to chase; friends cheering or voicing the monsters | Pauses kill momentum | At most 6 per scenario, 6 s apart, one sentence each; skip all with one hold; the Proving has none |
-| Skill over spamming | Trials teach timing as a class skill (Spoil timed, Jam timed, combos in order) and grade it with Silver and Gold | Players learn a script, not a skill | Fixed decks only before the Proving; the Proving uses the real deck and fair dice |
+| High dopamine | Every trial ends on its class's loudest moment (a Supper on four, a full Valve, a Countersigned redirect); medals and badges to chase; friends cheering or voicing the monsters | Pauses kill momentum | At most 6 per scenario, 6 s apart, one sentence each; skip all with one hold; the Proving has none |
+| Skill over spamming | Trials teach timing as a class skill (Spoil timed, Jam timed, Milk after the line shows) and grade it with Silver and Gold | Players learn a script, not a skill | Fixed decks only before the Proving; the Proving uses the real deck and fair dice |
 | Readable telegraphs | Pauses freeze every telegraph exactly as it was; dimming, emotes and heckle bubbles never hide one | Heckle bubbles clutter the arena | Bubbles move off telegraphs and intent icons, one per watcher every 2 s, one Mute heckles toggle |
 | Co-op 1 to 6 | One parallel block: everyone trains at once and meets on the first map; finished players watch, heckle and replay | A slow or absent player holds up the party | Trials land within 1 minute of each other; the host can start without a disconnected or stalled player |

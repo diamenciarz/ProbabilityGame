@@ -18,7 +18,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Board:** yard. The hero starts in the centre.
 - **Hand and dice:** keepsake Shovel. Tray empty. The first Firebox roll, at 1 s, is loaded: `force x2`, `force x3`, Ward.
 - **Enemies:** Bell 0: 2 Brinebloats (Proving 2) and a Spawnling, 2 hexes out. Bell 4: 2 Spawnlings.
-- **Opening card:** *The Firebox.* "Your Firebox rolls two big Witchbone dice every 5 seconds by itself: one to three Force, Motion, Ward, Stars." Prompt: "Shovel with Force: big faces kill."
+- **Opening card:** *The Firebox.* "Your Firebox rolls two big Witchbone dice and a Cog every 5 seconds by itself: two or three Force, Motion, Ward, and Blanks that wait and roll again." Prompt: "Shovel with Force: big faces kill."
 - **Mid card** (first face with 2 s left, or Bell 2): *Pick the face.* "Shovel comes back in 5 s. The face it skips now spoils before the next one."
 - **Success:** 3 kills by Shovels carrying Force.
 - **Failure:** Downed, or Bell 16.
@@ -41,7 +41,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Hand and dice:** keepsake Shovel. The Firebox rolls fair.
 - **Enemies:** Bell 0: 4 Spawnlings arriving to the hexes around the hero over Bells 0 to 2, on Gnaw. Bell 6: 3 more.
 - **Opening card:** *Boiler.* "Every HP you lose adds 1 to your Boiler. At 10 you Overheat: 6 to everything beside you." Prompt: "Let them bite; boil over at 10."
-- **Mid card** (first Crack): *Cracks.* "Your Cracks add 2 to the Boiler instead of hurting you. Bad luck is fuel."
+- **Mid card** (first Blank): *Blanks.* "A Blank waits on its die and rolls again once you spend the rest of the roll. Spend faces to stoke it."
 - **Success:** an Overheat hits 3 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** Shovelling each Spawnling as it arrives keeps you cool and alone. Let three gather and bite, and the Overheat takes them together.

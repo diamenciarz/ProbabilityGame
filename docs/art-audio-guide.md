@@ -15,7 +15,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 ## 2. Pillars
 
 1. **Readability first.** With up to 6 players on a hex grid, a player must read at a glance who is who, which hexes are threatened, in what order and when, and which dice and cards are ready.
-2. **Juicy feedback.** Every roll, hit, combo, Turnabout and Jackpot gets a clear visual and sound response. Juice never hides a telegraph.
+2. **Juicy feedback.** Every roll, hit, status, Turnabout and Jackpot gets a clear visual and sound response. Juice never hides a telegraph.
 3. **Originality.** The elements are what Lockhaven runs on (brine, cheese, milk, steam, ink, rust, gaslight, ferment), not fire, water, earth and air. Kitchen magic gets the same craft and impact as anything grim.
 4. **Never colour alone.** Every gameplay signal (element, telegraph, player identity) also has a shape, pattern or icon.
 5. **Claude first.** Assets are made in the Claude project where Claude can reach the quality bar; outside sources are used where it cannot (section 12).
@@ -60,7 +60,7 @@ These follow [core rules section 6](rules/core-rules.md#6-monsters-and-telegraph
 
 ### 4.3 Elements
 
-Each element has a signature colour, an icon (from [elements.md](rules/elements.md)), a VFX shape language and an SFX family. Element colours are used for effects, dice faces, card banners, status pips and combo words. A class costume may carry a muted version of its element colour (see [art/class-visuals.md](art/class-visuals.md)), never the full signature.
+Each element has a signature colour, an icon (from [elements.md](rules/elements.md)), a VFX shape language and an SFX family. Element colours are used for effects, card banners and status pips. Dice faces never carry an element. A class costume may carry a muted version of its element colour (see [art/class-visuals.md](art/class-visuals.md)), never the full signature.
 
 | Element | Signature | Hex | Icon | VFX shape language | SFX family |
 |---|---|---|---|---|---|
@@ -76,7 +76,7 @@ Each element has a signature colour, an icon (from [elements.md](rules/elements.
 Rules for element effects:
 
 - The three dark elements (Ink, Rust, Ferment) always draw with a Bone (`#E6E0D2`) keyline or a light inner glow, because they sit close to the ground in brightness.
-- A combo plays both elements' shapes and sounds merged, then a combo word in large text (for example "FONDUE") in the two signature colours.
+- A monster carrying several statuses shows every pip in a row; the third different status on one monster gets a short brass flare around the row, because layering is the payoff (there are no element combos).
 - Statuses show as small pips over the unit using the element icon, with the stack count for Pressure, Corroded and Proving.
 
 ### 4.4 Colour check
@@ -144,7 +144,7 @@ Checked with the same method as section 4.4:
 
 - **Range:** 0.6× to 1.5×, default 1.0×, about 0.1× per wheel tick, smoothed.
 - **Minimums at 0.6×:** a hex is about 77 px wide on screen. Silhouettes, player rings with their marks and numbers, telegraph shapes and order badges stay distinguishable. Health bars keep at least 4 px on screen.
-- **Counter-scaled signals:** telegraph outlines stay 2 to 3 px wide on screen and intent icons keep a constant on-screen size at every zoom. Damage numbers and combo words have a minimum on-screen size.
+- **Counter-scaled signals:** telegraph outlines stay 2 to 3 px wide on screen and intent icons keep a constant on-screen size at every zoom. Damage numbers and pop words have a minimum on-screen size.
 - **Off-screen warnings:** an edge arrow in the player's colour points to a telegraph or an ally in danger outside the view.
 - **Detail:** sprites are authored at 2×, so 1.5× stays sharp.
 
@@ -156,12 +156,12 @@ Checked with the same method as section 4.4:
 
 Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-player readability caps are tabled in [game feel](campaign/first-night.md#1-game-feel); they stay inside the limits below.
 
-**Combos, Turnabouts, Doubles and Jackpots**
-- Each has its own on-screen word and sound (vision pillar "bursts of joy"). Combo words use the two element colours; "TURNABOUT" uses Brass; "DOUBLES" and "JACKPOT" pop out of the dice tray.
-- A combo word scales to 1.3× and settles. Big moments add a short hit-stop (40 to 80 ms) and a radial burst.
+**Turnabouts, Doubles and Jackpots**
+- Each has its own on-screen word and sound (vision pillar "bursts of joy"). "TURNABOUT" uses Brass; "DOUBLES" and "JACKPOT" pop out of the dice tray.
+- A pop word scales to 1.3× and settles. Big moments add a short hit-stop (40 to 80 ms) and a radial burst.
 
 **Screen shake budget**
-- Light hit 2 px, 80 ms. Heavy hit or Vent 5 px, 150 ms. Overheat, Jackpot or elite strike 8 px, 250 ms.
+- Light hit 2 px, 80 ms. Heavy hit or a Proving burst 5 px, 150 ms. Overheat, Jackpot or elite strike 8 px, 250 ms.
 - Never more than 10 px or 300 ms. Overlapping shakes take the maximum, not the sum.
 - Telegraph hexes never move with shake: shake applies to the world layer under them. Shake can be reduced or turned off in settings.
 
@@ -190,38 +190,23 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 ## 9. Dice and cards
 
-- **Dice:** painted bodies with crisp SVG face icons, shown flat and top-down on the table HUD ([the table HUD](design/ui-table.md), section 21). Every body has the same dark enamel window in its centre, and the face icon sits in it, upright, so a face reads the same on any die. A face shows symbols only, never a number ([dice](rules/dice.md#1-symbols-and-faces)): each symbol icon as many times as its count, so `force x3` is three pistons. Faces: Force (a brass piston), Motion (teal arrow), Ward (steel shield), Star (gold star), Crack (a red crack line across the window), Blank (a faint dashed ring) and the five rare symbols (section 9.1). A bright face (a rare symbol, or 2 or more Force) has a thin brass rim inside the window, so a player sees which faces can make Doubles. A roll tumbles for `tumble_seconds` (0.5 s in `data/ui/table_hud.tres`; the painted tumble is four frames at 8 fps). The face is readable the moment the tumble ends, with no settle wobble, and the rolled faces also go into the Tray.
-- **Die types:** each has its own material and outline so it reads at a glance:
-
-| Die | Material | Outline |
-|---|---|---|
-| Cog d4 | Blackened iron gear | Triangle with cog teeth |
-| Brass d6 | Polished brass | Square |
-| Copper d8 | Green-patinated copper | Diamond |
-| Witchbone d10 | Carved bone with scratched runes | Kite |
-| Moon d12 | Pale moonstone with a silver rim | Pentagon |
-| Bent Coin d2 | Dented old coin | Circle with a bent edge |
-| Grapnel d6 | Tarred iron wrapped in rope | Square with a hooked corner |
-| Fork d8 | Blued steel | Diamond with a forked tip |
-| Clockwork d6 | Open brass casing with gears behind glass | Square with a ratchet edge |
-| Poppet d6 | Stitched sackcloth over pale wood | Square with stitched seams |
-| Lockpick d8 | Dark bronze pierced with keyholes | Diamond with a key-bit notch |
-
+- **Dice:** every die is a d6, drawn flat and top-down on the table HUD ([the table HUD](design/ui-table.md), section 21): one rounded-square body, tinted to its bag's colour with its bag's pattern (section 24), around a plain Bone window. The face icon sits in the window, upright, so a face reads the same on any die. A face shows symbols only, never a number ([dice](rules/dice.md#1-symbols-and-faces)): each symbol icon as many times as its count, so `force x3` is three pistons. Faces: Force (a brass piston), Motion (teal arrow), Ward (steel shield), Spring (a coiled clock spring), Blank (a faint dashed ring) and the four rare symbols (section 9.1). A bright face (a rare symbol, or 2 or more of one common symbol) has a thin brass rim inside the window, so a player sees which faces can weld. A roll tumbles for `tumble_seconds` (0.5 s in `data/ui/table_hud.tres`; the painted tumble is four frames at 8 fps). The face is readable the moment the tumble ends, with no settle wobble, and the rolled faces also go into the Tray. A waiting Blank stays on its die with a dashed ring that fills as the rest of its roll is spent.
+- **Die types** differ only in their faces, not their shape: the themed names (Cog, Brass, Copper, Witchbone, Moon, Bent Coin, Clockwork, Grapnel, Fork, Poppet, Lockpick) are for menus and the Codex. Between games a die is drawn as a 2 × 3 grid of its six face pictures in its bag's look. The die's material (`iron`, `brass`, `copper`, `bone`, `moonstone`, `coin`) only picks its dice sounds.
 - **Cards:** each class has its own frame (section 23): brass and leather in the class colour with the class motif, a large art window, and slots for cost, name, cooldown, category and rules text. The placeholder category frames (**Arts** pointed, **Rites** rounded with a duration clock, **Calls** riveted) remain for a class without its own.
 - **Card art:** painterly raster illustrations with the same light direction and rim light as the units. Frames, banners, sockets and icons are crisp SVG so rules text and costs stay readable.
 
 ### 9.1 Symbol icons
 
-Force (in brass) and the rare symbols (in Bone) are drawn as line icons with an Ink keyline, each with its own silhouette so it reads in greyscale at Tray size. Up to three copies of one icon fit in the window in a row; a face with two symbols puts the common one left and the rare one right.
+Force (in brass), Spring (in brass) and the rare symbols (in Bone) are drawn as line icons with an Ink keyline, each with its own silhouette so it reads in greyscale at Tray size. Up to three copies of one icon fit in the window in a row; a face with two symbols puts the common one left and the rare one right.
 
 | Symbol | Icon |
 |---|---|
 | Force | Brass piston, rod up |
+| Spring | Coiled clock spring, three turns, tail out to the right |
 | Hook | Iron grapnel with three tines |
 | Fork | Tuning fork with two short sound arcs |
-| Ratchet | Cog with a pawl caught in its teeth |
 | Poppet | Stitched doll with cross-stitched eyes |
-| Skeleton Key | Long key with a skull bow |
+| Key | Long key with a skull bow |
 
 ## 10. UI look
 
@@ -229,7 +214,7 @@ Force (in brass) and the rare symbols (in Bone) are drawn as line icons with an 
 - Class gauges (Boiler, Corruption) are glass gauges with a needle and numbered ticks, readable without colour.
 - Witchcraft touches: runes, wax seals and chalk lines for Rites and their durations.
 - Layout for 1 to 6 players: each player has their own Tray, dice groups and hand on the HUD; other players' status is compact.
-- **Fonts:** Cinzel (display: titles, headings, combo words) and Atkinson Hyperlegible (UI, numbers and rules text), both under the SIL Open Font License 1.1, which allows commercial use and embedding. Details in section 13.
+- **Fonts:** Cinzel (display: titles, headings, pop words) and Atkinson Hyperlegible (UI, numbers and rules text), both under the SIL Open Font License 1.1, which allows commercial use and embedding. Details in section 13.
 - Minimum rules-text size: 18 px at 1080p.
 
 ## 11. Audio direction
@@ -239,11 +224,11 @@ Force (in brass) and the rare symbols (in Bone) are drawn as line icons with an 
 | Family | Character |
 |---|---|
 | Dice | Clatter on the wooden table, one timbre per material (iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin), three variants each of a 0.5 s tumble and a landing (section 21); rising tick when a dice group or hand slot recharges |
-| Faces | Star: bright chime. Crack: glass snap and a low thud for Backlash |
+| Faces | Spring: a short wind-up click. A Blank rerolling: a soft single rattle |
 | Cards | Paper flick for Arts, wax seal stamp for Rites, leather snap and brass latch for Calls |
 | City | Steam hiss, gear clicks, boiler pressure, distant whistles, canal lapping |
 | Elements | One family per element (table in section 4.3) |
-| Hits and combos | Punchy transients, a low thud on heavy hits; each combo, Turnabout, Doubles and Jackpot has its own sting |
+| Hits and moments | Punchy transients, a low thud on heavy hits; each Turnabout, Doubles and Jackpot has its own sting |
 | Telegraphs and the Bell | A deep bell toll every Bell; a rising tick in the last 1 s of an intent; an impact sting when it resolves |
 | Eldritch | Wet gurgles, sub-bass rumbles, reversed whispers; Wellspring bubbling |
 
@@ -261,7 +246,7 @@ Mix: telegraph ticks, the Bell and cooldown-ready cues always sit above combat n
 - **Shaders and particles:** Godot shaders (`.gdshader`, GL Compatibility) for telegraph fills, water, fog and flashes; `GPUParticles2D` or `CPUParticles2D` for element effects.
 - **Audio:** procedural or code-generated SFX (for example Python synthesis) where it reaches the bar, recorded or licensed sounds where it does not. Music stems as OGG, SFX as WAV.
 - **Formats and paths:** PNG at 2× on a 256 × 296 canvas per hex footprint, anchored at the hex centre, in `res://assets/<type>/` (`sprites/`, `tiles/`, `ui/`, `sfx/`, `music/`). Scenes are `.tscn`.
-- **Rendering from events:** visuals and sounds react to simulation events (roll, hit, status, combo, intent declared, intent resolved, Bell). Effects never change game state.
+- **Rendering from events:** visuals and sounds react to simulation events (roll, hit, status, intent declared, intent resolved, Bell). Effects never change game state.
 - **Source of painted art:** painted art comes from an AI image service or an illustrator, to be chosen once there is a playable slice. No sign-up or payment without Stan's yes.
 
 ## 13. Menus and UI
@@ -278,7 +263,7 @@ Mockups of every screen in [ui/menus.md](ui/menus.md) and the Codex layout in [u
 
 | Use | Font | Files |
 |---|---|---|
-| Display: titles, headings, title buttons, tabs, combo words | Cinzel (variable, used at weight 700) | `res://assets/fonts/cinzel/` |
+| Display: titles, headings, title buttons, tabs, pop words | Cinzel (variable, used at weight 700) | `res://assets/fonts/cinzel/` |
 | UI: buttons, labels, numbers, rules text | Atkinson Hyperlegible Regular and Bold | `res://assets/fonts/atkinson_hyperlegible/` |
 
 Both are under the SIL Open Font License 1.1; each folder holds its `OFL.txt`. Cinzel Decorative (OFL, kept in `tools/art/fonts/` for regeneration only) supplies the logo's initials.
@@ -337,7 +322,7 @@ HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/ico
 | Drawing | `draw_pop_burst.svg`, `hand_slot_ready_outline.svg` | When the slot unlocks it draws at once: a burst behind the slot, the card pops from 0.85× to 1.08× and settles, a ready outline flashes and the ready click plays. |
 | Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
 | Table | `table_surface.svg` | Flat plank under the hand and the dice trays. A missing file is a drawn plank. See [the table HUD](design/ui-table.md). |
-| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg`, `dice/<category>/<face>.svg` | One tray per group beside the cards: name, dice seen from above, a timer bar, "READY" and the key (1, then 2). Face files are per die category (`d2`, `d4`, `d6`, `d8`, `d10`, `d12`) and face (`force_1` to `force_3`, `motion_1`, `ward_1`, `star_1`, `blank_1`, `crack_1` and rare faces, as in the landed-face row of section 21). A missing face is a drawn shape with its symbols written on it. |
+| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg`, `dice/d6/<face>.svg` | One tray per group beside the cards: the class group with its dice seen from above, each bag by its name only (hover shows its dice as 2 × 3 face grids), a timer bar and the key. Face files are under the one category `d6`, by face (`force_1` to `force_3`, `motion_1`, `ward_1`, `spring_1`, `blank` and rare faces, as in the landed-face row of section 21). A missing face is a drawn shape with its symbols written on it. |
 | Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
 | Bell bar | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. The ring is full when the Bell rings and drains until the next Bell. No count and no time ([fight HUD](ui/hud.md)). It sits apart from the player's own clocks. |
 | Gloam clapper | `gloam_clapper_icon.svg`, `gloam_clapper_icon_clapper.svg`, `sprites/enemies/old_gloam/clapper.png` | A 48 px icon beside the Bell bar, and a clapper layer on Old Gloam (pivot top centre, 0° straight down, rims at −35° and +35°). Same pendulum swing. The icon shows only while Old Gloam is alive and off the screen. A missing file is drawn as a shape. The art and its pivots are in section 16.2. |
@@ -491,14 +476,14 @@ The bottom of the fight HUD is a workbench seen from above: the hand lies on it 
 |---|---|---|
 | Table | `res://assets/ui/hud/table_surface.svg`, 1920 × 320 at 1× | Worn dark walnut planks with brass straps every 480 px, a riveted brass rail along the top edge where the board ends, and faint chalk circles, cup rings and wax drips. Quiet and dark so cards and dice read on it. Painted, then embedded as a JPEG in the SVG (Godot's importer reads it). Seamless left to right, so it can tile past 1920 px or stretch. |
 | Dice tray | `res://assets/ui/hud/dice_tray_<group id>.svg`, 240 × 240 at 1×; `dice_tray.svg` without a sigil | A dark green baize well in a riveted brass ring with a faint chalk circle, and a brass tag at the bottom engraved with the group's sigil (Firebox flame, Pantry jar, Cellar cheese wheel, Carillon bell, Wick candle, Ledger book, Seal wax seal, Sluice gate, Flock crook and lamb, Undertow spiral, Satchel bag). Holds up to four dice at 80 px. The group's name and key prompt are UI labels, not art. |
-| Landed face | `res://assets/ui/hud/dice/<category>/<face>.svg`, 160 × 160 | The die body with the face in its window, upright: flat vector, no filters, crisp at any HUD size. Category is the die's body: `d2` Bent Coin, `d4` Cog, `d6` Brass, `d8` Copper, `d10` Witchbone, `d12` Moon, and the rare dice by id (`grapnel_d6`, `fork_d8`, `clockwork_d6`, `poppet_d6`, `lockpick_d8`). Face is the face's symbols joined by `+`, each as `<id>_<count>`: `force_1` to `force_3`, `motion_1`, `ward_1`, `star_1`, `crack_1`, `blank_1`, and rare faces such as `force_1+hook_1`. Every category has every single-symbol face, so etched or rewritten faces still have art. |
-| Tumble | `res://assets/ui/hud/dice/<category>/tumble_0.png` to `tumble_3.png`, `landed.png` and `frames.tres` (`tumble`: 4 frames, 8 fps, once; `landed`: 1 frame), 160 × 160 at 2× | The material and outline of the section 9 table, painted with the sprite paint filter. The die's centre is the canvas centre in every frame. Tumble frames turn and foreshorten the body, lift it off a smaller shadow and blur its window, so no face can be read mid-roll. `landed.png` is the painted body with an empty window. |
+| Landed face | `res://assets/ui/hud/dice/d6/<face>.svg`, 160 × 160 | The d6 body with the face in its window, upright: flat vector, no filters, crisp at any HUD size. The body is drawn white and tinted to the group's colour, with the group's pattern overlay on top (section 24), so one set of face files serves every bag. Face is the face's symbols joined by `+`, each as `<id>_<count>`: `force_1` to `force_3`, `motion_1` and `motion_2`, `ward_1` and `ward_2`, `spring_1` and `spring_2`, `blank`, and rare faces such as `force_1+hook_1`. Every single-symbol face up to a count of 3 has art, so etched or welded faces still have art; a weld above 3 shows its count as a small number beside one icon. |
+| Tumble | `res://assets/ui/hud/dice/d6/tumble_0.png` to `tumble_3.png`, `landed.png` and `frames.tres` (`tumble`: 4 frames, 8 fps, once; `landed`: 1 frame), 160 × 160 at 2× | The material and outline of the section 9 table, painted with the sprite paint filter. The die's centre is the canvas centre in every frame. Tumble frames turn and foreshorten the body, lift it off a smaller shadow and blur its window, so no face can be read mid-roll. `landed.png` is the painted body with an empty window. |
 | Face icon | `res://assets/ui/hud/dice/faces/<face>.svg`, 80 × 80 at 2× | The face alone, for Tray faces or on top of `landed.png`, centred on the die. |
-| Dice sounds | `res://assets/sfx/dice/<material>_tumble_<1-3>.wav` (0.6 s), `<material>_land_<1-3>.wav` (0.35 s); `res://assets/sfx/dice_tumble.wav` (generic) | Materials: `iron` (d4), `brass` (d6), `copper` (d8), `bone` (d10), `moonstone` (d12), `coin` (d2). The tumble is a run of bounces on wood that get quicker and softer over 0.5 s (the coin also spins down); the landing is one firm knock, a tiny rattle and the material ringing out, played as the face shows. Pick a variant at random per die; several dice landing together get a short stagger (about 30 ms) so they rattle rather than stack. |
+| Dice sounds | `res://assets/sfx/dice/<material>_tumble_<1-3>.wav` (0.6 s), `<material>_land_<1-3>.wav` (0.35 s); `res://assets/sfx/dice_tumble.wav` (generic) | Materials (`DiceData.material`): `iron` (Cog, Grapnel), `brass` (Brass, Clockwork, Plain), `copper` (Copper, Fork), `bone` (Witchbone, Poppet), `moonstone` (Moon), `coin` (Bent Coin, Lockpick). The tumble is a run of bounces on wood that get quicker and softer over 0.5 s (the coin also spins down); the landing is one firm knock, a tiny rattle and the material ringing out, played as the face shows. Pick a variant at random per die; several dice landing together get a short stagger (about 30 ms) so they rattle rather than stack. |
 
-- **Faces:** Force is a brass piston, repeated for its count; Motion a teal arrow; Ward a steel shield; Star a gold star; Crack a red crack line; Blank a faint dashed ring; rare symbols as in section 9.1. Bright faces carry the thin brass rim. Each has an Ink keyline and a distinct shape, so it reads in greyscale and the instant the die lands.
+- **Faces:** Force is a brass piston, repeated for its count; Motion a teal arrow; Ward a steel shield; Spring a coiled clock spring; Blank a faint dashed ring; rare symbols as in section 9.1. Bright faces carry the thin brass rim. Each has an Ink keyline and a distinct shape, so it reads in greyscale and the instant the die lands.
 - **Scale:** tumble frames, `landed.png` and face icons are 2×: draw at `AssetLookup.DIE_ART_SCALE` (0.5). Landed-face SVGs, the table and trays are drawn at whatever size the layout gives them.
-- **A roll:** play `die_frames(category)` `tumble` (0.5 s) while the die hops across its tray, with the material's tumble sound; then show `<category>/<face>.svg`, play the landing sound and pop the face into the Tray.
+- **A roll:** play `die_frames("d6")` `tumble` (0.5 s) while the die hops across its tray, with the material's tumble sound; then show `d6/<face>.svg`, play the landing sound and pop the face into the Tray.
 - **Lookups and fallbacks:** `table_surface()` and `dice_face(category, label)` give the table and landed faces; `dice_tray`, `die_frames`, `die_tumble`, `die_body`, `face_icon` and `dice_sound` the rest. `face_art_name(label)` turns a face's symbol list into its file name (`force:1,hook:1` into `force_1+hook_1`). A missing file gives null and the HUD draws its plain shapes and writes the face as text. A group without its own tray gets `dice_tray.svg`; a die category without a material, or a missing sound, plays `dice_tumble.wav` or `dice_land.wav`.
 - **Sources:** `tools/art/gen_tabletop.py` (table, trays, dice, faces; `--finish` makes the table seamless and wraps it, `--tres` writes the SpriteFrames), `gen_tabletop_preview.py` (the preview) and `gen_dice_sfx.py` (sounds). `tests/unit/test_tabletop_art.gd` checks that the table loads, that every face of every die type has landed art, that every face label in the dice data has an icon, that every dice group has its own tray and every material its sounds, and that missing files fall back.
 
@@ -548,33 +533,45 @@ Slots, in frame pixels (`AssetLookup.CARD_SLOTS`, scaled with the frame); the HU
 
 ## 24. Dice bags
 
-Each bag is a cloth pouch on the hero's belt, one to three dice each, with no limit on how many a hero carries. A bag and its dice must be traceable to each other at a glance, so every group carries three cues at once: a **colour**, a **cloth pattern** and a **glyph** stamped on a brass tag. Any one cue is enough to tell two of the eight styles apart, so the set still reads in grayscale and for colour-blind players. Bags 1 to 6 on the belt, in order, answer keys 1 to 6, and the tag shows that number small on a plate under the glyph.
+Each bag is a cloth pouch on the hero's belt, one to three dice each, with no limit on how many a hero carries. A bag and its dice must be traceable to each other at a glance, so every bag has a visual identity of two parts: a **colour** and a **pattern**. The bag's cloth and **every die in it** are drawn in that colour with that pattern, so a die on the table, its faces in the Tray and its bag all match. A class dice group has a colour and pattern too, drawn the same way. Bags 1 to 6 on the belt, in order, answer keys 1 to 6, and the bag's tag shows that number small on a plate.
 
-### 24.1 Bag styles
+### 24.1 Colours and patterns
 
-The colours are the Okabe-Ito colour-blind-safe hues, darkened and desaturated into dyed canvas and leather tones for the brass and canal look. Patterns are drawn in a lighter tone on dark dyes and a darker tone on light ones, so they show in grayscale.
+Colours and patterns are chosen separately, so there are 8 × 8 = **64** looks. Any one cue tells two bags apart: the colours are checked for colour-blind players (24.2), and the patterns differ in shape, so they also read in grayscale.
 
-| Style (index) | Cloth | Hex | Okabe-Ito source | Pattern | Glyph | Dice groups |
-|---|---|---|---|---|---|---|
-| Soot (0) | Charcoal | `#353435` | black | Checks | Key | Starter bag (`satchel_starter`) |
-| Russet (1) | Tanned brown | `#8D4A10` | vermillion | Stripes | Rook | Firebox (Stoker), Flock (Scrap Shepherd) |
-| Ochre (2) | Ochre | `#B6710E` | orange | Chevrons | Crescent | Wick (Lamplighter) |
-| Mustard (3) | Mustard | `#B1AA50` | yellow | Dots | Trefoil | Pantry (Kitchen Witch) |
-| Moss (4) | Sage green | `#57845B` | bluish green | Waves | Fish | Sluice (Lockkeeper), Undertow (Half-Drowned) |
-| Woad (5) | Faded blue | `#639AB8` | sky blue | Diamonds | Bell | Carillon (Bellringer) |
-| Prussian (6) | Deep blue | `#0A4E79` | blue | Crosshatch | Anchor | Seal (Notary), Ledger (Underwriter) |
-| Mulberry (7) | Dusty purple | `#835E7B` | reddish purple | Scales | Crown | Cellar (Affineur) |
+| Colour (id) | Cloth | Hex | Okabe-Ito source |
+|---|---|---|---|
+| Soot (`soot`) | Charcoal | `#353435` | black |
+| Russet (`russet`) | Tanned brown | `#8D4A10` | vermillion |
+| Ochre (`ochre`) | Ochre | `#B6710E` | orange |
+| Mustard (`mustard`) | Mustard | `#B1AA50` | yellow |
+| Moss (`moss`) | Sage green | `#57845B` | bluish green |
+| Woad (`woad`) | Faded blue | `#639AB8` | sky blue |
+| Prussian (`prussian`) | Deep blue | `#0A4E79` | blue |
+| Mulberry (`mulberry`) | Dusty purple | `#835E7B` | reddish purple |
 
-- The table lives in `data/art/dice_bag_art.tres`. A bag's style index (`BagData.style`) picks a row in the order above, so the starter bag is Soot and a hero's first eight bags can all differ. Class dice groups are keyed by group id; the starter classes (Stoker, Kitchen Witch) and the starter bag all differ. When one belt would show a style twice, `DiceBagArt.belt_styles()` moves the later bag to the next free style.
-- With more than eight bags, styles repeat from the top of the table; belt order and the key numbers on bags 1 to 6 still tell them apart.
-- Two heroes can carry the same style; their dice and bags are already told apart by the owner's player ring (section 4.5).
-- Glyphs avoid the element icons, the player ring marks and the die face icons.
+| Pattern (id) | Drawn as | Tag glyph |
+|---|---|---|
+| Checks (`checks`) | Square checks, two tones | Key |
+| Stripes (`stripes`) | Diagonal stripes | Rook |
+| Chevrons (`chevrons`) | Stacked chevrons | Crescent |
+| Dots (`dots`) | Polka dots | Trefoil |
+| Waves (`waves`) | Horizontal waves | Fish |
+| Diamonds (`diamonds`) | Diamond lattice | Bell |
+| Crosshatch (`crosshatch`) | Fine crosshatch | Anchor |
+| Scales (`scales`) | Overlapping scales | Crown |
+
+- The colours are the Okabe-Ito colour-blind-safe hues, darkened and desaturated into dyed canvas and leather tones for the brass and canal look. Patterns are drawn in a lighter tone on dark colours and a darker tone on light ones, so they show in grayscale.
+- Each pattern has its own glyph, stamped on the bag's brass tag, as a third cue at small sizes. Glyphs avoid the element icons, the player ring marks and the symbol icons.
+- **Assigning looks.** A bag's colour and pattern are stored with it (`BagData.colour`, `BagData.pattern`) and set when the bag joins a loadout: the naming prompt offers the first look, in table order, whose colour **and** pattern both differ from every other dice group the hero carries, and the player can change either part there ([menus](ui/menus.md#naming-a-bag)). A hero's first eight groups can therefore all differ in both parts.
+- **In a party.** At the start of a fight the party's dice groups are walked in hero order (class group, then bags in belt order). A group whose look an earlier group already has is shown, for that fight, with the same colour and the next pattern not yet used with it (the next colour if all eight are used). Its stored look does not change. With 64 looks, no two groups in a party of six share a look.
+- Class dice groups have default looks in `data/art/dice_bag_art.tres`, keyed by group id; the starter classes (Stoker, Kitchen Witch) and the starter bag differ in both parts. The starter bag is Soot with checks.
 
 ### 24.2 Colour check
 
 Checked with the same method as section 4.4 (`tools/art/check_dice_bags.py`, which also renders `docs/art/dice_bag_check.png`: all eight styles, with key numbers 1 to 6 in belt order, as normal, grayscale, deuteranopia, protanopia and tritanopia):
 
-- Bag to bag: smallest ΔE **12.8** under any simulation (Prussian and Mulberry, protanopia), at least **16.5** with normal vision.
+- Colour to colour: smallest ΔE **12.8** under any simulation (Prussian and Mulberry, protanopia), at least **16.5** with normal vision.
 - Grayscale: lightness J′ runs Soot 24, Prussian 32, Russet 42, Mulberry 48, Moss 53, Ochre 58, Woad 63, Mustard 71; the smallest gap is **5.0** (Ochre and Woad), so in grayscale the pattern and glyph do most of the work.
 - Bag to signal colours (elements, telegraphs, rings): smallest ΔE **5.9** (Ochre and Aimed orange, protanopia); others near are Russet and Ferment (6.0, deuteranopia) and Woad and the Steel blue ring (6.7, tritanopia). Bag colours are muted cloth and edge bands and never fill a hex, an effect or a ring, and signal colours never appear on bags, so the two sets do not share a surface.
 
@@ -582,11 +579,11 @@ Repeat the check whenever a bag colour or a signal colour changes.
 
 ### 24.3 Dice of a bag
 
-- **Rim band:** each die carries its bag's colour as a band on its rim (Ink, Bone, then the dye, so it reads on iron, brass, copper, bone and moonstone). Faces and symbols keep their own colours, so they stay readable.
-- **Corner glyph:** the bag's glyph, small, in the dye with a Bone and Ink keyline, sits between the face window and the rim, upper left where the shape allows (`DiceBagArt.glyph_rect()` per die category).
+- **Body:** every die is a d6, and every die in a bag is drawn with the **bag's colour and pattern** on its body, so the dice of one bag look alike and match their pouch. The pattern is clipped to the body outside the face window. The rim keeps an Ink keyline and a thin Bone line so the body reads on the walnut table in every colour.
+- **Face window:** plain Bone, so the face's symbols keep their own colours and read on every bag colour. Faces in the Tray keep a band of the group's colour and pattern on their edge.
+- **Corner glyph:** the pattern's glyph, small, sits upper left between the face window and the rim.
 - **No key number** on dice: the key belongs to the bag, and a die's face shows only its symbols.
-- **Re-faced dice** just show their real faces; there is no extra mark.
-- **Weighted dice** show a small brass weight plug (`assets/dice/marks/weight_plug.svg`, 12 px at 1×) in a corner of the heavy face, outside the symbols.
+- **Between games** a die is shown as a 2 × 3 grid of its six face pictures, framed in the die's bag colour and pattern ([menus](ui/menus.md#naming-a-bag)).
 
 ### 24.4 Key numbers
 
@@ -605,7 +602,7 @@ Bags and dice have three wear levels. Wear is an overlay drawn over the bag or d
 
 ### 24.6 Files
 
-All bag and wear art is generated by `tools/art/gen_dice_bags.py` (bag sprites rendered by `render_batch.js`); the files and their sizes are listed in the [asset manifest](art/asset-manifest.md#dice-bags). Bag icons, tags, key numbers, glyphs, rim bands and wear overlays are SVG; bag sprites are 2× PNG. Die overlays are made per die category (`d2` to `d12`) and share the die body canvas (160 × 160 at 2×, centred), matching the table HUD's dice.
+All bag and wear art is generated by `tools/art/gen_dice_bags.py` (bag sprites rendered by `render_batch.js`); the files and their sizes are listed in the [asset manifest](art/asset-manifest.md#dice-bags). Bag icons, tags, key numbers, glyphs, patterns and wear overlays are SVG; bag sprites are 2× PNG. A bag or die is drawn as its body tinted to the colour with the pattern overlay on top, so the 64 looks need 8 colours and 8 pattern overlays per body, not 64 sets of art. Every die is a d6, so die patterns share the one d6 body canvas (160 × 160 at 2×, centred), matching the table HUD's dice.
 
 ## 25. Answer feedback
 

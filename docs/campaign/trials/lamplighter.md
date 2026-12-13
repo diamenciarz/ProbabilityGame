@@ -9,7 +9,7 @@ Six beats, about 6 min 33 s at the 4 s Bell (7 min 44 s at 5 s). Shared rules, a
 | 1 | The Wick | dice group | 8 | 51 s |
 | 2 | Along the Line | signature card | 10 | 59 s |
 | 3 | Lamp Network | trait | 11 | 63 s |
-| 4 | Limelight | combo | 11 | 63 s |
+| 4 | Flame and Glare | combo | 11 | 63 s |
 | 5 | Light in the Line | Answer | 9 | 55 s |
 | 6 | Lamplit Quay | final fight | 22 | 102 s |
 
@@ -40,22 +40,22 @@ Six beats, about 6 min 33 s at the 4 s Bell (7 min 44 s at 5 s). Shared rules, a
 - **Board:** yard, no lamps.
 - **Hand and dice:** keepsake Light a Lamp; deck Arc the Wick ×6. The Wick rolls fair.
 - **Enemies:** Bell 0: 2 Drowned Citizens 4 hexes east. Bell 4: a Lamprey surfaces at the east edge (Barnacle 3).
-- **Opening card:** *Lamp Network.* "At every Bell, each monster beside one of your lamps is Exposed: its next hit takes +3." Prompt: "Light a lamp where they'll stand."
-- **Mid card** (first Exposed): *Cash it in.* "Exposed lasts until hit. Arc after the Bell, not before it."
-- **Success:** 3 hits that cash in Exposed, one of them breaking the Lamprey's shell.
+- **Opening card:** *Lamp Network.* "At every Bell, each monster beside one of your lamps is Exposed: its guards are off, so a shell or a parry stops nothing." Prompt: "Light a lamp where they'll stand."
+- **Mid card** (first Exposed): *Cash it in.* "Exposed lasts until the next Bell. Arc after the Bell, not before it."
+- **Success:** 3 hits on Exposed monsters that would have been guarded, one of them on the Lamprey through its shell.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** a lamp lit after the Bell waits a whole Bell to Expose anything. Light it before the Bell, Arc after it.
 
-## Beat 4: Limelight (combo: dice modify cards)
+## Beat 4: Flame and Glare (combo: dice modify cards)
 
 - **Board:** yard, with two lamps lit 4 hexes apart, the hero beside one of them.
-- **Hand and dice:** keepsake Light a Lamp; deck Pilot Flame, then Arc the Wick ×5. The first Wick roll after Pilot Flame is played is loaded: `force x2`, `force x2`, Ward.
-- **Enemies:** Bell 0: 2 Spawnlings and 2 Brinebloats between the lamps.
-- **Opening card:** *Limelight.* "Pilot Flame is Steam: Pressure by your lamps each Bell, a Bell longer with two Force. Arc the Wick is Gaslight, and Gaslight on Pressure vents them: Limelight." Prompt: "Light the Flame, wait a Bell, then Arc."
-- **Mid card** (first Pressure stack): *Primed.* "The hint icon under Pressure shows Gaslight, and your Arc glows: it is the detonator."
-- **Success:** one Arc fires Limelight on 2 or more monsters.
+- **Hand and dice:** keepsake Light a Lamp; deck Pilot Flame, then Arc the Wick ×5. The first Wick roll after Pilot Flame is played is loaded: Spring, `force x2` and `force x1, fork x1` (the Fork die).
+- **Enemies:** Bell 0: 2 Drowned Citizens and a Lamprey (Barnacle 3) surface between the lamps.
+- **Opening card:** *Flame and Glare.* "Pilot Flame is Steam: Pressure by your lamps each Bell; click the Spring in for a Bell more. Your lamps Expose what stands beside them, so their guards are off. Burn them and strip them, then Arc with Force." Prompt: "Light the Flame, wait a Bell, then Arc."
+- **Mid card** (first monster carrying both): *Both at once.* "Pressure keeps burning and Exposed keeps its guards down. Different statuses cover different things."
+- **Success:** one Arc carrying Force hits 2 or more monsters that carry both Pressure and Exposed.
 - **Failure:** Downed, or Bell 22.
-- **Now or wait:** an Arc before the Bell finds no Pressure and fires nothing; the faces last 8 s, so the Arc goes just after the Bell with the second `force x2`.
+- **Now or wait:** an Arc before the Bell hits monsters that are not Exposed yet, and the Citizens parry it. After the Bell they are Exposed and steaming; the faces last 8 s, so the Arc goes just after it with the `force x2`.
 
 ## Beat 5: Light in the Line (Answer)
 
@@ -73,7 +73,7 @@ Six beats, about 6 min 33 s at the 4 s Bell (7 min 44 s at 5 s). Shared rules, a
 - **Deck (shuffled):** keepsake Light a Lamp; Arc the Wick ×3, Pilot Flame ×2.
 - **Enemies:** Bell 0: 2 Spawnlings and a Toll-Taker. Bell 3: 2 Brinebloats surface. Bell 7: a Drowned Citizen. Bell 11: a Toll-Taker and a Spawnling. 11 threat.
 - **Intro panel:** "Light the street, then let them walk into it."
-- **Success:** every monster down. **Gold:** a Limelight, and an Arc that hits 3 or more.
+- **Success:** every monster down. **Gold:** an Arc on 2 monsters carrying Pressure and Exposed at once, and an Arc that hits 3 or more.
 - **Failure:** Downed, or Bell 40.
 
 ## Heckles

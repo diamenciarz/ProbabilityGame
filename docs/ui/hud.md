@@ -1,6 +1,15 @@
 # Fight HUD
 
-The fight HUD is the layer over the board: the hero panel, the Bell bar, a flat table along the bottom, and the hint line. The card hand sits on the table. Each dice group has its own tray beside the cards, and the Tray of rolled faces sits between them. Keys 1 and 2 roll the trays. Cards use Z X C V B N. The table is described in [the table HUD](../design/ui-table.md). The HUD shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
+The fight HUD is the layer over the board: the hero panel, the Bell bar, a flat table along the bottom, and the hint line. The card hand sits on the table. Each dice group has its own tray beside the cards, and the Tray of rolled faces sits between them. Dice groups roll themselves; with a card selected, Q adds a face from the class group and keys 1 to 6 from bags 1 to 6. Cards use Z X C V B N. The table is described in [the table HUD](../design/ui-table.md). The HUD shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
+
+## Dice, bags and playing a card
+
+- **Class dice group:** its dice are drawn on their tray, each a d6 body in the group's colour and pattern showing the landed face. A die with a waiting Blank shows the dashed ring.
+- **Bags:** in combat each bag is shown **by its name only**, on its tag, in its colour and pattern (the same look as its dice), with its key number small on the tag. Hovering over a bag shows its dice as 2 × 3 grids of face pictures, the faces it landed this roll outlined. A waiting Blank shows as a dashed ring beside the name.
+- **Tray:** the rolled faces, each with its draining ring and its group's edge colour.
+- **Playing a card** ([core rules 5.5](../rules/core-rules.md#55-sockets-dice-modify-cards)): click a card or press its key to select it. Its sockets open above it and the faces that fit light up. Click faces (or press a dice group's key) to add them; click a filled socket to take a face back. The card's numbers, drawback preview and Answer mark update as faces go in. Fire with the card's Fire button, its key again, or Space. Right-click or Esc cancels and returns the faces.
+- **Basic uses:** with no card selected, clicking a face uses its symbol's basic use ([dice section 1.1](../rules/dice.md#11-symbols)). Hovering shows the basic-use icon and what it would do, greyed when it would do nothing.
+- **Bag names** appear in tooltips and hint lines wherever a face or a reload is mentioned ("Nan's Lucky Socks is reloading").
 
 ## Bell bar
 

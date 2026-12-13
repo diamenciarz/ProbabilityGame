@@ -29,7 +29,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Board:** yard. The hero starts in the centre.
 - **Hand and dice:** deck Three-Course Supper, then Ladle Lob ×4. Tray starts with `force x1`, Motion and Ward (fresh, 8 s each). The Pantry rolls fair.
 - **Enemies:** Bell 0: 4 Spawnlings in a loose ring 4 hexes out, on Gnaw. At Bell 1 they move 2 towards the hero, into Supper's radius.
-- **Opening card:** *Three-Course Supper.* "Force, Motion and Ward are the three ingredients: friends heal 4 and gain 3 Rind, and every monster within 2 takes 4, Curdled and Lulled." Prompt: "Wait for the crowd, then serve Supper."
+- **Opening card:** *Three-Course Supper.* "Force, Motion and Ward are the three ingredients: friends heal 4, and every monster within 2 takes 4, Curdled and Lulled." Prompt: "Wait for the crowd, then serve Supper."
 - **Mid card** (first aim of Supper): *Radius 2.* "The ring shows who eats. Wait until it holds three, before your ingredients spoil."
 - **Success:** one Supper hits 3 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 10 with no Supper on 3.
@@ -44,18 +44,18 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Mid card** (the loaded roll lands): *Room to spare.* "Eight faces now. Anyone else would have lost the Motion face to that roll."
 - **Success:** a Supper paid with faces from two different rolls hits 2 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 18.
-- **Now or wait:** every ready Lob auto-fills the Motion face. Throwing it now feels good and spends tonight's dinner.
+- **Now or wait:** the Motion face fits every Lob too. Adding it to a Lob now feels good and spends tonight's dinner.
 
 ## Beat 4: Two Ingredients, One Ladle (combo: dice modify cards)
 
 - **Board:** lane. The hero starts in the pocket.
 - **Hand and dice:** deck Ladle Lob ×8. Tray starts with Motion, `force x1`, Motion, Ward, oldest first. The Pantry rolls fair.
 - **Enemies:** Bell 0: a Toll-Taker 4 hexes east down the lane, scripted Collect the Toll (Thrust, then Second Notice, line of 4 over the hero). Bell 4: a Drowned Citizen behind it. Bell 7: a second Toll-Taker.
-- **Opening card:** *Two ingredients.* "Pick the element as you Lob: Cheese first Curdles, then a Milk Lob detonates Slumber, and its attack is cancelled. A Motion face stretches a Lob to 5 hexes." Prompt: "Lob Cheese, then Milk, at the Toll-Taker."
-- **Mid card** (the first fizzle, or the first Slumber): *Order.* "Primer first, detonator second. The other way round, nothing fires."
-- **Success:** 2 Slumbers, then every monster is down.
+- **Opening card:** *Two ingredients.* "Pick the element as you Lob: Cheese Curdles, so it cannot walk; Milk Lulls, so its live attack lands a Bell later. Click a Motion face into a Lob to reach 5 hexes." Prompt: "Lob Cheese, then Milk, at the Toll-Taker."
+- **Mid card** (the first monster carrying both): *Both at once.* "Curdled and Lulled together: it cannot follow you, and its swing comes late. Statuses add up."
+- **Success:** 2 monsters each Curdled and Lulled at the same time, then every monster is down.
 - **Failure:** Downed, or Bell 20.
-- **Now or wait:** Slumber on the first Thrust breaks the routine, so the Second Notice never comes. Slumber after it lands saves nothing.
+- **Now or wait:** a Milk Lob before the Thrust is declared Lulls nothing, because Lulled is spent at once on live intents. Thrown once the Thrust is showing, it pushes it a Bell back while the Curdled Toll-Taker cannot step after you.
 
 ## Beat 5: Stew in the Line (Answer)
 
@@ -73,7 +73,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Deck (shuffled):** Ladle Lob ×3, Three-Course Supper ×2.
 - **Enemies:** Bell 0: 2 Spawnlings and a Toll-Taker. Bell 3: 2 Brinebloats surface. Bell 7: a Drowned Citizen. Bell 11: a Toll-Taker and a Spawnling. 11 threat.
 - **Intro panel:** "Cook, wait, serve."
-- **Success:** every monster down. **Gold:** a Supper that hits 3 or more, and a Slumber.
+- **Success:** every monster down. **Gold:** a Supper that hits 3 or more, and a monster Curdled and Lulled at once.
 - **Failure:** Downed, or Bell 40.
 
 ## Heckles

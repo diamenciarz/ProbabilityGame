@@ -126,7 +126,7 @@ One sheet per class in [classes/overview.md](../classes/overview.md). Shared rul
 
 ## 9. Underwriter
 
-*Dice support · Ink and Stars*
+*Dice support · Ink and Interest*
 
 - **Silhouette and shape language:** an inverted triangle: padded shoulders, a nipped waist, thin legs, long coat tails and a bowler hat. An open ledger held flat at chest height adds a horizontal bar. Sharp, tailored straight lines.
 - **Palette:** ink-black suit `#1D2140`, pinstripe grey `#5A5E6E`, paper white `#E4DCC8`, star gold `#D8C27A`.

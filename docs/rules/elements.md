@@ -1,8 +1,14 @@
 # Elements
 
-Lockhaven fights with what the city runs on. There are eight elements. Each has a colour, a shape icon (so it reads without colour), a signature status, and combos with other elements.
+Lockhaven fights with what the city runs on. There are eight elements. Each has a colour, a shape icon (so it reads without colour) and one **status**: a plain effect that does one thing to a monster.
 
-Elements live on **cards**, never on dice. A card that applies an element names it on its banner, and its status lands on every unit the card hits (some cards tie it to a socket, as in "Milk, [W]: Lulled"; see [core rules section 5.5](core-rules.md#55-sockets-dice-modify-cards)). Each class owns 1 or 2 elements:
+## Rules
+
+- **Elements live on cards.** A card that applies an element names it in bold on its banner. Dice carry no elements ([dice](dice.md)). Each class owns 1 or 2 elements (below and in the [class overview](../classes/overview.md)).
+- **Statuses land only on monsters.** A card's status lands on every monster it hits, unless the card ties it to a socket, as in "**Milk**, [W]: Lulled". It never lands on a hero, a summon or an object, even when the card's damage hits them (friendly fire, [core rules section 7](core-rules.md#7-friendly-fire)). No element does anything to allies.
+- **Statuses never interact.** No status changes, triggers, removes or consumes another. There are no combos.
+- **The payoff is stacking and layering.** Applying more of one status makes it stronger (its stacks). Applying several different statuses to one monster covers several of its strengths at once: a monster that is Salted, Curdled and Blotted hits softer, cannot walk to you and swings at the wrong hex. Each status covers a different weakness, so a party with several elements gets more from them together.
+- A monster shows each status as an icon with its stack count under its health bar, in the element's colour and shape.
 
 | Element | Classes |
 |---|---|
@@ -17,11 +23,11 @@ Elements live on **cards**, never on dice. A card that applies an element names 
 
 ## Element list
 
-| Element | Colour / icon | Identity | Signature status |
+| Element | Colour / icon | Identity | Status |
 |---|---|---|---|
 | **Brine** | sea-green / salt crystal | Salt, tide and preservation. The oldest ward against things from the water. | Salted |
-| **Cheese** | butter-yellow / wedge | Ageing, weight, rind and comfort. Slow and immovable. | Curdled (on allies: Rind) |
-| **Milk** | cream-white / droplet | Nourishment, lullabies, innocence. Soothes friend and foe. | Lulled (on allies: heal) |
+| **Cheese** | butter-yellow / wedge | Ageing, weight and rind. Slow and immovable. | Curdled |
+| **Milk** | cream-white / droplet | Lullabies and innocence. Soothes the restless. | Lulled |
 | **Steam** | pale grey / piston | Pressure, pistons, scalding release. The city's engine. | Pressure |
 | **Ink** | blue-black / quill | Squid ink, contracts, the written word, the script of the deep. | Blotted |
 | **Rust** | orange-brown / flaking gear | Decay of iron and of promises. Everything ends. | Corroded |
@@ -30,69 +36,32 @@ Elements live on **cards**, never on dice. A card that applies an element names 
 
 ## Statuses
 
-| Status | Element | Effect | Duration and stacking |
-|---|---|---|---|
-| **Salted** | Brine | Canal-born units take +1 damage from every hit. Salted units cannot heal or regenerate. | 2 Bells. Reapplying refreshes. |
-| **Curdled** | Cheese | Cannot move by its own action (pushes and pulls still move it). | 1 Bell. Reapplying refreshes. |
-| **Rind** | Cheese on an ally | +2 Rind (absorbs damage after Ward, persists across Bells, max 8). | Until used. |
-| **Lulled** | Milk | Each of the target's live intents resolves one Bell later. An intent can only be delayed by Lulled once. | Consumed when applied. |
-| **Heal** | Milk on an ally | Heal 2. | Instant. |
-| **Pressure** | Steam | Stacks. At 4 stacks the unit **Vents**: it takes 4 damage and every adjacent unit is pushed 1 away. Stacks reset after venting. | Loses 1 stack each Bell. |
-| **Blotted** | Ink | The target's aimed intents rotate 60° (clockwise unless the card lets you choose). On a hero: their next card with a line or cone shape rotates 60° clockwise. | Consumed when applied. |
-| **Corroded** | Rust | Stacks, max 3. Takes +1 damage per stack from every hit. | Loses 1 stack each Bell. |
-| **Exposed** | Gaslight | The next hit against the target deals +3 damage, then Exposed ends. Hidden or submerged units become visible. | 2 Bells or until hit. |
-| **Proving** | Ferment | Stacks, max 6. Grows by 1 each Bell. When the unit dies it **bursts**: every adjacent unit takes damage equal to its stacks. | Never decays. |
+Each status answers one thing a monster does.
 
-Milk and Cheese are the only elements that help allies they hit. Every other element hurts allies the same way it hurts monsters.
-
-## Combos
-
-Every combo has a **primer** and a **detonator**. The primer is a lasting status already on the target; the detonator is the element of the hit that lands on it. Only lasting statuses can prime: Salted, Curdled, Pressure, Corroded, Exposed and Proving. Lulled and Blotted are spent the moment they are applied, so Milk and Ink are always detonators.
-
-There are **8 combos**. Six of them pair elements that no single class owns, so they happen between two heroes: one class primes, another detonates. Slumber and Limelight can also be fired by one hero (the Kitchen Witch, the Lamplighter), so every party, solo included, has something to aim for; a Brinebloat surfacing with Proving primes Pickling and Souring for anyone.
-
-- **Right order:** a detonator hit on a primed unit fires the combo. Every combo deals **2 damage** to the target (the detonation), then its effect. Its name bursts on screen in large text.
-- **Wrong order:** a detonator element that lands first just applies its own status; a primer that lands after it applies its status and nothing fires. A grey "fizzle" puff shows the wasted pair.
-- A combo consumes the primer status unless it says otherwise. A single hit fires at most one combo (the one whose primer was applied most recently).
-- **Every available combo is shown on screen.** A combo is available when a unit carries its primer and any hero in the party has a ready card of its detonator element. The primed unit then shows the combo's name and the detonator's element icon under its status icon, and each hero's ready card that would fire it glows with the combo name, on that hero's own hand. A combo whose detonator nobody holds shows the element icon greyed, so the party can see what it is missing.
-
-### Combo grid
-
-Rows are the primer status on the target, columns the element of the detonating hit. Each of the 8 combos appears once.
-
-| Primer \ Detonator | Brine | Milk | Steam | Ink | Gaslight |
-|---|---|---|---|---|---|
-| **Salted** (Brine) | | | Salt Crust | | |
-| **Curdled** (Cheese) | | Slumber | | | |
-| **Pressure** (Steam) | | Froth | | | Limelight |
-| **Corroded** (Rust) | | | | Iron Gall | |
-| **Exposed** (Gaslight) | | | | Shadowplay | |
-| **Proving** (Ferment) | Pickling | Souring | | | |
-
-Cheese, Rust and Ferment only prime; Milk and Ink only detonate; Brine, Steam and Gaslight do both. Pairs with no combo simply apply both statuses.
-
-### Combo effects
-
-| Combo | Primer, then detonator | Primed by | Detonated by | Effect |
+| Status | Element | Covers | Effect per stack | Stacks and duration |
 |---|---|---|---|---|
-| **Salt Crust** | Salted, then Steam | Lockkeeper, Notary, Affineur | Lamplighter, Stoker, Scrap Shepherd | The brine boils off into a crust. The target is Curdled for 1 Bell and its hex becomes Salt Ground for 3 Bells: Canal-born units cannot enter it. |
-| **Pickling** | Proving, then Brine | Half-Drowned, Brinebloats | Lockkeeper, Notary, Affineur | Target takes damage equal to its Proving stacks (minimum 2). Its Proving stops growing but still bursts on death. |
-| **Slumber** | Curdled, then Milk | Kitchen Witch, Affineur | Kitchen Witch, Bellringer | The target's next intent is cancelled outright. |
-| **Froth** | Pressure, then Milk | Lamplighter, Stoker, Scrap Shepherd | Kitchen Witch, Bellringer | The target Vents at once (4 damage), pushing adjacent units 2 hexes instead of 1. |
-| **Souring** | Proving, then Milk | Half-Drowned, Brinebloats | Kitchen Witch, Bellringer | The milk turns. Target becomes Curdled for 2 Bells and gains 2 Proving (Proving is kept). |
-| **Limelight** | Pressure, then Gaslight | Lamplighter, Stoker, Scrap Shepherd | Lamplighter | The target Vents at once, and every unit the vent pushes becomes Exposed. |
-| **Iron Gall** | Corroded, then Ink | Lockkeeper, Stoker, Scrap Shepherd | Notary, Underwriter, Half-Drowned | The ink sets. Every aimed intent the target declares, until it dies, is rotated 60° clockwise. |
-| **Shadowplay** | Exposed, then Ink | Lamplighter, Bellringer | Notary, Underwriter, Half-Drowned | The hitter chooses the rotation of the target's aimed intent: any of the six directions. |
+| **Corroded** | Rust | its armour | Takes +1 damage from every hit. | Max 3. Loses 1 stack each Bell. |
+| **Salted** | Brine | its attack | Its attacks deal 1 less damage to each hero they hit (never below 0). | Max 3. Loses 1 stack each Bell. |
+| **Pressure** | Steam | its health over time | At each Bell, after intents resolve, it takes 1 damage. | Max 4. Loses 1 stack each Bell, after the damage. |
+| **Curdled** | Cheese | its walking | It cannot move by its own action; pushes and pulls still move it. | Lasts 1 Bell per stack, max 3. |
+| **Lulled** | Milk | its timing | When applied, each of its live intents resolves 1 Bell later. | Spent at once. An intent is delayed at most 2 Bells in total. |
+| **Blotted** | Ink | its aim | When applied, each of its live aimed intents turns 60° clockwise (or the way the card lets you choose). With no live aimed intent, the stacks wait and turn the next one it declares. | Max 3 (180°). Spent when they turn an intent. |
+| **Exposed** | Gaslight | its guards and cover | Its Riposte and Barnacle are off, and it cannot submerge or hide. | Lasts 1 Bell per stack, max 3. |
+| **Proving** | Ferment | its death | When it dies it bursts: every adjacent unit, allies included, takes damage equal to its stacks. | Max 6. Grows by 1 each Bell. Never decays. |
+
+- A card applies 1 stack of its status unless it says otherwise ("Corroded 2"). Some cards add stacks per symbol, as in "[F]: +1 Pressure per Force".
+- Proving's burst is damage from the monster, not a status, so it hurts whoever stands beside it.
+- Knell (the Bellringer's Toll) is a class status, not an element: it follows the same rules and never interacts with these.
 
 ## Element roles at a glance
 
-| Element | Does best | Risk |
+| Element | Does best | Weak against |
 |---|---|---|
-| Brine | Damage against Canal-born, denial | Little; weak against non-Canal-born |
-| Cheese | Rooting, protecting allies | Slow setup |
-| Milk | Delaying intents, healing | Lull only delays: the hit still comes |
-| Steam | Burst damage, pushes | Vents push allies too |
-| Ink | Redirecting attacks | Blotting an ally misaims their next card |
-| Rust | Amplifying everyone's damage | Decays fast |
-| Gaslight | Single big hits, revealing | One use per application |
-| Ferment | Chain reactions on death | Bursts hurt allies standing nearby |
+| Brine | Softening a big hitter before its swing | Monsters that rely on statuses or pushes, not damage |
+| Cheese | Holding a walker out of reach | Ranged and canal monsters that do not need to walk |
+| Milk | Buying a Bell against a telegraph that is about to land | Nothing aimed: Lulled is spent at once |
+| Steam | Steady damage that needs no follow-up | Short fights: it pays out over Bells |
+| Ink | Turning an aimed attack off a hero, or into another monster | Area attacks that do not aim |
+| Rust | Making the whole party's hits count | Decays fast |
+| Gaslight | Opening guarded or submerged monsters | Unguarded monsters on the street |
+| Ferment | Clearing a packed group as it dies | Spread-out monsters; bursts hurt allies standing near |

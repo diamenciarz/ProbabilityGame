@@ -11,7 +11,7 @@ python3 tools/balance/dice/symbols.py     # exact odds: Force per roll per die, 
 python3 tools/balance/dice/fuse_fill.py   # Fuse open-socket fill rates (docs/design/fuse.md section 5), about 1 min
 ```
 
-`symbols.py` holds the shipped faces and symbol prices of [docs/rules/dice.md](../../../docs/rules/dice.md) and needs only the Python standard library. The scripts below still model numbered faces; their bag results (spending, reloads, bag count) are due a rerun on symbol dice.
+`symbols.py` holds the shipped six-faced dice, the symbol prices and the timed Blank model behind the Blank factor of [docs/rules/dice.md](../../../docs/rules/dice.md), and needs only the Python standard library. `fuse_fill.py` uses the same dice and lets waiting Blanks reroll once the rest of their roll is spent. The scripts below still model numbered faces with weights and no Blanks; their bag results (spending, reloads, bag count) are due a rerun on six-faced symbol dice.
 
 ## Run order
 

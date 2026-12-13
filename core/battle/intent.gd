@@ -38,6 +38,9 @@ var routine_step: int = 0
 var routine_steps: int = 0
 ## Marked centre a leap lands on.
 var leap_hex: Vector2i = Vector2i.ZERO
+## Grip (core rules 6.4), Dread only: ids of heroes who played a card while
+## standing in its hexes.
+var gripped: Dictionary[int, bool] = {}
 
 
 func dread() -> bool:

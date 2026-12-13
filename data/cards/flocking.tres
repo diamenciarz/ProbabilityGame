@@ -15,7 +15,7 @@ rite_status_override = ExtResource("2_x")
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("5_x")
 kind = 1
-amount = 3
+amount = 1
 
 [resource]
 script = ExtResource("3_x")
@@ -28,5 +28,5 @@ target = 0
 range_hexes = 0
 sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 rite_status = ExtResource("4_x")
-duration_bells = 3
+duration_bells = 4
 drawbacks = Array[ExtResource("5_x")]([SubResource("Resource_2")])

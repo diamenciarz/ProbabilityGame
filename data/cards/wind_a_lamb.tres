@@ -3,25 +3,20 @@
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="1_x"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/summons/tin_lamb.tres" id="3_x"]
-[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
 kind = 1
 element = &"steam"
 
-[sub_resource type="Resource" id="Resource_drawback"]
-script = ExtResource("db_x")
-
 [resource]
 script = ExtResource("2_x")
 id = &"wind_a_lamb"
 display_name = "Wind a Lamb"
-description = "A tin lamb (3 HP, 5 Bells, max 5) beside you. Each Bell it moves 1 towards the nearest monster and nibbles: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units. Spoil 1."
+description = "A tin lamb (5 HP, 6 Bells, max 5) beside you. Each Bell it moves 1 towards the nearest monster and nibbles: 1 damage and Corroded 1. [E:Steam]: it bursts on death for 2 damage to adjacent units."
 group = 2
-cooldown_seconds = 6.0
+cooldown_seconds = 4.0
 target = 6
 range_hexes = 1
 sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 summon = ExtResource("3_x")
-drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])

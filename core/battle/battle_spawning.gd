@@ -94,6 +94,10 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	if battle.setup.heroes.size() == 1:
 		hp_percent = battle.rules.solo_hp_percent
 		h.last_breath = battle.rules.solo_last_breath
+		if battle.setup.fathom == 0:
+			if battle.rules.solo_f0_hp_percent >= 0:
+				hp_percent = battle.rules.solo_f0_hp_percent
+			h.last_breath = h.last_breath and battle.rules.solo_f0_last_breath
 	for m: ModifierData in hs.modifiers:
 		hp_percent = hp_percent * m.max_hp_percent / 100
 		h.cooldown_percent = h.cooldown_percent * m.cooldown_percent / 100

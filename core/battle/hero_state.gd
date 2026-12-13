@@ -48,6 +48,8 @@ var damage_taken: int = 0
 var healing_done: int = 0
 var cards_played: int = 0
 var answers: int = 0
+## Plays that got the Answer bonus (ANSWER_TRIGGERED, core rules 5.3).
+var answer_triggers: int = 0
 var volleys: int = 0
 var moves: int = 0
 var spoiled: int = 0

@@ -96,6 +96,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	played.hex = ctx.hex
 	played.hexes = ctx.hexes
 	if ctx.answer_bonus > 0:
+		h.answer_triggers += 1
 		var triggered: BattleEvent = battle._emit(battle.T.ANSWER_TRIGGERED, u.id, -1, ctx.answer_bonus, card.id)
 		triggered.hex = ctx.answer_hex
 	if blot != null:

@@ -371,6 +371,29 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var cmds: Array[BattleCommand] = _pick_cards(b, u)
 	if mode != "batch":
 		return cmds
+	# Answer (core rules 5.3): while the bot holds for the batch and a seen
+	# telegraph is about to land, the held cards go into it as a Volley: the
+	# others on the answered monster, the Answer cards last so the Volley
+	# percent lifts their bonus too. A lone Answer card waits for company (it
+	# would spend a card the next Volley needs), and a Volley that fires
+	# anyway keeps its own shared target.
+	var answers: Array[BattleCommand] = _answer_plays(b, u, true)
+	if not answers.is_empty() and (cmds.is_empty() or _telegraph_landing(b, u)):
+		var taken: Dictionary[StringName, int] = {}
+		for a: BattleCommand in answers:
+			taken[a.card_id] = taken.get(a.card_id, 0) + 1
+		var rest: Array[BattleCommand] = []
+		for c: BattleCommand in cmds:
+			if taken.get(c.card_id, 0) > 0:
+				taken[c.card_id] -= 1
+			else:
+				rest.append(c)
+		rest.append_array(_join_answer(b, u, answers, rest))
+		var volley: Array[BattleCommand] = _retarget(b, u, _answer_focus(b, u, answers), rest)
+		volley.append_array(answers)
+		if volley.size() >= 2:
+			_dmg_held_since.erase(u.id)
+			return volley
 	if not cmds.is_empty():
 		var utility_only: bool = true
 		for c: BattleCommand in cmds:
@@ -407,6 +430,126 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 		return cmds
 	_dmg_held_since.erase(u.id)
 	return _held_damage(b, u, cmds)
+
+
+## batch: plays for every ready Arts or Calls card that would Answer
+## (core rules 5.3, Battle.answer_eligible), each aimed into a hex of a live
+## enemy telegraph the bot has had aim time to see. Empty while hushing in
+## a Dread the hero can still leave, and for Ward cards kept for bracing.
+func _answer_plays(b: Battle, u: Unit, landing_only: bool = false) -> Array[BattleCommand]:
+	var out: Array[BattleCommand] = []
+	if b.rules.answer_main_bonus <= 0 or _can_leave_dread(b, u):
+		return out
+	var covered: Dictionary[Vector2i, bool] = _seen_telegraph_hexes(b, landing_only)
+	if covered.is_empty():
+		return out
+	for card: CardData in u.hero.hand.playable():
+		if card.group == CardData.Group.RITES or _special(card) or not b.can_play(u, card):
+			continue
+		if _ward_card(card) and _dread_threat(b):
+			continue
+		if not b.answer_eligible(u, card):
+			continue
+		var cmd: BattleCommand = _answer_plan(b, u, card, covered)
+		if cmd == null or not _drawback_ok(b, u, card, cmd):
+			continue
+		out.append(cmd)
+	return out
+
+
+## Hexes of live enemy telegraphs declared at least aim time ago; with
+## landing_only, just those landing within the batch time.
+func _seen_telegraph_hexes(b: Battle, landing_only: bool = false) -> Dictionary[Vector2i, bool]:
+	var covered: Dictionary[Vector2i, bool] = {}
+	for it: Intent in b.intents:
+		if not b.hostile(it) or b.tick - it.declared_tick < aim_ticks:
+			continue
+		if landing_only and b.intent_due_tick(it) - b.tick > batch_ticks:
+			continue
+		for h: Vector2i in b.intent_hexes(it):
+			covered[h] = true
+	return covered
+
+
+## A play of the card that touches a covered hex, or null. A unit card
+## takes the weakest monster standing in the telegraph; a self or ally card
+## shields a hero standing in it; other cards keep their usual aim when it
+## touches the telegraph.
+func _answer_plan(b: Battle, u: Unit, card: CardData, covered: Dictionary[Vector2i, bool]) -> BattleCommand:
+	var t: int = b.tick
+	match card.target:
+		CardData.Target.UNIT:
+			var best: Unit = null
+			for f: Unit in b.monsters():
+				if not covered.has(f.hex) or HexCoord.distance_v(u.hex, f.hex) > card.range_hexes or not _guard_ok(u, card, f, b):
+					continue
+				if card.second_monster and b.second_monster(u, card, f) == null:
+					continue
+				if best == null or f.hp < best.hp:
+					best = f
+			if best != null:
+				return BattleCommand.play(t, u.id, card.id, best.id, best.hex)
+			return null
+		CardData.Target.SELF:
+			return BattleCommand.play(t, u.id, card.id, u.id) if covered.has(u.hex) else null
+		CardData.Target.ALLY_OR_SELF:
+			if covered.has(u.hex):
+				return BattleCommand.play(t, u.id, card.id, u.id)
+			for v: Unit in b.heroes():
+				if v != u and v.active() and covered.has(v.hex) and HexCoord.distance_v(u.hex, v.hex) <= card.range_hexes:
+					return BattleCommand.play(t, u.id, card.id, v.id, v.hex)
+			return null
+	var p: Array = _plan(b, u, card)
+	if p.is_empty():
+		return null
+	var hits: Array[Unit] = []
+	hits.assign(p[2])
+	for v: Unit in hits:
+		if covered.has(v.hex):
+			return p[1]
+	if covered.has(u.hex) and _main_on_self(card):
+		return p[1]
+	return null
+
+
+## Plays for the other ready damage cards, aimed at the first answered
+## monster when they can reach it, else as _held_damage would aim them.
+func _join_answer(b: Battle, u: Unit, answers: Array[BattleCommand], already: Array[BattleCommand]) -> Array[BattleCommand]:
+	var all: Array[BattleCommand] = []
+	all.append_array(already)
+	all.append_array(answers)
+	return _held_damage(b, u, all)
+
+
+## The first monster an Answer play targets, or null.
+func _answer_focus(b: Battle, u: Unit, answers: Array[BattleCommand]) -> Unit:
+	for a: BattleCommand in answers:
+		var v: Unit = b.unit(a.target_id)
+		if v != null and v.team != u.team:
+			return v
+	return null
+
+
+## Unit-target plays aimed at focus when they can reach it, so they share
+## the Answer's target for the Volley.
+func _retarget(b: Battle, u: Unit, focus: Unit, cmds: Array[BattleCommand]) -> Array[BattleCommand]:
+	if focus == null:
+		return cmds
+	var out: Array[BattleCommand] = []
+	for c: BattleCommand in cmds:
+		var card: CardData = _card_in_hand(u, c.card_id)
+		if c.target_id >= 0 and b.unit(c.target_id) != null and b.unit(c.target_id).team != u.team and card != null and card.target == CardData.Target.UNIT and not card.second_monster and card.drawbacks.is_empty() and HexCoord.distance_v(u.hex, focus.hex) <= card.range_hexes and _guard_ok(u, card, focus, b):
+			out.append(BattleCommand.play(b.tick, u.id, card.id, focus.id, focus.hex))
+		else:
+			out.append(c)
+	return out
+
+
+func _main_on_self(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.on_self and e.kind in [EffectData.Kind.DAMAGE, EffectData.Kind.PUSH, EffectData.Kind.PULL, EffectData.Kind.WARD, EffectData.Kind.RIND]:
+			return true
+	return false
 
 
 func _card_in_hand(u: Unit, id: StringName) -> CardData:

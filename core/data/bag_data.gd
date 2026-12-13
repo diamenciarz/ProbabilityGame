@@ -118,20 +118,19 @@ static func from_dict(data: Variant) -> BagData:
 			return null
 		var die: DiceData = DiceData.new()
 		var faces: Array[Dictionary] = []
-		var tokens: PackedStringArray = PackedStringArray()
 		for item: Variant in row as Array:
 			if not (item is Dictionary):
 				return null
 			var face: Dictionary = {}
+			if (item as Dictionary).is_empty():
+				return null
 			for k: Variant in (item as Dictionary):
 				var n: Variant = (item as Dictionary)[k]
 				if not ((n is int) or (n is float)) or int(n) < 1:
 					return null
 				face[str(k)] = int(n)
 			faces.append(face)
-			tokens.append(BagGenerator.lower_face(face))
 		die.symbol_faces = faces
-		die.faces = tokens
 		die.id = &"gen_d6"
 		die.display_name = "Tuned d6"
 		bag.dice.append(die)
@@ -140,12 +139,15 @@ static func from_dict(data: Variant) -> BagData:
 	return bag
 
 
-## The dice group a fight rolls for this bag.
+## The dice group a fight rolls for this bag. The engine rolls pip dice only, so
+## a symbol die becomes a transient pip die here (`lower_face`); nothing stores it.
+
 func to_group() -> DiceGroupData:
 	var g: DiceGroupData = DiceGroupData.new()
 	g.id = id
 	g.display_name = name
-	g.dice = dice.duplicate()
+	for die: DiceData in dice:
+		g.dice.append(_pip_die(die) if die.is_symbol_die() else die)
 	var atts: Array[StringName] = []
 	atts.resize(dice.size())
 	atts.fill(&"")
@@ -153,3 +155,34 @@ func to_group() -> DiceGroupData:
 	g.cooldown_seconds = cooldown_seconds
 	g.own_cooldown = true
 	return g
+
+
+## A transient pip die with the faces of symbol die `die`, lowered.
+static func _pip_die(die: DiceData) -> DiceData:
+	var out: DiceData = DiceData.new()
+	out.id = die.id
+	out.display_name = die.display_name
+	out.material = die.material
+	var tokens: PackedStringArray = PackedStringArray()
+	for f: Dictionary in die.symbol_faces:
+		tokens.append(lower_face(f))
+	out.faces = tokens
+	return out
+
+
+## Lowers a symbol face onto the pip tokens the fight engine rolls: Force is
+## that many pips, Motion and Ward their token, any rare a star, a Blank
+## "blank", Spring a one-pip face. Lossy; the symbol face is what a die is.
+static func lower_face(face: Dictionary) -> String:
+	if DiceData.is_blank_face(face):
+		return "blank"
+	for s: Variant in face:
+		if not ["force", "motion", "ward", "spring"].has(str(s)):
+			return "star"
+	if face.has("force"):
+		return str(clampi(int(face["force"]), 1, 6))
+	if face.has("motion"):
+		return "motion"
+	if face.has("ward"):
+		return "ward"
+	return "1"

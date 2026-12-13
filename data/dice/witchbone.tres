@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DiceData" format=3]
+
+[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_die"]
+
+[resource]
+script = ExtResource("1_die")
+id = &"witchbone"
+display_name = "Witchbone"
+symbol_faces = Array[Dictionary]([{"force": 2}, {"force": 3}, {"motion": 1}, {"ward": 1}, {"blank": 1}, {"blank": 1}])
+material = &"bone"

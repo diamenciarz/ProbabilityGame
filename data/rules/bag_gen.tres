@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/data/bag_gen_data.gd" id="1_gen"]
 [ext_resource type="Script" path="res://core/data/bag_rarity_data.gd" id="2_rar"]
-[ext_resource type="Resource" path="res://data/bags/starter.tres" id="3_starter"]
+[ext_resource type="Resource" path="res://data/rules/starter_symbols.tres" id="3_starter"]
 
 [sub_resource type="Resource" id="rar_hedge"]
 script = ExtResource("2_rar")

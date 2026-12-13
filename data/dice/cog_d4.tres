@@ -7,4 +7,3 @@ script = ExtResource("1_jpg5f")
 id = &"cog_d4"
 display_name = "Cog d4"
 faces = PackedStringArray("1", "2", "motion", "ward")
-symbol_faces = Array[Dictionary]([{"force": 1}, {"force": 1}, {"motion": 1}, {"ward": 1}, {"spring": 1}, {}])

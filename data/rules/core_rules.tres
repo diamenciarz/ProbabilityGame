@@ -38,6 +38,16 @@
 [ext_resource type="Resource" path="res://data/statuses/blooming.tres" id="38_bloom"]
 [ext_resource type="Script" path="res://core/data/rules_data.gd" id="35_liny2"]
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="36_intent"]
+[ext_resource type="Script" path="res://core/data/symbol_data.gd" id="sym_script"]
+[ext_resource type="Resource" path="res://data/symbols/force.tres" id="sym_force"]
+[ext_resource type="Resource" path="res://data/symbols/motion.tres" id="sym_motion"]
+[ext_resource type="Resource" path="res://data/symbols/ward.tres" id="sym_ward"]
+[ext_resource type="Resource" path="res://data/symbols/spring.tres" id="sym_spring"]
+[ext_resource type="Resource" path="res://data/symbols/hook.tres" id="sym_hook"]
+[ext_resource type="Resource" path="res://data/symbols/fork.tres" id="sym_fork"]
+[ext_resource type="Resource" path="res://data/symbols/poppet.tres" id="sym_poppet"]
+[ext_resource type="Resource" path="res://data/symbols/key.tres" id="sym_key"]
+[ext_resource type="Resource" path="res://data/symbols/blank.tres" id="sym_blank"]
 
 [sub_resource type="Resource" id="Resource_surge"]
 script = ExtResource("36_intent")
@@ -64,6 +74,8 @@ face_lifetime_seconds = 8.0
 star_pips = 4
 ward_tap = 2
 socket_ward = 2
+bright_count_min = 2
+symbols = Array[ExtResource("sym_script")]([ExtResource("sym_force"), ExtResource("sym_motion"), ExtResource("sym_ward"), ExtResource("sym_spring"), ExtResource("sym_hook"), ExtResource("sym_fork"), ExtResource("sym_poppet"), ExtResource("sym_key"), ExtResource("sym_blank")])
 backlash_damage = 1
 backlash_cooldown_seconds = 1.0
 doubles_min_pips = 3

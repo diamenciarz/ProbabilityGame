@@ -29,22 +29,17 @@ static func load_default() -> BagGenData:
 @export var score_per_point: float = 10.0
 @export var value_per_point: float = 0.01
 @export var starter_score: int = 1310
-## The anchor of the value curve: V(1000) is its value over 1.01 ^ 31.
+## The anchor of the value curve (V(1000) is its value over 1.01 ^ 31): the
+## starter bag in symbol form, two Cog dice at 3.7 s. `data/bags/starter.tres`
+## is the same bag with the pip Cog the fight engine rolls.
 @export var starter_bag: BagData
 
 # --- Value model ---
 @export var reference_seconds_per_face: float = 1.5
 @export var blank_round_seconds: float = 1.0
 @export var face_lifetime_seconds: float = 8.0
-## Symbol id -> price. Worth in Force units is the price over Force's price.
-@export var symbol_prices: Dictionary[StringName, float] = {
-	&"force": 2.4, &"motion": 1.0, &"ward": 0.5, &"spring": 1.0,
-	&"hook": 2.0, &"fork": 2.0, &"poppet": 1.5, &"key": 1.5,
-}
-@export var commons: Array[StringName] = [&"force", &"motion", &"ward", &"spring"]
-@export var rares: Array[StringName] = [&"hook", &"fork", &"poppet", &"key"]
-## A face with a rare symbol, or this many of one common, is bright.
-@export var bright_count_min: int = 2
+## Symbol prices, kinds (common, rare) and the brightness threshold are not
+## here: they are `SymbolData` (`data/symbols/`) and `RulesData.bright_count_min`.
 
 # --- Class shape: (score, value) points, straight lines between them ---
 @export var blank_curve: Array[Vector2] = [Vector2(1200, 2.3), Vector2(2050, 0.0)]
@@ -64,7 +59,8 @@ static func load_default() -> BagGenData:
 # --- Generator ---
 ## Weights of 1, 2 and 3 dice.
 @export var dice_weights: PackedFloat32Array = PackedFloat32Array([0.3, 0.4, 0.3])
-## Weights of the themes, in `commons` order.
+## Weights of the themes, in `data/symbols` rules order of the common symbols
+## (Force, Motion, Ward, Spring).
 @export var theme_weights: PackedFloat32Array = PackedFloat32Array([0.4, 0.2, 0.2, 0.2])
 @export var mono_theme: float = 0.6
 @export var die_focus_alpha: float = 1.2

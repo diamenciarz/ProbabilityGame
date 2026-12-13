@@ -28,16 +28,27 @@ class GenBag extends RefCounted:
 
 var cfg: BagGenData
 var rng: SimRng
+var rules: RulesData
 var _v1000: float = 1.0
 var _weights: Dictionary[String, float] = {}
+var _commons: Array[StringName] = []
+var _rares: Array[StringName] = []
 
 
-func _init(p_cfg: BagGenData, p_rng: SimRng) -> void:
+## `p_rules` carries the symbols and the brightness threshold; null loads the
+## shipped core rules.
+func _init(p_cfg: BagGenData, p_rng: SimRng, p_rules: RulesData = null) -> void:
 	cfg = p_cfg
 	rng = p_rng
-	var force_price: float = cfg.symbol_prices[&"force"]
-	for s: StringName in cfg.symbol_prices:
-		_weights[String(s)] = cfg.symbol_prices[s] / force_price
+	rules = p_rules if p_rules != null else load("res://data/rules/core_rules.tres") as RulesData
+	var force_price: float = rules.symbol(&"force").price
+	for id: StringName in SymbolData.IDS:
+		var sym: SymbolData = rules.symbol(id)
+		_weights[String(id)] = sym.price / force_price
+		if sym.kind == SymbolData.Kind.COMMON:
+			_commons.append(id)
+		elif sym.kind == SymbolData.Kind.RARE:
+			_rares.append(id)
 	var anchor: GenBag = _from_bag(cfg.starter_bag)
 	_v1000 = value(anchor) / pow(1.0 + cfg.value_per_point, (float(cfg.starter_score) - 1000.0) / cfg.score_per_point)
 
@@ -75,12 +86,12 @@ func generate(score: int, source: String = "", index: int = 0) -> BagData:
 	var n: int = _pick_weighted(cfg.dice_weights) + 1
 	var themes: Array[String] = []
 	if rng.next_float() < cfg.mono_theme:
-		var one: String = String(cfg.commons[_pick_weighted(cfg.theme_weights)])
+		var one: String = String(_commons[_pick_weighted(cfg.theme_weights)])
 		for i: int in n:
 			themes.append(one)
 	else:
 		for i: int in n:
-			themes.append(String(cfg.commons[_pick_weighted(cfg.theme_weights)]))
+			themes.append(String(_commons[_pick_weighted(cfg.theme_weights)]))
 
 	# 1. Class shape: Blanks per die and cooldown follow the score's class curves.
 	var m: float = _curve_at(cfg.blank_curve, float(score))
@@ -120,7 +131,7 @@ func generate(score: int, source: String = "", index: int = 0) -> BagData:
 				if bag.dice.size() >= 3:
 					break
 				# Every face is full: the bag takes another die (no Blanks this high).
-				var th: String = String(cfg.commons[_pick_weighted(cfg.theme_weights)])
+				var th: String = String(_commons[_pick_weighted(cfg.theme_weights)])
 				bag.dice.append(_base_die(th, 0))
 				bag.themes.append(th)
 				focus.append(1.0)
@@ -171,30 +182,17 @@ func generate(score: int, source: String = "", index: int = 0) -> BagData:
 	return _to_bag_data(bag, score, source, index)
 
 
-## Every rule a bag breaks (dice 8.4); empty when it is legal.
+## Every rule a bag breaks (dice 8.4): the bag's own rules, each die's
+## `symbol_problems`, and the generator's caps on a face; empty when legal.
 func legal_problems(bag: BagData) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray(bag.problems())
 	for die: DiceData in bag.dice:
-		if die.symbol_faces.size() != 6:
-			out.append("not a d6")
-			continue
-		var blanks: int = 0
-		var rare_faces: int = 0
-		for f: Dictionary in die.symbol_faces:
-			if f.is_empty():
-				blanks += 1
-			if _face_total(f) > cfg.face_count_max:
-				out.append("face count")
-			if _has_rare(f):
-				rare_faces += 1
-				if _face_total(f) == 0:
-					out.append("rare alone")
-		if blanks > cfg.blank_max:
+		out.append_array(die.symbol_problems(rules))
+		if die.blank_count() > cfg.blank_max:
 			out.append("blanks")
-		if blanks == 6:
-			out.append("all blank")
-		if rare_faces > cfg.rare_faces_max:
-			out.append("rare faces")
+		for f: Dictionary in die.symbol_faces:
+			if not DiceData.is_blank_face(f) and _face_total(f) > cfg.face_count_max:
+				out.append("face count")
 	return out
 
 
@@ -206,25 +204,6 @@ func value_of(bag: BagData) -> float:
 ## `score` of the value, the inverse of `target`.
 func score_of_value(v: float) -> float:
 	return 1000.0 + cfg.score_per_point * log(v / _v1000) / log(1.0 + cfg.value_per_point)
-
-
-## Lowers a symbol face onto the pip tokens the fight engine rolls today:
-## Force is that many pips, Motion and Ward their token, any rare a star, a
-## Blank "blank", Spring a one-pip face. Lossy on purpose: the symbol face is
-## what a die is, the token only keeps today's engine from meeting an empty die.
-static func lower_face(face: Dictionary) -> String:
-	if face.is_empty():
-		return "blank"
-	for s: Variant in face:
-		if not ["force", "motion", "ward", "spring"].has(str(s)):
-			return "star"
-	if face.has("force"):
-		return str(clampi(int(face["force"]), 1, 6))
-	if face.has("motion"):
-		return "motion"
-	if face.has("ward"):
-		return "ward"
-	return "1"
 
 
 # --- Value model ----------------------------------------------------------------
@@ -261,13 +240,13 @@ func _worth(face: Dictionary) -> float:
 
 func _is_bright(face: Dictionary) -> bool:
 	for s: Variant in face:
-		if _is_rare(str(s)) or int(face[s]) >= cfg.bright_count_min:
+		if _is_rare(str(s)) or int(face[s]) >= rules.bright_count_min:
 			return true
 	return false
 
 
 func _is_rare(s: String) -> bool:
-	return cfg.rares.has(StringName(s))
+	return _rares.has(StringName(s))
 
 
 func _has_rare(face: Dictionary) -> bool:
@@ -346,7 +325,7 @@ func _weld_odds(dice: Array[Array]) -> Vector2:
 
 func _base_die(theme: String, blanks: int) -> Array:
 	var others: Array[String] = []
-	for c: StringName in cfg.commons:
+	for c: StringName in _commons:
 		if String(c) != theme:
 			others.append(String(c))
 	_shuffle(others)
@@ -406,11 +385,11 @@ func _apply_lever(bag: GenBag, i: int, lever: String) -> void:
 			var cands: Array[int] = _room_faces(d)
 			var f: Dictionary = d[cands[rng.pick_index(cands.size())]]
 			var missing: Array[String] = []
-			for c: StringName in cfg.commons:
+			for c: StringName in _commons:
 				if not f.has(String(c)):
 					missing.append(String(c))
 			if missing.is_empty():
-				for c: StringName in cfg.commons:
+				for c: StringName in _commons:
 					missing.append(String(c))
 			var sym: String = ""
 			if missing.has(theme) and rng.next_float() < 0.5:
@@ -426,7 +405,7 @@ func _apply_lever(bag: GenBag, i: int, lever: String) -> void:
 			var theme_c: Array[int] = _faces_with(d, cands, theme)
 			var pool: Array[int] = theme_c if not theme_c.is_empty() else cands
 			var k: int = pool[rng.pick_index(pool.size())]
-			(d[k] as Dictionary)[String(cfg.rares[rng.pick_index(cfg.rares.size())])] = 1
+			(d[k] as Dictionary)[String(_rares[rng.pick_index(_rares.size())])] = 1
 		"weaken":
 			var k: int = -1
 			for j: int in d.size():
@@ -548,12 +527,9 @@ func _to_bag_data(bag: GenBag, score: int, source: String, index: int) -> BagDat
 	for d: Array in bag.dice:
 		var die: DiceData = DiceData.new()
 		var faces: Array[Dictionary] = []
-		var tokens: PackedStringArray = PackedStringArray()
 		for f: Variant in d:
-			faces.append((f as Dictionary).duplicate())
-			tokens.append(lower_face(f as Dictionary))
+			faces.append({DiceData.BLANK: 1} if (f as Dictionary).is_empty() else (f as Dictionary).duplicate())
 		die.symbol_faces = faces
-		die.faces = tokens
 		die.id = &"gen_d6"
 		die.display_name = "Tuned d6"
 		out.dice.append(die)
@@ -582,7 +558,7 @@ func _from_bag(bag: BagData) -> GenBag:
 	for die: DiceData in bag.dice:
 		var faces: Array = []
 		for f: Dictionary in die.symbol_faces:
-			faces.append(f.duplicate())
+			faces.append({} if DiceData.is_blank_face(f) else f.duplicate())
 		out.dice.append(faces)
 		out.themes.append("force")
 	return out

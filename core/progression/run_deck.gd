@@ -45,7 +45,8 @@ func apply_loadout(loadout: Array[BagData]) -> bool:
 	var groups: Array[DiceGroupData] = []
 	for bag: BagData in loadout:
 		var g: DiceGroupData = bag.to_group()
-		if not BagPrice.legal(rules, g.dice, g.attunements):
+		# A pool bag is legal by the generator's caps, not by the pip face budget.
+		if not g.own_cooldown and not BagPrice.legal(rules, g.dice, g.attunements):
 			return false
 		groups.append(g)
 	satchel = groups[0]
@@ -89,7 +90,7 @@ func validate() -> PackedStringArray:
 			errors.append("keepsake %s is in the deck" % c.id)
 	var belt: Array[DiceGroupData] = bag_list()
 	for i: int in belt.size():
-		if not BagPrice.legal(rules, belt[i].dice, belt[i].attunements):
+		if not belt[i].own_cooldown and not BagPrice.legal(rules, belt[i].dice, belt[i].attunements):
 			errors.append("bag %d is over the %.1f budget" % [i + 1, rules.bag_budget])
 	return errors
 

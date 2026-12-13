@@ -120,7 +120,13 @@ func test_generated_bags_are_legal_and_on_target() -> void:
 			worst = maxf(worst, err)
 			assert_lt(err, 0.012, "score %d lands within 1.2%% of its value" % score)
 			for die: DiceData in b.dice:
-				assert_eq(die.faces.size(), 6, "the lowered tokens keep the engine's die whole")
+				assert_true(die.is_symbol_die())
+				assert_true(die.faces.is_empty() and die.face_weights.is_empty(), "a generated die is a symbol die with no pip faces")
+				assert_eq(die.symbol_faces.size(), 6)
+				assert_eq(die.symbol_problems(gen.rules), PackedStringArray())
+				for f: Dictionary in die.symbol_faces:
+					for symbol: Variant in f:
+						assert_true(SymbolData.IDS.has(StringName(str(symbol))), "symbol ids are #134's: %s" % symbol)
 	gut.p("worst miss %.2f%%" % (worst * 100.0))
 
 
@@ -138,11 +144,33 @@ func test_class_shape_follows_the_score() -> void:
 	var blanks_high: int = 0
 	for i: int in 20:
 		for die: DiceData in gen.generate(1250).dice:
-			blanks_low += die.symbol_faces.filter(func(f: Dictionary) -> bool: return f.is_empty()).size()
+			blanks_low += die.blank_count()
 		for die: DiceData in gen.generate(2300).dice:
-			blanks_high += die.symbol_faces.filter(func(f: Dictionary) -> bool: return f.is_empty()).size()
+			blanks_high += die.blank_count()
 	assert_gt(blanks_low, 0)
 	assert_eq(blanks_high, 0, "no Blanks from score 2050")
+
+
+func test_a_fight_rolls_pip_dice_lowered_from_the_symbol_dice() -> void:
+	var gen: BagGenerator = BagGenerator.new(_cfg, SimRng.new(12))
+	var b: BagData = gen.generate(1900)
+	var g: DiceGroupData = b.to_group()
+	assert_eq(g.dice.size(), b.dice.size())
+	assert_true(g.own_cooldown)
+	for i: int in g.dice.size():
+		assert_eq(g.dice[i].faces.size(), 6, "the engine meets a whole pip die")
+		assert_false(g.dice[i].is_symbol_die())
+		assert_true(b.dice[i].is_symbol_die(), "the stored die is untouched")
+		assert_true(b.dice[i].faces.is_empty())
+	assert_eq(BagData.lower_face({"force": 2}), "2")
+	assert_eq(BagData.lower_face({"blank": 1}), "blank")
+	assert_eq(BagData.lower_face({"force": 1, "hook": 1}), "star")
+	assert_eq(BagData.lower_face({"spring": 1}), "1")
+	var rules: RulesData = load("res://data/rules/core_rules.tres") as RulesData
+	var deck: RunDeck = RunDeck.from_class(load("res://data/classes/stoker.tres") as ClassData, rules)
+	var bags: Array[BagData] = [gen.generate(1250), gen.generate(2600)]
+	assert_true(deck.apply_loadout(bags), "a generated bag can be equipped for a fight")
+	assert_eq(deck.validate(), PackedStringArray())
 
 
 func test_a_bag_round_trips_through_its_dict() -> void:

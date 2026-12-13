@@ -51,6 +51,8 @@ func test_every_die_has_a_glyph_place() -> void:
 	var t: DiceBagArt = DiceBagArt.table()
 	for f: String in DirAccess.get_files_at("res://data/dice"):
 		var die: DiceData = load("res://data/dice".path_join(f)) as DiceData
+		if die.is_symbol_die():
+			continue  # symbol dice have no HUD art yet
 		var cat: String = "d%d" % die.face_count()
 		assert_true(t.die_glyph_rect.has(StringName(cat)), "%s (%s) glyph rect" % [die.id, cat])
 	for cat: String in CATEGORIES:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SymbolData" format=3]
+
+[ext_resource type="Script" path="res://core/data/symbol_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"blank"
+display_name = "Blank"
+kind = 2
+socket = -1
+basic_use = 0
+basic_amount = 0.0
+basic_cap = 0
+basic_range = 0
+card_amount = 0.0
+card_range = 0
+price = 0.0

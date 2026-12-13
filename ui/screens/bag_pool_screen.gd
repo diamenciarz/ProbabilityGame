@@ -106,7 +106,7 @@ func _refresh() -> void:
 	for child: Node in tabs.get_children():
 		tabs.remove_child(child)
 		child.queue_free()
-	_add_tab(STARTER_TAB, "Starter ∞", [save.catalog.starter()])
+	_add_tab(STARTER_TAB, "Starter ∞", [_starter_card(save)])
 	for rarity: StringName in BagData.RARITIES:
 		var bags: Array[BagData] = []
 		var count: int = 0
@@ -116,6 +116,15 @@ func _refresh() -> void:
 		_add_tab(rarity, "%s %d" % [String(rarity).capitalize(), count], bags)
 	tabs.current_tab = clampi(current, 0, tabs.get_tab_count() - 1)
 	_fill_heroes(save)
+
+
+## The starter bag shown in symbol form (the same bag as the pip Cog one the
+## engine rolls), so its dice read as 2 x 3 grids like every other bag.
+func _starter_card(save: CampaignSave) -> BagData:
+	var cfg: BagGenData = BagGenData.load_default()
+	if cfg != null and cfg.starter_bag != null and cfg.starter_bag.id == BagData.STARTER_ID:
+		return cfg.starter_bag
+	return save.catalog.starter()
 
 
 func _add_tab(id: StringName, title: String, bags: Array) -> void:

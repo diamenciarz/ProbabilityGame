@@ -47,7 +47,7 @@ static func face_labels(die: DiceData) -> PackedStringArray:
 
 
 static func face_text(face: Dictionary) -> String:
-	if face.is_empty():
+	if face.is_empty() or DiceData.is_blank_face(face):
 		return "blank"
 	var keys: Array = face.keys()
 	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return _order(str(a)) < _order(str(b)))
@@ -59,7 +59,7 @@ static func face_text(face: Dictionary) -> String:
 
 ## The d6 face file name for a face: `force_1`, `force_1+hook_1`, `blank`.
 static func face_file(face: Dictionary) -> String:
-	if face.is_empty():
+	if face.is_empty() or DiceData.is_blank_face(face):
 		return "blank"
 	var keys: Array = face.keys()
 	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return _order(str(a)) < _order(str(b)))

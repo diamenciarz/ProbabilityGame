@@ -1,6 +1,16 @@
 # Networking
 
-Host-authoritative ENet for one fight, 1 to 6 peers. Solo play is a host with no clients. Host and Join by IP still call `NetStub` (`ui/app/net_stub.gd`). No screen instances this layer.
+Host-authoritative ENet for one fight, 1 to 6 peers. Solo Standard fight, Campaign and Endless do not open a server. Host and Join by IP use `NetSession` on UDP port 24600.
+
+## Lobby
+
+The network lobby is the `net_lobby` screen. `LobbyState` (`net/lobby_state.gd`) is the roster. Each row is a peer id, a name, a class id and a ready flag. At most 6 players. `add_player` refuses a seventh with "The lobby is full (6 players)." `can_start` is true when the roster is not empty and every row is ready. Two players may pick the same class.
+
+`LobbyRoom` (`net/lobby_room.gd`) sits next to `NetSession` on `MenuApp`. The node path has to match on every peer. The host is the source of truth. A client sends `introduce` (its name), `request_class` and `submit_ready`. The host updates the roster and broadcasts `apply_roster`. A roster RPC whose sender is not peer 1 is ignored.
+
+Host opens the server, shows this machine's LAN address and the port, then Open lobby. Join connects to an IP and port. The join screen waits 5 seconds (`timeout_seconds`). A refused connection, a full lobby or a timeout shows a message on Play and closes the session. The server accepts 5 clients (`create_server(port, 5)`), so a sixth client never enters the roster. The lobby lists every peer. Each peer picks one of the 10 classes and toggles ready. The host's Start button is enabled only when `can_start` is true. Start loads a local fight from the host's class and a new seed. It does not send that setup.
+
+Leaving the host screen, leaving a joined lobby, losing the host, or returning to the title calls `leave()`.
 
 ## Session
 
@@ -44,7 +54,7 @@ The host sends the hash every 30 ticks and on the tick the fight ends. The clien
 
 ## Tests
 
-`tests/unit/test_battle_command_wire.gd` round-trips every command type. `tests/unit/test_battle_state_hash.gd` checks that the same seed and commands hash the same, and that another command or seed does not. `tests/unit/test_net_session.gd` runs two ENet peers in one process on localhost, plays a short scripted fight, and asserts the hashes match. It also connects five clients and checks that a sixth is refused. CI runs these with the rest of the GUT suite.
+`tests/unit/test_battle_command_wire.gd` round-trips every command type. `tests/unit/test_battle_state_hash.gd` checks that the same seed and commands hash the same, and that another command or seed does not. `tests/unit/test_net_session.gd` runs two ENet peers in one process on localhost, plays a short scripted fight, and asserts the hashes match. It also connects five clients and checks that a sixth is refused. `tests/unit/test_lobby_state.gd` covers add, remove, class, ready, `can_start` and a full roster. `tests/unit/test_lobby_loopback.gd` runs a host and a client in one process on localhost and checks that the roster matches. Set `BELL_LOBBY_LOOPBACK=0` to skip that test. CI runs these with the rest of the GUT suite.
 
 ## Design numbers
 
@@ -53,6 +63,6 @@ The host sends the hash every 30 ticks and on the tick the fight ends. The clien
 3. The host steps at the battle's tick rate (30 Hz from the rules), at most 8 ticks per frame. Commands queued since the previous tick are submitted at the start of the tick, then the host steps once.
 4. The host replaces `tick` with its current tick. Commands on that tick are ordered by sender peer id, then by that peer's send sequence. The host's peer id is 1.
 5. The state hash is SHA-256, hex, of snapshot `v1`, every 30 ticks and when the fight ends.
-6. Peers bring their own `Battle`. There is no setup sync, snapshot, or event broadcast. A late join is not caught up. A desync is reported and left as it is.
+6. Peers bring their own `Battle`. The lobby syncs the roster (name, class, ready). It does not send the fight setup, a snapshot, or the event stream. A late join is not caught up. A desync is reported and left as it is.
 7. Malformed wires are dropped. The session does not bind a peer to a hero. `Battle` still checks pause and resume against `host_player_id`.
-8. Menus call `NetStub`. No screen instances `NetSession`.
+8. Host and Join by IP open `NetSession`. Solo Play does not. A seventh player is refused. Start loads a local fight and does not send the setup.

@@ -53,10 +53,10 @@ flowchart LR
 | **Drills** | Three short tutorial fights on the core rules, solo or in a party ([onboarding](../campaign/onboarding.md#2-layer-a-drills)). Offered automatically on a profile's first run. |
 | **Trials** | Each class's solo Trial set with its medals and mastery badge ([onboarding](../campaign/onboarding.md#3-layer-b-class-trials)). |
 | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. |
-| **Host** | Choose Campaign or Endless, then open a lobby. Shows this machine's IP and port to share. |
-| **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. Shows why a join failed (host full, version mismatch, timed out). |
+| **Host** | Opens a lobby on this machine and shows its IP and port. The lobby lists players, class and ready. Start loads a local fight. |
+| **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. A refused connection or a timeout explains why and returns to Play. |
 
-Solo play is a host with no clients and goes straight to the lobby.
+Standard fight, Campaign and Endless stay offline. Campaign still opens the local lobby.
 
 ## Lobby
 

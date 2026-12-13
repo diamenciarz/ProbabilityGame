@@ -26,6 +26,7 @@ const SCREENS: Dictionary = {
 	&"endless": "res://ui/screens/endless_screen.gd",
 	&"host": "res://ui/screens/host_screen.gd",
 	&"join": "res://ui/screens/join_screen.gd",
+	&"net_lobby": "res://ui/screens/net_lobby_screen.gd",
 	&"lobby": "res://ui/screens/lobby_screen.gd",
 	&"class_select": "res://ui/screens/class_select_screen.gd",
 	&"deck_view": "res://ui/screens/deck_view_screen.gd",
@@ -52,6 +53,12 @@ var unlocks: UnlockState
 var codex: CodexIndex
 var rules: RulesData
 var session: MenuSession = MenuSession.new()
+## ENet session. Solo play leaves this offline.
+var net: NetSession
+## Host-owned lobby roster, synced over `net`.
+var lobby: LobbyRoom
+## Play shows this after a failed host or join, then clears it.
+var net_notice: String = ""
 ## Checks for and installs new Windows builds (docs/versioning.md).
 var updates: UpdateFlow
 ## True when the last input came from a controller (button prompts follow it).
@@ -96,6 +103,13 @@ func _ready() -> void:
 	add_child(_confirm)
 	updates = UpdateFlow.new(self)
 	add_child(updates)
+	net = NetSession.new()
+	net.name = "NetSession"
+	lobby = LobbyRoom.new()
+	lobby.name = "LobbyRoom"
+	lobby.net = net
+	add_child(net)
+	add_child(lobby)
 	_update_prompts()
 	if auto_start and not FightLauncher.start_from_cmdline(self):
 		push(&"title")
@@ -169,9 +183,19 @@ func return_to(screen_id: StringName) -> void:
 
 ## Pops everything above the title screen and forgets the session.
 func to_title() -> void:
+	close_net()
+	net_notice = ""
 	while _stack.size() > 1:
 		pop()
 	session = MenuSession.new()
+
+
+## Drops the ENet peer and clears the roster.
+func close_net() -> void:
+	if net != null and is_instance_valid(net):
+		net.leave()
+	if lobby != null and is_instance_valid(lobby):
+		lobby.reset()
 
 
 ## Back: the screen may consume it; a pending choice asks to confirm first.

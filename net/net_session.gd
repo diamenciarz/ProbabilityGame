@@ -19,6 +19,14 @@ const MAX_PEERS: int = 6
 const MAX_CLIENTS: int = 5
 ## Same value as the network setting default_port.
 const DEFAULT_PORT: int = 24600
+
+
+## LAN address shown on the host screen, or 127.0.0.1 when this machine has none.
+static func lan_address() -> String:
+	for a: String in IP.get_local_addresses():
+		if a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254."):
+			return a
+	return "127.0.0.1"
 ## One hash a second at the 30 Hz sim rate, and also when the fight ends.
 const HASH_EVERY_TICKS: int = 30
 ## Matches FightSession: at most this many ticks from one frame.
@@ -46,6 +54,8 @@ var _cmds: Array[Dictionary] = []
 var _send_seq: int = 0
 var _accum: float = 0.0
 var _signals_ready: bool = false
+## Open ENet peer, so leave() can release the port after the node exits the tree.
+var _peer: ENetMultiplayerPeer
 
 
 func set_battle(next: Battle) -> void:
@@ -67,6 +77,9 @@ func host(port: int = DEFAULT_PORT) -> Error:
 	if err != OK:
 		push_error("Cannot host: %s" % error_string(err))
 		return err
+	did_fail = false
+	clients_connected = 0
+	_peer = peer
 	_bind_signals()
 	multiplayer.multiplayer_peer = peer
 	listen_port = port
@@ -84,6 +97,9 @@ func join(address: String, port: int = DEFAULT_PORT) -> Error:
 	if err != OK:
 		push_error("Cannot join: %s" % error_string(err))
 		return err
+	did_fail = false
+	joined = false
+	_peer = peer
 	_bind_signals()
 	multiplayer.multiplayer_peer = peer
 	listen_port = port
@@ -95,8 +111,16 @@ func leave() -> void:
 	running = false
 	role = Role.OFFLINE
 	joined = false
+	var peer: ENetMultiplayerPeer = _peer
+	_peer = null
 	if is_inside_tree() and multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	elif peer != null:
+		peer.close()
+
+
+func _exit_tree() -> void:
+	leave()
 
 
 ## Host queues locally. A client sends the command to the host.

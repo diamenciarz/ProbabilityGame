@@ -78,6 +78,8 @@ func _video(box: VBoxContainer) -> void:
 func _controls(box: VBoxContainer) -> void:
 	_check(box, "Aim assist for hex targeting", "controls", "aim_assist")
 	_check(box, "Hold to confirm friendly-fire plays", "controls", "hold_to_confirm_friendly_fire")
+	var edge: CheckButton = _check(box, "Pan at the screen edge", "controls", "edge_pan")
+	edge.name = "EdgePan"
 	box.add_child(UiKit.dim("Select a binding, then press the new key or button. Hand slots default to 1 to 6; set controller chords for them here."))
 	_listen_label = UiKit.label("")
 	box.add_child(_listen_label)

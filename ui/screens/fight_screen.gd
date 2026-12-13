@@ -95,6 +95,8 @@ func build() -> void:
 	board = BoardView.new()
 	_sub.add_child(board)
 	board.setup(session.battle, session.hero_id)
+	if app.settings != null:
+		board.show_skid_paths = app.settings.get_bool("gameplay", "skid_path_previews")
 	RenderingServer.set_default_clear_color(FightPalette.INK)
 	hud = FightHud.new()
 	add_child(hud)
@@ -335,6 +337,11 @@ func _update_highlights() -> void:
 	var b: Battle = session.battle
 	var u: Unit = session.hero()
 	preview = null
+	if app.settings != null:
+		board.show_skid_paths = app.settings.get_bool("gameplay", "skid_path_previews")
+	var card_slot: int = -1
+	var card_hex: Vector2i = u.hex
+	var show_card_path: bool = false
 	if mode == Mode.CARD:
 		var t: CardTargeting = b.card_targeting(u, selected_slot)
 		if t.card == null or not t.reason.is_empty():
@@ -342,6 +349,9 @@ func _update_highlights() -> void:
 			return
 		preview = b.aim_preview(u, selected_slot, board.hover if board.has_hover else u.hex)
 		board.set_preview(t.valid_hexes, preview, show_ally_hits, show_drawbacks)
+		card_slot = selected_slot
+		card_hex = board.hover if board.has_hover else u.hex
+		show_card_path = preview.aimed
 	elif mode == Mode.IDLE and hud.hovered_slot >= 0 and hud.hovered_slot < u.hero.hand.slots.size():
 		# A card that plays at once (self, radius, adjacent) is previewed
 		# while the pointer is on its slot.
@@ -349,6 +359,9 @@ func _update_highlights() -> void:
 		if ht.card != null and ht.pick == CardTargeting.Pick.NONE:
 			preview = b.aim_preview(u, hud.hovered_slot, u.hex)
 			board.set_preview([], preview, show_ally_hits, show_drawbacks)
+			card_slot = hud.hovered_slot
+			card_hex = u.hex
+			show_card_path = preview.aimed
 		else:
 			board.clear_highlights()
 	elif mode == Mode.IDLE:
@@ -363,6 +376,10 @@ func _update_highlights() -> void:
 		if board.has_hover and mo.paths.has(board.hover):
 			path.assign(mo.paths[board.hover])
 		board.set_highlights(mo.destinations, path)
+	var paths: Array[PathForecast] = []
+	if board.show_skid_paths and show_card_path:
+		paths = b.card_paths(u, card_slot, card_hex)
+	board.set_card_paths(paths)
 
 
 ## Turns a core refusal into a sentence for the player.

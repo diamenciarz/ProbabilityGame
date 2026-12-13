@@ -48,8 +48,8 @@ func _slider(box: Container, text: String, section: String, key: String, min_v: 
 	UiKit.slider_row(box, text, min_v, max_v, 1, app.settings.get_int(section, key), func(v: float) -> void: _store(section, key, int(v)))
 
 
-func _check(box: Container, text: String, section: String, key: String) -> void:
-	UiKit.check_row(box, text, app.settings.get_bool(section, key), func(on: bool) -> void: _store(section, key, on))
+func _check(box: Container, text: String, section: String, key: String) -> CheckButton:
+	return UiKit.check_row(box, text, app.settings.get_bool(section, key), func(on: bool) -> void: _store(section, key, on))
 
 
 func _choice(box: Container, text: String, section: String, key: String, options: PackedStringArray) -> OptionButton:
@@ -187,8 +187,8 @@ func _accessibility(box: VBoxContainer) -> void:
 func _gameplay(box: VBoxContainer) -> void:
 	_check(box, "Show Answer and Volley previews", "gameplay", "answer_volley_previews")
 	_check(box, "Show drawback previews while aiming", "gameplay", "drawback_previews")
-	## skid_path_previews stays stored. The fight has no skid-path overlay yet,
-	## so this tab does not show that checkbox.
+	var skid: CheckButton = _check(box, "Show skid-path previews", "gameplay", "skid_path_previews")
+	skid.name = "SkidPathPreviews"
 	_check(box, "Damage numbers", "gameplay", "damage_numbers")
 	_check(box, "Ally-hit warnings", "gameplay", "ally_hit_warnings")
 	_check(box, "Auto-fill sockets", "gameplay", "auto_fill_sockets")

@@ -21,9 +21,11 @@ const STRIKE_SECONDS: float = 0.12
 const STRIKE_LEFT: StringName = &"clapper_strike_l"
 const STRIKE_RIGHT: StringName = &"clapper_strike_r"
 ## Boss frames are 512×592. Feet sit at texture y 380, so a texture pixel
-## (px, py) is sprite-local (px - 256, py - 380). The pivot is the bell mouth.
+## (px, py) is sprite-local (px - 256, py - 380). PIVOT_TEXTURE is the
+## fallback mouth, used when a phase has no clapper_hinge in the art table.
 const PIVOT_TEXTURE: Vector2 = Vector2(256, 292)
 const TEXTURE_FEET: Vector2 = Vector2(256, 380)
+const BOSS_CANVAS: Vector2 = Vector2(512, 592)
 const ROD_LENGTH: float = 130.0
 
 
@@ -31,7 +33,17 @@ static func pivot_on_sprite() -> Vector2:
 	return PIVOT_TEXTURE - TEXTURE_FEET
 
 
-## +1 swings from the left rim to the right; the next swing reverses.
+## Sprite-local pivot for a boss phase. The art table's clapper_hinge wins.
+## With no hinge, the hard-coded mouth stays put.
+static func pivot_for_phase(phase_id: StringName) -> Vector2:
+	var art: Dictionary = NightArt.phase_art(phase_id)
+	var hinge: Variant = art.get("clapper_hinge", null)
+	if hinge is Vector2:
+		return (hinge as Vector2) - TEXTURE_FEET
+	return pivot_on_sprite()
+
+
+## +1 starts on the negative rim (screen right) and swings to the positive rim (screen left).
 static func swing_dir(swing_index: int) -> float:
 	return 1.0 if swing_index % 2 == 0 else -1.0
 
@@ -49,12 +61,28 @@ static func clapper_angle(phase: float, swing_index: int, max_angle: float, rim_
 	return dir * amp * sin(phi)
 
 
-## The strike played when this swing's ring hits a rim. The name follows the sign.
-static func strike_anim(swing_index: int, max_angle: float, rim_speed_ratio: float) -> StringName:
-	var rim: float = clapper_angle(0.0, swing_index, max_angle, rim_speed_ratio)
-	if rim < 0.0:
+## Where the ball sits relative to the pivot after Godot's clockwise rotation.
+## A point that hangs at (0, length) lands at (-length * sin θ, length * cos θ).
+## Negative θ is to the right of the pivot; positive θ is to the left.
+static func ball_offset(angle_degrees: float, length: float) -> Vector2:
+	var t: float = deg_to_rad(angle_degrees)
+	return Vector2(-sin(t) * length, cos(t) * length)
+
+
+## Right flash when the ball's x is past the pivot, left when it is short of it.
+static func strike_for_x(ball_x: float, pivot_x: float) -> StringName:
+	if ball_x > pivot_x:
+		return STRIKE_RIGHT
+	if ball_x < pivot_x:
 		return STRIKE_LEFT
 	return STRIKE_RIGHT
+
+
+## The strike for this swing's ring. The side is the ball's x at that rim, not the sign of the angle.
+static func strike_anim(swing_index: int, max_angle: float, rim_speed_ratio: float) -> StringName:
+	var rim: float = clapper_angle(0.0, swing_index, max_angle, rim_speed_ratio)
+	var ball: Vector2 = ball_offset(rim, ROD_LENGTH)
+	return strike_for_x(ball.x, 0.0)
 
 
 static func icon_visible(alive: bool, on_screen: bool, has_phase: bool) -> bool:

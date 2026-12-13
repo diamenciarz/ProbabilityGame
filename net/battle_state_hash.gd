@@ -125,7 +125,7 @@ static func _units(lines: PackedStringArray, battle: Battle) -> void:
 			u.move, _yn(u.damaged_since_bell), u.owner_id, u.link_id, u.bump_stacks,
 			u.enrage, u.last_snap_bell, u.phase_index, u.facing, u.shell, u.wave,
 			_rid(u.riposte), _rid(u.shell_guard),
-			_esc(String(u.summon_card)), _esc(String(u.summon_element)), u.bells_left,
+			_esc(String(u.summon_card)), u.bells_left,
 			_rid(u.enemy), _rid(u.summon), _yn(u.alternate_next), _yn(u.riposte_due),
 			_esc(String(u.routine.id) if u.routine != null else ""), u.routine_step, u.routine_waits,
 			u.routine_target_id, u.routine_facing, _hex(u.routine_centre), _yn(u.routine_has_centre),

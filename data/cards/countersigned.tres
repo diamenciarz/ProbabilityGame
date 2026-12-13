@@ -11,40 +11,40 @@ kind = 16
 amount = 0
 monsters_only = true
 
-[sub_resource type="Resource" id="Resource_2"]
-script = ExtResource("2_x")
-kind = 4
-ward_per_ward = 0
-spring_seconds = 0.0
-element = &"ink"
-required = true
+[sub_resource type="Resource" id="Resource_drawback"]
+script = ExtResource("db_x")
+kind = 1
+amount = 2
 
-[sub_resource type="Resource" id="Resource_rg_exposed"]
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("2_x")
+kind = 1
+required = true
+bonus_range = 2
+grants_step = true
+
+[sub_resource type="Resource" id="Resource_n3"]
 script = ExtResource("1_x")
 kind = 8
 amount = 1
 status = &"exposed"
 monsters_only = true
 
-[sub_resource type="Resource" id="Resource_3"]
+[sub_resource type="Resource" id="Resource_s2"]
 script = ExtResource("2_x")
+kind = 0
 required = true
-effects = Array[ExtResource("1_x")]([SubResource("Resource_rg_exposed")])
-
-[sub_resource type="Resource" id="Resource_drawback"]
-script = ExtResource("db_x")
-kind = 1
-amount = 2
+effects = Array[ExtResource("1_x")]([SubResource("Resource_n3")])
 
 [resource]
 script = ExtResource("3_x")
 id = &"countersigned"
 display_name = "Countersigned"
-description = "Needs [Any] and [F]. Swap the order numbers of two intents, or the hexes of two marked intents. The [F] face Exposes the target. Recoil 2."
+description = "Needs [F] and [M]. Swap the order numbers of two intents, or the hexes of two marked intents. The [F] face Exposes the target; each Motion adds 2 range and a Step. Recoil 2."
 group = 2
 cooldown_seconds = 10.0
 target = 1
 range_hexes = 4
 effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
-sockets = Array[ExtResource("2_x")]([SubResource("Resource_2"), SubResource("Resource_3")])
 drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s1"), SubResource("Resource_s2")])

@@ -190,12 +190,14 @@ class PlayContext:
 	var steps: int = 0
 	var push_bonus: int = 0
 	var area_bonus: int = 0
+	## Hexes added to the card's range (SocketData.bonus_range).
+	var range_bonus: int = 0
+	## Damage added to each hit a Binding Contract shares.
+	var shared_bonus: int = 0
+	## Allies the card would hit take no damage (SocketData.spare_allies).
+	var spare_allies: bool = false
 	var bells_bonus: int = 0
 	var summon_hp_bonus: int = 0
-	## Element of the first filled socket that applies an element (Simmer's cauldron).
-	var socket_element: StringName = &""
-	## Element of every filled socket that applies one, in socket order.
-	var socket_elements: Array[StringName] = []
 	## Rare symbols the play carries, with counts (core rules 5.5).
 	var rares: Dictionary[StringName, int] = {}
 	## Seconds the card's slot locks less (Spring sockets).
@@ -212,7 +214,6 @@ class PlayContext:
 	var rotation_up_to: int = 0
 	## Sink cards deal this instead of their listed damage. -1 means not a sink.
 	var sink_pay: int = -1
-	var elements: Array[StringName] = []
 	var extra: Array[EffectData] = []
 	var self_extra: Array[EffectData] = []
 	var rite_status: StatusData

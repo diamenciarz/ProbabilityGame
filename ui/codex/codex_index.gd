@@ -267,7 +267,6 @@ func _derive() -> void:
 		for e: EffectData in card.effects:
 			_add_el(els, e.element)
 		for s: SocketData in card.sockets:
-			_add_el(els, s.element)
 			for e: EffectData in s.effects:
 				_add_el(els, e.element)
 		_card_elements[card.id] = els
@@ -899,16 +898,18 @@ static func drawback_text(d: DrawbackData) -> String:
 func socket_text(s: SocketData) -> String:
 	var parts: PackedStringArray = PackedStringArray()
 	var head: String = String(FACE_LETTERS.get(s.kind, "?"))
-	if s.element != &"":
-		head += " (%s)" % element_name(s.element)
 	if s.required:
 		head += ", needed"
 	if s.min_force > 0:
 		parts.append("needs %d+ Force" % s.min_force)
 	if s.damage_per_force > 0:
 		parts.append("+%d damage per Force" % s.damage_per_force)
-	if s.apply_element and s.element != &"":
-		parts.append("hits with %s" % element_name(s.element))
+	if s.bonus_range > 0:
+		parts.append("+%d range" % s.bonus_range)
+	if s.bonus_shared_damage > 0:
+		parts.append("+%d damage to each shared hit" % s.bonus_shared_damage)
+	if s.spare_allies:
+		parts.append("spares allies")
 	if s.bonus_push > 0:
 		parts.append("+%d push" % s.bonus_push)
 	if s.bonus_area > 0:

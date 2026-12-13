@@ -13,6 +13,8 @@ var source_id: int = -1
 var source_card: StringName = &""
 ## Binding Contract: the other bound unit (-1 = none).
 var partner_id: int = -1
+## Binding Contract: damage added to every hit shared to the partner.
+var share_bonus: int = 0
 ## Who added each stack, oldest first (unit id and card), so per-stack
 ## damage and vents credit every card that added stacks.
 var stack_credits: Array[int] = []

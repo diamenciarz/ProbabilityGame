@@ -142,7 +142,7 @@ func test_banked_coals_ward_absorbs_the_redirect() -> void:
 	assert_eq(u.hero.gauge, 1, "the extra Boiler still ticks on a hit that dealt no HP")
 
 
-func test_banked_coals_rust_corrodes_the_attacker() -> void:
+func test_banked_coals_corrodes_the_attacker() -> void:
 	var b: Battle = _guard_battle()
 	var u: Unit = b.heroes()[0]
 	var ally: Unit = b.heroes()[1]
@@ -156,7 +156,7 @@ func test_banked_coals_rust_corrodes_the_attacker() -> void:
 			u.hero.hand.clocks[i].reset(b.tick)
 			u.hero.hand.fill(i, b.rng)
 	BF.act(b, cmd)
-	assert_true(u.has_status(&"banked_coals_rust"))
+	assert_true(u.has_status(&"banked_coals"))
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	b._deal_damage(m, ally, 5, m.id, false, &"hit")
 	assert_true(m.has_status(&"corroded"), "the redirected hit still rusts the attacker")

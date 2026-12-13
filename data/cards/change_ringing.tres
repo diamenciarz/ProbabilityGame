@@ -4,22 +4,21 @@
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/statuses/change_ringing.tres" id="3_x"]
 
-[sub_resource type="Resource" id="Resource_1"]
+[sub_resource type="Resource" id="Resource_s1"]
 script = ExtResource("1_x")
-kind = 4
-ward_per_ward = 0
+kind = 3
 spring_seconds = 0.0
-element = &"gaslight"
+bonus_bells = 1
 
 [resource]
 script = ExtResource("2_x")
 id = &"change_ringing"
 display_name = "Change-Ringing"
-description = "2 Bells: allies within 3 and you have every cooldown run 20% faster. [Any] Gaslight: at the next Bell, monsters beside an ally become Exposed."
+description = "2 Bells: allies within 3 and you have every cooldown run 20% faster. [S]: +1 Bell."
 group = 1
 cooldown_seconds = 12.0
 target = 0
 range_hexes = 0
-sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 rite_status = ExtResource("3_x")
 duration_bells = 2
+sockets = Array[ExtResource("1_x")]([SubResource("Resource_s1")])

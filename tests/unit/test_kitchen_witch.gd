@@ -32,17 +32,12 @@ func test_larder_gives_an_eight_face_tray() -> void:
 	assert_eq(b.heroes()[0].hero.tray_size, 8)
 
 
-func test_ladle_lob_socket_butters_the_target_hex() -> void:
+func test_ladle_lob_butters_the_target_hex() -> void:
 	var b: Battle = _battle([_card("ladle_lob")])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	BF.act(b, BattleCommand.play(0, u.id, &"ladle_lob", m.id))
-	assert_false(b.board.butter.has(m.hex), "no face, no Milk: no butter")
-	u.hero.hand.clocks[0].reset(b.tick)
-	u.hero.hand.fill(0, b.rng)
-	BF.face(b, u, "ward_1")
-	BF.act(b, BattleCommand.play(0, u.id, &"ladle_lob", m.id))
-	assert_true(b.board.butter.has(m.hex), "a face in the Milk socket butters the target's hex")
+	assert_true(b.board.butter.has(m.hex), "Milk or Cheese, chosen at play, butters the target's hex")
 	assert_eq(b.board.butter_owner[m.hex], u.id)
 	assert_eq(m.hex, Vector2i(2, 0), "a unit already there does not skid")
 
@@ -54,16 +49,20 @@ func test_ladle_lob_does_not_damage_an_ally() -> void:
 	var u: Unit = b.heroes()[0]
 	var ally: Unit = b.heroes()[1]
 	ally.hp = 10
-	BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"ladle_lob", ally.id))
 	assert_eq(ally.hp, 12, "no damage; Milk on an ally heals 2")
 
 
-func test_simmer_needs_a_face() -> void:
+func test_simmer_spring_face_adds_a_bell() -> void:
 	var b: Battle = _battle([_card("simmer")])
 	var u: Unit = b.heroes()[0]
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
-	assert_eq(BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED).detail, "needs socket 0")
+	assert_eq(b.board.unit_at(Vector2i(1, 0)).bells_left, 3, "no face needed: 3 Bells")
+	var b2: Battle = _battle([_card("simmer")])
+	var u2: Unit = b2.heroes()[0]
+	BF.face(b2, u2, "spring_1")
+	BF.act(b2, BattleCommand.play(0, u2.id, &"simmer", -1, Vector2i(1, 0)))
+	assert_eq(b2.board.unit_at(Vector2i(1, 0)).bells_left, 4, "+1 Bell per Spring")
 
 
 func test_simmer_cauldron_heals_and_feeds_adjacent_allies_each_bell() -> void:
@@ -120,23 +119,24 @@ func test_three_course_supper() -> void:
 	var ally: Unit = b.heroes()[1]
 	b.board.place(ally, Vector2i(0, 2))
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	var far: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	var far: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
 	u.hp = 10
 	ally.hp = 10
 	BF.face(b, u, "force_1")
 	BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"three_course_supper"))
-	assert_eq(BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED).detail, "needs socket 2", "all three ingredients needed")
-	BF.face(b, u, "spring_1")
+	assert_eq(BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED).detail, "needs socket 1", "all three ingredients needed")
+	BF.face(b, u, "motion_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"three_course_supper"))
 	assert_eq(u.hp, 14, "the Witch heals 4")
 	assert_eq(u.rind, 3)
 	assert_eq(ally.hp, 14, "allies within 2 heal 4")
 	assert_eq(ally.rind, 3)
-	assert_eq(m.hp, 26, "monsters within 2 take 4")
+	assert_eq(m.hp, 23, "monsters within 2 take 4, +1 for the Force and 2 for the Milk and Cheese combo")
+	assert_eq(u.ward, 3, "3 Ward per Ward")
 	assert_true(m.has_status(&"curdled"))
-	assert_eq(m.stacks(&"proving"), 2)
-	assert_eq(far.hp, 30, "radius 2 only")
+	assert_eq(m.stacks(&"proving"), 4, "Proving 2, and 2 more from the Milk and Cheese combo")
+	assert_eq(far.hp, 30, "radius 3 with the Motion face, no further")
 
 
 # --- Drawbacks ----------------------------------------------------------------
@@ -145,10 +145,10 @@ func test_simmer_and_supper_have_no_drawback() -> void:
 	var b: Battle = _battle([_card("simmer")])
 	var u: Unit = b.heroes()[0]
 	var old: Face = BF.face(b, u, "ward_1")
-	BF.face(b, u, "force_2")
+	BF.face(b, u, "spring_1")
 	var young: Face = BF.face(b, u, "motion_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"simmer", -1, Vector2i(1, 0)))
-	assert_eq(u.hero.tray, [old, young] as Array[Face], "force x2 fills the socket; no face is discarded")
+	assert_eq(u.hero.tray, [old, young] as Array[Face], "the Spring face fills the socket; no face is discarded")
 
 
 # --- Butter Glide (core rules 3.1) --------------------------------------------

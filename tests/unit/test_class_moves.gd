@@ -73,7 +73,7 @@ func test_steam_dash() -> void:
 	assert_eq(u.hp, u.max_hp - 2, "2 HP")
 	assert_eq(u.hero.gauge, 3, "the lost HP feeds the Boiler")
 	assert_eq(m.hp, 26)
-	assert_eq(m.stacks(&"pressure"), 3, "a face in the Steam socket: +1 Pressure")
+	assert_eq(m.stacks(&"pressure"), 2, "1 Pressure per dash")
 
 
 func test_wick_jump() -> void:

@@ -14,34 +14,28 @@ script = ExtResource("1_47yyr")
 kind = 5
 amount = 1
 
-[sub_resource type="Resource" id="Resource_x04bs"]
-script = ExtResource("3_4yqpv")
-damage_per_force = 2
+[sub_resource type="Resource" id="Resource_drawback"]
+script = ExtResource("db_x")
+amount = 3
 
-[sub_resource type="Resource" id="Resource_x2pse"]
+[sub_resource type="Resource" id="Resource_n1"]
 script = ExtResource("1_47yyr")
 kind = 7
 amount = 2
 element = &"steam"
+monsters_only = true
 
-[sub_resource type="Resource" id="Resource_5nkgv"]
+[sub_resource type="Resource" id="Resource_s2"]
 script = ExtResource("3_4yqpv")
-kind = 4
-ward_per_ward = 0
-spring_seconds = 0.0
-element = &"steam"
-effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_x2pse")])
-
-[sub_resource type="Resource" id="Resource_drawback"]
-script = ExtResource("db_x")
-amount = 3
+kind = 0
+damage_per_force = 2
 
 [resource]
 script = ExtResource("2_gthko")
 id = &"shovel"
 cooldown_seconds = 5.0
 display_name = "Shovel"
-description = "2 damage to an adjacent unit and push 1. [F]: +2 damage per Force. [Any] Steam: Pressure +2. Enrage."
-effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_ixi5d"), SubResource("Resource_sp4mb")])
-sockets = Array[ExtResource("3_4yqpv")]([SubResource("Resource_x04bs"), SubResource("Resource_5nkgv")])
+description = "2 damage to an adjacent unit and push 1; Pressure +2 (Steam). [F]: +2 damage per Force. Enrage."
+effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_ixi5d"), SubResource("Resource_sp4mb"), SubResource("Resource_n1")])
 drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])
+sockets = Array[ExtResource("3_4yqpv")]([SubResource("Resource_s2")])

@@ -9,26 +9,26 @@ script = ExtResource("1_x")
 kind = 4
 amount = 3
 
-[sub_resource type="Resource" id="Resource_2"]
+[sub_resource type="Resource" id="Resource_n2"]
 script = ExtResource("1_x")
-kind = 10
-
-[sub_resource type="Resource" id="Resource_3"]
-script = ExtResource("2_x")
 kind = 4
+amount = 3
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("2_x")
+kind = 2
 ward_per_ward = 0
-spring_seconds = 0.0
-element = &"brine"
-effects = Array[ExtResource("1_x")]([SubResource("Resource_2")])
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_n2")])
 
 [resource]
 script = ExtResource("3_x")
 id = &"aged_rind"
 display_name = "Aged Rind"
-description = "An ally within 3 (or you) gains Rind 3, and +1 Rind each Bell for 4 Bells (max 8). [Any] Brine: also removes all their statuses."
+description = "An ally within 3 (or you) gains Rind 3, and +1 Rind each Bell for 4 Bells (max 8). [W]: +3 Rind per Ward."
 group = 1
 cooldown_seconds = 12.0
 target = 2
 range_hexes = 3
 effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
-sockets = Array[ExtResource("2_x")]([SubResource("Resource_3")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s1")])

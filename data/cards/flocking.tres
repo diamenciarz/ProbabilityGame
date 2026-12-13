@@ -5,23 +5,21 @@
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
 [ext_resource type="Resource" path="res://data/statuses/flocking.tres" id="4_x"]
 
-[sub_resource type="Resource" id="Resource_1"]
+[sub_resource type="Resource" id="Resource_s1"]
 script = ExtResource("1_x")
-kind = 4
-ward_per_ward = 0
-spring_seconds = 0.0
-element = &"rust"
+kind = 0
+min_force = 2
 rite_status_override = ExtResource("2_x")
 
 [resource]
 script = ExtResource("3_x")
 id = &"flocking"
 display_name = "Flocking"
-description = "3 Bells: lambs adjacent to another lamb take no Bump damage and nibble for 2. [Any] Rust: nibbles apply Corroded 2."
+description = "3 Bells: lambs adjacent to another lamb take no Bump damage and nibble for 2. [F] 2+: nibbles apply Corroded 2 (Rust)."
 group = 1
 cooldown_seconds = 11.0
 target = 0
 range_hexes = 0
-sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 rite_status = ExtResource("4_x")
 duration_bells = 4
+sockets = Array[ExtResource("1_x")]([SubResource("Resource_s1")])

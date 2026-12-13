@@ -55,8 +55,6 @@ enum Kind {
 @export var on_self: bool = false
 ## Only when the player chose this option of the card (-1 = always).
 @export var option: int = -1
-## Only when the play's socketed elements include one of these ("" list = always).
-@export var requires_elements: Array[StringName] = []
 ## Skip this effect on units of the actor's own team.
 @export var monsters_only: bool = false
 ## Skip this effect on units of the other team.

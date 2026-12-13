@@ -361,6 +361,13 @@ func skip_reward() -> void:
 	_taken(&"skip")
 
 
+## Patch Up: no card, die, etching or relic. The night run heals the hero.
+func take_patch_up() -> void:
+	if phase != Phase.REWARD or reward_resolved:
+		return
+	_taken(&"patch_up")
+
+
 func relic_candidates() -> Array[RelicData]:
 	var out: Array[RelicData] = []
 	if content == null or content.night == null or content.night.rewards == null:

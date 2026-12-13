@@ -94,6 +94,7 @@ Opened before each fight, after rewards, and from the pause menu (read only duri
 - Three card offers, each showing category, cooldown and the change it makes to the deck's average cooldown. A card that can start or finish a combo with an element a teammate brings gets a **Party combo** tag naming the combo and the teammate.
 - **Or** one of two dice rewards: a new bag of 1 to 3 dice generated on the value budget ([dice](../rules/dice.md#43-quality-against-quantity)), or a face etching that replaces one face of a die in a bag. Both show face odds before and after, side by side.
 - **Or** one of two relics, each with its flavour line and its rule; the hero's current relics (at most 3) show beside them.
+- **Patch Up** is always available: take no card and heal a further ceil(40% of max HP), capped at max. HP from the fight just won already includes the ceil(30% of max) heal, and a Ghost was healed from 0.
 - **Skip** is always available.
 - In Night 1 the kinds open one fight at a time: cards after fight 1, dice from fight 2, relics from fight 3 ([the First Night](../campaign/first-night.md#36-rewards-between-fights)).
 - In co-op, each player picks on their own screen; a strip shows who has finished.

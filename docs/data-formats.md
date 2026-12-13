@@ -265,7 +265,7 @@ A tapped Motion face makes the Move at once: it ignores the Move clock and pays 
 
 ## Between-fight decks
 
-`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and Satchel die swaps go through it. A campaign etching replaces one face on a Satchel die in this copy.
+`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and Satchel die swaps go through it. A campaign etching replaces one face on a Satchel die in this copy. `NightRun` sits beside that deck and stores each hero's carried HP. `save_text()` is `id:hp:max` per hero, written on the campaign slot as `hero_hp`. Empty means full HP.
 
 ## Campaign nights
 

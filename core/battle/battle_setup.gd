@@ -16,9 +16,10 @@ var max_seconds: float = 300.0
 var host_player_id: int = 0
 
 
-func add_hero(class_data: ClassData, player_id: int = -1) -> HeroSetup:
+func add_hero(class_data: ClassData, player_id: int = -1, starting_hp: int = -1) -> HeroSetup:
 	var h: HeroSetup = HeroSetup.new()
 	h.class_data = class_data
 	h.player_id = player_id if player_id >= 0 else heroes.size()
+	h.starting_hp = starting_hp
 	heroes.append(h)
 	return h

@@ -1,7 +1,7 @@
 extends MenuScreen
 ## Reward pick after each fight (menus.md, Reward pick): three card offers,
-## or one of two Satchel dice, or Skip. Then a Workshop if one is due, else
-## back to the deck view.
+## or one of two Satchel dice, or Patch Up, or Skip. Then a Workshop if one
+## is due, else back to the deck view.
 
 var offers: Array[CardData] = []
 var dice_offers: Array[DiceData] = []
@@ -54,6 +54,7 @@ func build() -> void:
 	c.add_child(dice_row)
 
 	c.add_child(UiKit.dim("Finished: none yet (you are choosing)."))
+	_add_patch_up(c)
 	var skip: Button = UiKit.button("Skip", _done)
 	skip.name = "Skip"
 	footer.add_child(skip)
@@ -90,6 +91,7 @@ func _build_campaign(run: CampaignRun) -> void:
 		for relic: RelicData in run.pending_relics:
 			relic_row.add_child(_relic_box(relic))
 		c.add_child(relic_row)
+	_add_patch_up(c)
 	var skip: Button = UiKit.button("Skip", _done)
 	skip.name = "Skip"
 	footer.add_child(skip)
@@ -226,6 +228,28 @@ func _take_die(die: DiceData) -> void:
 			_done()
 		return
 	app.session.run_deck.swap_satchel_die(index, die)
+	_done()
+
+
+func _add_patch_up(parent: VBoxContainer) -> void:
+	parent.add_child(UiKit.header("Or Patch Up"))
+	var percent: int = app.rules.patch_up_heal_percent
+	parent.add_child(UiKit.dim("Skip the card. Heal another %d%% of max HP." % percent))
+	var b: Button = UiKit.button("Patch Up", _patch_up)
+	b.name = "PatchUp"
+	parent.add_child(b)
+
+
+## No card. Heals patch_up_heal_percent of max HP, capped.
+func _patch_up() -> void:
+	var carry: NightRun = app.session.hp_carry
+	var max_hp: int = carry.max_for(0)
+	if max_hp > 0:
+		carry.patch_up(0, max_hp, app.rules)
+		app.session.persist_carried_hp()
+	var run: CampaignRun = app.session.campaign
+	if run != null and run.phase == CampaignRun.Phase.REWARD:
+		run.take_patch_up()
 	_done()
 
 

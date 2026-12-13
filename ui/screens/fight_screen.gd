@@ -80,7 +80,10 @@ func build() -> void:
 		encounter = run.current_encounter()
 		rules = run.adjusted_rules(load(FightSession.RULES_PATH) as RulesData)
 		relics = run.relics
-	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, relics)
+	var starting_hp: int = -1
+	if not app.session.quick_fight:
+		starting_hp = app.session.hp_carry.starting_hp(0)
+	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, relics, starting_hp)
 	FightPalette.apply_settings(app.settings)
 	if app.settings != null:
 		show_drawbacks = app.settings.get_bool("gameplay", "drawback_previews")
@@ -755,6 +758,8 @@ func finish() -> void:
 	if finished:
 		return
 	finished = true
+	if not app.session.quick_fight and session.battle.outcome == "win":
+		app.session.note_fight_hp(session.battle)
 	var stats: Dictionary = session.stats()
 	var won: bool = stats["outcome"] == "win"
 	_record_sightings(won)

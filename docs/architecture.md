@@ -102,7 +102,7 @@ Monster behaviour (core rules 6.6 and 16.6) is in `BattleIntents`. A monster wit
 
 ### Between fights
 
-`core/progression/run_deck.gd` (`RunDeck`) is a hero's deck during a night: keepsakes, the class deck and the Satchel. It adds drafted cards, swaps Satchel dice, removes and upgrades cards at Workshops, builds seeded draft offers, and validates the deck against the limits in `RulesData`. `to_class()` gives the `ClassData` for the next fight. A face etching replaces one face of a Satchel die on that copy.
+`core/progression/run_deck.gd` (`RunDeck`) is a hero's deck during a night: keepsakes, the class deck and the Satchel. It adds drafted cards, swaps Satchel dice, removes and upgrades cards at Workshops, builds seeded draft offers, and validates the deck against the limits in `RulesData`. `to_class()` gives the `ClassData` for the next fight. A face etching replaces one face of a Satchel die on that copy. `NightRun` (`night_run.gd`) keeps each hero's HP beside that deck and writes it into the campaign slot. `HeroSetup.starting_hp` is the HP a fight starts from; -1 is full. After a won fight the night heals `post_fight_heal_percent` (30, rounded up). A Ghost is healed from 0. Patch Up heals `patch_up_heal_percent` (40) more and adds no card. A new night, and `NightRun.checkpoint()` for an endless checkpoint, clear the carried HP.
 
 ## Campaign nights
 

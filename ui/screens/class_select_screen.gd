@@ -87,6 +87,10 @@ func confirm() -> void:
 	s.chosen_class = selected
 	s.local_player()["class_id"] = selected.id
 	s.run_deck = RunDeck.from_class(selected, app.rules)
+	s.hp_carry.deck = s.run_deck
+	s.hp_carry.begin_night()
+	if not s.quick_fight:
+		s.persist_carried_hp()
 	if s.campaign != null and s.campaign.phase == CampaignRun.Phase.INTRO:
 		s.campaign.party_size = maxi(s.players.size(), 1)
 		app.push(&"story_intro", {"sequence": "intro"})

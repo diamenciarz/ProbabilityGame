@@ -31,6 +31,8 @@ var quick_fight: bool = false
 ## Seed for the next fight (-1 = a new random seed each fight).
 var fight_seed: int = -1
 var run_deck: RunDeck
+## Carried HP for this night, beside the deck. Missing HP means full.
+var hp_carry: NightRun = NightRun.new()
 ## Fights finished this night (1-based number of the last one).
 var fight_number: int = 0
 var fights_won: int = 0
@@ -50,6 +52,7 @@ func start_lobby(local_name: String) -> void:
 	chat = PackedStringArray()
 	chosen_class = null
 	run_deck = null
+	hp_carry = NightRun.new()
 	fight_number = 0
 	fights_won = 0
 	buildings_saved = 0
@@ -76,6 +79,31 @@ func class_pick_count(class_id: StringName) -> int:
 		if p.get("class_id", &"") == class_id:
 			n += 1
 	return n
+
+
+## Won fight: store each hero's healed HP beside the deck and write the save.
+func note_fight_hp(battle: Battle) -> void:
+	var rules: RulesData = battle.rules
+	for u: Unit in battle.heroes():
+		if u.hero == null:
+			continue
+		hp_carry.record_hero(u.hero.player_id, u.hp, u.max_hp, u.hero.ghost, rules)
+	if hp_carry.deck == null:
+		hp_carry.deck = run_deck
+	persist_carried_hp()
+
+
+## Endless checkpoint: full HP, same as the start of a Night.
+func on_checkpoint() -> void:
+	hp_carry.checkpoint()
+	persist_carried_hp()
+
+
+func persist_carried_hp() -> void:
+	if campaign_slot < 0:
+		return
+	var slots: GDScript = load("res://ui/screens/campaign_slots_screen.gd") as GDScript
+	slots.store_hero_hp(campaign_slot, hp_carry.save_text())
 
 
 func modifier_ids() -> Array[StringName]:

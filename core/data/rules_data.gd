@@ -122,6 +122,15 @@ extends Resource
 @export var upgrade_bells: int = 1
 @export var upgrade_range: int = 1
 
+@export_group("Between fights")
+## After each fight, every hero heals this percent of their max HP, rounded up,
+## and never past max. A hero who ended the fight as a Ghost is healed from 0,
+## so the next fight starts at this much of their max HP.
+@export var post_fight_heal_percent: int = 30
+## Patch Up, on the between-fight reward pick: skip the card and heal this
+## percent of max HP more, rounded up, capped at max.
+@export var patch_up_heal_percent: int = 40
+
 @export_group("Fuse")
 ## Shortest Fuse a card may be authored with (content rule; the sim does not refuse others).
 @export var fuse_min_seconds: float = 1.5
@@ -269,3 +278,10 @@ func card_cooldown_percent(bag_count: int, hero_percent: int) -> int:
 ## Damage a sink card deals before the Volley percent. Half values round away from zero.
 func sink_pay(face_sum: int) -> int:
 	return roundi(sink_base + sink_per_face_value * float(face_sum))
+
+
+## Whole HP equal to `percent` of `max_hp`, rounded up. 0 percent heals nothing.
+static func percent_hp(max_hp: int, percent: int) -> int:
+	if max_hp <= 0 or percent <= 0:
+		return 0
+	return (max_hp * percent + 99) / 100

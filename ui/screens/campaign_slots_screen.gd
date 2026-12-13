@@ -16,6 +16,24 @@ static func slot_night(slot: int) -> int:
 	return int(cfg.get_value("campaign", "night", 1))
 
 
+## Carried HP for the night, beside the night number. Empty means full HP.
+static func store_hero_hp(slot: int, text: String) -> void:
+	if slot < 0:
+		return
+	var cfg: ConfigFile = ConfigFile.new()
+	var path: String = slot_path(slot)
+	cfg.load(path)
+	cfg.set_value("campaign", "hero_hp", text)
+	cfg.save(path)
+
+
+static func stored_hero_hp(slot: int) -> String:
+	var cfg: ConfigFile = ConfigFile.new()
+	if cfg.load(slot_path(slot)) != OK:
+		return ""
+	return str(cfg.get_value("campaign", "hero_hp", ""))
+
+
 func build() -> void:
 	var c: VBoxContainer = layout("Campaign: choose a save slot")
 	for i: int in SLOTS:

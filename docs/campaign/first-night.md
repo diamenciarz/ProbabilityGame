@@ -459,14 +459,14 @@ The Sunken Steps arena is one medium map at every party size: a 12-hex canal rin
 
 ### 3.6 Rewards between fights
 
-After every won fight each hero makes **one** pick on their own screen (menus, Reward pick). New kinds of reward open up over Night 1, so the first pick is simple:
+After every won fight each hero makes **one** pick on their own screen (menus, Reward pick). HP carries from that fight into the next: every hero heals ceil(30% of max HP), capped at max, and a hero who ended as a Ghost is healed from 0. The next Night starts everyone at full HP. New kinds of reward open up over Night 1, so the first pick is simple. **Patch Up** is offered after every fight: take no card, die or relic, and heal a further ceil(40% of max HP), capped at max.
 
 | After | Offered | Kinds |
 |---|---|---|
-| Fight 1 | 1 of 3 cards, or skip | cards |
-| Fight 2 | 1 of 3 cards, or 1 of 2 dice rewards, or skip | cards, dice |
-| Fight 3 | 1 of 3 cards, or 1 of 2 dice rewards, or 1 of 2 relics, or skip | cards, dice, relics |
-| From Night 2 | all three kinds after every fight | cards, dice, relics |
+| Fight 1 | 1 of 3 cards, Patch Up, or skip | cards |
+| Fight 2 | 1 of 3 cards, or 1 of 2 dice rewards, Patch Up, or skip | cards, dice |
+| Fight 3 | 1 of 3 cards, or 1 of 2 dice rewards, or 1 of 2 relics, Patch Up, or skip | cards, dice, relics |
+| From Night 2 | all three kinds after every fight, plus Patch Up or skip | cards, dice, relics |
 
 - **Cards:** as core rules section 16.3 (1 of 3 from the unlocked pool, with the Party combo tag).
 - **Dice rewards** are either a Satchel die (as section 16.3) or a **face etching**: replace one face of one Satchel die for the rest of the night. The screen shows the die's faces before and after and its face odds.

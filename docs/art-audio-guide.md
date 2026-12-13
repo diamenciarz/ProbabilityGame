@@ -178,7 +178,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 **Cooldowns and the Bell**
 - Dice groups and locked hand slots show a radial fill as they recharge, with a glow and a click when ready. Tray faces show a draining ring over their 8 s life.
-- The HUD Bell dial always shows time to the next Bell; the Bell itself gets a deep toll and a brief pulse along every telegraph.
+- The HUD Bell bar is full when the Bell rings and drains until the next one, with no count and no time. The Bell itself gets a deep toll and a brief pulse along every telegraph.
 
 **Volleys** (core rules section 13)
 - When a hero's 2nd card lands on the shared target within the 1.5 s window, a Volley counter pops on that target: a round brass plate reading **×2**. The 3rd and later cards swap it for a larger toothed plate with Bone rays and a Lamp glow reading **×3**, **×4** and so on. Escalation reads by size and outline, never colour alone.
@@ -320,7 +320,8 @@ HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/ico
 | Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
 | Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg` | Name, dice, a timer bar that fills, "READY" text and a lit outline when ready, and the key prompt. |
 | Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
-| Bell dial | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. Only enemies and summons follow the Bell, so the dial carries a tentacle badge and the caption "Enemies act in N s". Eight ticks mark 0.5 s steps; a jagged tooth marks the half-Bell (Snap intents). It sits apart from the player's own clocks. In the Old Gloam fight, while the boss is off screen, a small swinging clapper icon sits beside it for the Gloam Bell (section 16.2); the dial itself is unchanged. |
+| Bell bar | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. The ring is full when the Bell rings and drains until the next Bell. No count and no time ([fight HUD](ui/hud.md)). It sits apart from the player's own clocks. |
+| Gloam clapper | `gloam_clapper_icon.svg`, `gloam_clapper_icon_clapper.svg`, `sprites/enemies/old_gloam/clapper.png` | A 48 px icon beside the Bell bar, and a clapper layer on Old Gloam (pivot top centre, 0° straight down, rims at −35° and +35°). Same pendulum swing. The icon shows only while Old Gloam is alive and off the screen. A missing file is drawn as a shape. |
 | Volley | `volley_badge_x2.svg`, `volley_badge_x3.svg`, `volley_window_ring_under/fill.svg`, `res://assets/sfx/volley_x2.wav`, `volley_x3.wav` | See section 8, Volleys. |
 | Pause | `pause_plaque.svg`, `pause_icon.svg`, `resume_ring_under/fill.svg` | The world dims, a brass plaque reads "Paused by <host name>" and the host's pause menu opens. On resume a 1 s ring countdown shows to everyone, then every clock restarts together. |
 | Player identity | `icons/player_ring.svg`, `player_ring_keyline.svg`, `player_mark_{dot,cross,diamond,bar,chevron,star}.svg` | White shapes tinted with the player colour (section 4.5); the keyline ring sits under Steel blue and Berry. |
@@ -375,21 +376,6 @@ The game-feel rules are in [The First Night](campaign/first-night.md) section 1;
 - **Boss telegraphs and effects:** the Toll Ring is a marked ring of 6 around a safe centre drawn with a Bone ring and no hatch; the Clapper Swing is an aimed line of 3 with two push chevrons; the Clapper Snap uses the jagged `warning_ring_snap.svg` on its badge; the Undertoll reuses the Dread flower with `warning_ring_slow_outer.svg`. Phase breaks have their own effects and sounds in `vfx/bosses/` and `sfx/bosses/`: a crack, shards and rising water into phase 2, a surge into phase 3, and gold rings and bubbles as it sinks.
 - **Feel effects and sounds:** kill effects by tier in `vfx/feel/` (brine droplets for fodder, a canal splash for standard monsters, a ring of light for elites and bosses, and for a saved citizen black water running out and a faint figure walking home). Stings for each pop, the Answer stamp, drawbacks, rejected presses, kills, the room-clear chord and the low-HP heartbeat are in `sfx/feel/`.
 - **Generators:** `tools/art/gen_sprites.py` (the three monsters, `--only` to redo one), `tools/art/gen_night1.py` (boss and checklist telegraphs, HUD icons, all Night 1 VFX and SFX) and `tools/art/gen_night1_preview.py` (the preview).
-
-### 16.2 The Gloam Bell
-
-Old Gloam's off-sync Bell ([core rules section 2.3](rules/core-rules.md#23-off-sync-bells-the-gloam-bell)) is read from Old Gloam's body, not from the HUD: its bell heart swings and strikes on each toll. No number or countdown for it appears anywhere. None of these files exist yet; they are listed in the [asset manifest](art/asset-manifest.md#the-gloam-bell).
-
-| Need | Files | Rules |
-|---|---|---|
-| Bell heart | A `heart` layer in each Old Gloam SpriteFrames: `heart_bell.png` (the small cracked bell seen through the split flank) and `heart_clapper.png` (the clapper alone, pivot at its hinge), drawn by the boss scene, not as animation frames | The clapper is rotated in code from the simulation's clock, so it is always in step with the tolls. One swing from rim to rim takes one Gloam period (8/3 Bell, 13.33 s) and ends on a toll; it then bounces straight into the swing back. Speed follows a shallow arch: with *u* running from −1 to 1 across the swing, angle = A × (u − u³/12) ÷ (11/12), so it is fastest mid-swing and still at 75% of that speed when it strikes (A is about 28°). No pause at the rim. When the boss surfaces the clapper is already mid-swing, placed as if it had been swinging since one period before the first toll. The heart must read at 0.6× zoom: the clapper is at least 14 px wide at 2×, Bone with an Ink keyline against the dark bronze. |
-| Off-screen clapper | `res://assets/ui/hud/gloam_clapper_icon.svg` and `gloam_clapper_icon_bell.svg`, 48 × 48 | Shown beside the Bell dial only while Old Gloam's heart is off your screen. A tiny bell outline with the clapper as a separate piece, rotated by the same clock and curve as the heart (angle halved). On a toll it flashes Bone for 0.15 s. No text, number or ring. It reads by shape, so it adds no signal colour. |
-| Toll sound | `res://assets/sfx/bosses/gloam_bell_toll.wav`, 1.6 s, mono | A cracked, off-key toll: a quarter-tone flat of the city Bell, with a buzzing crack partial, a short dry tail and a wet gurgle under it, so it is never mistaken for the Bell. Sound layer 1, 3 dB under the Bell toll (the Bell stays the loudest sound). In the Last Peal phase a shrill overtone is layered on (`gloam_bell_toll_peal.wav`). |
-| Strike cue | `res://assets/vfx/bosses/gloam_bell_toll.tscn` | On each toll a small burst of verdigris sparks at the strike point on the heart's rim, and a ring of green-black water spreads one hex from Old Gloam's footprint. The body does not lurch, so the clapper stays the one thing to watch. |
-| Subtitle | caption "Gloam Bell tolls" | Shown with subtitles on, beside the Bell dial, on each toll. |
-
-- **Music:** at 96 BPM a Bell is 8 beats, so 8/3 of a Bell is 64/3 beats. Every toll lands on the triplet-eighth grid (2.5 s, 0.83 s and 4.17 s into a Bell are 4, 1 1/3 and 6 2/3 beats after its downbeat), which sounds wrong against the 4/4 stems but can be scheduled exactly by `NightMusic`. The boss stem's cracked bell keeps marking the game Bell downbeat; the Gloam toll is a sound effect, not part of the stems.
-- **Wiring:** the simulation emits an `EXTRA_BELL` event (with the `ExtraBellData` id) on each toll, and the fight view exposes how far through the current Gloam period the fight is (0 to 1, plus which way the clapper is swinging) to pose the heart and the off-screen icon; it is never shown as a number. `NightArtDirector` plays the toll sound and the strike cue from the event.
 
 ### 16.1 Telegraph readability checklist results
 

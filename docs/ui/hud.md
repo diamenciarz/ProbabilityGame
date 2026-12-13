@@ -1,0 +1,19 @@
+# Fight HUD
+
+The fight HUD is the layer over the board: the hero panel, the Bell bar, dice groups, the Tray, the hand and the hint line. It shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
+
+## Bell bar
+
+The Bell bar is the ring at the top centre. It is full the moment the Bell rings and drains to empty as the next Bell approaches, then fills again on the ring. The fill is the time remaining divided by the Bell's period. That period is the fight's Bell length: `RulesData.bell_seconds`, turned into ticks by the simulation clock. A modifier that replaces the Bell length replaces the period the bar uses. The bar shows no Bell count and no time.
+
+## Gloam clapper
+
+Old Gloam's bell carries a clapper as its own layer. The pivot is the top of the clapper. At 0° it hangs straight down. The rims are −35° and +35°. It swings from one rim to the other once per Gloam period, then the next swing goes the other way.
+
+The swing is a pendulum. The rim speed ratio `r` is 0.75 unless clapper data sets another value (`ui/fight/gloam_clapper_config.tres`, or `rim_speed_ratio` on the boss when that field exists). The amplitude is `max_angle / sqrt(1 - r²)` and the angle is `dir × A × sin(phi)`, with `phi` running from `-asin(max_angle / A)` to that angle across the swing. Speed is highest at the bottom and `r` times that speed at each rim. An `r` of 1 is a straight swing from rim to rim at constant speed. At the ring the clapper is on a rim. Halfway through the swing it hangs straight down.
+
+Hitting a rim plays `clapper_strike_l` or `clapper_strike_r` for about 120 ms, chosen by the sign of that rim, and plays `old_gloam_clapper_strike` on the same tick.
+
+A 48 px clapper icon sits beside the Bell bar and uses the same angle. It is shown only while Old Gloam is alive and off the screen. It shows no numbers.
+
+The clapper and the icon follow a Gloam phase from the fight. With no phase, both stay hidden. When `clapper.png`, `gloam_clapper_icon.svg` or `gloam_clapper_icon_clapper.svg` is missing, the fight draws a bell and a rod instead.

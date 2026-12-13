@@ -4,7 +4,7 @@ The game's title is **Bell & Brine**; this repository keeps the name Probability
 
 Co-op 2D top-down hex dungeon crawler for 1-6 players, built in Godot 4.8 with typed GDScript.
 
-Design docs: start with [docs/vision.md](docs/vision.md), then [core rules](docs/rules/core-rules.md), [elements](docs/rules/elements.md) and [classes](docs/classes/overview.md). Screens: [menus](docs/ui/menus.md) and the [Codex](docs/ui/codex.md).
+Design docs: start with [docs/vision.md](docs/vision.md), then [core rules](docs/rules/core-rules.md), [elements](docs/rules/elements.md) and [classes](docs/classes/overview.md). Screens: [menus](docs/ui/menus.md), the [fight HUD](docs/ui/hud.md) and the [Codex](docs/ui/codex.md).
 
 The first playable slice is in: one standard fight as the Stoker or the Kitchen Witch (see [Play the slice](#play-the-slice)). Technical docs: see [docs/architecture.md](docs/architecture.md) for how the code is organised and [docs/data-formats.md](docs/data-formats.md) for the content Resources.
 

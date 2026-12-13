@@ -421,8 +421,8 @@ Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot 
 
 | Gloam Bell cue | What the party sees and hears |
 |---|---|
-| Bell heart | The clapper inside Old Gloam's heart swings from one side to the other, one swing per Gloam period (8/3 Bell), and rings as it strikes the rim. It strikes at nearly full speed (about 75% of its peak) and swings straight back, so the moment of each toll is easy to read from the swing alone |
-| Off screen | While Old Gloam is off your screen, a small clapper icon beside the Bell dial swings in time with the heart. Nothing shows a number or countdown for the Gloam Bell; the HUD Bell dial is unchanged |
+| Bell heart | The clapper inside Old Gloam's heart swings like a pendulum from one rim to the other, one swing per Gloam period (8/3 Bell), and rings as it strikes the rim. It still moves at about 75% of its peak speed when it strikes, so the moment of each toll is easy to read from the swing alone. The angles, curve and files are in the [HUD doc](../ui/hud.md#gloam-clapper) |
+| Off screen | While Old Gloam is off your screen, a small clapper icon beside the Bell bar swings in time with the heart. Nothing shows a number or countdown for the Gloam Bell |
 | Toll | A cracked, off-key toll, a quarter-tone flat of the city Bell and drier, so the two are never confused |
 | Boss | Old Gloam's bell lurches and a ring of green-black water spreads from its hex as it tolls |
 

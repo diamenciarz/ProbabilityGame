@@ -377,7 +377,7 @@ At step 7 of every Bell, each monster declares an **intent**: the hexes it will 
 | **Aimed** | Orange hexes joined to the monster by a line | Shape is relative to the monster's hex and facing. If the monster is pushed or rotated, the attack moves with it. |
 | **Marked** | Violet sigils on the ground | Fixed hexes. Moving the monster does not move the attack. |
 
-Every intent shows: its hexes, damage number, push arrow if any, an **order number** badge, and a ring that fills as it approaches. In the last 1 s the hexes pulse and a rising tick plays. The HUD Bell dial always shows time to the next Bell.
+Every intent shows: its hexes, damage number, push arrow if any, an **order number** badge, and a ring that fills as it approaches. In the last 1 s the hexes pulse and a rising tick plays. The HUD Bell bar is full when the Bell rings and drains until the next one, with no count and no time.
 
 In a fight with an off-sync Bell (section 2.3), "next Bell" in this table means the monster's next turn, a game Bell or a Gloam toll, at least 0.5 Bell after the intent is declared; the ring fills to that turn.
 

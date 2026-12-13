@@ -101,3 +101,56 @@ The tables above are without the Gloam Bell (core rules section 2.3), which no b
 
 1. **Half-Drowned and Scrap Shepherd at Fathom 1** (100-fight reruns: 40% and 15%). They lose to ordinary hits (Citizen swing, Lamprey lunge, Choir dirge, about 20 HP per fight) while dealing 0.65-0.85 DPS. Max HP alone barely helps (Scrap Shepherd 18 to 24: 23%; Half-Drowned at 30 max HP: 50%). Tin Lamb damage 1 to 2 gives Scrap Shepherd 20%, and with 24 HP 27%; Half-Drowned at 30 max HP with Let It In on a 6 s cooldown: 59%. Both classes need more damage.
 2. **Dread does not punish card spam yet.** Fathom 1 solo, `asap` vs `batch`: Stoker 90% vs 93%, Lockkeeper 22% vs 31%, Kitchen Witch 99% vs 99%; Staggers are 0-0.9 per fight and HP lost is within 2. The rules expect the asap bot to lose most Fathom 1 fights.
+
+## Dice bags
+
+Model and sim: `tools/balance/dice/` (see its README). Charts: `docs/balance/bag_hoarding.png`, `docs/balance/bag_reload_sinks.png`.
+
+### Price and budget
+
+Bag price = sum over its dice of the weighted mean face price, plus a Doubles/Jackpot term for each bag with more than one die. The real price is the sim's exact Doubles pricing (pair and triple odds), which the example dice table below uses. 7.2·Σ_{pips v≥3}(w_v/Σw)² is a quick estimate of that term, accurate to about ±0.2; e.g. the plain d6 comes out at 4.78 against 4.83. Weights are whole numbers per face.
+
+| Face | Pips 1 | 2 | 3 | 4 | 5 | 6 | Essence | Motion | Ward | Star | Blank | Crack |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Price | 1.2 | 2.2 | 3.4 | 4.7 | 5.7 | 6.7 | 1.9 | 1.0 | 0.5 | 7.8 | 0 | −1.5 |
+
+- Per-bag budget: 6.0. A bag is legal when its price is at most 6.0.
+- 1-die bags get the same 6.0 budget, with no 4.83 cap, so a 1-die bag can hold a strong special die up to about 1.4 pips ahead of a plain d6. This is intended. "Tuned dice are never strictly better" compares dice at the same price, and it doesn't apply across bag sizes. A 1-die bag pays for its special die by not feeding sinks and by reloading at ×1.0.
+- Baseline die: plain d6 [1,2,3,4,5,6], price 4.83.
+
+### Rules
+
+- A Jackpot cooldown reset happens at most once per Bell per bag.
+- Each bag after the first makes card cooldowns 10% slower, additive.
+- Reload multipliers: 1.0, 0.93 and 0.85 for 1, 2 and 3 dice.
+- A sink card pays its base 3 plus 0.5× the summed face value. Target sink share: about 1 in 8 cards.
+
+### Example dice
+
+Prices are the real prices from the sim's exact Doubles pricing.
+
+| Die | Weights | Price | Status |
+|---|---|---|---|
+| [1,2,3,4,5,6] | [1,1,1,1,1,1] | 4.83 | baseline |
+| [1,2,3,4,5,6] | [2,1,1,1,1,1] | 4.22 | legal |
+| [1,2,3,4,5,6] | [2,2,1,1,1,1] | 3.90 | legal |
+| [1,1,2,4,5,6] | flat | 4.26 | legal |
+| [2,3,4,5,6,6] | flat | 6.35 | over budget |
+| [1,2,3,4,5,6] | [1,1,1,1,1,2] | 5.45 | over baseline, under budget |
+| [3,4] | [2,4] | 8.16 | illegal |
+| [1,6] | [1,1] | 5.75 | over baseline, under budget |
+| [3,5] | [3,1] | 8.29 | illegal |
+| [4,5,6] (1-die special) | [1,3,3] | 5.98 | legal |
+| [1,2,3,E] (plain, three to a bag) | [2,2,1,1] | 2.04 | plain |
+| [1,1,2,2,3,E] (plain, three to a bag) | flat | 2.04 | plain |
+
+"Over baseline" means the die costs more than the plain d6 (4.83); "over budget" means it costs more than 6.0.
+
+### Current results
+
+- With Doubles priced, no die priced at or below 4.83 beats the plain d6 by more than 0.27 pips in any class.
+- At a 10% penalty per extra bag, 6 bags reach 0.96 and 8 bags 0.87 of the best DPS; the best is 4 bags.
+- A plain 3-dice bag matches a 1-die special only at about 0.8 dice/s spent, and is 4-10% behind at 0.1-0.4 dice/s.
+- With sinks at 1 in 8, a partly spent bag stays locked for a median of 1.5 s and a p90 of about 4.8 s.
+
+Model limits: Doubles are only priced, not simulated, and Answer refunds, combos and the Bell are not modelled.

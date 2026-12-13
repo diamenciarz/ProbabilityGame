@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21). The dice bag groups are in place (section 22), and the hero Fuse telegraph is in place (section 23). There is no hand-painted or commissioned art yet.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21), and the hero Fuse telegraph is in place (section 22). Every class has a card frame, and every Night 1 card has painted art (section 23). The dice bag groups are in place (section 24). There is no hand-painted or commissioned art yet.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -202,7 +202,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 | Moon d12 | Pale moonstone with a silver rim | Pentagon |
 | Bent Coin d2 | Dented old coin | Circle with a bent edge |
 
-- **Cards:** frames in brass and dark leather, with an element-coloured banner, a large art window, sockets drawn as die-face slots, and a clear cooldown strip. Each card category has its own frame shape: **Arts** pointed, **Rites** rounded with a duration clock, **Calls** riveted.
+- **Cards:** each class has its own frame (section 23): brass and leather in the class colour with the class motif, a large art window, and slots for cost, name, cooldown, category and rules text. The placeholder category frames (**Arts** pointed, **Rites** rounded with a duration clock, **Calls** riveted) remain for a class without its own.
 - **Card art:** painterly raster illustrations with the same light direction and rim light as the units. Frames, banners, sockets and icons are crisp SVG so rules text and costs stay readable.
 
 ## 10. UI look
@@ -484,11 +484,55 @@ The bottom of the fight HUD is a workbench seen from above: the hand lies on it 
 - **Lookups and fallbacks:** `table_surface()` and `dice_face(category, label)` give the table and landed faces; `dice_tray`, `die_frames`, `die_tumble`, `die_body`, `face_icon` and `dice_sound` the rest. `face_art_name(label)` turns `essence:steam` into `essence_steam`. A missing file gives null and the HUD draws its plain shapes and writes the face as text. A group without its own tray gets `dice_tray.svg`; an Essence of an element without an icon gets `essence`; a die category without a material, or a missing sound, plays `dice_tumble.wav` or `dice_land.wav`.
 - **Sources:** `tools/art/gen_tabletop.py` (table, trays, dice, faces; `--finish` makes the table seamless and wraps it, `--tres` writes the SpriteFrames), `gen_tabletop_preview.py` (the preview) and `gen_dice_sfx.py` (sounds). `tests/unit/test_tabletop_art.gd` checks that the table loads, that every face of every die type has landed art, that every face label in the dice data has an icon, that every dice group has its own tray and every material its sounds, and that missing files fall back.
 
-## 22. Dice bags
+## 22. Hero Fuse telegraph
+
+A lit Fuse ([core rules section 5.9](rules/core-rules.md#59-fuse-delayed-effects)) is drawn with its own set of files, in the caster's player colour, so it reads as a hero's promise rather than a monster's threat. The files are in `res://assets/ui/telegraphs/fuse/`, generated by `tools/art/gen_fuse.py`, with a mockup in `docs/art/mockups/fuse_telegraph.png` (top in colour, bottom in greyscale).
+
+| File | Use |
+|---|---|
+| `fuse_hex_outline`, `fuse_hex_fill` | Per-hex area preview on every hex the Fuse will affect (Set: on its hexes; Carried: around the caster; Clung: around its unit) |
+| `fuse_ring_under`, `fuse_ring_fill` | The countdown around the badge: a track and a braided cord fill for a radial `TextureProgressBar` that drains from full to empty over the Fuse, like the Bell bar; no numbers |
+| `fuse_spark` | The burning end of the cord, placed on the fill's leading edge |
+| `fuse_badge` | The badge in the ring; the caster's shape mark (`icons/player_mark_<mark>`) sits on it |
+| `fuse_socket_empty`, `fuse_socket_filled`, `fuse_gutter_spark` | Open sockets as notches on the ring's rim; a guttering spark on an empty charge socket in the last second |
+| `fuse_cord` | A Clung Fuse's short cord from the badge to its unit (stretch along x) |
+| `fuse_carried_ring` | A Carried Fuse's dashed ring at the caster's feet |
+
+- **Colour:** the files are white over an Ink keyline, and the board tints them with `modulate` set to the caster's player colour, so the white takes the colour and the Ink stays dark. Heroes the Fuse would hurt still get the Hostile red double outline (section 8), drawn on top.
+- **Pattern:** the outline is a braided cord (long dash, short dash) and the fill a scatter of small sparks, so a Fuse reads apart from the solid Aimed band, the Marked runes, the Hostile red double outline and Signal teal summons in greyscale and for colour-blind players. No new signal colour is used: the tints are the player ring colours, already checked against telegraph colours in section 4.5.
+- **Last second:** the hexes pulse as monster intents do, and `res://assets/sfx/fuse/fuse_hiss.wav` (a rising hiss with crackle, 1.0 s) plays, ending where the effect's own sound starts.
+- **Theme:** `res://assets/ui/theme/fuse_telegraph_theme.tres` is a Theme of type `FuseTelegraph`. Colours: `player_1` to `player_6`, `outline` (Ink), `spark` (Lamp) and `ally_hit` (Hostile red). Constants: `final_pulse_ms` and `socket_close_ms` (1000 each). Icons: every file above by its short name (`hex_outline`, `ring_fill` and so on) and `mark_1` to `mark_6`. Code reads them through `AssetLookup.fuse_icon(name)` and `AssetLookup.fuse_colour(slot)`, which give null and white when the theme is missing. A test checks that every piece resolves and that the tints match the table in section 4.5.
+
+## 23. Card frames and card art
+
+Every class has its own card frame, and every card the Night 1 classes (the starters, Stoker and Kitchen Witch) can hold has painted art. The [asset manifest](art/asset-manifest.md#card-frames-and-card-art) lists the files. Preview: `docs/art/mockups/card_frames.png`.
+
+| Need | Files | Rules |
+|---|---|---|
+| Class frame | `res://assets/ui/hud/cards/frame_<class id>.svg`, 300 × 420 (2× of the 150 × 210 card) | Leather in the class's body colour under a brass border with stitching, an inner line in the class's accent colour, the class motif on a brass medallion at the left of the category strip and small at the bottom corners. Crisp SVG, no filters and no text. The art window is a hole through the frame. |
+| Card art | `res://assets/ui/hud/cards/art/<card id>.png`, 512 × 360 (2× of the art window) | Painted like the class poses (section 19): the fight sprites' draw functions in held poses, under the same paint filter and Lamp rim, on a canal-night backdrop (ink-blue sky, rooftops with lit windows, a gas lamp, wet cobbles, fog) with a vignette. Effects use the element and signal colours (Steam white, Ward steel, Milk, Cheese and Ferment for the supper). |
+
+Slots, in frame pixels (`AssetLookup.CARD_SLOTS`, scaled with the frame); the HUD writes every label:
+
+| Slot | Rect (x, y, w, h) | Holds |
+|---|---|---|
+| `cost` | 10, 10, 52, 52 | Cost or gauge need, on a dark gem in a brass setting |
+| `name` | 66, 16, 168, 40 | Card name, on a dark plate |
+| `cooldown` | 238, 10, 52, 52 | Cooldown seconds, on a clock dial |
+| `art` | 22, 66, 256, 180 | The card art, drawn under the frame |
+| `category` | 62, 256, 216, 22 | Arts, Rites or Calls, on a strip in the accent colour |
+| `text` | 26, 284, 248, 120 | Rules text and sockets, on a dark panel (Bone text, at least 18 px at 1080p) |
+
+- **Class colours** (body, accent) come from the class palettes in [art/class-visuals.md](art/class-visuals.md): Kitchen Witch olive and mustard, Lamplighter steel and amber, Lockkeeper sea-green and rust, Notary indigo and brine green, Bellringer night blue and bronze, Stoker boiler iron and rust, Affineur cellar green and rind gold, Scrap Shepherd rust brown and tin, Underwriter ink and star gold, Half-Drowned indigo and olive. Motifs are each class's signature prop.
+- **Night 1 cards:** Stoker: Shovel, Blow the Valve, Banked Coals, Keen Eye, Brass Hound. Kitchen Witch: Simmer, Ladle Lob, Three-Course Supper. Shared by both: Jab, Lunge, Brace, Heavy Swing, Construct, painted as objects and actions (fist, boot and blade, shield, wrench, clockwork construct) so they fit either class.
+- **Fallbacks:** `AssetLookup.card_frame(class_id)` and `card_art(card_id)` return null for a missing file; the HUD then uses `card_category_frame(group)` (the placeholder Arts, Rites or Calls frame, 150 × 210 with its own layout) and leaves the art window dark.
+- **Sources:** `tools/art/gen_cards.py` (frames and art), `gen_cards_preview.py` (the preview). `tests/unit/test_card_art.gd` checks that every class has a frame with an open art window, every Night 1 card has art, the slots match the generator, and missing files fall back.
+
+## 24. Dice bags
 
 Each bag is a cloth pouch on the hero's belt, one to three dice each, with no limit on how many a hero carries. A bag and its dice must be traceable to each other at a glance, so every group carries three cues at once: a **colour**, a **cloth pattern** and a **glyph** stamped on a brass tag. Any one cue is enough to tell two of the eight styles apart, so the set still reads in grayscale and for colour-blind players. Bags 1 to 6 on the belt, in order, answer keys 1 to 6, and the tag shows that number small on a plate under the glyph.
 
-### 22.1 Bag styles
+### 24.1 Bag styles
 
 The colours are the Okabe-Ito colour-blind-safe hues, darkened and desaturated into dyed canvas and leather tones for the brass and canal look. Patterns are drawn in a lighter tone on dark dyes and a darker tone on light ones, so they show in grayscale.
 
@@ -508,7 +552,7 @@ The colours are the Okabe-Ito colour-blind-safe hues, darkened and desaturated i
 - Two heroes can carry the same style; their dice and bags are already told apart by the owner's player ring (section 4.5).
 - Glyphs avoid the element icons, the player ring marks and the die face icons.
 
-### 22.2 Colour check
+### 24.2 Colour check
 
 Checked with the same method as section 4.4 (`tools/art/check_dice_bags.py`, which also renders `docs/art/dice_bag_check.png`: all eight styles, with key numbers 1 to 6 in belt order, as normal, grayscale, deuteranopia, protanopia and tritanopia):
 
@@ -518,7 +562,7 @@ Checked with the same method as section 4.4 (`tools/art/check_dice_bags.py`, whi
 
 Repeat the check whenever a bag colour or a signal colour changes.
 
-### 22.3 Dice of a bag
+### 24.3 Dice of a bag
 
 - **Rim band:** each die carries its bag's colour as a band on its rim (Ink, Bone, then the dye, so it reads on iron, brass, copper, bone and moonstone). Faces, pips and numbers keep their own colours, so they stay readable.
 - **Corner glyph:** the bag's glyph, small, in the dye with a Bone and Ink keyline, sits between the face window and the rim, upper left where the shape allows (`DiceBagArt.glyph_rect()` per die category).
@@ -526,12 +570,12 @@ Repeat the check whenever a bag colour or a signal colour changes.
 - **Re-faced dice** just show their real face values; there is no extra mark.
 - **Weighted dice** show a small brass weight plug (`assets/dice/marks/weight_plug.svg`, 12 px at 1×) in a corner of the heavy face, outside the numbers.
 
-### 22.4 Key numbers
+### 24.4 Key numbers
 
 - The key number (1 to 6) is stamped like the glyph, in Atkinson Hyperlegible Bold, on a recessed plate at the foot of the tag: about 6 px tall on a 64 px bag icon, 12 px on the bag sprite at 1×.
 - It is an overlay (`assets/dice/keys/`), not part of the bag art, because it follows belt order: reordering bags moves the numbers, not the styles. Bags after the sixth show an empty plate.
 
-### 22.5 Wear
+### 24.5 Wear
 
 Bags and dice have three wear levels. Wear is an overlay drawn over the bag or die body; it stays in the outer band of the shape and never covers the pattern's centre, the tag glyph, the corner glyph or the face.
 
@@ -541,25 +585,6 @@ Bags and dice have three wear levels. Wear is an overlay drawn over the bag or d
 | Used | Light scuffs on the outline, a few frayed threads on the ruffle, faint grime at the bottom | A few nicks on the rim; pips at 90% opacity |
 | Battered | More scuffs, a darned patch (stitches only, the pattern shows through), loose threads on the bottom seam, scratches on the tag rim, more grime | More nicks, a chipped corner at the lower right, grime along the rim; pips at 80% opacity |
 
-### 22.6 Files
+### 24.6 Files
 
 All bag and wear art is generated by `tools/art/gen_dice_bags.py` (bag sprites rendered by `render_batch.js`); the files and their sizes are listed in the [asset manifest](art/asset-manifest.md#dice-bags). Bag icons, tags, key numbers, glyphs, rim bands and wear overlays are SVG; bag sprites are 2× PNG. Die overlays are made per die category (`d2` to `d12`) and share the die body canvas (160 × 160 at 2×, centred), matching the table HUD's dice.
-
-## 23. Hero Fuse telegraph
-
-A lit Fuse ([core rules section 5.9](rules/core-rules.md#59-fuse-delayed-effects)) is drawn with its own set of files, in the caster's player colour, so it reads as a hero's promise rather than a monster's threat. The files are in `res://assets/ui/telegraphs/fuse/`, generated by `tools/art/gen_fuse.py`, with a mockup in `docs/art/mockups/fuse_telegraph.png` (top in colour, bottom in greyscale).
-
-| File | Use |
-|---|---|
-| `fuse_hex_outline`, `fuse_hex_fill` | Per-hex area preview on every hex the Fuse will affect (Set: on its hexes; Carried: around the caster; Clung: around its unit) |
-| `fuse_ring_under`, `fuse_ring_fill` | The countdown around the badge: a track and a braided cord fill for a radial `TextureProgressBar` that drains from full to empty over the Fuse, like the Bell bar; no numbers |
-| `fuse_spark` | The burning end of the cord, placed on the fill's leading edge |
-| `fuse_badge` | The badge in the ring; the caster's shape mark (`icons/player_mark_<mark>`) sits on it |
-| `fuse_socket_empty`, `fuse_socket_filled`, `fuse_gutter_spark` | Open sockets as notches on the ring's rim; a guttering spark on an empty charge socket in the last second |
-| `fuse_cord` | A Clung Fuse's short cord from the badge to its unit (stretch along x) |
-| `fuse_carried_ring` | A Carried Fuse's dashed ring at the caster's feet |
-
-- **Colour:** the files are white over an Ink keyline, and the board tints them with `modulate` set to the caster's player colour, so the white takes the colour and the Ink stays dark. Heroes the Fuse would hurt still get the Hostile red double outline (section 8), drawn on top.
-- **Pattern:** the outline is a braided cord (long dash, short dash) and the fill a scatter of small sparks, so a Fuse reads apart from the solid Aimed band, the Marked runes, the Hostile red double outline and Signal teal summons in greyscale and for colour-blind players. No new signal colour is used: the tints are the player ring colours, already checked against telegraph colours in section 4.5.
-- **Last second:** the hexes pulse as monster intents do, and `res://assets/sfx/fuse/fuse_hiss.wav` (a rising hiss with crackle, 1.0 s) plays, ending where the effect's own sound starts.
-- **Theme:** `res://assets/ui/theme/fuse_telegraph_theme.tres` is a Theme of type `FuseTelegraph`. Colours: `player_1` to `player_6`, `outline` (Ink), `spark` (Lamp) and `ally_hit` (Hostile red). Constants: `final_pulse_ms` and `socket_close_ms` (1000 each). Icons: every file above by its short name (`hex_outline`, `ring_fill` and so on) and `mark_1` to `mark_6`. Code reads them through `AssetLookup.fuse_icon(name)` and `AssetLookup.fuse_colour(slot)`, which give null and white when the theme is missing. A test checks that every piece resolves and that the tints match the table in section 4.5.

@@ -1,6 +1,6 @@
 class_name DiceBagArt
 extends Resource
-## The art lookup table for dice bags (docs/art-audio-guide.md section 22):
+## The art lookup table for dice bags (docs/art-audio-guide.md section 24):
 ## each dice group (DiceGroupData.id) maps to a bag style, and each style has
 ## a cloth colour, a cloth pattern and a brass tag glyph. The dice of a group
 ## carry the same colour as an edge band and the same glyph on one corner.

@@ -69,6 +69,8 @@ var routine_order: int = 0
 var last_routine_id: StringName = &""
 ## Live intent that belongs to the current step. -1 when the step has no intent.
 var routine_intent_uid: int = -1
+## The previous routine step increased the distance to the nearest hero.
+var retreated_last_step: bool = false
 
 # Heroes
 var hero: HeroState

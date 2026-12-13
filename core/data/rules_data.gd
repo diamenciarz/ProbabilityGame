@@ -167,6 +167,9 @@ extends Resource
 @export var attention_new_per_bell: int = 2
 ## Hostile intents one hero may have live at once.
 @export var attention_live: int = 3
+## At or below this percent of max HP, a monster closes to the nearest hero
+## instead of standing where a longer attack already hits.
+@export var close_hp_percent: int = 25
 
 
 func element(element_id: StringName) -> ElementData:

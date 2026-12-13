@@ -56,6 +56,13 @@ func begin_opening(m: Unit, phase: BossPhaseData) -> StringName:
 
 
 func execute(m: Unit, act: Battle.ActPlan) -> void:
+	var from_hex: Vector2i = m.hex
+	var tracking: bool = m.routine != null or act.routine_starting
+	_execute(m, act)
+	_note_retreat(m, from_hex, tracking)
+
+
+func _execute(m: Unit, act: Battle.ActPlan) -> void:
 	if act.routine_hold:
 		m.facing = act.facing
 		battle._raise_riposte(m, battle._spawning._active_guard(m, GuardData.Kind.RIPOSTE))
@@ -199,7 +206,7 @@ func _plan_quiet(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data: Inte
 func _plan_aimed(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data: IntentData, targets: Array[Unit], avoid: Array[Unit], opening: bool) -> void:
 	var reach: Dictionary[Vector2i, int] = _step_reach(m, step, targets, opening)
 	act.through_butter = _step_butter(m, step, targets, opening)
-	var forced: int = m.routine_facing if step.same_facing else -1
+	var forced: int = m.routine_facing if step.same_facing and not must_close(m) else -1
 	var pool: Array[Unit] = _target_pool(m, step, targets)
 	if step.same_target and pool.is_empty():
 		_as_wait(m, act, step, targets, opening)
@@ -578,7 +585,7 @@ func _step_reach(m: Unit, step: RoutineStepData, targets: Array[Unit], opening: 
 	if step.rooted or opening:
 		return _stay(m)
 	var reach: Reach = _move_reach(m, targets)
-	if step.same_facing:
+	if step.same_facing and not must_close(m):
 		return _along(m, m.routine_facing, reach).hexes
 	return reach.hexes
 
@@ -599,17 +606,68 @@ func _move_reach(m: Unit, targets: Array[Unit]) -> Reach:
 	var out: Reach = Reach.new()
 	var steps: int = 0 if intents._blocks_own_move(m) else m.move
 	out.hexes = battle.board.reachable(m, steps, true)
-	if battle.board.butter.is_empty() or steps <= 0 or targets.is_empty():
-		return out
-	var now_d: int = _nearest_dist(m.hex, targets)
-	var safe_hex: Vector2i = intents._toward(out.hexes, targets)
-	if _nearest_dist(safe_hex, targets) >= now_d:
-		var full: Dictionary[Vector2i, int] = battle.board.reachable(m, steps)
-		var bold_hex: Vector2i = intents._toward(full, targets)
-		if _nearest_dist(bold_hex, targets) < now_d:
-			out.hexes = full
-			out.butter = true
+	if not battle.board.butter.is_empty() and steps > 0 and not targets.is_empty():
+		var now_d: int = _nearest_dist(m.hex, targets)
+		var safe_hex: Vector2i = intents._toward(out.hexes, targets)
+		if _nearest_dist(safe_hex, targets) >= now_d:
+			var full: Dictionary[Vector2i, int] = battle.board.reachable(m, steps)
+			var bold_hex: Vector2i = intents._toward(full, targets)
+			if _nearest_dist(bold_hex, targets) < now_d:
+				out.hexes = full
+				out.butter = true
+	out.hexes = limit_hexes(m, out.hexes, targets)
 	return out
+
+
+## Closest hexes when the monster is at or below close_hp_percent, and no
+## hex farther from the nearest hero when the previous routine step retreated.
+func limit_hexes(m: Unit, hexes: Dictionary[Vector2i, int], targets: Array[Unit]) -> Dictionary[Vector2i, int]:
+	if targets.is_empty() or hexes.is_empty():
+		return hexes
+	var limited: Dictionary[Vector2i, int] = hexes
+	if must_close(m):
+		limited = _closest_hexes(limited, targets)
+	if m.retreated_last_step:
+		limited = _no_farther(m.hex, limited, targets)
+	if limited.is_empty():
+		var stay: Dictionary[Vector2i, int] = {}
+		stay[m.hex] = 0
+		return stay
+	return limited
+
+
+func must_close(m: Unit) -> bool:
+	return m.max_hp > 0 and m.hp * 100 <= battle.rules.close_hp_percent * m.max_hp
+
+
+func _closest_hexes(hexes: Dictionary[Vector2i, int], targets: Array[Unit]) -> Dictionary[Vector2i, int]:
+	var best: int = 1000000
+	for h: Vector2i in hexes:
+		best = mini(best, _nearest_dist(h, targets))
+	var out: Dictionary[Vector2i, int] = {}
+	for h: Vector2i in hexes:
+		if _nearest_dist(h, targets) == best:
+			out[h] = hexes[h]
+	return out
+
+
+func _no_farther(from: Vector2i, hexes: Dictionary[Vector2i, int], targets: Array[Unit]) -> Dictionary[Vector2i, int]:
+	var now: int = _nearest_dist(from, targets)
+	var out: Dictionary[Vector2i, int] = {}
+	for h: Vector2i in hexes:
+		if _nearest_dist(h, targets) <= now:
+			out[h] = hexes[h]
+	return out
+
+
+func _note_retreat(m: Unit, from_hex: Vector2i, tracking: bool) -> void:
+	if not tracking:
+		return
+	var targets: Array[Unit] = _active_heroes()
+	if targets.is_empty() or not m.on_board():
+		m.retreated_last_step = false
+		return
+	m.retreated_last_step = _nearest_dist(m.hex, targets) > _nearest_dist(from_hex, targets)
 
 
 func _along(m: Unit, face: int, reach: Reach) -> Reach:

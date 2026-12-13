@@ -129,6 +129,7 @@ static func _units(lines: PackedStringArray, battle: Battle) -> void:
 			_esc(String(u.routine.id) if u.routine != null else ""), u.routine_step, u.routine_waits,
 			u.routine_target_id, u.routine_facing, _hex(u.routine_centre), _yn(u.routine_has_centre),
 			u.routine_order, _esc(String(u.last_routine_id)), u.routine_intent_uid,
+			_yn(u.retreated_last_step),
 		]))
 		for key: String in _name_keys(u.statuses):
 			var inst: StatusInstance = _lookup(u.statuses, StringName(key)) as StatusInstance

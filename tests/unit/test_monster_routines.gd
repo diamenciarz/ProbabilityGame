@@ -518,3 +518,74 @@ func test_bot_policy_still_decides_against_a_routine() -> void:
 	_at(b, 0)
 	var cmds: Array[BattleCommand] = BotPolicy.new(b.rules).decide(b)
 	assert_false(cmds.is_empty())
+
+
+func _pair(data: IntentData) -> RoutineData:
+	var first: RoutineStepData = RoutineStepData.new()
+	first.intent = data
+	var second: RoutineStepData = RoutineStepData.new()
+	second.intent = data
+	var routine: RoutineData = RoutineData.new()
+	routine.id = &"test_routine"
+	routine.display_name = "Test"
+	routine.weight = 1
+	var steps: Array[RoutineStepData] = [first, second]
+	routine.steps = steps
+	return routine
+
+
+func test_a_quarter_hp_routine_closes_to_melee() -> void:
+	var line: IntentData = BF.intent([Vector2i(1, 0), Vector2i(2, 0)], 1)
+	var wounded: Battle = _fight()
+	wounded.board.place(wounded.heroes()[0], Vector2i(2, 0))
+	var low: EnemyData = BF.enemy(8, line, 1)
+	var routines: Array[RoutineData] = [_pair(line)]
+	low.routines = routines
+	var m: Unit = wounded.spawn_monster(low, Vector2i(0, 0))
+	m.hp = 2
+	_at(wounded, 0)
+	assert_eq(HexCoord.distance_v(m.hex, wounded.heroes()[0].hex), 1, "25% HP closes even though the line already hits")
+	var healthy: Battle = _fight()
+	healthy.board.place(healthy.heroes()[0], Vector2i(2, 0))
+	var high: EnemyData = BF.enemy(8, line, 1)
+	high.routines = routines
+	var standing: Unit = healthy.spawn_monster(high, Vector2i(0, 0))
+	standing.hp = 3
+	_at(healthy, 0)
+	assert_eq(standing.hex, Vector2i(0, 0), "above 25% HP it keeps the longer hit")
+
+
+func test_a_quarter_hp_monster_without_a_routine_closes_to_melee() -> void:
+	var line: IntentData = BF.intent([Vector2i(1, 0), Vector2i(2, 0)], 1)
+	var b: Battle = _fight()
+	b.board.place(b.heroes()[0], Vector2i(2, 0))
+	var m: Unit = b.spawn_monster(BF.enemy(8, line, 1), Vector2i(0, 0))
+	m.hp = 2
+	_at(b, 0)
+	assert_eq(HexCoord.distance_v(m.hex, b.heroes()[0].hex), 1)
+	var held: Battle = _fight()
+	held.board.place(held.heroes()[0], Vector2i(2, 0))
+	var far: Unit = held.spawn_monster(BF.enemy(8, line, 1), Vector2i(0, 0))
+	far.hp = 3
+	_at(held, 0)
+	assert_eq(far.hex, Vector2i(0, 0))
+
+
+func test_a_routine_does_not_retreat_on_two_bells_in_a_row() -> void:
+	var poke: IntentData = BF.intent([Vector2i(2, 0)], 1)
+	var b: Battle = _fight()
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(1, 0))
+	var data: EnemyData = BF.enemy(20, poke, 2)
+	var routines: Array[RoutineData] = [_pair(poke)]
+	data.routines = routines
+	var m: Unit = b.spawn_monster(data, Vector2i(0, 0))
+	var before: int = HexCoord.distance_v(m.hex, u.hex)
+	_at(b, 0)
+	var after: int = HexCoord.distance_v(m.hex, u.hex)
+	assert_gt(after, before, "the first step may step away to land a long hit")
+	assert_true(m.retreated_last_step)
+	b.board.place(u, Vector2i(0, 0))
+	var again: int = HexCoord.distance_v(m.hex, u.hex)
+	_at(b, 1)
+	assert_lte(HexCoord.distance_v(m.hex, u.hex), again, "the next step does not step away")

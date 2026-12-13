@@ -433,6 +433,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 				reach = full
 				through_butter = true
 	act.through_butter = through_butter
+	reach = battle._intents.runner.limit_hexes(m, reach, targets)
 	var main: IntentData = battle._spawning._active_intent(m)
 	var alt: IntentData = battle._spawning._active_alternate(m)
 	var data: IntentData = main

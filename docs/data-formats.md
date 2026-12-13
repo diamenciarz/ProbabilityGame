@@ -51,7 +51,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 - **Elements**: `elements`, `combos`, and `extra_statuses` (statuses not owned by an element).
 - **Scaling**: threat budget (`base_threat` × (`threat_base` + `threat_per_player` × N)), monster cap (`monster_cap_base` + `monster_cap_per_player` × N), elite HP (`elite_hp_base`, `elite_hp_per_player`), `wellsprings_by_players`, solo HP and Last Breath, start threat and Surfacing timing.
 - **Fathom**: maximum level and per-level threat, HP, reward and intent damage steps.
-- **Routines** (core rules 6.6): `routine_tell_seconds` (0.6, how long the tell pose is held; converted with `seconds_to_ticks`), `routine_wait_bells` (2, a routine ends after its next step has waited this many Bells in a row for the attention cap), `attention_new_per_bell` (2) and `attention_live` (3). The cap applies when a routine step chooses its target.
+- **Routines** (core rules 6.6): `routine_tell_seconds` (0.6, how long the tell pose is held; converted with `seconds_to_ticks`), `routine_wait_bells` (2, a routine ends after its next step has waited this many Bells in a row for the attention cap), `attention_new_per_bell` (2) and `attention_live` (3). The cap applies when a routine step chooses its target. `close_hp_percent` (25): at or below this share of max HP, a monster's step (routine or not) is to the closest reachable hex, even when a longer attack already hits. A routine step that increased the distance to the nearest hero is followed by a step that does not.
 
 Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `seconds_to_ticks(seconds)`.
 

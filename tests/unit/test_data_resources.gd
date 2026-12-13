@@ -38,6 +38,7 @@ func test_rules_hold_section_16_numbers() -> void:
 	assert_eq(r.routine_wait_bells, 2)
 	assert_eq(r.attention_new_per_bell, 2)
 	assert_eq(r.attention_live, 3)
+	assert_eq(r.close_hp_percent, 25)
 	assert_eq(r.tray_size, 6)
 	assert_eq(r.face_lifetime_seconds, 8.0)
 	assert_eq(r.elements.size(), 8)

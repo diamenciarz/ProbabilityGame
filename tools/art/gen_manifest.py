@@ -307,6 +307,38 @@ def story_rows() -> list[str]:
     return L
 
 
+def tabletop_rows() -> list[str]:
+    import gen_tabletop as tt
+    L = ["| `res://assets/ui/table/table_surface.png` | PNG | 1920 × 320 | top left | Tabletop HUD strip under the hand; seamless left to right (tile or stretch) |"]
+    for p in sorted((ROOT / "assets/ui/table").glob("dice_spot*.svg")):
+        grp = p.stem.removeprefix("dice_spot").lstrip("_")
+        what = f"Marked spot for the {grp.replace('_', ' ')} dice group" if grp else "Plain dice spot for a group without its own"
+        L.append(f"| `res://assets/ui/table/{p.name}` | SVG | {svg_size(p)} | centre | {what} |")
+    for die in tt.DICE:
+        L.append(f"| `res://assets/dice/{die}/{die}_frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The {die.replace('_', ' ')} rolling and landed |")
+        L.append(f"| `res://assets/dice/{die}/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Landed body; the face icon goes on top |")
+        for i in range(tt.TUMBLE_FRAMES):
+            L.append(f"| `res://assets/dice/{die}/tumble_{i}.png` | PNG, tumble frame {i} | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |")
+    for p in sorted((ROOT / "assets/dice/faces").glob("*.svg")):
+        L.append(f"| `res://assets/dice/faces/{p.name}` | SVG | {svg_size(p)} | centre, on the die centre | Face `{p.stem}` on a landed die and in the Tray |")
+    for p in sorted((ROOT / "assets/sfx/dice").glob("*.wav")):
+        mat, kind, v = p.stem.rsplit("_", 2)
+        ev = "Roll starts: the tumble" if kind == "tumble" else "Landed frame shows: the settle"
+        L.append(f"| `res://assets/sfx/dice/{p.name}` | WAV, {wav_len(p)} | - | - | {mat.capitalize()} die, variant {v}: {ev} |")
+    return L
+
+
+TABLETOP_SECTION = [
+    "", "## Tabletop HUD", "",
+    "The bottom of the HUD is a table seen from above (art guide section 21). `AssetLookup.table_surface()` gives the strip; "
+    "`AssetLookup.dice_spot(group_id)` gives a group's spot, or the plain spot. For a die, `die_frames(die_id)` plays `tumble` (0.5 s) and then `landed`; "
+    "`die_body` and `die_tumble(die_id, i)` give single frames. `face_id_for(face)` names a Tray face's icon and `die_face(face_id)` finds it "
+    "(an element without an icon falls back to `essence`). Dice sprites and faces are 2×: draw at `DIE_ART_SCALE` with the face centred on the die. "
+    "`dice_sound(die_id, kind, variant)` gives `tumble` or `land` for the die's material (`DIE_MATERIAL`), variant 1 to `DICE_SOUND_VARIANTS`, "
+    "falling back to `sfx/dice_roll.wav` or `dice_land.wav`. Every other lookup returns null for a missing file, and the HUD draws plain panels and writes the face.",
+]
+
+
 STORY_SECTION = [
     "", "## Story panels and class poses", "",
     "`AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: "
@@ -361,6 +393,7 @@ def main() -> None:
     L += night1_rows()
     L += night1_wiring_rows()
     L += story_rows()
+    L += tabletop_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
         stem = p.stem
         anchor = next((a for a in TEL_EVENT if stem.startswith(a)), None)
@@ -394,8 +427,9 @@ def main() -> None:
     L += ["", "Shape origins (pixel position of axial (0, 0) in the 2× file): " + "; ".join(
         f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. "
           "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. "
+          "`docs/art/mockups/tabletop.png` shows the table strip with two dice spots and landed dice, every die's tumble frames and every face icon. "
           "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + STORY_SECTION
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + STORY_SECTION + TABLETOP_SECTION
     (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
     print("manifest written")
 

@@ -112,7 +112,7 @@ def tumble(mat: str, seed: int) -> np.ndarray:
         if rng.random() < 0.35:
             place(buf, impact(mat, s * 0.4, rng, 0.12), at + rng.uniform(0.012, 0.025))
         at += gap * rng.uniform(0.85, 1.15)
-        gap *= rng.uniform(0.78, 0.88)
+        gap = max(gap * rng.uniform(0.78, 0.88), 0.022)
         s *= rng.uniform(0.72, 0.85)
         s = max(s, 0.18)
     if mat == "coin":

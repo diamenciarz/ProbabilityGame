@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19). There is no hand-painted or commissioned art yet.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, Dread telegraphs, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21). There is no hand-painted or commissioned art yet.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -190,7 +190,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 ## 9. Dice and cards
 
-- **Dice:** painted bodies with crisp SVG face icons, shown top-down in 2.5D. Faces show icons: Pips (numbers), Essence (element icon in its signature colour), Motion (arrow), Ward (shield), Star (star), Blank (empty) and Crack (crack line in Hostile red). A roll tumbles for about 0.4 s, then the result snaps and pops into the Tray.
+- **Dice:** painted bodies with crisp SVG face icons, shown top-down in 2.5D on the tabletop HUD (section 21). Every body has the same dark enamel window in its centre, and the face icon sits in it, upright, so a face reads the same on any die. Faces: Pips (Bone pips in the usual die layouts), Essence (element icon in its signature colour on a faint halo of it), Motion (teal arrow), Ward (steel shield), Star (gold star), Crack (one pip split by a red crack line, since a Crack counts as Pips 1; [timing](design/timing.md) section 6) and Blank (a faint dashed ring; only the Brass d6 has one, and timing section 6 turns it into Motion). A roll tumbles for 0.5 s (four frames at 8 fps), then the landed die shows its face and the face pops into the Tray.
 - **Die types:** each has its own material and outline so it reads at a glance:
 
 | Die | Material | Outline |
@@ -220,7 +220,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 | Family | Character |
 |---|---|
-| Dice | Clatter on brass, one timbre per material (iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin); rising tick when a dice group or hand slot recharges |
+| Dice | Clatter on the wooden table, one timbre per material (iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin), three variants each of a 0.5 s tumble and a landing (section 21); rising tick when a dice group or hand slot recharges |
 | Faces | Star: bright chime. Crack: glass snap and a low thud for Backlash |
 | Cards | Paper flick for Arts, wax seal stamp for Rites, leather snap and brass latch for Calls |
 | City | Steam hiss, gear clicks, boiler pressure, distant whistles, canal lapping |
@@ -448,3 +448,20 @@ Monsters fight in routines ([core rules section 6.6](rules/core-rules.md#66-rout
 
 - Routines add no new signal colour: pips, badges and arcs use Bone, Ink and the existing anchor colours, so the colour check in section 4.4 still holds.
 - The Codex draws each routine the player has seen as a strip of small hex diagrams, one per step, with the tell's pose and a play button for its sound ([Codex](ui/codex.md#enemies-and-telegraphs)).
+
+## 21. Tabletop HUD: table, dice and dice sounds
+
+The bottom of the fight HUD is a workbench seen from above: the hand lies on it and each dice group rolls in its own marked spot beside the cards (layout and behaviour: `docs/design/ui-table.md`). All files are found through `AssetLookup`; the [asset manifest](art/asset-manifest.md#tabletop-hud) lists them. Preview: `docs/art/mockups/tabletop.png`.
+
+| Need | Files | Rules |
+|---|---|---|
+| Table | `res://assets/ui/table/table_surface.png`, 1920 × 320 at 1× | Worn dark walnut planks with brass straps every 480 px, a riveted brass rail along the top edge where the board ends, and faint chalk circles, cup rings and wax drips. Quiet and dark so cards and dice read on it. Seamless left to right: tile it (texture repeat) past 1920 px or stretch it. |
+| Dice-group spot | `res://assets/ui/table/dice_spot_<group id>.svg`, 240 × 240 at 1×; `dice_spot.svg` without a sigil | A dark green baize well in a riveted brass ring with a faint chalk circle, and a brass tag at the bottom engraved with the group's sigil (Firebox flame, Pantry jar, Cellar cheese wheel, Carillon bell, Wick candle, Ledger book, Seal wax seal, Sluice gate, Flock crook and lamb, Undertow spiral, Satchel bag). Holds up to four dice at 80 px. The group's name and key prompt are UI labels, not art. |
+| Die body | `res://assets/dice/<die id>/landed.png`, `tumble_0.png` to `tumble_3.png`, and `<die id>_frames.tres` (`tumble`: 4 frames, 8 fps, once; `landed`: 1 frame), 160 × 160 at 2× | The material and outline of the section 9 table, painted with the sprite paint filter. The die's centre is the canvas centre in every frame. Tumble frames turn and foreshorten the body, lift it off a smaller shadow and blur its window, so no face can be read mid-roll. The landed frame is flat with a soft shadow down and right. |
+| Face | `res://assets/dice/faces/<face id>.svg`, 80 × 80 at 2× | `pips_1` to `pips_9`, `essence` (unattuned), `essence_<element>`, `motion`, `ward`, `star`, `crack`, `blank`. Crisp SVG with an Ink keyline, drawn centred on the die and upright after it lands. Each face differs in shape, not only colour, so it reads in greyscale. |
+| Dice sounds | `res://assets/sfx/dice/<material>_tumble_<1-3>.wav` (0.6 s), `<material>_land_<1-3>.wav` (0.35 s) | Materials: `iron` (Cog d4), `brass` (Brass d6), `copper` (Copper d8), `bone` (Witchbone d10), `moonstone` (Moon d12), `coin` (Bent Coin d2). The tumble is a run of bounces on wood that get quicker and softer over 0.5 s (the coin also spins down); the landing is one firm knock, a tiny rattle and the material ringing out, played as the landed frame shows. Pick a variant at random per die; several dice landing together share a short stagger (about 30 ms) so they rattle rather than stack. Generated by `tools/art/gen_dice_sfx.py`. |
+
+- **Scale:** dice and faces are authored at 2×; draw them at `AssetLookup.DIE_ART_SCALE` (0.5), so a die is 80 px on the HUD and its window 33 px across. The table and spots are 1×.
+- **A roll:** play `die_frames` `tumble` (0.5 s) while the die hops across its spot, with the material's tumble sound; then show `landed`, put the face icon on top, play the landing sound, and pop the face into the Tray.
+- **Fallbacks:** `AssetLookup.table_surface`, `dice_spot`, `die_body`, `die_tumble`, `die_frames` and `die_face` return null for a missing file, and the HUD draws its plain panels and writes the face as text. A group without its own spot gets `dice_spot.svg`; an Essence of an element without an icon gets `essence.svg`; a die without a material, or a missing sound, plays the generic `dice_roll` or `dice_land`.
+- **Sources:** `tools/art/gen_tabletop.py` (table, spots, dice, faces; `--finish` makes the table seamless, `--tres` writes the SpriteFrames), `gen_tabletop_preview.py` (the preview) and `gen_dice_sfx.py` (sounds). Tests: `tests/unit/test_tabletop_art.gd` checks that every dice group has its own spot, every die type has its body, frames and sounds, every face in the dice data has an icon, and that missing files fall back.

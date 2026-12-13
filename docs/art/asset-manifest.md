@@ -658,6 +658,114 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sprites/classes/stoker/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the stoker: class select and the intro bridge panel |
 | `res://assets/sprites/classes/the_half_drowned/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the the half drowned: class select and the intro bridge panel |
 | `res://assets/sprites/classes/underwriter/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the underwriter: class select and the intro bridge panel |
+| `res://assets/ui/table/table_surface.png` | PNG | 1920 × 320 | top left | Tabletop HUD strip under the hand; seamless left to right (tile or stretch) |
+| `res://assets/ui/table/dice_spot.svg` | SVG | 240 × 240 | centre | Plain dice spot for a group without its own |
+| `res://assets/ui/table/dice_spot_carillon.svg` | SVG | 240 × 240 | centre | Marked spot for the carillon dice group |
+| `res://assets/ui/table/dice_spot_cellar.svg` | SVG | 240 × 240 | centre | Marked spot for the cellar dice group |
+| `res://assets/ui/table/dice_spot_firebox.svg` | SVG | 240 × 240 | centre | Marked spot for the firebox dice group |
+| `res://assets/ui/table/dice_spot_flock.svg` | SVG | 240 × 240 | centre | Marked spot for the flock dice group |
+| `res://assets/ui/table/dice_spot_ledger.svg` | SVG | 240 × 240 | centre | Marked spot for the ledger dice group |
+| `res://assets/ui/table/dice_spot_pantry.svg` | SVG | 240 × 240 | centre | Marked spot for the pantry dice group |
+| `res://assets/ui/table/dice_spot_satchel_starter.svg` | SVG | 240 × 240 | centre | Marked spot for the satchel starter dice group |
+| `res://assets/ui/table/dice_spot_seal.svg` | SVG | 240 × 240 | centre | Marked spot for the seal dice group |
+| `res://assets/ui/table/dice_spot_sluice.svg` | SVG | 240 × 240 | centre | Marked spot for the sluice dice group |
+| `res://assets/ui/table/dice_spot_undertow.svg` | SVG | 240 × 240 | centre | Marked spot for the undertow dice group |
+| `res://assets/ui/table/dice_spot_wick.svg` | SVG | 240 × 240 | centre | Marked spot for the wick dice group |
+| `res://assets/dice/cog_d4/cog_d4_frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The cog d4 rolling and landed |
+| `res://assets/dice/cog_d4/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Landed body; the face icon goes on top |
+| `res://assets/dice/cog_d4/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/cog_d4/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/cog_d4/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/cog_d4/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/brass_d6/brass_d6_frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The brass d6 rolling and landed |
+| `res://assets/dice/brass_d6/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Landed body; the face icon goes on top |
+| `res://assets/dice/brass_d6/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/brass_d6/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/brass_d6/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/brass_d6/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/copper_d8/copper_d8_frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The copper d8 rolling and landed |
+| `res://assets/dice/copper_d8/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Landed body; the face icon goes on top |
+| `res://assets/dice/copper_d8/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/copper_d8/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/copper_d8/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/copper_d8/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/witchbone_d10/witchbone_d10_frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The witchbone d10 rolling and landed |
+| `res://assets/dice/witchbone_d10/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Landed body; the face icon goes on top |
+| `res://assets/dice/witchbone_d10/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/witchbone_d10/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/witchbone_d10/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/witchbone_d10/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/moon_d12/moon_d12_frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The moon d12 rolling and landed |
+| `res://assets/dice/moon_d12/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Landed body; the face icon goes on top |
+| `res://assets/dice/moon_d12/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/moon_d12/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/moon_d12/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/moon_d12/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/bent_coin_d2/bent_coin_d2_frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The bent coin d2 rolling and landed |
+| `res://assets/dice/bent_coin_d2/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Landed body; the face icon goes on top |
+| `res://assets/dice/bent_coin_d2/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/bent_coin_d2/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/bent_coin_d2/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/bent_coin_d2/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/dice/faces/blank.svg` | SVG | 80 × 80 | centre, on the die centre | Face `blank` on a landed die and in the Tray |
+| `res://assets/dice/faces/crack.svg` | SVG | 80 × 80 | centre, on the die centre | Face `crack` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence_brine.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_brine` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence_cheese.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_cheese` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence_ferment.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_ferment` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence_gaslight.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_gaslight` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence_ink.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_ink` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence_milk.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_milk` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence_rust.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_rust` on a landed die and in the Tray |
+| `res://assets/dice/faces/essence_steam.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_steam` on a landed die and in the Tray |
+| `res://assets/dice/faces/motion.svg` | SVG | 80 × 80 | centre, on the die centre | Face `motion` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_1.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_1` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_2.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_2` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_3.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_3` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_4.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_4` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_5.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_5` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_6.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_6` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_7.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_7` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_8.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_8` on a landed die and in the Tray |
+| `res://assets/dice/faces/pips_9.svg` | SVG | 80 × 80 | centre, on the die centre | Face `pips_9` on a landed die and in the Tray |
+| `res://assets/dice/faces/star.svg` | SVG | 80 × 80 | centre, on the die centre | Face `star` on a landed die and in the Tray |
+| `res://assets/dice/faces/ward.svg` | SVG | 80 × 80 | centre, on the die centre | Face `ward` on a landed die and in the Tray |
+| `res://assets/sfx/dice/bone_land_1.wav` | WAV, 0.35 s | - | - | Bone die, variant 1: Landed frame shows: the settle |
+| `res://assets/sfx/dice/bone_land_2.wav` | WAV, 0.35 s | - | - | Bone die, variant 2: Landed frame shows: the settle |
+| `res://assets/sfx/dice/bone_land_3.wav` | WAV, 0.35 s | - | - | Bone die, variant 3: Landed frame shows: the settle |
+| `res://assets/sfx/dice/bone_tumble_1.wav` | WAV, 0.62 s | - | - | Bone die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/bone_tumble_2.wav` | WAV, 0.62 s | - | - | Bone die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/bone_tumble_3.wav` | WAV, 0.62 s | - | - | Bone die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/brass_land_1.wav` | WAV, 0.35 s | - | - | Brass die, variant 1: Landed frame shows: the settle |
+| `res://assets/sfx/dice/brass_land_2.wav` | WAV, 0.35 s | - | - | Brass die, variant 2: Landed frame shows: the settle |
+| `res://assets/sfx/dice/brass_land_3.wav` | WAV, 0.35 s | - | - | Brass die, variant 3: Landed frame shows: the settle |
+| `res://assets/sfx/dice/brass_tumble_1.wav` | WAV, 0.62 s | - | - | Brass die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/brass_tumble_2.wav` | WAV, 0.62 s | - | - | Brass die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/brass_tumble_3.wav` | WAV, 0.62 s | - | - | Brass die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/coin_land_1.wav` | WAV, 0.35 s | - | - | Coin die, variant 1: Landed frame shows: the settle |
+| `res://assets/sfx/dice/coin_land_2.wav` | WAV, 0.35 s | - | - | Coin die, variant 2: Landed frame shows: the settle |
+| `res://assets/sfx/dice/coin_land_3.wav` | WAV, 0.35 s | - | - | Coin die, variant 3: Landed frame shows: the settle |
+| `res://assets/sfx/dice/coin_tumble_1.wav` | WAV, 0.62 s | - | - | Coin die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/coin_tumble_2.wav` | WAV, 0.62 s | - | - | Coin die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/coin_tumble_3.wav` | WAV, 0.62 s | - | - | Coin die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/copper_land_1.wav` | WAV, 0.35 s | - | - | Copper die, variant 1: Landed frame shows: the settle |
+| `res://assets/sfx/dice/copper_land_2.wav` | WAV, 0.35 s | - | - | Copper die, variant 2: Landed frame shows: the settle |
+| `res://assets/sfx/dice/copper_land_3.wav` | WAV, 0.35 s | - | - | Copper die, variant 3: Landed frame shows: the settle |
+| `res://assets/sfx/dice/copper_tumble_1.wav` | WAV, 0.62 s | - | - | Copper die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/copper_tumble_2.wav` | WAV, 0.62 s | - | - | Copper die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/copper_tumble_3.wav` | WAV, 0.62 s | - | - | Copper die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/iron_land_1.wav` | WAV, 0.35 s | - | - | Iron die, variant 1: Landed frame shows: the settle |
+| `res://assets/sfx/dice/iron_land_2.wav` | WAV, 0.35 s | - | - | Iron die, variant 2: Landed frame shows: the settle |
+| `res://assets/sfx/dice/iron_land_3.wav` | WAV, 0.35 s | - | - | Iron die, variant 3: Landed frame shows: the settle |
+| `res://assets/sfx/dice/iron_tumble_1.wav` | WAV, 0.62 s | - | - | Iron die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/iron_tumble_2.wav` | WAV, 0.62 s | - | - | Iron die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/iron_tumble_3.wav` | WAV, 0.62 s | - | - | Iron die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/moonstone_land_1.wav` | WAV, 0.35 s | - | - | Moonstone die, variant 1: Landed frame shows: the settle |
+| `res://assets/sfx/dice/moonstone_land_2.wav` | WAV, 0.35 s | - | - | Moonstone die, variant 2: Landed frame shows: the settle |
+| `res://assets/sfx/dice/moonstone_land_3.wav` | WAV, 0.35 s | - | - | Moonstone die, variant 3: Landed frame shows: the settle |
+| `res://assets/sfx/dice/moonstone_tumble_1.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/moonstone_tumble_2.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/moonstone_tumble_3.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 3: Roll starts: the tumble |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
@@ -752,7 +860,7 @@ Shape origins (pixel position of axial (0, 0) in the 2× file): `line3` (136, 15
 
 ## Preview
 
-`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
+`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/tabletop.png` shows the table strip with two dice spots and landed dice, every die's tumble frames and every face icon. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
 
 ## Fight screen wiring
 
@@ -857,3 +965,7 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 ## Story panels and class poses
 
 `AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: `STORY_SEQUENCES` maps `night1_intro` to panels 1 to 5, `night1_approach` to panel 6 and `night1_outro` to panels 7 to 9. A missing file gives null and the story screen shows the picture's description instead. `AssetLookup.class_pose(class_id)` finds a class's pose. On the bridge panel (`night1/panel_05`) the screen stands each party member's pose at `AssetLookup.BRIDGE_SLOTS` (feet points in panel pixels) at `BRIDGE_POSE_SCALE`, with a smaller party in the middle slots; a class without a pose is left off.
+
+## Tabletop HUD
+
+The bottom of the HUD is a table seen from above (art guide section 21). `AssetLookup.table_surface()` gives the strip; `AssetLookup.dice_spot(group_id)` gives a group's spot, or the plain spot. For a die, `die_frames(die_id)` plays `tumble` (0.5 s) and then `landed`; `die_body` and `die_tumble(die_id, i)` give single frames. `face_id_for(face)` names a Tray face's icon and `die_face(face_id)` finds it (an element without an icon falls back to `essence`). Dice sprites and faces are 2×: draw at `DIE_ART_SCALE` with the face centred on the die. `dice_sound(die_id, kind, variant)` gives `tumble` or `land` for the die's material (`DIE_MATERIAL`), variant 1 to `DICE_SOUND_VARIANTS`, falling back to `sfx/dice_roll.wav` or `dice_land.wav`. Every other lookup returns null for a missing file, and the HUD draws plain panels and writes the face.

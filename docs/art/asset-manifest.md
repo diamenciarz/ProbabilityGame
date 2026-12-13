@@ -857,3 +857,49 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 ## Story panels and class poses
 
 `AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: `STORY_SEQUENCES` maps `night1_intro` to panels 1 to 5, `night1_approach` to panel 6 and `night1_outro` to panels 7 to 9. A missing file gives null and the story screen shows the picture's description instead. `AssetLookup.class_pose(class_id)` finds a class's pose. On the bridge panel (`night1/panel_05`) the screen stands each party member's pose at `AssetLookup.BRIDGE_SLOTS` (feet points in panel pixels) at `BRIDGE_POSE_SCALE`, with a smaller party in the middle slots; a class without a pose is left off.
+
+## Dice bags
+
+`data/art/dice_bag_art.tres` (`DiceBagArt`, `ui/fight/dice_bag_art.gd`) maps each dice group id (`DiceGroupData.id`) to a bag style and names every file below; `DiceBagArt.style_for_index()` gives a bag's style from its style index, `DiceBagArt.belt_styles()` gives the styles for one belt with no style twice (up to eight), and `DiceBagArt.key_for_slot()` gives the key (1 to 6) of a bag by belt position. Files are found through `AssetLookup.find`, so a missing file gives null and the caller draws a shape in `DiceBagArt.colour()`. Die overlays are keyed by die category (`d2` to `d12`, as the table HUD's dice folders), use the die body canvas (160 × 160 at 2×, die centre = canvas centre) and draw over the body in this order: rim band, wear, then the face icon and the glyph at `DiceBagArt.glyph_rect()`. Key numbers are separate overlays because they follow belt order: draw `bag_key_<n>.svg` over the bag icon or sprite (same 128 × 128 geometry, scaled with it) and `tag_key_<n>.svg` over `tag.svg`; bags after the sixth have none, and dice never show a key. See the [art and audio guide](../art-audio-guide.md#21-dice-bags) for the palette.
+
+| Style | Groups | Files |
+|---|---|---|
+| Soot (`soot`, `#353435`, checks, key) | `satchel_starter` | `res://assets/dice/bags/soot/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Russet (`russet`, `#8D4A10`, stripes, rook) | `firebox`, `flock` | `res://assets/dice/bags/russet/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Ochre (`ochre`, `#B6710E`, chevrons, crescent) | `wick` | `res://assets/dice/bags/ochre/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Mustard (`mustard`, `#B1AA50`, dots, trefoil) | `pantry` | `res://assets/dice/bags/mustard/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Moss (`moss`, `#57845B`, waves, fish) | `sluice`, `undertow` | `res://assets/dice/bags/moss/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Woad (`woad`, `#639AB8`, diamonds, bell) | `carillon` | `res://assets/dice/bags/woad/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Prussian (`prussian`, `#0A4E79`, crosshatch, anchor) | `seal`, `ledger` | `res://assets/dice/bags/prussian/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Mulberry (`mulberry`, `#835E7B`, scales, crown) | `cellar` | `res://assets/dice/bags/mulberry/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/dice/wear/bag_battered.svg` | SVG overlay | 128 × 128 | centre | Wear `battered` over the bag icon or sprite |
+| `res://assets/dice/wear/bag_used.svg` | SVG overlay | 128 × 128 | centre | Wear `used` over the bag icon or sprite |
+| `res://assets/dice/wear/d10_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d10 die body |
+| `res://assets/dice/wear/d10_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d10 die body |
+| `res://assets/dice/wear/d12_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d12 die body |
+| `res://assets/dice/wear/d12_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d12 die body |
+| `res://assets/dice/wear/d2_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d2 die body |
+| `res://assets/dice/wear/d2_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d2 die body |
+| `res://assets/dice/wear/d4_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d4 die body |
+| `res://assets/dice/wear/d4_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d4 die body |
+| `res://assets/dice/wear/d6_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d6 die body |
+| `res://assets/dice/wear/d6_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d6 die body |
+| `res://assets/dice/wear/d8_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d8 die body |
+| `res://assets/dice/wear/d8_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d8 die body |
+| `res://assets/dice/keys/bag_key_1.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 1: key number 1 on the tag plate |
+| `res://assets/dice/keys/bag_key_2.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 2: key number 2 on the tag plate |
+| `res://assets/dice/keys/bag_key_3.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 3: key number 3 on the tag plate |
+| `res://assets/dice/keys/bag_key_4.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 4: key number 4 on the tag plate |
+| `res://assets/dice/keys/bag_key_5.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 5: key number 5 on the tag plate |
+| `res://assets/dice/keys/bag_key_6.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 6: key number 6 on the tag plate |
+| `res://assets/dice/keys/tag_key_1.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 1: key number 1 on the tag plate |
+| `res://assets/dice/keys/tag_key_2.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 2: key number 2 on the tag plate |
+| `res://assets/dice/keys/tag_key_3.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 3: key number 3 on the tag plate |
+| `res://assets/dice/keys/tag_key_4.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 4: key number 4 on the tag plate |
+| `res://assets/dice/keys/tag_key_5.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 5: key number 5 on the tag plate |
+| `res://assets/dice/keys/tag_key_6.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 6: key number 6 on the tag plate |
+| `res://assets/dice/marks/weight_plug.svg` | SVG | 24 × 24 | centre | Weighted die: small brass plug on the heavy face |
+| `res://docs/art/dice_bag_check.png` | PNG | - | - | Check sheet: every group as normal, grayscale and colour-blind simulations (`tools/art/check_dice_bags.py`) |

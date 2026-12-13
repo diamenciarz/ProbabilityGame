@@ -449,3 +449,64 @@ Monsters fight in routines ([core rules section 6.6](rules/core-rules.md#66-rout
 
 - Routines add no new signal colour: pips, badges and arcs use Bone, Ink and the existing anchor colours, so the colour check in section 4.4 still holds.
 - The Codex draws each routine the player has seen as a strip of small hex diagrams, one per step, with the tell's pose and a play button for its sound ([Codex](ui/codex.md#enemies-and-telegraphs)).
+
+## 21. Dice bags
+
+Each bag is a cloth pouch on the hero's belt, one to three dice each, with no limit on how many a hero carries. A bag and its dice must be traceable to each other at a glance, so every group carries three cues at once: a **colour**, a **cloth pattern** and a **glyph** stamped on a brass tag. Any one cue is enough to tell two of the eight styles apart, so the set still reads in grayscale and for colour-blind players. Bags 1 to 6 on the belt, in order, answer keys 1 to 6, and the tag shows that number small on a plate under the glyph.
+
+### 21.1 Bag styles
+
+The colours are the Okabe-Ito colour-blind-safe hues, darkened and desaturated into dyed canvas and leather tones for the brass and canal look. Patterns are drawn in a lighter tone on dark dyes and a darker tone on light ones, so they show in grayscale.
+
+| Style (index) | Cloth | Hex | Okabe-Ito source | Pattern | Glyph | Dice groups |
+|---|---|---|---|---|---|---|
+| Soot (0) | Charcoal | `#353435` | black | Checks | Key | Starter bag (`satchel_starter`) |
+| Russet (1) | Tanned brown | `#8D4A10` | vermillion | Stripes | Rook | Firebox (Stoker), Flock (Scrap Shepherd) |
+| Ochre (2) | Ochre | `#B6710E` | orange | Chevrons | Crescent | Wick (Lamplighter) |
+| Mustard (3) | Mustard | `#B1AA50` | yellow | Dots | Trefoil | Pantry (Kitchen Witch) |
+| Moss (4) | Sage green | `#57845B` | bluish green | Waves | Fish | Sluice (Lockkeeper), Undertow (Half-Drowned) |
+| Woad (5) | Faded blue | `#639AB8` | sky blue | Diamonds | Bell | Carillon (Bellringer) |
+| Prussian (6) | Deep blue | `#0A4E79` | blue | Crosshatch | Anchor | Seal (Notary), Ledger (Underwriter) |
+| Mulberry (7) | Dusty purple | `#835E7B` | reddish purple | Scales | Crown | Cellar (Affineur) |
+
+- The table lives in `data/art/dice_bag_art.tres`. A bag's style index (`BagData.style`) picks a row in the order above, so the starter bag is Soot and a hero's first eight bags can all differ. Class dice groups are keyed by group id; the starter classes (Stoker, Kitchen Witch) and the starter bag all differ. When one belt would show a style twice, `DiceBagArt.belt_styles()` moves the later bag to the next free style.
+- With more than eight bags, styles repeat from the top of the table; belt order and the key numbers on bags 1 to 6 still tell them apart.
+- Two heroes can carry the same style; their dice and bags are already told apart by the owner's player ring (section 4.5).
+- Glyphs avoid the element icons, the player ring marks and the die face icons.
+
+### 21.2 Colour check
+
+Checked with the same method as section 4.4 (`tools/art/check_dice_bags.py`, which also renders `docs/art/dice_bag_check.png`: all eight styles, with key numbers 1 to 6 in belt order, as normal, grayscale, deuteranopia, protanopia and tritanopia):
+
+- Bag to bag: smallest ΔE **12.8** under any simulation (Prussian and Mulberry, protanopia), at least **16.5** with normal vision.
+- Grayscale: lightness J′ runs Soot 24, Prussian 32, Russet 42, Mulberry 48, Moss 53, Ochre 58, Woad 63, Mustard 71; the smallest gap is **5.0** (Ochre and Woad), so in grayscale the pattern and glyph do most of the work.
+- Bag to signal colours (elements, telegraphs, rings): smallest ΔE **5.9** (Ochre and Aimed orange, protanopia); others near are Russet and Ferment (6.0, deuteranopia) and Woad and the Steel blue ring (6.7, tritanopia). Bag colours are muted cloth and edge bands and never fill a hex, an effect or a ring, and signal colours never appear on bags, so the two sets do not share a surface.
+
+Repeat the check whenever a bag colour or a signal colour changes.
+
+### 21.3 Dice of a bag
+
+- **Rim band:** each die carries its bag's colour as a band on its rim (Ink, Bone, then the dye, so it reads on iron, brass, copper, bone and moonstone). Faces, pips and numbers keep their own colours, so they stay readable.
+- **Corner glyph:** the bag's glyph, small, in the dye with a Bone and Ink keyline, sits between the face window and the rim, upper left where the shape allows (`DiceBagArt.glyph_rect()` per die category).
+- **No key number** on dice: the key belongs to the bag, and a die's face shows only its value.
+- **Re-faced dice** just show their real face values; there is no extra mark.
+- **Weighted dice** show a small brass weight plug (`assets/dice/marks/weight_plug.svg`, 12 px at 1×) in a corner of the heavy face, outside the numbers.
+
+### 21.4 Key numbers
+
+- The key number (1 to 6) is stamped like the glyph, in Atkinson Hyperlegible Bold, on a recessed plate at the foot of the tag: about 6 px tall on a 64 px bag icon, 12 px on the bag sprite at 1×.
+- It is an overlay (`assets/dice/keys/`), not part of the bag art, because it follows belt order: reordering bags moves the numbers, not the styles. Bags after the sixth show an empty plate.
+
+### 21.5 Wear
+
+Bags and dice have three wear levels. Wear is an overlay drawn over the bag or die body; it stays in the outer band of the shape and never covers the pattern's centre, the tag glyph, the corner glyph or the face.
+
+| Level | Bag | Die |
+|---|---|---|
+| New | No overlay | No overlay; pips at full opacity |
+| Used | Light scuffs on the outline, a few frayed threads on the ruffle, faint grime at the bottom | A few nicks on the rim; pips at 90% opacity |
+| Battered | More scuffs, a darned patch (stitches only, the pattern shows through), loose threads on the bottom seam, scratches on the tag rim, more grime | More nicks, a chipped corner at the lower right, grime along the rim; pips at 80% opacity |
+
+### 21.6 Files
+
+All bag and wear art is generated by `tools/art/gen_dice_bags.py` (bag sprites rendered by `render_batch.js`); the files and their sizes are listed in the [asset manifest](art/asset-manifest.md#dice-bags). Bag icons, tags, key numbers, glyphs, rim bands and wear overlays are SVG; bag sprites are 2× PNG. Die overlays are made per die category (`d2` to `d12`) and share the die body canvas (160 × 160 at 2×, centred), matching the table HUD's dice.

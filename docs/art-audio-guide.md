@@ -190,7 +190,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 ## 9. Dice and cards
 
-- **Dice:** painted bodies with crisp SVG face icons, shown top-down in 2.5D. Faces show icons: Pips (numbers), Essence (element icon in its signature colour), Motion (arrow), Ward (shield), Star (star), Blank (empty) and Crack (crack line in Hostile red). A roll tumbles for about 0.4 s, then the result snaps and pops into the Tray.
+- **Dice:** painted bodies with crisp SVG face icons, shown flat on the table HUD, seen from above ([the table HUD](design/ui-table.md)). Faces show icons: Pips (numbers), Essence (element icon in its signature colour), Motion (arrow), Ward (shield), Star (star), Blank (empty) and Crack (crack line in Hostile red). A roll tumbles for `tumble_seconds` (0.5 s in `data/ui/table_hud.tres`). The face is readable the moment the tumble ends, with no settle wobble. The rolled faces also go into the Tray.
 - **Die types:** each has its own material and outline so it reads at a glance:
 
 | Die | Material | Outline |
@@ -318,7 +318,8 @@ HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/ico
 | Answer lock | `cooldown_answer_mark.svg` | A notch on the ring shows the slot is locked for half the card's cooldown. |
 | Drawing | `draw_pop_burst.svg`, `hand_slot_ready_outline.svg` | When the slot unlocks it draws at once: a burst behind the slot, the card pops from 0.85× to 1.08× and settles, a ready outline flashes and the ready click plays. |
 | Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
-| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg` | Name, dice, a timer bar that fills, "READY" text and a lit outline when ready, and the key prompt. |
+| Table | `table_surface.svg` | Flat plank under the hand and the dice trays. A missing file is a drawn plank. See [the table HUD](design/ui-table.md). |
+| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg`, `dice/<category>/<face>.svg` | One tray per group beside the cards: name, dice seen from above, a timer bar, "READY" and the key (1, then 2). Face files are per die category (`d2`, `d4`, `d6`, `d8`, `d10`, `d12`) and face (`1`–`6`, `essence`, `motion`, `ward`, `star`, `blank`, `crack`). A missing face is a drawn shape with the value on it. |
 | Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
 | Bell bar | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. The ring is full when the Bell rings and drains until the next Bell. No count and no time ([fight HUD](ui/hud.md)). It sits apart from the player's own clocks. |
 | Gloam clapper | `gloam_clapper_icon.svg`, `gloam_clapper_icon_clapper.svg`, `sprites/enemies/old_gloam/clapper.png` | A 48 px icon beside the Bell bar, and a clapper layer on Old Gloam (pivot top centre, 0° straight down, rims at −35° and +35°). Same pendulum swing. The icon shows only while Old Gloam is alive and off the screen. A missing file is drawn as a shape. |

@@ -1,0 +1,145 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/dot_soft.svg" id="tx_dot_soft"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/ring.svg" id="tx_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/spark.svg" id="tx_spark"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/puff.svg" id="tx_puff"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/hex_glow.svg" id="tx_hex_glow"]
+
+[sub_resource type="Animation" id="anim_1"]
+resource_name = "reveal"
+length = 0.84
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flash:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.62),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.2, 0.2), Vector2(4.8, 4.8), Vector2(6, 6)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Flash:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.62),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(0.3333, 0.3333, 0.3647, 0), Color(0.3333, 0.3333, 0.3647, 0.55), Color(0.3333, 0.3333, 0.3647, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Ring:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.2, 0.2), Vector2(1.12, 1.12)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Ring:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.3333, 0.3333, 0.3647, 0.72), Color(0.3333, 0.3333, 0.3647, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_2"]
+_data = {
+&"reveal": SubResource("anim_1")
+}
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.902, 0.8784, 0.8235, 1, 0.5608, 0.5373, 0.4863, 1, 0.149, 0.149, 0.1686, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_5"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.149, 0.149, 0.1686, 0.7, 0.2275, 0.2275, 0.251, 0)
+
+[sub_resource type="Curve" id="curve_6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="BagRevealHexed" type="Node2D"]
+
+[node name="Flash" type="Sprite2D" parent="."]
+texture = ExtResource("tx_dot_soft")
+modulate = Color(0.3333, 0.3333, 0.3647, 0)
+scale = Vector2(0.2, 0.2)
+z_index = -1
+
+[node name="Ring" type="Sprite2D" parent="."]
+texture = ExtResource("tx_ring")
+modulate = Color(0.3333, 0.3333, 0.3647, 0.9)
+scale = Vector2(0.2, 0.2)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib_2")
+}
+autoplay = &"reveal"
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 14
+lifetime = 0.45
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_spark")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 380)
+initial_velocity_min = 160
+initial_velocity_max = 280
+scale_amount_min = 0.25
+scale_amount_max = 0.45
+color_ramp = SubResource("grad_3")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_4")
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.8
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_puff")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, -60)
+initial_velocity_min = 30
+initial_velocity_max = 70
+scale_amount_min = 0.6
+scale_amount_max = 1.1
+color_ramp = SubResource("grad_5")
+emission_shape = 1
+emission_sphere_radius = 18
+damping_min = 40
+damping_max = 60
+scale_amount_curve = SubResource("curve_6")
+
+[node name="Hex" type="Sprite2D" parent="."]
+texture = ExtResource("tx_hex_glow")
+modulate = Color(0.5608, 0.5373, 0.4863, 0.5)
+scale = Vector2(0.5, 0.5)

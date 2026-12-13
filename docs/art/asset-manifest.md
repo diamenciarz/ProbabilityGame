@@ -1179,6 +1179,44 @@ The bottom of the HUD is a table seen from above (art guide section 21). `AssetL
 | `res://assets/dice/keys/tag_key_6.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 6: key number 6 on the tag plate |
 | `res://assets/dice/marks/weight_plug.svg` | SVG | 24 × 24 | centre | Weighted die: small brass plug on the heavy face |
 | `res://docs/art/dice_bag_check.png` | PNG | - | - | Check sheet: every group as normal, grayscale and colour-blind simulations (`tools/art/check_dice_bags.py`) |
+| `res://assets/dice/rarity/hedge/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Hedge rarity tag alone (1 rivet, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/hedge/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Hedge rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/hedge/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Hedge drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/hedge/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Hedge metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/tinkered/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Tinkered rarity tag alone (2 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/tinkered/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Tinkered rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/tinkered/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Tinkered drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/tinkered/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Tinkered metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/hexed/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Hexed rarity tag alone (3 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/hexed/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Hexed rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/hexed/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Hexed drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/hexed/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Hexed metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/gilded/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Gilded rarity tag alone (4 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/gilded/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Gilded rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/gilded/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Gilded drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/gilded/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Gilded metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/aetherbound/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Aetherbound rarity tag alone (5 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/aetherbound/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Aetherbound rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/aetherbound/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Aetherbound drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/aetherbound/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Aetherbound metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/aetherbound/tag_glow.svg`, `bag_glow.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left, between the tag and its glyph | Aetherbound glow: pulse its alpha (4 s), at rest with reduced motion |
+| `res://assets/dice/rarity/eldritch/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Eldritch rarity tag alone (6 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/eldritch/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Eldritch rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/eldritch/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Eldritch drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/eldritch/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Eldritch metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/eldritch/tag_glow.svg`, `bag_glow.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left, between the tag and its glyph | Eldritch glow: pulse its alpha (6 s), at rest with reduced motion |
+| `res://assets/vfx/bags/reveal_hedge.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Hedge bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_tinkered.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Tinkered bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_hexed.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Hexed bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_gilded.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Gilded bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_aetherbound.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Aetherbound bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_eldritch.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Eldritch bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/sfx/bags/reveal_hedge.wav` | WAV, 0.60 s | - | - | A Hedge bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_tinkered.wav` | WAV, 0.75 s | - | - | A Tinkered bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_hexed.wav` | WAV, 0.90 s | - | - | A Hexed bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_gilded.wav` | WAV, 1.00 s | - | - | A Gilded bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_aetherbound.wav` | WAV, 1.15 s | - | - | A Aetherbound bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_eldritch.wav` | WAV, 1.20 s | - | - | A Eldritch bag is revealed: reveal sting |
 
 ## Answer feedback
 

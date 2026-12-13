@@ -785,3 +785,70 @@ static func destroy_timer_ring(fill: bool) -> Texture2D:
 
 static func destroy_timer_plate() -> Texture2D:
 	return objective_art("destroy_timer_plate")
+
+
+# ---- Bag rarity (art guide, "Dice bags" 24.7): tag and drawstring per rarity
+# class, the reveal flash and the reveal sting. Each is null for an unknown
+# class or a missing file; the caller keeps the plain brass tag and leather
+# drawcord, skips the flash or stays silent.
+
+## Per-class art: res://assets/dice/rarity/<class>/<file>.svg.
+const RARITY_ART: String = "res://assets/dice/rarity/%s/%s.svg"
+## One-shot CPUParticles2D flash centred on the bag; free it after 1.5 s.
+const BAG_REVEAL_VFX: String = "res://assets/vfx/bags/reveal_%s.tscn"
+## Reveal sting, at most 1.2 s.
+const BAG_REVEAL_SFX: String = "res://assets/sfx/bags/reveal_%s.wav"
+## A rarity tag alone (tag.svg, tag_glyph_*, tag_glow): 72 x 120 at 2x. The tag
+## fills the top 72 x 102, the same box as the brass tag.svg, so tag_key_<n>.svg
+## lines up at the top left; the Eldritch bell hangs in the 18 px below.
+const RARITY_TAG_SIZE: Vector2 = Vector2(72, 120)
+## Classes whose glow layer pulses, and the pulse period in seconds. The pulse
+## stays at rest with reduced motion and under the HUD's flash reduction.
+const RARITY_GLOW_PERIOD: Dictionary[StringName, float] = {&"aetherbound": 4.0, &"eldritch": 6.0}
+
+
+static func _rarity_file(rarity: StringName, file: String) -> Texture2D:
+	if not BagData.RARITIES.has(rarity):
+		return null
+	return find(RARITY_ART % [rarity, file]) as Texture2D
+
+
+## The class's tag with its rivets and an empty key plate, but no glyph. With
+## `on_bag`, on the bag's 128 x 128 canvas, covering the brass tag of
+## bag_icon.svg and bag.png; otherwise alone (RARITY_TAG_SIZE).
+static func rarity_tag(rarity: StringName, on_bag: bool = false) -> Texture2D:
+	return _rarity_file(rarity, "bag_tag" if on_bag else "tag")
+
+
+## The bag's style glyph (DiceBagArt glyph id: key, rook, crescent, ...) struck
+## in the class's metal, drawn over rarity_tag on the same canvas.
+static func rarity_tag_glyph(rarity: StringName, glyph: StringName, on_bag: bool = false) -> Texture2D:
+	return _rarity_file(rarity, ("bag_glyph_%s" if on_bag else "tag_glyph_%s") % glyph)
+
+
+## The class's drawstring on the bag's 128 x 128 canvas, drawn over the bag and
+## under rarity_tag(rarity, true).
+static func rarity_drawstring(rarity: StringName) -> Texture2D:
+	return _rarity_file(rarity, "drawstring")
+
+
+## The pulsing glow (Aetherbound lens, Eldritch sigil) between the tag and its
+## glyph; null for the classes without one.
+static func rarity_glow(rarity: StringName, on_bag: bool = false) -> Texture2D:
+	if not RARITY_GLOW_PERIOD.has(rarity):
+		return null
+	return _rarity_file(rarity, "bag_glow" if on_bag else "tag_glow")
+
+
+## The reveal flash for a bag of this class, or null.
+static func bag_reveal_vfx(rarity: StringName) -> PackedScene:
+	if not BagData.RARITIES.has(rarity):
+		return null
+	return find(BAG_REVEAL_VFX % rarity) as PackedScene
+
+
+## The reveal sting for a bag of this class, or null.
+static func bag_reveal_sting(rarity: StringName) -> AudioStream:
+	if not BagData.RARITIES.has(rarity):
+		return null
+	return find(BAG_REVEAL_SFX % rarity) as AudioStream

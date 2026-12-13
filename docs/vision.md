@@ -16,11 +16,12 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 
 1. **Co-op dopamine.** 1 to 6 players over host-IP multiplayer, and solo works as a full game. Every few seconds something satisfying happens: a jackpot roll, a combo word bursting on screen, a monster killed by another monster's attack.
 2. **Turns on a clock.** Monsters act on a shared Bell every 4 seconds. Heroes act whenever they like, on their own timers: every dice group has a cooldown, and every card locks its hand slot for its own cooldown. Acting early leaves you with locked slots when the next threat lands; waiting wastes reload time. This trade-off is the heart of the game.
-3. **Telegraphs you can exploit.** Monsters show their next attack a full Bell before it lands. Push, rotate, delay or kill them and their attacks hit each other. Misjudge it and your own spells hit your friends.
+3. **Telegraphs you can exploit.** Monsters show their next attack a full Bell before it lands. Push, rotate, delay or kill them and their attacks hit each other. Each monster fights in a few short routines that players learn, so knowing what comes after the telegraph on screen is an edge. Misjudge it and your own spells hit your friends.
 4. **Dice and cards feed each other.** Dice produce faces (numbers, elements, movement, wards, wilds and cracks). Cards spend faces to grow stronger, and cards bend dice: reroll, flip, add, hasten. Every link is visible and easy to draw as a graph, yet the combinations stay deep.
 5. **Strange, specific heroes.** Ten classes at launch, each with a mechanic no other class has. No generic mage, warrior or rogue. Elements come from the city: Brine, Cheese, Milk, Steam, Ink, Rust, Gaslight, Ferment.
 6. **Scale to the table.** Difficulty grows with player count automatically, and the group (or a single player) can also choose a harder or gentler night, in the spirit of Gloomhaven's scenario levels.
 7. **Two ways to play.** A campaign of nights with short story intros, and an endless mode, the Long Night, built from dynamically generated waves. Both are fighting only.
+8. **Fuses: delayed time combos.** A signature mechanic: cards can set any effect to go off seconds later, whether the player still wants it or not, so the same clock gives rewards (a rescue timed for the next hit, a blast landing with a Volley) and risks (your own blast, a Backfire, a delayed Kick, an ally who moved).
 
 ## Progression
 

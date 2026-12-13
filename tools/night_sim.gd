@@ -1,0 +1,108 @@
+extends SceneTree
+## Headless whole-Night simulator.
+##
+## Usage:
+##   godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json
+##     [--players P] [--classes stoker,stoker] [--fathom F]
+##     [--bot batch|keep1|asap] [--patch-below PCT]
+##
+## Plays N Night 1 runs through the deterministic core sim (NightRunner): the
+## three fights then Old Gloam, in order, with hero HP carried between fights,
+## the fight heal and Patch Up from RulesData. The bot takes Patch Up when a
+## hero is below --patch-below percent of max HP (default 40). Writes one JSON
+## row per Night (win, fights_won, lost_at, patches, timeouts, per-fight HP).
+## Exit code 0 on success, 1 on bad arguments or a write failure, 2 when
+## ErrorWatch logged a script error or push_error during the run (warnings
+## do not count). Godot itself would still exit 0 after those errors.
+
+const NightRunnerScript := preload("res://core/sim/night_runner.gd")
+
+var _watch: ErrorWatch
+
+
+func _init() -> void:
+	_watch = ErrorWatch.new()
+	OS.add_logger(_watch)
+	var code: int = _run(OS.get_cmdline_user_args())
+	if _watch.errors > 0:
+		printerr("night_sim: %d script error(s), first: %s" % [_watch.errors, _watch.first])
+		if code == 0:
+			code = 2
+	OS.remove_logger(_watch)
+	quit(code)
+
+
+func _run(args: PackedStringArray) -> int:
+	var nights: int = 1
+	var seed_value: int = 0
+	var out_path: String = ""
+	var options: Dictionary = {}
+	var i: int = 0
+	while i < args.size():
+		var arg: String = args[i]
+		var value: String = args[i + 1] if i + 1 < args.size() else ""
+		match arg:
+			"--nights":
+				if not value.is_valid_int() or value.to_int() < 0:
+					return _fail("--nights needs a non-negative integer")
+				nights = value.to_int()
+				i += 2
+			"--seed":
+				if not value.is_valid_int():
+					return _fail("--seed needs an integer")
+				seed_value = value.to_int()
+				i += 2
+			"--out":
+				if value.is_empty():
+					return _fail("--out needs a file path")
+				out_path = value
+				i += 2
+			"--players":
+				if not value.is_valid_int() or value.to_int() < 1 or value.to_int() > 6:
+					return _fail("--players needs 1 to 6")
+				options["players"] = value.to_int()
+				i += 2
+			"--fathom":
+				if not value.is_valid_int() or value.to_int() < 0:
+					return _fail("--fathom needs a non-negative integer")
+				options["fathom"] = value.to_int()
+				i += 2
+			"--classes":
+				options["classes"] = Array(value.split(",", false))
+				i += 2
+			"--bot":
+				if not BotPolicy.MODES.has(value):
+					return _fail("--bot needs one of %s" % ", ".join(BotPolicy.MODES))
+				options["bot"] = value
+				i += 2
+			"--patch-below":
+				if not value.is_valid_int() or value.to_int() < 0 or value.to_int() > 100:
+					return _fail("--patch-below needs 0 to 100")
+				options["patch_below_percent"] = value.to_int()
+				i += 2
+			"-h", "--help":
+				print("Usage: godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--bot batch|keep1|asap] [--patch-below PCT]")
+				return 0
+			_:
+				return _fail("unknown argument: %s" % arg)
+	if out_path.is_empty():
+		return _fail("--out is required")
+
+	var summary: Dictionary = NightRunnerScript.run_batch(nights, seed_value, options)
+	var json: String = JSON.stringify(summary, "  ")
+	var abs_path: String = out_path
+	var dir: String = abs_path.get_base_dir()
+	if not dir.is_empty() and not DirAccess.dir_exists_absolute(dir):
+		DirAccess.make_dir_recursive_absolute(dir)
+	var file: FileAccess = FileAccess.open(abs_path, FileAccess.WRITE)
+	if file == null:
+		return _fail("cannot write %s (error %d)" % [abs_path, FileAccess.get_open_error()])
+	file.store_string(json + "\n")
+	file.close()
+	print("night_sim: wrote %d night(s), seed %d, to %s" % [nights, seed_value, abs_path])
+	return 0
+
+
+func _fail(message: String) -> int:
+	printerr("night_sim: " + message)
+	return 1

@@ -1,6 +1,6 @@
 # Menus and screen flow
 
-Every screen outside a fight. Fight HUD and card layout are in the [art and audio guide](../art-audio-guide.md). Rules referenced here are in [core rules](../rules/core-rules.md).
+Every screen outside a fight. The fight HUD is in [hud](hud.md). Card layout is in the [art and audio guide](../art-audio-guide.md). Rules referenced here are in [core rules](../rules/core-rules.md).
 
 ## Flow
 
@@ -49,14 +49,13 @@ flowchart LR
 | Option | What it does |
 |---|---|
 | **Standard fight** | One solo fight against the standard encounter: class select, then the fight, then the result screen and back to the title. |
-| **Campaign** | Pick a save slot (3), then a night on the city map. Night 1 (the Tallow Reach) goes to the lobby and class select, then a skippable story intro, then the district map. Each tide is a fight; a reward follows each cleared fight, and the Chandlery workshop is the stop after fight 2. The outro follows the boss. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
-| **Drills** | Three short tutorial fights on the core rules, solo or in a party ([onboarding](../campaign/onboarding.md#2-layer-a-drills)). Offered automatically on a profile's first run. |
-| **Trials** | Each class's solo Trial set with its medals and mastery badge ([onboarding](../campaign/onboarding.md#3-layer-b-class-trials)). |
+| **Campaign** | Pick a save slot (3), then a night on the city map. Night 1 (the Tallow Reach) goes to the lobby and class select, then the parallel Class Trials for anyone who has not finished their class's trial, then a skippable story intro, then the district map. Each map node is one fight of that node's tides. The deck view names the node and lists every tide's lesson unless hints are Off. A reward follows each cleared fight, and the Chandlery workshop is the stop after fight 2. The outro follows the boss. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
+| **Trials** | Each unlocked class's solo Class Trial (Basics, three class scenarios, the Proving) with its medals and mastery badge; finished trials can be replayed ([onboarding](../campaign/onboarding.md#4-trial-structure)). |
 | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. |
-| **Host** | Choose Campaign or Endless, then open a lobby. Shows this machine's IP and port to share. |
-| **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. Shows why a join failed (host full, version mismatch, timed out). |
+| **Host** | Opens a lobby on this machine and shows its IP and port. The lobby lists players, class and ready on plaques with the lobby art. Start sends the setup to every player. |
+| **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. A refused connection or a timeout explains why and returns to Play. |
 
-Solo play is a host with no clients and goes straight to the lobby.
+Standard fight, Campaign and Endless stay offline. Campaign still opens the local lobby.
 
 ## Lobby
 
@@ -68,6 +67,7 @@ Solo play is a host with no clients and goes straight to the lobby.
 - **Scaling preview:** player count, threat multiplier, elite count and Wellsprings for this party size (core rules section 11).
 - **Personal (each player sets their own):** one Burden or Boon, shown to everyone.
 - **Chat** and a "Pause request" toggle (lets clients ask the host to pause).
+- **Class Trials line** (Campaign): once every class is confirmed, a line under the player list reads "Everyone trains alone at the same time. You'll meet on the first map when the whole party is ready." Each row shows **Trial, about 7 min** or **Trial done**. On Start, players without a finished trial for their class play it in parallel before the first map ([onboarding](../campaign/onboarding.md#1-the-parallel-trial-block)).
 - **Skip lessons** (Campaign, Night 1 only): shown when every player's profile has cleared Night 1; plays the night with standard tide mixes and no lesson hints.
 
 ## Class select
@@ -76,7 +76,7 @@ Solo play is a host with no clients and goes straight to the lobby.
 - Selected class panel: name, one-line fantasy, role, elements, HP, hand size, keepsakes, dice groups with their faces, trait, signature cards.
 - Two players may pick the same class; the tile shows a count.
 - Each tile and the lobby row show the player's mastery badge for that class (Apprentice, Journeyman, Master).
-- The first time a profile picks a class it has never played, a banner offers its Trials with **Play Trials** and **Not now**; nothing is gated.
+- Outside a campaign, the first time a profile picks a class it has never played, a banner offers its trial with **Play Trial** and **Not now**. In a campaign the trial is part of the parallel trial block instead.
 - **Confirm** locks the class for this night.
 
 ## Deck view
@@ -86,14 +86,15 @@ Opened before each fight, after rewards, and from the pause menu (read only duri
 - Hand size and keepsakes at the top.
 - Deck list grouped by category (Arts, Rites, Calls) with count, cooldown and a damage-per-second-of-cooldown figure.
 - Deck size against the limits (8 to 20).
-- Satchel group with its dice and face odds.
+- Satchel: each bag with its name, colour and pattern, dice and face odds, and the card cooldown slowdown from extra bags ([dice](../rules/dice.md#42-how-many-bags)).
 - Each card links to its Codex entry and related combos.
 
 ## Reward pick (after each fight)
 
 - Three card offers, each showing category, cooldown and the change it makes to the deck's average cooldown. A card that can start or finish a combo with an element a teammate brings gets a **Party combo** tag naming the combo and the teammate.
-- **Or** one of two dice rewards: a Satchel die, or a face etching that replaces one face of a Satchel die. Both show face odds before and after, side by side.
+- **Or** one of two dice rewards: a new bag of 1 to 3 dice generated on the value budget ([dice](../rules/dice.md#43-quality-against-quantity)), or a face etching that replaces one face of a die in a bag. Both show face odds before and after, side by side.
 - **Or** one of two relics, each with its flavour line and its rule; the hero's current relics (at most 3) show beside them.
+- **Patch Up** takes no card: every hero heals 40% of max HP, rounded up and capped. HP carries between fights, so this is the way to trade a reward for health.
 - **Skip** is always available.
 - In Night 1 the kinds open one fight at a time: cards after fight 1, dice from fight 2, relics from fight 3 ([the First Night](../campaign/first-night.md#36-rewards-between-fights)).
 - In co-op, each player picks on their own screen; a strip shows who has finished.
@@ -122,9 +123,9 @@ Only the host can pause; everyone sees the menu banner "Paused by <host name>" (
 |---|---|
 | **Audio** | Master, music, effects, voice, UI; Bell volume on its own slider; tick-tock warning on or off. |
 | **Video** | Window mode, resolution, frame cap, V-sync, UI scale (75 to 150%), screen shake (0 to 100%), flash reduction. |
-| **Controls** | Rebind every action for keyboard and controller; hand-slot shortcuts (1 to 6, or shoulder plus face buttons); aim assist for hex targeting; hold-to-confirm for friendly-fire plays. |
+| **Controls** | Rebind every action for keyboard and controller. Dice groups use keys 1 to N in tray order (`roll_dice_1`, `roll_dice_2`). Hand slots use Z X C V B N. Aim assist for hex targeting; hold-to-confirm for friendly-fire plays. Pan at the screen edge is on by default (`controls/edge_pan` in `user://settings.cfg`). The fight table is in [the table HUD](../design/ui-table.md). |
 | **Accessibility** | **Telegraph colours:** presets for deuteranopia, protanopia and tritanopia plus a custom picker for aimed and marked intents; telegraph patterns (hatch fill and tether for aimed, rune sigils for marked, as in the [art and audio guide](../art-audio-guide.md#42-telegraph-and-danger-colours)) are always on; element icons on every status; text size; dyslexia-friendly font; high-contrast HUD; a link to **Steady Clock** (80% speed), which is an Easing the host sets in the lobby; subtitles for story intros; reduced motion. |
-| **Gameplay** | Show Answer, Volley and drawback previews, damage numbers, ally-hit warnings, auto-fill sockets on or off; Hints: All, New only or Off; Explanations (pause and explain in solo Drills and Trials): On or Off ([onboarding](../campaign/onboarding.md#1-pause-and-explain)). |
+| **Gameplay** | Show Answer, Volley, drawback and skid-path previews, damage numbers, ally-hit warnings, auto-fill sockets on or off; Hints: All, New only or Off; Explanations (pause and explain in Class Trials): On or Off ([onboarding](../campaign/onboarding.md#3-pause-and-explain)). Skid-path previews (on by default) draw each live monster telegraph's push or skid, and the card under the pointer: the hexes, the landing, a bump, or a canal landing. |
 | **Network** | Default port, player name. |
 | **Updates** | This build's version, check for updates on start on or off, a **Check for updates** button and its result. See [versioning](../versioning.md). |
 

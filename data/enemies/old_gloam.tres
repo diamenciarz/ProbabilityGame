@@ -10,6 +10,9 @@
 [ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="8_spawn"]
 [ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="9_toll"]
 [ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="10_bloat"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="11_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="12_st"]
+[ext_resource type="Resource" path="res://data/party/old_gloam_party.tres" id="13_party"]
 
 [sub_resource type="Resource" id="Resource_swing"]
 script = ExtResource("1_int")
@@ -65,6 +68,186 @@ enemies = Array[ExtResource("5_en")]([ExtResource("9_toll"), ExtResource("10_blo
 threat_percent = 60
 surface_bells = 4
 
+[sub_resource type="Resource" id="Resource_back"]
+script = ExtResource("1_int")
+id = &"gloam_backswing"
+offsets = Array[Vector2i]([Vector2i(-1, 0), Vector2i(-2, 0), Vector2i(-3, 0)])
+damage = 4
+push = 2
+
+[sub_resource type="Resource" id="Resource_hush"]
+script = ExtResource("1_int")
+id = &"gloam_hush"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0)])
+damage = 6
+
+[sub_resource type="Resource" id="Resource_hush_peal"]
+script = ExtResource("1_int")
+id = &"gloam_hush_peal"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0)])
+damage = 7
+
+[sub_resource type="Resource" id="Resource_wash"]
+script = ExtResource("1_int")
+id = &"gloam_backwash"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(2, 0), Vector2i(2, -1), Vector2i(2, -2), Vector2i(1, -2), Vector2i(0, -2), Vector2i(-1, -1), Vector2i(-2, 0), Vector2i(-2, 1), Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 1)])
+damage = 3
+push = 1
+
+[sub_resource type="Resource" id="Resource_winded"]
+script = ExtResource("1_int")
+id = &"gloam_winded"
+offsets = Array[Vector2i]([])
+self_status = &"exposed"
+
+[sub_resource type="Resource" id="Step_d1"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_swing")
+
+[sub_resource type="Resource" id="Step_d2"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_back")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_d3"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_ring")
+
+[sub_resource type="Resource" id="Routine_drill"]
+script = ExtResource("11_rt")
+id = &"gloam_clapper_drill"
+display_name = "Clapper Drill"
+tell_caption = "The drowned ringer hauls the rope back; a dull clank"
+weight = 1
+steps = Array[ExtResource("12_st")]([SubResource("Step_d1"), SubResource("Step_d2"), SubResource("Step_d3")])
+
+[sub_resource type="Resource" id="Step_m1"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_ring")
+
+[sub_resource type="Resource" id="Step_m2"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_hush")
+same_hexes = true
+is_payoff = true
+toll_big_hit = true
+
+[sub_resource type="Resource" id="Step_m3"]
+script = ExtResource("12_st")
+kind = 2
+intent = SubResource("Resource_winded")
+
+[sub_resource type="Resource" id="Routine_muffled"]
+script = ExtResource("11_rt")
+id = &"gloam_muffled_toll"
+display_name = "Muffled Toll"
+tell_caption = "The bell rocks once without sound; water ripples outward"
+weight = 1
+steps = Array[ExtResource("12_st")]([SubResource("Step_m1"), SubResource("Step_m2"), SubResource("Step_m3")])
+
+[sub_resource type="Resource" id="Step_u1"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_undertoll")
+fallback_intent = SubResource("Resource_swing")
+toll_big_hit = true
+
+[sub_resource type="Resource" id="Step_u2"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_wash")
+same_hexes = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_u3"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_swing")
+
+[sub_resource type="Resource" id="Routine_undertoll"]
+script = ExtResource("11_rt")
+id = &"gloam_undertoll"
+display_name = "Undertoll"
+tell_caption = "The crack glows; a deep, off-key hum"
+weight = 1
+steps = Array[ExtResource("12_st")]([SubResource("Step_u1"), SubResource("Step_u2"), SubResource("Step_u3")])
+
+[sub_resource type="Resource" id="Step_v1"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_swing")
+
+[sub_resource type="Resource" id="Step_v2"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_swing")
+
+[sub_resource type="Resource" id="Step_v3"]
+script = ExtResource("12_st")
+kind = 2
+intent = SubResource("Resource_winded")
+is_payoff = true
+
+[sub_resource type="Resource" id="Routine_verdigris"]
+script = ExtResource("11_rt")
+id = &"gloam_verdigris_swing"
+display_name = "Verdigris Swing"
+tell_caption = "Barnacles grind; the tentacles tense"
+weight = 1
+steps = Array[ExtResource("12_st")]([SubResource("Step_v1"), SubResource("Step_v2"), SubResource("Step_v3")])
+
+[sub_resource type="Resource" id="Step_p1"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_ring_peal")
+
+[sub_resource type="Resource" id="Step_p2"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_hush_peal")
+same_hexes = true
+is_payoff = true
+toll_big_hit = true
+
+[sub_resource type="Resource" id="Step_p3"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_snap")
+
+[sub_resource type="Resource" id="Step_p4"]
+script = ExtResource("12_st")
+kind = 1
+
+[sub_resource type="Resource" id="Routine_peal"]
+script = ExtResource("11_rt")
+id = &"gloam_last_peal"
+display_name = "Last Peal"
+tell_caption = "The ringer's eyes open; the bell swings in a full circle"
+weight = 1
+steps = Array[ExtResource("12_st")]([SubResource("Step_p1"), SubResource("Step_p2"), SubResource("Step_p3"), SubResource("Step_p4")])
+
+[sub_resource type="Resource" id="Step_k1"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_swing")
+toll_big_hit = true
+
+[sub_resource type="Resource" id="Step_k2"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_back")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_k3"]
+script = ExtResource("12_st")
+intent = SubResource("Resource_ring_peal")
+toll_big_hit = true
+
+[sub_resource type="Resource" id="Routine_knell"]
+script = ExtResource("11_rt")
+id = &"gloam_knell"
+display_name = "Knell"
+tell_caption = "The bell tolls twice, in tune"
+weight = 1
+steps = Array[ExtResource("12_st")]([SubResource("Step_k1"), SubResource("Step_k2"), SubResource("Step_k3")])
+
 [sub_resource type="Resource" id="Resource_p1"]
 script = ExtResource("7_phase")
 id = &"muffled"
@@ -72,6 +255,7 @@ display_name = "Muffled"
 hp_below_percent = 100
 intent = SubResource("Resource_swing")
 alternate_intent = SubResource("Resource_ring")
+routines = Array[ExtResource("11_rt")]([SubResource("Routine_drill"), SubResource("Routine_muffled")])
 adds = SubResource("Resource_adds1")
 
 [sub_resource type="Resource" id="Resource_p2"]
@@ -83,6 +267,7 @@ intent = SubResource("Resource_undertoll")
 alternate_intent = SubResource("Resource_swing")
 guards = Array[ExtResource("2_gs")]([ExtResource("3_shell")])
 opening_intent = SubResource("Resource_undertoll")
+routines = Array[ExtResource("11_rt")]([SubResource("Routine_undertoll"), SubResource("Routine_verdigris")])
 adds = SubResource("Resource_adds2")
 
 [sub_resource type="Resource" id="Resource_p3"]
@@ -95,6 +280,7 @@ alternate_intent = SubResource("Resource_swing")
 snap_intent = SubResource("Resource_snap")
 guards = Array[ExtResource("2_gs")]([ExtResource("4_riposte")])
 opening_intent = SubResource("Resource_ring_peal")
+routines = Array[ExtResource("11_rt")]([SubResource("Routine_peal"), SubResource("Routine_knell")])
 seal_wellsprings = true
 
 [resource]
@@ -111,5 +297,6 @@ boss = true
 intent = SubResource("Resource_swing")
 alternate_intent = SubResource("Resource_ring")
 phases = Array[ExtResource("7_phase")]([SubResource("Resource_p1"), SubResource("Resource_p2"), SubResource("Resource_p3")])
+party_scale = ExtResource("13_party")
 codex_text = "Lockhaven's first bell cracked in the great frost and was sunk in the Tallow Reach two hundred years ago. Something has grown inside it, and tonight it wants to be rung. Three phases: a clapper and a ring with a safe centre, then a Dread undertoll under a verdigris shell, then a last peal with a snap and a riposte."
 keywords = PackedStringArray("boss", "dread", "bell", "phase", "barnacle")

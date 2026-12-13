@@ -19,6 +19,15 @@ static func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx
 		_by_kind[key].apply(battle, e, source, target, ctx)
 
 
+## The move `apply` would make, or null. Same handler as apply.
+static func forecast(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext, shift: PathForecast.Shift = null) -> PathForecast:
+	_ensure()
+	var key: int = int(e.kind)
+	if _by_kind.has(key):
+		return _by_kind[key].forecast(battle, e, source, target, ctx, shift)
+	return null
+
+
 static func _ensure() -> void:
 	if _loaded:
 		return
@@ -46,6 +55,7 @@ static func _shared() -> Array[EffectHandler]:
 	out.append(AdjacentMonstersStatusEffect.new())
 	out.append(TerrainEffect.new())
 	out.append(AddStarsEffect.new())
+	out.append(AddWardFaceEffect.new())
 	out.append(HastenEffect.new())
 	out.append(RerollFaceEffect.new())
 	out.append(FlipFaceEffect.new())
@@ -55,4 +65,5 @@ static func _shared() -> Array[EffectHandler]:
 	out.append(AddDieEffect.new())
 	out.append(LoadDieEffect.new())
 	out.append(StepToTargetEffect.new())
+	out.append(SwapWithPlayerEffect.new())
 	return out

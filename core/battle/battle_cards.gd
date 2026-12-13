@@ -54,6 +54,12 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 				return
 			continue
 		battle._effects._apply_socket(u, s, fills[i], ctx)
+	if card.sink:
+		var face_sum: int = 0
+		for f: Face in fills:
+			if f != null:
+				face_sum += _sink_face_value(f)
+		ctx.sink_pay = battle.rules.sink_pay(face_sum)
 	var blot: StatusInstance = null
 	if card.target == CardData.Target.LINE:
 		for inst: StatusInstance in u.statuses.values():
@@ -64,7 +70,12 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if not ctx.error.is_empty():
 		battle._reject(cmd, ctx.error)
 		return
+	_note_answer(u, card, ctx, targets)
 	var kick_dir: int = battle._movement._kick_direction(u, card, ctx, targets)
+	var fuse_why: String = battle._fuses.refuse(u, card, ctx, targets)
+	if not fuse_why.is_empty():
+		battle._reject(cmd, fuse_why)
+		return
 	# Commit.
 	for f: Face in fills:
 		if f != null:
@@ -72,21 +83,32 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	battle._effects._gain_socket_ward(u, card.sockets, fills)
 	battle._interrupt_channel(u)
 	var threats: Array[Battle.ThreatSnapshot] = battle._intents._threat_snapshot()
-	battle._dice._start_cooldown(u, g, card.cooldown_seconds)
+	battle._dice._start_cooldown(u, g, card.cooldown_seconds, _card_percent(u))
 	hand.take(slot)
 	battle._movement._apply_drawbacks(u, card.drawbacks, slot, targets)
 	_refill_hands(u)
 	h.cards_played += 1
 	h.card_stat(card.id)[0] += 1
+	battle._intents.grip(u, card)
 	battle._card_in_play = card.id
 	battle._card_hero = h
 	var played: BattleEvent = battle._emit(battle.T.CARD_PLAYED, u.id, cmd.target_id, slot, card.id, battle.category_name(card))
 	played.hex = ctx.hex
 	played.hexes = ctx.hexes
+	if ctx.answer_bonus > 0:
+		h.answer_triggers += 1
+		var triggered: BattleEvent = battle._emit(battle.T.ANSWER_TRIGGERED, u.id, -1, ctx.answer_bonus, card.id)
+		triggered.hex = ctx.answer_hex
+		battle._intents.mark_answered(ctx.answer_hexes, u.id)
 	if blot != null:
 		battle._effects._remove_status(u, blot.data.id)
 	if ctx.lunge:
 		battle._movement._move(u, ctx.lunge_to)
+	if card.fuse_seconds > 0.0:
+		battle._fuses.light(u, card, slot, ctx, targets, kick_dir, fills, false)
+		battle._card_in_play = &""
+		battle._card_hero = null
+		return
 	var placed: Unit = null
 	if card.summon != null:
 		placed = battle._spawning._summon(u, card, ctx)
@@ -105,14 +127,31 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		battle._effects._apply_effect(e, u, u, ctx)
 	# A Kick's collision is still this card's.
 	battle._movement._apply_drawbacks_after(u, card.drawbacks, kick_dir)
+	if battle._fuses.delays(card):
+		battle._fuses.light(u, card, slot, ctx, targets, kick_dir, fills, true)
 	battle._card_in_play = &""
 	battle._card_hero = null
 	if battle._intents._answered(threats):
 		h.answers += 1
-		var ticks: int = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(h.cooldown_percent * battle.rules.answer_cooldown_percent) / 10000.0)
+		var answer_pct: int = _card_percent(u) * battle.rules.answer_cooldown_percent / 100
+		var ticks: int = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(answer_pct) / 100.0)
 		if not g.is_ready():
 			g.remaining = maxi(ticks, 0) * GroupState.SCALE
 		battle._emit(battle.T.ANSWER, u.id, -1, ticks, card.id)
+		RelicEffects.on_answer(battle, u)
+
+func _card_percent(u: Unit) -> int:
+	return battle.rules.card_cooldown_percent(u.hero.bag_count(), u.hero.cooldown_percent)
+
+
+## Pips count as their number. A Star counts as star_pips. Other faces count as 0.
+func _sink_face_value(f: Face) -> int:
+	if f.kind == Face.Kind.PIPS:
+		return f.pips
+	if f.kind == Face.Kind.STAR:
+		return battle.rules.star_pips
+	return 0
+
 
 ## Element a Star becomes in a generic [E] socket: the class's first attunement.
 func _default_element(u: Unit) -> StringName:
@@ -223,7 +262,10 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 				return out
 			var lunge: EffectData = battle._effects._effect_of(card, EffectData.Kind.STEP_TO_TARGET)
 			if lunge != null and HexCoord.distance_v(u.hex, t.hex) > 1:
-				var reach: Dictionary[Vector2i, int] = battle.board.reachable(u, lunge.amount)
+				var steps: int = lunge.amount
+				if _first_main_kind(card) == EffectData.Kind.STEP_TO_TARGET and _in_enemy_telegraph([u.hex, t.hex]):
+					steps += battle.rules.answer_main_bonus
+				var reach: Dictionary[Vector2i, int] = battle.board.reachable(u, steps)
 				var found: bool = false
 				for h: Vector2i in reach:
 					if h != u.hex and HexCoord.distance_v(h, t.hex) == 1:
@@ -314,3 +356,161 @@ func _second_hex(u: Unit, first: Vector2i, dir: int) -> Vector2i:
 				continue
 			return c
 	return first
+
+
+## Answer (core rules 5.3): one bonus on the card's first main number when
+## the play hits, moves or shields a hex inside a live enemy telegraph.
+func _note_answer(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[Unit]) -> void:
+	if battle.rules.answer_main_bonus <= 0:
+		return
+	var kind: int = _first_main_kind(card)
+	if kind < 0:
+		return
+	var all_hexes: Array[Vector2i] = _answer_hexes(u, card, ctx, targets)
+	var touched: Array[Vector2i] = _first_telegraph_hex(all_hexes)
+	if touched.is_empty():
+		return
+	var covered: Dictionary[Vector2i, bool] = _hostile_telegraph_hexes()
+	ctx.answer_hexes.clear()
+	for h: Vector2i in all_hexes:
+		if covered.has(h) and not ctx.answer_hexes.has(h):
+			ctx.answer_hexes.append(h)
+	ctx.answer_bonus = battle.rules.answer_main_bonus
+	ctx.answer_kind = kind
+	ctx.answer_hex = touched[0]
+
+
+func _first_main_kind(card: CardData) -> int:
+	for e: EffectData in card.effects:
+		if _is_main_kind(e.kind):
+			return e.kind
+	return -1
+
+
+func _is_main_kind(kind: EffectData.Kind) -> bool:
+	return kind == EffectData.Kind.DAMAGE or kind == EffectData.Kind.DAMAGE_FROM_GAUGE or kind == EffectData.Kind.PUSH or kind == EffectData.Kind.PULL or kind == EffectData.Kind.WARD or kind == EffectData.Kind.RIND or kind == EffectData.Kind.STEP_TO_TARGET
+
+
+func _answer_hexes(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[Unit]) -> Array[Vector2i]:
+	var hexes: Array[Vector2i] = []
+	var effects: Array[EffectData] = []
+	effects.append_array(card.effects)
+	effects.append_array(ctx.extra)
+	effects.append_array(ctx.self_extra)
+	for e: EffectData in effects:
+		if e.kind == EffectData.Kind.STEP_TO_TARGET:
+			hexes.append(u.hex)
+			if ctx.lunge:
+				hexes.append(ctx.lunge_to)
+			for t: Unit in targets:
+				if t.on_board():
+					hexes.append(t.hex)
+			continue
+		if not _is_main_kind(e.kind) or e.kind == EffectData.Kind.STEP_TO_TARGET:
+			continue
+		if e.on_self:
+			hexes.append(u.hex)
+			continue
+		for t: Unit in targets:
+			if not t.on_board():
+				continue
+			if e.monsters_only and t.team == u.team:
+				continue
+			if e.allies_only and t.team != u.team:
+				continue
+			hexes.append(t.hex)
+	return hexes
+
+
+func _in_enemy_telegraph(hexes: Array[Vector2i]) -> bool:
+	return not _first_telegraph_hex(hexes).is_empty()
+
+
+## The first hex in `hexes` that a live enemy telegraph covers, in that order.
+## Empty when the bonus is off or nothing overlaps. One hex, however many
+## telegraphs cover it.
+func _first_telegraph_hex(hexes: Array[Vector2i]) -> Array[Vector2i]:
+	if hexes.is_empty() or battle.rules.answer_main_bonus <= 0:
+		return []
+	var seen: Dictionary[Vector2i, bool] = {}
+	for h: Vector2i in hexes:
+		if seen.has(h):
+			continue
+		seen[h] = true
+		for it: Intent in battle.intents:
+			if not battle.hostile(it):
+				continue
+			if battle.intent_hexes(it).has(h):
+				return [h]
+	return []
+
+
+## True when playing `card` could hit, move or shield a hex inside a live
+## enemy telegraph. Reads the board only: no events, no RNG, no movement.
+## Cooldown does not matter; a locked card still glows.
+func answer_eligible(u: Unit, card: CardData) -> bool:
+	if u == null or u.hero == null or card == null or not u.on_board():
+		return false
+	if battle.rules.answer_main_bonus <= 0 or _first_main_kind(card) < 0:
+		return false
+	var covered: Dictionary[Vector2i, bool] = _hostile_telegraph_hexes()
+	if covered.is_empty():
+		return false
+	return _could_touch(u, card, covered)
+
+
+func _hostile_telegraph_hexes() -> Dictionary[Vector2i, bool]:
+	var covered: Dictionary[Vector2i, bool] = {}
+	for it: Intent in battle.intents:
+		if not battle.hostile(it):
+			continue
+		for h: Vector2i in battle.intent_hexes(it):
+			covered[h] = true
+	return covered
+
+
+func _could_touch(u: Unit, card: CardData, covered: Dictionary[Vector2i, bool]) -> bool:
+	for e: EffectData in card.effects:
+		if not _is_main_kind(e.kind):
+			continue
+		if e.on_self or e.kind == EffectData.Kind.STEP_TO_TARGET or card.target == CardData.Target.SELF:
+			if covered.has(u.hex):
+				return true
+		if e.on_self:
+			continue
+		if e.kind == EffectData.Kind.STEP_TO_TARGET or card.target == CardData.Target.UNIT or card.target == CardData.Target.ALLY_OR_SELF:
+			for t: Unit in battle.units:
+				if _unit_in_card_range(u, card, t) and _effect_reaches(e, u, t) and covered.has(t.hex):
+					return true
+			continue
+		if card.target == CardData.Target.LINE:
+			for d: int in 6:
+				for h: Vector2i in battle.board.line(u.hex, d, card.area):
+					var v: Unit = battle.board.unit_at(h)
+					if v != null and _effect_reaches(e, u, v) and covered.has(v.hex):
+						return true
+			continue
+		if card.target == CardData.Target.RADIUS or card.target == CardData.Target.ADJACENT:
+			var rad: int = 1 if card.target == CardData.Target.ADJACENT else card.area
+			for t: Unit in battle.units:
+				if t != u and t.on_board() and HexCoord.distance_v(u.hex, t.hex) <= rad and _effect_reaches(e, u, t) and covered.has(t.hex):
+					return true
+	return false
+
+
+func _unit_in_card_range(u: Unit, card: CardData, t: Unit) -> bool:
+	if t == null or t == u or not t.on_board():
+		return false
+	if card.target == CardData.Target.ALLY_OR_SELF and t.team != u.team:
+		return false
+	if card.target == CardData.Target.UNIT and t == u:
+		return false
+	return HexCoord.distance_v(u.hex, t.hex) <= card.range_hexes
+
+
+func _effect_reaches(e: EffectData, u: Unit, t: Unit) -> bool:
+	if e.monsters_only and t.team == u.team:
+		return false
+	if e.allies_only and t.team != u.team:
+		return false
+	return true

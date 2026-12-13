@@ -639,6 +639,20 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/telegraphs/paths/canal_splash.svg` | SVG | 160 × 160 | centre | The path ends in the canal: the unit climbs out (3 damage) |
 | `res://assets/ui/telegraphs/paths/canal_drowned.svg` | SVG | 160 × 160 | centre | The path ends in the canal and the unit drowns (max HP 6 or less, not Canal-born) |
 | `res://assets/ui/theme/path_overlay_theme.tres` | Theme | - | - | Path overlay colours and textures under the theme type `PathOverlay` (see the art guide, Push and skid paths) |
+| `res://assets/sprites/enemies/old_gloam/clapper.png` | PNG | 224 × 128 | hinge (112, 0) | The bell heart's clapper, rotated about the hinge by the Gloam Bell's swing; hangs straight down at 0° |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l.tres` | SpriteFrames, `default`, 3 frames at 25 fps, once | 224 × 128 | hinge (112, 0) | Strike flash as the clapper hits the left rim (+35°); drawn unrotated, on the hinge |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_0.png` | PNG, strike frame 0 | 224 × 128 | hinge (112, 0) | Frame 0 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_1.png` | PNG, strike frame 1 | 224 × 128 | hinge (112, 0) | Frame 1 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_2.png` | PNG, strike frame 2 | 224 × 128 | hinge (112, 0) | Frame 2 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r.tres` | SpriteFrames, `default`, 3 frames at 25 fps, once | 224 × 128 | hinge (112, 0) | Strike flash as the clapper hits the right rim (−35°); drawn unrotated, on the hinge |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_0.png` | PNG, strike frame 0 | 224 × 128 | hinge (112, 0) | Frame 0 of the right rim (−35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_1.png` | PNG, strike frame 1 | 224 × 128 | hinge (112, 0) | Frame 1 of the right rim (−35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_2.png` | PNG, strike frame 2 | 224 × 128 | hinge (112, 0) | Frame 2 of the right rim (−35°) strike flash |
+| `res://assets/ui/hud/gloam_clapper_icon.svg` | SVG | 48 × 48 | hinge (24, 8) | Off-screen Gloam Bell icon beside the Bell bar: the bell outline |
+| `res://assets/ui/hud/gloam_clapper_icon_clapper.svg` | SVG | 16 × 32 | hinge, top centre (8, 0) | Off-screen Gloam Bell icon: the clapper, hung at the outline's hinge and rotated like the heart's |
+| `res://assets/sfx/bosses/old_gloam_clapper_strike.wav` | WAV, 1.60 s | - | - | Each Gloam toll (the clapper hits the rim); the attack is at sample 0 |
+| `res://assets/sfx/bosses/old_gloam_clapper_strike_l.wav` | WAV, 1.60 s | - | - | The clapper hits the left rim; the attack is at sample 0 |
+| `res://assets/sfx/bosses/old_gloam_clapper_strike_r.wav` | WAV, 1.60 s | - | - | The clapper hits the right rim; the attack is at sample 0 |
 | `res://assets/story/night1/panel_01.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 1: Lockhaven at dusk from the bell tower, gas lamps coming on along the canals |
 | `res://assets/story/night1/panel_02.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 2: the great Bell in its tower, its keeper winding the clockwork |
 | `res://assets/story/night1/panel_03.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 3: night on a quay, the canal bulging, Spawnlings crawling up the steps |
@@ -658,6 +672,241 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sprites/classes/stoker/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the stoker: class select and the intro bridge panel |
 | `res://assets/sprites/classes/the_half_drowned/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the the half drowned: class select and the intro bridge panel |
 | `res://assets/sprites/classes/underwriter/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the underwriter: class select and the intro bridge panel |
+| `res://assets/sprites/enemies/spawnling/spawnling_tell_spawnling_gnaw_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `spawnling_gnaw` tell, wind-up (animation `tell_spawnling_gnaw` in `spawnling_frames.tres`) |
+| `res://assets/sprites/enemies/spawnling/spawnling_tell_spawnling_gnaw_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `spawnling_gnaw` tell, held pose (animation `tell_spawnling_gnaw` in `spawnling_frames.tres`) |
+| `res://assets/sfx/routines/spawnling_gnaw.wav` | WAV, 0.40 s | - | - | `spawnling_gnaw` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/spawnling/spawnling_tell_spawnling_pounce_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `spawnling_pounce` tell, wind-up (animation `tell_spawnling_pounce` in `spawnling_frames.tres`) |
+| `res://assets/sprites/enemies/spawnling/spawnling_tell_spawnling_pounce_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `spawnling_pounce` tell, held pose (animation `tell_spawnling_pounce` in `spawnling_frames.tres`) |
+| `res://assets/sfx/routines/spawnling_pounce.wav` | WAV, 0.50 s | - | - | `spawnling_pounce` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_tell_brinebloat_nibble_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `brinebloat_nibble` tell, wind-up (animation `tell_brinebloat_nibble` in `brinebloat_frames.tres`) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_tell_brinebloat_nibble_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `brinebloat_nibble` tell, held pose (animation `tell_brinebloat_nibble` in `brinebloat_frames.tres`) |
+| `res://assets/sfx/routines/brinebloat_nibble.wav` | WAV, 0.35 s | - | - | `brinebloat_nibble` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_tell_brinebloat_belch_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `brinebloat_belch` tell, wind-up (animation `tell_brinebloat_belch` in `brinebloat_frames.tres`) |
+| `res://assets/sprites/enemies/brinebloat/brinebloat_tell_brinebloat_belch_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `brinebloat_belch` tell, held pose (animation `tell_brinebloat_belch` in `brinebloat_frames.tres`) |
+| `res://assets/sfx/routines/brinebloat_belch.wav` | WAV, 0.60 s | - | - | `brinebloat_belch` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/drowned_citizen/drowned_citizen_tell_citizen_old_habits_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `citizen_old_habits` tell, wind-up (animation `tell_citizen_old_habits` in `drowned_citizen_frames.tres`) |
+| `res://assets/sprites/enemies/drowned_citizen/drowned_citizen_tell_citizen_old_habits_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `citizen_old_habits` tell, held pose (animation `tell_citizen_old_habits` in `drowned_citizen_frames.tres`) |
+| `res://assets/sfx/routines/citizen_old_habits.wav` | WAV, 0.45 s | - | - | `citizen_old_habits` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/drowned_citizen/drowned_citizen_tell_citizen_last_embrace_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `citizen_last_embrace` tell, wind-up (animation `tell_citizen_last_embrace` in `drowned_citizen_frames.tres`) |
+| `res://assets/sprites/enemies/drowned_citizen/drowned_citizen_tell_citizen_last_embrace_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `citizen_last_embrace` tell, held pose (animation `tell_citizen_last_embrace` in `drowned_citizen_frames.tres`) |
+| `res://assets/sfx/routines/citizen_last_embrace.wav` | WAV, 0.60 s | - | - | `citizen_last_embrace` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_collect_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `toll_taker_collect` tell, wind-up (animation `tell_toll_taker_collect` in `toll_taker_frames.tres`) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_collect_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `toll_taker_collect` tell, held pose (animation `tell_toll_taker_collect` in `toll_taker_frames.tres`) |
+| `res://assets/sfx/routines/toll_taker_collect.wav` | WAV, 0.50 s | - | - | `toll_taker_collect` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_final_demand_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `toll_taker_final_demand` tell, wind-up (animation `tell_toll_taker_final_demand` in `toll_taker_frames.tres`) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_final_demand_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `toll_taker_final_demand` tell, held pose (animation `tell_toll_taker_final_demand` in `toll_taker_frames.tres`) |
+| `res://assets/sfx/routines/toll_taker_final_demand.wav` | WAV, 0.60 s | - | - | `toll_taker_final_demand` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_lamp_sweep_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `toll_taker_lamp_sweep` tell, wind-up (animation `tell_toll_taker_lamp_sweep` in `toll_taker_frames.tres`) |
+| `res://assets/sprites/enemies/toll_taker/toll_taker_tell_toll_taker_lamp_sweep_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `toll_taker_lamp_sweep` tell, held pose (animation `tell_toll_taker_lamp_sweep` in `toll_taker_frames.tres`) |
+| `res://assets/sfx/routines/toll_taker_lamp_sweep.wav` | WAV, 0.50 s | - | - | `toll_taker_lamp_sweep` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_lunge_thrash_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `lamprey_lunge_thrash` tell, wind-up (animation `tell_lamprey_lunge_thrash` in `lamprey_frames.tres`) |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_lunge_thrash_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `lamprey_lunge_thrash` tell, held pose (animation `tell_lamprey_lunge_thrash` in `lamprey_frames.tres`) |
+| `res://assets/sfx/routines/lamprey_lunge_thrash.wav` | WAV, 0.35 s | - | - | `lamprey_lunge_thrash` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_leap_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `lamprey_leap` tell, wind-up (animation `tell_lamprey_leap` in `lamprey_frames.tres`) |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_leap_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `lamprey_leap` tell, held pose (animation `tell_lamprey_leap` in `lamprey_frames.tres`) |
+| `res://assets/sfx/routines/lamprey_leap.wav` | WAV, 0.55 s | - | - | `lamprey_leap` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_hurl_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `lamprey_hurl` tell, wind-up (animation `tell_lamprey_hurl` in `lamprey_frames.tres`) |
+| `res://assets/sprites/enemies/lamprey/lamprey_tell_lamprey_hurl_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `lamprey_hurl` tell, held pose (animation `tell_lamprey_hurl` in `lamprey_frames.tres`) |
+| `res://assets/sfx/routines/lamprey_hurl.wav` | WAV, 0.55 s | - | - | `lamprey_hurl` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_dirge_echo_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `choir_dirge_echo` tell, wind-up (animation `tell_choir_dirge_echo` in `choir_singer_frames.tres`) |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_dirge_echo_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `choir_dirge_echo` tell, held pose (animation `tell_choir_dirge_echo` in `choir_singer_frames.tres`) |
+| `res://assets/sfx/routines/choir_dirge_echo.wav` | WAV, 0.60 s | - | - | `choir_dirge_echo` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_call_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `choir_call` tell, wind-up (animation `tell_choir_call` in `choir_singer_frames.tres`) |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_call_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `choir_call` tell, held pose (animation `tell_choir_call` in `choir_singer_frames.tres`) |
+| `res://assets/sfx/routines/choir_call.wav` | WAV, 0.60 s | - | - | `choir_call` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_harmony_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `choir_harmony` tell, wind-up (animation `tell_choir_harmony` in `choir_singer_frames.tres`) |
+| `res://assets/sprites/enemies/choir_singer/choir_singer_tell_choir_harmony_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `choir_harmony` tell, held pose (animation `tell_choir_harmony` in `choir_singer_frames.tres`) |
+| `res://assets/sfx/routines/choir_harmony.wav` | WAV, 0.60 s | - | - | `choir_harmony` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_dredge_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `dredger_dredge` tell, wind-up (animation `tell_dredger_dredge` in `dredger_frames.tres`) |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_dredge_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `dredger_dredge` tell, held pose (animation `tell_dredger_dredge` in `dredger_frames.tres`) |
+| `res://assets/sfx/routines/dredger_dredge.wav` | WAV, 0.55 s | - | - | `dredger_dredge` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_backwash_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `dredger_backwash` tell, wind-up (animation `tell_dredger_backwash` in `dredger_frames.tres`) |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_backwash_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `dredger_backwash` tell, held pose (animation `tell_dredger_backwash` in `dredger_frames.tres`) |
+| `res://assets/sfx/routines/dredger_backwash.wav` | WAV, 0.60 s | - | - | `dredger_backwash` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_dump_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `dredger_dump` tell, wind-up (animation `tell_dredger_dump` in `dredger_frames.tres`) |
+| `res://assets/sprites/enemies/dredger/dredger_tell_dredger_dump_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `dredger_dump` tell, held pose (animation `tell_dredger_dump` in `dredger_frames.tres`) |
+| `res://assets/sfx/routines/dredger_dump.wav` | WAV, 0.50 s | - | - | `dredger_dump` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_vespers_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `abbess_vespers` tell, wind-up (animation `tell_abbess_vespers` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_vespers_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `abbess_vespers` tell, held pose (animation `tell_abbess_vespers` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sfx/routines/abbess_vespers.wav` | WAV, 0.60 s | - | - | `abbess_vespers` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_compline_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `abbess_compline` tell, wind-up (animation `tell_abbess_compline` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_compline_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `abbess_compline` tell, held pose (animation `tell_abbess_compline` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sfx/routines/abbess_compline.wav` | WAV, 0.60 s | - | - | `abbess_compline` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_procession_0.png` | PNG, tell frame 0 | 256 × 296 | feet (128, 232) | `abbess_procession` tell, wind-up (animation `tell_abbess_procession` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sprites/enemies/bell_jar_abbess/bell_jar_abbess_tell_abbess_procession_1.png` | PNG, tell frame 1 | 256 × 296 | feet (128, 232) | `abbess_procession` tell, held pose (animation `tell_abbess_procession` in `bell_jar_abbess_frames.tres`) |
+| `res://assets/sfx/routines/abbess_procession.wav` | WAV, 0.60 s | - | - | `abbess_procession` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_tell_gloam_clapper_drill_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_clapper_drill` tell, wind-up (animation `tell_gloam_clapper_drill` in `old_gloam_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_tell_gloam_clapper_drill_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_clapper_drill` tell, held pose (animation `tell_gloam_clapper_drill` in `old_gloam_frames.tres`) |
+| `res://assets/sfx/routines/gloam_clapper_drill.wav` | WAV, 0.50 s | - | - | `gloam_clapper_drill` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_tell_gloam_muffled_toll_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_muffled_toll` tell, wind-up (animation `tell_gloam_muffled_toll` in `old_gloam_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_tell_gloam_muffled_toll_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_muffled_toll` tell, held pose (animation `tell_gloam_muffled_toll` in `old_gloam_frames.tres`) |
+| `res://assets/sfx/routines/gloam_muffled_toll.wav` | WAV, 0.60 s | - | - | `gloam_muffled_toll` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_tell_gloam_undertoll_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_undertoll` tell, wind-up (animation `tell_gloam_undertoll` in `old_gloam_phase2_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_tell_gloam_undertoll_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_undertoll` tell, held pose (animation `tell_gloam_undertoll` in `old_gloam_phase2_frames.tres`) |
+| `res://assets/sfx/routines/gloam_undertoll.wav` | WAV, 0.60 s | - | - | `gloam_undertoll` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_tell_gloam_verdigris_swing_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_verdigris_swing` tell, wind-up (animation `tell_gloam_verdigris_swing` in `old_gloam_phase2_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase2_tell_gloam_verdigris_swing_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_verdigris_swing` tell, held pose (animation `tell_gloam_verdigris_swing` in `old_gloam_phase2_frames.tres`) |
+| `res://assets/sfx/routines/gloam_verdigris_swing.wav` | WAV, 0.50 s | - | - | `gloam_verdigris_swing` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_tell_gloam_last_peal_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_last_peal` tell, wind-up (animation `tell_gloam_last_peal` in `old_gloam_phase3_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_tell_gloam_last_peal_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_last_peal` tell, held pose (animation `tell_gloam_last_peal` in `old_gloam_phase3_frames.tres`) |
+| `res://assets/sfx/routines/gloam_last_peal.wav` | WAV, 0.60 s | - | - | `gloam_last_peal` tell sound, 0.31 s after the Bell toll |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_tell_gloam_knell_0.png` | PNG, tell frame 0 | 512 × 592 | feet (256, 380) | `gloam_knell` tell, wind-up (animation `tell_gloam_knell` in `old_gloam_phase3_frames.tres`) |
+| `res://assets/sprites/enemies/old_gloam/old_gloam_phase3_tell_gloam_knell_1.png` | PNG, tell frame 1 | 512 × 592 | feet (256, 380) | `gloam_knell` tell, held pose (animation `tell_gloam_knell` in `old_gloam_phase3_frames.tres`) |
+| `res://assets/sfx/routines/gloam_knell.wav` | WAV, 0.60 s | - | - | `gloam_knell` tell sound, 0.31 s after the Bell toll |
+| `res://assets/ui/icons/status_exposed.svg` | SVG | 48 × 48 | centre | Exposed, beside a Winded badge |
+| `res://assets/ui/telegraphs/paths/leap_arc_enemy.svg` | SVG | 256 × 128 | centre | Leap arc, one hex step long from its left end (0, 112): scale x by the hexes leapt, rotate to the landing hex |
+| `res://assets/ui/hud/boss_routine_plate.svg` | SVG | 320 × 48 | centre | Boss routine name plate under the boss bar (9-slice 24 × 12; the name is a Label) |
+| `res://data/art/routine_tells.tres` | RoutineTellArt | - | - | The routine tell table (see Routine tells) |
+| `res://assets/ui/telegraphs/fuse/fuse_badge.svg` | SVG, white over Ink (tint with the player colour) | 72 × 72 | centre | Hero Fuse telegraph: badge |
+| `res://assets/ui/telegraphs/fuse/fuse_carried_ring.svg` | SVG, white over Ink (tint with the player colour) | 256 × 112 | centre | Hero Fuse telegraph: carried ring |
+| `res://assets/ui/telegraphs/fuse/fuse_cord.svg` | SVG, white over Ink (tint with the player colour) | 128 × 32 | centre | Hero Fuse telegraph: cord |
+| `res://assets/ui/telegraphs/fuse/fuse_gutter_spark.svg` | SVG, white over Ink (tint with the player colour) | 40 × 40 | centre | Hero Fuse telegraph: gutter spark |
+| `res://assets/ui/telegraphs/fuse/fuse_hex_fill.svg` | SVG, white over Ink (tint with the player colour) | 256 × 296 | centre | Hero Fuse telegraph: hex fill |
+| `res://assets/ui/telegraphs/fuse/fuse_hex_outline.svg` | SVG, white over Ink (tint with the player colour) | 256 × 296 | centre | Hero Fuse telegraph: hex outline |
+| `res://assets/ui/telegraphs/fuse/fuse_ring_fill.svg` | SVG, white over Ink (tint with the player colour) | 112 × 112 | centre | Hero Fuse telegraph: ring fill |
+| `res://assets/ui/telegraphs/fuse/fuse_ring_under.svg` | SVG, white over Ink (tint with the player colour) | 112 × 112 | centre | Hero Fuse telegraph: ring under |
+| `res://assets/ui/telegraphs/fuse/fuse_socket_empty.svg` | SVG, white over Ink (tint with the player colour) | 24 × 24 | centre | Hero Fuse telegraph: socket empty |
+| `res://assets/ui/telegraphs/fuse/fuse_socket_filled.svg` | SVG, white over Ink (tint with the player colour) | 24 × 24 | centre | Hero Fuse telegraph: socket filled |
+| `res://assets/ui/telegraphs/fuse/fuse_spark.svg` | SVG, white over Ink (tint with the player colour) | 40 × 40 | centre | Hero Fuse telegraph: spark |
+| `res://assets/sfx/fuse/fuse_hiss.wav` | WAV, 1.00 s | - | - | A Fuse's final second: rising hiss |
+| `res://assets/ui/theme/fuse_telegraph_theme.tres` | Theme | - | - | Fuse tints per player slot and every Fuse texture, type `FuseTelegraph` |
+| `res://assets/ui/hud/table_surface.svg` | SVG (embedded painting) | 1920 × 320 | top left | Tabletop HUD strip under the hand; seamless left to right (tile or stretch) |
+| `res://assets/ui/hud/dice_tray.svg` | SVG | 240 × 240 | centre | Plain tray for a group without its own |
+| `res://assets/ui/hud/dice_tray_carillon.svg` | SVG | 240 × 240 | centre | Tray for the carillon dice group |
+| `res://assets/ui/hud/dice_tray_cellar.svg` | SVG | 240 × 240 | centre | Tray for the cellar dice group |
+| `res://assets/ui/hud/dice_tray_firebox.svg` | SVG | 240 × 240 | centre | Tray for the firebox dice group |
+| `res://assets/ui/hud/dice_tray_flock.svg` | SVG | 240 × 240 | centre | Tray for the flock dice group |
+| `res://assets/ui/hud/dice_tray_ledger.svg` | SVG | 240 × 240 | centre | Tray for the ledger dice group |
+| `res://assets/ui/hud/dice_tray_pantry.svg` | SVG | 240 × 240 | centre | Tray for the pantry dice group |
+| `res://assets/ui/hud/dice_tray_satchel_starter.svg` | SVG | 240 × 240 | centre | Tray for the satchel starter dice group |
+| `res://assets/ui/hud/dice_tray_seal.svg` | SVG | 240 × 240 | centre | Tray for the seal dice group |
+| `res://assets/ui/hud/dice_tray_sluice.svg` | SVG | 240 × 240 | centre | Tray for the sluice dice group |
+| `res://assets/ui/hud/dice_tray_undertow.svg` | SVG | 240 × 240 | centre | Tray for the undertow dice group |
+| `res://assets/ui/hud/dice_tray_wick.svg` | SVG | 240 × 240 | centre | Tray for the wick dice group |
+| `res://assets/ui/hud/dice/d2/frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The bent coin d2 rolling, then its body |
+| `res://assets/ui/hud/dice/d2/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Painted bent coin d2 body with an empty face window |
+| `res://assets/ui/hud/dice/d2/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d2/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d2/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d2/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d2/<face>.svg` | SVG | 160 × 160 | centre | Landed bent coin d2 showing a face; faces: `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `blank`, `crack`, `essence`, `essence_brine`, `essence_cheese`, `essence_ferment`, `essence_gaslight`, `essence_ink`, `essence_milk`, `essence_rust`, `essence_steam`, `motion`, `star`, `ward` |
+| `res://assets/ui/hud/dice/d4/frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The cog d4 rolling, then its body |
+| `res://assets/ui/hud/dice/d4/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Painted cog d4 body with an empty face window |
+| `res://assets/ui/hud/dice/d4/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d4/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d4/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d4/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d4/<face>.svg` | SVG | 160 × 160 | centre | Landed cog d4 showing a face; faces: `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `blank`, `crack`, `essence`, `essence_brine`, `essence_cheese`, `essence_ferment`, `essence_gaslight`, `essence_ink`, `essence_milk`, `essence_rust`, `essence_steam`, `motion`, `star`, `ward` |
+| `res://assets/ui/hud/dice/d6/frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The brass d6 rolling, then its body |
+| `res://assets/ui/hud/dice/d6/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Painted brass d6 body with an empty face window |
+| `res://assets/ui/hud/dice/d6/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d6/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d6/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d6/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d6/<face>.svg` | SVG | 160 × 160 | centre | Landed brass d6 showing a face; faces: `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `blank`, `crack`, `essence`, `essence_brine`, `essence_cheese`, `essence_ferment`, `essence_gaslight`, `essence_ink`, `essence_milk`, `essence_rust`, `essence_steam`, `motion`, `star`, `ward` |
+| `res://assets/ui/hud/dice/d8/frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The copper d8 rolling, then its body |
+| `res://assets/ui/hud/dice/d8/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Painted copper d8 body with an empty face window |
+| `res://assets/ui/hud/dice/d8/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d8/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d8/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d8/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d8/<face>.svg` | SVG | 160 × 160 | centre | Landed copper d8 showing a face; faces: `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `blank`, `crack`, `essence`, `essence_brine`, `essence_cheese`, `essence_ferment`, `essence_gaslight`, `essence_ink`, `essence_milk`, `essence_rust`, `essence_steam`, `motion`, `star`, `ward` |
+| `res://assets/ui/hud/dice/d10/frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The witchbone d10 rolling, then its body |
+| `res://assets/ui/hud/dice/d10/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Painted witchbone d10 body with an empty face window |
+| `res://assets/ui/hud/dice/d10/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d10/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d10/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d10/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d10/<face>.svg` | SVG | 160 × 160 | centre | Landed witchbone d10 showing a face; faces: `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `blank`, `crack`, `essence`, `essence_brine`, `essence_cheese`, `essence_ferment`, `essence_gaslight`, `essence_ink`, `essence_milk`, `essence_rust`, `essence_steam`, `motion`, `star`, `ward` |
+| `res://assets/ui/hud/dice/d12/frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The moon d12 rolling, then its body |
+| `res://assets/ui/hud/dice/d12/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Painted moon d12 body with an empty face window |
+| `res://assets/ui/hud/dice/d12/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d12/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d12/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d12/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
+| `res://assets/ui/hud/dice/d12/<face>.svg` | SVG | 160 × 160 | centre | Landed moon d12 showing a face; faces: `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `blank`, `crack`, `essence`, `essence_brine`, `essence_cheese`, `essence_ferment`, `essence_gaslight`, `essence_ink`, `essence_milk`, `essence_rust`, `essence_steam`, `motion`, `star`, `ward` |
+| `res://assets/ui/hud/dice/faces/1.svg` | SVG | 80 × 80 | centre, on the die centre | Face `1` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/2.svg` | SVG | 80 × 80 | centre, on the die centre | Face `2` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/3.svg` | SVG | 80 × 80 | centre, on the die centre | Face `3` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/4.svg` | SVG | 80 × 80 | centre, on the die centre | Face `4` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/5.svg` | SVG | 80 × 80 | centre, on the die centre | Face `5` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/6.svg` | SVG | 80 × 80 | centre, on the die centre | Face `6` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/7.svg` | SVG | 80 × 80 | centre, on the die centre | Face `7` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/8.svg` | SVG | 80 × 80 | centre, on the die centre | Face `8` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/9.svg` | SVG | 80 × 80 | centre, on the die centre | Face `9` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/blank.svg` | SVG | 80 × 80 | centre, on the die centre | Face `blank` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/crack.svg` | SVG | 80 × 80 | centre, on the die centre | Face `crack` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence_brine.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_brine` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence_cheese.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_cheese` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence_ferment.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_ferment` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence_gaslight.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_gaslight` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence_ink.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_ink` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence_milk.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_milk` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence_rust.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_rust` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/essence_steam.svg` | SVG | 80 × 80 | centre, on the die centre | Face `essence_steam` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/motion.svg` | SVG | 80 × 80 | centre, on the die centre | Face `motion` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/star.svg` | SVG | 80 × 80 | centre, on the die centre | Face `star` alone: Tray, or on `landed.png` |
+| `res://assets/ui/hud/dice/faces/ward.svg` | SVG | 80 × 80 | centre, on the die centre | Face `ward` alone: Tray, or on `landed.png` |
+| `res://assets/sfx/dice/bone_land_1.wav` | WAV, 0.35 s | - | - | Bone die, variant 1: Face shows: the settle |
+| `res://assets/sfx/dice/bone_land_2.wav` | WAV, 0.35 s | - | - | Bone die, variant 2: Face shows: the settle |
+| `res://assets/sfx/dice/bone_land_3.wav` | WAV, 0.35 s | - | - | Bone die, variant 3: Face shows: the settle |
+| `res://assets/sfx/dice/bone_tumble_1.wav` | WAV, 0.62 s | - | - | Bone die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/bone_tumble_2.wav` | WAV, 0.62 s | - | - | Bone die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/bone_tumble_3.wav` | WAV, 0.62 s | - | - | Bone die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/brass_land_1.wav` | WAV, 0.35 s | - | - | Brass die, variant 1: Face shows: the settle |
+| `res://assets/sfx/dice/brass_land_2.wav` | WAV, 0.35 s | - | - | Brass die, variant 2: Face shows: the settle |
+| `res://assets/sfx/dice/brass_land_3.wav` | WAV, 0.35 s | - | - | Brass die, variant 3: Face shows: the settle |
+| `res://assets/sfx/dice/brass_tumble_1.wav` | WAV, 0.62 s | - | - | Brass die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/brass_tumble_2.wav` | WAV, 0.62 s | - | - | Brass die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/brass_tumble_3.wav` | WAV, 0.62 s | - | - | Brass die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/coin_land_1.wav` | WAV, 0.35 s | - | - | Coin die, variant 1: Face shows: the settle |
+| `res://assets/sfx/dice/coin_land_2.wav` | WAV, 0.35 s | - | - | Coin die, variant 2: Face shows: the settle |
+| `res://assets/sfx/dice/coin_land_3.wav` | WAV, 0.35 s | - | - | Coin die, variant 3: Face shows: the settle |
+| `res://assets/sfx/dice/coin_tumble_1.wav` | WAV, 0.62 s | - | - | Coin die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/coin_tumble_2.wav` | WAV, 0.62 s | - | - | Coin die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/coin_tumble_3.wav` | WAV, 0.62 s | - | - | Coin die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/copper_land_1.wav` | WAV, 0.35 s | - | - | Copper die, variant 1: Face shows: the settle |
+| `res://assets/sfx/dice/copper_land_2.wav` | WAV, 0.35 s | - | - | Copper die, variant 2: Face shows: the settle |
+| `res://assets/sfx/dice/copper_land_3.wav` | WAV, 0.35 s | - | - | Copper die, variant 3: Face shows: the settle |
+| `res://assets/sfx/dice/copper_tumble_1.wav` | WAV, 0.62 s | - | - | Copper die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/copper_tumble_2.wav` | WAV, 0.62 s | - | - | Copper die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/copper_tumble_3.wav` | WAV, 0.62 s | - | - | Copper die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/iron_land_1.wav` | WAV, 0.35 s | - | - | Iron die, variant 1: Face shows: the settle |
+| `res://assets/sfx/dice/iron_land_2.wav` | WAV, 0.35 s | - | - | Iron die, variant 2: Face shows: the settle |
+| `res://assets/sfx/dice/iron_land_3.wav` | WAV, 0.35 s | - | - | Iron die, variant 3: Face shows: the settle |
+| `res://assets/sfx/dice/iron_tumble_1.wav` | WAV, 0.62 s | - | - | Iron die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/iron_tumble_2.wav` | WAV, 0.62 s | - | - | Iron die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/iron_tumble_3.wav` | WAV, 0.62 s | - | - | Iron die, variant 3: Roll starts: the tumble |
+| `res://assets/sfx/dice/moonstone_land_1.wav` | WAV, 0.35 s | - | - | Moonstone die, variant 1: Face shows: the settle |
+| `res://assets/sfx/dice/moonstone_land_2.wav` | WAV, 0.35 s | - | - | Moonstone die, variant 2: Face shows: the settle |
+| `res://assets/sfx/dice/moonstone_land_3.wav` | WAV, 0.35 s | - | - | Moonstone die, variant 3: Face shows: the settle |
+| `res://assets/sfx/dice/moonstone_tumble_1.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 1: Roll starts: the tumble |
+| `res://assets/sfx/dice/moonstone_tumble_2.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 2: Roll starts: the tumble |
+| `res://assets/sfx/dice/moonstone_tumble_3.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 3: Roll starts: the tumble |
+| `res://assets/ui/hud/cards/frame_affineur.svg` | SVG | 300 × 420 | top left | Card frame for the affineur; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_bellringer.svg` | SVG | 300 × 420 | top left | Card frame for the bellringer; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_kitchen_witch.svg` | SVG | 300 × 420 | top left | Card frame for the kitchen witch; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_lamplighter.svg` | SVG | 300 × 420 | top left | Card frame for the lamplighter; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_lockkeeper.svg` | SVG | 300 × 420 | top left | Card frame for the lockkeeper; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_notary_of_the_deep.svg` | SVG | 300 × 420 | top left | Card frame for the notary of the deep; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_scrap_shepherd.svg` | SVG | 300 × 420 | top left | Card frame for the scrap shepherd; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_stoker.svg` | SVG | 300 × 420 | top left | Card frame for the stoker; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_the_half_drowned.svg` | SVG | 300 × 420 | top left | Card frame for the the half drowned; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_underwriter.svg` | SVG | 300 × 420 | top left | Card frame for the underwriter; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/art/banked_coals.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `banked_coals` |
+| `res://assets/ui/hud/cards/art/blow_the_valve.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `blow_the_valve` |
+| `res://assets/ui/hud/cards/art/brace.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brace` |
+| `res://assets/ui/hud/cards/art/brass_hound.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brass_hound` |
+| `res://assets/ui/hud/cards/art/construct.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `construct` |
+| `res://assets/ui/hud/cards/art/heavy_swing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `heavy_swing` |
+| `res://assets/ui/hud/cards/art/jab.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `jab` |
+| `res://assets/ui/hud/cards/art/keen_eye.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `keen_eye` |
+| `res://assets/ui/hud/cards/art/ladle_lob.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `ladle_lob` |
+| `res://assets/ui/hud/cards/art/lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `lunge` |
+| `res://assets/ui/hud/cards/art/shovel.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shovel` |
+| `res://assets/ui/hud/cards/art/simmer.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `simmer` |
+| `res://assets/ui/hud/cards/art/three_course_supper.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `three_course_supper` |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
@@ -684,6 +933,11 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/telegraphs/order_badge.svg` | SVG | 64 × 64 | centre | Intent order number backplate (number as a Label) |
 | `res://assets/ui/telegraphs/order_link.svg` | SVG | 32 × 32 | centre | Chained intents: small link icon on the later intent's order badge (first-night.md 1.8, check 5) |
 | `res://assets/ui/telegraphs/push_arrow.svg` | SVG | 96 × 64 | centre | Intent pushes: arrow on the pushed edge, rotated to the push direction |
+| `res://assets/ui/telegraphs/quiet_winded_badge.svg` | SVG | 64 × 64 | centre | Winded step: lone badge over the monster, with the Exposed icon beside it |
+| `res://assets/ui/telegraphs/quiet_windup_badge.svg` | SVG | 64 × 64 | centre | Quiet wind-up step: lone badge over the monster |
+| `res://assets/ui/telegraphs/routine_pip_empty.svg` | SVG | 24 × 24 | centre | Routine step still to come: pip under the order badge |
+| `res://assets/ui/telegraphs/routine_pip_filled.svg` | SVG | 24 × 24 | centre | Routine's current step: filled pip under the order badge |
+| `res://assets/ui/telegraphs/routine_pip_lulled.svg` | SVG | 24 × 24 | centre | Routine step delayed by Lulled: milk-drop pip |
 | `res://assets/ui/telegraphs/summon_hex_fill.svg` | SVG | 256 × 296 | hex centre (128, 148) | Summon intent declared (Signal teal, dotted): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/summon_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | Summon intent declared (Signal teal, dotted): outline (full size at once) |
 | `res://assets/ui/telegraphs/turnabout_hint.svg` | SVG | 64 × 64 | centre | A monster stands in another monster's intent: Brass curling arrow on its hex (check 10) |
@@ -733,7 +987,8 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sfx/bell_toll.wav` | WAV, 2.60 s | - | - | Every Bell (4 s) |
 | `res://assets/sfx/card_play.wav` | WAV, 0.35 s | - | - | Hero plays a card |
 | `res://assets/sfx/dice_land.wav` | WAV, 0.40 s | - | - | Rolled faces land in the Tray |
-| `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | Dice group rolled |
+| `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | Dice group rolled (older HUD) |
+| `res://assets/sfx/dice_tumble.wav` | WAV, 0.62 s | - | - | Dice tumble on the table, for a die without its own material sound (0.5 s) |
 | `res://assets/sfx/dread_impact.wav` | WAV, 1.20 s | - | - | Dread intent resolves |
 | `res://assets/sfx/dread_warn.wav` | WAV, 1.10 s | - | - | Dread intent declared, and again in its last 1 s (low drum) |
 | `res://assets/sfx/enemy_death.wav` | WAV, 0.80 s | - | - | Enemy dies |
@@ -752,7 +1007,7 @@ Shape origins (pixel position of axial (0, 0) in the 2× file): `line3` (136, 15
 
 ## Preview
 
-`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
+`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/tabletop.png` shows the table strip with two dice trays and landed dice, every die's tumble frames and every face icon. `docs/art/mockups/card_frames.png` shows the ten class frames with sample labels and the thirteen Night 1 cards in their frames. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
 
 ## Fight screen wiring
 
@@ -815,6 +1070,7 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | `DAMAGE` | hit-stop and shake by amount (section 1.2, 1.3); number styled by `number_style`; `sfx/feel/heartbeat.wav` when your hero is below 25% HP |
 | `COMBO`, `VOLLEY`, `DUET`, `TURNABOUT`, `DOUBLES`, `JACKPOT`, boiler `GAUGE_MAXED` | pops (section 1.5); `sfx/feel/combo_sting.wav`, `duet.wav`, `turnabout.wav`, `doubles.wav`, `jackpot.wav`, `overheat.wav`; `sfx/volley_x2.wav` or `volley_x3.wav` |
 | `ANSWER` | ½ stamp on the slot, `sfx/feel/answer_stamp.wav` |
+| `ANSWER_TRIGGERED` | brass +1 pop on the hit hex (`vfx/feel/answer_plus_one.png`), `sfx/feel/answer_chime.wav`; the HUD glows ready hand cards with `ui/hud/answer_glow_edge.png` while `Battle.answer_eligible` is true |
 | `ENRAGED`, `SLOT_JAMMED`; `COMMAND_REJECTED` | `sfx/feel/drawback_paid.wav`; `sfx/feel/card_reject.wav` |
 | `UNIT_DIED` | by tier: `vfx/feel/kill_fodder.tscn`, `kill_standard.tscn`, `kill_elite.tscn`, or `citizen_saved.tscn` for citizens; `sfx/feel/kill_fodder.wav`, `kill_elite.wav`, `citizen_saved.wav` |
 | `BATTLE_ENDED` win | room-clear steps (section 1.9), `sfx/feel/room_clear_chord.wav` |
@@ -838,6 +1094,12 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | `gloam_undertoll` | `night1/gloam_undertoll_hex_outline`, `marked_hex_fill`, badge `warning_ring_slow_outer` | `sfx/bosses/old_gloam_undertoll` | `vfx/bosses/old_gloam_undertoll` (at the middle of the hexes), `sfx/dread_impact` |
 | `gloam_toll_ring_peal` | `night1/gloam_toll_ring_peal_hex_outline`, `marked_hex_fill`, centre `old_gloam/toll_ring_safe_centre` | `sfx/bosses/old_gloam_creak` | `vfx/bosses/old_gloam_toll_ring_peal` (at the middle of the hexes), `sfx/bosses/old_gloam_toll_ring_peal` |
 | `gloam_clapper_snap` | `night1/gloam_clapper_snap_hex_outline`, `aimed_hex_fill`, badge `warning_ring_snap` | `sfx/bosses/old_gloam_clapper_snap` | `vfx/bosses/old_gloam_clapper` (at the monster, turned down the line), `sfx/bosses/old_gloam_clapper_snap` |
+| `brinebloat_belch`, `brinebloat_belch_windup` | same files as `brinebloat_bite` | generic | same resolve as `brinebloat_bite` |
+| `toll_taker_coin`, `toll_taker_lamp`, `toll_taker_lamp_windup` | `toll_taker_line` outline; the coin uses `marked_hex_fill` | `sfx/enemies/toll_taker_coins` | same resolve as `toll_taker_line` |
+| `gloam_backswing` | same files as `gloam_clapper_swing` | `sfx/bosses/old_gloam_creak` | same resolve as the swing |
+| `gloam_hush`, `gloam_winded` | same files as `gloam_toll_ring`, including the safe centre | `sfx/bosses/old_gloam_creak` | same resolve as the ring |
+| `gloam_hush_peal` | same files as `gloam_toll_ring_peal` | `sfx/bosses/old_gloam_creak` | same resolve as the peal |
+| `gloam_backwash` | `gloam_undertoll` outline, `marked_hex_fill` | `sfx/bosses/old_gloam_creak` | same resolve as the ring |
 
 | Phase id (`PHASE_CHANGED` key) | Sprite | Effect and sound | Music |
 |---|---|---|---|
@@ -854,6 +1116,181 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 **Music.** `NightMusic` (`ui/audio/night_music.gd`) plays the four stems together on the Music bus (its own volume in Settings, Audio). They are 96 BPM, so one Bell (5 s) is 8 beats, 2 bars of 4/4, and the loop is 20 Bells (100 s); `NightMusic.BELL_SECONDS` and `BPM` hold the timing. Ambience and night play all night; the boss layer fades in while Old Gloam is up and the peal layer in its Last Peal phase. A phase break plays the phase's sting, cuts to the ambience, and brings the layers back on the first Bell downbeat at least one Bell later. GameFeel's layer-5 ducking (a Dread declare ducks music 6 dB for 500 ms, warnings 4 dB, your own sounds 2 dB) is applied on top.
 
 
+## The Gloam Bell
+
+Old Gloam's bell heart shows the Gloam Bell (art guide section 16.2). The `old_gloam` entry in `data/art/night1_art.tres` names every file: `clapper`, `clapper_strike_l`, `clapper_strike_r`, `clapper_strike_sfx` (with `_l` and `_r`), `gloam_icon` and `gloam_icon_clapper`, plus `clapper_pivot` (112, 0), `clapper_rim_degrees` (35) and `gloam_icon_pivot` (24, 8). Each phase entry carries `clapper_hinge`, the hinge pixel on that phase's 512 × 592 frames: (256, 160) Muffled, (256, 148) Cracked, (256, 100) Last Peal. `NightArt.find_in(entry, key)` loads a file and follows `NightArt.FALLBACKS`: a missing left or right strike sound falls back to `clapper_strike_sfx`, then to `bosses/old_gloam_clapper_snap`. A missing image gives null and that piece is not drawn.
+
+| Piece | How to place it |
+|---|---|
+| Clapper | A child of the boss sprite, so it inherits the 0.5 scale, hung from the top centre of `clapper.png` (as `GloamClapperView` does). Its position is `clapper_hinge - Vector2(256, 380)` in the boss sprite's own pixels, from the current phase's entry. Rotation 0° hangs straight down. Godot turns clockwise for positive angles, so +35° puts the ball on the left rim and −35° on the right. Hide it during `down`; those frames have a clapper drawn in. |
+| Strike flash | `AnimatedSprite2D` placed exactly like the clapper but never rotated; play `clapper_strike_l` on a left-rim hit and `clapper_strike_r` on a right-rim hit (about 120 ms), then hide it. |
+| HUD icon | `gloam_clapper_icon.svg` fills the 48 × 48 icon; `gloam_clapper_icon_clapper.svg` (16 × 32) hangs from its top centre at `gloam_icon_pivot` and turns with the same angle as the heart's clapper. Shown only while Old Gloam is off your screen. |
+| Sound | Play `clapper_strike_sfx_l` or `_r` on each hit, starting on the frame the clapper reaches the rim. |
+
 ## Story panels and class poses
 
 `AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: `STORY_SEQUENCES` maps `night1_intro` to panels 1 to 5, `night1_approach` to panel 6 and `night1_outro` to panels 7 to 9. A missing file gives null and the story screen shows the picture's description instead. `AssetLookup.class_pose(class_id)` finds a class's pose. On the bridge panel (`night1/panel_05`) the screen stands each party member's pose at `AssetLookup.BRIDGE_SLOTS` (feet points in panel pixels) at `BRIDGE_POSE_SCALE`, with a smaller party in the middle slots; a class without a pose is left off.
+
+## Routine tells
+
+`RoutineTellArt` (`ui/fight/routine_tell_art.gd`, table `data/art/routine_tells.tres`) maps every routine id in [the monster roster](../rules/monsters.md) to its tell. When a monster declares step 1 of a routine (and again on each wind-up step), the fight should:
+
+- play `RoutineTellArt.tell_anim(routine_id)` once on the monster's `AnimatedSprite2D` and return to `idle` after `hold_seconds` (0.6 s); for Old Gloam, the animation is in the SpriteFrames of the routine's phase (`tell_frames(routine_id)`). An empty name means keep idle;
+- play `RoutineTellArt.tell_sound(routine_id)` at the monster on sound layer 3, `sound_delay` (0.3125 s) after the Bell toll. Null means silent;
+- draw the step pips under the order badge with `ui_texture("pip_empty")`, `"pip_filled"` and `"pip_lulled"`; a quiet step's badge with `"quiet_windup"` or `"quiet_winded"` (plus `AssetLookup.icon("status_exposed")`); a leap with `"leap_arc"`; a boss routine's name on `"boss_plate"`.
+
+The caption is `RoutineData.tell_caption` (data, not art).
+
+## Hero Fuse telegraph
+
+Fuse files are white over Ink; set `modulate` to `AssetLookup.fuse_colour(player_slot)` and read textures with `AssetLookup.fuse_icon(name)` (theme `FuseTelegraph` in `assets/ui/theme/fuse_telegraph_theme.tres`). Per hex: `hex_fill` under `hex_outline`. Over the anchor: `ring_under`, then `ring_fill` as a radial `TextureProgressBar` draining from 1 to 0 over the Fuse, `spark` on its leading edge, `badge` with `mark_<slot>` on it, and sockets on the rim. Clung: `cord` from the badge to the unit. Carried: `carried_ring` at the caster's feet. Last second: pulse the hexes and play `sfx/fuse/fuse_hiss`. Null from either lookup means draw the plain outline in the tint colour.
+
+## Tabletop HUD
+
+The bottom of the HUD is a table seen from above (art guide section 21). `AssetLookup.table_surface()` gives the strip and `AssetLookup.dice_face(category, label)` a landed die showing a face (category `d2` to `d12` from the die's face count). `dice_tray(group_id)` gives a group's tray, or the plain tray. `die_frames(category)` plays `tumble` (0.5 s) and then `landed`; `die_body` and `die_tumble(category, i)` give single painted frames and `face_icon(label)` a face alone (an element without an icon falls back to `essence`). Painted frames and face icons are 2×: draw at `DIE_ART_SCALE` with the face centred on the die. `dice_sound(category, kind, variant)` gives `tumble` or `land` for the category's material (`DICE_MATERIAL`), variant 1 to `DICE_SOUND_VARIANTS`, falling back to `sfx/dice_tumble.wav` or `dice_land.wav`. Every other lookup returns null for a missing file, and the HUD draws plain shapes and writes the face.
+
+## Card frames and card art
+
+`AssetLookup.card_frame(class_id)` gives a class's frame (300 × 420) and `card_art(card_id)` a card's painting (512 × 360). Draw the art in the frame's `art` slot first, then the frame over it, then the labels in the other `CARD_SLOTS` (frame pixels, scaled with the frame). A class without a frame falls back to `card_category_frame(group)`, the 150 × 210 placeholder; a card without art leaves the window dark.
+
+## Dice bags
+
+`data/art/dice_bag_art.tres` (`DiceBagArt`, `ui/fight/dice_bag_art.gd`) maps each dice group id (`DiceGroupData.id`) to a bag style and names every file below; `DiceBagArt.style_for_index()` gives a bag's style from its style index, `DiceBagArt.belt_styles()` gives the styles for one belt with no style twice (up to eight), and `DiceBagArt.key_for_slot()` gives the key (1 to 6) of a bag by belt position. Files are found through `AssetLookup.find`, so a missing file gives null and the caller draws a shape in `DiceBagArt.colour()`. Die overlays are keyed by die category (`d2` to `d12`, as the table HUD's dice folders), use the die body canvas (160 × 160 at 2×, die centre = canvas centre) and draw over the body in this order: rim band, wear, then the face icon and the glyph at `DiceBagArt.glyph_rect()`. Key numbers are separate overlays because they follow belt order: draw `bag_key_<n>.svg` over the bag icon or sprite (same 128 × 128 geometry, scaled with it) and `tag_key_<n>.svg` over `tag.svg`; bags after the sixth have none, and dice never show a key. See the [art and audio guide](../art-audio-guide.md#24-dice-bags) for the palette.
+
+| Style | Groups | Files |
+|---|---|---|
+| Soot (`soot`, `#353435`, checks, key) | `satchel_starter` | `res://assets/dice/bags/soot/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Russet (`russet`, `#8D4A10`, stripes, rook) | `firebox`, `flock` | `res://assets/dice/bags/russet/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Ochre (`ochre`, `#B6710E`, chevrons, crescent) | `wick` | `res://assets/dice/bags/ochre/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Mustard (`mustard`, `#B1AA50`, dots, trefoil) | `pantry` | `res://assets/dice/bags/mustard/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Moss (`moss`, `#57845B`, waves, fish) | `sluice`, `undertow` | `res://assets/dice/bags/moss/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Woad (`woad`, `#639AB8`, diamonds, bell) | `carillon` | `res://assets/dice/bags/woad/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Prussian (`prussian`, `#0A4E79`, crosshatch, anchor) | `seal`, `ledger` | `res://assets/dice/bags/prussian/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+| Mulberry (`mulberry`, `#835E7B`, scales, crown) | `cellar` | `res://assets/dice/bags/mulberry/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), `tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/dice/wear/bag_battered.svg` | SVG overlay | 128 × 128 | centre | Wear `battered` over the bag icon or sprite |
+| `res://assets/dice/wear/bag_used.svg` | SVG overlay | 128 × 128 | centre | Wear `used` over the bag icon or sprite |
+| `res://assets/dice/wear/d10_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d10 die body |
+| `res://assets/dice/wear/d10_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d10 die body |
+| `res://assets/dice/wear/d12_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d12 die body |
+| `res://assets/dice/wear/d12_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d12 die body |
+| `res://assets/dice/wear/d2_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d2 die body |
+| `res://assets/dice/wear/d2_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d2 die body |
+| `res://assets/dice/wear/d4_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d4 die body |
+| `res://assets/dice/wear/d4_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d4 die body |
+| `res://assets/dice/wear/d6_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d6 die body |
+| `res://assets/dice/wear/d6_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d6 die body |
+| `res://assets/dice/wear/d8_battered.svg` | SVG overlay | 160 × 160 | centre | Wear `battered` over the d8 die body |
+| `res://assets/dice/wear/d8_used.svg` | SVG overlay | 160 × 160 | centre | Wear `used` over the d8 die body |
+| `res://assets/dice/keys/bag_key_1.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 1: key number 1 on the tag plate |
+| `res://assets/dice/keys/bag_key_2.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 2: key number 2 on the tag plate |
+| `res://assets/dice/keys/bag_key_3.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 3: key number 3 on the tag plate |
+| `res://assets/dice/keys/bag_key_4.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 4: key number 4 on the tag plate |
+| `res://assets/dice/keys/bag_key_5.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 5: key number 5 on the tag plate |
+| `res://assets/dice/keys/bag_key_6.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Bag in belt slot 6: key number 6 on the tag plate |
+| `res://assets/dice/keys/tag_key_1.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 1: key number 1 on the tag plate |
+| `res://assets/dice/keys/tag_key_2.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 2: key number 2 on the tag plate |
+| `res://assets/dice/keys/tag_key_3.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 3: key number 3 on the tag plate |
+| `res://assets/dice/keys/tag_key_4.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 4: key number 4 on the tag plate |
+| `res://assets/dice/keys/tag_key_5.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 5: key number 5 on the tag plate |
+| `res://assets/dice/keys/tag_key_6.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 6: key number 6 on the tag plate |
+| `res://assets/dice/marks/weight_plug.svg` | SVG | 24 × 24 | centre | Weighted die: small brass plug on the heavy face |
+| `res://docs/art/dice_bag_check.png` | PNG | - | - | Check sheet: every group as normal, grayscale and colour-blind simulations (`tools/art/check_dice_bags.py`) |
+
+## Answer feedback
+
+Presentation for the Answer bonus (core rules 5.3), generated by `tools/art/gen_answer_feedback.py`. `GameFeel` plays the pop and the chime on `ANSWER_TRIGGERED`; `FightHud` glows hand cards while `Battle.answer_eligible` is true. Each file is found through `AssetLookup` (`answer_plus_one()`, `answer_glow()`, `sfx(AssetLookup.ANSWER_CHIME)`); a missing file gives null and the caller draws a Label or a brass outline, or stays silent. See the [art and audio guide](../art-audio-guide.md#25-answer-feedback).
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/vfx/feel/answer_plus_one.png` | PNG | 320 × 224 | centre | Brass +1 pop on the hit hex: draw at 0.5, scale 0.4 to 1.3 to 1.0, fade out by 0.5 s |
+| `res://assets/ui/hud/answer_glow_edge.png` | PNG | 300 × 400 | top left, stretched over the card | Hollow brass edge glow on a hand card that can Answer; pulse its alpha 25% to 60% |
+| `res://assets/sfx/feel/answer_chime.wav` | WAV, 0.36 s | - | - | Short bright bell chime with the +1 pop |
+
+## Lobby look
+
+Art and sound for the multiplayer lobby, generated by `tools/art/gen_lobby.py`. All art is found through `AssetLookup` (`lobby_slot_frame(player_slot)`, `class_portrait(class_id)`, `ready_lamp(ready)`, `host_mark()`, `lobby_background()`, `lobby_panel()`, `sfx(AssetLookup.LOBBY_READY)`, `sfx(AssetLookup.LOBBY_START)`); a missing file gives null and the caller draws a plain shape or stays silent. See the [art and audio guide](../art-audio-guide.md#26-lobby). `docs/art/mockups/lobby_look.png` shows a six-slot lobby built from these files.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/ui/lobby/slot_frame_1.png` | PNG | 2000 × 208 | top left, draw at 0.5 | Player 1 slot plaque: Ivory band and dot mark |
+| `res://assets/ui/lobby/slot_frame_2.png` | PNG | 2000 × 208 | top left, draw at 0.5 | Player 2 slot plaque: Lime band and cross mark |
+| `res://assets/ui/lobby/slot_frame_3.png` | PNG | 2000 × 208 | top left, draw at 0.5 | Player 3 slot plaque: Sky band and diamond mark |
+| `res://assets/ui/lobby/slot_frame_4.png` | PNG | 2000 × 208 | top left, draw at 0.5 | Player 4 slot plaque: Steel blue band and bar mark |
+| `res://assets/ui/lobby/slot_frame_5.png` | PNG | 2000 × 208 | top left, draw at 0.5 | Player 5 slot plaque: Tan band and chevron mark |
+| `res://assets/ui/lobby/slot_frame_6.png` | PNG | 2000 × 208 | top left, draw at 0.5 | Player 6 slot plaque: Berry band and star mark |
+| `res://assets/ui/lobby/slot_frame_empty.png` | PNG | 2000 × 208 | top left, draw at 0.5 | Empty slot: dim iron plaque, dashed portrait ring and name plate |
+| `res://assets/ui/lobby/portrait_affineur.png` | PNG | 256 × 256 | centre | Class portrait: affineur |
+| `res://assets/ui/lobby/portrait_bellringer.png` | PNG | 256 × 256 | centre | Class portrait: bellringer |
+| `res://assets/ui/lobby/portrait_kitchen_witch.png` | PNG | 256 × 256 | centre | Class portrait: kitchen_witch |
+| `res://assets/ui/lobby/portrait_lamplighter.png` | PNG | 256 × 256 | centre | Class portrait: lamplighter |
+| `res://assets/ui/lobby/portrait_lockkeeper.png` | PNG | 256 × 256 | centre | Class portrait: lockkeeper |
+| `res://assets/ui/lobby/portrait_notary_of_the_deep.png` | PNG | 256 × 256 | centre | Class portrait: notary_of_the_deep |
+| `res://assets/ui/lobby/portrait_scrap_shepherd.png` | PNG | 256 × 256 | centre | Class portrait: scrap_shepherd |
+| `res://assets/ui/lobby/portrait_stoker.png` | PNG | 256 × 256 | centre | Class portrait: stoker |
+| `res://assets/ui/lobby/portrait_the_half_drowned.png` | PNG | 256 × 256 | centre | Class portrait: the_half_drowned |
+| `res://assets/ui/lobby/portrait_underwriter.png` | PNG | 256 × 256 | centre | Class portrait: underwriter |
+| `res://assets/ui/lobby/portrait_random.png` | PNG | 256 × 256 | centre | Random or not picked yet: question mark with a witch's hat |
+| `res://assets/ui/lobby/ready_lamp_unlit.png` | PNG | 128 × 176 | top left, draw at 0.5 | Not ready: brass hand lamp with dark glass |
+| `res://assets/ui/lobby/ready_lamp_lit.png` | PNG | 128 × 176 | top left, draw at 0.5 | Ready: the same lamp lit, with a warm halo |
+| `res://assets/ui/lobby/host_mark.png` | PNG | 96 × 72 | top left, draw at 0.5 | Host: brass crown with a keyhole |
+| `res://assets/ui/lobby/lobby_background.png` | PNG | 1920 × 1080 | top left | Night canal city behind the lobby |
+| `res://assets/ui/lobby/lobby_panel.png` | PNG | 256 × 256 | nine-patch, 64 px margins | Brass-framed dark panel with corner brackets |
+| `res://assets/sfx/lobby/lobby_ready.wav` | WAV, 0.26 s | - | - | Ready click-chime: brass switch click into a short bright bell |
+| `res://assets/sfx/lobby/lobby_start.wav` | WAV, 0.76 s | - | - | Start bell: three rising handbell strikes |
+
+## Class Trials look
+
+Art and sound for the Class Trial intro, the party progress strip, spectating and emotes, generated by `tools/art/gen_class_trials.py` from the scripts in `docs/campaign/trials/`. All art is found through `AssetLookup` (`trial_intro_card(class_id)`, `trial_progress_pip(state)`, `trial_strip_frame()`, `trial_chip_frame(player_slot)`, `trial_chip_badge(player_slot)`, `trial_finished_flourish()`, `trial_watch_eye()`, `spectator_frame()`, `spectator_banner()`, `emote(emote_id)`, `emote_ring()`, `sfx(AssetLookup.EMOTE_<ID>)`); a missing file gives null and the caller draws a plain shape or stays silent. See the [art and audio guide](../art-audio-guide.md#27-class-trials). `docs/art/mockups/class_trials.png` shows the strip, the spectator view, an intro card and the emotes built from these files.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/ui/trials/intro_card_affineur.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: affineur |
+| `res://assets/ui/trials/intro_card_bellringer.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: bellringer |
+| `res://assets/ui/trials/intro_card_kitchen_witch.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: kitchen_witch |
+| `res://assets/ui/trials/intro_card_lamplighter.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: lamplighter |
+| `res://assets/ui/trials/intro_card_lockkeeper.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: lockkeeper |
+| `res://assets/ui/trials/intro_card_notary_of_the_deep.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: notary_of_the_deep |
+| `res://assets/ui/trials/intro_card_scrap_shepherd.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: scrap_shepherd |
+| `res://assets/ui/trials/intro_card_stoker.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: stoker |
+| `res://assets/ui/trials/intro_card_the_half_drowned.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: the_half_drowned |
+| `res://assets/ui/trials/intro_card_underwriter.png` | PNG | 1920 × 1080 | top left, draw at 0.5 | Class Trial intro card: underwriter |
+| `res://assets/ui/trials/pip_done.png` | PNG | 32 × 32 | centre, draw at 0.5 | Beat pip, cleared: brass disc with a tick |
+| `res://assets/ui/trials/pip_current.png` | PNG | 32 × 32 | centre, draw at 0.5 | Beat pip, current beat: lamp-lit ring (pulse it) |
+| `res://assets/ui/trials/pip_upcoming.png` | PNG | 32 × 32 | centre, draw at 0.5 | Beat pip, still to come: hollow iron ring |
+| `res://assets/ui/trials/strip_frame.png` | PNG | 256 × 112 | nine-patch, 64 px side margins, no vertical stretch | Party progress strip backdrop |
+| `res://assets/ui/trials/chip_frame_1.png` | PNG | 624 × 112 | top left, draw at 0.5 | Player 1 chip: Ivory band and dot mark, class-icon window |
+| `res://assets/ui/trials/chip_frame_2.png` | PNG | 624 × 112 | top left, draw at 0.5 | Player 2 chip: Lime band and cross mark, class-icon window |
+| `res://assets/ui/trials/chip_frame_3.png` | PNG | 624 × 112 | top left, draw at 0.5 | Player 3 chip: Sky band and diamond mark, class-icon window |
+| `res://assets/ui/trials/chip_frame_4.png` | PNG | 624 × 112 | top left, draw at 0.5 | Player 4 chip: Steel blue band and bar mark, class-icon window |
+| `res://assets/ui/trials/chip_frame_5.png` | PNG | 624 × 112 | top left, draw at 0.5 | Player 5 chip: Tan band and chevron mark, class-icon window |
+| `res://assets/ui/trials/chip_frame_6.png` | PNG | 624 × 112 | top left, draw at 0.5 | Player 6 chip: Berry band and star mark, class-icon window |
+| `res://assets/ui/trials/chip_badge_1.png` | PNG | 96 × 96 | centre, draw at 0.5 | Player 1 collapsed chip: Ivory ring with the shape mark |
+| `res://assets/ui/trials/chip_badge_2.png` | PNG | 96 × 96 | centre, draw at 0.5 | Player 2 collapsed chip: Lime ring with the shape mark |
+| `res://assets/ui/trials/chip_badge_3.png` | PNG | 96 × 96 | centre, draw at 0.5 | Player 3 collapsed chip: Sky ring with the shape mark |
+| `res://assets/ui/trials/chip_badge_4.png` | PNG | 96 × 96 | centre, draw at 0.5 | Player 4 collapsed chip: Steel blue ring with the shape mark |
+| `res://assets/ui/trials/chip_badge_5.png` | PNG | 96 × 96 | centre, draw at 0.5 | Player 5 collapsed chip: Tan ring with the shape mark |
+| `res://assets/ui/trials/chip_badge_6.png` | PNG | 96 × 96 | centre, draw at 0.5 | Player 6 collapsed chip: Berry ring with the shape mark |
+| `res://assets/ui/trials/finished_flourish.png` | PNG | 256 × 128 | centre, draw at 0.5 | Brass laurel and star that pops over a chip when its trial is done |
+| `res://assets/ui/trials/watch_eye.png` | PNG | 48 × 32 | top left, draw at 0.5 | Eye on a trainee's chip, beside the watcher count |
+| `res://assets/ui/trials/spectator_frame.png` | PNG | 256 × 256 | nine-patch, 96 px margins, open centre | Border shown while spectating a teammate's trial |
+| `res://assets/ui/trials/spectator_banner.png` | PNG | 560 × 96 | top left, draw at 0.5 | Watching plate with an eye; the name goes in the text rect |
+| `res://assets/ui/trials/emote_ring.png` | PNG | 128 × 128 | centre, draw at 0.5 | White ring: tint with the watcher's ring colour |
+| `res://assets/ui/trials/emote_bravo.png` | PNG | 128 × 128 | centre, draw at 0.5 | Emote (cheer), Bravo: brass rosette medal |
+| `res://assets/ui/trials/emote_lovely_answer.png` | PNG | 128 × 128 | centre, draw at 0.5 | Emote (cheer), Lovely Answer: card with a brass tick |
+| `res://assets/ui/trials/emote_bells_on_your_side.png` | PNG | 128 × 128 | centre, draw at 0.5 | Emote (cheer), Bell's on your side: ringing brass bell |
+| `res://assets/ui/trials/emote_clap.png` | PNG | 128 × 128 | centre, draw at 0.5 | Emote (cheer), Clap: two hands with impact sparks |
+| `res://assets/ui/trials/emote_butterfingers.png` | PNG | 128 × 128 | centre, draw at 0.5 | Emote (heckle), Butterfingers: dropped stick of butter |
+| `res://assets/ui/trials/emote_yawn.png` | PNG | 128 × 128 | centre, draw at 0.5 | Emote (heckle), Yawn: wide mouth and Zs |
+| `res://assets/ui/trials/emote_rotten_tomato.png` | PNG | 128 × 128 | centre, draw at 0.5 | Emote (heckle), Rotten Tomato: splatting tomato |
+| `res://assets/ui/trials/emote_wrong_way.png` | PNG | 128 × 128 | centre, draw at 0.5 | Emote (heckle), Wrong Way: U-turn arrow and a cross |
+| `res://assets/sfx/emote/emote_bravo.wav` | WAV, 0.28 s | - | - | Emote sound: two rising brass-horn notes |
+| `res://assets/sfx/emote/emote_lovely_answer.wav` | WAV, 0.28 s | - | - | Emote sound: three quick glassy plucks |
+| `res://assets/sfx/emote/emote_bells_on_your_side.wav` | WAV, 0.29 s | - | - | Emote sound: ding-dong of two small bells |
+| `res://assets/sfx/emote/emote_clap.wav` | WAV, 0.24 s | - | - | Emote sound: three claps |
+| `res://assets/sfx/emote/emote_butterfingers.wav` | WAV, 0.29 s | - | - | Emote sound: falling slide-whistle and a dull drop |
+| `res://assets/sfx/emote/emote_yawn.wav` | WAV, 0.29 s | - | - | Emote sound: breathy falling yawn |
+| `res://assets/sfx/emote/emote_rotten_tomato.wav` | WAV, 0.24 s | - | - | Emote sound: wet splat and a drip |
+| `res://assets/sfx/emote/emote_wrong_way.wav` | WAV, 0.27 s | - | - | Emote sound: two falling buzzer notes |

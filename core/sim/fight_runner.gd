@@ -12,7 +12,9 @@ const CLASS_DIR: String = "res://data/classes"
 ## party; omitted means the first class in class_registry()), fathom (int),
 ## modifiers (Array of modifier ids), max_seconds (float),
 ## bot (play policy: batch, keep1 or asap), encounter (id under data/encounters/,
-## default standard).
+## default standard), night (bool: the fights are one Night, so hero HP carries
+## from a won fight to the next, with the heal from RulesData; a lost fight
+## starts a fresh night).
 static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> Dictionary:
 	var rules: RulesData = load(RULES_PATH) as RulesData
 	var encounter_id: String = String(options.get("encounter", "standard"))
@@ -23,6 +25,8 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 	var mod_ids: PackedStringArray = PackedStringArray(options.get("modifiers", []))
 	var max_seconds: float = float(options.get("max_seconds", 300.0))
 	var bot_mode: String = String(options.get("bot", "batch"))
+	var night: bool = bool(options.get("night", false))
+	var run_hp: RunHp = RunHp.new()
 	var master: SimRng = SimRng.new(batch_seed)
 	var fights: Array = []
 	var wins: int = 0
@@ -50,8 +54,15 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 			setup.modifiers.append(load("res://data/modifiers/%s.tres" % m) as ModifierData)
 		for p: int in players:
 			var cid: String = class_ids[p % class_ids.size()]
-			setup.add_hero(load(CLASS_DIR.path_join(cid + ".tres")) as ClassData)
+			var hero: HeroSetup = setup.add_hero(load(CLASS_DIR.path_join(cid + ".tres")) as ClassData)
+			if night:
+				hero.start_hp = run_hp.start_hp(hero.player_id)
 		var row: Dictionary = run_one(setup, bot_mode)
+		if night:
+			if bool(row["win"]):
+				run_hp.after_fight(row["heroes"], rules)
+			else:
+				run_hp.reset()
 		row["index"] = i
 		row["seed"] = setup.rng_seed
 		fights.append(row)
@@ -156,11 +167,79 @@ static func _class_ids(options: Dictionary) -> PackedStringArray:
 
 
 ## Runs one fight with the bot to the end and returns Battle.result().
+## A boss with party scale also records how that scale fired: party_at_start,
+## the add cap, the add attention wait, rings per Toll Ring, heroes per
+## Clapper Swing, and adds that surfaced together. Other fights omit them.
 static func run_one(setup: BattleSetup, bot_mode: String = "batch") -> Dictionary:
 	var battle: Battle = Battle.new(setup)
 	var bot: BotPolicy = BotPolicy.new(setup.rules, bot_mode)
+	var scale: PartyScaleData = battle._spawning.party_scale()
+	var rings: Array[int] = []
+	var swings: Array[int] = []
+	var spawns: Array[int] = []
+	var attention: int = -1
 	while not battle.ended:
 		for c: BattleCommand in bot.decide(battle):
 			battle.submit(c)
+		var mark: int = battle.events.size()
 		battle.step()
-	return battle.result()
+		if scale != null:
+			attention = _note_party_scale(battle, scale, mark, rings, swings, spawns, attention)
+	var row: Dictionary = battle.result()
+	if scale != null:
+		row["party_at_start"] = battle.party_at_start
+		row["add_cap"] = battle.add_alive_cap()
+		row["attention_wait"] = attention if attention >= 0 else _add_attention_wait(battle, scale)
+		row["toll_rings"] = rings
+		row["clapper_hits"] = swings
+		row["toll_spawns"] = spawns
+	return row
+
+
+## Rings, swing coverage and adds that came up on this step.
+## A clump Spawnling is not a toll batch, so it stays out of `toll_spawns`.
+static func _note_party_scale(battle: Battle, scale: PartyScaleData, mark: int, rings: Array[int], swings: Array[int], spawns: Array[int], attention: int) -> int:
+	var boss_id: StringName = &""
+	if battle.setup.encounter != null and battle.setup.encounter.boss != null:
+		boss_id = battle.setup.encounter.boss.id
+	var surfaced: int = 0
+	for i: int in range(mark, battle.events.size()):
+		var e: BattleEvent = battle.events[i]
+		if e.type == BattleEvent.Type.SURFACED and e.key != boss_id and e.detail != "clump":
+			surfaced += 1
+		elif e.type == BattleEvent.Type.TELEGRAPH_STARTED and scale.is_ring(e.key):
+			rings.append(_ring_count(e.hexes.size()))
+		elif e.type == BattleEvent.Type.TELEGRAPH_STARTED and scale.is_swing(e.key):
+			swings.append(_heroes_covered(battle, e.hexes))
+	if surfaced > 0:
+		spawns.append(surfaced)
+	if attention < 0:
+		for u: Unit in battle.units:
+			if u.kind == Unit.Kind.MONSTER and u.enemy != null and not u.enemy.boss:
+				return battle._spawning.attention_wait_limit(u)
+	return attention
+
+
+## Bells an add waits on the attention cap. The boss keeps the full wait.
+static func _add_attention_wait(battle: Battle, scale: PartyScaleData) -> int:
+	for u: Unit in battle.units:
+		if u.kind == Unit.Kind.MONSTER and u.enemy != null and not u.enemy.boss:
+			return battle._spawning.attention_wait_limit(u)
+	var sooner: int = scale.at(scale.attention_bells_sooner, battle.party_at_start)
+	return maxi(0, battle.rules.routine_wait_bells - sooner)
+
+
+## Concentric rings in a Toll Ring telegraph. Negative when the hex count is not a ring.
+static func _ring_count(hexes: int) -> int:
+	for n: int in range(1, 8):
+		if 3 * n * (n + 1) == hexes:
+			return n
+	return -hexes
+
+
+static func _heroes_covered(battle: Battle, hexes: Array[Vector2i]) -> int:
+	var n: int = 0
+	for u: Unit in battle.heroes():
+		if u.alive and hexes.has(u.hex):
+			n += 1
+	return n

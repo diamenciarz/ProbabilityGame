@@ -1,6 +1,6 @@
 extends MenuScreen
 ## Reward pick after each fight (menus.md, Reward pick): three card offers,
-## or one of two Satchel dice, or Skip. Then a Workshop if one is due, else
+## or one of two Satchel dice, or Patch Up (a heal), or Skip. Then a Workshop if one is due, else
 ## back to the deck view.
 
 var offers: Array[CardData] = []
@@ -54,6 +54,7 @@ func build() -> void:
 	c.add_child(dice_row)
 
 	c.add_child(UiKit.dim("Finished: none yet (you are choosing)."))
+	footer.add_child(_patch_up_button())
 	var skip: Button = UiKit.button("Skip", _done)
 	skip.name = "Skip"
 	footer.add_child(skip)
@@ -90,6 +91,7 @@ func _build_campaign(run: CampaignRun) -> void:
 		for relic: RelicData in run.pending_relics:
 			relic_row.add_child(_relic_box(relic))
 		c.add_child(relic_row)
+	footer.add_child(_patch_up_button())
 	var skip: Button = UiKit.button("Skip", _done)
 	skip.name = "Skip"
 	footer.add_child(skip)
@@ -229,6 +231,18 @@ func _take_die(die: DiceData) -> void:
 	_done()
 
 
+func _patch_up_button() -> Button:
+	var heal: Button = UiKit.button("Patch Up (heal %d%%)" % app.rules.patch_up_heal_percent, _patch_up)
+	heal.name = "PatchUp"
+	return heal
+
+
+## Heals instead of taking a card, die or relic.
+func _patch_up() -> void:
+	app.session.run_hp.patch_up(app.rules)
+	_done()
+
+
 func _done() -> void:
 	var run: CampaignRun = app.session.campaign
 	if run != null and run.phase == CampaignRun.Phase.REWARD:
@@ -240,6 +254,8 @@ func _done() -> void:
 	var s: MenuSession = app.session
 	app.return_to(&"deck_view")
 	if s.run_deck.workshop_after(s.fight_number, s.mode == MenuSession.Mode.ENDLESS):
+		if s.mode == MenuSession.Mode.ENDLESS:
+			s.run_hp.reset()
 		app.push(&"workshop")
 
 

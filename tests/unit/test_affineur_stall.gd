@@ -1,0 +1,22 @@
+extends GutTest
+## Solo Affineur Fathom 0 used to time out with one or two Drowned Citizens
+## left: the batch bot kept issuing Roll Out a Wheel after the cap of 2, and
+## Ride the Wheel offered no step when the adjacent wheel could not roll.
+## Seed 593302951 is one of those fights from batch seed 42 (index 16).
+
+const SEED: int = 593302951
+
+
+func test_stalled_seed_wins() -> void:
+	var setup: BattleSetup = BattleSetup.new()
+	setup.rules = load("res://data/rules/core_rules.tres") as RulesData
+	setup.encounter = load("res://data/encounters/standard.tres") as EncounterData
+	setup.fathom = 0
+	setup.rng_seed = SEED
+	setup.max_seconds = 300.0
+	setup.add_hero(load("res://data/classes/affineur.tres") as ClassData)
+	var row: Dictionary = FightRunner.run_one(setup, "batch")
+	assert_eq(row["outcome"], "win", "seed %d" % SEED)
+	assert_lt(float(row["seconds"]), 300.0)
+	var monsters: Dictionary = row["monsters"]
+	assert_eq(int(monsters["killed"]) + int(monsters["fled"]), int(monsters["spawned"]))

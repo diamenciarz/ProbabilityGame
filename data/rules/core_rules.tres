@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/elements/ferment.tres" id="23_lv4su"]
 [ext_resource type="Script" path="res://core/data/status_data.gd" id="24_52yg3"]
 [ext_resource type="Resource" path="res://data/statuses/pitted.tres" id="25_pl506"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="99_chill"]
 [ext_resource type="Resource" path="res://data/statuses/pickled.tres" id="26_trq0o"]
 [ext_resource type="Resource" path="res://data/statuses/iron_gall.tres" id="27_id5c7"]
 [ext_resource type="Resource" path="res://data/statuses/salt_ground.tres" id="28_0n8h7"]
@@ -34,6 +35,8 @@
 [ext_resource type="Resource" path="res://data/statuses/banked_coals_rust.tres" id="32_ty1u6"]
 [ext_resource type="Resource" path="res://data/statuses/second_wind.tres" id="33_ss6rf"]
 [ext_resource type="Resource" path="res://data/statuses/keen_eye.tres" id="34_onyvf"]
+[ext_resource type="Resource" path="res://data/statuses/knell.tres" id="37_knell"]
+[ext_resource type="Resource" path="res://data/statuses/blooming.tres" id="38_bloom"]
 [ext_resource type="Script" path="res://core/data/rules_data.gd" id="35_liny2"]
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="36_intent"]
 
@@ -70,6 +73,8 @@ doubles_stars = 1
 jackpot_stars = 2
 max_rites_running = 2
 answer_cooldown_percent = 50
+answer_main_bonus = 1
+unanswered_chill_bells = 1
 volley_window_seconds = 1.5
 volley_percents = PackedInt32Array(100, 125, 175)
 bot_keep_ready = 1
@@ -115,8 +120,8 @@ last_breath_push = 1
 base_threat = 23
 start_threat_percent = 35
 surfacing_bells = 12
-threat_base = -0.5
-threat_per_player = 1.5
+threat_base = 0.0
+threat_per_player = 1.0
 monster_cap_base = 8
 monster_cap_per_player = 3
 elite_hp_base = 0.5
@@ -124,11 +129,29 @@ elite_hp_per_player = 0.5
 wellsprings_by_players = PackedInt32Array(2, 2, 3, 3, 4, 4)
 solo_hp_percent = 125
 solo_last_breath = true
+solo_f0_hp_percent = -1
+solo_f0_last_breath = true
 fathom_max = 8
 fathom_threat_percent = 10
 fathom_hp_percent = 10
 fathom_reward_percent = 15
 fathom_damage_step = 2
+bag_reload_seconds = 4.0
+bag_reload_multipliers = PackedFloat32Array(1.0, 0.93, 0.85)
+extra_bag_cooldown_percent = 10
+bag_budget = 6.0
+bag_max_dice = 3
+face_price_tokens = PackedStringArray("1", "2", "3", "4", "5", "6", "x", "motion", "ward", "star", "blank", "crack")
+face_price_values = PackedFloat32Array(1.2, 2.2, 3.4, 4.7, 5.7, 6.7, 1.9, 1.0, 0.5, 7.8, 0.0, -1.5)
+doubles_reset_price = 4.0
+sink_base = 3.0
+sink_per_face_value = 0.5
+routine_tell_seconds = 0.6
+routine_wait_bells = 2
+attention_new_per_bell = 2
+attention_live = 3
+close_hp_percent = 25
+gloam_toll_warning_percent = 70
 elements = Array[ExtResource("15_6c2s2")]([ExtResource("16_ihn6w"), ExtResource("17_557y8"), ExtResource("18_fqg37"), ExtResource("19_ms0i7"), ExtResource("20_nljof"), ExtResource("21_0gp3y"), ExtResource("22_kngkt"), ExtResource("23_lv4su")])
 combos = Array[ExtResource("1_uvvdn")]([ExtResource("2_rri0q"), ExtResource("3_k0j3n"), ExtResource("4_36o5h"), ExtResource("5_l775h"), ExtResource("6_u4yho"), ExtResource("7_ik2a5"), ExtResource("8_2fcvy"), ExtResource("9_at6dh"), ExtResource("10_u8mvd"), ExtResource("11_rsc4g"), ExtResource("12_12u74"), ExtResource("13_sok2j"), ExtResource("14_0pd2e")])
-extra_statuses = Array[ExtResource("24_52yg3")]([ExtResource("25_pl506"), ExtResource("26_trq0o"), ExtResource("27_id5c7"), ExtResource("28_0n8h7"), ExtResource("29_gk12d"), ExtResource("30_jyvdu"), ExtResource("31_shtia"), ExtResource("32_ty1u6"), ExtResource("33_ss6rf"), ExtResource("34_onyvf")])
+extra_statuses = Array[ExtResource("24_52yg3")]([ExtResource("99_chill"), ExtResource("25_pl506"), ExtResource("26_trq0o"), ExtResource("27_id5c7"), ExtResource("28_0n8h7"), ExtResource("29_gk12d"), ExtResource("30_jyvdu"), ExtResource("31_shtia"), ExtResource("32_ty1u6"), ExtResource("33_ss6rf"), ExtResource("34_onyvf"), ExtResource("37_knell"), ExtResource("38_bloom")])

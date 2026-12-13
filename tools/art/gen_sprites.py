@@ -718,39 +718,110 @@ def toll_taker(P: Paint, q: dict) -> str:
     return f'<g transform="translate({f(-16 - 50 * d)} {f(46 * d)}) scale({f(1.2 - 0.2 * d)})">{"".join(out)}</g>'
 
 
+# Old Gloam's bell heart. The clapper is a separate image (tools/art/gen_gloam_heart.py) that the game
+# rotates about the hinge, so the bell body never sways, bobs or leans outside `down`: the hinge stays on
+# the same pixel in every frame of a phase. Coordinates are in the bell's own space (crown at 0, 0).
+HEART_HINGE = (0.0, 80.0)        # where the clapper hangs
+HEART_BALL = 72.0                # hinge to the centre of the clapper's ball
+HEART_BALL_R = 18.0
+HEART_RIM_DEG = 35.0             # the clapper strikes the rim at this angle either side of straight down
+GLOAM_LIFT = {1: 0, 2: -12, 3: -60}
+GLOAM_BELL_Y = -300              # bell crown above the feet, before the phase lift
+
+
+def heart_hinge_canvas(phase: int) -> tuple[int, int]:
+    """The hinge pixel on the 512 x 592 boss canvas for a phase."""
+    fx, fy = BIG[2]
+    return int(fx + HEART_HINGE[0]), int(fy + GLOAM_BELL_Y + GLOAM_LIFT[phase] + HEART_HINGE[1])
+
+
+def _mirror(hx: float, hy: float, right: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    return [(hx + x, hy + y) for x, y in right] + [(hx - x, hy + y) for x, y in reversed(right)]
+
+
+def heart_inner_bell(hx: float, hy: float) -> str:
+    """Path of the heart's small bell, open at the front so the clapper shows: crown at the hinge,
+    walls whose inner face meets the clapper's ball at the rim angle, lip just below the ball."""
+    return (f"M {f(hx - 16)} {f(hy - 10)} C {f(hx - 40)} {f(hy - 8)} {f(hx - 52)} {f(hy + 18)} {f(hx - 58)} {f(hy + 36)} "
+            f"L {f(hx - 68)} {f(hy + 64)} Q {f(hx - 72)} {f(hy + 80)} {f(hx - 82)} {f(hy + 90)} "
+            f"L {f(hx + 82)} {f(hy + 90)} Q {f(hx + 72)} {f(hy + 80)} {f(hx + 68)} {f(hy + 64)} "
+            f"L {f(hx + 58)} {f(hy + 36)} C {f(hx + 52)} {f(hy + 18)} {f(hx + 40)} {f(hy - 8)} {f(hx + 16)} {f(hy - 10)} Z")
+
+
+def heart_window(hx: float, hy: float, phase: int) -> str:
+    """The torn split in the big bell's flank around the heart, ragged edged, kept inside the bronze."""
+    right = [(0, -30), (12, -26), (24, -20), (34, -8), (46, 4), (54, 20), (64, 34), (70, 52), (80, 66), (86, 84),
+             (98, 98), (88, 104), (74, 110), (58, 106), (40, 114), (22, 108)]
+    pts = []
+    for i, (x, y) in enumerate(_mirror(hx, hy, right)):
+        jag = (3 + 1.5 * phase) * (1 if i % 2 else -1)
+        pts.append(f"{f(x + (jag if x >= hx else -jag))},{f(y + jag * 0.5)}")
+    return " ".join(pts)
+
+
+def gloam_heart(P: Paint, phase: int, hanging_clapper: bool) -> str:
+    """The bell heart drawn into the body: the torn window, a sickly glow inside, the small cracked bell
+    with bright wear marks where the clapper strikes, and (only for `down`) a clapper hanging still."""
+    hx, hy = HEART_HINGE
+    bronze_in, bile = "#6E5330", "#9DD07A"
+    glow = {1: 0.35, 2: 0.5, 3: 0.75}[phase]
+    out = []
+    win = heart_window(hx, hy, phase)
+    out.append(f'<polygon points="{win}" fill="#0B0F14" stroke="#1A140C" stroke-width="7" stroke-linejoin="round"/>')
+    for r, o in ((92, 0.18), (70, 0.22), (48, 0.3)):  # the thing growing inside, lit from within
+        out.append(f'<ellipse cx="{f(hx)}" cy="{f(hy + 50)}" rx="{r}" ry="{f(r * 0.8)}" fill="{bile}" opacity="{f(o * glow)}"/>')
+    for k in range(5):  # veins in the cavity
+        x0 = hx - 72 + k * 36
+        out.append(f'<path d="M {f(x0)} {f(hy + 104)} Q {f(x0 + 10)} {f(hy + 60)} {f(hx + (x0 - hx) * 0.3)} {f(hy - 10)}" '
+                   f'stroke="#2F4A26" stroke-width="5" fill="none" opacity="0.8"/>')
+    inner = heart_inner_bell(hx, hy)
+    # the small bell: dark mouth, a thick bronze wall and a Bone keyline so it reads at 0.6x zoom
+    out.append(f'<path d="{inner}" fill="#0E1420" stroke="#0E1420" stroke-width="22" stroke-linejoin="round"/>')
+    out.append(f'<path d="{inner}" fill="#151A22" stroke="{P(bronze_in)}" stroke-width="13" stroke-linejoin="round"/>')
+    out.append(f'<path d="{inner}" fill="none" stroke="#E6E0D2" stroke-width="3.5" stroke-linejoin="round" opacity="0.85"/>')
+    out.append(f'<path d="M {f(hx - 82)} {f(hy + 90)} L {f(hx + 82)} {f(hy + 90)}" stroke="#E6E0D2" stroke-width="7" stroke-linecap="round"/>')
+    # worn bright patches where the ball strikes, on both walls at the rim angle
+    a = math.radians(HEART_RIM_DEG)
+    for side in (-1, 1):
+        cx = hx + side * (HEART_BALL * math.sin(a) + HEART_BALL_R + 2)
+        cy = hy + HEART_BALL * math.cos(a)
+        out.append(f'<ellipse cx="{f(cx)}" cy="{f(cy)}" rx="6" ry="15" fill="#E8C27A" stroke="#0E1420" stroke-width="2.5"/>')
+    # the hinge pin the clapper hangs from
+    out.append(f'<circle cx="{f(hx)}" cy="{f(hy)}" r="9" fill="#2A2016" stroke="#0E1420" stroke-width="3"/>')
+    if phase >= 2:  # the heart's crack and a verdigris crust on the window edge
+        out.append(f'<path d="M {f(hx + 30)} {f(hy - 6)} L {f(hx + 44)} {f(hy + 20)} L {f(hx + 50)} {f(hy + 40)}" stroke="{bile}" stroke-width="3" fill="none"/>')
+        out.append(f'<polygon points="{win}" fill="none" stroke="#5FA58E" stroke-width="5" stroke-dasharray="18 26" opacity="0.9"/>')
+    if phase == 3:  # chipped lip
+        out.append(f'<path d="M {f(hx + 40)} {f(hy + 93)} L {f(hx + 48)} {f(hy + 82)} L {f(hx + 56)} {f(hy + 93)} Z" fill="#151A22" stroke="#0E1420" stroke-width="2"/>')
+    if hanging_clapper:
+        bx, by = hx, hy + HEART_BALL
+        out.append(f'<path d="M {f(hx)} {f(hy)} L {f(bx)} {f(by - 14)}" stroke="#0E1420" stroke-width="22" stroke-linecap="round"/>'
+                   f'<path d="M {f(hx)} {f(hy)} L {f(bx)} {f(by - 14)}" stroke="#E6E0D2" stroke-width="14" stroke-linecap="round"/>'
+                   f'<circle cx="{f(bx)}" cy="{f(by)}" r="{f(HEART_BALL_R)}" fill="{P("#E6E0D2")}" stroke="#0E1420" stroke-width="5"/>')
+    return "".join(out)
+
+
 def _gloam(P: Paint, q: dict, phase: int) -> str:
     """Old Gloam, the Sunken Bell: a cottage-sized barnacled bronze bell hanging from tentacles that rise
-    from the basin; its clapper is a drowned bell-ringer. Phase 2 cracks and grows a verdigris shell;
-    phase 3 is hauled half out of the water and the ringer's eyes open."""
+    from the basin; its clapper is a drowned bell-ringer. Through a split in its flank shows its heart, a
+    smaller cracked bell whose clapper (a separate image) rings the Gloam Bell. Phase 2 cracks and grows a
+    verdigris shell; phase 3 is hauled half out of the water and the ringer's eyes open.
+    The bell body holds still in every animation but `down`, so the heart's hinge never moves; the
+    motion lives in the tentacles, the drowned ringer, the water and the toll rings."""
     bronze, dark, verd, bile = "#8A6A3A", "#4A3A24", "#5FA58E", "#9DD07A"
-    lift = {1: 0, 2: -12, 3: -60}[phase]
-    swing = math.sin(q["wig"]) * 3 + q["arm"] * 0.12
+    lift = GLOAM_LIFT[phase]
     out = [f'<ellipse cx="0" cy="0" rx="230" ry="44" fill="#12343B" stroke="#0A1A1E" stroke-width="5"/>',
            f'<ellipse cx="0" cy="-4" rx="190" ry="28" fill="#1E4A50"/>']
-    # rising tentacles that hold it
+    # rising tentacles that hold it; they strain harder on attack
     n_t = 5 if phase < 3 else 7
     for k in range(n_t):
         x0 = -180 + k * (360 / (n_t - 1))
-        ph = math.sin(q["wig"] + k * 1.1) * 12
-        top = -300 + lift
+        ph = math.sin(q["wig"] + k * 1.1) * 12 + q["reach"] * 10 * (1 if x0 > 0 else -1) + q["knock"] * 0.8
+        top = GLOAM_BELL_Y + lift
         out.append(tentacle(P, [((x0, 0), (x0 * 0.9 + ph, -90), (x0 * 0.5 - ph, -200 + lift / 2), (x0 * 0.15, top))], 34, 10, "#2A3A30", True))
-    bell_y = -300 + lift
+    bell_y = GLOAM_BELL_Y + lift
     bell = []
-    body = "M 0 0 C 78 0 92 70 96 140 L 132 214 L -132 214 L -96 140 C -92 70 -78 0 0 0 Z"
-    bell.append(shape(P, body, bronze, 5))
-    bell.append(f'<path d="M -132 214 L 132 214 L 140 228 L -140 228 Z" fill="{dark}" stroke="#1A140C" stroke-width="4"/>')
-    bell.append(f'<path d="M -88 120 L 88 120 M -94 150 L 94 150" stroke="{dark}" stroke-width="5"/>')
-    if phase >= 2:  # verdigris shell and the crack
-        bell.append(f'<path d="{body}" fill="{verd}" opacity="0.55"/>')
-        for x, y, r in ((-60, 60, 14), (40, 40, 12), (70, 150, 16), (-80, 170, 13), (10, 100, 10), (-30, 190, 11)):
-            bell.append(circ(P, x, y, r, "#7FC0A8", 2.5) + f'<circle cx="{x}" cy="{y}" r="{r * 0.4:.1f}" fill="#2F6B5C"/>')
-        bell.append(f'<path d="M 18 4 L 4 60 L 30 96 L 8 150 L 26 214" stroke="#0E1420" stroke-width="7" fill="none" stroke-linejoin="round"/>'
-                    f'<path d="M 18 4 L 4 60 L 30 96 L 8 150 L 26 214" stroke="{bile}" stroke-width="2.5" fill="none" opacity="0.8"/>')
-    else:
-        for x, y, r in ((-50, 70, 10), (54, 110, 12), (-70, 170, 11), (30, 180, 9)):
-            bell.append(circ(P, x, y, r, "#C9B9A0", 2) + f'<circle cx="{x}" cy="{y}" r="{r * 0.4:.1f}" fill="#2A2420"/>')
-    bell.append(shape(P, "M -20 -16 L 20 -16 L 16 4 L -16 4 Z", dark, 3))
-    # the clapper: a drowned bell-ringer hanging by the rope
+    # the clapper: a drowned bell-ringer hanging by the rope, behind the bell's front so only his body shows below the lip
     ringer_swing = math.sin(q["wig"] * 1.3) * 6 + q["reach"] * 30
     eyes = (f'<circle cx="-5" cy="232" r="4" fill="{bile}"/><circle cx="7" cy="232" r="4" fill="{bile}"/>' if phase == 3
             else '<path d="M -9 232 L -1 232 M 3 232 L 11 232" stroke="#1A1A1A" stroke-width="2.5"/>')
@@ -759,7 +830,23 @@ def _gloam(P: Paint, q: dict, phase: int) -> str:
               + circ(P, 1, 228, 15, "#7F8F86", 3) + eyes
               + f'<path d="M -6 300 L -10 330 M 10 300 L 14 330" stroke="#1C2026" stroke-width="7" stroke-linecap="round"/>')
     bell.append(rot(ringer_swing, 0, 0, ringer))
-    out.append(f'<g transform="translate(0 {f(bell_y)}) rotate({f(swing)} 0 0)">{"".join(bell)}</g>')
+    body = "M 0 0 C 78 0 92 70 96 140 L 132 214 L -132 214 L -96 140 C -92 70 -78 0 0 0 Z"
+    bell.append(shape(P, body, bronze, 5))
+    bell.append(f'<path d="M -132 214 L 132 214 L 140 228 L -140 228 Z" fill="{dark}" stroke="#1A140C" stroke-width="4"/>')
+    bell.append(f'<path d="M -110 196 L 110 196" stroke="{dark}" stroke-width="5"/>')
+    if phase >= 2:  # verdigris shell and the crack running down from the heart
+        bell.append(f'<path d="{body}" fill="{verd}" opacity="0.55"/>')
+        for x, y, r in ((-62, 36, 12), (60, 40, 11), (104, 186, 13), (-104, 184, 13), (-118, 206, 9), (88, 168, 10)):
+            bell.append(circ(P, x, y, r, "#7FC0A8", 2.5) + f'<circle cx="{x}" cy="{y}" r="{r * 0.4:.1f}" fill="#2F6B5C"/>')
+        crack = "M 40 196 L 52 204 L 44 214"
+        bell.append(f'<path d="{crack}" stroke="#0E1420" stroke-width="7" fill="none" stroke-linejoin="round"/>'
+                    f'<path d="{crack}" stroke="{bile}" stroke-width="2.5" fill="none" opacity="0.8"/>')
+    else:
+        for x, y, r in ((-58, 34, 9), (62, 44, 10), (-106, 190, 10), (100, 184, 9)):
+            bell.append(circ(P, x, y, r, "#C9B9A0", 2) + f'<circle cx="{x}" cy="{y}" r="{r * 0.4:.1f}" fill="#2A2420"/>')
+    bell.append(gloam_heart(P, phase, q["down"] > 0))
+    bell.append(shape(P, "M -20 -16 L 20 -16 L 16 4 L -16 4 Z", dark, 3))
+    out.append(f'<g transform="translate(0 {f(bell_y)})">{"".join(bell)}</g>')
     if q["reach"] > 0.5:  # toll rings
         for r in (150, 190):
             out.append(f'<ellipse cx="0" cy="{f(bell_y + 140)}" rx="{r}" ry="{r * 0.55:.1f}" fill="none" stroke="#E6E0D2" stroke-width="5" opacity="{f(0.7 - r / 400)}"/>')
@@ -849,8 +936,8 @@ def frame_svg(draw, seed: int, q: dict, size: tuple = (W, H, FEET), sink: bool =
         tr = f"translate({f(fx)} {f(fy + 160 * d)})"
     elif d:
         tr = f"translate({f(fx - 30 * d)} {f(fy - 6 * d)}) rotate({f(82 * d)})"
-    if sink:
-        tr = tr.replace(f"rotate({f(q['lean'])})", f"rotate({f(q['lean'] * 0.3)})")
+    if sink and not d:  # bosses hold still so the separate clapper stays on its hinge (see HEART_HINGE)
+        tr = f"translate({f(fx)} {f(fy)})"
     shadow = f'<ellipse cx="{fx}" cy="{fy}" rx="{f(46 + 20 * d)}" ry="12" fill="#05070B" opacity="0.35"/>' if not sink else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_}" height="{h_}" viewBox="0 0 {w_} {h_}"><defs>{defs}</defs>{shadow}'
             f'<g opacity="{f(1 - 0.35 * d)}" filter="url(#paint)"><g transform="{tr}">{body}</g></g></svg>')
@@ -890,6 +977,15 @@ def sprite_frames_tres(key: str) -> str:
             frames.append(f'{{\n"duration": 1.0,\n"texture": ExtResource("{idx}")\n}}')
             idx += 1
         anims.append(f'{{\n"frames": [{", ".join(frames)}],\n"loop": {"true" if loop else "false"},\n"name": &"{anim}",\n"speed": {fps}\n}}')
+    # routine tells (gen_tells.py): wind-up 0.2 s, then held 0.4 s, played once
+    from gen_tells import tells_for
+    for rid in tells_for(name):
+        frames = []
+        for i, dur in ((0, 1.0), (1, 2.0)):
+            ext.append(f'[ext_resource type="Texture2D" path="res://assets/sprites/{folder}/{name}_tell_{rid}_{i}.png" id="{idx}"]')
+            frames.append(f'{{\n"duration": {dur},\n"texture": ExtResource("{idx}")\n}}')
+            idx += 1
+        anims.append(f'{{\n"frames": [{", ".join(frames)}],\n"loop": false,\n"name": &"tell_{rid}",\n"speed": 5.0\n}}')
     return (f'[gd_resource type="SpriteFrames" load_steps={idx} format=3]\n\n' + "\n".join(ext)
             + "\n\n[resource]\nanimations = [" + ", ".join(anims) + "]\n")
 

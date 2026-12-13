@@ -4,6 +4,8 @@ extends Resource
 
 ## Card category. Rites are passives (at most 2 running), Calls are summons and combos.
 enum Group { ARTS, RITES, CALLS }
+## Where a Fuse waits (core rules 5.9). Ignored when `fuse_seconds` is 0.
+enum FuseAnchor { SET, CARRIED, CLUNG }
 enum Target {
 	SELF,          ## The player.
 	UNIT,          ## One unit within range.
@@ -21,6 +23,8 @@ enum Target {
 @export var group: Group = Group.ARTS
 ## The card's own cooldown: its hand slot stays locked this long after it is played.
 @export_range(0.0, 60.0, 0.5, "or_greater") var cooldown_seconds: float = 3.0
+## Pays sink_base + sink_per_face_value × the summed value of the faces it takes.
+@export var sink: bool = false
 @export var target: Target = Target.UNIT
 @export_range(0, 20, 1, "or_greater") var range_hexes: int = 1
 ## Line length or radius.
@@ -43,6 +47,15 @@ enum Target {
 @export var options: PackedStringArray = PackedStringArray()
 ## Drawback keywords (core rules 5.8), at most 2.
 @export var drawbacks: Array[DrawbackData] = []
+## Fuse N (core rules 5.9). 0 resolves the card's effects at once.
+@export var fuse_seconds: float = 0.0
+@export var fuse_anchor: FuseAnchor = FuseAnchor.SET
+## CLUNG: empty clings to the target; otherwise the target must be this summon.
+@export var fuse_clung_summon: StringName = &""
+## CLUNG area around the unit. 0 is that unit alone.
+@export var fuse_area_radius: int = 0
+## CARRIED: stay lit when the caster enters the canal.
+@export var fuse_sealed: bool = false
 @export var upgrade: CardData
 @export var icon: Texture2D
 

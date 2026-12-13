@@ -27,8 +27,8 @@ func on_shown() -> void:
 
 func _start_label() -> String:
 	var run: CampaignRun = app.session.campaign
-	if run != null and run.phase == CampaignRun.Phase.TIDE and run.current_tide() != null:
-		return "Start %s" % run.current_tide().display_name
+	if run != null and run.phase == CampaignRun.Phase.TIDE and run.current_node() != null:
+		return "Start %s" % run.current_node().display_name
 	return "Start fight %d" % (app.session.fight_number + 1)
 
 
@@ -47,11 +47,12 @@ func _fill() -> void:
 		return
 	var r: RulesData = app.rules
 	var run: CampaignRun = app.session.campaign
-	if run != null and run.phase == CampaignRun.Phase.TIDE and run.current_tide() != null:
-		var tide: TideData = run.current_tide()
-		_body.add_child(UiKit.header(tide.display_name))
-		if tide.lesson != "" and app.settings.get_string("gameplay", "hints") != "Off":
-			_body.add_child(UiKit.dim(tide.lesson))
+	if run != null and run.phase == CampaignRun.Phase.TIDE and run.current_node() != null:
+		_body.add_child(UiKit.header(run.current_node().display_name))
+		if app.settings.get_string("gameplay", "hints") != "Off":
+			for tide: TideData in run.node_tides():
+				if tide.lesson != "":
+					_body.add_child(UiKit.dim(tide.lesson))
 	_body.add_child(UiKit.header("%s · hand of %d slots" % [d.class_data.display_name, d.class_data.hand_size]))
 	var keep_row: HBoxContainer = UiKit.hbox()
 	keep_row.add_child(UiKit.label("Keepsakes:"))
@@ -89,10 +90,13 @@ func _fill() -> void:
 			for co: ComboData in combos.slice(0, 3):
 				row.add_child(UiKit.codex_link(app.codex.title_of("combo/" + co.id), "combo/" + co.id, app))
 			_body.add_child(row)
-	if d.satchel != null:
-		_body.add_child(UiKit.header("Satchel: %s, %s s" % [d.satchel.display_name, str(d.satchel.cooldown_seconds)]))
-		for i: int in d.satchel.dice.size():
-			var die: DiceData = d.satchel.dice[i]
+	for bi: int in d.bag_list().size():
+		var bag: DiceGroupData = d.bag_list()[bi]
+		var reload: float = BagPrice.reload_seconds(r, bag.dice.size())
+		var title: String = bag.display_name if not bag.display_name.is_empty() else ("Satchel" if bi == 0 else "Bag %d" % (bi + 1))
+		_body.add_child(UiKit.header("%s: %s, %s s" % [title, str(bag.dice.size()) + " dice", str(reload)]))
+		for i: int in bag.dice.size():
+			var die: DiceData = bag.dice[i]
 			if die == null:
 				continue
 			var odds: Dictionary = CodexIndex.die_odds(die)

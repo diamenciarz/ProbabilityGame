@@ -21,6 +21,34 @@ enum Type {
 	ENRAGED, DIE_EXHAUSTED, BELL_MOVED, COIN_TOSSED, SWAPPED,
 	STAGGERED, BRACED, RIPOSTE_RAISED, RIPOSTE_ENDED, PARRIED, SHELL_ABSORBED, SHELL_BROKEN,
 	KICKED, BUILDING_DAMAGED, BUILDING_FELL, PHASE_CHANGED, FLED,
+	COOLDOWN_REFUND, BUMP_AVOIDED,
+	WAVE_ADVANCED,
+	## A routine's tell: key is the routine id, amount is the tell in ticks,
+	## detail is the display name and caption.
+	ROUTINE_TELL,
+	## A routine ended. detail is finished, waited, broken, died or phase.
+	ROUTINE_ENDED,
+	## A hero Fuse was lit. amount is its duration in ticks, key is the card.
+	FUSE_LIT,
+	## A Fuse's card effects resolved. amount is how many units they hit.
+	FUSE_RESOLVED,
+	## Snuffed: nothing resolves. detail is downed, ghost, ended or canal.
+	FUSE_SNUFFED,
+	## A charge socket was empty when the final pulse began.
+	FUSE_GUTTERED,
+	## A single-target Clung Fuse lost its unit. detail is anchor.
+	FUSE_FIZZLED,
+	## The card's main number gained answer_main_bonus. actor is the hero,
+	## key is the card, hex is one telegraph hex the play hit, moved or
+	## shielded, amount is the bonus. Once per play. Not part of the state hash.
+	ANSWER_TRIGGERED,
+	## The first time a telegraph becomes answered. actor is the hero whose
+	## play emitted ANSWER_TRIGGERED inside it, amount is the intent uid,
+	## key is the intent id. Once per telegraph. Not part of the state hash.
+	TELEGRAPH_ANSWERED,
+	## Chilled from an unanswered telegraph. actor is the hero, amount is
+	## the duration in Bells, key is the status. Not part of the state hash.
+	CHILL_APPLIED,
 }
 
 var type: Type
@@ -40,6 +68,16 @@ var source_card: StringName = &""
 ## bonus from another card, a Bump into a gate). Each entry is
 ## {"hero": id, "card": id, "amount": hp}; the amounts add up to `amount`.
 var shares: Array[Dictionary] = []
+## DAMAGE: HP a reduction status kept off this hit, per source card
+## (Banked Coals). Not part of `amount`.
+var prevented: Array[Dictionary] = []
+## DAMAGE: the attacker's hit bonus folded into `amount` (Keen Eye), per
+## source card. The HP lost is unchanged.
+var dealt_bonus: Array[Dictionary] = []
+## DAMAGE to a flocked lamb: HP that lamb lost, credited to the Flocking card.
+var flock_taken: int = 0
+var flock_card: StringName = &""
+var flock_hero: int = -1
 
 
 func type_name() -> String:
@@ -56,7 +94,8 @@ func to_dict() -> Dictionary:
 		d["amount"] = amount
 	if key != &"":
 		d["key"] = String(key)
-	if hex != Vector2i.ZERO:
+	# ANSWER_TRIGGERED always names its hex, including (0, 0).
+	if hex != Vector2i.ZERO or type == Type.ANSWER_TRIGGERED:
 		d["hex"] = [hex.x, hex.y]
 	if not hexes.is_empty():
 		var hs: Array = []
@@ -71,4 +110,14 @@ func to_dict() -> Dictionary:
 		d["source_card"] = String(source_card)
 	if not shares.is_empty():
 		d["shares"] = shares.duplicate(true)
+	if not prevented.is_empty():
+		d["prevented"] = prevented.duplicate(true)
+	if not dealt_bonus.is_empty():
+		d["dealt_bonus"] = dealt_bonus.duplicate(true)
+	if flock_taken > 0:
+		d["flock_taken"] = flock_taken
+		if flock_hero >= 0:
+			d["flock_hero"] = flock_hero
+		if flock_card != &"":
+			d["flock_card"] = String(flock_card)
 	return d

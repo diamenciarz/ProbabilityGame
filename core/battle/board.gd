@@ -169,6 +169,30 @@ func can_stand(u: Unit, h: Vector2i) -> bool:
 	return true
 
 
+## Off the map. Walls and buildings sit inside the arena and are not this edge.
+func is_arena_edge(h: Vector2i) -> bool:
+	return cell(h) == Cell.NONE
+
+
+## Closest water hex `u` can stand on that is empty or already holds `u`.
+## Equal distances keep the first hex in board order. Returns `from` when
+## no such hex exists.
+func nearest_water(u: Unit, from: Vector2i) -> Vector2i:
+	var best: Vector2i = from
+	var best_d: int = 1 << 30
+	for c: Vector2i in _hex_list:
+		if not is_water(c) or not can_stand(u, c):
+			continue
+		var occ: Unit = unit_at(c)
+		if occ != null and occ != u:
+			continue
+		var d: int = HexCoord.distance_v(c, from)
+		if d < best_d:
+			best_d = d
+			best = c
+	return best
+
+
 func is_free(u: Unit, h: Vector2i) -> bool:
 	return can_stand(u, h) and unit_at(h) == null
 
@@ -221,11 +245,14 @@ func restore_path_parents(copy: Dictionary[Vector2i, Vector2i]) -> void:
 
 ## Nearest free hex for `u` to stand on, searching outwards from `h`.
 ## `want_street` restricts to street hexes (climbing out of the canal).
-func nearest_free(u: Unit, h: Vector2i, want_street: bool) -> Vector2i:
+## When `use_vacant` is set, `vacant_hex` counts as empty: the preview of a
+## climb asks this while the unit still stands on the hex it is leaving.
+func nearest_free(u: Unit, h: Vector2i, want_street: bool, vacant_hex: Vector2i = Vector2i.ZERO, use_vacant: bool = false) -> Vector2i:
 	var best: Vector2i = h
 	var best_d: int = 1 << 30
 	for c: Vector2i in _hex_list:
-		if unit_at(c) != null or is_solid(c):
+		var taken: bool = unit_at(c) != null and not (use_vacant and c == vacant_hex)
+		if taken or is_solid(c):
 			continue
 		if want_street and cell(c) != Cell.STREET:
 			continue

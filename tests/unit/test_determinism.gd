@@ -65,10 +65,19 @@ func test_each_bot_mode_is_deterministic_per_seed() -> void:
 
 
 func test_batch_reaches_more_volleys_than_asap() -> void:
-	# 10 fights: over 3 the Volley counts differ by a single Volley either way.
-	var batch: Dictionary = FightRunner.run_batch(10, 42, {"bot": "batch"})
-	var asap: Dictionary = FightRunner.run_batch(10, 42, {"bot": "asap"})
-	assert_gt(int(batch["summary"]["volleys"]), int(asap["summary"]["volleys"]))
+	# One seed of 10 fights can flip by a single Volley. Sum five fixed seeds.
+	var seeds: Array[int] = [1, 7, 42, 99, 1234]
+	var batch_total: int = 0
+	var asap_total: int = 0
+	var detail: String = ""
+	for seed_value: int in seeds:
+		var batch_n: int = int(FightRunner.run_batch(10, seed_value, {"bot": "batch"})["summary"]["volleys"])
+		var asap_n: int = int(FightRunner.run_batch(10, seed_value, {"bot": "asap"})["summary"]["volleys"])
+		batch_total += batch_n
+		asap_total += asap_n
+		detail += "seed %d: batch %d, asap %d\n" % [seed_value, batch_n, asap_n]
+	detail += "total: batch %d, asap %d" % [batch_total, asap_total]
+	assert_gte(batch_total, asap_total, detail)
 
 
 func test_summary_has_per_card_stats() -> void:

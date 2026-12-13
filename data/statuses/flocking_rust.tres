@@ -8,6 +8,6 @@ id = &"flocking_rust"
 display_name = "Flocking"
 harmful = false
 flock_min_adjacent = 1
-flock_damage = 2
+flock_damage = 3
 flock_no_bump = true
 flock_status_stacks = 2

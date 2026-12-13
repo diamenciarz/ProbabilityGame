@@ -24,12 +24,22 @@ extends Resource
 ## damage times brace_damage_percent (rounded down) and no Stagger.
 @export var brace_ward: int = 4
 @export var brace_damage_percent: int = 50
+## Grip (core rules 6.4): a hero who plays any card while standing in a Dread
+## intent's hexes is gripped by it until it resolves or ends. Their Move,
+## by its usual cost or by tapping a Motion face, must end inside that
+## intent. Cards that move the hero, pushes and pulls still work.
+@export var dread_grips: bool = true
 ## Leviathan Surge (core rules 12.1): from this Fathom, every surge_every_bells
 ## Bells the canal declares surge_intent centred on each hero not already
 ## targeted by a Dread intent.
 @export var surge_from_fathom: int = 1
 @export var surge_every_bells: int = 6
 @export var surge_intent: IntentData
+
+@export_group("Loud Bell")
+## Loud Bell (Early Bell): summon intents that resolve on it deal this much
+## more damage, and statuses that grow at the Bell grow twice.
+@export var loud_bell_summon_damage: int = 2
 
 @export_group("Dice and Tray")
 @export var tray_size: int = 6
@@ -42,11 +52,39 @@ extends Resource
 @export var doubles_min_pips: int = 3
 @export var doubles_stars: int = 1
 @export var jackpot_stars: int = 2
+## A bag reloads this long after its last face is spent, times the size multiplier.
+@export var bag_reload_seconds: float = 4.0
+## Index 0 is a 1-die bag, then 2 dice, then 3.
+@export var bag_reload_multipliers: PackedFloat32Array = PackedFloat32Array([1.0, 0.93, 0.85])
+## Each bag after the first slows hand-slot cooldowns by this many percent, added.
+@export var extra_bag_cooldown_percent: int = 10
+## A bag is legal when its price is at most this. One-die bags included.
+@export var bag_budget: float = 6.0
+@export var bag_max_dice: int = 3
+## Face token and its price, in the same order. "x" is Essence.
+@export var face_price_tokens: PackedStringArray = PackedStringArray(["1", "2", "3", "4", "5", "6", "x", "motion", "ward", "star", "blank", "crack"])
+@export var face_price_values: PackedFloat32Array = PackedFloat32Array([1.2, 2.2, 3.4, 4.7, 5.7, 6.7, 1.9, 1.0, 0.5, 7.8, 0.0, -1.5])
+## What skipping a cooldown is worth inside a bag's Doubles price. Not the 7.2 estimate.
+@export var doubles_reset_price: float = 4.0
+## Sink cards deal this much plus sink_per_face_value times the summed face value.
+@export var sink_base: float = 3.0
+@export var sink_per_face_value: float = 0.5
 
 @export_group("Cards")
 @export var max_rites_running: int = 2
 ## An Answer locks the slot for this percent of the card's cooldown.
 @export var answer_cooldown_percent: int = 50
+## A card that hits, moves or shields a hex inside a live enemy telegraph
+## adds this much to its main number, once per play. Overlapping telegraphs
+## do not stack. 0 turns the bonus off. Hero Fuses are not enemy telegraphs.
+@export var answer_main_bonus: int = 1
+## Unanswered enemy telegraph: every hero it hits gains
+## `unanswered_chill_status` for this many Bells. One hero's
+## ANSWER_TRIGGERED on any of its hexes answers it for everyone it hits.
+## 0 turns the chill off.
+@export var unanswered_chill_bells: int = 0
+## Status applied by `unanswered_chill_bells`. Chilled slows cooldowns.
+@export var unanswered_chill_status: StringName = &"chilled"
 ## Volley: one hero's Arts or Calls cards resolving within this many seconds
 ## of the Volley's first card, all hitting a shared unit.
 @export var volley_window_seconds: float = 1.5
@@ -79,10 +117,33 @@ extends Resource
 @export var workshop_after_fights: PackedInt32Array = PackedInt32Array([2, 4])
 ## In endless mode a Workshop opens every this many waves.
 @export var workshop_every_waves: int = 3
+## After each won fight every hero heals this percent of max HP, rounded up.
+## A Ghost returns at that same share.
+@export var fight_heal_percent: int = 30
+## Patch Up, taken instead of a reward card, heals this percent of max HP, rounded up.
+@export var patch_up_heal_percent: int = 40
 @export var upgrade_damage: int = 1
 @export var upgrade_cooldown_seconds: float = 0.5
 @export var upgrade_bells: int = 1
 @export var upgrade_range: int = 1
+
+@export_group("Fuse")
+## Shortest Fuse a card may be authored with (content rule; the sim does not refuse others).
+@export var fuse_min_seconds: float = 1.5
+## Floor when the Fuse can damage, push, pull or swap an ally or the caster.
+@export var fuse_min_seconds_ally_risk: float = 2.5
+@export var fuse_max_seconds: float = 6.0
+@export var fuse_max_live_per_hero: int = 2
+## The final pulse. A charge socket still empty then gutters the Fuse.
+@export var fuse_socket_close_seconds: float = 1.0
+## Guttered slot, and an Answer, as a percent of the cooldown counted from the play.
+@export var fuse_gutter_cooldown_percent: int = 50
+## Backfire delay when the drawback's own `fuse_seconds` is 0.
+@export var backfire_seconds: float = 3.0
+## How long after a Bell an `on_beat_only` effect still applies. The Bell tick itself counts.
+@export var beat_seconds: float = 1.0
+## Another hero's harmful Fuse counts toward the attention cap.
+@export var fuse_counts_for_attention_cap: bool = true
 
 @export_group("Pause")
 ## After the host resumes, the clock stays frozen this long (a visible countdown).
@@ -148,6 +209,12 @@ extends Resource
 @export var wellsprings_by_players: PackedInt32Array = PackedInt32Array([2, 2, 3, 3, 4, 4])
 @export var solo_hp_percent: int = 125
 @export var solo_last_breath: bool = true
+## Solo at Fathom 0 only: hero HP percent used instead of solo_hp_percent.
+## -1 keeps solo_hp_percent. Fathom 1+ and parties never read it.
+@export var solo_f0_hp_percent: int = -1
+## Solo at Fathom 0 only: false takes Last Breath away. Fathom 1+ and parties
+## never read it.
+@export var solo_f0_last_breath: bool = true
 
 @export_group("Fathom")
 @export var fathom_max: int = 8
@@ -156,6 +223,22 @@ extends Resource
 @export var fathom_reward_percent: int = 15
 ## Every this many Fathom levels, monster intents deal +1 damage.
 @export var fathom_damage_step: int = 2
+
+@export_group("Routines")
+## How long a routine's tell is held when the routine starts, and again on a
+## wind-up step. Read through `seconds_to_ticks`; never a fixed tick count.
+@export var routine_tell_seconds: float = 0.6
+## Bells a routine waits for a legal target before it ends (core rules 6.6).
+@export var routine_wait_bells: int = 2
+## New hostile intents one hero may receive in a single Bell.
+@export var attention_new_per_bell: int = 2
+## Hostile intents one hero may have live at once.
+@export var attention_live: int = 3
+## At or below this percent of max HP, a monster closes to the nearest hero
+## instead of standing where a longer attack already hits.
+@export var close_hp_percent: int = 25
+## A Gloam toll's big hit warns for this percent of its normal telegraph.
+@export var gloam_toll_warning_percent: int = 70
 
 
 func element(element_id: StringName) -> ElementData:
@@ -185,3 +268,15 @@ func combo_for(primer: StringName, detonator: StringName) -> ComboData:
 
 func seconds_to_ticks(seconds: float) -> int:
 	return roundi(seconds * float(tick_rate))
+
+
+## Hand-slot cooldown percent. Each bag after the first adds extra_bag_cooldown_percent.
+## Dice groups and the Move do not use this.
+func card_cooldown_percent(bag_count: int, hero_percent: int) -> int:
+	var extra: int = maxi(bag_count - 1, 0) * extra_bag_cooldown_percent
+	return (100 + extra) * hero_percent / 100
+
+
+## Damage a sink card deals before the Volley percent. Half values round away from zero.
+func sink_pay(face_sum: int) -> int:
+	return roundi(sink_base + sink_per_face_value * float(face_sum))

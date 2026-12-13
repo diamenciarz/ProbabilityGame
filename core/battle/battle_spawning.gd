@@ -4,6 +4,8 @@ extends RefCounted
 ## Battle owns the fight state. This reads and changes it through `battle`.
 
 var battle: Battle
+## Opening wave plus `EncounterData.next_waves`, in order. Empty for one wave.
+var _plans: Array[WaveData] = []
 
 
 func _init(p_battle: Battle) -> void:
@@ -87,16 +89,21 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	u.hero = h
 	h.class_data = c
 	h.player_id = hs.player_id
+	h.relics.assign(hs.relics)
 	var hp_percent: int = 100
 	if battle.setup.heroes.size() == 1:
 		hp_percent = battle.rules.solo_hp_percent
 		h.last_breath = battle.rules.solo_last_breath
+		if battle.setup.fathom == 0:
+			if battle.rules.solo_f0_hp_percent >= 0:
+				hp_percent = battle.rules.solo_f0_hp_percent
+			h.last_breath = h.last_breath and battle.rules.solo_f0_last_breath
 	for m: ModifierData in hs.modifiers:
 		hp_percent = hp_percent * m.max_hp_percent / 100
 		h.cooldown_percent = h.cooldown_percent * m.cooldown_percent / 100
 		h.blanks_are_cracks = h.blanks_are_cracks or m.blanks_are_cracks
 	u.max_hp = maxi(1, roundi(float(c.max_hp * hp_percent) / 100.0))
-	u.hp = u.max_hp
+	u.hp = u.max_hp if hs.start_hp < 0 else clampi(hs.start_hp, 1, u.max_hp)
 	u.push_immune = c.push_immune
 	u.canal_walker = c.canal_walker
 	h.tray_size = c.tray_size if c.tray_size > 0 else battle.rules.tray_size
@@ -127,12 +134,7 @@ func _build_encounter() -> void:
 				mix_budget -= enc.elite.threat
 	if enc.exact_mix:
 		# Authored counts, scaled for the party and Fathom. No filler.
-		var party_scale: float = mult * fathom_mult
-		for i: int in enc.enemies.size():
-			var written: int = enc.counts[i] if i < enc.counts.size() else 0
-			var count: int = maxi(0, floori(float(written) * party_scale + 1e-6))
-			for k: int in count:
-				roster.append(enc.enemies[i])
+		roster.append_array(battle._spawning._exact_roster(enc.enemies, enc.counts))
 	else:
 		var base: int = 0
 		var cheapest: EnemyData = null
@@ -176,6 +178,122 @@ func _build_encounter() -> void:
 		s.enemy = roster[idx + k]
 		s.bell = 1 + (k * battle.rules.surfacing_bells) / maxi(rest, 1)
 		battle._spawn_queue.append(s)
+	battle._spawning._arm_waves(enc)
+
+
+## 1-player counts scaled by the party threat multiplier and Fathom.
+func _exact_roster(enemies: Array[EnemyData], counts: PackedInt32Array) -> Array[EnemyData]:
+	var roster: Array[EnemyData] = []
+	var n: int = battle.setup.heroes.size()
+	var mult: float = battle.rules.threat_base + battle.rules.threat_per_player * float(n)
+	var fathom_mult: float = 1.0 + float(battle.setup.fathom * battle.rules.fathom_threat_percent) / 100.0
+	var party_scale: float = mult * fathom_mult
+	for i: int in enemies.size():
+		var written: int = counts[i] if i < counts.size() else 0
+		var count: int = maxi(0, floori(float(written) * party_scale + 1e-6))
+		for k: int in count:
+			roster.append(enemies[i])
+	return roster
+
+
+func _arm_waves(enc: EncounterData) -> void:
+	if enc.next_waves.is_empty():
+		return
+	_plans.clear()
+	var opening := WaveData.new()
+	opening.id = enc.id
+	opening.max_bells = enc.max_bells
+	opening.enemies = enc.enemies
+	opening.counts = enc.counts
+	_plans.append(opening)
+	for w: WaveData in enc.next_waves:
+		_plans.append(w)
+	for u: Unit in battle.monsters():
+		u.wave = 0
+	for s: Battle.Spawn in battle._spawn_queue:
+		s.wave = 0
+	battle.wave_roster = battle.monsters().size() + battle._spawn_queue.size()
+	battle.wave_index = 0
+	battle.wave_start_bell = 0
+
+
+## True while a later wave has not been queued yet.
+func waves_pending() -> bool:
+	return battle.wave_index < _plans.size() - 1
+
+
+## At the end of a Bell, before wellsprings bubble. The next wave is queued
+## ahead of leftovers, and its opening share is due on the following Bell,
+## so this Bell is the breather.
+func _maybe_advance_wave() -> void:
+	if not waves_pending():
+		return
+	var plan: WaveData = _plans[battle.wave_index]
+	var elapsed: int = battle.bell_index - battle.wave_start_bell
+	var left: int = battle._spawning._wave_left(battle.wave_index)
+	var by_count: bool = left <= 1 and left < battle.wave_roster
+	var by_bells: bool = plan.max_bells > 0 and elapsed >= plan.max_bells
+	if not by_count and not by_bells:
+		return
+	battle.wave_index += 1
+	var nxt: WaveData = _plans[battle.wave_index]
+	var surface_bell: int = battle.bell_index + 1
+	battle.wave_start_bell = surface_bell
+	battle._spawning._queue_wave(nxt, surface_bell)
+	battle._emit(battle.T.WAVE_ADVANCED, -1, -1, battle.wave_index, nxt.id)
+
+
+func _wave_left(index: int) -> int:
+	var n: int = 0
+	for u: Unit in battle.monsters():
+		if u.wave == index:
+			n += 1
+	for s: Battle.Spawn in battle._spawn_queue:
+		if s.wave == index:
+			n += 1
+	for s: Battle.Spawn in battle._bubbling:
+		if s.wave == index:
+			n += 1
+	return n
+
+
+func _queue_wave(plan: WaveData, surface_bell: int) -> void:
+	var roster: Array[EnemyData] = battle._spawning._exact_roster(plan.enemies, plan.counts)
+	for i: int in range(roster.size() - 1, 0, -1):
+		var j: int = battle.rng.range_int(0, i)
+		var tmp: EnemyData = roster[i]
+		roster[i] = roster[j]
+		roster[j] = tmp
+	var total: int = 0
+	for e: EnemyData in roster:
+		total += e.threat
+	var start_threat: int = ceili(float(total * battle.rules.start_threat_percent) / 100.0)
+	var idx: int = 0
+	var present: int = 0
+	while idx < roster.size() and present < start_threat:
+		present += roster[idx].threat
+		idx += 1
+	var rest: int = roster.size() - idx
+	# Ahead of leftovers, so this wave's opening share takes the wells on the breather.
+	var block: Array[Battle.Spawn] = []
+	for k: int in idx:
+		var s: Battle.Spawn = Battle.Spawn.new()
+		s.enemy = roster[k]
+		s.bell = surface_bell
+		s.wave = battle.wave_index
+		block.append(s)
+	for k: int in rest:
+		var s_rest: Battle.Spawn = Battle.Spawn.new()
+		s_rest.enemy = roster[idx + k]
+		s_rest.bell = surface_bell + 1 + (k * battle.rules.surfacing_bells) / maxi(rest, 1)
+		s_rest.wave = battle.wave_index
+		block.append(s_rest)
+	var tail: Array[Battle.Spawn] = []
+	tail.assign(battle._spawn_queue)
+	battle._spawn_queue.clear()
+	battle._spawn_queue.append_array(block)
+	battle._spawn_queue.append_array(tail)
+	battle.wave_roster = roster.size()
 
 
 func _new_unit(kind: Unit.Kind, team: Unit.Team, unit_name: StringName) -> Unit:
@@ -201,6 +319,11 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	var u: Unit = battle._spawning._new_unit(Unit.Kind.MONSTER, Unit.Team.MONSTERS, e.id)
 	u.enemy = e
 	var hp: float = float(e.max_hp) * (1.0 + float(battle.setup.fathom * battle.rules.fathom_hp_percent) / 100.0)
+	# Adds take the party-scale HP percent. The boss does not.
+	if not e.boss:
+		var scale: PartyScaleData = party_scale()
+		if scale != null:
+			hp *= 1.0 + float(scale.at(scale.add_hp_percent, battle.party_at_start)) / 100.0
 	if e.elite:
 		hp *= battle.rules.elite_hp_base + battle.rules.elite_hp_per_player * float(battle.setup.heroes.size())
 	u.max_hp = maxi(1, roundi(hp))
@@ -300,6 +423,7 @@ func _surface() -> void:
 		if occupant != null:
 			battle._deal_damage(null, occupant, battle.rules.surfacing_damage, -1, false, &"surfacing")
 		var m: Unit = battle._spawning._spawn_monster(s.enemy, s.hex)
+		m.wave = s.wave
 		var e: BattleEvent = battle._emit(battle.T.SURFACED, -1, m.id, m.hp, m.name)
 		e.hex = m.hex
 	battle._bubbling.clear()
@@ -312,7 +436,118 @@ func monster_cap() -> int:
 
 ## Boss adds on the board at once. Further adds stay queued until one dies.
 func add_alive_cap() -> int:
+	var scale: PartyScaleData = party_scale()
+	var players: int = battle.party_at_start if battle.party_at_start > 0 else battle.setup.heroes.size()
+	if scale != null:
+		return scale.add_cap_base + scale.add_cap_per_player * players
 	return 4 + 2 * battle.setup.heroes.size()
+
+
+## Party tables for this fight's boss, or null when the fight has none.
+func party_scale() -> PartyScaleData:
+	var enc: EncounterData = battle.setup.encounter
+	if enc != null and enc.boss != null and enc.boss.party_scale != null:
+		return enc.boss.party_scale
+	for m: Unit in battle.monsters():
+		if m.enemy != null and m.enemy.party_scale != null:
+			return m.enemy.party_scale
+	return null
+
+
+## Offsets a marked intent uses now. Ring intents grow to the party table.
+func scaled_offsets(data: IntentData) -> Array[Vector2i]:
+	if data == null:
+		var empty: Array[Vector2i] = []
+		return empty
+	var scale: PartyScaleData = party_scale()
+	if scale == null or not scale.is_ring(data.id):
+		return data.offsets
+	var rings_n: int = scale.at(scale.toll_rings, battle.party_at_start)
+	if rings_n <= 1:
+		return data.offsets
+	return HexCoord.rings(Vector2i.ZERO, rings_n)
+
+
+## One ring or swing that caught enough heroes spawns `clump_adds` adds.
+## One resolving intent spawns that many, not one per hero. A full add cap
+## spawns none. The hex is the first free wellspring in arena order, else
+## the nearest free hex in board order.
+func clump_on_hit(owner: Unit, it: Intent, victims: Array[Unit]) -> void:
+	if owner == null or owner.enemy == null or it == null or it.data == null:
+		return
+	var scale: PartyScaleData = owner.enemy.party_scale
+	if scale == null or scale.clump_heroes <= 0 or scale.clump_adds <= 0 or scale.clump_add == null:
+		return
+	if not scale.is_ring(it.data.id) and not scale.is_swing(it.data.id):
+		return
+	var caught: int = 0
+	for v: Unit in victims:
+		if v.is_hero():
+			caught += 1
+	if caught < scale.clump_heroes:
+		return
+	var room: int = battle.add_alive_cap() - _adds_alive() - battle._bubbling.size()
+	var left: int = mini(scale.clump_adds, room)
+	while left > 0:
+		var want: Vector2i = _clump_hex(scale.clump_add, owner.hex)
+		var add: Unit = _spawn_monster(scale.clump_add, want)
+		var ev: BattleEvent = battle._emit(battle.T.SURFACED, owner.id, add.id, add.hp, add.name, "clump")
+		ev.hex = add.hex
+		left -= 1
+
+
+## First free wellspring in arena order, else the nearest free hex to `near`.
+## Equal distances keep the earlier hex in board order.
+func _clump_hex(data: EnemyData, near: Vector2i) -> Vector2i:
+	var probe: Unit = Unit.new()
+	probe.canal_born = data.canal_born
+	probe.canal_bound = data.canal_bound
+	for h: Vector2i in battle.board.arena.wellsprings:
+		if battle.board.is_free(probe, h):
+			return h
+	var best: Vector2i = near
+	var best_d: int = 1 << 30
+	var found: bool = false
+	for h: Vector2i in battle.board.hexes():
+		if not battle.board.is_free(probe, h):
+			continue
+		var d: int = HexCoord.distance_v(h, near)
+		if d < best_d:
+			best_d = d
+			best = h
+			found = true
+	return best if found else near
+
+
+## Heroes one Clapper Swing strikes. Other intents strike one line.
+func clapper_hits(data: IntentData) -> int:
+	if data == null:
+		return 1
+	var scale: PartyScaleData = party_scale()
+	if scale == null or not scale.is_swing(data.id):
+		return 1
+	return maxi(scale.at(scale.clapper_hits, battle.party_at_start), 1)
+
+
+## Adds surfaced by one toll. The authored batch is the fallback.
+func toll_batch(adds: BossAddsData) -> int:
+	var scale: PartyScaleData = party_scale()
+	if scale != null and not scale.toll_spawns.is_empty():
+		return maxi(scale.at(scale.toll_spawns, battle.party_at_start), 1)
+	return maxi(adds.batch, 1)
+
+
+## Bells a routine waits on the attention cap before it ends.
+## Adds in a party-scaled fight reach that threshold sooner. The boss does not.
+func attention_wait_limit(m: Unit) -> int:
+	var base: int = battle.rules.routine_wait_bells
+	if m == null or m.enemy == null or m.enemy.boss:
+		return base
+	var scale: PartyScaleData = party_scale()
+	if scale == null:
+		return base
+	var sooner: int = scale.at(scale.attention_bells_sooner, battle.party_at_start)
+	return maxi(0, base - sooner)
 
 
 func _adds_alive() -> int:
@@ -326,28 +561,46 @@ func _adds_alive() -> int:
 func _bubble() -> void:
 	if battle.wellsprings_sealed:
 		return
+	var boss_fight: bool = battle.setup.encounter != null and battle.setup.encounter.boss != null
+	# A boss fight's adds follow the add cap. The boss does not take one of
+	# those slots, and the ordinary monster cap does not cut the toll short.
 	var room: int = battle.monster_cap() - battle.monsters().size() - battle._bubbling.size()
-	if battle.setup.encounter != null and battle.setup.encounter.boss != null:
-		room = mini(room, battle.add_alive_cap() - battle._spawning._adds_alive() - battle._bubbling.size())
+	if boss_fight:
+		room = battle.add_alive_cap() - battle._spawning._adds_alive() - battle._bubbling.size()
 	var active: Array[Vector2i] = []
 	for i: int in mini(battle.wellspring_count, battle.board.arena.wellsprings.size()):
 		active.append(battle.board.arena.wellsprings[i])
-	if active.is_empty():
+	if active.is_empty() and not boss_fight:
 		return
 	var used: int = 0
 	for s: Battle.Spawn in battle._spawn_queue.duplicate():
 		if s.bell > battle.bell_index + 1:
 			continue
-		if used >= active.size() or used >= room:
+		if used >= room:
 			s.bell = battle.bell_index + 2
 			continue
-		s.hex = active[battle._ws_cursor % active.size()]
-		battle._ws_cursor += 1
+		# A toll larger than the open wells still comes up together. The
+		# rest take the nearest free hex, the same way a clump add does.
+		if used < active.size():
+			s.hex = active[battle._ws_cursor % active.size()]
+			battle._ws_cursor += 1
+		elif boss_fight:
+			s.hex = battle._spawning._clump_hex(s.enemy, _boss_hex())
+		else:
+			s.bell = battle.bell_index + 2
+			continue
 		used += 1
 		battle._spawn_queue.erase(s)
 		battle._bubbling.append(s)
 		var e: BattleEvent = battle._emit(battle.T.WELLSPRING_BUBBLING, -1, -1, 0, s.enemy.id)
 		e.hex = s.hex
+
+
+func _boss_hex() -> Vector2i:
+	for m: Unit in battle.monsters():
+		if m.enemy != null and m.enemy.boss:
+			return m.hex
+	return Vector2i.ZERO
 
 
 # --- Boss phases (Night 1: Old Gloam) ---------------------------------------
@@ -459,7 +712,7 @@ func _queue_batched(adds: BossAddsData, budget: int) -> void:
 	var roster: Array[EnemyData] = battle._spawning._scaled_roster(adds, budget)
 	var idx: int = 0
 	var bell: int = adds.first_bell
-	var batch: int = maxi(adds.batch, 1)
+	var batch: int = battle._spawning.toll_batch(adds)
 	while idx < roster.size():
 		var n: int = mini(batch, roster.size() - idx)
 		for j: int in n:
@@ -541,6 +794,7 @@ func _check_boss_phase(m: Unit) -> void:
 
 
 func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
+	battle._intents.runner.break_routine(m, "phase")
 	for it: Intent in battle.live_intents_of(m):
 		battle.intents.erase(it)
 		battle._emit(battle.T.TELEGRAPH_CANCELLED, m.id, -1, it.uid, &"phase")
@@ -560,7 +814,11 @@ func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
 	if phase.seal_wellsprings:
 		battle._spawning._seal_wellsprings()
 	var detail: String = ""
-	if phase.opening_intent != null:
+	if not phase.routines.is_empty():
+		var opened: StringName = battle._intents.runner.begin_opening(m, phase)
+		detail = String(opened)
+		m.alternate_next = false
+	elif phase.opening_intent != null:
 		battle._spawning._declare_opening(m, phase.opening_intent)
 		detail = String(phase.opening_intent.id)
 		m.alternate_next = phase.opening_intent != phase.alternate_intent
@@ -632,9 +890,14 @@ func _seal_wellsprings() -> void:
 	battle._bubbling.clear()
 
 
-func _sink_canal_born(boss: Unit) -> void:
+## Every add flees when the boss dies. Living monsters sink (not counted as
+## kills, and a Brinebloat does not burst). Adds still queued or bubbling
+## never surface. Hero summons stay.
+func _flee_adds(boss: Unit) -> void:
+	battle._spawn_queue.clear()
+	battle._bubbling.clear()
 	for m: Unit in battle.monsters():
-		if not m.canal_born:
+		if m == boss or (m.enemy != null and m.enemy.boss):
 			continue
 		m.hp = 0
 		m.alive = false

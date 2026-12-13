@@ -136,6 +136,8 @@ func test_the_starter_anchors_the_curve() -> void:
 	assert_almost_eq(gen.target(1200.0) / gen.target(1310.0), 0.90, 0.01, "docs 8.2: a 1200 bag is 0.90 of the starter")
 	assert_almost_eq(gen.target(1500.0) / gen.target(1310.0), 1.21, 0.01, "docs 8.2: a 1500 bag is 1.21")
 	assert_almost_eq(gen.target(3000.0) / gen.target(1310.0), 5.4, 0.1, "docs 8.2: a 3000 bag is 5.4")
+	assert_almost_eq(gen.target(1800.0) / gen.target(1310.0), 1.63, 0.005, "docs 8.2: an 1800 bag is 1.63")
+	assert_almost_eq(gen.target(2200.0) / gen.target(1310.0), 2.42, 0.005, "docs 8.2: a 2200 bag is 2.42")
 
 
 func test_class_shape_follows_the_score() -> void:

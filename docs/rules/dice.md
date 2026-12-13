@@ -228,7 +228,7 @@ Every bag a cleared Night awards is generated: a hidden **score** is rolled, the
 - **points = (score − 1000) / 10**.
 - **Value target** = V₁₀₀₀ × 1.01^points: every point is +1% value at the reference playstyle (section 3.1), and every 70 points (700 score) double it.
 - V₁₀₀₀ is set so the starter bag scores 1310: V₁₀₀₀ = V(starter) / 1.01³¹.
-- So a 1200 bag is worth 0.90 of the starter bag, a 1500 bag 1.21, an 1800 bag 1.80, a 2200 bag 2.68 and a 3000 bag 5.4.
+- So a 1200 bag is worth 0.90 of the starter bag, a 1500 bag 1.21, an 1800 bag 1.63, a 2200 bag 2.42 and a 3000 bag 5.4 (1.01 raised to (score − 1310) / 10).
 
 ### 8.3 Building a bag
 

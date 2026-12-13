@@ -504,16 +504,28 @@ func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName)
 	if blocker != null and blocker.summon != null and blocker.summon.bump_extra_damage > 0:
 		mover_dmg += blocker.summon.bump_extra_damage
 		extra.append(Battle.Share.new(blocker.owner_id, blocker.summon_card, blocker.summon.bump_extra_damage))
-	if battle._movement._flock(mover) == null or not battle._movement._flock(mover).flock_no_bump:
+	var mover_flock: StatusInstance = battle._movement._flock_instance(mover)
+	if mover_flock == null or not mover_flock.data.flock_no_bump:
 		battle._deal_damage(null, mover, mover_dmg, credit, false, cause, true, AUTO_CARD, extra)
-	if blocker != null and (battle._movement._flock(blocker) == null or not battle._movement._flock(blocker).flock_no_bump):
+	else:
+		battle._movement._log_bump_avoided(mover, mover_dmg, mover_flock, cause)
+	var blocker_flock: StatusInstance = battle._movement._flock_instance(blocker)
+	if blocker != null and (blocker_flock == null or not blocker_flock.data.flock_no_bump):
 		battle._deal_damage(null, blocker, dmg, credit, false, cause)
+	elif blocker_flock != null and blocker_flock.data.flock_no_bump:
+		battle._movement._log_bump_avoided(blocker, dmg, blocker_flock, cause)
 	if blocker != null and blocker.summon != null and blocker.summon.bump_status != &"" and mover.on_board():
 		battle._apply_status(mover, battle.rules.status(blocker.summon.bump_status), maxi(blocker.bump_stacks, 1), battle.unit(blocker.owner_id), -1, blocker.summon_card)
 
 ## Flocking (Scrap Shepherd): the owner's flock status if `v` is a summon
 ## beside enough summons of its own kind, else null.
 func _flock(v: Unit) -> StatusData:
+	var inst: StatusInstance = battle._movement._flock_instance(v)
+	return inst.data if inst != null else null
+
+
+## The owner's flock status instance when `v` is flocked, else null.
+func _flock_instance(v: Unit) -> StatusInstance:
 	if v == null or v.kind != Unit.Kind.SUMMON or v.summon == null:
 		return null
 	var owner: Unit = battle.unit(v.owner_id)
@@ -529,8 +541,17 @@ func _flock(v: Unit) -> StatusData:
 			if w != null and w.alive and w.summon == v.summon and w.owner_id == v.owner_id:
 				n += 1
 		if n >= d.flock_min_adjacent:
-			return d
+			return inst
 	return null
+
+
+## Bump damage Flocking skipped. The HP numbers are unchanged.
+func _log_bump_avoided(mover: Unit, dmg: int, inst: StatusInstance, cause: StringName) -> void:
+	if dmg <= 0 or inst == null:
+		return
+	var ev: BattleEvent = battle._emit(battle.T.BUMP_AVOIDED, mover.id, -1, dmg, cause)
+	ev.source_card = inst.source_card
+	ev.source_hero = battle._damage._credit_unit(inst.source_id)
 
 func _plan_push(target: Unit, from: Vector2i, dir: int, n: int) -> Battle.PushPlan:
 	var p: Battle.PushPlan = Battle.PushPlan.new()

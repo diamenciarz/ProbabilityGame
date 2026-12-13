@@ -286,7 +286,9 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 				continue
 			if _special(card):
 				var sp: Array = _special_plan(b, u, card)
-				if not sp.is_empty() and _drawback_ok(b, u, card, sp[1]):
+				# Flocking is timed: play it at once when a lamb or ally
+				# stands in a live telegraph, Jam included.
+				if not sp.is_empty() and (_flock_urgent(b, u, card) or _drawback_ok(b, u, card, sp[1])):
 					return [sp[1]]
 				continue
 			if card.target == CardData.Target.SELF:
@@ -599,6 +601,30 @@ func _special(card: CardData) -> bool:
 	return false
 
 
+func _flock_urgent(b: Battle, u: Unit, card: CardData) -> bool:
+	return card.rite_status != null and card.rite_status.flock_min_adjacent > 0 and _party_in_telegraph(b, u)
+
+
+## A lamb of `u`, or another hero, standing on a live hostile telegraph.
+func _party_in_telegraph(b: Battle, u: Unit) -> bool:
+	var covered: Dictionary = {}
+	for it: Intent in b.intents:
+		if not b.hostile(it):
+			continue
+		for h: Vector2i in b.intent_hexes(it):
+			covered[h] = true
+	if covered.is_empty():
+		return false
+	for v: Unit in b.units:
+		if not v.on_board() or not covered.has(v.hex):
+			continue
+		if v.kind == Unit.Kind.SUMMON and v.owner_id == u.id and v.summon != null and v.move > 0:
+			return true
+		if v.is_hero() and v.team == u.team and v != u:
+			return true
+	return false
+
+
 func _own_summons(b: Battle, u: Unit, lamps: bool) -> Array[Unit]:
 	var out: Array[Unit] = []
 	for v: Unit in b.units:
@@ -617,7 +643,10 @@ func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	if card.rite_status != null and card.rite_status.summon_radius_bonus > 0:
 		return [3, BattleCommand.play(t, u.id, card.id, u.id), none] if not _own_summons(b, u, true).is_empty() else []
 	if card.rite_status != null and card.rite_status.flock_min_adjacent > 0:
-		return [3, BattleCommand.play(t, u.id, card.id, u.id), none] if _own_summons(b, u, false).size() >= 3 else []
+		var threatened: bool = _party_in_telegraph(b, u)
+		if threatened or _own_summons(b, u, false).size() >= 3:
+			return [8 if threatened else 3, BattleCommand.play(t, u.id, card.id, u.id), none]
+		return []
 	if card.summon != null:
 		# Lamps: the free street hex in range beside the most monsters.
 		var best_hex: Vector2i = u.hex

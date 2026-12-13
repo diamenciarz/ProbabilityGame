@@ -15,13 +15,21 @@ func _advance_clocks(t: int) -> void:
 			continue
 		var h: HeroState = u.hero
 		var speed: int = GroupState.SCALE + u.status_sum(&"cooldown_speed_percent")
+		var refund: int = 0
 		for gid: StringName in h.group_ids():
-			if h.group(gid).advance(speed, t):
+			var g: GroupState = h.group(gid)
+			var before: int = g.remaining
+			if g.advance(speed, t):
 				battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
+			refund += battle._dice._speed_extra(before, g.remaining)
 		for i: int in h.hand.clocks.size():
-			if h.hand.clocks[i].advance(speed, t):
-				battle._emit(battle.T.COOLDOWN_READY, u.id, -1, i, h.hand.clocks[i].id)
+			var clock: GroupState = h.hand.clocks[i]
+			var before_clock: int = clock.remaining
+			if clock.advance(speed, t):
+				battle._emit(battle.T.COOLDOWN_READY, u.id, -1, i, clock.id)
 				battle._cards._fill_slot(u, i)
+			refund += battle._dice._speed_extra(before_clock, clock.remaining)
+		battle._dice._log_speed_refund(u, refund)
 		var i: int = 0
 		while i < h.tray.size():
 			var f: Face = h.tray[i]
@@ -31,6 +39,41 @@ func _advance_clocks(t: int) -> void:
 				battle._emit(battle.T.FACE_EXPIRED, u.id, -1, f.uid, StringName(f.label()))
 			else:
 				i += 1
+
+## Hundredths of a tick removed beyond a normal (100%) tick.
+func _speed_extra(before: int, after: int) -> int:
+	if before <= 0:
+		return 0
+	return maxi(before - after - mini(before, GroupState.SCALE), 0)
+
+
+## Logs cooldown time a speed status gave back, split by source card.
+## `extra` is hundredths of a tick. Clocks themselves are unchanged.
+func _log_speed_refund(u: Unit, extra: int) -> void:
+	if extra <= 0:
+		return
+	var sources: Array[Battle.Share] = []
+	var weight: int = 0
+	for inst: StatusInstance in u.statuses.values():
+		var percent: int = inst.data.cooldown_speed_percent
+		if percent <= 0:
+			continue
+		weight += percent
+		sources.append(Battle.Share.new(inst.source_id, inst.source_card, percent))
+	if weight <= 0:
+		return
+	var left: int = extra
+	for i: int in sources.size():
+		var part: int = left
+		if i < sources.size() - 1:
+			part = extra * sources[i].amount / weight
+			left -= part
+		if part <= 0:
+			continue
+		var ev: BattleEvent = battle._emit(battle.T.COOLDOWN_REFUND, u.id, -1, part)
+		ev.source_card = sources[i].card
+		ev.source_hero = battle._damage._credit_unit(sources[i].credit)
+
 
 func _start_cooldown(u: Unit, g: GroupState, seconds: float) -> void:
 	var ticks: int = roundi(seconds * float(battle.rules.tick_rate) * float(u.hero.cooldown_percent) / 100.0)

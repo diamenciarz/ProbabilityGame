@@ -32,4 +32,4 @@ func execute(host: BattleMovement, u: Unit, md: MoveData, c: Battle.MoveChoice, 
 	if u.active():
 		host._move(u, land)
 		for v: Unit in host._beside_status(land, md.landing_status):
-			host.battle._apply_status(v, host.battle.rules.status(md.landing_status), 1, u)
+			host.battle._apply_status(v, host.battle.rules.status(md.landing_status), 1, u, -1, md.id)

@@ -6,7 +6,10 @@
 
 Runs tools/balance/card_credit.gd (reads the battle event log; core is not touched) and prints one row per card:
 plays, damage credited by the sim, and the utility the log shows (Ward and heals, rite windows, Bells pulled
-forward, parries, summons). Cards in the class deck that are never played are listed as never played.
+forward, parries, summons). When the log carries them, a row also includes damage prevented, Keen Eye's
+bonus, cooldown seconds refunded, heals named by source_card, lamb damage taken under Flocking, and Bump
+damage Flocking avoided. Missing fields count as zero. Cards in the class deck that are never played are
+listed as never played.
 """
 import argparse, json, os, re, subprocess, sys
 
@@ -49,6 +52,12 @@ def report(d, cls):
             if v['heals_in_rite']: u.append('heal %.2f during it' % (v['heals_in_rite'] / p))
             if v['proving_applied_in_rite']: u.append('Proving applied %.2f during it' % (v['proving_applied_in_rite'] / p))
         if v['damage_uncredited_after_play']: u.append('uncredited damage right after the play %.2f' % (v['damage_uncredited_after_play'] / p))
+        if v.get('prevented'): u.append('prevented %.2f' % per_play(v, 'prevented', p))
+        if v.get('dealt_bonus'): u.append('bonus %.2f' % per_play(v, 'dealt_bonus', p))
+        if v.get('cooldown_seconds'): u.append('cooldown refunded %.2f s' % per_play(v, 'cooldown_seconds', p))
+        if v.get('heal_from_card'): u.append('heal from card %.2f' % per_play(v, 'heal_from_card', p))
+        if v.get('flock_taken'): u.append('lamb damage taken %.2f' % per_play(v, 'flock_taken', p))
+        if v.get('bump_avoided'): u.append('Bump avoided %.2f' % per_play(v, 'bump_avoided', p))
         lines.append('| %s | %d | %.2f | %s |' % (c, p, v['damage_credited'] / p, '; '.join(u) if u else '-'))
     return '\n'.join(lines)
 

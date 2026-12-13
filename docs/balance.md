@@ -76,7 +76,7 @@ Charts: `docs/balance/dps_vs_goal.png`, `ttk_distribution.png`, `win_rates.png`.
 
 ## Dead or effectless cards (solo, standard, Fathom 0)
 
-- Never played: Scrap Shepherd's Flocking.
+- Scrap Shepherd's Flocking is played when a lamb or an ally stands in a live telegraph.
 - Played often, no damage: Spore Bloom (150 plays) and Let It In (214 plays, 7 damage) on the Half-Drowned; Change Ringing and Early Bell on the Bellringer (525 and 604 plays); Banked Coals and Keen Eye on the Stoker. Brace, Simmer, Aged Rind, Adjust the Odds and Policy are support cards.
 
 ## Open issues

@@ -644,8 +644,8 @@ func second_monster(u: Unit, card: CardData, first: Unit) -> Unit:
 ## out from the context); `extra` lists parts of `amount` credited to other
 ## sources. Statuses on the target that add damage (Exposed, Corroded,
 ## Salted) credit their own source for what they add.
-func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Share] = []) -> int:
-	return _damage._deal_damage(source, target, amount, credit, from_card, cause, gauge_gain, card, extra)
+func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Share] = [], dealt_bonus: Array[Share] = []) -> int:
+	return _damage._deal_damage(source, target, amount, credit, from_card, cause, gauge_gain, card, extra, dealt_bonus)
 
 func _gain_gauge(u: Unit, amount: int) -> void:
 	_damage._gain_gauge(u, amount)

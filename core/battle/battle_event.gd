@@ -21,6 +21,7 @@ enum Type {
 	ENRAGED, DIE_EXHAUSTED, BELL_MOVED, COIN_TOSSED, SWAPPED,
 	STAGGERED, BRACED, RIPOSTE_RAISED, RIPOSTE_ENDED, PARRIED, SHELL_ABSORBED, SHELL_BROKEN,
 	KICKED, BUILDING_DAMAGED, BUILDING_FELL, PHASE_CHANGED, FLED,
+	COOLDOWN_REFUND, BUMP_AVOIDED,
 }
 
 var type: Type
@@ -40,6 +41,16 @@ var source_card: StringName = &""
 ## bonus from another card, a Bump into a gate). Each entry is
 ## {"hero": id, "card": id, "amount": hp}; the amounts add up to `amount`.
 var shares: Array[Dictionary] = []
+## DAMAGE: HP a reduction status kept off this hit, per source card
+## (Banked Coals). Not part of `amount`.
+var prevented: Array[Dictionary] = []
+## DAMAGE: the attacker's hit bonus folded into `amount` (Keen Eye), per
+## source card. The HP lost is unchanged.
+var dealt_bonus: Array[Dictionary] = []
+## DAMAGE to a flocked lamb: HP that lamb lost, credited to the Flocking card.
+var flock_taken: int = 0
+var flock_card: StringName = &""
+var flock_hero: int = -1
 
 
 func type_name() -> String:
@@ -71,4 +82,14 @@ func to_dict() -> Dictionary:
 		d["source_card"] = String(source_card)
 	if not shares.is_empty():
 		d["shares"] = shares.duplicate(true)
+	if not prevented.is_empty():
+		d["prevented"] = prevented.duplicate(true)
+	if not dealt_bonus.is_empty():
+		d["dealt_bonus"] = dealt_bonus.duplicate(true)
+	if flock_taken > 0:
+		d["flock_taken"] = flock_taken
+		if flock_hero >= 0:
+			d["flock_hero"] = flock_hero
+		if flock_card != &"":
+			d["flock_card"] = String(flock_card)
 	return d

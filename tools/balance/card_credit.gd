@@ -16,7 +16,9 @@ func row(card: String) -> Dictionary:
 			"heal": 0, "ward": 0, "status_applied": 0, "summons": 0, "answers": 0, "pushes": 0, "volleys": 0,
 			"bell_moved": 0, "bell_seconds_saved": 0.0, "slots_jammed_by_card": 0,
 			"rite_plays": 0, "rite_seconds": 0.0, "hits_on_monsters_in_rite": 0, "hero_hits_taken_in_rite": 0,
-			"hero_damage_taken_in_rite": 0, "plays_in_rite": 0, "proving_applied_in_rite": 0, "heals_in_rite": 0}
+			"hero_damage_taken_in_rite": 0, "plays_in_rite": 0, "proving_applied_in_rite": 0, "heals_in_rite": 0,
+			"prevented": 0, "dealt_bonus": 0, "cooldown_seconds": 0.0, "heal_from_card": 0,
+			"flock_taken": 0, "bump_avoided": 0}
 	return rows[card]
 
 func _init() -> void:
@@ -107,6 +109,16 @@ func analyse(battle: Battle) -> void:
 					row(resolving)["damage_uncredited_after_play"] = int(row(resolving)["damage_uncredited_after_play"]) + e.amount
 				if rite != "" and (e.source_hero == hid or e.actor == hid):
 					row(rite)["hits_on_monsters_in_rite"] = int(row(rite)["hits_on_monsters_in_rite"]) + 1
+				for part: Dictionary in e.prevented:
+					var pcard: String = String(part.get("card", ""))
+					if pcard != "":
+						row(pcard)["prevented"] = int(row(pcard)["prevented"]) + int(part.get("amount", 0))
+				for part2: Dictionary in e.dealt_bonus:
+					var bcard: String = String(part2.get("card", ""))
+					if bcard != "":
+						row(bcard)["dealt_bonus"] = int(row(bcard)["dealt_bonus"]) + int(part2.get("amount", 0))
+				if e.flock_taken > 0 and e.flock_card != &"":
+					row(String(e.flock_card))["flock_taken"] = int(row(String(e.flock_card))["flock_taken"]) + e.flock_taken
 			BattleEvent.Type.BURST:
 				if resolving != "":
 					row(resolving)["burst_after_play"] = int(row(resolving)["burst_after_play"]) + 1
@@ -114,11 +126,19 @@ func analyse(battle: Battle) -> void:
 				if resolving != "" and e.target == hid:
 					row(resolving)["parried"] = int(row(resolving)["parried"]) + 1
 			BattleEvent.Type.HEAL:
+				if e.source_card != &"":
+					row(String(e.source_card))["heal_from_card"] = int(row(String(e.source_card))["heal_from_card"]) + e.amount
 				if e.target == hid:
 					if rite != "":
 						row(rite)["heals_in_rite"] = int(row(rite)["heals_in_rite"]) + e.amount
 					elif resolving != "":
 						row(resolving)["heal"] = int(row(resolving)["heal"]) + e.amount
+			BattleEvent.Type.COOLDOWN_REFUND:
+				if e.source_card != &"":
+					row(String(e.source_card))["cooldown_seconds"] = float(row(String(e.source_card))["cooldown_seconds"]) + float(e.amount) / 3000.0
+			BattleEvent.Type.BUMP_AVOIDED:
+				if e.source_card != &"":
+					row(String(e.source_card))["bump_avoided"] = int(row(String(e.source_card))["bump_avoided"]) + e.amount
 			BattleEvent.Type.WARD_GAINED:
 				if e.target == hid and resolving != "":
 					row(resolving)["ward"] = int(row(resolving)["ward"]) + e.amount

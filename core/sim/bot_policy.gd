@@ -680,11 +680,6 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	if hush:
 		return []
 	if best != null:
-		# A priority play with company ready fires with it as a Volley instead
-		# of going out alone (a Volley needs two cards).
-		if mode == "batch" and ready.size() >= 2:
-			ready.append_array(held)
-			return _volley(b, u, ready)
 		return [best]
 	if mode == "keep1":
 		# Play the best-value card while more than `keep` are ready.

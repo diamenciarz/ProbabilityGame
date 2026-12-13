@@ -91,6 +91,19 @@ func view_of(id: int) -> UnitView:
 	return _views.get(id, null)
 
 
+## True when the unit sits inside the camera's view of a `view_size` screen.
+## Missing camera or size counts as on screen, so the off-screen icon stays hidden.
+func unit_on_screen(id: int, view_size: Vector2) -> bool:
+	var v: UnitView = _views.get(id, null)
+	if v == null or camera == null or view_size.x <= 0.0 or view_size.y <= 0.0:
+		return true
+	if camera.zoom.x <= 0.0 or camera.zoom.y <= 0.0:
+		return true
+	var half: Vector2 = view_size / (camera.zoom * 2.0)
+	var center: Vector2 = camera.get_screen_center_position()
+	return Rect2(center - half, half * 2.0).has_point(v.global_position)
+
+
 func unit_count() -> int:
 	return _views.size()
 

@@ -1,6 +1,6 @@
 # Menus and screen flow
 
-Every screen outside a fight. Fight HUD and card layout are in the [art and audio guide](../art-audio-guide.md). Rules referenced here are in [core rules](../rules/core-rules.md).
+Every screen outside a fight. The fight HUD is in [hud](hud.md). Card layout is in the [art and audio guide](../art-audio-guide.md). Rules referenced here are in [core rules](../rules/core-rules.md).
 
 ## Flow
 

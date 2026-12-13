@@ -1,6 +1,6 @@
 class_name FightHud
 extends Control
-## The fight HUD (docs/art/mockups/fight_hud.png): hero panel, Bell dial,
+## The fight HUD (docs/ui/hud.md): hero panel, Bell bar, Gloam clapper icon,
 ## dice groups and Tray, the Move button, hand slots with cooldown rings,
 ## deck counters, the hint line and the resume countdown. It shows state
 ## and reports clicks; the fight screen turns clicks into commands.
@@ -17,6 +17,7 @@ var hero_hp: ProgressBar
 var hero_hp_text: Label
 var hero_extra: Label
 var bell_dial: BellDial
+var gloam_icon: GloamClapperIcon
 var hint: Label
 ## Drawback lines for the card being aimed (Battle.aim_preview).
 var drawback_box: VBoxContainer
@@ -62,12 +63,17 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	hv.add_child(hero_hp_text)
 	hero_extra = UiKit.dim("")
 	hv.add_child(hero_extra)
-	# Bell dial, top centre.
+	# Bell bar, top centre, and the Gloam clapper beside it.
 	bell_dial = BellDial.new()
 	bell_dial.name = "BellDial"
 	bell_dial.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	bell_dial.position = Vector2(-180, 4)
 	add_child(bell_dial)
+	gloam_icon = GloamClapperIcon.new()
+	gloam_icon.name = "GloamClapper"
+	gloam_icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	gloam_icon.position = Vector2(176, 36)
+	add_child(gloam_icon)
 	# Controls help, top right.
 	var help: Label = UiKit.dim("1-%d cards   Q / E dice   Shift Move   click a face to tap it\nRight-click cancels   Esc or P pauses" % h.hand.slots.size())
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -232,10 +238,8 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 	if h.downed:
 		extra.append("Downed")
 	hero_extra.text = "   ".join(extra)
-	# Bell dial.
-	var into: int = b.tick - b.last_bell_tick if b.bell_index >= 0 else b.tick
-	var span: int = maxi(b.next_bell_tick - (b.last_bell_tick if b.bell_index >= 0 else 0), 1)
-	bell_dial.show_state(clampf(float(into) / float(span), 0.0, 1.0), maxf(float(b.next_bell_tick - b.tick) / rate, 0.0), b.bell_index)
+	# Bell bar: remaining time over the Bell period.
+	bell_dial.show_state(BellDial.fraction_for(b))
 	# Dice groups.
 	for gid: StringName in group_buttons:
 		var g: GroupState = h.group(gid)
@@ -375,6 +379,12 @@ func show_drawbacks(preview: AimPreview) -> void:
 		l.add_theme_color_override(&"font_color", FightPalette.HEAL if c.free else FightPalette.HOSTILE.lightened(0.2))
 		row.add_child(l)
 		drawback_box.add_child(row)
+
+
+## Old Gloam's clapper icon. Hidden unless that boss is alive, off the screen, and a phase exists.
+func show_gloam(alive: bool, on_screen: bool, phase: GloamPhase) -> void:
+	if gloam_icon != null:
+		gloam_icon.apply(alive, on_screen, phase)
 
 
 ## The draw pop on slot `i`.

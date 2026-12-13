@@ -854,6 +854,19 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 **Music.** `NightMusic` (`ui/audio/night_music.gd`) plays the four stems together on the Music bus (its own volume in Settings, Audio). They are 96 BPM, so one Bell (5 s) is 8 beats, 2 bars of 4/4, and the loop is 20 Bells (100 s); `NightMusic.BELL_SECONDS` and `BPM` hold the timing. Ambience and night play all night; the boss layer fades in while Old Gloam is up and the peal layer in its Last Peal phase. A phase break plays the phase's sting, cuts to the ambience, and brings the layers back on the first Bell downbeat at least one Bell later. GameFeel's layer-5 ducking (a Dread declare ducks music 6 dB for 500 ms, warnings 4 dB, your own sounds 2 dB) is applied on top.
 
 
+## The Gloam Bell
+
+Old Gloam's off-sync Bell (core rules section 2.3, art guide section 16.2). These files are still to be made, and nothing in the game draws or plays them yet.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/ui/hud/gloam_bell_marker.svg` | SVG | 64 × 64 | centre | Gloam Bell marker on top of the Bell dial (cracked bell, notched rim) |
+| `res://assets/ui/hud/gloam_bell_marker_fill.svg` | SVG | 64 × 64 | centre | Countdown ring to the next Gloam toll (radial `TextureProgressBar`) |
+| `res://assets/sfx/bosses/gloam_bell_toll.wav` | WAV, 1.60 s | - | - | Each Gloam toll: cracked, off-key, quarter-tone flat of the city Bell; layer 1, 3 dB under the Bell |
+| `res://assets/sfx/bosses/gloam_bell_toll_peal.wav` | WAV, 1.60 s | - | - | Each Gloam toll in the Last Peal phase: the same toll with a shrill overtone |
+| `res://assets/vfx/bosses/gloam_bell_toll.tscn` | Scene (CPUParticles2D) | about 1 to 3 hexes | origin | Each Gloam toll: a ring of green-black water spreading one hex from Old Gloam's footprint |
+| `toll` animation in `old_gloam_frames.tres`, `old_gloam_phase2_frames.tres`, `old_gloam_phase3_frames.tres` | 2 frames each, 512 × 592 | 10 fps, once | feet (256, 380) | Frame 0 held in the last 1 s before a toll (the ringer pulls back), frame 1 on the toll (the bell lurches) |
+
 ## Story panels and class poses
 
 `AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: `STORY_SEQUENCES` maps `night1_intro` to panels 1 to 5, `night1_approach` to panel 6 and `night1_outro` to panels 7 to 9. A missing file gives null and the story screen shows the picture's description instead. `AssetLookup.class_pose(class_id)` finds a class's pose. On the bridge panel (`night1/panel_05`) the screen stands each party member's pose at `AssetLookup.BRIDGE_SLOTS` (feet points in panel pixels) at `BRIDGE_POSE_SCALE`, with a smaller party in the middle slots; a class without a pose is left off.

@@ -74,6 +74,24 @@ Charts: `docs/balance/dps_vs_goal.png`, `ttk_distribution.png`, `win_rates.png`.
 - **Bellringer still times out:** median over all solo Fathom 0 fights is 300 s (46% wins), and 10 of 50 Fathom 1 fights time out. DPS 0.52 against 1.65, and two of its cards (Change Ringing, Early Bell) deal no damage.
 - **Old Gloam solo:** Half-Drowned 100%, Lamplighter 90%, Kitchen Witch 88%; Notary 0%, Scrap Shepherd 10%, Stoker 22%, Affineur 28%.
 
+## Old Gloam's Gloam Bell: what to simulate
+
+The tables above are without the Gloam Bell (core rules section 2.3), which no build runs yet. Before it ships, run the `old_gloam` encounter with it on and off, at the 5 s Bell, and compare.
+
+| Setting | Runs |
+|---|---|
+| Party | Solo for each class; 4 players in the ten mixed windows above |
+| Fathom | 0 and 1 |
+| Bots | `batch` and `asap` |
+| Gloam Bell | off; on with `min_warning_bells` 0.5; on with 0 (to see what the floor is worth) |
+| Fights | 50 per cell, 300 s cap, same seeds for on and off |
+
+**Measure:** win rate, fight length (median and 90th percentile, won fights), HP lost, Downs, Staggers, monster intents resolved per minute (expected 12 off and 13.5 per monster on), and the share of hero damage taken from intents resolved on a Gloam toll.
+
+**Expected from the timing alone:** each monster lands about 12.5% more hits (13.5 a minute against 12), so monster damage rises by about the same share; with the floor off the rise is up to 37.5%. A 115 s solo fight has 9 tolls and an 80 s four-player fight 6.
+
+**Targets:** with the Gloam Bell on, the `batch` bot's win rate drops by no more than 10 points solo and stays at 85% or more with 4 players at Fathom 0; fights lengthen by under 10%, and solo HP lost rises by no more than 5. The `asap` bot should lose more than `batch` does, since the irregular turns reward reading the marker. If the drop is bigger, lower boss damage or the add budget, not the period.
+
 ## Dead or effectless cards (solo, standard, Fathom 0)
 
 - Scrap Shepherd's Flocking is played when a lamb or an ally stands in a live telegraph.

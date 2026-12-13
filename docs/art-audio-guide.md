@@ -319,7 +319,7 @@ HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/ico
 | Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
 | Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg` | Name, dice, a timer bar that fills, "READY" text and a lit outline when ready, and the key prompt. |
 | Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
-| Bell dial | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. Only enemies and summons follow the Bell, so the dial carries a tentacle badge and the caption "Enemies act in N s". Eight ticks mark 0.5 s steps; a jagged tooth marks the half-Bell (Snap intents). It sits apart from the player's own clocks. |
+| Bell dial | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. Only enemies and summons follow the Bell, so the dial carries a tentacle badge and the caption "Enemies act in N s". Eight ticks mark 0.5 s steps; a jagged tooth marks the half-Bell (Snap intents). It sits apart from the player's own clocks. In the Old Gloam fight a second, cracked marker rides on it for the Gloam Bell (section 16.2). |
 | Volley | `volley_badge_x2.svg`, `volley_badge_x3.svg`, `volley_window_ring_under/fill.svg`, `res://assets/sfx/volley_x2.wav`, `volley_x3.wav` | See section 8, Volleys. |
 | Pause | `pause_plaque.svg`, `pause_icon.svg`, `resume_ring_under/fill.svg` | The world dims, a brass plaque reads "Paused by <host name>" and the host's pause menu opens. On resume a 1 s ring countdown shows to everyone, then every clock restarts together. |
 | Player identity | `icons/player_ring.svg`, `player_ring_keyline.svg`, `player_mark_{dot,cross,diamond,bar,chevron,star}.svg` | White shapes tinted with the player colour (section 4.5); the keyline ring sits under Steel blue and Berry. |
@@ -374,6 +374,20 @@ The game-feel rules are in [The First Night](campaign/first-night.md) section 1;
 - **Boss telegraphs and effects:** the Toll Ring is a marked ring of 6 around a safe centre drawn with a Bone ring and no hatch; the Clapper Swing is an aimed line of 3 with two push chevrons; the Clapper Snap uses the jagged `warning_ring_snap.svg` on its badge; the Undertoll reuses the Dread flower with `warning_ring_slow_outer.svg`. Phase breaks have their own effects and sounds in `vfx/bosses/` and `sfx/bosses/`: a crack, shards and rising water into phase 2, a surge into phase 3, and gold rings and bubbles as it sinks.
 - **Feel effects and sounds:** kill effects by tier in `vfx/feel/` (brine droplets for fodder, a canal splash for standard monsters, a ring of light for elites and bosses, and for a saved citizen black water running out and a faint figure walking home). Stings for each pop, the Answer stamp, drawbacks, rejected presses, kills, the room-clear chord and the low-HP heartbeat are in `sfx/feel/`.
 - **Generators:** `tools/art/gen_sprites.py` (the three monsters, `--only` to redo one), `tools/art/gen_night1.py` (boss and checklist telegraphs, HUD icons, all Night 1 VFX and SFX) and `tools/art/gen_night1_preview.py` (the preview).
+
+### 16.2 The Gloam Bell
+
+Old Gloam's off-sync Bell ([core rules section 2.3](rules/core-rules.md#23-off-sync-bells-the-gloam-bell)) needs its own marker, toll and boss cue. None of these files exist yet; they are listed in the [asset manifest](art/asset-manifest.md#the-gloam-bell).
+
+| Need | Files | Rules |
+|---|---|---|
+| Marker | `res://assets/ui/hud/gloam_bell_marker.svg`, `gloam_bell_marker_fill.svg`, 64 × 64 | A cracked verdigris bell with a crooked clapper, drawn **on top of** the Bell dial at its upper right, never replacing it. Its fill ring counts down to the next toll with the caption "Gloam in N s" in Atkinson Hyperlegible. It reads by shape (the crack and a notched rim), not by colour, so it never needs a new signal colour. In the last 1 s it pulses twice; on the toll it jolts 4 px and the ring refills. |
+| Toll sound | `res://assets/sfx/bosses/gloam_bell_toll.wav`, 1.6 s, mono | A cracked, off-key toll: a quarter-tone flat of the city Bell, with a buzzing crack partial, a short dry tail and a wet gurgle under it, so it is never mistaken for the Bell. Sound layer 1, 3 dB under the Bell toll (the Bell stays the loudest sound). In the Last Peal phase a shrill overtone is layered on (`gloam_bell_toll_peal.wav`). |
+| Boss cue | `res://assets/vfx/bosses/gloam_bell_toll.tscn` and a `toll` animation in each Old Gloam SpriteFrames (2 frames, 10 fps, once) | On each toll the bell lurches on its tentacles and a ring of green-black water spreads one hex from its footprint. In the last 1 s before a toll the drowned ringer pulls back on the rope (the `toll` animation's first frame, held). |
+| Subtitle | caption "Gloam Bell tolls" | Shown with subtitles on, beside the marker. |
+
+- **Music:** at 96 BPM a Bell is 8 beats, so 8/3 of a Bell is 64/3 beats. Every toll lands on the triplet-eighth grid (2.5 s, 0.83 s and 4.17 s into a Bell are 4, 1 1/3 and 6 2/3 beats after its downbeat), which sounds wrong against the 4/4 stems but can be scheduled exactly by `NightMusic`. The boss stem's cracked bell keeps marking the game Bell downbeat; the Gloam toll is a sound effect, not part of the stems.
+- **Wiring:** the simulation emits an `EXTRA_BELL` event (with the `ExtraBellData` id) on each toll, and the fight view needs the seconds to the next toll for the marker. `NightArtDirector` plays the toll sound, the boss cue and the marker jolt from that event.
 
 ### 16.1 Telegraph readability checklist results
 

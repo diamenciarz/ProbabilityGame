@@ -16,7 +16,7 @@
 script = ExtResource("2_x")
 id = &"lockkeeper"
 display_name = "Lockkeeper"
-max_hp = 22
+max_hp = 21
 class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
 canal_walker = true

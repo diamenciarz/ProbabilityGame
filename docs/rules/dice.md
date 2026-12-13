@@ -171,7 +171,7 @@ Bag generation for rewards must follow this.
 Matching is by symbols, never by numbers, and is judged on the roll as it first lands.
 
 - **Doubles:** one roll of a dice group shows **two identical bright faces** (the same symbols and the same counts). They **weld** into one face carrying both faces' symbols: two `force x2` become one `force x4`; two `force x1, hook x1` become `force x2, hook x2`.
-- **Jackpot:** one roll shows **three identical bright faces**. All three weld into one face, and that group's next cooldown is skipped. For a bag, this reset happens at most once per Bell.
+- **Jackpot:** one roll shows **three identical bright faces**. All three weld into one face, and that group's next cooldown is skipped, at most once per Bell for each group (a class group rolls itself as soon as it is ready, so the cap stops a chain of resets).
 - Faces that are not bright (one Motion, Ward, Spring or Force, or a Blank) never match. A 1-die bag cannot weld; a 2-die bag cannot roll a Jackpot.
 - A welded face is one face: it fills one socket with its whole count, and it is spent as one face.
 

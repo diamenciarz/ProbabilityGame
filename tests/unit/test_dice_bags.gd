@@ -6,7 +6,7 @@ const BF := preload("res://tests/helpers/battle_fixture.gd")
 
 
 func test_a_bag_reloads_only_after_every_face_is_spent() -> void:
-	var built: Array = _bag_fight(2, ["1", "2"])
+	var built: Array = _bag_fight(2, ["force_1"])
 	var b: Battle = built[0]
 	var u: Unit = built[1]
 	var g: GroupState = u.hero.group(&"satchel")
@@ -28,7 +28,7 @@ func test_a_bag_reloads_only_after_every_face_is_spent() -> void:
 
 
 func test_bags_reload_independently() -> void:
-	var d: DiceData = BF.die(["ward"])
+	var d: DiceData = BF.die(["ward_1"])
 	var c: ClassData = BF.hero_class()
 	c.satchel_dice = BF.dice_group([d], 9.0)
 	var second: DiceGroupData = BF.dice_group([d], 9.0)
@@ -45,11 +45,12 @@ func test_bags_reload_independently() -> void:
 	var other: GroupState = u.hero.group(&"bag_2")
 	assert_false(first.is_ready())
 	assert_gt(first.remaining, 0)
-	assert_true(other.is_ready(), "the other bag did not start cooling")
-	BF.roll(b, u, &"bag_2")
+	assert_true(other.holding, "the other bag rolled by itself and holds its face")
+	assert_eq(other.remaining, 0, "it has not started its reload")
+	var before: int = first.remaining
+	b.step()
 	assert_true(other.holding)
-	assert_eq(other.remaining, 0)
-	assert_gt(first.remaining, 0, "spending nothing on the second bag leaves the first clock alone")
+	assert_lt(first.remaining, before, "the first clock runs on its own")
 
 
 func test_reload_multipliers_follow_the_bag_size() -> void:
@@ -62,7 +63,7 @@ func test_reload_multipliers_follow_the_bag_size() -> void:
 	assert_almost_eq(BagPrice.reload_seconds(rules, 2), 3.72, 0.001)
 	assert_almost_eq(BagPrice.reload_seconds(rules, 3), 3.4, 0.001)
 	for n: int in [1, 2, 3]:
-		var built: Array = _bag_fight(n, ["ward"])
+		var built: Array = _bag_fight(n, ["ward_1"])
 		var b: Battle = built[0]
 		var u: Unit = built[1]
 		BF.roll(b, b.unit(u.id), &"satchel")
@@ -79,11 +80,11 @@ func test_each_extra_bag_adds_ten_percent_to_card_cooldowns() -> void:
 	var card: CardData = BF.card(&"bag_ward", CardData.Group.ARTS, 4.0, CardData.Target.SELF, 0, [BF.effect(EffectData.Kind.WARD, 1)])
 	for bags: int in [1, 2, 3]:
 		var c: ClassData = BF.hero_class([card])
-		var d: DiceData = BF.die(["ward"])
+		var d: DiceData = BF.die(["ward_1"])
 		c.satchel_dice = BF.dice_group([d], 4.0)
 		var extras: Array[DiceGroupData] = []
 		for i: int in bags - 1:
-			extras.append(BF.dice_group([BF.die(["ward"])], 4.0))
+			extras.append(BF.dice_group([BF.die(["ward_1"])], 4.0))
 		c.extra_bags = extras
 		var b: Battle = BF.make([c])
 		b.spawn_monster(BF.enemy(40), Vector2i(3, 0))
@@ -100,94 +101,98 @@ func test_each_extra_bag_adds_ten_percent_to_card_cooldowns() -> void:
 
 func test_a_bag_over_budget_is_refused() -> void:
 	var rules: RulesData = BF.rules()
-	var none: Array[StringName] = []
 	assert_almost_eq(rules.bag_budget, 6.0, 0.001)
-	assert_almost_eq(BagPrice.face_price(rules, "6"), 6.7, 0.001)
-	assert_almost_eq(BagPrice.face_price(rules, "star"), 7.8, 0.001)
-	assert_almost_eq(rules.doubles_reset_price, 4.0, 0.001)
-	var d6: DiceData = BF.die(["1", "2", "3", "4", "5", "6"])
-	var three: Array[DiceData] = [d6, d6, d6]
-	var per_die: float = BagPrice.mean_price(rules, d6) + BagPrice.doubles_value(rules, three, none) / 3.0
-	assert_almost_eq(per_die, 4.83, 0.02, "exact doubles, not the 7.2 estimate")
-	assert_gt(absf(per_die - 4.78), 0.03)
-	assert_false(BagPrice.legal(rules, three, none), "three plain dice share one 6.0 budget")
-	var special: DiceData = BF.die(["4", "5", "6"])
-	special.face_weights = PackedInt32Array([1, 3, 3])
-	assert_true(BagPrice.legal(rules, [special], none))
-	assert_almost_eq(BagPrice.price(rules, [special], none), 41.9 / 7.0, 0.02)
-	var sixes: DiceData = BF.die(["6"])
-	assert_false(BagPrice.legal(rules, [sixes], none), "a 1-die bag still has to fit in 6.0")
+	assert_almost_eq(BagPrice.face_price(rules, {"force": 2}), 4.8, 0.001)
+	assert_almost_eq(BagPrice.face_price(rules, {"force": 1, "hook": 1}), 4.4, 0.001)
+	var plain: DiceData = load("res://data/dice/plain.tres") as DiceData
+	assert_almost_eq(BagPrice.die_price(rules, plain, 1), 4.0, 0.005, "the baseline")
+	assert_almost_eq(BagPrice.die_price(rules, plain, 2), 4.73, 0.005, "welding adds its value in a bag of 2")
+	assert_true(BagPrice.legal(rules, [plain]))
+	assert_false(BagPrice.legal(rules, [plain, plain]), "two plain dice share one 6.0 budget")
+	var big: DiceData = BF.die(["force_3", "force_3", "blank", "blank", "blank", "blank"])
+	assert_almost_eq(BagPrice.price(rules, [big]), 5.68, 0.005)
+	assert_true(BagPrice.legal(rules, [big]), "a 1-die special fits")
+	assert_false(BagPrice.legal(rules, [big, BF.die(["ward_1", "ward_1", "ward_1", "ward_1", "ward_1", "ward_1"])]), "but not with a second die")
+	var heavy: DiceData = BF.die(["force_3", "force_3", "force_3", "blank", "blank", "blank"])
+	assert_false(BagPrice.legal(rules, [heavy]), "a 1-die bag still has to fit in 6.0")
+	assert_false(BagPrice.legal(rules, [BF.die(["force_1"])]), "a die needs six faces")
+	var cog: DiceData = load("res://data/dice/cog.tres") as DiceData
+	assert_true(BagPrice.legal(rules, [cog, cog, cog]), "three Cogs fit")
 	var cls: ClassData = load("res://data/classes/stoker.tres") as ClassData
 	var deck: RunDeck = RunDeck.from_class(cls, rules)
-	assert_true(BagPrice.legal(rules, deck.satchel.dice, deck.satchel.attunements), "the starter satchel fits")
+	assert_true(BagPrice.legal(rules, deck.satchel.dice), "the starter satchel fits")
 	assert_eq(deck.validate().size(), 0)
-	var heavy: DiceGroupData = BF.dice_group([sixes], 4.0)
-	assert_false(deck.add_bag(heavy))
+	var too_heavy: DiceGroupData = BF.dice_group([heavy], 4.0)
+	assert_false(deck.add_bag(too_heavy))
 	assert_eq(deck.bag_list().size(), 1)
 	var kept: DiceData = deck.satchel.dice[0]
-	assert_false(deck.swap_satchel_die(0, sixes))
+	assert_false(deck.swap_satchel_die(0, heavy))
 	assert_eq(deck.satchel.dice[0], kept, "a refused swap leaves the bag")
-	var light: DiceGroupData = BF.dice_group([BF.die(["motion"])], 4.0)
+	var light: DiceGroupData = BF.dice_group([cog], 4.0)
 	assert_true(deck.add_bag(light))
 	assert_eq(deck.bag_list().size(), 2)
 
 
-func test_a_sink_pays_base_plus_half_the_face_values() -> void:
+func test_a_sink_pays_base_plus_one_per_force() -> void:
 	var rules: RulesData = BF.rules()
 	assert_almost_eq(rules.sink_base, 3.0, 0.001)
-	assert_almost_eq(rules.sink_per_face_value, 0.5, 0.001)
-	assert_eq(rules.sink_pay(10), 8)
-	assert_eq(rules.sink_pay(5), 6, "3 + 2.5 rounds away from zero")
-	var sockets: Array[SocketData] = [_pips_socket(), _pips_socket()]
+	assert_almost_eq(rules.sink_per_force, 1.0, 0.001)
+	assert_eq(rules.sink_pay(4), 7)
+	var sockets: Array[SocketData] = [_any_socket(), _any_socket()]
 	var card: CardData = BF.card(&"sink", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(EffectData.Kind.DAMAGE, 1)], sockets)
 	card.sink = true
 	var b: Battle = BF.make([BF.hero_class([card])])
 	b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.monsters()[0]
-	b.give_face(u, Face.Kind.PIPS, 4)
-	b.give_face(u, Face.Kind.PIPS, 6)
+	BF.face(b, u, "force_3")
+	BF.face(b, u, "force_1+hook_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"sink", m.id))
-	assert_eq(m.hp, 22, "3 + 0.5 × (4 + 6)")
-	var one: CardData = BF.card(&"sink5", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(EffectData.Kind.DAMAGE, 9)], [_pips_socket()])
+	assert_eq(m.hp, 30 - 7, "3 + 1 per Force (3 + 1)")
+	var one: CardData = BF.card(&"sink1", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 2, [BF.effect(EffectData.Kind.DAMAGE, 9)], [_any_socket()])
 	one.sink = true
 	var b2: Battle = BF.make([BF.hero_class([one])])
 	b2.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	b2.give_face(b2.heroes()[0], Face.Kind.PIPS, 5)
-	BF.act(b2, BattleCommand.play(0, b2.heroes()[0].id, &"sink5", b2.monsters()[0].id))
-	assert_eq(b2.monsters()[0].hp, 24, "the listed 9 is replaced by round(3 + 2.5)")
+	BF.face(b2, b2.heroes()[0], "ward_1")
+	BF.act(b2, BattleCommand.play(0, b2.heroes()[0].id, &"sink1", b2.monsters()[0].id))
+	assert_eq(b2.monsters()[0].hp, 27, "the listed 9 is replaced by 3 + 0 Force")
 
 
 func test_jackpot_skips_a_bag_once_per_bell() -> void:
-	var six: DiceData = BF.die(["6"])
+	var two: DiceData = BF.die(["force_2"])
 	var c: ClassData = BF.hero_class()
-	c.class_dice = BF.dice_group([six, six, six], 5.0)
-	c.satchel_dice = BF.dice_group([six, six, six], 4.0)
+	c.class_dice = BF.dice_group([two, two, two], 5.0)
+	c.satchel_dice = BF.dice_group([two, two, two], 4.0)
 	var b: Battle = BF.make([c])
 	b.spawn_monster(BF.enemy(80), Vector2i(3, 0))
 	var u: Unit = b.heroes()[0]
 	BF.roll(b, b.unit(u.id), &"class_dice")
 	var klass: GroupState = u.hero.group(&"class_dice")
-	assert_true(klass.is_ready(), "a class group still resets on the roll")
-	assert_eq(klass.remaining, 0)
-	assert_eq(u.hero.tray.size(), 5, "three sixes and two stars, and the group is already ready")
-	u.hero.tray.clear()
-	var g: GroupState = u.hero.group(&"satchel")
-	_roll_and_empty(b, u, &"satchel")
-	assert_eq(_jackpots(b, &"satchel"), 1)
+	assert_eq(_jackpots(b, &"class_dice"), 2, "the reset group rolled itself again at once")
+	assert_eq(u.hero.tray.filter(func(f: Face) -> bool: return f.source_group == &"class_dice").size(), 2, "each roll welds three force x2 faces into one")
+	assert_false(klass.is_ready(), "a class group resets once per Bell")
+	var c2: ClassData = BF.hero_class()
+	c2.satchel_dice = BF.dice_group([two, two, two], 4.0)
+	var b2: Battle = BF.make([c2])
+	b2.spawn_monster(BF.enemy(80), Vector2i(3, 0))
+	var u2: Unit = b2.heroes()[0]
+	var g: GroupState = u2.hero.group(&"satchel")
+	b2.step()
+	assert_eq(_jackpots(b2, &"satchel"), 1, "the bag rolled by itself")
+	_spend_group(b2, u2, &"satchel")
 	assert_true(g.is_ready(), "the first Jackpot of the Bell skips the reload")
 	assert_eq(g.remaining, 0)
-	assert_eq(g.jackpot_bell, b.bell_index)
-	_roll_and_empty(b, u, &"satchel")
-	assert_eq(_jackpots(b, &"satchel"), 2)
+	# Tick 0 rolled before the first Bell rang; the next roll is in Bell 0.
+	b2.step()
+	assert_eq(_jackpots(b2, &"satchel"), 2)
+	_spend_group(b2, u2, &"satchel")
+	assert_true(g.is_ready(), "a new Bell skips once more")
+	assert_eq(g.jackpot_bell, b2.bell_index)
+	b2.step()
+	assert_eq(_jackpots(b2, &"satchel"), 3)
+	_spend_group(b2, u2, &"satchel")
 	assert_false(g.is_ready(), "a second Jackpot in the same Bell pays the reload")
 	assert_gt(g.remaining, 0)
-	BF.advance_to(b, 200)
-	assert_true(g.is_ready())
-	assert_ne(b.bell_index, g.jackpot_bell)
-	_roll_and_empty(b, u, &"satchel")
-	assert_true(g.is_ready(), "the next Bell can skip once more")
-	assert_eq(g.jackpot_bell, b.bell_index)
 
 
 func _bag_fight(count: int, faces: Array[String]) -> Array:
@@ -239,8 +244,8 @@ func _jackpots(b: Battle, group: StringName) -> int:
 	return n
 
 
-func _pips_socket() -> SocketData:
+func _any_socket() -> SocketData:
 	var s: SocketData = SocketData.new()
-	s.kind = SocketData.Kind.PIPS
+	s.kind = SocketData.Kind.ANY
 	s.required = true
 	return s

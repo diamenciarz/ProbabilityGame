@@ -778,7 +778,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Blank | waits on its die; rerolls (0.5 s tumble) once every other face of its roll is spent |
 | Bright face | a rare symbol, or a count of 2+ of one common symbol ([dice section 1.3](dice.md#13-bright-faces)) |
 | Doubles (2 identical bright faces in one roll) | they weld into one face with both faces' symbols |
-| Jackpot (3 identical bright faces in one roll) | all three weld; that dice group's next cooldown skipped; for a bag, at most once per Bell |
+| Jackpot (3 identical bright faces in one roll) | all three weld; that dice group's next cooldown skipped, at most once per Bell per group |
 | Bag size | 1 to 3 dice; no limit on bags held |
 | Bag reload | starts when all the bag's faces are spent and no Blank waits; 4.0 s × 1.0 / 0.93 / 0.85 for 1 / 2 / 3 dice |
 | Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |

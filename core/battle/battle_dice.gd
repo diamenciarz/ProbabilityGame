@@ -188,13 +188,16 @@ func roll_group(u: Unit, gid: StringName) -> void:
 	_land(u, gid, landed)
 	if best >= 3:
 		battle._emit(battle.T.JACKPOT, u.id, -1, best, gid)
-		if bag:
-			if g.jackpot_bell != battle.bell_index:
+		# Once per Bell: a bag skips its next reload, a class group resets. The
+		# class group rolls by itself when ready, so without the cap a group of
+		# identical dice would roll again every tick.
+		if g.jackpot_bell != battle.bell_index:
+			g.jackpot_bell = battle.bell_index
+			if bag:
 				g.skip_reload = true
-				g.jackpot_bell = battle.bell_index
-		else:
-			g.reset(battle.tick)
-			battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
+			else:
+				g.reset(battle.tick)
+				battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
 	elif best == 2:
 		battle._emit(battle.T.DOUBLES, u.id, -1, best, gid)
 	if bag:

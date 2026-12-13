@@ -1,4 +1,4 @@
-"""Hero Fuse telegraph (core rules 5.9, art guide section 21) and the routine UI pieces (art guide section 20).
+"""Hero Fuse telegraph (core rules 5.9, art guide section 22) and the routine UI pieces (art guide section 20).
 
 Run: python3 tools/art/gen_fuse.py            (SVGs, theme, hiss sound)
      python3 tools/art/gen_fuse.py --mockup   (docs/art/mockups/fuse_telegraph.png; needs node + Playwright)

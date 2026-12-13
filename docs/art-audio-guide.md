@@ -737,3 +737,28 @@ Every card on the [Kitchen Witch](classes/kitchen-witch.md) and [Stoker](classes
 | Key cap | `res://assets/ui/hud/keys/<key>.svg` via `AssetLookup.key_cap(key)` | 72 px tall at 2× (draw at 0.5): a brass-rimmed dark cap on an iron skirt with the label outlined in Bone from Atkinson Hyperlegible Bold, no filters and no text. Letters and digits are square; Space, Shift, Enter, Tab, Esc and F1 are wider and arrows are drawn shapes. Keys: Space, Q, W, E, R, A, S, D, 1 to 9, Esc, Tab, F1, Enter, Shift and the four arrows. `key_cap` takes the key as written ("Space", "Q", "Esc") or a common alias ("Escape", "Return", "Arrow Up"). |
 
 **Fallbacks:** each accessor returns null when the file is missing; the caller then plays the shared `card_play_flash` effect and `card_play` sound, and writes the key name as a Label in place of the cap. A rebound key with no cap file falls back the same way.
+
+## 31. Card sockets
+
+A selected card shows its sockets as drawn slots ([core rules section 5.5](rules/core-rules.md#55-sockets-dice-modify-cards)). `tools/art/gen_sockets.py` makes every file below; the [asset manifest](art/asset-manifest.md#card-sockets) lists them, `tests/unit/test_socket_art.gd` checks that each one exists and loads, and `docs/art/mockups/card_sockets.png` shows them on the table HUD with a Kitchen Witch and a Stoker card.
+
+**Where they sit.** When a card is selected, a brass **rail** opens along its top edge, its hinges resting on the card's frame, and the card's sockets sit on it in a row, centred on the card: first the sockets the card needs, then the others in the order its rules text names them, then the **rare slot** last, after a small brass divider. Every card has a rare slot. The rail stretches past the card's sides when the row is wider than the card. A socket the card needs carries the **needs badge** on its top right. Nothing is drawn on an unselected card.
+
+| Need | Files | Rules |
+|---|---|---|
+| Socket | `res://assets/ui/hud/sockets/<type>_<state>.svg`, 112 × 112 at 2× (draw at `AssetLookup.SOCKET_ART_SCALE`, 0.5, so 56 px) | A round riveted brass setting around a dark velvet well, with a bezel ring in the symbol's colour: Force and Spring brass, Motion teal, Ward steel. [Any] has a quartered bezel, one quarter per common symbol, and a compass rose. The rare slot is a claw setting with four Bone set stones and a cut gem. The well shows the symbol engraved, so each type reads by its icon in greyscale. Crisp SVG, no filters and no text. |
+| Rail | `res://assets/ui/hud/sockets/rail.svg`, 200 × 72 at 1× | Dark iron bar with brass trim, a leather strip down the middle and a brass end cap at each side with a hinge hanging down to the card. A 9-slice: keep `SOCKET_RAIL_MARGIN` (28 px) on the left and right and stretch the middle. |
+| Needs badge | `res://assets/ui/hud/sockets/needs.svg`, 36 × 36 at 2× | A brass ring around plum wax with a Bone mark. Shown until the socket is filled; the card's Fire button stays grey while any needs badge shows. |
+| Fill effect | `res://assets/vfx/sockets/socket_fill.tscn` via `AssetLookup.socket_fill_vfx()` | A Lamp flash, brass sparks and a ring pop at the socket's centre, sized for the 56 px socket. One-shot `CPUParticles2D` with an autoplaying ring, no scripts; free it after 0.5 s. |
+| Sounds | `res://assets/sfx/sockets/socket_fill.wav` and `socket_reject.wav` via `socket_fill_sfx()` and `socket_reject_sfx()` | At most 0.3 s, 44.1 kHz 16-bit mono, -3 dBFS peak, synthesised from a fixed seed. Fill is a brass latch: a tight click, a small ping and a soft seat. Reject is two dull wooden knocks, the second lower. |
+
+**States.**
+
+- **Empty:** brass rim, the symbol engraved dark into the well.
+- **Valid:** a face that fits is hovered, or a dice key would add a face here. The rim brightens, a dashed Lamp halo rings it and the symbol shows bright in its colour with its Ink keyline. The dashes carry the state in greyscale.
+- **Invalid:** the hovered face fits nothing here. The rim turns to iron, the bezel dims and a bar crosses the well. No signal colour is used, so it never reads as a threat.
+- **Filled:** a Bone plate held by four brass claws covers the well, with a thin line in the socket's colour. The face icon (`res://assets/ui/hud/dice/faces/<face>.svg`, 80 × 80 at 2×) goes on top at `AssetLookup.SOCKET_FACE_RECT` (16, 16, 80, 80 in socket pixels). Clicking a filled socket takes the face back.
+
+**Events.** A face going into a socket plays the fill effect and `socket_fill`. A dice key or a click that adds nothing (the group has no fitting face, every socket is full, or the face fits no socket) plays `socket_reject` and flashes the matching sockets invalid for 0.3 s.
+
+**Lookups and fallbacks:** `AssetLookup.socket(type, state)` takes the type as the file names spell it or as the rules write it (`F`, `[M]`, `Any`, `rare slot`), the engine's `SocketData.Kind` names in lower case (`pips` is `force`, `star` is the rare slot) or a rare symbol's id (`hook`, `fork`, `poppet`, `key` all give the rare slot). `hover`, `lit` and `target` mean `valid`. An unknown type or state, or a missing file, gives null and the HUD draws a plain circle with the socket's letter; `socket_rail()`, `socket_needs_badge()`, `socket_fill_vfx()`, `socket_fill_sfx()` and `socket_reject_sfx()` give null when their file is missing, and the caller draws nothing or stays silent.

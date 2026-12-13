@@ -884,6 +884,29 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sfx/dice/moonstone_tumble_1.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 1: Roll starts: the tumble |
 | `res://assets/sfx/dice/moonstone_tumble_2.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 2: Roll starts: the tumble |
 | `res://assets/sfx/dice/moonstone_tumble_3.wav` | WAV, 0.62 s | - | - | Moonstone die, variant 3: Roll starts: the tumble |
+| `res://assets/ui/hud/cards/frame_affineur.svg` | SVG | 300 × 420 | top left | Card frame for the affineur; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_bellringer.svg` | SVG | 300 × 420 | top left | Card frame for the bellringer; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_kitchen_witch.svg` | SVG | 300 × 420 | top left | Card frame for the kitchen witch; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_lamplighter.svg` | SVG | 300 × 420 | top left | Card frame for the lamplighter; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_lockkeeper.svg` | SVG | 300 × 420 | top left | Card frame for the lockkeeper; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_notary_of_the_deep.svg` | SVG | 300 × 420 | top left | Card frame for the notary of the deep; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_scrap_shepherd.svg` | SVG | 300 × 420 | top left | Card frame for the scrap shepherd; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_stoker.svg` | SVG | 300 × 420 | top left | Card frame for the stoker; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_the_half_drowned.svg` | SVG | 300 × 420 | top left | Card frame for the the half drowned; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/frame_underwriter.svg` | SVG | 300 × 420 | top left | Card frame for the underwriter; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/art/banked_coals.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `banked_coals` |
+| `res://assets/ui/hud/cards/art/blow_the_valve.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `blow_the_valve` |
+| `res://assets/ui/hud/cards/art/brace.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brace` |
+| `res://assets/ui/hud/cards/art/brass_hound.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brass_hound` |
+| `res://assets/ui/hud/cards/art/construct.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `construct` |
+| `res://assets/ui/hud/cards/art/heavy_swing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `heavy_swing` |
+| `res://assets/ui/hud/cards/art/jab.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `jab` |
+| `res://assets/ui/hud/cards/art/keen_eye.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `keen_eye` |
+| `res://assets/ui/hud/cards/art/ladle_lob.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `ladle_lob` |
+| `res://assets/ui/hud/cards/art/lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `lunge` |
+| `res://assets/ui/hud/cards/art/shovel.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shovel` |
+| `res://assets/ui/hud/cards/art/simmer.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `simmer` |
+| `res://assets/ui/hud/cards/art/three_course_supper.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `three_course_supper` |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
@@ -984,7 +1007,7 @@ Shape origins (pixel position of axial (0, 0) in the 2× file): `line3` (136, 15
 
 ## Preview
 
-`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/tabletop.png` shows the table strip with two dice trays and landed dice, every die's tumble frames and every face icon. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
+`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. `docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. `docs/art/mockups/tabletop.png` shows the table strip with two dice trays and landed dice, every die's tumble frames and every face icon. `docs/art/mockups/card_frames.png` shows the ten class frames with sample labels and the thirteen Night 1 cards in their frames. `docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.
 
 ## Fight screen wiring
 
@@ -1124,3 +1147,7 @@ Fuse files are white over Ink; set `modulate` to `AssetLookup.fuse_colour(player
 ## Tabletop HUD
 
 The bottom of the HUD is a table seen from above (art guide section 21). `AssetLookup.table_surface()` gives the strip and `AssetLookup.dice_face(category, label)` a landed die showing a face (category `d2` to `d12` from the die's face count). `dice_tray(group_id)` gives a group's tray, or the plain tray. `die_frames(category)` plays `tumble` (0.5 s) and then `landed`; `die_body` and `die_tumble(category, i)` give single painted frames and `face_icon(label)` a face alone (an element without an icon falls back to `essence`). Painted frames and face icons are 2×: draw at `DIE_ART_SCALE` with the face centred on the die. `dice_sound(category, kind, variant)` gives `tumble` or `land` for the category's material (`DICE_MATERIAL`), variant 1 to `DICE_SOUND_VARIANTS`, falling back to `sfx/dice_tumble.wav` or `dice_land.wav`. Every other lookup returns null for a missing file, and the HUD draws plain shapes and writes the face.
+
+## Card frames and card art
+
+`AssetLookup.card_frame(class_id)` gives a class's frame (300 × 420) and `card_art(card_id)` a card's painting (512 × 360). Draw the art in the frame's `art` slot first, then the frame over it, then the labels in the other `CARD_SLOTS` (frame pixels, scaled with the frame). A class without a frame falls back to `card_category_frame(group)`, the 150 × 210 placeholder; a card without art leaves the window dark.

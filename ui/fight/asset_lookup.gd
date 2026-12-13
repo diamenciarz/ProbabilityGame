@@ -96,6 +96,45 @@ static func icon(file: String) -> Texture2D:
 	return find(ICONS % file) as Texture2D
 
 
+# ---- Class card frames and card art (art guide section 23).
+
+const CARD_FRAME: String = "res://assets/ui/hud/cards/frame_%s.svg"
+const CARD_ART: String = "res://assets/ui/hud/cards/art/%s.png"
+## Class frames are 300 x 420 (2x of the 150 x 210 card); card art is
+## 512 x 360 (2x of the art window).
+const CARD_FRAME_SIZE: Vector2 = Vector2(300, 420)
+## Slots in class-frame pixels; scale them with the frame. The art window is a
+## hole through the frame: draw the card art under it. Frames hold no text.
+const CARD_SLOTS: Dictionary[StringName, Rect2] = {
+	&"cost": Rect2(10, 10, 52, 52),
+	&"name": Rect2(66, 16, 168, 40),
+	&"cooldown": Rect2(238, 10, 52, 52),
+	&"art": Rect2(22, 66, 256, 180),
+	&"category": Rect2(62, 256, 216, 22),
+	&"text": Rect2(26, 284, 248, 120),
+}
+## Category frames used when a class has no frame of its own (CardData.Group order).
+const CARD_CATEGORY_FRAMES: Array[String] = ["card_frame_arts", "card_frame_rites", "card_frame_calls"]
+
+
+## A class's card frame, or null (then use card_category_frame).
+static func card_frame(class_id: StringName) -> Texture2D:
+	return find(CARD_FRAME % class_id) as Texture2D
+
+
+## The placeholder frame for a card category (0 Arts, 1 Rites, 2 Calls), or null.
+static func card_category_frame(group: int) -> Texture2D:
+	if group < 0 or group >= CARD_CATEGORY_FRAMES.size():
+		return null
+	return hud(CARD_CATEGORY_FRAMES[group])
+
+
+## A card's painted illustration for the art window, or null (the window
+## stays dark).
+static func card_art(card_id: StringName) -> Texture2D:
+	return find(CARD_ART % card_id) as Texture2D
+
+
 static func vfx(file: String) -> PackedScene:
 	return find(VFX % file) as PackedScene
 

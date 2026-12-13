@@ -97,11 +97,20 @@ def card_stats(tmp, jobs):
     return out
 
 
+def card_credit(godot, cls_list, fights, seed):
+    """Per-card utility credit (tools/balance/card_credit.py) for the given classes."""
+    out = subprocess.run([sys.executable, os.path.join(HERE, 'card_credit.py'), '--godot', godot, '--classes', ','.join(cls_list),
+                          '--fights', str(fights), '--seed', str(seed)], check=True, capture_output=True, text=True)
+    return out.stdout
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--godot', required=True); ap.add_argument('--label', required=True)
     ap.add_argument('--fights', type=int, default=50); ap.add_argument('--jobs', type=int, default=8)
     ap.add_argument('--tmp', default='/tmp/sr_balance'); ap.add_argument('--reuse', default='')
+    ap.add_argument('--card-credit', default='', help='comma list of classes: also print the per-card utility credit table')
+    ap.add_argument('--credit-fights', type=int, default=50)
     a = ap.parse_args()
     cl = classes(); jobs = plan(cl, a.fights)
     tmp = a.reuse or a.tmp
@@ -116,6 +125,8 @@ def main():
             R['cells'].setdefault('%s|F%d|%s' % (enc, f, mode), {})[c] = cell(v)
     json.dump(R, open(os.path.join(HERE, 'sr_summary.json'), 'w'), indent=1)
     charts(R, cl)
+    if a.card_credit:
+        print(card_credit(a.godot, a.card_credit.split(','), a.credit_fights, 61))
     print('wrote sr_summary.json and charts for', len(cl), 'classes,', len(jobs), 'jobs')
 
 

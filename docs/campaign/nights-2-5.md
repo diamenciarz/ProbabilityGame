@@ -41,6 +41,7 @@ Each hero is one person of Lockhaven, so **no class appears twice in a party**, 
 
 From Night 2 the district map **branches**: every route is 3 fights and the boss, with a Workshop after the second fight. Nights 2 to 4 may add an optional, harder **Detour** before the boss.
 
+- **Story pages.** Every night opens with a story intro and ends with an outro, painted pages the party turns by vote: Next, Back or Skip, each acting once every player has voted for it, with a 5 s countdown when all but one have voted Next ([story pages](../ui/menus.md#story-pages)).
 - **Choosing a branch.** The map shows each node's arena, the building it defends, the enemy types met there (new ones starred), its threat and its reward tag. Any player can ping a node; the host confirms.
 - **The reward pick.** After every won fight each hero picks one: 1 of 3 cards, 1 of 2 dice rewards, **Patch Up** (heal 40% of max HP), or skip (core rules 16.3). HP carries from fight to fight within a night, with 30% healed after each win.
 - **Reward tags** add one thing on top: **Cards+** (choose 1 of 4 cards), **Dice+** (choose 1 of 3 dice rewards), **Mend** (Patch Up heals 60%) or **Renown+** (+50% Renown for the fight).

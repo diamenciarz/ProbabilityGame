@@ -312,7 +312,7 @@ A class with no lesson written plays tide 3b as a normal tide.
 
 ### 3.1 Story intro
 
-The intro plays after class select and before the map: five painted panels with captions, about 45 s, skippable with the back button (held for 1 s), with subtitles always on. Panels pan slowly; the Bell tolls on a 4 s rhythm under the music throughout.
+The intro plays after class select and before the map: five painted panels with captions, about 45 s, turned by the party's vote ([story pages](../ui/menus.md#story-pages)), with subtitles always on. Panels pan slowly; the Bell tolls on a 4 s rhythm under the music throughout.
 
 | Panel | Picture | Caption |
 |---|---|---|
@@ -504,7 +504,7 @@ The **Workshop at the Chandlery** follows fight 2 (core rules section 16.3: remo
 
 ### 3.7 Outro and the Night 2 hook
 
-After the boss's room clear, four panels, about 40 s, skippable:
+After the boss's room clear, four panels, about 40 s, turned by the party's vote as the intro is:
 
 | Panel | Picture | Caption |
 |---|---|---|

@@ -13,6 +13,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/rules/` | `RulesData` | `core_rules.tres`, the starting numbers from core rules section 16. |
 | `data/dice/` | `DiceData` | Die types (d2, d4, d6, d8, d10, d12). |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
+| `data/bags/` | `BagData` | Bags: the starter bag and bags given by rewards or story. |
 | `data/cards/` | `CardData` | Cards. |
 | `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its section 16.3 starter deck. |
 | `data/elements/` | `ElementData` | The 8 elements. |
@@ -60,7 +61,11 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `faces` | `PackedStringArray` | One token per face, in face order. `"1"`–`"6"` are Pips, `"X"` is an Essence of the die's attuned element, and `"motion"`, `"ward"`, `"star"`, `"blank"`, `"crack"` are the other face categories. Any number of faces is allowed. |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` picks a face uniformly with the simulation RNG. `pip_range()` returns the lowest and highest Pips on the die.
+| `face_weights` | `PackedInt32Array` | Weight of each face, by index, as whole numbers of 1 or more. Empty means every face weighs 1 (a plain die). Never percentages or decimals. |
+
+`roll_index(rng)` picks a face with the simulation RNG: a whole number below the total weight, then the face it falls on, so seeded rolls stay deterministic. `pip_range()` returns the lowest and highest Pips on the die. Re-faced dice are ordinary `faces` lists, such as `["2", "3", "4", "5", "6", "6"]`. The value budget is computed from `faces` and `face_weights`, not stored ([dice](rules/dice.md#31-value-budget)).
+
+`face_weights` and `BagData` are not in code yet; these are the names to use.
 
 ## DiceGroupData
 
@@ -71,6 +76,20 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `dice` | `Array[DiceData]` | Dice rolled together. |
 | `attunements` | `Array[StringName]` | Element of each die's Essence faces, by index. |
 | `cooldown_seconds` | `float` | Group cooldown after a roll. Dice groups keep their own timers; cards do not share them. |
+
+## BagData
+
+`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). Bags made during a run live in the run's save, with the same fields.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id`, `display_name` | | Id and name. `display_name` is the player's name for the bag, or a generated one. |
+| `dice` | `Array[DiceData]` | 1 to 3 dice, by reference. |
+| `attunements` | `Array[StringName]` | Element of each die's Essence faces, by index. |
+| `style` | `int` | Index of the bag's colour and pattern pair on the HUD. |
+| `wear` | `int` | Cosmetic wear level, raised over a run. |
+
+The reload cooldown is not stored per bag: it comes from the bag's size through `RulesData` (`bag_reload_seconds`, one value per size, TBD by Playtest & Balance). `RulesData.extra_bag_card_cooldown_percent` (5) is the card cooldown slowdown per bag beyond the first.
 
 ## CardData
 

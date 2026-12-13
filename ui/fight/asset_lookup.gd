@@ -13,6 +13,23 @@ const ICONS: String = "res://assets/ui/icons/%s.svg"
 const VFX: String = "res://assets/vfx/%s.tscn"
 const VFX_LABELS: String = "res://assets/vfx/%s.tres"
 const SFX: String = "res://assets/sfx/%s.wav"
+const STORY_PANEL: String = "res://assets/story/%s/panel_%02d.png"
+const CLASS_POSE: String = "res://assets/sprites/classes/%s/pose.png"
+
+## Story sequence id -> [art folder under assets/story, number of its first
+## panel]. Panel i of a sequence (from 0) is panel_<first + i>.png.
+const STORY_SEQUENCES: Dictionary[StringName, Array] = {
+	&"night1_intro": ["night1", 1],
+	&"night1_approach": ["night1", 6],
+	&"night1_outro": ["night1", 7],
+}
+## Class poses are 512 x 592 with the feet here (the sprite anchor, doubled).
+const POSE_FEET: Vector2 = Vector2(256, 464)
+## Where panel night1/panel_05 (the bridge) stands the party: feet points in
+## 1920 x 1080 panel pixels, and the scale for a pose there.
+const BRIDGE_SLOTS: Array[Vector2] = [Vector2(660, 812), Vector2(880, 800), Vector2(1100, 800), Vector2(1320, 812)]
+const BRIDGE_POSE_SCALE: float = 0.62
+const BRIDGE_PANEL: String = "night1/panel_05"
 
 ## Sprites are drawn at half size with the feet on the hex centre.
 const SPRITE_SCALE: Vector2 = Vector2(0.5, 0.5)
@@ -77,3 +94,23 @@ static func label_settings(file: String) -> LabelSettings:
 
 static func sfx(file: String) -> AudioStream:
 	return find(SFX % file) as AudioStream
+
+
+## The painted panel for picture `index` (from 0) of story sequence
+## `sequence_id`, or null (the screen then shows the picture's description).
+static func story_panel(sequence_id: StringName, index: int) -> Texture2D:
+	var path: String = story_panel_path(sequence_id, index)
+	return find(path) as Texture2D if path != "" else null
+
+
+## The res:// path that panel would have, or "" for a sequence with no art.
+static func story_panel_path(sequence_id: StringName, index: int) -> String:
+	if not STORY_SEQUENCES.has(sequence_id):
+		return ""
+	var entry: Array = STORY_SEQUENCES[sequence_id]
+	return STORY_PANEL % [str(entry[0]), int(entry[1]) + index]
+
+
+## A class's showcase pose (feet at POSE_FEET), or null.
+static func class_pose(class_id: StringName) -> Texture2D:
+	return find(CLASS_POSE % class_id) as Texture2D

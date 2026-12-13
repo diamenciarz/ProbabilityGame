@@ -284,6 +284,39 @@ def night1_wiring_rows() -> list[str]:
     return L
 
 
+STORY_PICTURES = [
+    "Intro 1: Lockhaven at dusk from the bell tower, gas lamps coming on along the canals",
+    "Intro 2: the great Bell in its tower, its keeper winding the clockwork",
+    "Intro 3: night on a quay, the canal bulging, Spawnlings crawling up the steps",
+    "Intro 4: the lock-toll collector in his booth, black water from his eyes, counting coins",
+    "Intro 5: the empty bridge; the screen stands the party's class poses on it",
+    "Boss approach: the Sunken Steps, a dark ring in the water and a bell beneath it",
+    "Outro 1: the calm basin, the party pulling the bell-ringer out of the water",
+    "Outro 2: the ringer in a blanket, pointing upriver to the brewery chimneys",
+    "Outro 3: a second dark ring upriver, a hooded watcher on a rooftop",
+]
+
+
+def story_rows() -> list[str]:
+    L = []
+    for i, pic in enumerate(STORY_PICTURES, 1):
+        L.append(f"| `res://assets/story/night1/panel_{i:02d}.png` | PNG, 256 colours | 1920 × 1080 | top left | {pic} |")
+    for p in sorted((ROOT / "assets/sprites/classes").glob("*/pose.png")):
+        cid = p.parent.name
+        L.append(f"| `res://assets/sprites/classes/{cid}/pose.png` | PNG | 512 × 592 | feet (256, 464) | Showcase pose for the {cid.replace('_', ' ')}: class select and the intro bridge panel |")
+    return L
+
+
+STORY_SECTION = [
+    "", "## Story panels and class poses", "",
+    "`AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: "
+    "`STORY_SEQUENCES` maps `night1_intro` to panels 1 to 5, `night1_approach` to panel 6 and `night1_outro` to panels 7 to 9. "
+    "A missing file gives null and the story screen shows the picture's description instead. `AssetLookup.class_pose(class_id)` finds a class's pose. "
+    "On the bridge panel (`night1/panel_05`) the screen stands each party member's pose at `AssetLookup.BRIDGE_SLOTS` (feet points in panel pixels) "
+    "at `BRIDGE_POSE_SCALE`, with a smaller party in the middle slots; a class without a pose is left off.",
+]
+
+
 def svg_size(p: Path) -> str:
     m = re.search(r'width="([\d.]+)" height="([\d.]+)"', p.read_text())
     return f"{float(m.group(1)):g} × {float(m.group(2)):g}" if m else "?"
@@ -327,6 +360,7 @@ def main() -> None:
     L += extra_rows()
     L += night1_rows()
     L += night1_wiring_rows()
+    L += story_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
         stem = p.stem
         anchor = next((a for a in TEL_EVENT if stem.startswith(a)), None)
@@ -361,7 +395,7 @@ def main() -> None:
         f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. "
           "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. "
           "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + STORY_SECTION
     (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
     print("manifest written")
 

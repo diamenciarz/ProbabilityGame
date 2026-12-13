@@ -58,6 +58,9 @@ var _watch_tick: int = -1
 var _watch_events: int = -1
 var _watch_ms: int = 0
 var _fitted_size: Vector2 = Vector2.ZERO
+## False until the pointer moves inside the window, so a fight does not
+## edge-pan from a stale (0, 0) mouse position.
+var _pointer_inside: bool = false
 
 
 func build() -> void:
@@ -144,6 +147,7 @@ func _process(delta: float) -> void:
 	if session == null:
 		return
 	_fit()
+	_drive_camera(delta)
 	var b: Battle = session.battle
 	if autoplay != null:
 		for i: int in autoplay_ticks_per_frame:
@@ -187,21 +191,62 @@ func run_ticks(ticks: int) -> void:
 
 # --- Input --------------------------------------------------------------------
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_pointer_inside = true
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not _accepts_input():
 		return
 	var mm: InputEventMouseMotion = event as InputEventMouseMotion
 	if mm != null:
+		_pointer_inside = true
 		board.set_hover(board.hex_at_screen(mm.position), true)
 		return
 	var mb: InputEventMouseButton = event as InputEventMouseButton
 	if mb != null and mb.pressed:
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_wheel(mb)
+			return
+		_pointer_inside = true
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			click_hex(board.hex_at_screen(mb.position))
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			cancel()
 			accept_event()
+
+
+func _zoom_wheel(mb: InputEventMouseButton) -> void:
+	if BoardCamera.blocks_pointer(hud, mb.position):
+		return
+	var notches: float = absf(mb.factor)
+	if is_zero_approx(notches):
+		notches = 1.0
+	if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		notches = -notches
+	board.zoom_at(mb.position, size, notches)
+	accept_event()
+
+
+func _drive_camera(delta: float) -> void:
+	if board == null:
+		return
+	var enabled: bool = true
+	if app != null and app.settings != null:
+		enabled = app.settings.get_bool("controls", "edge_pan")
+	board.set_edge_pan_enabled(enabled)
+	if autoplay != null or not _accepts_input() or not _pointer_inside or not _window_focused():
+		return
+	var cursor: Vector2 = get_local_mouse_position()
+	board.edge_pan(cursor, size, delta, true, BoardCamera.blocks_pointer(hud, cursor))
+
+
+func _window_focused() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	return DisplayServer.window_is_focused()
 
 
 func _unhandled_input(event: InputEvent) -> void:

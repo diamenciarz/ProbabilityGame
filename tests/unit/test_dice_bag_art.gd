@@ -1,5 +1,5 @@
 extends GutTest
-## Dice bag art (docs/art-audio-guide.md section 21): at least 8 bag styles,
+## Dice bag art (docs/art-audio-guide.md section 22): at least 8 bag styles,
 ## every dice group has one, every style and die category resolves to files,
 ## bags 1 to 6 have key numbers, wear overlays resolve, and with the files
 ## gone the colour still comes from the table so the shape fallback can draw it.

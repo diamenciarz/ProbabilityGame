@@ -1,4 +1,4 @@
-"""Colour-blind and grayscale check for the dice bag groups (docs/art-audio-guide.md section 21).
+"""Colour-blind and grayscale check for the dice bag groups (docs/art-audio-guide.md section 22).
 
 Run after gen_dice_bags.py and render_batch.js:  python3 tools/art/check_dice_bags.py
 Needs: colorspacious, numpy, pillow, and node with playwright (to rasterise the SVGs).

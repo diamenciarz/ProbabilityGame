@@ -34,7 +34,7 @@ JOBS = Path("/tmp/bb_dice_bags")
 
 # Bag styles in belt order. Colours: Okabe-Ito hues, darkened and desaturated towards dyed canvas and leather,
 # then nudged by search so every pair stays apart under normal vision and protan, deutan and tritan simulation
-# (see check_dice_bags.py and docs/art-audio-guide.md section 21).
+# (see check_dice_bags.py and docs/art-audio-guide.md section 22).
 # id: (name, cloth hex, Okabe-Ito source, pattern, glyph)
 STYLES: dict[str, tuple[str, str, str, str, str]] = {
     "soot": ("Soot", "#353435", "black", "checks", "key"),

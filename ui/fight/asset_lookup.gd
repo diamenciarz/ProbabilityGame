@@ -23,6 +23,10 @@ const GLOAM_CLAPPER_ICON_CLAPPER: String = "res://assets/ui/hud/gloam_clapper_ic
 ## tint colour per player slot (player_1 to player_6) and every Fuse texture.
 const FUSE_THEME: String = "res://assets/ui/theme/fuse_telegraph_theme.tres"
 const FUSE_THEME_TYPE: StringName = &"FuseTelegraph"
+## Flat table under the hand and the dice trays.
+const TABLE_SURFACE: String = "res://assets/ui/hud/table_surface.svg"
+## One face per die category (d2, d4, d6, d8, d10, d12) and face token.
+const DICE_FACE: String = "res://assets/ui/hud/dice/%s/%s.svg"
 
 ## Story sequence id -> [art folder under assets/story, number of its first
 ## panel]. Panel i of a sequence (from 0) is panel_<first + i>.png.
@@ -251,3 +255,43 @@ static func fuse_colour(player_slot: int) -> Color:
 	if theme == null or not theme.has_color(key, FUSE_THEME_TYPE):
 		return Color.WHITE
 	return theme.get_color(key, FUSE_THEME_TYPE)
+
+
+## The tabletop under the hand and dice trays, or null (a plank is drawn).
+static func table_surface() -> Texture2D:
+	return find(TABLE_SURFACE) as Texture2D
+
+
+## Die category from how many faces the die has. The six shipped types are
+## d2, d4, d6, d8, d10 and d12. Anything else is drawn as a d6.
+static func dice_category(die: DiceData) -> String:
+	var n: int = die.face_count() if die != null else 6
+	match n:
+		2:
+			return "d2"
+		4:
+			return "d4"
+		6:
+			return "d6"
+		8:
+			return "d8"
+		10:
+			return "d10"
+		12:
+			return "d12"
+		_:
+			return "d6"
+
+
+## File name for a sim face label inside a dice-category folder.
+static func dice_face_file(token: String) -> String:
+	if token.begins_with("essence:") or token.to_lower() == "x":
+		return "essence"
+	return token
+
+
+## Face art for `category` (`d6`, …) and a sim label, or null.
+static func dice_face(category: String, token: String) -> Texture2D:
+	if category.is_empty() or token.is_empty():
+		return null
+	return find(DICE_FACE % [category, dice_face_file(token)]) as Texture2D

@@ -1,6 +1,6 @@
 # Fight HUD
 
-The fight HUD is the layer over the board: the hero panel, the Bell bar, dice groups, the Tray, the hand and the hint line. It shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
+The fight HUD is the layer over the board: the hero panel, the Bell bar, a flat table along the bottom, and the hint line. The card hand sits on the table. Each dice group has its own tray beside the cards, and the Tray of rolled faces sits between them. Keys 1 and 2 roll the trays. Cards use Z X C V B N. The table is described in [the table HUD](../design/ui-table.md). The HUD shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
 
 ## Bell bar
 

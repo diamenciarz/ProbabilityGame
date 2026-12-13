@@ -12,24 +12,34 @@ const KINDS: Dictionary[String, DrawbackData.Kind] = {
 	"Corruption": DrawbackData.Kind.CORRUPTION, "Kick": DrawbackData.Kind.KICK,
 }
 
-## Exhaust cards: the die core rules 16.4 names, and the element that picks the
-## same die in the current data. DrawbackData still picks the die by element; when
-## DiceData is re-faced as six-symbol d6s (docs/rules/dice.md) the drawback names a
-## die id instead, and the second column goes.
+## Exhaust cards: the die core rules 16.4 names. DrawbackData picks it by its
+## index in the class group, so the test reads the die id there.
 const EXHAUST_DIE: Dictionary = {
-	"High Water": ["copper", "brine"],
-	"Change-Ringing": ["clockwork", "gaslight"],
-	"Aged Rind": ["copper", "cheese"],
-	"Policy": ["moon", "ink"],
+	"High Water": "copper",
+	"Change-Ringing": "clockwork",
+	"Aged Rind": "copper",
+	"Policy": "moon",
 }
 
 
-func _drawback(kind: DrawbackData.Kind, amount: int = 1, element: StringName = &"") -> DrawbackData:
+func _drawback(kind: DrawbackData.Kind, amount: int = 1, die_index: int = 0) -> DrawbackData:
 	var d: DrawbackData = DrawbackData.new()
 	d.kind = kind
 	d.amount = amount
-	d.element = element
+	d.die_index = die_index
 	return d
+
+
+## The class whose deck or keepsakes hold `card`.
+func _class_of(card: CardData) -> ClassData:
+	for f: String in DirAccess.get_files_at("res://data/classes"):
+		if not f.ends_with(".tres"):
+			continue
+		var c: ClassData = load("res://data/classes/" + f) as ClassData
+		for k: CardData in c.deck + c.keepsakes:
+			if k != null and k.id == card.id:
+				return c
+	return null
 
 
 func _with(card: CardData, list: Array[DrawbackData]) -> CardData:
@@ -124,8 +134,14 @@ func test_every_drawback_in_the_docs_is_card_data() -> void:
 			var die: String = text.get_slice("(", 1).trim_prefix("a ").trim_prefix("the ").get_slice(" ", 0).to_lower()
 			assert_true(EXHAUST_DIE.has(card_name), "%s: Exhaust card listed" % card_name)
 			if EXHAUST_DIE.has(card_name):
-				assert_eq(die, EXHAUST_DIE[card_name][0], "%s: Exhaust die named in the doc" % card_name)
-				assert_eq(String(d.element), EXHAUST_DIE[card_name][1], "%s: Exhaust die in the data" % card_name)
+				assert_eq(die, EXHAUST_DIE[card_name], "%s: Exhaust die named in the doc" % card_name)
+				var owner: ClassData = _class_of(c)
+				assert_not_null(owner, "%s: owned by a class" % card_name)
+				if owner != null:
+					var dice: Array[DiceData] = owner.class_dice.dice
+					assert_lt(d.die_index, dice.size(), "%s: Exhaust die index" % card_name)
+					if d.die_index < dice.size():
+						assert_eq(String(dice[d.die_index].id), die, "%s: Exhaust die in the data" % card_name)
 		assert_string_contains(c.description, word, "%s: drawback in the card text" % card_name)
 		checked += 1
 	assert_gt(checked, 15, "drawback cards checked")
@@ -211,16 +227,16 @@ func test_preview_jam_names_the_slot_and_is_free_if_already_locked() -> void:
 
 func test_preview_spoil_lists_the_oldest_faces_left_after_sockets() -> void:
 	var card: CardData = _with(BF.strike(&"poke", 1), [_drawback(DrawbackData.Kind.SPOIL, 1)])
-	var pips: SocketData = SocketData.new()
-	pips.kind = SocketData.Kind.PIPS
-	pips.add_pips_to_damage = true
-	card.sockets = [pips]
+	var force: SocketData = SocketData.new()
+	force.kind = SocketData.Kind.FORCE
+	force.damage_per_force = 2
+	card.sockets = [force]
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), _dir(0))
 	assert_true(b.aim_preview(u, 0, m.hex).cost_of(DrawbackData.Kind.SPOIL).free, "empty Tray: nothing to lose")
-	var ward: Face = b.give_face(u, Face.Kind.WARD)
-	var three: Face = b.give_face(u, Face.Kind.PIPS, 3)
+	var ward: Face = BF.face(b, u, "ward_1")
+	var three: Face = BF.face(b, u, "force_3")
 	var sp: AimPreview.DrawbackCost = b.aim_preview(u, 0, m.hex).cost_of(DrawbackData.Kind.SPOIL)
 	assert_eq(sp.spoil_faces, [ward.uid] as Array[int], "the socket takes the 3, Spoil the oldest left")
 	assert_false(sp.free)
@@ -233,14 +249,14 @@ func test_preview_spoil_lists_the_oldest_faces_left_after_sockets() -> void:
 
 func test_preview_recoil_exhaust_and_corruption() -> void:
 	var card: CardData = BF.card(&"selfish", CardData.Group.RITES, 5.0, CardData.Target.SELF, 0, [])
-	_with(card, [_drawback(DrawbackData.Kind.RECOIL, 2), _drawback(DrawbackData.Kind.EXHAUST, 1, &"ink")])
+	_with(card, [_drawback(DrawbackData.Kind.RECOIL, 2), _drawback(DrawbackData.Kind.EXHAUST, 1, 0)])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
 	var p: AimPreview = b.aim_preview(u, 0, u.hex)
 	assert_true(p.aimed, "a self card needs no aim")
 	assert_false(p.cost_of(DrawbackData.Kind.RECOIL).free)
 	assert_false(p.cost_of(DrawbackData.Kind.EXHAUST).free, "Exhaust always costs")
-	assert_string_contains(p.cost_of(DrawbackData.Kind.EXHAUST).text, "Ink")
+	assert_string_contains(p.cost_of(DrawbackData.Kind.EXHAUST).text, "sits out the next class roll")
 	u.ward = 2
 	assert_true(b.aim_preview(u, 0, u.hex).cost_of(DrawbackData.Kind.RECOIL).free, "Ward up takes it")
 	var hd: ClassData = load(FightRunner.CLASS_DIR.path_join("the_half_drowned.tres")) as ClassData
@@ -334,7 +350,7 @@ func test_codex_card_entries_explain_their_drawbacks() -> void:
 			found = true
 	assert_true(found, "Kick line in the Codex")
 	for kind: int in DrawbackData.Kind.size():
-		assert_ne(CodexIndex.drawback_text(_drawback(kind as DrawbackData.Kind, 2, &"ink")), "", "text for every keyword")
+		assert_ne(CodexIndex.drawback_text(_drawback(kind as DrawbackData.Kind, 2, 0)), "", "text for every keyword")
 
 
 func test_preview_shows_damage_guards_would_reflect() -> void:

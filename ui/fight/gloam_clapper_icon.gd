@@ -30,7 +30,8 @@ func apply(alive: bool, on_screen: bool, phase: GloamPhase) -> void:
 	var ratio: float = GloamClapper.ratio_of(phase)
 	_angle = GloamClapper.clapper_angle(phase.phase, phase.swing_index, GloamClapper.MAX_ANGLE, ratio)
 	if _seen and phase.swing_index != _swing:
-		strike_name = GloamClapper.strike_anim(phase.swing_index, GloamClapper.MAX_ANGLE, ratio)
+		var ball: Vector2 = GloamClapper.ball_offset(_angle, GloamClapper.ROD_LENGTH)
+		strike_name = GloamClapper.strike_for_x(ball.x, 0.0)
 		strike_left = GloamClapper.STRIKE_SECONDS
 	_seen = true
 	_swing = phase.swing_index

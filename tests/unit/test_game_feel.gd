@@ -208,3 +208,43 @@ func test_seventh_hit_in_a_burst_is_transient_only() -> void:
 func test_ready_click_rises_by_slot() -> void:
 	assert_eq(feel.ready_click_semitones(0), 0)
 	assert_eq(feel.ready_click_semitones(3), 6)
+
+
+## A rise tween queue_frees its label while the entry stays tracked. Styling
+## that entry, or the next tick, must not cast the freed node.
+func test_freed_tracked_label_ticks_without_error() -> void:
+	var layer: Node2D = Node2D.new()
+	add_child_autofree(layer)
+	feel._world_layer = layer
+	var label: Label = Label.new()
+	label.name = "Number"
+	layer.add_child(label)
+	var entry: Dictionary = {
+		"label": label,
+		"unit": 7,
+		"total": 4,
+		"style": &"plain",
+		"last": feel.now_ms(),
+		"born": feel.now_ms(),
+	}
+	feel._numbers.append(entry)
+	label.free()
+	assert_false(is_instance_valid(label))
+	feel._style_label(entry, Color(0, 0, 0, 0))
+	feel.upgrade_number(7, &"boosted")
+	var pop: Label = Label.new()
+	layer.add_child(pop)
+	feel._pops.append({"node": pop, "mine": true, "born": feel.now_ms(), "kind": &"combo"})
+	pop.free()
+	var voice: AudioStreamPlayer = AudioStreamPlayer.new()
+	feel.add_child(voice)
+	feel._layers[0].append(voice)
+	voice.free()
+	feel._process(0.016)
+	assert_eq(feel.live_numbers(), 0, "freed label is dropped")
+	assert_eq(feel.live_pops(true), 0, "freed pop is dropped")
+	assert_eq(feel._layers[0].size(), 0, "freed voice is dropped")
+	var again: Dictionary = feel.add_number(7, 1, &"plain", Vector2.ZERO)
+	assert_eq(int(again["total"]), 1)
+	assert_true(is_instance_valid(again["label"]))
+	assert_eq(feel.live_numbers(), 1)

@@ -9,8 +9,8 @@ extends Resource
 ## Hexes moved per Bell.
 @export var move: int = 1
 @export var canal_born: bool = false
-## Own movement stays on canal and wellspring hexes. A push stops at the
-## canal edge and Bumps (Old Gloam's basin).
+## Own movement, pushes and pulls stay on canal and wellspring hexes. A stop
+## at that edge deals no Bump (Old Gloam's basin).
 @export var canal_bound: bool = false
 ## Elites and bosses get HP scaling and may use Snap intents.
 @export var elite: bool = false
@@ -22,8 +22,11 @@ extends Resource
 ## phase has its own snap.
 @export var snap_intent: IntentData
 ## Optional second intent: the monster alternates `intent` and this one,
-## starting with `intent` (Dredger: Rake, then Undertow).
+## starting with `intent`. Unused while `routines` is set.
 @export var alternate_intent: IntentData
+## Fixed multi-Bell sequences (core rules 6.6). Empty: the monster still
+## declares `intent`, alternating with `alternate_intent` when it has one.
+@export var routines: Array[RoutineData] = []
 ## Riposte and Barnacle guards (core rules 6.5). A phased boss uses the
 ## current phase's guards instead.
 @export var guards: Array[GuardData] = []
@@ -56,6 +59,10 @@ func listed_intents() -> Array[IntentData]:
 		_list_intent(out, seen, phase.snap_intent)
 		if phase.opening_intent != phase.intent and phase.opening_intent != phase.alternate_intent:
 			_list_intent(out, seen, phase.opening_intent)
+		for routine: RoutineData in phase.routines:
+			_list_routine(out, seen, routine)
+	for routine: RoutineData in routines:
+		_list_routine(out, seen, routine)
 	return out
 
 
@@ -63,3 +70,13 @@ func _list_intent(out: Array[IntentData], seen: Array[IntentData], data: IntentD
 	if data != null and not seen.has(data):
 		seen.append(data)
 		out.append(data)
+
+
+func _list_routine(out: Array[IntentData], seen: Array[IntentData], routine: RoutineData) -> void:
+	if routine == null:
+		return
+	for step: RoutineStepData in routine.steps:
+		if step == null:
+			continue
+		_list_intent(out, seen, step.intent)
+		_list_intent(out, seen, step.fallback_intent)

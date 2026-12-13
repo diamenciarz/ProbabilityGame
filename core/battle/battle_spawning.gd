@@ -655,6 +655,7 @@ func _check_boss_phase(m: Unit) -> void:
 
 
 func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
+	battle._intents.runner.break_routine(m, "phase")
 	for it: Intent in battle.live_intents_of(m):
 		battle.intents.erase(it)
 		battle._emit(battle.T.TELEGRAPH_CANCELLED, m.id, -1, it.uid, &"phase")
@@ -674,7 +675,11 @@ func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
 	if phase.seal_wellsprings:
 		battle._spawning._seal_wellsprings()
 	var detail: String = ""
-	if phase.opening_intent != null:
+	if not phase.routines.is_empty():
+		var opened: StringName = battle._intents.runner.begin_opening(m, phase)
+		detail = String(opened)
+		m.alternate_next = false
+	elif phase.opening_intent != null:
 		battle._spawning._declare_opening(m, phase.opening_intent)
 		detail = String(phase.opening_intent.id)
 		m.alternate_next = phase.opening_intent != phase.alternate_intent

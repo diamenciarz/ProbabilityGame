@@ -24,6 +24,15 @@ func _gloam() -> EnemyData:
 	return load("res://data/enemies/old_gloam.tres") as EnemyData
 
 
+## Play this routine's step 1 on the next Bell, instead of rolling.
+func _pin(m: Unit, routine_id: StringName) -> void:
+	for r: RoutineData in m.enemy.routines:
+		if r.id == routine_id:
+			m.routine = r
+			m.routine_step = 0
+			return
+
+
 func _keys(b: Battle, type: BattleEvent.Type) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for e: BattleEvent in BF.events_of(b, type):
@@ -190,6 +199,7 @@ func test_toll_taker_line_hits_heroes_and_monsters_and_pushes() -> void:
 	b.board.place(u, Vector2i(4, 0))
 	var m: Unit = b.spawn_monster(_toll(), Vector2i(0, 0))
 	m.move = 0
+	_pin(m, &"toll_taker_collect")
 	var other: Unit = b.spawn_monster(BF.enemy(20, BF.intent([Vector2i(1, 0)], 0), 0), Vector2i(2, 0))
 	BF.advance_to(b, 1)
 	var started: BattleEvent = BF.last_of(b, T.TELEGRAPH_STARTED)
@@ -213,6 +223,7 @@ func test_toll_taker_skids_on_butter_and_reaims() -> void:
 	var u: Unit = b.heroes()[0]
 	b.board.place(u, Vector2i(-2, 0))
 	var m: Unit = b.spawn_monster(_toll(), Vector2i(0, 0))
+	_pin(m, &"toll_taker_collect")
 	var wall: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
 	BF.advance_to(b, 121)
 	var it: Intent = b.live_intents_of(m)[0]
@@ -239,7 +250,7 @@ func test_old_gloam_hp_scales_like_an_elite() -> void:
 	assert_eq(boss.max_hp, 225)
 
 
-func test_old_gloam_alternates_clapper_and_toll_ring() -> void:
+func test_old_gloam_opens_on_clapper_drill() -> void:
 	var b: Battle = BF.make([BF.hero_class()], 1, BF.arena(5))
 	var m: Unit = b.spawn_monster(_gloam(), Vector2i(0, 0))
 	m.move = 0
@@ -251,10 +262,14 @@ func test_old_gloam_alternates_clapper_and_toll_ring() -> void:
 	assert_eq(swing.amount, 5)
 	assert_eq(swing.hexes.size(), 3)
 	assert_true(swing.hexes.has(u.hex))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp - 5)
 	assert_eq(u.hex, Vector2i(3, 0), "push 2")
-	var ring: BattleEvent = BF.events_of(b, T.TELEGRAPH_STARTED)[1]
+	var back: BattleEvent = BF.events_of(b, T.TELEGRAPH_STARTED)[1]
+	assert_eq(back.key, &"gloam_backswing", "step 2 is the backswing, rooted on the same facing")
+	assert_eq(back.amount, 4)
+	BF.advance_to(b, 2 * b.bell_ticks + 1)
+	var ring: BattleEvent = BF.last_of(b, T.TELEGRAPH_STARTED)
 	assert_eq(ring.key, &"gloam_toll_ring")
 	assert_eq(ring.amount, 4)
 	assert_eq(ring.hexes.size(), 6)
@@ -263,7 +278,6 @@ func test_old_gloam_alternates_clapper_and_toll_ring() -> void:
 		centre += h
 	centre = centre / 6
 	assert_false(ring.hexes.has(centre), "the centre hex is not hit")
-	assert_true(ring.hexes.has(u.hex), "the ring is placed to cover the hero")
 
 
 func test_phase_breaks_keep_damage_and_play_in_order() -> void:
@@ -287,7 +301,10 @@ func test_phase_breaks_keep_damage_and_play_in_order() -> void:
 	assert_string_contains(opened.detail, "dread")
 	assert_eq(opened.hexes.size(), 7)
 	assert_true(opened.hexes.has(u.hex), "Undertoll centres on the hero")
-	assert_eq(b.live_intents_of(m)[0].due_bell, b.bell_index + b.rules.slow_delay_bells + 1, "a break between Bells keeps a full Slow warning")
+	var opened_it: Intent = b.live_intents_of(m)[0]
+	assert_eq(opened_it.due_bell, b.bell_index + b.rules.slow_delay_bells + 1, "a break between Bells is not pulled onto an earlier Bell")
+	var bell_span: int = b.next_bell_tick + (opened_it.due_bell - b.bell_index - 1) * b.bell_ticks - opened_it.declared_tick
+	assert_eq(opened_it.due_tick, opened_it.declared_tick + (bell_span * b.rules.gloam_toll_warning_percent) / 100, "the Undertoll big hit warns for 70% of that span")
 	b._deal_damage(u, m, m.hp - 20, u.id, false, &"test")
 	assert_eq(m.hp, 20)
 	assert_eq(m.phase_index, 2)
@@ -373,12 +390,17 @@ func test_phase_3_snap_then_riposte() -> void:
 	b._deal_damage(u, m, m.hp - 20, u.id, false, &"test")
 	assert_eq(m.phase_index, 2)
 	assert_eq(b.live_intents_of(m)[0].data.id, &"gloam_toll_ring_peal")
-	BF.advance_to(b, 2 * 120 + 1)
-	assert_true(_keys(b, T.TELEGRAPH_STARTED).has(&"gloam_clapper_snap"))
+	var ring_due: int = b.live_intents_of(m)[0].due_bell
+	BF.advance_to(b, ring_due * b.bell_ticks + 1)
+	assert_eq(BF.last_of(b, T.TELEGRAPH_STARTED).key, &"gloam_hush_peal")
+	var hush_due: int = b.live_intents_of(m)[0].due_bell
+	BF.advance_to(b, hush_due * b.bell_ticks + 1)
+	assert_eq(BF.last_of(b, T.TELEGRAPH_STARTED).key, &"gloam_clapper_snap")
 	assert_null(m.riposte, "Snap resolves on the half-Bell; Riposte is not up yet")
-	BF.advance_to(b, 2 * 120 + 61)
-	assert_null(m.riposte)
-	BF.advance_to(b, 3 * 120 + 1)
+	var snap_tick: int = b.bell_index * b.bell_ticks + b.half_ticks
+	BF.advance_to(b, snap_tick + 1)
+	assert_null(m.riposte, "the Riposte step is the next Bell")
+	BF.advance_to(b, (b.bell_index + 1) * b.bell_ticks + 1)
 	assert_not_null(m.riposte, "Riposte at the Bell after the Snap")
 	assert_true(b.live_intents_of(m).is_empty())
 
@@ -419,7 +441,7 @@ func test_every_add_flees_when_old_gloam_dies() -> void:
 	assert_eq(fight.outcome, "win", "the room clears when every add has fled")
 
 
-func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
+func test_canal_bound_push_stops_at_the_edge_and_deals_no_bump() -> void:
 	var a: ArenaData = BF.arena()
 	a.canal = [Vector2i(0, 0), Vector2i(1, 0)]
 	var push1: CardData = BF.card(&"push1", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PUSH, 1)])
@@ -427,6 +449,7 @@ func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
 	var b: Battle = BF.make([BF.hero_class([push1, push3])], 1, a)
 	var hero: Unit = b.heroes()[0]
 	b.board.place(hero, Vector2i(-1, 0))
+	var bystander: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var bound: EnemyData = BF.enemy(30)
 	bound.canal_born = true
 	bound.canal_bound = true
@@ -434,7 +457,9 @@ func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, hero.id, &"push1", edge.id))
 	assert_eq(edge.hex, Vector2i(1, 0), "the push stops on the last canal hex")
-	assert_eq(edge.hp, 30 - b.rules.bump_damage_per_hex, "a blocked push deals 1 Bump damage")
+	assert_eq(edge.hp, 30, "an edge stop deals no Bump")
+	assert_eq(bystander.hp, 30, "a unit past the tether is not hit")
+	assert_eq(BF.events_of(b, T.BUMPED).size(), 0)
 	var along: Battle = BF.make([BF.hero_class([push3])], 1, a)
 	var hero2: Unit = along.heroes()[0]
 	along.board.place(hero2, Vector2i(-1, 0))
@@ -445,7 +470,8 @@ func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
 	BF.advance_to(along, 1)
 	BF.act(along, BattleCommand.play(0, hero2.id, &"push3", swimmer.id))
 	assert_eq(swimmer.hex, Vector2i(1, 0), "it still slides along the canal")
-	assert_eq(swimmer.hp, 30 - 2 * along.rules.bump_damage_per_hex, "Bump is 1 per hex of push still unused")
+	assert_eq(swimmer.hp, 30, "the unused hexes of the push deal no Bump")
+	assert_eq(BF.events_of(along, T.BUMPED).size(), 0)
 	var loose: Battle = BF.make([BF.hero_class([push1])], 1, a)
 	var hero3: Unit = loose.heroes()[0]
 	loose.board.place(hero3, Vector2i(-1, 0))
@@ -456,6 +482,83 @@ func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
 	BF.act(loose, BattleCommand.play(0, hero3.id, &"push1", bloat.id))
 	assert_eq(bloat.hex, Vector2i(2, 0), "a Canal-born unit that is not canal-bound can leave the water")
 	assert_eq(bloat.hp, before, "leaving the canal is not a Bump")
+
+
+func test_canal_bound_pull_and_knockback_stay_in_the_water() -> void:
+	var a: ArenaData = BF.arena()
+	a.canal = [Vector2i(0, 0), Vector2i(1, 0)]
+	var pull3: CardData = BF.card(&"pull3", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PULL, 3)])
+	var pulled: Battle = BF.make([BF.hero_class([pull3])], 1, a)
+	var hero: Unit = pulled.heroes()[0]
+	pulled.board.place(hero, Vector2i(3, 0))
+	var deep: EnemyData = BF.enemy(30, null, 0, true)
+	deep.canal_bound = true
+	var swimmer: Unit = pulled.spawn_monster(deep, Vector2i(0, 0))
+	BF.advance_to(pulled, 1)
+	BF.act(pulled, BattleCommand.play(0, hero.id, &"pull3", swimmer.id))
+	assert_eq(swimmer.hex, Vector2i(1, 0), "the pull stops on the last canal hex")
+	assert_eq(swimmer.hp, 30, "a tethered pull deals no damage")
+	assert_eq(hero.hp, hero.max_hp)
+	var knock: Battle = BF.make([BF.hero_class()], 1, a)
+	knock.board.place(knock.heroes()[0], Vector2i(-2, 0))
+	var intent: IntentData = BF.intent([Vector2i(1, 0)], 0)
+	intent.push = 2
+	var pusher: Unit = knock.spawn_monster(BF.enemy(10, intent, 0, true), Vector2i(0, 0))
+	var bound: EnemyData = BF.enemy(30, null, 0, true)
+	bound.canal_bound = true
+	var boss: Unit = knock.spawn_monster(bound, Vector2i(1, 0))
+	var land: Unit = knock.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	BF.advance_to(knock, 1)
+	knock._declare(pusher, intent, 0, [] as Array[Vector2i], false)
+	BF.advance_to(knock, 121)
+	assert_eq(boss.hex, Vector2i(1, 0), "a knockback stops on the last canal hex")
+	assert_eq(boss.hp, 30, "the knockback deals no Bump")
+	assert_eq(land.hp, 30, "the unit on the street is not hit")
+	assert_true(knock.board.is_water(boss.hex))
+
+
+func test_push_off_the_map_deals_no_bump() -> void:
+	var push1: CardData = BF.card(&"push1", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PUSH, 1)])
+	var b: Battle = BF.make([BF.hero_class([push1])], 1, BF.arena(2))
+	var hero: Unit = b.heroes()[0]
+	b.board.place(hero, Vector2i(0, 0))
+	var rim: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	BF.advance_to(b, 1)
+	BF.act(b, BattleCommand.play(0, hero.id, &"push1", rim.id))
+	assert_eq(rim.hex, Vector2i(2, 0), "the push stops on the last arena hex")
+	assert_eq(rim.hp, 30, "the arena edge deals no Bump")
+	assert_eq(hero.hp, hero.max_hp)
+	assert_eq(BF.events_of(b, T.BUMPED).size(), 0)
+
+
+func test_old_gloam_steps_only_on_water() -> void:
+	var s: BattleSetup = BF.setup([BF.hero_class()])
+	s.encounter = load("res://data/encounters/old_gloam.tres") as EncounterData
+	var b: Battle = Battle.new(s)
+	var boss: Unit = b.monsters()[0]
+	var reach: Dictionary[Vector2i, int] = b.board.reachable(boss, boss.move, true)
+	for h: Vector2i in reach:
+		assert_true(b.board.is_water(h), "%s is water" % h)
+
+
+func test_flood_drying_reels_a_canal_bound_unit_back() -> void:
+	var a: ArenaData = BF.arena()
+	a.canal = [Vector2i(0, 0)]
+	var b: Battle = BF.make([BF.hero_class()], 1, a)
+	b.board.place(b.heroes()[0], Vector2i(-2, 0))
+	var data: EnemyData = BF.enemy(30, null, 0, true)
+	data.canal_bound = true
+	var u: Unit = b.spawn_monster(data, Vector2i(0, 0))
+	var street: Vector2i = Vector2i(1, 0)
+	b.board.set_cell(street, Board.Cell.CANAL)
+	b.board.flood[street] = 1
+	b.board.place(u, street)
+	assert_true(b.board.is_water(u.hex))
+	BF.advance_to(b, 121)
+	assert_eq(b.board.cell(street), Board.Cell.STREET, "the flood dries")
+	assert_ne(u.hex, street)
+	assert_true(b.board.is_water(u.hex), "the tether puts it back on water")
+	assert_eq(u.hp, 30, "reeling deals no Bump")
 
 
 ## Brinebloats spend Old Gloam's add budget: the 1-player count (2) repeated

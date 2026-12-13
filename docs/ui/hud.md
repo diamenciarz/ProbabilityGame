@@ -1,6 +1,6 @@
 # Fight HUD
 
-The fight HUD is the layer over the board: the hero panel, the Bell bar, dice groups, the Tray, the hand and the hint line. It shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
+The fight HUD is the layer over the board: the hero panel, the Bell bar, a flat table along the bottom, and the hint line. The card hand sits on the table. Each dice group has its own tray beside the cards, and the Tray of rolled faces sits between them. Keys 1 and 2 roll the trays. Cards use Z X C V B N. The table is described in [the table HUD](../design/ui-table.md). The HUD shows the fight and reports clicks. It does not decide rules. Card frames and the art files are in the [art and audio guide](../art-audio-guide.md). Menus outside a fight are in [menus](menus.md).
 
 ## Bell bar
 
@@ -12,7 +12,7 @@ Old Gloam's bell carries a clapper as its own layer. The pivot is the top of the
 
 The swing is a pendulum. The rim speed ratio `r` is 0.75 unless clapper data sets another value (`ui/fight/gloam_clapper_config.tres`, or `rim_speed_ratio` on the boss when that field exists). The amplitude is `max_angle / sqrt(1 - r²)` and the angle is `dir × A × sin(phi)`, with `phi` running from `-asin(max_angle / A)` to that angle across the swing. Speed is highest at the bottom and `r` times that speed at each rim. An `r` of 1 is a straight swing from rim to rim at constant speed. At the ring the clapper is on a rim. Halfway through the swing it hangs straight down.
 
-Hitting a rim plays `clapper_strike_l` or `clapper_strike_r` for about 120 ms, chosen by the sign of that rim, and plays `old_gloam_clapper_strike` on the same tick.
+On the boss the pivot is that phase's `clapper_hinge` from the art table, in sprite pixels (`hinge - (256, 380)`). With no hinge it stays at the hard-coded mouth, texture (256, 292). Hitting a rim plays `clapper_strike_l` or `clapper_strike_r` for about 120 ms. The side is whichever side of the pivot the ball is on at that tick: a negative angle sits on the right and plays the right flash, a positive angle the left. The strike sound plays on the same tick.
 
 A 48 px clapper icon sits beside the Bell bar and uses the same angle. It is shown only while Old Gloam is alive and off the screen. It shows no numbers.
 

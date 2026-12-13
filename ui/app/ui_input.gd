@@ -22,8 +22,8 @@ const REBINDABLE: Dictionary = {
 	&"ui_tab_prev": "Previous tab",
 	&"open_codex": "Open Codex",
 	&"pause_menu": "Pause menu",
-	&"roll_class_dice": "Roll class dice",
-	&"roll_satchel": "Roll Satchel",
+	&"roll_dice_1": "Roll dice group 1",
+	&"roll_dice_2": "Roll dice group 2",
 	&"step": "Move",
 	&"hand_slot_1": "Hand slot 1",
 	&"hand_slot_2": "Hand slot 2",
@@ -32,6 +32,12 @@ const REBINDABLE: Dictionary = {
 	&"hand_slot_5": "Hand slot 5",
 	&"hand_slot_6": "Hand slot 6",
 }
+
+## Dice groups, in tray order. Every class has two (class dice, then Satchel).
+const DICE_HOTKEY_COUNT: int = 2
+const DICE_KEYS: Array[Key] = [KEY_1, KEY_2]
+## Hand slots. Number keys belong to the dice groups; cards use this row.
+const CARD_KEYS: Array[Key] = [KEY_Z, KEY_X, KEY_C, KEY_V, KEY_B, KEY_N]
 
 static var _defaults: Dictionary = {}
 
@@ -50,11 +56,11 @@ static func setup() -> void:
 	_add_joy(OPEN_CODEX, JOY_BUTTON_BACK)
 	_add_key(PAUSE_MENU, KEY_P)
 	_add_joy(PAUSE_MENU, JOY_BUTTON_START)
-	_add_key(&"roll_class_dice", KEY_Q)
-	_add_key(&"roll_satchel", KEY_E)
 	_add_key(&"step", KEY_SHIFT)
-	for i: int in 6:
-		_add_key(StringName("hand_slot_%d" % (i + 1)), KEY_1 + i)
+	for i: int in DICE_HOTKEY_COUNT:
+		_add_key(dice_action(i), DICE_KEYS[i])
+	for i: int in CARD_KEYS.size():
+		_add_key(hand_action(i), CARD_KEYS[i])
 	if _defaults.is_empty():
 		for action: StringName in REBINDABLE:
 			_defaults[action] = InputMap.action_get_events(action).duplicate()
@@ -145,6 +151,29 @@ static func deserialize(s: String) -> InputEvent:
 		jm.axis_value = float(p[2].to_int())
 		return jm
 	return null
+
+
+## `roll_dice_1` is the first dice tray, then the Satchel.
+static func dice_action(index: int) -> StringName:
+	return StringName("roll_dice_%d" % (index + 1))
+
+
+## `hand_slot_1` is the leftmost card.
+static func hand_action(index: int) -> StringName:
+	return StringName("hand_slot_%d" % (index + 1))
+
+
+## The keyboard key shown on a tray or a card, such as "1" or "Z".
+static func short_key(action: StringName) -> String:
+	if not InputMap.has_action(action):
+		return ""
+	for ev: InputEvent in InputMap.action_get_events(action):
+		var key: InputEventKey = ev as InputEventKey
+		if key == null:
+			continue
+		var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+		return OS.get_keycode_string(code)
+	return ""
 
 
 ## Short readable text for the events of an action, split by device.

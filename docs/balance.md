@@ -1,50 +1,57 @@
 # Balance (current state)
 
-Baseline from the Godot `sim_runner` on main **818db0f** (PR 44), pinned Godot 4.8-stable, `batch` bot. It predates PR 45 (Bell 5 s), which will move every DPS number, so treat it as a baseline only. Regenerate with `tools/balance/sr_report.py` (see its docstring).
-
-**Cells.** 50 fights per cell. Solo: each class at Fathom 0 and 1. Mixed parties: ten windows of consecutive classes (alphabetical, wrapping) so every class sits in the same number of parties; 4 players at Fathom 0 and 1, 6 players at Fathom 0 only; 5 fights per window. A class's win rate and clear time in a mixed party are those of the parties it sat in; its HP lost, cards/s and DPS are its own hero rows (PR 33 credit). Encounters: `standard` (the encounter the targets are written for; Night 1's three ordinary fights are tide data that sim_runner cannot select) and `old_gloam` (the Night 1 boss on sunken_steps). 50 fights per cell is a smoke-level sample: about ±14 points on a win rate.
+Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every 4 s. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero.
 
 ## Targets
 
 | Measure | Target |
 |---|---|
+| Solo win, Fathom 1 (batch) | 55-80% for every class |
+| Pacing gap, Fathom 1 | batch wins 10-15 points more than asap |
 | Solo clear, Fathom 0 | 60 s (55-65 s) |
 | 4-player clear | 70-95 s |
 | HP lost, solo | 15-25 |
 | Cards per second | 0.7-0.9 |
 | DPS | within ±15% of the class goal (core rules 16.8) |
+| Old Gloam win rate, solo | about 85% |
+| Old Gloam win rate, 4 players | about 80% |
+| Old Gloam win rate, 6 players | about 75% |
 
-## Standard encounter
+## Solo
 
-| Class | Solo F0 win | Solo F1 win | 4p F0 win | 4p F1 win | 6p F0 win | Solo clear (s, won) | Solo HP lost | Cards/s | Solo DPS (goal, diff) |
-|---|---|---|---|---|---|---|---|---|---|
-| affineur | 46% | 52% | 100% | 95% | 100% | 68 | 24.3 | 0.42 | 0.99 (1.75, -44%) |
-| bellringer | 46% | 80% | 100% | 100% | 100% | 73 | 1.4 | 0.36 | 0.52 (1.65, -69%) |
-| kitchen witch | 100% | 100% | 100% | 100% | 100% | 68 | 3.5 | 0.38 | 1.06 (1.90, -44%) |
-| lamplighter | 96% | 84% | 90% | 80% | 100% | 76 | 13.1 | 0.36 | 0.83 (1.85, -55%) |
-| lockkeeper | 64% | 20% | 90% | 75% | 90% | 100 | 26.6 | 0.32 | 0.58 (1.90, -69%) |
-| notary of the deep | 36% | 48% | 90% | 75% | 90% | 71 | 26.0 | 0.32 | 0.95 (1.70, -44%) |
-| scrap shepherd | 34% | 14% | 90% | 70% | 90% | 83 | 27.3 | 0.34 | 0.63 (1.90, -67%) |
-| stoker | 88% | 98% | 100% | 85% | 90% | 61 | 10.5 | 0.33 | 1.11 (1.90, -41%) |
-| the half drowned | 50% | 38% | 100% | 90% | 90% | 64 | 32.5 | 0.31 | 0.76 (1.85, -59%) |
-| underwriter | 88% | 90% | 100% | 90% | 90% | 84 | 20.5 | 0.52 | 0.73 (1.65, -55%) |
+| Class | F0 batch win | F0 clear (s, won) | F0 HP lost | F0 cards/s | F1 batch win | F1 asap win | Gap | F1 clear (s, won) | F1 HP lost | F1 cards/s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| affineur | 84% (4 timeouts) | 68 | 12.7 | 0.34 | 94% | 96% | -2 | 75 | 13.4 | 0.43 |
+| bellringer | 100% | 66 | 2.3 | 0.58 | 100% | 100% | +0 | 65 | 3.1 | 0.56 |
+| kitchen witch | 100% | 73 | 4.9 | 0.33 | 100% | 100% | +0 | 73 | 6.1 | 0.34 |
+| lamplighter | 100% | 74 | 13.9 | 0.34 | 84% | 82% | +2 | 71 | 18.5 | 0.36 |
+| lockkeeper | 100% | 97 | 6.0 | 0.26 | 100% | 88% | +12 | 95 | 7.9 | 0.26 |
+| notary of the deep | 96% | 74 | 17.4 | 0.33 | 84% | 36% | +48 | 70 | 17.9 | 0.34 |
+| scrap shepherd | 90% | 64 | 14.7 | 0.63 | 90% | 94% | -4 | 68 | 17.9 | 0.65 |
+| stoker | 100% | 64 | 9.4 | 0.31 | 100% | 98% | +2 | 64 | 8.7 | 0.31 |
+| the half drowned | 100% | 64 | 23.7 | 0.31 | 100% | 98% | +2 | 64 | 28.6 | 0.32 |
+| underwriter | 92% | 84 | 19.7 | 0.45 | 90% | 76% | +14 | 83 | 19.3 | 0.47 |
 
+All classes together: F0 batch 96% wins, F1 batch 94%, F1 asap 87%. Mean pacing gap 7.4 points. No F1 fight times out; the only timeouts are 4 of 50 solo F0 Affineur fights, which end at 300 s with 11 or 12 of 13 monsters killed.
 
-Mixed parties, Fathom 0:
+## 4 and 6 players
 
-| Class | 4p clear (s, won) | 4p HP lost per hero | 4p DPS (goal, diff) | 6p clear (s, won) |
-|---|---|---|---|---|
-| affineur | 108 | 14.4 | 0.78 (1.70, -54%) | 133 |
-| bellringer | 103 | 5.1 | 1.07 (1.40, -23%) | 127 |
-| kitchen witch | 97 | 3.5 | 1.31 (1.50, -13%) | 124 |
-| lamplighter | 101 | 22.6 | 0.63 (1.80, -65%) | 124 |
-| lockkeeper | 113 | 13.3 | 0.51 (1.90, -73%) | 124 |
-| notary of the deep | 114 | 23.3 | 0.74 (1.90, -61%) | 124 |
-| scrap shepherd | 115 | 17.1 | 0.39 (1.90, -79%) | 131 |
-| stoker | 117 | 15.8 | 1.33 (2.10, -37%) | 134 |
-| the half drowned | 117 | 8.2 | 0.13 (2.10, -94%) | 135 |
-| underwriter | 117 | 25.1 | 0.55 (1.30, -58%) | 135 |
+Party threat is the solo threat × N. Parties win 100% of Fathom 0 fights at 4 and 6 players, and 98% at Fathom 1 with 4 players.
 
+| Window (first class) | 4p F0 clear (s, won) | 4p F1 clear (s, won) | 6p F0 clear (s, won) |
+|---|---|---|---|
+| affineur | 68 | 81 | 91 |
+| bellringer | 68 | 76 | 87 |
+| kitchen witch | 84 | 89 | 92 |
+| lamplighter | 85 | 97 | 110 |
+| lockkeeper | 79 | 90 | 109 |
+| notary of the deep | 77 | 85 | 111 |
+| scrap shepherd | 83 | 83 (80% wins) | 91 |
+| stoker | 91 | 91 | 85 |
+| the half drowned | 84 | 99 | 88 |
+| underwriter | 74 | 83 | 97 |
+
+Mean clear: 4 players 79 s at Fathom 0 and 88 s at Fathom 1; 6 players 96 s at Fathom 0. Cards/s per hero is 0.31-0.32 in parties.
 
 ## Old Gloam (Night 1 boss)
 
@@ -64,43 +71,80 @@ Same columns, `old_gloam` encounter; 300 s cap.
 | underwriter | 38% | 40% | 85% | 85% | 93% | 132 | 28.8 | 0.51 | 0.81 (1.65, -51%) |
 
 
+**Boss tuning.** Old Gloam stays at 90 HP (solo base). Each Gloam toll's big hit warns for 70% of its normal telegraph (`gloam_toll_warning_percent`) and resolves on that tick. Adds attack. Win-rate targets: solo about 85%, 4 players about 80%, 6 players about 75%.
+
+**Current on main 3c87e2a** (200 fights each, 90 HP):
+
+| Party | Win | Median fight (s) |
+|---|---|---|
+| Solo Stoker | 100% | 88 |
+| Solo Kitchen Witch | 98.5% | 91 |
+| 4 players | 98.5% | 68 |
+| 6 players | 95.5% | 71 |
+
+These fights are too easy. A rerun is pending the Gloam timer and monster routines.
+
 Charts: `docs/balance/dps_vs_goal.png`, `ttk_distribution.png`, `win_rates.png`.
+
+## Swarms
+
+Swarms and boss adds: at most 4 + 2 × players alive at once, and at most 6 per player surfacing in one fight (6, 24 and 36 at 1, 4 and 6 players).
+
+Current Brinebloat swarm on main, which breaks the cap:
+
+| Party | Peak alive | Total surfaced | Cap alive / surfaced | Win rate |
+|---|---|---|---|---|
+| 1 player | 11 | 6 | 6 / 6 | Solo Stoker 33%, solo Kitchen Witch 96% |
+| 4 players | 20 | 48 | 12 / 24 | 27% |
+| 6 players | 26 | 169 | 16 / 36 | 78% |
 
 ## Reading it
 
-- **DPS is 40-70% under goal for every class** (Kitchen Witch, Affineur and Stoker 41-44% under solo; Lockkeeper, Scrap Shepherd, Bellringer 67-69%). Cards/s is 0.31-0.54 against 0.7-0.9: the bot spends its time answering Dread, guards and drawbacks, so the section 16.8 goals no longer describe this build.
-- **Solo is the weak spot.** Half-Drowned 50%, Notary 36%, Scrap Shepherd 34% and Affineur 46% win solo at Fathom 0, with 24-33 HP lost against the 15-25 target. Four players win 90-100% but clear in 97-117 s against 70-95 s.
-- **Strongest:** Kitchen Witch (100% solo, 3.5 HP lost; Butter Glide dodges Dread), then Stoker and Underwriter (88%). **Weakest at Fathom 1:** Scrap Shepherd 14%, Lockkeeper 20%, Half-Drowned 38%, Notary 48%.
-- **Bellringer still times out:** median over all solo Fathom 0 fights is 300 s (46% wins), and 10 of 50 Fathom 1 fights time out. DPS 0.52 against 1.65, and two of its cards (Change Ringing, Early Bell) deal no damage.
-- **Old Gloam solo:** Half-Drowned 100%, Lamplighter 90%, Kitchen Witch 88%; Notary 0%, Scrap Shepherd 10%, Stoker 22%, Affineur 28%.
+- **Solo is too easy for most classes.** At Fathom 1, Bellringer, Kitchen Witch, Lockkeeper, Stoker and Half-Drowned win 100%, and every class is at 84% or more, so eight classes sit above the 80% ceiling and none is below 55%.
+- **Pacing barely matters for most classes.** The mean batch−asap gap is 7.4 points against 10-15. Bellringer, Kitchen Witch, Lamplighter, Stoker and Half-Drowned have gaps of 0-2, and Affineur and Scrap Shepherd do better under asap (-2, -4). Only Notary (+48), Underwriter (+14) and Lockkeeper (+12) show a clear gap. Grip punishes strikes, but summoners and support-heavy heroes lose little by spamming.
+- **Too safe and too slow to act.** Solo HP lost is under 15 for Affineur, Bellringer, Kitchen Witch, Lamplighter (F0), Lockkeeper and Stoker. Cards/s is 0.26-0.65 solo and about 0.3 per hero in parties, against 0.7-0.9.
+- **Clear times.** Solo F0 clears run 64-97 s against 55-65 s; Lockkeeper (97 s) and Underwriter (84 s) are the slowest. 4-player means are inside 70-95 s, but two F0 windows clear in 68 s and the Lamplighter and Half-Drowned windows at F1 take 97 and 99 s. 6-player parties average 96 s.
+- **Timeouts.** Solo F0 Affineur times out in 4 of 50 fights with one or two monsters left.
 
-## Old Gloam's Gloam Bell: what to simulate
+## Old Gloam's Gloam Bell
 
-The tables above are without the Gloam Bell (core rules section 2.3), which no build runs yet. Before it ships, run the `old_gloam` encounter with it on and off, at the 5 s Bell, and compare.
+The encounter tables above do not include the Gloam Bell (core rules section 2.3). Compare `old_gloam` with it on and off, at the 4.0 s Bell. p is the players alive at fight start: Toll Ring rings are 1 / 2 / 3 / 4 for p = 1 / 2 or 3 / 4 or 5 / 6; each Clapper Swing hits ceil(p/2) heroes; each toll spawns 1 + floor(p/2) adds, at most 4 + 2p alive; adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player.
 
 | Setting | Runs |
 |---|---|
-| Party | Solo for each class; 4 players in the ten mixed windows above |
+| Party | Solo for each class; 4 players in the ten mixed windows above; p = 1 through 6 for the scaling table |
 | Fathom | 0 and 1 |
 | Bots | `batch` and `asap` |
-| Gloam Bell | off; on with `min_warning_bells` 0.5; on with 0 (to see what the floor is worth) |
+| Gloam Bell | off; on with `min_warning_bells` 0.5; on with 0 |
 | Fights | 50 per cell, 300 s cap, same seeds for on and off |
 
-**Measure:** win rate, fight length (median and 90th percentile, won fights), HP lost, Downs, Staggers, monster intents resolved per minute (expected 12 off and 13.5 per monster on), and the share of hero damage taken from intents resolved on a Gloam toll.
+**Measure:** win rate, fight length (median and 90th percentile, won fights), HP lost, Downs, Staggers, monster intents resolved per minute (15 off and 16.875 per monster on), the share of hero damage taken from intents resolved on a Gloam toll, Toll Ring ring count, heroes hit per Clapper Swing, adds surfaced per toll, and how many Bells sooner adds reach their attention threshold.
 
-**Expected from the timing alone:** each monster lands about 12.5% more hits (13.5 a minute against 12), so monster damage rises by about the same share; with the floor off the rise is up to 37.5%. A 115 s solo fight has 9 tolls and an 80 s four-player fight 6.
+**Expected from the timing alone:** each monster lands about 12.5% more hits (16.875 a minute against 15), so monster damage rises by about the same share; with the floor off the rise is up to 37.5%. A 115 s solo fight has 11 tolls and an 80 s four-player fight 8.
 
 **Targets:** with the Gloam Bell on, the `batch` bot's win rate drops by no more than 10 points solo and stays at 85% or more with 4 players at Fathom 0; fights lengthen by under 10%, and solo HP lost rises by no more than 5. The `asap` bot should lose more than `batch` does, since the irregular turns reward reading the bell heart. If the drop is bigger, lower boss damage or the add budget, not the period.
 
-## Dead or effectless cards (solo, standard, Fathom 0)
+## Utility card value per play
 
-- Scrap Shepherd's Flocking is played when a lamb or an ally stands in a live telegraph.
-- Played often, no damage: Spore Bloom (150 plays) and Let It In (214 plays, 7 damage) on the Half-Drowned; Change Ringing and Early Bell on the Bellringer (525 and 604 plays); Banked Coals and Keen Eye on the Stoker. Brace, Simmer, Aged Rind, Adjust the Odds and Policy are support cards.
+50 solo fights per class, seed 61, from `tools/balance/card_credit.py`.
+
+| Card | Value per play | Status |
+|---|---|---|
+| Spore Bloom | 2.47 damage | useful |
+| Let It In | 2.25 heal | useful |
+| Early Bell | Bell pulled forward on 86% of plays, 1.32 s per play | useful |
+| Flocking | 2.73 Bump damage avoided | useful |
+| Banked Coals | 0.85 damage prevented | being reworked |
+| Keen Eye | +0.60 damage | useful |
+| Change Ringing | 7.82 s cooldown refunded | useful |
 
 ## Open issues
 
-1. **Half-Drowned and Scrap Shepherd at Fathom 1** (100-fight reruns: 40% and 15%). They lose to ordinary hits (Citizen swing, Lamprey lunge, Choir dirge, about 20 HP per fight) while dealing 0.65-0.85 DPS. Max HP alone barely helps (Scrap Shepherd 18 to 24: 23%; Half-Drowned at 30 max HP: 50%). Tin Lamb damage 1 to 2 gives Scrap Shepherd 20%, and with 24 HP 27%; Half-Drowned at 30 max HP with Let It In on a 6 s cooldown: 59%. Both classes need more damage.
-2. **Dread does not punish card spam yet.** Fathom 1 solo, `asap` vs `batch`: Stoker 90% vs 93%, Lockkeeper 22% vs 31%, Kitchen Witch 99% vs 99%; Staggers are 0-0.9 per fight and HP lost is within 2. The rules expect the asap bot to lose most Fathom 1 fights.
+1. **Above the 80% ceiling at Fathom 1:** Bellringer, Kitchen Witch, Lockkeeper, Stoker and Half-Drowned at 100%, Affineur 94%, Scrap Shepherd and Underwriter 90%.
+2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
+3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
+4. **Cards/s** is far below 0.7-0.9 for every class.
+5. **Solo F0 Affineur timeouts:** 4 of 50.
 
 ## Dice bags
 

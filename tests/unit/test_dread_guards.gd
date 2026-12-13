@@ -124,11 +124,18 @@ func test_a_hero_is_targeted_by_one_dread_intent_at_a_time() -> void:
 	assert_eq(b.dread_on(u).size(), 1)
 
 
-func test_dredger_alternates_rake_and_undertow() -> void:
+func test_dredger_dredges_then_starts_another_routine() -> void:
 	var dredger: EnemyData = load("res://data/enemies/dredger.tres") as EnemyData
 	assert_eq(dredger.guard(GuardData.Kind.BARNACLE).shell, 4)
+	assert_eq(dredger.routines.size(), 3)
+	assert_eq(dredger.routines[0].id, &"dredger_dredge")
 	var b: Battle = BF.make([BF.hero_class()])
-	var m: Unit = b.spawn_monster(dredger, Vector2i(2, 0))
+	var u: Unit = b.heroes()[0]
+	b.board.place(u, Vector2i(3, 0))
+	var m: Unit = b.spawn_monster(dredger, Vector2i(0, 0))
+	m.move = 0
+	m.routine = dredger.routines[0]
+	m.routine_step = 0
 	assert_eq(m.shell, 4)
 	BF.advance_to(b, 241)
 	var ids: Array[StringName] = []
@@ -139,7 +146,8 @@ func test_dredger_alternates_rake_and_undertow() -> void:
 	ids.clear()
 	for e: BattleEvent in BF.events_of(b, T.TELEGRAPH_STARTED):
 		ids.append(e.key)
-	assert_eq(ids[2], &"dredger_rake", "after Undertow resolves, Rake again")
+	var openers: Array[StringName] = [&"dredger_rake", &"dredger_undertow", &"dredger_scoop"]
+	assert_true(openers.has(ids[2]), "the next Bell starts another routine")
 
 
 func test_leviathan_surge_from_fathom_one() -> void:

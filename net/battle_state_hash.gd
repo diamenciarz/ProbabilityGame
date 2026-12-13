@@ -250,8 +250,14 @@ static func _private(lines: PackedStringArray, battle: Battle) -> void:
 
 
 static func _events(lines: PackedStringArray, battle: Battle) -> void:
-	lines.append("events %d" % battle.events.size())
+	var logged: Array[BattleEvent] = []
 	for e: BattleEvent in battle.events:
+		# The +1 pop is presentation. Peers still play the same card.
+		if e.type == BattleEvent.Type.ANSWER_TRIGGERED:
+			continue
+		logged.append(e)
+	lines.append("events %d" % logged.size())
+	for e: BattleEvent in logged:
 		var hexes: PackedStringArray = PackedStringArray()
 		for h: Vector2i in e.hexes:
 			hexes.append(_hex(h))

@@ -206,7 +206,17 @@ class PlayContext:
 	var hexes: Array[Vector2i] = []
 	var lunge_to: Vector2i = Vector2i.ZERO
 	var lunge: bool = false
+	## +1 (or `answer_main_bonus`) on the card's first main effect when the
+	## play hits, moves or shields a hex inside a live enemy telegraph.
+	var answer_bonus: int = 0
+	## EffectData.Kind of that effect, or -1 when the bonus is off.
+	var answer_kind: int = -1
+	## One hex inside a live enemy telegraph that this play hits, moves or shields.
+	var answer_hex: Vector2i = Vector2i.ZERO
 	var error: String = ""
+
+	func main_bonus(kind: int) -> int:
+		return answer_bonus if answer_kind == kind else 0
 
 func _init(p_setup: BattleSetup) -> void:
 	_effects = BattleEffects.new(self)
@@ -397,6 +407,11 @@ func give_face(u: Unit, kind: Face.Kind, pips: int = 0, element: StringName = &"
 ## accepted. Same checks as the command handlers, in the same order.
 func check_command(cmd: BattleCommand) -> String:
 	return _queries.check_command(cmd)
+
+## True when `card` could hit, move or shield a hex inside a live enemy
+## telegraph, so the hand can glow it. Reads state only.
+func answer_eligible(u: Unit, card: CardData) -> bool:
+	return _cards.answer_eligible(u, card)
 
 ## The hero's Move as it stands now: the class Move from its MoveData, or the
 ## rules' Step for a class without one. With `face_uid`, the Move paid by

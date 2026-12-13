@@ -160,10 +160,17 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	out.append_array(cards)
 	if not played and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
 		if own_move != null:
-			if not _any_in_reach(b, u, _want_distance(h)):
-				var stalled: bool = mode != "asap" and t - _progress_tick > stall_ticks
+			var stalled: bool = mode != "asap" and t - _progress_tick > stall_ticks
+			# Hold the wanted range while cards are landing. After 4 Bells
+			# with no kill, step closer anyway: a Riposte at that range is
+			# not a card target, and a ride that does not close still has
+			# to be taken or the hero stands until the fight times out.
+			if stalled or not _any_in_reach(b, u, _want_distance(h)):
 				var no_danger: Dictionary[Vector2i, int] = {}
-				var glide: Vector2i = _move_dest(b, u, no_danger if stalled else danger, false)
+				var prefer: int = 1 if stalled else -1
+				var glide: Vector2i = _move_dest(b, u, no_danger if stalled else danger, false, -1, prefer)
+				if glide == u.hex and stalled and _nearest_distance(u.hex, b.monsters()) > 1:
+					glide = _move_dest(b, u, no_danger, true, -1, prefer)
 				if glide != u.hex:
 					out.append(BattleCommand.move(t, u.id, glide))
 			return
@@ -283,14 +290,14 @@ func _safe_neighbor(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Ve
 ## danger, as close as possible to the class's wanted distance from the
 ## nearest monster. `escape` accepts any safe hex; otherwise the hex must
 ## bring the hero closer. `face_uid` is a Motion face paying for it.
-func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: bool, face_uid: int = -1) -> Vector2i:
+func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: bool, face_uid: int = -1, prefer: int = -1) -> Vector2i:
 	var foes: Array[Unit] = b.monsters()
 	if foes.is_empty():
 		return u.hex
 	var opt: MoveOption = b.move_option(u, face_uid)
 	if not opt.reason.is_empty() and opt.reason != "cooldown":
 		return u.hex
-	var want: int = _want_distance(u.hero)
+	var want: int = prefer if prefer >= 0 else _want_distance(u.hero)
 	var best: Vector2i = u.hex
 	var best_score: int = 1000000 if escape else absi(_nearest_distance(u.hex, foes) - want)
 	for h: Vector2i in opt.destinations:
@@ -452,7 +459,7 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	## Drawback cards held back by rule 5; they still join a Volley.
 	var held: Array[CardData] = []
 	# Paced play (core rules 6.4): while standing in a Dread area that the
-	# hero's Move can still leave before it lands, play nothing (a card
+	# hero's Move can still leave before it lands, play no card (any card
 	# would grip the hero); move out first.
 	var hush: bool = mode != "asap" and _can_leave_dread(b, u)
 	if hush:
@@ -465,7 +472,7 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	for card: CardData in hand.playable():
 		if not b.can_play(u, card):
 			continue
-		if hush and BattleIntents.strikes(card):
+		if hush:
 			continue
 		if card.group == CardData.Group.RITES:
 			if _rite_running(u, card):
@@ -527,11 +534,7 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 			best_kept_score = plan[0]
 			best_kept = plan[1]
 	if hush:
-		# Only non-strikes are left in `ready`: play the best of them.
-		var calm: Array[BattleCommand] = []
-		if best_kept != null:
-			calm.append(best_kept)
-		return calm
+		return []
 	if best != null:
 		return [best]
 	if mode == "keep1":
@@ -799,6 +802,8 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 			if best_dir >= 0:
 				return [dmg * 10 * best_hits.size(), BattleCommand.play(t, u.id, card.id, -1, Vector2i.ZERO, best_dir), best_hits]
 		CardData.Target.EMPTY_HEX:
+			if _summon_capped(b, u, card):
+				return []
 			if foes.is_empty() or _nearest_distance(u.hex, foes) > 3:
 				return []
 			var best_hex: Vector2i = u.hex
@@ -857,6 +862,18 @@ func _party_in_telegraph(b: Battle, u: Unit) -> bool:
 	return false
 
 
+## True when another copy of this card's summon would be rejected for the cap.
+## A rejected play still counts as the bot's action, so the hero never moves.
+func _summon_capped(b: Battle, u: Unit, card: CardData) -> bool:
+	if card.summon == null:
+		return false
+	var alive: int = 0
+	for v: Unit in b.units:
+		if v.alive and v.owner_id == u.id and v.summon == card.summon:
+			alive += 1
+	return alive >= card.summon.cap
+
+
 func _own_summons(b: Battle, u: Unit, lamps: bool) -> Array[Unit]:
 	var out: Array[Unit] = []
 	for v: Unit in b.units:
@@ -880,6 +897,8 @@ func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
 			return [8 if threatened else 3, BattleCommand.play(t, u.id, card.id, u.id), none]
 		return []
 	if card.summon != null:
+		if _summon_capped(b, u, card):
+			return []
 		# Lamps: the free street hex in range beside the most monsters.
 		var best_hex: Vector2i = u.hex
 		var best_n: int = 0

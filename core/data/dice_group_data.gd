@@ -6,6 +6,9 @@ extends Resource
 @export var id: StringName = &""
 @export var display_name: String = ""
 @export var dice: Array[DiceData] = []
+## The same group in symbol dice (dice rules 2), in the order of `dice`. Cooldown
+## and bag rules are shared. Empty for a group with no symbol version.
+@export var symbol_dice: Array[DiceData] = []
 ## Element each die is attuned to, parallel to `dice`. Empty for dice
 ## without Essence faces.
 @export var attunements: Array[StringName] = []

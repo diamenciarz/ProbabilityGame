@@ -4,11 +4,14 @@
 [ext_resource type="Resource" path="res://data/dice/moon_d12.tres" id="2_qj5qa"]
 [ext_resource type="Resource" path="res://data/dice/brass_d6.tres" id="3_3wi3l"]
 [ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_57ks6"]
+[ext_resource type="Resource" path="res://data/dice/moon.tres" id="sym_moon"]
+[ext_resource type="Resource" path="res://data/dice/brass.tres" id="sym_brass"]
 
 [resource]
 script = ExtResource("4_57ks6")
 id = &"seal"
 display_name = "Seal"
 dice = Array[ExtResource("1_8fxgd")]([ExtResource("2_qj5qa"), ExtResource("2_qj5qa"), ExtResource("3_3wi3l")])
+symbol_dice = Array[ExtResource("1_8fxgd")]([ExtResource("sym_moon"), ExtResource("sym_moon"), ExtResource("sym_brass")])
 attunements = Array[StringName]([&"ink", &"ink", &"brine"])
 cooldown_seconds = 5.0

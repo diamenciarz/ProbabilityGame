@@ -12,7 +12,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | --- | --- | --- |
 | `data/rules/` | `RulesData` | `core_rules.tres`, the starting numbers from core rules section 16. |
 | `data/symbols/` | `SymbolData` | The 9 face symbols, one file each, with their socket, basic use, card rule numbers and price. |
-| `data/dice/` | `DiceData` | Die types, every one a d6, including `plain`, the balance baseline. |
+| `data/dice/` | `DiceData` | Die types: the pip dice the engine rolls, and the twelve symbol dice, every one a d6, including `plain`, the balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
 | `data/bags/` | `BagData` | Bags: the starter bag and every other bag a cleared Night can award into the campaign's pool. |
 | `data/cards/` | `CardData` | Cards. |
@@ -42,7 +42,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 
 - **Time**: `tick_rate` (30), `bell_seconds` (5.0), `half_bell_seconds`, intent delays in Bells (`standard_delay_bells`, `slow_delay_bells`, `snap_every_bells`), `step_cooldown_seconds` and `step_distance` (the step of a class with no Move of its own), `bot_aim_seconds`.
 - **Game speed** ([game speed](design/game-speed.md)): `game_speed_steps` (100, 85, 72, 61, 52, 44, 38, 32, 27, 23, 20), `speed_vote_cooldown_seconds` (60), `speed_vote_seconds` (10), `speed_notice_seconds` (2). All real seconds.
-- **Dice and Tray**: `auto_roll_dice` (true: dice groups and bags roll themselves when ready), `tray_size`, `face_lifetime_seconds`, `socket_ward`, `blank_reroll_seconds` (0.5, the tumble of a waiting Blank), `jackpot_resets_per_bell` (1), `bright_count_min` (2, the count of one common symbol that makes a face bright) and `symbols` (the `SymbolData` list; every per-symbol number lives there, below).
+- **Dice and Tray**: `auto_roll_dice` (true: dice groups and bags roll themselves when ready), `tray_size`, `face_lifetime_seconds`, `socket_ward`, `bright_count_min` (2, the count of one common symbol that makes a symbol face bright) and `symbols` (the `SymbolData` list; every per-symbol number lives there, below). The fight engine does not read `bright_count_min` or `symbols` yet; only the data checks and `DiceData.is_bright` do.
 - **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent. An Answer emits `ANSWER_TRIGGERED` once, with the hero, the card and one hex of the answered intent; `answer_eligible(hero, card)` is the read-only query the hand uses to glow a card that would be an Answer while a telegraph is showing. The fight emits `TELEGRAPH_ANSWERED` once, the first time a telegraph becomes answered (the answering hero and that telegraph). Neither event is in the state hash. The sim bot's play policies: `bot_batch_cards` and `bot_batch_telegraph_seconds` (batch), `bot_keep_ready` and `bot_keep_extra_from_hand` (keep1); `max_bags` (4), the most bags a hero carries.
 - **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`.
 - **Fuse** (core rules 5.9, 16.10): `fuse_min_seconds` (1.5), `fuse_min_seconds_ally_risk` (2.5), `fuse_max_seconds` (6.0), `fuse_max_live_per_hero` (2), `fuse_socket_close_seconds` (1.0), `fuse_gutter_cooldown_percent` (50), `backfire_seconds` (3.0), `beat_seconds` (1.0), and `fuse_counts_for_attention_cap` (true: another hero's Fuse that would damage, push, pull or swap a hero counts as a telegraph on them).
@@ -62,13 +62,13 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 
 ## SymbolData
 
-`core/data/symbol_data.gd`, stored in `data/symbols/<id>.tres`. One file per symbol is the single table of what a face symbol does; `RulesData.symbols` lists them and `RulesData.symbol(id)` finds one. Rules text in [dice section 1.1](rules/dice.md#11-symbols).
+`core/data/symbol_data.gd`, stored in `data/symbols/<id>.tres`. One file per symbol is the single table of what a face symbol does; `RulesData.symbols` lists them and `RulesData.symbol(id)` finds one. Rules text in [dice section 1.1](rules/dice.md#11-symbols). `SymbolData.find(id)` loads one by id and caches it; `price_of(id)` gives its price. No card or socket reads a symbol yet, and the fight engine still rolls pip dice (below).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id`, `display_name` | `StringName`, `String` | Id used in `DiceData.faces`, and the name shown. |
+| `id`, `display_name` | `StringName`, `String` | Id used in `DiceData.symbol_faces`, and the name shown. |
 | `kind` | `Kind` | `COMMON`, `RARE` or `BLANK`. |
-| `socket` | `SocketData.Kind` | The socket it fills: `FORCE`, `MOTION`, `WARD`, `SPRING`, or `RARE` (the rare slot). `BLANK` fills none. |
+| `socket` | `SymbolData.Fills` | The socket it fills: `FORCE` (0), `MOTION` (1), `WARD` (2), `SPRING` (3) or `RARE` (5, the rare slot). `NONE` (-1) for Blank. The numbers are the socket kinds of [dice section 1.2](rules/dice.md#12-adding-faces-to-a-card). |
 | `basic_use` | `BasicUse` | `CHARGE`, `STEP`, `COVER`, `WIND`, `HAUL`, `SPARK`, `STAND_IN`, `PICK` or `NONE`. |
 | `basic_amount` | `float` | Per count of the symbol: Charge +1 main number, Cover 2 Ward, Wind 1.0 s, Haul 1 hex, Spark 1 damage, Stand-in 3 Ward. 0 for Step and Pick. |
 | `basic_cap` | `int` | Most a basic use can bank: Charge 3. 0 means no cap. |
@@ -92,18 +92,20 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 
 ## DiceData
 
-`core/data/dice_data.gd`, stored in `data/dice/`. Every die is a d6: exactly six faces, each equally likely.
+`core/data/dice_data.gd`, stored in `data/dice/`. A die has one of two face tables. The fight engine rolls only the pip table; the symbol table is the data of [dice](rules/dice.md) and is checked by tests but not rolled in a fight yet.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id`, `display_name` | | Id and themed name. |
-| `faces` | `Array[Dictionary]` | Exactly 6 entries, in face order. Each maps symbol ids to counts, written in [dice](rules/dice.md#3-tuned-dice) as `force x2` or `force x1, fork x1` and stored as `{"force": 2}` or `{"force": 1, "fork": 1}`. A Blank is `{"blank": 1}`. Symbol ids are `force`, `motion`, `ward`, `spring`, `hook`, `fork`, `poppet`, `key` and `blank` ([dice section 1.1](rules/dice.md#11-symbols)). A face has at most one rare symbol, always with a common one. |
+| `faces` | `PackedStringArray` | Pip dice: one token per face, in face order (`"1"` to `"6"` Pips, `"X"` Essence, `motion`, `ward`, `star`, `blank`, `crack`). Empty on a symbol die. |
+| `face_weights` | `PackedInt32Array` | Pip dice: a whole weight per face; empty means every face weighs 1. |
+| `symbol_faces` | `Array[Dictionary]` | Symbol dice: exactly 6 entries, in face order, every face equally likely. Each maps symbol ids to counts, written in [dice](rules/dice.md#2-die-types) as `force x2` or `force x1, fork x1` and stored as `{"force": 2}` or `{"force": 1, "fork": 1}`. A Blank is `{"blank": 1}`. Symbol ids are `force`, `motion`, `ward`, `spring`, `hook`, `fork`, `poppet`, `key` and `blank` ([dice section 1.1](rules/dice.md#11-symbols)). A face has at most one rare symbol, always with a common one. Empty on a pip die. |
 | `material` | `StringName` | Body material for art and sound (`iron`, `brass`, `copper`, `bone`, `moonstone`, `coin`). |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). A die's worth is computed from `faces`, not stored ([dice](rules/dice.md#31-value-model)).
+`roll_index(rng)` draws a pip face; `roll_symbol_index(rng)` draws a symbol face from 0 to 5 with the simulation RNG, with no weights. `is_symbol_die()` tells the two apart. `is_bright(index, rules)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). `symbol_problems(rules)` lists every rule a symbol die breaks: not six faces, an unknown symbol or a count below 1, a Blank with other symbols, a rare symbol alone or two on one face, more than one rare face, more than 4 Blanks, pip faces on the same die. A die's worth is computed from `symbol_faces`, not stored ([dice](rules/dice.md#31-value-model)).
 
-Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`, `clockwork`, and the rare dice `grapnel`, `fork`, `poppet` and `lockpick`; their faces are in [dice section 3](rules/dice.md#3-tuned-dice). `plain` (`data/dice/plain.tres`: `force x1` three times, `force x2` twice, `force x3` once) is the balance baseline and is not in any class loadout.
+Symbol dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`, `clockwork`, and the rare dice `grapnel`, `fork`, `poppet` and `lockpick`; their faces are in [dice section 2](rules/dice.md#2-die-types). `plain` (`data/dice/plain.tres`: `force x1` three times, `force x2` twice, `force x3` once) is the balance baseline and is not in any class loadout. The pip dice the engine rolls are `plain_d6`, `cog_d4`, `brass_d6`, `copper_d8`, `witchbone_d10`, `moon_d12` and `bent_coin_d2`.
 
 ## DiceGroupData
 
@@ -111,10 +113,11 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `dice` | `Array[DiceData]` | Dice rolled together. |
+| `dice` | `Array[DiceData]` | Pip dice rolled together. This is what a fight rolls. |
+| `symbol_dice` | `Array[DiceData]` | The same group in symbol dice, in the order of `dice` ([core rules 16.2](rules/core-rules.md#162-dice)). Empty for a group with no symbol version (a campaign bag, `BagData.to_group()`). |
+| `attunements` | `Array[StringName]` | Element each pip die is attuned to, parallel to `dice`. |
 | `cooldown_seconds` | `float` | Group cooldown after a roll. Dice groups keep their own timers; cards do not share them. |
 | `own_cooldown` | `bool` | True for a pool bag (`BagData.to_group()` sets it): the bag reloads after `cooldown_seconds`. False for a class's own Satchel group, which reloads by `RulesData.bag_reload_seconds` and `bag_reload_multipliers`. `reload_seconds(rules)` gives the one that applies. |
-| `colour`, `pattern` | `StringName` | The class group's default look ([art guide 24](art-audio-guide.md#24-dice-bags)). |
 
 ## BagData
 

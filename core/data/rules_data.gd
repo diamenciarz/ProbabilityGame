@@ -51,6 +51,10 @@ extends Resource
 @export var star_pips: int = 4
 @export var ward_tap: int = 2
 @export var socket_ward: int = 2
+## A count of this many of one common symbol makes a symbol face bright (dice rules 1.3).
+@export var bright_count_min: int = 2
+## Every face symbol (data/symbols); per-symbol numbers live there.
+@export var symbols: Array[SymbolData] = []
 @export var backlash_damage: int = 1
 @export var backlash_cooldown_seconds: float = 1.0
 @export var doubles_min_pips: int = 3
@@ -254,3 +258,11 @@ func card_cooldown_percent(bag_count: int, hero_percent: int) -> int:
 ## Damage a sink card deals. Half values round away from zero.
 func sink_pay(face_sum: int) -> int:
 	return roundi(sink_base + sink_per_face_value * float(face_sum))
+
+
+## The symbol with this id from `symbols`, else from data/symbols. Null if unknown.
+func symbol(symbol_id: StringName) -> SymbolData:
+	for s: SymbolData in symbols:
+		if s.id == symbol_id:
+			return s
+	return SymbolData.find(symbol_id)

@@ -37,6 +37,10 @@ func check_command(cmd: BattleCommand) -> String:
 			return _check_roll(u, cmd)
 		BattleCommand.Type.PLAY_CARD:
 			return _check_play(u, cmd)
+		BattleCommand.Type.SOCKET_FACE:
+			return battle._cards.socket_pick(u, cmd.slot, cmd.group).reason
+		BattleCommand.Type.UNSOCKET:
+			return "" if u.hero.socketed_count() > 0 else "nothing socketed"
 		BattleCommand.Type.STEP:
 			if u.hero.class_data.move != null:
 				return "class has its own Move"
@@ -94,7 +98,7 @@ func _check_play(u: Unit, cmd: BattleCommand) -> String:
 		return "slot holds another card"
 	if card.gauge_min > 0 and h.gauge < card.gauge_min:
 		return "gauge"
-	var fills: Array[Face] = battle._cards._fill_sockets(u, card, cmd.face_uids)
+	var fills: Array[Face] = battle._cards._play_fills(u, slot, card, cmd.face_uids)
 	var ctx: Battle.PlayContext = Battle.PlayContext.new()
 	for i: int in card.sockets.size():
 		if fills[i] == null:

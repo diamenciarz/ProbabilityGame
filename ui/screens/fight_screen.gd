@@ -61,6 +61,8 @@ var _fitted_size: Vector2 = Vector2.ZERO
 ## False until the pointer moves inside the window, so a fight does not
 ## edge-pan from a stale (0, 0) mouse position.
 var _pointer_inside: bool = false
+## A socket command went out for the selected card, so Esc must send the faces back.
+var _socket_sent: bool = false
 
 
 func build() -> void:
@@ -258,11 +260,11 @@ func _input(event: InputEvent) -> void:
 	var bags: Array[StringName] = session.hero().hero.bag_ids()
 	for i: int in mini(bags.size(), UiInput.DICE_HOTKEY_COUNT):
 		if event.is_action_pressed(UiInput.dice_action(i)):
-			press_roll(bags[i])
+			press_dice_key(bags[i])
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed(UiInput.CLASS_DICE_ACTION):
-		press_roll(ClassData.CLASS_DICE_GROUP)
+		press_dice_key(ClassData.CLASS_DICE_GROUP)
 		get_viewport().set_input_as_handled()
 		return
 	for i: int in hud.slots.size():
@@ -291,6 +293,8 @@ func press_slot(slot: int) -> void:
 	if t.card == null:
 		_explain(t.reason if t.reason != "no such card" else "empty slot")
 		return
+	if mode == Mode.CARD and selected_slot != slot:
+		_return_faces()
 	if not t.reason.is_empty():
 		_explain(t.reason, t.card)
 		return
@@ -319,6 +323,51 @@ func press_roll(group: StringName) -> void:
 	_send(BattleCommand.roll(session.battle.tick, session.hero_id, group))
 
 
+## A dice key (Space, Q to R). With a card selected it adds that group's
+## best-fitting face to the card's first open socket that reads it
+## (core rules 5.5); the host decides, so a refusal changes nothing. With no
+## card selected it keeps its old meaning.
+func press_dice_key(group: StringName) -> void:
+	if mode != Mode.CARD:
+		press_roll(group)
+		return
+	var h: HeroState = session.hero().hero
+	var dg: DiceGroupData = h.dice_group_data(group)
+	var cmd: BattleCommand = BattleCommand.socket_face(session.battle.tick, session.hero_id, selected_slot, group)
+	var why: String = session.send(cmd)
+	if not why.is_empty():
+		_explain_socket(why, dg.display_name if dg != null else String(group), session.hero().hero.hand.slots[selected_slot])
+		return
+	_socket_sent = true
+	var pick: BattleCards.SocketPick = session.battle.socket_pick(session.hero(), selected_slot, group)
+	var card: CardData = h.hand.slots[selected_slot]
+	hud.say("%s: %s goes in %s." % [card.display_name, pick.face.label(), _socket_name(card.sockets[pick.index])], 2.0)
+
+
+## Sends the selected card's socketed faces back to the Tray.
+func _return_faces() -> void:
+	var h: HeroState = session.hero().hero
+	if h.socket_slot >= 0 or _socket_sent:
+		session.send(BattleCommand.unsocket(session.battle.tick, session.hero_id))
+	_socket_sent = false
+
+
+func _explain_socket(reason: String, group_name: String, card: CardData) -> void:
+	var text: String = reason.capitalize()
+	match reason:
+		"group cooling":
+			text = "%s has no face to add: it is rolling or reloading." % group_name
+		"sockets full":
+			text = "%s: every socket is full." % card.display_name
+		"no socket fits":
+			text = "No socket on %s reads that face." % card.display_name
+		"no sockets":
+			text = "%s has no sockets." % card.display_name
+		"cooldown":
+			text = "%s is not ready yet." % card.display_name
+	hud.say(text, 2.5)
+
+
 ## A click on a Tray face: Motion moves, Ward and Star tap for Ward;
 ## `alt` (right-click) on a Star moves with it instead.
 func press_face(uid: int, alt: bool) -> void:
@@ -339,6 +388,7 @@ func click_hex(h: Vector2i) -> void:
 		Mode.CARD:
 			var card: CardData = u.hero.hand.slots[selected_slot]
 			if _send(b.play_command(u, selected_slot, h), card):
+				_socket_sent = false
 				_set_mode(Mode.IDLE)
 		Mode.MOVE:
 			if _send(b.move_command(u, h, move_face)):
@@ -349,7 +399,10 @@ func click_hex(h: Vector2i) -> void:
 				hud.say(_describe(v), 3.0)
 
 
+## Esc and right-click: drops the selection and sends any socketed faces back
+## to the Tray untouched (core rules 5.5).
 func cancel() -> void:
+	_return_faces()
 	_set_mode(Mode.IDLE)
 
 
@@ -357,6 +410,7 @@ func _set_mode(m: Mode) -> void:
 	mode = m
 	if m != Mode.CARD:
 		selected_slot = -1
+		_socket_sent = false
 	if m != Mode.MOVE:
 		move_face = -1
 	match m:

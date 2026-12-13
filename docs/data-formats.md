@@ -28,6 +28,11 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
 | `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
+| `data/ui/` | `TableUiConfig` | `table_hud.tres`: presentation numbers for the table HUD. The simulation does not read them. |
+
+## TableUiConfig
+
+`ui/fight/table_ui_config.gd`, stored as `data/ui/table_hud.tres`. Presentation only. `tumble_seconds` (0.5) is how long a dice tray tumbles before it shows the faces the simulation already rolled. See [the table HUD](design/ui-table.md).
 
 ## RulesData
 

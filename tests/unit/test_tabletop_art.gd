@@ -47,6 +47,7 @@ func test_every_face_of_every_die_has_landed_art() -> void:
 	for res: Resource in dice:
 		cats[_category(res as DiceData)] = true
 	assert_eq(cats.size(), AssetLookup.DICE_MATERIAL.size(), "every category has a die type")
+	assert_eq(cats.size(), AssetLookup.DICE_MATERIAL.size(), "one material per die category (several dice may share one, e.g. Brass and Plain d6)")
 	for res: Resource in dice:
 		var die: DiceData = res as DiceData
 		var cat: String = _category(die)

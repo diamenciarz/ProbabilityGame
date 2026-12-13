@@ -23,19 +23,16 @@ enum Kind {
 	ROTATE_INTENTS,    ## Rotate the target's aimed intents by `amount` steps (0 = choose, up to `max_rotation` steps either way).
 	ADJACENT_MONSTERS_STATUS, ## Apply `status` to every monster adjacent to the target.
 	TERRAIN,           ## Lay terrain `status` (terrain id) for `amount` Bells, radius `radius`.
-	ADD_STARS,         ## Actor gains `amount` Star faces.
 	HASTEN,            ## Cut the target's `group` cooldown by `amount` tenths of a second ("hand" = every hand slot).
-	REROLL_FACE,       ## Reroll `amount` faces in the target hero's Tray.
-	FLIP_FACE,         ## Flip `amount` faces; each Crack flipped deals `value` damage to a monster within `radius`.
-	SET_FACE,          ## Set `amount` faces to Pips `value`.
-	ATTUNE_FACE,       ## Change `amount` Essence faces to `element`.
+	FLIP_FACE,         ## Flip `amount` faces in the target hero's Tray (core rules 5.7).
+	SET_FACE,          ## Set `amount` faces to the best other face of their die, never a Blank.
 	GIFT_FACE,         ## Move `amount` faces from the actor's Tray to the target hero's.
-	ADD_DIE,           ## Add `die` (attuned to `element`) to `group`'s next roll.
-	LOAD_DIE,          ## `group`'s next roll rolls its first die twice, keeps the better.
+	ADD_DIE,           ## Add `die` to `group`'s next roll.
+	LOAD_DIE,          ## `group`'s next roll rolls its first die twice, keeps the face with more symbols.
 	STEP_TO_TARGET,    ## Actor moves up to `amount` hexes to end adjacent to the target.
 	BUTTER,            ## The actor lays butter on the target's hex (core rules 8.1).
 	EARLY_BELL,        ## The next Bell rings `amount` tenths of a second sooner (not sooner than `value` tenths, default 5, from now) and is a Loud Bell.
-	DOUBLE_OR_NOTHING, ## Coin toss on the target hero's Pips faces (Double or Nothing); `radius` for the payout, `value` = Recoil on tails.
+	DOUBLE_OR_NOTHING, ## Coin toss on the Force of the target hero's faces (Double or Nothing); `radius` for the payout, `value` = Recoil on tails.
 	FLOOD,             ## Up to `amount` connected street hexes beside a canal, from the target hex, become canal for the card's Bells.
 	GAUGE_ADD,         ## The target's gauge rises by `amount`.
 	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
@@ -45,10 +42,9 @@ enum Kind {
 
 @export var kind: Kind = Kind.DAMAGE
 @export var amount: int = 0
-## Secondary number: Pips value for SET_FACE, damage per Crack for FLIP_FACE,
-## damage each summon Bump deals to an enemy it runs into for MOVE_SUMMONS.
+## Secondary number: damage each summon Bump deals to an enemy it runs into for MOVE_SUMMONS.
 @export var value: int = 0
-## Radius for TERRAIN; range for FLIP_FACE's damage.
+## Radius for TERRAIN.
 @export var radius: int = 0
 @export var element: StringName = &""
 @export var status: StringName = &""
@@ -74,17 +70,13 @@ enum Kind {
 @export var max_rotation: int = 0
 ## ROTATE_INTENTS: the rotated intent deals this much extra damage to each monster it hits.
 @export var bonus_vs_monsters: int = 0
-## ROTATE_INTENTS: Stars the card's player gains if the rotated intent hits a monster.
-@export var reward_stars: int = 0
-## FLIP_FACE: Backlash HP the caster takes for each Crack flipped. 0 = none.
-@export var backlash: int = 0
-## FLIP_FACE: most Backlash HP this effect deals its caster in one Bell. 0 = no cap.
-@export var backlash_cap_per_bell: int = 0
+## ROTATE_INTENTS: `force x2` faces the card's player gains if the rotated intent hits a monster.
+@export var reward_faces: int = 0
 ## The effect applies only within `beat_seconds` after a Bell, or on the Bell tick.
 @export var on_beat_only: bool = false
-## Extra damage per Star in the caster's Tray when the effect resolves. 0 adds nothing.
-@export var per_star_damage: int = 0
-## Cap on Stars that `per_star_damage` counts. 0 counts every Star.
-@export var max_stars: int = 0
+## Extra damage per bright face in the caster's Tray when the effect resolves. 0 adds nothing.
+@export var per_bright_damage: int = 0
+## Cap on bright faces that `per_bright_damage` counts. 0 counts every one.
+@export var max_bright: int = 0
 ## PUSH: keep the board direction from the play, including after the caster moves.
 @export var direction_from_play: bool = false

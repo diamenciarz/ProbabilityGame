@@ -107,7 +107,6 @@ func build() -> void:
 	add_child(hud)
 	hud.build(session.battle, session.hero(), app.codex)
 	hud.slot_pressed.connect(press_slot)
-	hud.roll_pressed.connect(press_roll)
 	hud.presentation_sfx.connect(play_sfx)
 	hud.move_pressed.connect(func() -> void: press_move())
 	hud.face_pressed.connect(press_face)
@@ -255,16 +254,6 @@ func _window_focused() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _accepts_input() or not event.is_pressed() or event.is_echo():
 		return
-	var bags: Array[StringName] = session.hero().hero.bag_ids()
-	for i: int in mini(bags.size(), UiInput.DICE_HOTKEY_COUNT):
-		if event.is_action_pressed(UiInput.dice_action(i)):
-			press_roll(bags[i])
-			get_viewport().set_input_as_handled()
-			return
-	if event.is_action_pressed(&"roll_class_dice"):
-		press_roll(ClassData.CLASS_DICE_GROUP)
-		get_viewport().set_input_as_handled()
-		return
 	for i: int in hud.slots.size():
 		if event.is_action_pressed(UiInput.hand_action(i)):
 			press_slot(i)
@@ -315,20 +304,16 @@ func press_move(face_uid: int = -1) -> void:
 	_set_mode(Mode.MOVE)
 
 
-func press_roll(group: StringName) -> void:
-	_send(BattleCommand.roll(session.battle.tick, session.hero_id, group))
-
-
-## A click on a Tray face: Motion moves, Ward and Star tap for Ward;
-## `alt` (right-click) on a Star moves with it instead.
+## A click on a Tray face takes its basic use (dice rules 1.1): a Motion face
+## starts aiming a Step; `alt` (right-click) winds the Move with a Spring face.
 func press_face(uid: int, alt: bool) -> void:
 	var f: Face = session.hero().hero.find_face(uid)
 	if f == null:
 		return
-	if f.kind == Face.Kind.MOTION or (f.kind == Face.Kind.STAR and alt):
+	if f.has(Face.MOTION):
 		press_move(uid)
 		return
-	_send(BattleCommand.tap(session.battle.tick, session.hero_id, uid, Vector2i.ZERO, Face.Kind.WARD))
+	_send(BattleCommand.tap(session.battle.tick, session.hero_id, uid, Vector2i.ZERO, alt and f.has(Face.SPRING)))
 
 
 ## A click on the board while aiming.
@@ -493,18 +478,18 @@ func _explain(reason: String, card: CardData = null) -> void:
 
 func _socket_name(s: SocketData) -> String:
 	match s.kind:
-		SocketData.Kind.PIPS:
-			return "Pips" + (" %d+" % s.min_pips if s.min_pips > 0 else "")
-		SocketData.Kind.ESSENCE:
-			return (String(s.element).capitalize() + " Essence") if s.element != &"" else "Essence"
+		SocketData.Kind.FORCE:
+			return "Force" + (" %d+" % s.min_force if s.min_force > 0 else "")
 		SocketData.Kind.MOTION:
 			return "Motion"
 		SocketData.Kind.WARD:
 			return "Ward"
-		SocketData.Kind.STAR:
-			return "Star"
-		SocketData.Kind.CRACK:
-			return "Crack"
+		SocketData.Kind.SPRING:
+			return "Spring"
+		SocketData.Kind.ANY:
+			return "any"
+		SocketData.Kind.RARE:
+			return "rare"
 	return "matching"
 
 

@@ -411,7 +411,7 @@ func _summon_death_face(dead: Unit) -> void:
 		return
 	var left: int = s.on_death_faces
 	while left > 0:
-		battle.give_face(owner, s.on_death_face)
+		battle.give_face(owner, {s.on_death_symbol: 1})
 		left -= 1
 
 
@@ -625,6 +625,19 @@ func _parry(hero_u: Unit, target: Unit, cause: StringName) -> void:
 	var lost: int = battle._deal_damage(target, hero_u, dmg, target.id, false, &"riposte")
 	if hero_u.hero != null:
 		hero_u.hero.guard_damage_taken += lost
+
+
+## A monster in Riposte or with a Barnacle shell left.
+func is_guarded(m: Unit) -> bool:
+	return m.riposte != null or m.shell > 0
+
+
+## Pick (the Skeleton Key): `m` drops its Riposte and its Barnacle shell.
+func pick_guards(m: Unit) -> void:
+	if m.riposte != null:
+		m.riposte = null
+		battle._emit(battle.T.RIPOSTE_ENDED, m.id, -1, 0, &"key")
+	_break_shell(m, &"key")
 
 
 ## A push, pull, Bump or skid collision breaks the whole Barnacle shell.

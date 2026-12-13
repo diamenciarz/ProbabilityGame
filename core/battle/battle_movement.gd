@@ -68,8 +68,10 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Ar
 						t.enrage += d.amount
 						battle._emit(battle.T.ENRAGED, u.id, t.id, d.amount)
 			DrawbackData.Kind.EXHAUST:
-				h.group(&"class_dice").exhausted.append(d.element)
-				battle._emit(battle.T.DIE_EXHAUSTED, u.id, -1, 0, d.element)
+				h.group(&"class_dice").exhausted.append(d.die_index)
+				var dg: DiceGroupData = h.class_data.class_dice
+				var die_id: StringName = dg.dice[d.die_index].id if dg != null and d.die_index < dg.dice.size() else &""
+				battle._emit(battle.T.DIE_EXHAUSTED, u.id, -1, d.die_index, die_id)
 			DrawbackData.Kind.CORRUPTION:
 				battle._gain_gauge(u, d.amount)
 
@@ -121,6 +123,12 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		p.error = "cannot move"
 		return p
 	p.fills = battle._cards._fill_socket_list(u, md.sockets, cmd.face_uids, paid_by, false)
+	# Step: the Motion face that makes the Move also fills its first empty [M] socket.
+	if paid_by != null and paid_by.has(Face.MOTION):
+		for i: int in md.sockets.size():
+			if p.fills[i] == null and md.sockets[i].kind == SocketData.Kind.MOTION:
+				p.fills[i] = paid_by
+				break
 	for i: int in md.sockets.size():
 		if p.fills[i] == null:
 			if md.sockets[i].required:
@@ -157,26 +165,20 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 			if not p.fills.has(f) and battle._movement._pays_move(f, md, false):
 				p.cost = f
 				break
-		if p.cost == null and md.cost_any_face:
-			for f: Face in h.tray:
-				if not p.fills.has(f) and f.kind == Face.Kind.STAR:
-					p.cost = f
-					break
 		if p.cost == null and md.fallback_drawbacks.is_empty():
 			p.error = "no face to pay"
 	return p
 
 func _has_face_cost(md: MoveData) -> bool:
-	return not md.cost_elements.is_empty() or md.cost_any_face
+	return md.cost_symbol != &"" or md.cost_any_face
 
-func _pays_move(f: Face, md: MoveData, chosen: bool) -> bool:
-	if f.kind == Face.Kind.STAR:
-		return chosen and md.cost_star and battle._movement._has_face_cost(md)
+## Whether `f` pays the Move's face cost. `_chosen` is kept for callers that pick a face.
+func _pays_move(f: Face, md: MoveData, _chosen: bool) -> bool:
+	if f == null or f.is_blank():
+		return false
 	if md.cost_any_face:
-		return f.kind != Face.Kind.BLANK
-	if f.kind == Face.Kind.ESSENCE:
-		return md.cost_elements.has(f.element)
-	return false
+		return true
+	return md.cost_symbol != &"" and f.has(md.cost_symbol)
 
 ## Extra reach from filled sockets ([M]).
 func _move_bonus(md: MoveData, fills: Array[Face]) -> int:
@@ -255,13 +257,13 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 			battle._effects._apply_socket(u, md.sockets[i], p.fills[i], ctx)
 	var c: Battle.MoveChoice = p.choice
 	var pays_own_cost: bool = paid_by == null
-	var toss: bool = md.verb == MoveData.Verb.LEAP and (p.cost == null or p.cost.kind != Face.Kind.STAR)
+	var toss: bool = md.verb == MoveData.Verb.LEAP and (p.cost == null or not p.cost.has(Face.MOTION))
 	# Commit.
 	for f: Face in p.fills:
 		if f != null:
 			battle._dice._spend_face(u, f)
 	battle._effects._gain_socket_ward(u, md.sockets, p.fills)
-	if p.cost != null:
+	if p.cost != null and not p.fills.has(p.cost):
 		battle._dice._spend_face(u, p.cost)
 	elif battle._movement._has_face_cost(md) or c.fallback:
 		battle._movement._apply_drawbacks(u, md.fallback_drawbacks, -1)

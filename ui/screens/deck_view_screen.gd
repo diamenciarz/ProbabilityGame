@@ -102,5 +102,5 @@ func _fill() -> void:
 			var odds: Dictionary = CodexIndex.die_odds(die)
 			var row: HBoxContainer = UiKit.hbox()
 			row.add_child(UiKit.codex_link(die.display_name, "die/" + die.id, app))
-			row.add_child(UiKit.label("[%s] · avg pips %s · Essence %d%% · Star %d%% · Crack %d%%" % [" ".join(die.faces), str(snappedf(odds["pips"], 0.01)), roundi(odds["essence"] * 100.0), roundi(odds["star"] * 100.0), roundi(odds["crack"] * 100.0)]))
+			row.add_child(UiKit.label("[%s] · avg Force %s · Blank %d%% · bright %d%%" % [CodexIndex.faces_text(die), str(snappedf(odds["force"], 0.01)), roundi(odds["blank"] * 100.0), roundi(odds["bright"] * 100.0)]))
 			_body.add_child(row)

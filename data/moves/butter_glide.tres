@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
-kind = 2
+kind = 1
 bonus_area = 2
 
 [sub_resource type="Resource" id="Resource_2"]
@@ -21,7 +21,7 @@ display_name = "Butter Glide"
 description = "Lay butter on 3 hexes in a line from an adjacent hex and glide to any of them. Costs a Milk or Cheese face (or a Star), else Jam 2. [M]: 5 hexes."
 range_hexes = 3
 cooldown_seconds = 3.0
-cost_elements = Array[StringName]([&"milk", &"cheese"])
+cost_symbol = &"ward"
 fallback_drawbacks = Array[ExtResource("2_x")]([SubResource("Resource_2")])
 lays_butter = true
 sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])

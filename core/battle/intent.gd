@@ -35,8 +35,8 @@ var redirected_by: int = -1
 var redirect_card: StringName = &""
 ## Extra damage to each monster hit, from an amending card.
 var bonus_vs_monsters: int = 0
-## Stars given to the redirecting hero if the intent hits a monster.
-var reward_stars: int = 0
+## `force x2` faces given to the redirecting hero if the intent hits a monster.
+var reward_faces: int = 0
 ## Declared by the canal itself (Leviathan Surge): no owner unit.
 var canal: bool = false
 ## Routine step that declared this intent. 0 when it is not part of a routine.

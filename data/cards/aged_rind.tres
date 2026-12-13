@@ -16,14 +16,16 @@ kind = 10
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"brine"
 effects = Array[ExtResource("1_x")]([SubResource("Resource_2")])
 
 [sub_resource type="Resource" id="Resource_drawback"]
 script = ExtResource("db_x")
 kind = 4
-element = &"cheese"
+die_index = 0
 
 [resource]
 script = ExtResource("3_x")

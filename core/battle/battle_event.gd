@@ -49,6 +49,9 @@ enum Type {
 	## Chilled from an unanswered telegraph. actor is the hero, amount is
 	## the duration in Bells, key is the status. Not part of the state hash.
 	CHILL_APPLIED,
+	## A Force face's basic use (Charge). actor is the hero, amount is the
+	## Charge now banked for the next card.
+	CHARGE,
 }
 
 var type: Type

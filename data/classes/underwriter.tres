@@ -14,16 +14,13 @@
 
 [resource]
 script = ExtResource("2_x")
+blank_interest = true
 id = &"underwriter"
 display_name = "Underwriter"
 max_hp = 18
 class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
 hand_size = 6
-crack_interest_self = 1
-crack_debt = true
-crack_debt_hp = false
-crack_debt_time = true
 keepsakes = Array[ExtResource("1_x")]([])
 deck = Array[ExtResource("1_x")]([ExtResource("5_x"), ExtResource("5_x"), ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("10_x")])
 move = ExtResource("90_move")

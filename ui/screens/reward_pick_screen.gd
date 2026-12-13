@@ -177,7 +177,7 @@ func _die_box(die: DiceData, heading: String, on_take: Callable) -> Control:
 	var box: VBoxContainer = UiKit.vbox(4)
 	var odds: Dictionary = CodexIndex.die_odds(die)
 	box.add_child(UiKit.label("%s: %s" % [heading, die.display_name]))
-	box.add_child(UiKit.dim("[%s]\navg pips %s\nEssence %d%% · Star %d%% · Crack %d%%" % [" ".join(die.faces), str(snappedf(odds["pips"], 0.01)), roundi(odds["essence"] * 100.0), roundi(odds["star"] * 100.0), roundi(odds["crack"] * 100.0)]))
+	box.add_child(UiKit.dim("[%s]\navg Force %s\nBlank %d%% · bright %d%%" % [CodexIndex.faces_text(die), str(snappedf(odds["force"], 0.01)), roundi(odds["blank"] * 100.0), roundi(odds["bright"] * 100.0)]))
 	if on_take.is_valid():
 		box.add_child(UiKit.button("Take die", on_take))
 	return box

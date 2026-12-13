@@ -102,7 +102,7 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	gloam_icon.position = Vector2(176, 36)
 	add_child(gloam_icon)
 	# Controls help, top right, clear of the Bell bar.
-	var help: Label = UiKit.dim("Bags %s   Cards %s   %s class dice   Shift Move   click a face to tap it\nRight-click cancels   Esc or P pauses" % [dice_key_list(), card_key_list(), UiInput.short_key(&"roll_class_dice")])
+	var help: Label = UiKit.dim("Bags %s   Cards %s   %s class dice   Shift Move   click a face for its basic use\nRight-click cancels   Esc or P pauses" % [dice_key_list(), card_key_list(), UiInput.short_key(&"roll_class_dice")])
 	help.name = "HelpKeys"
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	help.offset_left = -420.0
@@ -408,19 +408,24 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		countdown.text = ""
 
 
+const BASIC_USE_TEXT: Dictionary[StringName, String] = {
+	&"force": "Force: click to Charge your next card (+1 per Force, up to +3). Fills [F] sockets.",
+	&"motion": "Motion: click, then pick a hex to Move at once (no cooldown, no other cost). Fills [M] sockets.",
+	&"ward": "Ward: click to Cover for 2 Ward per Ward. Fills [W] sockets.",
+	&"spring": "Spring: click to wind your locked slot with the most time left, right-click to wind the Move (1 s per Spring). Fills [S] sockets.",
+	&"hook": "Hook: click to Haul the nearest monster within 3 one hex towards you. Fills the rare slot.",
+	&"fork": "Fork: click to Spark 1 damage to the nearest monster within 2. Fills the rare slot.",
+	&"poppet": "Poppet: click to give the hero with the least HP within 4 3 Ward. Fills the rare slot.",
+	&"key": "Skeleton Key: click to Pick the guards of the nearest guarded monster within 3. Fills the rare slot.",
+}
+
+
 func _face_tooltip(f: Face) -> String:
-	match f.kind:
-		Face.Kind.MOTION:
-			return "Motion: click, then pick a hex to Move at once (no cooldown, no other cost). Fills [M] sockets."
-		Face.Kind.WARD:
-			return "Ward: click to tap for Ward until the next Bell. Fills [W] sockets."
-		Face.Kind.STAR:
-			return "Star: click to tap as Ward, right-click to Move with it. Fills any socket."
-		Face.Kind.ESSENCE:
-			return "%s Essence: fills [E] sockets." % String(f.element).capitalize()
-		Face.Kind.PIPS:
-			return "%d pips: fills [P] sockets." % f.pips
-	return f.label()
+	var lines: PackedStringArray = PackedStringArray([f.text()])
+	for k: StringName in Face.ALL:
+		if f.has(k):
+			lines.append(BASIC_USE_TEXT.get(k, ""))
+	return "\n".join(lines)
 
 
 func _on_face_input(event: InputEvent, fv: FaceView) -> void:

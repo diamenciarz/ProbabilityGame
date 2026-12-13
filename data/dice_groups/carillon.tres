@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="DiceGroupData" format=3]
 
-[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_xq6la"]
-[ext_resource type="Resource" path="res://data/dice/brass_d6.tres" id="2_lxfpa"]
-[ext_resource type="Resource" path="res://data/dice/cog_d4.tres" id="3_t411k"]
-[ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_t07es"]
+[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/dice/brass.tres" id="2_d"]
+[ext_resource type="Resource" path="res://data/dice/clockwork.tres" id="3_d"]
+[ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="9_g"]
 
 [resource]
-script = ExtResource("4_t07es")
+script = ExtResource("9_g")
 id = &"carillon"
 display_name = "Carillon"
-dice = Array[ExtResource("1_xq6la")]([ExtResource("2_lxfpa"), ExtResource("2_lxfpa"), ExtResource("2_lxfpa"), ExtResource("3_t411k")])
-attunements = Array[StringName]([&"milk", &"milk", &"gaslight", &""])
+dice = Array[ExtResource("1_d")]([ExtResource("2_d"), ExtResource("2_d"), ExtResource("2_d"), ExtResource("3_d")])
 cooldown_seconds = 6.0

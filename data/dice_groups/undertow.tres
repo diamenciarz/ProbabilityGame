@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="DiceGroupData" format=3]
 
-[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_7ibls"]
-[ext_resource type="Resource" path="res://data/dice/witchbone_d10.tres" id="2_6utx3"]
-[ext_resource type="Resource" path="res://data/dice/bent_coin_d2.tres" id="3_yqa18"]
-[ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_ro5qm"]
+[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/dice/witchbone.tres" id="2_d"]
+[ext_resource type="Resource" path="res://data/dice/bent_coin.tres" id="3_d"]
+[ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="9_g"]
 
 [resource]
-script = ExtResource("4_ro5qm")
+script = ExtResource("9_g")
 id = &"undertow"
 display_name = "Undertow"
-dice = Array[ExtResource("1_7ibls")]([ExtResource("2_6utx3"), ExtResource("2_6utx3"), ExtResource("3_yqa18")])
-attunements = Array[StringName]([&"ink", &"ferment", &""])
+dice = Array[ExtResource("1_d")]([ExtResource("2_d"), ExtResource("2_d"), ExtResource("3_d")])
 cooldown_seconds = 5.0

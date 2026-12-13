@@ -23,18 +23,34 @@ static func encounter(a: ArenaData) -> EncounterData:
 	return e
 
 
+## A die with the given faces, written as labels: "force_2", "force_1+hook_1",
+## "motion_1", "blank". Any number of faces (tests use fewer than six to fix
+## a roll).
 static func die(faces: Array[String]) -> DiceData:
 	var d: DiceData = DiceData.new()
 	d.id = &"test_die"
-	d.faces = PackedStringArray(faces)
+	var specs: Array[Dictionary] = []
+	for label: String in faces:
+		specs.append(spec(label))
+	d.faces = specs
 	return d
 
 
-static func dice_group(dice: Array[DiceData], cooldown: float, attune: Array[StringName] = []) -> DiceGroupData:
+## A face entry such as {"force": 2} from a label such as "force_2".
+static func spec(label: String) -> Dictionary:
+	var f: Face = Face.from_label(label)
+	if f.is_blank():
+		return {"blank": 1}
+	var out: Dictionary = {}
+	for k: StringName in f.symbols:
+		out[String(k)] = f.symbols[k]
+	return out
+
+
+static func dice_group(dice: Array[DiceData], cooldown: float) -> DiceGroupData:
 	var g: DiceGroupData = DiceGroupData.new()
 	g.id = &"test_group"
 	g.dice = dice
-	g.attunements = attune
 	g.cooldown_seconds = cooldown
 	return g
 
@@ -45,8 +61,8 @@ static func hero_class(keepsakes: Array[CardData] = [], deck: Array[CardData] = 
 	var c: ClassData = ClassData.new()
 	c.id = &"test_hero"
 	c.max_hp = hp
-	c.class_dice = class_dice if class_dice != null else dice_group([die(["1"]), die(["1"])], 5.0)
-	c.satchel_dice = dice_group([die(["motion"]), die(["ward"])], 4.0)
+	c.class_dice = class_dice if class_dice != null else dice_group([die(["force_1"]), die(["force_1"])], 5.0)
+	c.satchel_dice = dice_group([die(["motion_1"]), die(["ward_1"])], 4.0)
 	c.keepsakes = keepsakes
 	c.deck = deck
 	c.hand_size = hand_size if hand_size > 0 else keepsakes.size()

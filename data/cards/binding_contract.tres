@@ -8,6 +8,8 @@
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
 kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 required = true
 
 [sub_resource type="Resource" id="Resource_drawback"]

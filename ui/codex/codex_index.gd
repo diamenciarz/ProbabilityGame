@@ -31,10 +31,9 @@ const CATEGORY_TINTS: Dictionary = {
 
 const GROUP_NAMES: PackedStringArray = ["Arts", "Rites", "Calls"]
 const FACE_LETTERS: Dictionary = {
-	SocketData.Kind.PIPS: "[P] Pips", SocketData.Kind.ESSENCE: "[E] Essence",
-	SocketData.Kind.MOTION: "[M] Motion", SocketData.Kind.WARD: "[W] Ward",
-	SocketData.Kind.ANY: "[?] Any face", SocketData.Kind.STAR: "[S] Star",
-	SocketData.Kind.CRACK: "[C] Crack",
+	SocketData.Kind.FORCE: "[F] Force", SocketData.Kind.MOTION: "[M] Motion",
+	SocketData.Kind.WARD: "[W] Ward", SocketData.Kind.SPRING: "[S] Spring",
+	SocketData.Kind.ANY: "[Any] Any face", SocketData.Kind.RARE: "Rare slot",
 }
 
 var entries: Dictionary = {}          # key -> CodexEntry
@@ -274,24 +273,11 @@ func _derive() -> void:
 		_card_elements[card.id] = els
 	for c: ClassData in classes:
 		var els: PackedStringArray = PackedStringArray()
-		for g: DiceGroupData in [c.class_dice, c.satchel_dice]:
-			if g != null:
-				for a: StringName in g.attunements:
-					_add_el(els, a)
 		for card: CardData in c.keepsakes + c.deck:
 			if card != null:
 				for el: String in elements_of_card(card.id):
 					_add_el(els, StringName(el))
 		_class_elements[c.id] = els
-	# A plain [E] socket hits with whatever Essence the class rolls.
-	for card: CardData in cards:
-		for owner: ClassData in owners_of(card.id):
-			for s: SocketData in card.sockets:
-				if s.kind == SocketData.Kind.ESSENCE and s.element == &"" and s.apply_face_element:
-					var els: PackedStringArray = _card_elements[card.id]
-					for el: String in elements_of_class(owner.id):
-						_add_el(els, StringName(el))
-					_card_elements[card.id] = els
 
 
 static func _add_el(els: PackedStringArray, el: StringName) -> void:
@@ -510,15 +496,17 @@ func _card_statuses(card: CardData) -> Array[StringName]:
 func _die_entry(d: DiceData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"die", &"dice", d.id, d.display_name, d)
 	e.icon = d.icon
-	e.summary = "Die · d%d" % d.face_count()
+	e.summary = "Die · d6"
 	e.unlock_rule = &"always" if starters.base_dice.has(d.id) else &"renown"
 	e.unlock_hint = "Unlocked with Renown as a Satchel die"
-	e.rules.append("Faces: " + " ".join(d.faces))
+	e.rules.append("Faces: " + faces_text(d))
 	var odds: Dictionary = die_odds(d)
-	e.rules.append("Average pips %s · Essence %d%% · Star %d%% · Crack %d%%" % [_num(odds["pips"]), roundi(odds["essence"] * 100.0), roundi(odds["star"] * 100.0), roundi(odds["crack"] * 100.0)])
-	e.add_facet("Die type", "d%d" % d.face_count())
-	for f: String in d.faces:
-		e.add_facet("Face type", _face_kind(f))
+	e.rules.append("Average Force %s per landed face · Blank %d%% · bright %d%%" % [_num(snappedf(odds["force"], 0.01)), roundi(odds["blank"] * 100.0), roundi(odds["bright"] * 100.0)])
+	for spec: Dictionary in d.faces:
+		for k: StringName in Face.from_spec(spec).symbols:
+			e.add_facet("Symbol", String(k).capitalize())
+		if Face.from_spec(spec).is_blank():
+			e.add_facet("Symbol", "Blank")
 	return e
 
 
@@ -536,18 +524,11 @@ func _group_entry(g: DiceGroupData) -> CodexEntry:
 				e.unlock_rule = &"always"
 	e.rules.append(group_text(g))
 	var odds: Dictionary = group_odds(g)
-	e.rules.append("Expected pips %s per roll · at least one Essence %d%% · Doubles %s%% · Jackpot %s%%" % [_num(odds["pips"]), roundi(odds["essence"] * 100.0), _num(snappedf(odds["doubles"] * 100.0, 0.1)), _num(snappedf(odds["jackpot"] * 100.0, 0.01))])
-	var els: PackedStringArray = PackedStringArray()
+	e.rules.append("Expected Force %s per roll · a Blank waits %d%% · Doubles %s%% · Jackpot %s%%" % [_num(snappedf(odds["force"], 0.01)), roundi(odds["blank"] * 100.0), _num(snappedf(odds["doubles"] * 100.0, 0.1)), _num(snappedf(odds["jackpot"] * 100.0, 0.01))])
 	for i: int in g.dice.size():
 		var d: DiceData = g.dice[i]
 		if d != null:
 			e.add_link("Dice", "die/" + d.id)
-			e.add_facet("Die type", "d%d" % d.face_count())
-		_add_el(els, g.attunement(i))
-	for el: String in els:
-		e.add_link("Elements", "element/" + el)
-	for co: ComboData in combos_for_elements(els):
-		e.add_link("Related combos", "combo/" + co.id)
 	e.add_facet("Group", g.display_name)
 	return e
 
@@ -751,15 +732,9 @@ func _link_backwards() -> void:
 	for e: CodexEntry in order:
 		if e.kind != &"die":
 			continue
-		var els: PackedStringArray = PackedStringArray()
 		for k: String in e.links.get("Used in groups", PackedStringArray()):
 			var g: DiceGroupData = (entries[k] as CodexEntry).resource as DiceGroupData
 			e.add_facet("Group", g.display_name)
-			for i: int in g.dice.size():
-				if g.dice[i] != null and g.dice[i].id == e.id and g.dice[i].faces.has("X"):
-					_add_el(els, g.attunement(i))
-		for co: ComboData in combos_for_elements(els):
-			e.add_link("Related combos", "combo/" + co.id)
 
 
 # --- Text --------------------------------------------------------------------
@@ -774,56 +749,52 @@ static func _steps(n: int) -> String:
 	return "%d step%s (%d degrees)" % [n, "" if n == 1 else "s", n * 60]
 
 
-static func _face_kind(face: String) -> String:
-	if face.is_valid_int():
-		return "Pips"
-	if face == "X":
-		return "Essence"
-	return face.capitalize()
+## A die's six faces as written in the rules: "force x1; force x2; blank".
+static func faces_text(d: DiceData) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for spec: Dictionary in d.faces:
+		parts.append(Face.from_spec(spec).text())
+	return "; ".join(parts)
 
 
 func group_text(g: DiceGroupData) -> String:
 	var parts: PackedStringArray = PackedStringArray()
-	for i: int in g.dice.size():
-		var d: DiceData = g.dice[i]
-		if d == null:
-			continue
-		var att: StringName = g.attunement(i)
-		parts.append("%s%s [%s]" % [d.display_name, " (%s)" % element_name(att) if att != &"" else "", " ".join(d.faces)])
+	for d: DiceData in g.dice:
+		if d != null:
+			parts.append("%s [%s]" % [d.display_name, faces_text(d)])
 	return "%s, %s s: %s" % [g.display_name, _num(g.cooldown_seconds), "; ".join(parts)]
 
 
-## Average pips per roll and the chance of Essence, Star and Crack faces.
+## Average Force per landed face (a Blank rerolls until it lands one), and the
+## chance of a Blank and of a bright face.
 static func die_odds(d: DiceData) -> Dictionary:
 	var n: float = maxf(d.face_count(), 1)
-	var pips: float = 0.0
-	var essence: int = 0
-	var star: int = 0
-	var crack: int = 0
-	for f: String in d.faces:
-		if f.is_valid_int():
-			pips += f.to_int()
-		elif f == "X":
-			essence += 1
-		elif f == "star":
-			star += 1
-		elif f == "crack":
-			crack += 1
-	return {"pips": pips / n, "essence": essence / n, "star": star / n, "crack": crack / n}
+	var force: int = 0
+	var landed: int = 0
+	var blank: int = 0
+	var bright: int = 0
+	for spec: Dictionary in d.faces:
+		var f: Face = Face.from_spec(spec)
+		if f.is_blank():
+			blank += 1
+			continue
+		landed += 1
+		force += f.force()
+		if f.is_bright():
+			bright += 1
+	return {"force": float(force) / maxf(landed, 1), "blank": blank / n, "bright": bright / n}
 
 
 ## Exact figures for one roll of a group, by enumerating every outcome:
-## expected pips, chance of at least one Essence, Doubles and Jackpot
-## (core rules 4: two or three identical Essences, or Pips of 3 or more).
+## expected Force landed, the chance a Blank waits, Doubles and Jackpot
+## (dice rules 4.5: two or three identical bright faces).
 func group_odds(g: DiceGroupData) -> Dictionary:
-	var min_pips: int = rules.doubles_min_pips if rules != null else 3
+	var count_min: int = rules.bright_count_min if rules != null else Face.BRIGHT_COUNT_MIN
 	var dice_list: Array[DiceData] = []
-	var atts: Array[StringName] = []
-	for i: int in g.dice.size():
-		if g.dice[i] != null and g.dice[i].face_count() > 0:
-			dice_list.append(g.dice[i])
-			atts.append(g.attunement(i))
-	var result: Dictionary = {"pips": 0.0, "essence": 0.0, "doubles": 0.0, "jackpot": 0.0}
+	for d: DiceData in g.dice:
+		if d != null and d.face_count() > 0:
+			dice_list.append(d)
+	var result: Dictionary = {"force": 0.0, "blank": 0.0, "doubles": 0.0, "jackpot": 0.0}
 	if dice_list.is_empty():
 		return result
 	var total: int = 1
@@ -834,27 +805,24 @@ func group_odds(g: DiceGroupData) -> Dictionary:
 	var idx: PackedInt32Array = PackedInt32Array()
 	idx.resize(dice_list.size())
 	for _n: int in total:
-		var pips: int = 0
-		var has_essence: bool = false
+		var force: int = 0
+		var has_blank: bool = false
 		var counts: Dictionary = {}
 		for i: int in dice_list.size():
-			var f: String = dice_list[i].faces[idx[i]]
-			var token: String = ""
-			if f.is_valid_int():
-				pips += f.to_int()
-				if f.to_int() >= min_pips:
-					token = "p" + f
-			elif f == "X":
-				has_essence = true
-				token = "e" + String(atts[i])
-			if token != "":
-				counts[token] = int(counts.get(token, 0)) + 1
+			var f: Face = Face.from_spec(dice_list[i].faces[idx[i]])
+			if f.is_blank():
+				has_blank = true
+				continue
+			force += f.force()
+			var key: String = f.match_key(count_min)
+			if key != "":
+				counts[key] = int(counts.get(key, 0)) + 1
 		var best: int = 0
 		for t: String in counts:
 			best = maxi(best, int(counts[t]))
-		result["pips"] = float(result["pips"]) + pips
-		if has_essence:
-			result["essence"] = float(result["essence"]) + 1.0
+		result["force"] = float(result["force"]) + force
+		if has_blank:
+			result["blank"] = float(result["blank"]) + 1.0
 		if best == 2:
 			result["doubles"] = float(result["doubles"]) + 1.0
 		elif best >= 3:
@@ -899,19 +867,14 @@ func effect_text(fx: EffectData) -> String:
 			t = "Rotate aimed intents %s" % (_steps(fx.amount) if fx.amount > 0 else ("up to %s either way" % _steps(fx.max_rotation) if fx.max_rotation > 0 else "(you choose)"))
 			if fx.bonus_vs_monsters > 0:
 				t += ", +%d damage to monsters it hits" % fx.bonus_vs_monsters
-			if fx.reward_stars > 0:
-				t += ", gain %d Star%s if it hits a monster" % [fx.reward_stars, "" if fx.reward_stars == 1 else "s"]
+			if fx.reward_faces > 0:
+				t += ", gain %d `force x2` face%s if it hits a monster" % [fx.reward_faces, "" if fx.reward_faces == 1 else "s"]
 		EffectData.Kind.ADJACENT_MONSTERS_STATUS: t = "Apply %s to monsters next to the target" % st
 		EffectData.Kind.TERRAIN: t = "Lay %s for %d Bells, radius %d" % [st, fx.amount, fx.radius]
-		EffectData.Kind.ADD_STARS: t = "Gain %d Star%s" % [fx.amount, "" if fx.amount == 1 else "s"]
 		EffectData.Kind.HASTEN: t = "Cut the %s cooldown by %s s" % [fx.group, _num(fx.amount / 10.0)]
-		EffectData.Kind.REROLL_FACE: t = "Reroll %d face%s" % [fx.amount, "" if fx.amount == 1 else "s"]
 		EffectData.Kind.FLIP_FACE:
 			t = "Flip %d face%s" % [fx.amount, "" if fx.amount == 1 else "s"]
-			if fx.value > 0:
-				t += "; each Crack flipped deals %d damage to a monster within %d" % [fx.value, fx.radius]
-		EffectData.Kind.SET_FACE: t = "Set %d face%s to Pips %d" % [fx.amount, "" if fx.amount == 1 else "s", fx.value]
-		EffectData.Kind.ATTUNE_FACE: t = "Attune %d Essence face%s to %s" % [fx.amount, "" if fx.amount == 1 else "s", element_name(fx.element)]
+		EffectData.Kind.SET_FACE: t = "Set %d face%s to another face of its die" % [fx.amount, "" if fx.amount == 1 else "s"]
 		EffectData.Kind.GIFT_FACE: t = "Give %d face%s to the target" % [fx.amount, "" if fx.amount == 1 else "s"]
 		EffectData.Kind.ADD_DIE: t = "Add %s to the next %s roll" % [fx.die.display_name if fx.die != null else "a die", fx.group]
 		EffectData.Kind.LOAD_DIE: t = "Load the next %s roll" % fx.group
@@ -936,7 +899,7 @@ static func drawback_text(d: DrawbackData) -> String:
 		DrawbackData.Kind.RECOIL:
 			return "Recoil %d. After the card resolves you take %d damage; Ward and Rind absorb it. Free when Ward you would lose at the Bell covers it." % [d.amount, d.amount]
 		DrawbackData.Kind.EXHAUST:
-			return "Exhaust. Your %s die sits out the class group's next roll. Never free." % String(d.element).capitalize()
+			return "Exhaust. Die %d of your class group sits out its next roll. Never free." % (d.die_index + 1)
 		DrawbackData.Kind.CORRUPTION:
 			return "Corruption +%d. Your Corruption gauge rises by %d. Free when the gauge has room." % [d.amount, d.amount]
 		DrawbackData.Kind.KICK:
@@ -954,12 +917,12 @@ func socket_text(s: SocketData) -> String:
 		head += " (%s)" % element_name(s.element)
 	if s.required:
 		head += ", needed"
-	if s.min_pips > 0:
-		parts.append("needs %d+" % s.min_pips)
-	if s.add_pips_to_damage:
-		parts.append("adds its value to damage")
-	if s.apply_face_element:
-		parts.append("hits with the face's element")
+	if s.min_force > 0:
+		parts.append("needs %d+ Force" % s.min_force)
+	if s.damage_per_force > 0:
+		parts.append("+%d damage per Force" % s.damage_per_force)
+	if s.apply_element and s.element != &"":
+		parts.append("hits with %s" % element_name(s.element))
 	if s.bonus_push > 0:
 		parts.append("+%d push" % s.bonus_push)
 	if s.bonus_area > 0:
@@ -985,7 +948,7 @@ func answer_verbs(card: CardData) -> PackedStringArray:
 		all.append_array(s.effects)
 		if s.bonus_push > 0:
 			pushes = true
-		if s.add_pips_to_damage:
+		if s.damage_per_force > 0:
 			_add_verb(verbs, "kill")
 	for fx: EffectData in all:
 		match fx.kind:

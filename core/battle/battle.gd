@@ -34,7 +34,6 @@ var paused_steps: int = 0
 var bell_ticks: int = 120
 var half_ticks: int = 60
 var face_life_ticks: int = 240
-var backlash_damage: int = 1
 var friendly_percent: int = 100
 var no_harmful_ally_status: bool = false
 var no_revive: bool = false
@@ -182,13 +181,20 @@ class PlayContext:
 	var area_bonus: int = 0
 	var bells_bonus: int = 0
 	var summon_hp_bonus: int = 0
-	## Element of the first filled Essence socket (Simmer's cauldron).
+	## Element of the first filled socket that applies an element (Simmer's cauldron).
 	var socket_element: StringName = &""
-	## Element of every filled Essence socket, in socket order.
+	## Element of every filled socket that applies one, in socket order.
 	var socket_elements: Array[StringName] = []
+	## Rare symbols the play carries, with counts (core rules 5.5).
+	var rares: Dictionary[StringName, int] = {}
+	## Seconds the card's slot locks less (Spring sockets).
+	var spring_seconds: float = 0.0
+	## Charge from Force basic uses, on the first main effect of this kind.
+	var charge: int = 0
+	var charge_kind: int = -1
 	## Chosen option of the card (Adjust the Odds).
 	var option: int = 0
-	## Extra coin tosses (Double or Nothing's Star).
+	## Extra coin tosses (Double or Nothing's [S]).
 	var tosses: int = 0
 	## Extra stacks of a placed object's Bump status.
 	var bump_stacks: int = 0
@@ -218,7 +224,7 @@ class PlayContext:
 	var error: String = ""
 
 	func main_bonus(kind: int) -> int:
-		return answer_bonus if answer_kind == kind else 0
+		return (answer_bonus if answer_kind == kind else 0) + (charge if charge_kind == kind else 0)
 
 func _init(p_setup: BattleSetup) -> void:
 	_effects = BattleEffects.new(self)
@@ -393,11 +399,9 @@ func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:
 	return _spawning.spawn_summon(owner, s, h)
 
 ## Puts a face straight into a hero's Tray (scripted fights and tests).
-func give_face(u: Unit, kind: Face.Kind, pips: int = 0, element: StringName = &"") -> Face:
-	var f: Face = Face.new()
-	f.kind = kind
-	f.pips = pips
-	f.element = element
+## `spec` maps symbol ids to counts: {&"force": 2}.
+func give_face(u: Unit, spec: Dictionary) -> Face:
+	var f: Face = Face.from_spec(spec)
 	_dice._add_face(u, f)
 	return f
 
@@ -619,15 +623,13 @@ func _execute(cmd: BattleCommand) -> void:
 	if h.downed:
 		_reject(cmd, "downed")
 		return
-	if h.ghost and cmd.type != BattleCommand.Type.ROLL_DICE:
+	if h.ghost:
 		_reject(cmd, "ghost")
 		return
 	if h.held_by >= 0:
 		_reject(cmd, "taken hold")
 		return
 	match cmd.type:
-		BattleCommand.Type.ROLL_DICE:
-			_dice._cmd_roll(u, cmd)
 		BattleCommand.Type.PLAY_CARD:
 			_cards._cmd_play(u, cmd)
 		BattleCommand.Type.STEP:
@@ -796,22 +798,6 @@ func _tick_gauge_drains() -> void:
 		_deal_damage(u, u, gauge.drain_hp, -1, false, &"drain")
 
 
-## Each Crack still in the Tray costs `crack_interest_self` HP.
-func _tick_crack_interest() -> void:
-	for u: Unit in heroes():
-		if u.hero.class_data == null:
-			continue
-		var per_crack: int = u.hero.class_data.crack_interest_self
-		if per_crack <= 0:
-			continue
-		var owed: int = 0
-		for face: Face in u.hero.tray:
-			if face.kind == Face.Kind.CRACK:
-				owed += per_crack
-		if owed > 0:
-			_deal_damage(u, u, owed, -1, false, &"backlash")
-
-
 func _ring_bell(t: int) -> void:
 	bell_index += 1
 	last_bell_tick = t
@@ -819,7 +805,6 @@ func _ring_bell(t: int) -> void:
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
 	_tick_gauge_drains()
-	_tick_crack_interest()
 	# Resonance (core rules 3) lands with the ring, before due intents.
 	_apply_resonance()
 	_damage._end_ripostes()

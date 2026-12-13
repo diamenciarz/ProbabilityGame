@@ -13,8 +13,6 @@ enum Kind { OMEN, EASING, BURDEN, BOON }
 @export var bell_seconds: float = 0.0
 @export var extra_wellsprings: int = 0
 @export var undamaged_monster_heal: int = 0
-## -1 = unchanged.
-@export var backlash_damage: int = -1
 @export var no_revive: bool = false
 ## Percent of damage hero cards deal to allies (100 = full).
 @export var friendly_damage_percent: int = 100
@@ -26,5 +24,6 @@ enum Kind { OMEN, EASING, BURDEN, BOON }
 @export var revive_hp: int = 0
 ## Per-player: cooldown length in percent (115 = 15% longer).
 @export var cooldown_percent: int = 100
-@export var blanks_are_cracks: bool = false
+## Bad Luck: the last face of each of the player's dice counts as a Blank.
+@export var last_face_blank: bool = false
 @export var max_hp_percent: int = 100

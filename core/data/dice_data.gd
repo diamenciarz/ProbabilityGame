@@ -1,22 +1,21 @@
 class_name DiceData
 extends Resource
-## A die type. Saved as .tres under res://data/dice/.
+## A die type. Saved as .tres under res://data/dice/ (dice rules 2).
 ##
-## Faces are tokens: "1".."6" are Pips, "X" is an Essence of the die's
-## attuned element (set per die in a DiceGroupData), and "motion", "ward",
-## "star", "blank", "crack" are the other face categories (core rules 4.1).
-##
-## face_weights is one whole number per face. Empty means every face weighs 1,
-## which is a plain die. Tuned dice use weights such as [2, 1, 1, 1, 1, 1].
+## Every die is a d6: exactly six faces, each equally likely. Each face maps
+## symbol ids to counts, such as {"force": 2} or {"force": 1, "hook": 1};
+## a Blank is {"blank": 1}.
+
+const FACE_COUNT: int = 6
+const MAX_BLANKS: int = 4
 
 ## Stable id used in saves, network messages and other data files.
 @export var id: StringName = &""
 @export var display_name: String = ""
-## One token per face, in face order.
-@export var faces: PackedStringArray = PackedStringArray()
-## Weight of each face, by index. Whole numbers of 1 or more.
-## Empty means every face weighs 1.
-@export var face_weights: PackedInt32Array = PackedInt32Array()
+## Six entries, in face order.
+@export var faces: Array[Dictionary] = []
+## Body material for art and sound (iron, brass, copper, bone, moonstone, coin).
+@export var material: StringName = &"iron"
 @export var icon: Texture2D
 
 
@@ -25,44 +24,38 @@ func face_count() -> int:
 
 
 ## Rolls this die with the simulation RNG and returns the face index.
-## Equal weights draw with the same call as a uniform die of this many faces.
-## Any other weights draw a whole number below the total and walk the faces.
 func roll_index(rng: SimRng) -> int:
 	assert(not faces.is_empty(), "die %s has no faces" % id)
-	if _weights_are_uniform():
-		return rng.pick_index(faces.size())
-	var total: int = 0
-	for w: int in face_weights:
-		total += w
-	var draw: int = rng.range_int(0, total - 1)
-	var acc: int = 0
-	for i: int in faces.size():
-		acc += face_weights[i]
-		if draw < acc:
-			return i
-	return faces.size() - 1
+	return rng.pick_index(faces.size())
 
 
-## True when every face is equally likely: no weights, or every weight is 1.
-func _weights_are_uniform() -> bool:
-	if face_weights.is_empty():
-		return true
-	assert(face_weights.size() == faces.size(), "die %s weights do not match its faces" % id)
-	var uniform: bool = true
-	for w: int in face_weights:
-		assert(w >= 1, "die %s has a face weight below 1" % id)
-		if w != 1:
-			uniform = false
-	return uniform
+## A new Face for face `index`, tied to this die.
+func make_face(index: int) -> Face:
+	var f: Face = Face.from_spec(faces[index])
+	f.die = self
+	return f
 
 
-## Lowest and highest Pips value on the die, used by Flip. (0, 0) if none.
-func pip_range() -> Vector2i:
+## Lowest and highest Force among the faces that carry Force, used by Flip. (0, 0) if none.
+func force_range() -> Vector2i:
 	var lo: int = 0
 	var hi: int = 0
-	for token: String in faces:
-		if token.is_valid_int():
-			var v: int = token.to_int()
-			lo = v if lo == 0 else mini(lo, v)
-			hi = maxi(hi, v)
+	for spec: Dictionary in faces:
+		var n: int = int(spec.get("force", 0))
+		if n > 0:
+			lo = n if lo == 0 else mini(lo, n)
+			hi = maxi(hi, n)
 	return Vector2i(lo, hi)
+
+
+func blank_count() -> int:
+	var n: int = 0
+	for spec: Dictionary in faces:
+		if Face.from_spec(spec).is_blank():
+			n += 1
+	return n
+
+
+## True for a face with a rare symbol or `count_min` or more of one common symbol.
+func is_bright(index: int, count_min: int = Face.BRIGHT_COUNT_MIN) -> bool:
+	return Face.from_spec(faces[index]).is_bright(count_min)

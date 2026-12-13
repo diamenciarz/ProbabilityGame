@@ -46,12 +46,10 @@ enum Verb {
 @export var cooldown_seconds: float = 3.0
 
 @export_group("Cost")
-## Cost: one Essence face of one of these elements...
-@export var cost_elements: Array[StringName] = []
-## ...or any face but a Blank (Hedged Leap)...
+## Cost: one face carrying this symbol (motion or ward)...
+@export var cost_symbol: StringName = &""
+## ...or any face but a Blank (Hedged Leap).
 @export var cost_any_face: bool = false
-## ...or a Star, when chosen explicitly.
-@export var cost_star: bool = true
 ## Paid instead when no cost face is found, or when the verb falls back
 ## (no anchor in reach).
 @export var fallback_drawbacks: Array[DrawbackData] = []

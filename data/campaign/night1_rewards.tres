@@ -37,39 +37,32 @@ relic_choices = 2
 script = ExtResource("3_etch")
 id = &"brass_rivet"
 display_name = "Brass rivet"
-remove_faces = PackedStringArray("1")
-add_face = "3"
-allowed_dice = PackedStringArray("cog_d4", "brass_d6", "copper_d8", "moon_d12")
-
-[sub_resource type="Resource" id="ink"]
-script = ExtResource("3_etch")
-id = &"class_ink"
-display_name = "Class ink"
-remove_faces = PackedStringArray("1", "blank")
-add_face = "X"
-allowed_dice = PackedStringArray("cog_d4", "brass_d6")
+remove_faces = PackedStringArray("force_1")
+add_face = "force_2"
+allowed_dice = PackedStringArray("cog", "brass", "copper", "moon")
 
 [sub_resource type="Resource" id="ward"]
 script = ExtResource("3_etch")
 id = &"ward_plate"
 display_name = "Ward plate"
-remove_faces = PackedStringArray("blank", "1")
-add_face = "ward"
+remove_faces = PackedStringArray("blank", "force_1")
+add_face = "ward_1"
 
-[sub_resource type="Resource" id="mended"]
+[sub_resource type="Resource" id="gap"]
 script = ExtResource("3_etch")
-id = &"mended_crack"
-display_name = "Mended crack"
-remove_faces = PackedStringArray("crack")
-add_face = "blank"
+id = &"filled_gap"
+display_name = "Filled gap"
+remove_faces = PackedStringArray("blank")
+add_face = "force_1"
+min_blanks = 2
 
 [sub_resource type="Resource" id="notch"]
 script = ExtResource("3_etch")
 id = &"lucky_notch"
 display_name = "Lucky notch"
-remove_faces = PackedStringArray("2")
-add_face = "motion"
-allowed_dice = PackedStringArray("cog_d4", "brass_d6")
+remove_faces = PackedStringArray("force_1")
+add_face = "motion_1"
+allowed_dice = PackedStringArray("cog", "brass")
 
 [sub_resource type="Resource" id="metronome"]
 script = ExtResource("2_relic")
@@ -92,15 +85,15 @@ script = ExtResource("2_relic")
 id = &"toll_coin"
 display_name = "Toll Coin"
 flavour = "Taken back from a Toll-Taker, still warm."
-effect = &"turnabout_stars"
-amount = 2
+effect = &"turnabout_faces"
+amount = 3
 
 [sub_resource type="Resource" id="cup"]
 script = ExtResource("2_relic")
 id = &"chipped_teacup"
 display_name = "Chipped Teacup"
 flavour = "Nobody knows why this works."
-effect = &"first_crack_star"
+effect = &"first_blank_force"
 amount = 1
 
 [sub_resource type="Resource" id="wedge"]
@@ -125,4 +118,4 @@ script = ExtResource("4_pool")
 id = &"night1_rewards"
 bands = Array[ExtResource("1_band")]([SubResource("b1"), SubResource("b2"), SubResource("b3")])
 relics = Array[ExtResource("2_relic")]([SubResource("metronome"), SubResource("salt"), SubResource("coin"), SubResource("cup"), SubResource("wedge"), SubResource("tin")])
-etchings = Array[ExtResource("3_etch")]([SubResource("rivet"), SubResource("ink"), SubResource("ward"), SubResource("mended"), SubResource("notch")])
+etchings = Array[ExtResource("3_etch")]([SubResource("rivet"), SubResource("ward"), SubResource("gap"), SubResource("notch")])

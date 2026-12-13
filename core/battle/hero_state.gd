@@ -17,19 +17,19 @@ var canal_swims: int = 0
 ## Running Rites, oldest first.
 var rites: Array[RiteRecord] = []
 var cooldown_percent: int = 100
-var blanks_are_cracks: bool = false
+## Bad Luck: the last face of each of this hero's dice counts as a Blank.
+var last_face_blank: bool = false
+## Charge banked by Force basic uses, added to the next card's main number.
+var charge: int = 0
 var downed: bool = false
 var ghost: bool = false
 var bleed_bells: int = 0
 var last_breath: bool = false
 var turnabout_this_bell: int = 0
-## Cracks this fight already turned into Stars (Chipped Teacup).
-var cracks_spared: int = 0
+## Blanks this fight already turned into `force x2` (Chipped Teacup).
+var blanks_spared: int = 0
 ## Relics copied from HeroSetup at spawn.
 var relics: Array[RelicData] = []
-## Bell index of the last capped Backlash from a flip, and HP dealt that Bell.
-var backlash_bell: int = -1
-var backlash_hp: int = 0
 ## Corruption took hold: the hero cannot act until this intent uid resolves
 ## (-1 = free; 0 = declares at the next Bell).
 var held_by: int = -1

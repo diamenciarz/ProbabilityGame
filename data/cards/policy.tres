@@ -7,14 +7,16 @@
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"ink"
 bonus_bells = 1
 
 [sub_resource type="Resource" id="Resource_drawback"]
 script = ExtResource("db_x")
 kind = 4
-element = &"ink"
+die_index = 2
 
 [resource]
 script = ExtResource("2_x")

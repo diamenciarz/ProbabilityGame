@@ -6,13 +6,11 @@
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
-kind = 22
+kind = 20
 amount = 1
 value = 3
 radius = 4
 option = 0
-backlash = 1
-backlash_cap_per_bell = 2
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("1_x")
@@ -22,19 +20,17 @@ option = 1
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("1_x")
-kind = 25
+kind = 22
 amount = 1
 option = 2
 
 [sub_resource type="Resource" id="Resource_4"]
 script = ExtResource("1_x")
-kind = 22
+kind = 20
 amount = 1
 value = 3
 radius = 4
 option = 0
-backlash = 1
-backlash_cap_per_bell = 2
 
 [sub_resource type="Resource" id="Resource_5"]
 script = ExtResource("1_x")
@@ -44,14 +40,13 @@ option = 1
 
 [sub_resource type="Resource" id="Resource_6"]
 script = ExtResource("1_x")
-kind = 25
+kind = 22
 amount = 1
 option = 2
 
 [sub_resource type="Resource" id="Resource_7"]
 script = ExtResource("2_x")
-kind = 0
-min_pips = 3
+min_force = 2
 effects = Array[ExtResource("1_x")]([SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6")])
 
 [resource]
@@ -65,4 +60,4 @@ target = 2
 range_hexes = 4
 effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
 sockets = Array[ExtResource("2_x")]([SubResource("Resource_7")])
-options = PackedStringArray("flip", "reroll", "gift")
+options = PackedStringArray("flip", "set", "gift")

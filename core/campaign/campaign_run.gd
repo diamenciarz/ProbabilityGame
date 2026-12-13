@@ -327,19 +327,11 @@ func apply_etching(etching: EtchingData, die_index: int, deck: RunDeck) -> bool:
 	var at: int = etching.face_index(copy)
 	if at < 0:
 		return false
-	faces[at] = etching.add_face
+	faces[at] = etching.added_spec()
 	copy.faces = faces
-	var old_atts: Array[StringName] = deck.satchel.attunements.duplicate()
 	deck.satchel.dice[index] = copy
-	if etching.add_face == "X":
-		var atts: Array[StringName] = deck.satchel.attunements.duplicate()
-		while atts.size() < deck.satchel.dice.size():
-			atts.append(&"")
-		atts[index] = _class_element(deck)
-		deck.satchel.attunements = atts
-	if not BagPrice.legal(deck.rules, deck.satchel.dice, deck.satchel.attunements):
+	if not BagPrice.legal(deck.rules, deck.satchel.dice):
 		deck.satchel.dice[index] = die
-		deck.satchel.attunements = old_atts
 		return false
 	_taken(etching.id)
 	return true
@@ -441,12 +433,3 @@ func _first_fit(etching: EtchingData, deck: RunDeck) -> int:
 			return i
 	return -1
 
-
-func _class_element(deck: RunDeck) -> StringName:
-	var group: DiceGroupData = deck.class_data.class_dice if deck.class_data != null else null
-	if group == null:
-		return &""
-	for element: StringName in group.attunements:
-		if element != &"":
-			return element
-	return &""

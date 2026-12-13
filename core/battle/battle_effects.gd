@@ -60,29 +60,28 @@ func _scaled(ctx: Battle.PlayContext, amount: int) -> int:
 		battle._card_hero.card_stat(battle._card_in_play)[3] += out - amount
 	return out
 
-## What a filled socket adds to the play. Pure: a Ward socket's Ward is
-## gained when the play commits (_gain_socket_ward).
+## What a filled socket adds to the play (core rules 5.5). Pure: a socket's
+## Ward is gained when the play commits (_gain_socket_ward).
 func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> void:
-	if s.kind == SocketData.Kind.ESSENCE:
-		var se: StringName = f.element if f.kind == Face.Kind.ESSENCE else (s.element if s.element != &"" else battle._cards._default_element(u))
-		ctx.socket_elements.append(se)
+	# A socket's element counts for effects that require it; it lands on the
+	# units hit only when the socket applies it.
+	if s.element != &"":
+		ctx.socket_elements.append(s.element)
 		if ctx.socket_element == &"":
-			ctx.socket_element = se
-	var pips: int = f.pips if f.kind == Face.Kind.PIPS else (battle.rules.star_pips if f.kind == Face.Kind.STAR else 0)
-	if s.add_pips_to_damage:
-		ctx.damage_bonus += pips
-	if s.apply_face_element:
-		var el: StringName = f.element
-		if f.kind != Face.Kind.ESSENCE:
-			el = s.element if s.element != &"" else battle._cards._default_element(u)
-		if el != &"":
-			ctx.elements.append(el)
-	ctx.push_bonus += s.bonus_push
-	ctx.area_bonus += s.bonus_area
-	ctx.bells_bonus += s.bonus_bells
-	ctx.summon_hp_bonus += s.bonus_summon_hp
-	ctx.tosses += s.bonus_tosses
-	ctx.bump_stacks += s.bonus_bump_stacks
+			ctx.socket_element = s.element
+		if s.apply_element:
+			ctx.elements.append(s.element)
+	var steps: int = s.steps(f)
+	ctx.damage_bonus += s.damage_per_force * f.force()
+	if s.kind == SocketData.Kind.SPRING or s.kind == SocketData.Kind.ANY:
+		if s.bonus_bells <= 0:
+			ctx.spring_seconds += s.spring_seconds * float(f.count(Face.SPRING))
+	ctx.push_bonus += s.bonus_push * steps
+	ctx.area_bonus += s.bonus_area * steps
+	ctx.bells_bonus += s.bonus_bells * steps
+	ctx.summon_hp_bonus += s.bonus_summon_hp * steps
+	ctx.tosses += s.bonus_tosses * steps
+	ctx.bump_stacks += s.bonus_bump_stacks * steps
 	ctx.rotation_up_to = maxi(ctx.rotation_up_to, s.rotation_up_to)
 	if s.rite_status_override != null:
 		ctx.rite_status = s.rite_status_override
@@ -92,10 +91,19 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 		else:
 			ctx.extra.append(e)
 
+
+## WARD and ANY sockets: Ward per Ward on the face.
 func _gain_socket_ward(u: Unit, sockets: Array[SocketData], fills: Array[Face]) -> void:
 	for i: int in sockets.size():
-		if fills[i] != null and sockets[i].kind == SocketData.Kind.WARD:
-			battle._damage._gain_ward(u, battle.rules.socket_ward)
+		var s: SocketData = sockets[i]
+		if i >= fills.size() or fills[i] == null:
+			continue
+		if s.kind != SocketData.Kind.WARD and s.kind != SocketData.Kind.ANY:
+			continue
+		var per: int = s.ward_per_ward if s.ward_per_ward >= 0 else battle.rules.socket_ward
+		var n: int = per * fills[i].count(Face.WARD)
+		if n > 0:
+			battle._damage._gain_ward(u, n)
 
 func _effect_of(card: CardData, kind: EffectData.Kind) -> EffectData:
 	for e: EffectData in card.effects:
@@ -115,15 +123,14 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 			continue
 		if e.kind == EffectData.Kind.DAMAGE:
 			var base: int = ctx.sink_pay if ctx != null and ctx.sink_pay >= 0 else e.amount
-			dmg += base + _star_bonus(u, e)
+			dmg += base + _bright_bonus(u, e)
 			has_damage = true
 		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 			dmg += u.hero.gauge
 			has_damage = true
 	if not has_damage:
 		return -1
-	if ctx.answer_kind == EffectData.Kind.DAMAGE or ctx.answer_kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
-		dmg += ctx.answer_bonus
+	dmg += ctx.main_bonus(EffectData.Kind.DAMAGE) + ctx.main_bonus(EffectData.Kind.DAMAGE_FROM_GAUGE)
 	dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
 	var gd: GaugeData = u.hero.class_data.gauge
 	if card.group == CardData.Group.ARTS and gd != null and gd.arts_damage_per > 0:
@@ -249,9 +256,9 @@ func _summons_tend() -> void:
 				continue
 			if s.bell_heal_adjacent_allies > 0:
 				battle._damage._heal(a, s.bell_heal_adjacent_allies, owner, v.summon_card)
-			if a.hero != null and v.summon_element != &"":
+			if a.hero != null:
 				for k: int in s.bell_faces_adjacent_heroes:
-					battle.give_face(a, Face.Kind.ESSENCE, 0, v.summon_element)
+					battle._dice._add_face(a, Face.of(Face.WARD, 1))
 
 ## Lamps act after statuses tick, so what they apply lasts until the next Bell.
 func _lamps_tend() -> void:
@@ -477,17 +484,17 @@ func on_beat() -> bool:
 	return battle.tick - battle.last_bell_tick <= battle.rules.seconds_to_ticks(battle.rules.beat_seconds)
 
 
-## Extra damage from Stars in the caster's Tray. 0 when the effect has none.
-func _star_bonus(u: Unit, e: EffectData) -> int:
-	if e.per_star_damage <= 0 or u == null or u.hero == null:
+## Extra damage from bright faces in the caster's Tray. 0 when the effect has none.
+func _bright_bonus(u: Unit, e: EffectData) -> int:
+	if e.per_bright_damage <= 0 or u == null or u.hero == null:
 		return 0
 	var n: int = 0
 	for f: Face in u.hero.tray:
-		if f.kind == Face.Kind.STAR:
+		if f.is_bright(battle.rules.bright_count_min):
 			n += 1
-	if e.max_stars > 0:
-		n = mini(n, e.max_stars)
-	return n * e.per_star_damage
+	if e.max_bright > 0:
+		n = mini(n, e.max_bright)
+	return n * e.per_bright_damage
 
 
 ## Whether apply would run `e` (the chosen option, and a required element).
@@ -524,21 +531,6 @@ func _collect_debt(source: Unit, amount: int, reach: int) -> void:
 			best = m
 	if best != null:
 		battle._deal_damage(source, best, amount, source.id, false, &"effect")
-
-func _flip(f: Face) -> void:
-	match f.kind:
-		Face.Kind.PIPS:
-			var pr: Vector2i = f.die.pip_range() if f.die != null else Vector2i(1, 6)
-			f.pips = pr.x + pr.y - f.pips
-		Face.Kind.CRACK:
-			f.kind = Face.Kind.STAR
-		Face.Kind.BLANK:
-			f.kind = Face.Kind.ESSENCE
-			f.element = f.die_element
-		Face.Kind.MOTION:
-			f.kind = Face.Kind.WARD
-		Face.Kind.WARD:
-			f.kind = Face.Kind.MOTION
 
 # --- Guards (core rules 6.5) -------------------------------------------------
 

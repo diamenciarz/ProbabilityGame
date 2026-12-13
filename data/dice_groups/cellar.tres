@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="DiceGroupData" format=3]
 
-[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_5t1xj"]
-[ext_resource type="Resource" path="res://data/dice/copper_d8.tres" id="2_vog0d"]
-[ext_resource type="Resource" path="res://data/dice/brass_d6.tres" id="3_htb4b"]
-[ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_sqob3"]
+[ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/dice/copper.tres" id="2_d"]
+[ext_resource type="Resource" path="res://data/dice/poppet.tres" id="3_d"]
+[ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="9_g"]
 
 [resource]
-script = ExtResource("4_sqob3")
+script = ExtResource("9_g")
 id = &"cellar"
 display_name = "Cellar"
-dice = Array[ExtResource("1_5t1xj")]([ExtResource("2_vog0d"), ExtResource("2_vog0d"), ExtResource("3_htb4b")])
-attunements = Array[StringName]([&"cheese", &"cheese", &"brine"])
+dice = Array[ExtResource("1_d")]([ExtResource("2_d"), ExtResource("2_d"), ExtResource("3_d")])
 cooldown_seconds = 5.0

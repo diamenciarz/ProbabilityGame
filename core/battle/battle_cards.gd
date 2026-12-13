@@ -54,12 +54,9 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 				return
 			continue
 		battle._effects._apply_socket(u, s, fills[i], ctx)
+	ctx.rares = rares_of(fills)
 	if card.sink:
-		var face_sum: int = 0
-		for f: Face in fills:
-			if f != null:
-				face_sum += _sink_face_value(f)
-		ctx.sink_pay = battle.rules.sink_pay(face_sum)
+		ctx.sink_pay = battle.rules.sink_pay(_sink_force(fills, card.sockets.size()))
 	var blot: StatusInstance = null
 	if card.target == CardData.Target.LINE:
 		for inst: StatusInstance in u.statuses.values():
@@ -81,9 +78,11 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		if f != null:
 			battle._dice._spend_face(u, f)
 	battle._effects._gain_socket_ward(u, card.sockets, fills)
+	_take_charge(u, card, ctx)
 	battle._interrupt_channel(u)
 	var threats: Array[Battle.ThreatSnapshot] = battle._intents._threat_snapshot()
 	battle._dice._start_cooldown(u, g, card.cooldown_seconds, _card_percent(u))
+	_spring_cut(card, g, ctx)
 	hand.take(slot)
 	battle._movement._apply_drawbacks(u, card.drawbacks, slot, targets)
 	_refill_hands(u)
@@ -140,79 +139,84 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		battle._emit(battle.T.ANSWER, u.id, -1, ticks, card.id)
 		RelicEffects.on_answer(battle, u)
 
+## Charge banked by Force basic uses goes on this card's main number.
+## A card with no main number leaves it banked.
+func _take_charge(u: Unit, card: CardData, ctx: Battle.PlayContext) -> void:
+	if u.hero.charge <= 0:
+		return
+	var kind: int = _first_main_kind(card)
+	if kind < 0:
+		return
+	ctx.charge = u.hero.charge
+	ctx.charge_kind = kind
+	u.hero.charge = 0
+
+
+## Spring sockets: the slot locks less, never below half the cooldown.
+func _spring_cut(card: CardData, g: GroupState, ctx: Battle.PlayContext) -> void:
+	if ctx.spring_seconds <= 0.0 or g.remaining <= 0:
+		return
+	var cut: int = battle.rules.seconds_to_ticks(ctx.spring_seconds) * GroupState.SCALE
+	g.remaining = maxi(g.remaining - cut, g.remaining / 2)
+
+
 func _card_percent(u: Unit) -> int:
 	return battle.rules.card_cooldown_percent(u.hero.bag_count(), u.hero.cooldown_percent)
 
 
-## Pips count as their number. A Star counts as star_pips. Other faces count as 0.
-func _sink_face_value(f: Face) -> int:
-	if f.kind == Face.Kind.PIPS:
-		return f.pips
-	if f.kind == Face.Kind.STAR:
-		return battle.rules.star_pips
-	return 0
+## Force a face gives a sink card: its Force, unless it sits in the rare slot.
+func _sink_force(fills: Array[Face], socket_count: int) -> int:
+	var n: int = 0
+	for i: int in mini(fills.size(), socket_count):
+		if fills[i] != null:
+			n += fills[i].force()
+	return n
 
 
-## Element a Star becomes in a generic [E] socket: the class's first attunement.
-func _default_element(u: Unit) -> StringName:
-	var dg: DiceGroupData = u.hero.class_data.class_dice
-	if dg != null:
-		for el: StringName in dg.attunements:
-			if el != &"":
-				return el
-	return &""
-
+## Whether `f` may fill socket `s`; a null socket is the card's rare slot.
 func _face_fits(f: Face, s: SocketData) -> bool:
-	match s.kind:
-		SocketData.Kind.PIPS:
-			if f.kind == Face.Kind.STAR:
-				return battle.rules.star_pips >= s.min_pips
-			return f.kind == Face.Kind.PIPS and f.pips >= s.min_pips
-		SocketData.Kind.ESSENCE:
-			return f.kind == Face.Kind.STAR or (f.kind == Face.Kind.ESSENCE and (s.element == &"" or f.element == s.element))
-		SocketData.Kind.MOTION:
-			return f.kind == Face.Kind.MOTION or f.kind == Face.Kind.STAR
-		SocketData.Kind.WARD:
-			return f.kind == Face.Kind.WARD or f.kind == Face.Kind.STAR
-		SocketData.Kind.ANY:
-			return f.kind != Face.Kind.BLANK
-		SocketData.Kind.STAR:
-			return f.kind == Face.Kind.STAR
-		SocketData.Kind.CRACK:
-			return f.kind == Face.Kind.CRACK
-	return false
+	if s == null:
+		return f != null and f.has_rare()
+	return s.fits(f)
 
-## Auto-fill priority (core rules 5.3): needs sockets first; highest Pips;
-## matching Essence; then the face nearest to expiring.
+
+## Auto-fill priority (core rules 5.5): most of the socket's symbol (most
+## Force in ANY); a rare face before an equal plain one; then the face
+## nearest to expiring. A null socket is the rare slot.
 func _face_rank(f: Face, s: SocketData) -> int:
 	var primary: int = 0
-	match s.kind:
-		SocketData.Kind.PIPS:
-			primary = -1 if f.kind == Face.Kind.STAR else f.pips
-		SocketData.Kind.ESSENCE, SocketData.Kind.MOTION, SocketData.Kind.WARD:
-			primary = 0 if f.kind == Face.Kind.STAR else 1
-		SocketData.Kind.ANY:
-			primary = -f.worth()
+	if s == null:
+		primary = f.count(f.rare()) * 10 - f.total()
+	elif s.kind == SocketData.Kind.ANY:
+		primary = f.force() * 10 + f.total()
+	else:
+		primary = s.steps(f) * 10 + (1 if f.has_rare() else 0)
 	return primary * 100000 - f.expires_tick
+
 
 func _fill_sockets(u: Unit, card: CardData, explicit: PackedInt32Array) -> Array[Face]:
 	return _fill_socket_list(u, card.sockets, explicit, null, true)
 
+
 ## Faces for `sockets`: the explicit uids, or auto-filled. `reserved` is never
-## used; `auto_stars` lets auto-fill spend Stars (Moves only spend chosen Stars).
-func _fill_socket_list(u: Unit, sockets: Array[SocketData], explicit: PackedInt32Array, reserved: Face, auto_stars: bool) -> Array[Face]:
+## used. With `rare_slot` the result has one more entry, the card's rare slot
+## (explicit uid index sockets.size()), which takes a face with a rare symbol.
+func _fill_socket_list(u: Unit, sockets: Array[SocketData], explicit: PackedInt32Array, reserved: Face, rare_slot: bool) -> Array[Face]:
+	var slots: Array[SocketData] = sockets.duplicate()
+	if rare_slot:
+		slots.append(null)
 	var out: Array[Face] = []
-	out.resize(sockets.size())
+	out.resize(slots.size())
 	var used: Array[Face] = []
 	if reserved != null:
 		used.append(reserved)
 	if not explicit.is_empty():
-		for i: int in sockets.size():
+		for i: int in slots.size():
 			var uid: int = explicit[i] if i < explicit.size() else -1
 			if uid < 0:
 				continue
 			var f: Face = u.hero.find_face(uid)
-			if f != null and not used.has(f) and _face_fits(f, sockets[i]):
+			if f != null and not used.has(f) and _face_fits(f, slots[i]):
 				out[i] = f
 				used.append(f)
 		return out
@@ -223,12 +227,14 @@ func _fill_socket_list(u: Unit, sockets: Array[SocketData], explicit: PackedInt3
 	for i: int in sockets.size():
 		if not sockets[i].required:
 			order.append(i)
+	if rare_slot:
+		order.append(sockets.size())
 	for i: int in order:
-		var s: SocketData = sockets[i]
+		var s: SocketData = slots[i]
 		var best: Face = null
 		var best_rank: int = 0
 		for f: Face in u.hero.tray:
-			if used.has(f) or not _face_fits(f, s) or (f.kind == Face.Kind.STAR and not auto_stars):
+			if used.has(f) or not _face_fits(f, s):
 				continue
 			var r: int = _face_rank(f, s)
 			if best == null or r > best_rank:
@@ -238,6 +244,21 @@ func _fill_socket_list(u: Unit, sockets: Array[SocketData], explicit: PackedInt3
 			out[i] = best
 			used.append(best)
 	return out
+
+
+## Rare symbols a play carries (core rules 5.5): from the rare slot, and from
+## rare faces in sockets that read their common symbol. Each rare counts once
+## per play, at the highest count one face carries.
+func rares_of(fills: Array[Face]) -> Dictionary[StringName, int]:
+	var out: Dictionary[StringName, int] = {}
+	for f: Face in fills:
+		if f == null:
+			continue
+		var r: StringName = f.rare()
+		if r != &"":
+			out[r] = maxi(out.get(r, 0), f.count(r))
+	return out
+
 
 func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.PlayContext, blot: StatusInstance) -> Array[Unit]:
 	var out: Array[Unit] = []

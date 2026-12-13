@@ -15,14 +15,18 @@ var idle_ticks: int = 0
 var uses: int = 0
 ## Card-modifies-dice hooks for the next roll only.
 var extra_dice: Array[DiceData] = []
-var extra_elements: Array[StringName] = []
 var load_next: bool = false
-## Exhaust: dice attuned to these elements sit out the next roll.
-var exhausted: Array[StringName] = []
-## A bag has rolled and still has faces in the Tray. It is not ready, and its clock has not started.
+## Exhaust: the group's dice at these indices sit out the next roll.
+var exhausted: Array[int] = []
+## A bag has rolled and still has faces in the Tray or a Blank waiting. It is
+## not ready, and its clock has not started.
 var holding: bool = false
-## Faces from this bag still in the Tray.
+## Faces from this group's latest roll still in the Tray.
 var pending_faces: int = 0
+## Dice whose Blank waits (dice rules 4.1), rerolled once the rest of the roll is spent.
+var waiting: Array[DiceData] = []
+## Tick the waiting Blanks land after their tumble, or -1.
+var reroll_tick: int = -1
 ## Bell index of the last Jackpot that skipped this bag's reload. -2 so the opening bell (-1) can skip once.
 var jackpot_bell: int = -2
 ## The next reload is skipped (a Jackpot this bag has not spent yet).
@@ -59,7 +63,7 @@ func start(ticks: int, now: int) -> void:
 		ready_since = now
 
 
-## Adds whole ticks to the current cooldown (Backlash).
+## Adds whole ticks to the current cooldown (Stagger).
 func add_ticks(ticks: int, now: int) -> void:
 	if remaining <= 0:
 		if ready_since >= 0:

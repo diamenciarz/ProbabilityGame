@@ -28,11 +28,9 @@ func check_command(cmd: BattleCommand) -> String:
 		return "no such hero"
 	if u.hero.downed:
 		return "downed"
-	if u.hero.ghost and cmd.type != BattleCommand.Type.ROLL_DICE:
+	if u.hero.ghost:
 		return "ghost"
 	match cmd.type:
-		BattleCommand.Type.ROLL_DICE:
-			return _check_roll(u, cmd)
 		BattleCommand.Type.PLAY_CARD:
 			return _check_play(u, cmd)
 		BattleCommand.Type.STEP:
@@ -51,31 +49,15 @@ func check_command(cmd: BattleCommand) -> String:
 				return "cannot revive"
 	return ""
 
-func _check_roll(u: Unit, cmd: BattleCommand) -> String:
-	var h: HeroState = u.hero
-	if not h.dice_group_ids().has(cmd.group):
-		return "not a dice group"
-	if h.ghost and not h.is_bag(cmd.group):
-		return "ghost"
-	if not h.group(cmd.group).is_ready():
-		return "cooldown"
-	var dg: DiceGroupData = h.dice_group_data(cmd.group)
-	if dg == null or dg.dice.is_empty():
-		return "no dice"
-	return ""
-
 func _check_tap(u: Unit, cmd: BattleCommand) -> String:
 	var f: Face = u.hero.find_face(cmd.face_uid)
 	if f == null:
 		return "no such face"
-	var as_kind: Face.Kind = cmd.star_as if f.kind == Face.Kind.STAR else f.kind
-	if as_kind == Face.Kind.MOTION and u.hero.class_data.move != null:
+	if f.has(Face.MOTION) and u.hero.class_data.move != null:
 		return battle._movement._plan_move(u, cmd, f).error
-	if as_kind == Face.Kind.MOTION:
+	if f.has(Face.MOTION):
 		return "" if battle._movement._can_step_to(u, cmd.target_hex) else "blocked"
-	if as_kind == Face.Kind.WARD:
-		return ""
-	return "face cannot be tapped"
+	return ""
 
 func _check_play(u: Unit, cmd: BattleCommand) -> String:
 	var h: HeroState = u.hero
@@ -97,7 +79,7 @@ func _check_play(u: Unit, cmd: BattleCommand) -> String:
 			if card.sockets[i].required:
 				return "needs socket %d" % i
 			continue
-		ctx.area_bonus += card.sockets[i].bonus_area
+		ctx.area_bonus += card.sockets[i].bonus_area * card.sockets[i].steps(fills[i])
 	var targets: Array[Unit] = battle._cards._card_targets(u, card, cmd, ctx, _line_blot(u, card))
 	if not ctx.error.is_empty():
 		return ctx.error
@@ -169,15 +151,10 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 
 func _move_cost_text(md: MoveData) -> String:
 	var parts: PackedStringArray = PackedStringArray()
-	if not md.cost_elements.is_empty():
-		var names: PackedStringArray = PackedStringArray()
-		for el: StringName in md.cost_elements:
-			names.append(String(el).capitalize())
-		parts.append(" or ".join(names) + " face")
+	if md.cost_symbol != &"":
+		parts.append(String(md.cost_symbol).capitalize() + " face")
 	if md.cost_any_face:
 		parts.append("any face")
-	if md.cost_star and (not md.cost_elements.is_empty() or md.cost_any_face):
-		parts.append("a chosen Star")
 	var text: String = ", or ".join(parts)
 	var extra: PackedStringArray = PackedStringArray()
 	if md.gauge_cost > 0:
@@ -200,7 +177,7 @@ func _move_cost_text(md: MoveData) -> String:
 ## Motion face).
 func move_command(u: Unit, hex: Vector2i, face_uid: int = -1) -> BattleCommand:
 	if face_uid >= 0:
-		return BattleCommand.tap(battle.tick, u.id, face_uid, hex, Face.Kind.MOTION)
+		return BattleCommand.tap(battle.tick, u.id, face_uid, hex)
 	if u.hero.class_data.move != null:
 		return BattleCommand.move(battle.tick, u.id, hex)
 	return BattleCommand.step_to(battle.tick, u.id, hex)
@@ -440,7 +417,9 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 			c.free = u.ward >= d.amount
 			c.text = "Recoil %d: %s." % [d.amount, "your Ward takes it" if c.free else "you take %d damage" % d.amount]
 		DrawbackData.Kind.EXHAUST:
-			c.text = "Exhaust: your %s die sits out the next class roll." % String(d.element).capitalize()
+			var dg: DiceGroupData = h.class_data.class_dice
+			var die_name: String = dg.dice[d.die_index].display_name if dg != null and d.die_index < dg.dice.size() else "class"
+			c.text = "Exhaust: your %s die sits out the next class roll." % die_name
 		DrawbackData.Kind.CORRUPTION:
 			var gd: GaugeData = h.class_data.gauge
 			c.free = gd != null and h.gauge + d.amount < gd.max_value

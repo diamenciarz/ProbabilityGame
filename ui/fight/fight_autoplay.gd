@@ -31,8 +31,6 @@ func _enter(c: BattleCommand, used_slots: Array[int]) -> void:
 	var b: Battle = screen.session.battle
 	var u: Unit = screen.session.hero()
 	match c.type:
-		BattleCommand.Type.ROLL_DICE:
-			screen.press_roll(c.group)
 		BattleCommand.Type.PLAY_CARD:
 			var slot: int = -1
 			for i: int in u.hero.hand.slots.size():
@@ -56,8 +54,8 @@ func _enter(c: BattleCommand, used_slots: Array[int]) -> void:
 			if f == null:
 				unsent += 1
 				return
-			var as_motion: bool = f.kind == Face.Kind.MOTION or (f.kind == Face.Kind.STAR and c.star_as == Face.Kind.MOTION)
-			screen.press_face(c.face_uid, f.kind == Face.Kind.STAR and as_motion)
+			var as_motion: bool = f.has(Face.MOTION)
+			screen.press_face(c.face_uid, c.group == &"move")
 			if as_motion and screen.mode == FightScreen.Mode.MOVE:
 				screen.click_hex(c.target_hex)
 		_:

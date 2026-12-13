@@ -51,19 +51,25 @@ monsters_only = true
 
 [sub_resource type="Resource" id="Resource_8"]
 script = ExtResource("2_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"milk"
 required = true
 
 [sub_resource type="Resource" id="Resource_9"]
 script = ExtResource("2_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"cheese"
 required = true
 
 [sub_resource type="Resource" id="Resource_10"]
 script = ExtResource("2_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"ferment"
 required = true
 

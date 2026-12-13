@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_a8h0o"]
 script = ExtResource("1_catd2")
-kind = 28
+kind = 25
 amount = 1
 
 [sub_resource type="Resource" id="Resource_nxufl"]
@@ -15,7 +15,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_xjip8"]
 script = ExtResource("3_3cgue")
-add_pips_to_damage = true
+damage_per_force = 2
 
 [resource]
 script = ExtResource("2_85wsf")

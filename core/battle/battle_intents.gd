@@ -6,10 +6,12 @@ extends RefCounted
 const AUTO_CARD: StringName = Battle.AUTO_CARD
 
 var battle: Battle
+var runner: RoutineRunner
 
 
 func _init(p_battle: Battle) -> void:
 	battle = p_battle
+	runner = RoutineRunner.new(self)
 
 
 # --- Public API -------------------------------------------------------------
@@ -85,6 +87,7 @@ func planned_intents(viewer: Unit) -> Array[PlannedIntent]:
 	var range_hexes: int = viewer.hero.class_data.fine_print_range
 	if range_hexes <= 0:
 		return out
+	var saved_rng: int = battle.rng.get_state()
 	var saved: Dictionary[Vector2i, Vector2i] = battle.board.copy_path_parents()
 	for m: Unit in battle.monsters():
 		if m.enemy == null or HexCoord.distance_v(viewer.hex, m.hex) > range_hexes:
@@ -94,6 +97,7 @@ func planned_intents(viewer: Unit) -> Array[PlannedIntent]:
 			continue
 		out.append(battle._intents._to_planned(m, act))
 	battle.board.restore_path_parents(saved)
+	battle.rng.set_state(saved_rng)
 	return out
 
 
@@ -287,6 +291,10 @@ func _resolve_intent(it: Intent) -> void:
 		if it.push > 0 and v.on_board() and owner != null:
 			var dir: int = it.facing if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
 			battle._push(v, dir, it.push, credit)
+		if it.data.pull > 0 and v.on_board() and owner != null and owner.on_board():
+			battle._intents._pull_hit(owner, v, it.data.pull)
+		if it.data.exposes and v.is_hero() and v.on_board():
+			battle._intents._expose_hit(owner, v)
 	battle._card_override = prev
 	var actor: int = owner.id if owner != null else -1
 	for h: Vector2i in hexes:
@@ -296,6 +304,10 @@ func _resolve_intent(it: Intent) -> void:
 		var g: GuardData = battle._spawning._active_guard(owner, GuardData.Kind.RIPOSTE)
 		if g != null and g.when == GuardData.When.AFTER_SNAP:
 			owner.riposte_due = true
+	if owner != null and owner.alive and owner.on_board() and it.data.leap:
+		battle._intents.runner.land(owner, it)
+	if owner != null and owner.alive:
+		battle._intents.runner.on_resolved(owner, it)
 
 
 # --- Monster and summon behaviour (core rules 16.6) -------------------------
@@ -352,6 +364,9 @@ func _to_planned(m: Unit, act: Battle.ActPlan) -> PlannedIntent:
 func _execute_act(m: Unit, act: Battle.ActPlan) -> void:
 	if act == null:
 		return
+	if act.routine_act:
+		battle._intents.runner.execute(m, act)
+		return
 	if act.riposte and not act.moves:
 		battle._raise_riposte(m, battle._spawning._active_guard(m, GuardData.Kind.RIPOSTE))
 		return
@@ -385,6 +400,8 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 			targets.append(u)
 	if targets.is_empty():
 		return null
+	if battle._intents.runner.has_routines(m):
+		return battle._intents.runner.plan(m, act_bell, targets, riposte_due)
 	var act: Battle.ActPlan = Battle.ActPlan.new()
 	act.move_to = m.hex
 	if riposte_due:
@@ -416,6 +433,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 				reach = full
 				through_butter = true
 	act.through_butter = through_butter
+	reach = battle._intents.runner.limit_hexes(m, reach, targets)
 	var main: IntentData = battle._spawning._active_intent(m)
 	var alt: IntentData = battle._spawning._active_alternate(m)
 	var data: IntentData = main
@@ -500,12 +518,15 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 ## covers no hero. Ties break toward buildings (more building hexes, then
 ## fewer steps). A Dread intent never covers a hero another Dread intent
 ## already targets (core rules 6.4); `centre_on_hero` centres it on a hero.
-func _marked_plan(m: Unit, data: IntentData, reach: Dictionary[Vector2i, int], targets: Array[Unit]) -> Array:
+func _marked_plan(m: Unit, data: IntentData, reach: Dictionary[Vector2i, int], targets: Array[Unit], avoid: Array[Unit] = []) -> Array:
 	var taken: Array[Unit] = []
 	if data.dread:
 		for u: Unit in targets:
 			if not battle.dread_on(u).is_empty():
 				taken.append(u)
+	for u: Unit in avoid:
+		if not taken.has(u):
+			taken.append(u)
 	var centres: Array[Vector2i] = []
 	if data.centre_on_hero:
 		for u: Unit in targets:
@@ -601,6 +622,21 @@ func _monster_move(m: Unit, to: Vector2i, through_butter: bool = false) -> void:
 	battle._movement._terrain_enter(m)
 
 
+func _pull_hit(owner: Unit, target: Unit, hexes: int) -> void:
+	var e: EffectData = EffectData.new()
+	e.kind = EffectData.Kind.PULL
+	e.amount = hexes
+	EffectRegistry.apply(battle, e, owner, target, null)
+
+
+func _expose_hit(owner: Unit, target: Unit) -> void:
+	var e: EffectData = EffectData.new()
+	e.kind = EffectData.Kind.APPLY_STATUS
+	e.amount = 1
+	e.status = &"exposed"
+	EffectRegistry.apply(battle, e, owner, target, null)
+
+
 ## `owner` null declares for the canal (Leviathan Surge).
 func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i], snap: bool) -> void:
 	var it: Intent = Intent.new()
@@ -625,7 +661,13 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 	it.damage = data.damage + (battle.intent_damage_bonus if owner == null or owner.team == Unit.Team.MONSTERS else 0)
 	it.push = data.push
 	battle.intents.append(it)
-	var detail: String = it.speed_name() + (",dread" if data.dread else "")
+	var detail: String = it.speed_name()
+	if data.dread:
+		detail += ",dread"
+	if data.leap:
+		detail += ",leap"
+	if owner != null and owner.routine != null and not owner.routine.steps.is_empty():
+		detail += ",step %d/%d" % [owner.routine_step + 1, owner.routine.steps.size()]
 	var e: BattleEvent = battle._emit(battle.T.TELEGRAPH_STARTED, it.owner_id, -1, it.damage, data.id, detail)
 	e.hexes = it.hexes(owner.hex if owner != null else Vector2i.ZERO)
 

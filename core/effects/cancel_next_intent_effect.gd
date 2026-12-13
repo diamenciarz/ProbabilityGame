@@ -13,3 +13,4 @@ func apply(battle: Battle, _e: EffectData, source: Unit, target: Unit, _ctx: Bat
 		battle.intents.erase(its[0])
 		battle._emit(battle.T.TELEGRAPH_CANCELLED, credit, target.id, its[0].uid, &"cancelled")
 		target.enrage = 0
+		battle._intents.runner.break_routine(target, "broken")

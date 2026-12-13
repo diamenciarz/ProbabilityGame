@@ -126,6 +126,10 @@ static func _units(lines: PackedStringArray, battle: Battle) -> void:
 			_rid(u.riposte), _rid(u.shell_guard),
 			_esc(String(u.summon_card)), _esc(String(u.summon_element)), u.bells_left,
 			_rid(u.enemy), _rid(u.summon), _yn(u.alternate_next), _yn(u.riposte_due),
+			_esc(String(u.routine.id) if u.routine != null else ""), u.routine_step, u.routine_waits,
+			u.routine_target_id, u.routine_facing, _hex(u.routine_centre), _yn(u.routine_has_centre),
+			u.routine_order, _esc(String(u.last_routine_id)), u.routine_intent_uid,
+			_yn(u.retreated_last_step),
 		]))
 		for key: String in _name_keys(u.statuses):
 			var inst: StatusInstance = _lookup(u.statuses, StringName(key)) as StatusInstance
@@ -185,6 +189,7 @@ static func _intents(lines: PackedStringArray, battle: Battle) -> void:
 			it.declared_bell, it.due_bell, _yn(it.snap), it.facing, ",".join(marked),
 			it.damage, it.push, _yn(it.lulled), it.redirected_by,
 			_esc(String(it.redirect_card)), it.bonus_vs_monsters, it.reward_stars, _yn(it.canal),
+			_esc(String(it.routine_id)), it.routine_step, it.routine_steps, _hex(it.leap_hex),
 		]))
 
 

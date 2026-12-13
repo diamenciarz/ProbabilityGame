@@ -42,24 +42,24 @@ func test_bell_length_comes_from_rules_data() -> void:
 
 
 func test_acting_early_leaves_the_card_slot_on_cooldown() -> void:
-	# Core rules 14: a 4 s card used 3.5 s after a Bell is back at 7.5 s,
-	# too late to answer the next Bell's telegraphs (needs ready by 7.0 s).
-	var late: Battle = _battle_with_strike(4.0)
+	# Core rules 14: a 5 s card used 4.5 s after a Bell is back at 9.5 s,
+	# too late to answer the next Bell's telegraphs (needs ready by 9.0 s).
+	var late: Battle = _battle_with_strike(5.0)
 	var hero: Unit = late.heroes()[0]
 	var monster: Unit = late.monsters()[0]
-	BF.advance_to(late, 105)
+	BF.advance_to(late, 135)
 	BF.act(late, BattleCommand.play(0, hero.id, &"strike", monster.id))
-	BF.advance_to(late, 210)
-	assert_false(hero.hero.hand.clocks[0].is_ready(), "not ready by 7.0 s")
+	BF.advance_to(late, 270)
+	assert_false(hero.hero.hand.clocks[0].is_ready(), "not ready by 9.0 s")
 	assert_eq(_ticks_of(late, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [], "no ready yet")
-	BF.advance_to(late, 226)
-	assert_eq(_ticks_of(late, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [225])
-	# Acting at 0.8 s brings it back at 4.8 s, inside the next window.
-	var early: Battle = _battle_with_strike(4.0)
+	BF.advance_to(late, 286)
+	assert_eq(_ticks_of(late, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [285])
+	# Acting at 0.8 s brings it back at 5.8 s, inside the next window.
+	var early: Battle = _battle_with_strike(5.0)
 	BF.advance_to(early, 24)
 	BF.act(early, BattleCommand.play(0, early.heroes()[0].id, &"strike", early.monsters()[0].id))
-	BF.advance_to(early, 150)
-	assert_eq(_ticks_of(early, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [144])
+	BF.advance_to(early, 200)
+	assert_eq(_ticks_of(early, BattleEvent.Type.COOLDOWN_READY, &"slot0"), [174])
 
 
 func test_acting_early_leaves_the_dice_group_on_cooldown() -> void:

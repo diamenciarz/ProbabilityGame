@@ -131,15 +131,14 @@ func test_the_cut_is_the_class_value() -> void:
 
 
 func test_carry_on_the_peal_winds_back_at_the_next_bell() -> void:
-	# A copy of the Bellringer whose Satchel reload lasts one Bell, so a
-	# cooldown opened inside the beat still runs just before the next Bell.
-	var c: ClassData = (load("res://data/classes/bellringer.tres") as ClassData).duplicate() as ClassData
-	var satchel_dice: DiceGroupData = c.satchel_dice.duplicate() as DiceGroupData
-	satchel_dice.cooldown_seconds = BF.rules().bell_seconds
-	c.satchel_dice = satchel_dice
-	var b: Battle = _fight([c])
-	# Tick 20 is still inside the 1 s beat. A 2-die bag reloads in just under a
-	# Bell, so a cooldown opened on tick 1 would already be ready before the next Bell.
+	# The bag reload is its own rule (bag_reload_seconds), not the Bell. Pin it
+	# to one Bell so a 2-die bag (x0.93) reloads in just under a Bell: a
+	# cooldown opened on tick 1 would already be ready before the next Bell,
+	# while one opened on tick 20, still inside the 1 s beat, is not.
+	var r: RulesData = BF.rules()
+	r.bag_reload_seconds = r.bell_seconds
+	var b: Battle = BF.make([load("res://data/classes/bellringer.tres") as ClassData], 1, BF.arena(6), r)
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
 	BF.advance_to(b, 20)
 	var u: Unit = b.heroes()[0]
 	u.hero.tray.clear()

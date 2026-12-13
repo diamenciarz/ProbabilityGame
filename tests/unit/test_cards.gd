@@ -91,9 +91,9 @@ func test_rite_lasts_its_bells_and_reduces_damage() -> void:
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, u.id, &"second_wind", u.id))
 	assert_true(u.has_status(&"second_wind"))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp - 5 - 2 + 1, "Second Wind takes 1 off the hit and heals 1 at the Bell")
-	BF.advance_to(b, 240)
+	BF.advance_to(b, 2 * b.bell_ticks)
 	assert_true(u.has_status(&"second_wind"))
 	b.step()
 	assert_false(u.has_status(&"second_wind"), "2 Bells: ends during the second Bell")
@@ -131,10 +131,10 @@ func test_summon_attacks_adjacent_monster_on_the_bell() -> void:
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, u.id, &"construct", -1, Vector2i(1, 0)))
 	assert_eq(BF.events_of(b, BattleEvent.Type.SUMMONED).size(), 1)
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(m.hp, 28)
 	assert_eq(u.hero.damage_dealt, 2, "summon damage is credited to its hero")
-	BF.advance_to(b, 362)
+	BF.advance_to(b, 3 * b.bell_ticks + 2)
 	assert_eq(BF.events_of(b, BattleEvent.Type.SUMMON_EXPIRED).size(), 1, "gone after 3 Bells")
 	assert_eq(m.hp, 24, "it struck on each of its 3 Bells")
 
@@ -264,7 +264,7 @@ func test_answer_by_rotating_or_delaying_the_intent() -> void:
 	BF.act(b, BattleCommand.play(0, hero.id, &"blot", m.id))
 	assert_eq(BF.events_of(b, BattleEvent.Type.TELEGRAPH_ROTATED).size(), 1)
 	assert_eq(BF.events_of(b, BattleEvent.Type.ANSWER).size(), 1)
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(hero.hp, hero.max_hp, "the rotated attack misses")
 
 
@@ -318,7 +318,7 @@ func test_amend_the_clause_turns_the_intent_onto_a_monster() -> void:
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 10)
 	BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
-	BF.advance_to(b, 121)
+	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp)
 	assert_eq(other.hp, 22, "3, +2 for the amended intent, +3 Enrage")
 	assert_eq(lamprey.enrage, 0, "Enrage is spent by that intent")
@@ -341,7 +341,7 @@ func test_amend_the_clause_turns_120_degrees_only_with_a_socket() -> void:
 			b.give_face(u, Face.Kind.ESSENCE, 0, &"ink")
 		BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
 		assert_eq(lamprey.has_status(&"exposed"), with_ink)
-		BF.advance_to(b, 121)
+		BF.advance_to(b, b.bell_ticks + 1)
 		assert_eq(other.hp, 22 if with_ink else 30)
 
 

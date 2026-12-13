@@ -756,7 +756,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Bag reload | starts when all the bag's faces are spent; 4.0 s × 1.0 / 0.93 / 0.85 for 1 / 2 / 3 dice |
 | Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |
 | Face weights | whole numbers per face; plain dice all 1 |
-| Value budget | 6.0 per bag (average of its dice prices); die price and face prices in [dice](dice.md#31-value-budget) |
+| Value budget | 6.0 per bag (sum of its dice prices, plus the Doubles term when the bag has more than one die); die price and face prices in [dice](dice.md#31-value-budget) |
 | Sink cards | base 3 + 0.5 × summed face value of the faces taken; about 1 card in 8 |
 | Socket auto-fill priority | Needs sockets first; highest Pips; matching Essence; nearest to expiry |
 
@@ -812,7 +812,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Lockkeeper | High Water | Rites | 10.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [P] 4+: 5 hexes | Exhaust (Brine die) |
 | Lockkeeper | Rusted Lock Gate | Calls | 12.0 | 2 adj hexes; 10 HP, 4 Bells | Blocks; units bumped into it +1 Bump damage, Corroded 1 | [E:Rust]: Corroded 2 | none |
 | Notary | Quill Flick | Arts | 3.5 | 1 unit, range 3 | 1 damage | [P]: + value; [E]: apply | none |
-| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a Star | [E:Ink]: up to 120° and the target is Exposed; [P] 4+: up to 120° | Enrage (the Blotted monster) |
+| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a Star. If no other monster stands in that aim, the hit lands on the monster that made it for 50% damage, rounded down | [E:Ink]: up to 120° and the target is Exposed; [P] 4+: up to 120° | Enrage (the Blotted monster) |
 | Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | Damage to one is dealt to the other (no chains) | needs [Any]; [E:Brine]: both Salted | Jam 3 |
 | Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [E:Ink], [P] | Recoil 2 |
 | Bellringer | Toll | Arts | 3.5 | Radius 2 | 2 damage and Knell 1 to every monster | [E:Milk]: Lulled; [P] 4+: radius 3 | none |
@@ -827,7 +827,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Scrap Shepherd | Wind a Lamb | Calls | 4.0 | Adj hex; lamb 5 HP, 6 Bells, max 5 | Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [E:Steam]: bursts on death, 2 damage to adj | none |
 | Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction; each lamb Bump on an enemy deals it 2 damage | [M]: +1 hex each | none |
 | Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 4 Bells | Lambs with 1+ adj lamb: no Bump damage, nibble 3 | [E:Rust]: nibble Corroded 2 | Jam 1 |
-| Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star also deals 3 damage to a monster within 4 (collecting the debt) | [P] 3+: 2 faces | none |
+| Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star deals 3 damage to a monster within 4 (collecting the debt) and 1 Backlash to the caster, at most 2 HP per Bell | [P] 3+: 2 faces | none |
 | Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell | Exhaust (Ink die) |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6) and a monster within 4 takes damage equal to the Pips gained; 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
 | Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 2 damage | [P]: + value; [E:Ink]: Blotted | Corruption +1 |

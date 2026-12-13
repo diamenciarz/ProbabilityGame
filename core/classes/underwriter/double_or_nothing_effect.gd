@@ -26,6 +26,7 @@ func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx: Battl
 			f.pips = f.pips / 2
 			if f.pips <= 0:
 				target.hero.tray.erase(f)
+				battle._dice._note_face_left(target, f)
 				battle._emit(battle.T.FACE_DISCARDED, target.id, -1, f.uid, &"halved")
 			else:
 				battle._emit(battle.T.FACE_CHANGED, target.id, -1, f.uid, StringName(f.label()))

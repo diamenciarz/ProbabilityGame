@@ -17,11 +17,12 @@
 script = ExtResource("2_x")
 id = &"notary_of_the_deep"
 display_name = "Notary of the Deep"
-max_hp = 18
+max_hp = 22
 class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
 hand_size = 4
 fine_print_range = 3
+redirect_self_percent = 50
 keepsakes = Array[ExtResource("1_x")]([ExtResource("5_x")])
 deck = Array[ExtResource("1_x")]([ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("11_x")])
 move = ExtResource("90_move")

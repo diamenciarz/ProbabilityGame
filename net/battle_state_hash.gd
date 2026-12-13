@@ -64,6 +64,7 @@ static func _counters(lines: PackedStringArray, battle: Battle) -> void:
 	lines.append("intent_bonus %d" % battle.intent_damage_bonus)
 	lines.append("max_ticks %d" % battle.max_ticks)
 	lines.append("threat %d" % battle.threat_budget)
+	lines.append("party_at_start %d" % battle.party_at_start)
 	lines.append("reward %d" % battle.reward_percent)
 	lines.append("monster_damage %d" % battle.monster_damage_dealt)
 	lines.append("killed %d" % battle.monsters_killed)
@@ -148,7 +149,7 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 	lines.append(_row([
 		"hero", u.id, _rid(h.class_data), h.player_id, h.gauge, h.tray_size, h.cooldown_percent,
 		_yn(h.blanks_are_cracks), _yn(h.downed), _yn(h.ghost), h.bleed_bells,
-		_yn(h.last_breath), h.turnabout_this_bell, h.cracks_spared, h.held_by, h.channel_target, h.channel_end,
+		_yn(h.last_breath), h.turnabout_this_bell, h.cracks_spared, h.backlash_bell, h.backlash_hp, h.held_by, h.channel_target, h.channel_end,
 		h.volley_start, _ints_join(h.volley_units), h.volley_count,
 		h.damage_dealt, h.support_damage, h.damage_taken, h.healing_done,
 		h.cards_played, h.answers, h.volleys, h.moves, h.spoiled, h.jams,
@@ -166,9 +167,10 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 			_ints_join(rec.target_ids), _ints_join(rec.summon_ids),
 		])
 	for f: Face in h.tray:
-		lines.append("face %d %d %d %d %s %s %s %d %d" % [
+		lines.append("face %d %d %d %d %s %s %s %d %d %s" % [
 			u.id, f.uid, int(f.kind), f.pips, _esc(String(f.element)),
 			_rid(f.die), _esc(String(f.die_element)), f.added_tick, f.expires_tick,
+			_esc(String(f.source_group)),
 		])
 	var hand: CardHand = h.hand
 	lines.append("hand %d %d" % [u.id, hand.draws])
@@ -191,7 +193,7 @@ static func _intents(lines: PackedStringArray, battle: Battle) -> void:
 			it.damage, it.push, _yn(it.lulled), it.redirected_by,
 			_esc(String(it.redirect_card)), it.bonus_vs_monsters, it.reward_stars, _yn(it.canal),
 			_esc(String(it.routine_id)), it.routine_step, it.routine_steps, _hex(it.leap_hex),
-			it.due_tick,
+			it.due_tick, _ints_join(it.strike_facings), it.self_hit_percent,
 		]))
 
 
@@ -275,9 +277,10 @@ static func _group(g: GroupState) -> String:
 	var dice: PackedStringArray = PackedStringArray()
 	for d: DiceData in g.extra_dice:
 		dice.append(_rid(d))
-	return "%s %d %d %d %d %s %s %s %s" % [
+	return "%s %d %d %d %d %s %s %s %s %s %d %d %s" % [
 		_esc(String(g.id)), g.remaining, g.ready_since, g.idle_ticks, g.uses,
 		_yn(g.load_next), ",".join(dice), _names(g.extra_elements), _names(g.exhausted),
+		_yn(g.holding), g.pending_faces, g.jackpot_bell, _yn(g.skip_reload),
 	]
 
 

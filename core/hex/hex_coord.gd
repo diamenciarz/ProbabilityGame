@@ -111,6 +111,28 @@ static func distance_v(a: Vector2i, b: Vector2i) -> int:
 	return (absi(dq) + absi(dr) + absi(dq + dr)) / 2
 
 
+## The hexes at distance `radius` from `centre`. Radius 0 is the centre alone.
+static func ring(centre: Vector2i, radius: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if radius <= 0:
+		out.append(centre)
+		return out
+	var hex: Vector2i = centre + DIRECTIONS[4] * radius
+	for i: int in 6:
+		for _step: int in radius:
+			out.append(hex)
+			hex += DIRECTIONS[i]
+	return out
+
+
+## Concentric rings at distance 1 through `count`. The centre is not included.
+static func rings(centre: Vector2i, count: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for radius: int in range(1, maxi(count, 0) + 1):
+		out.append_array(ring(centre, radius))
+	return out
+
+
 ## Rotates an axial offset by `steps` direction indices (one step turns
 ## DIRECTIONS[i] into DIRECTIONS[i + 1]).
 static func rotate_v(offset: Vector2i, steps: int) -> Vector2i:

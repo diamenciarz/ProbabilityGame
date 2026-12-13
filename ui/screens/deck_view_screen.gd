@@ -90,10 +90,13 @@ func _fill() -> void:
 			for co: ComboData in combos.slice(0, 3):
 				row.add_child(UiKit.codex_link(app.codex.title_of("combo/" + co.id), "combo/" + co.id, app))
 			_body.add_child(row)
-	if d.satchel != null:
-		_body.add_child(UiKit.header("Satchel: %s, %s s" % [d.satchel.display_name, str(d.satchel.cooldown_seconds)]))
-		for i: int in d.satchel.dice.size():
-			var die: DiceData = d.satchel.dice[i]
+	for bi: int in d.bag_list().size():
+		var bag: DiceGroupData = d.bag_list()[bi]
+		var reload: float = BagPrice.reload_seconds(r, bag.dice.size())
+		var title: String = bag.display_name if not bag.display_name.is_empty() else ("Satchel" if bi == 0 else "Bag %d" % (bi + 1))
+		_body.add_child(UiKit.header("%s: %s, %s s" % [title, str(bag.dice.size()) + " dice", str(reload)]))
+		for i: int in bag.dice.size():
+			var die: DiceData = bag.dice[i]
 			if die == null:
 				continue
 			var odds: Dictionary = CodexIndex.die_odds(die)

@@ -11,7 +11,7 @@ Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W]
 | Kitchen Witch | Support: sustain and buffs | Milk, Cheese, Ferment | 22 | 5 | 1 | Bigger Tray; cooks three-ingredient recipes |
 | Lamplighter | Zone control | Gaslight, Steam | 18 | 4 | 1 | Damage runs only along lines between lamps |
 | Lockkeeper | Displacement and terrain | Brine, Rust | 22 | 5 | 0 | Walks in the canal; floods the streets |
-| Notary of the Deep | Intent control | Ink, Brine | 18 | 4 | 1 | Sees monsters' next intents a Bell early; rewrites them |
+| Notary of the Deep | Intent control | Ink, Brine | 22 | 4 | 1 | Sees monsters' next intents a Bell early; rewrites them |
 | Bellringer | Tempo and cooldown support | Milk, Gaslight | 20 | 6 | 0 | The only hero who touches the Bell |
 | Stoker | Tank and burst | Steam, Rust | 32 | 4 | 2 | Boiler gauge fills when hit; vents on everyone nearby |
 | Affineur | Defender | Cheese, Brine | 24 | 5 | 1 | Rolls cheese wheels as cover and bowling balls |
@@ -81,13 +81,13 @@ Every element appears in two or three classes. Roles never repeat.
 
 *"Sign here, here, and here. No, the tentacle is fine."*
 
-- **Role:** intent control. **Elements:** Ink, Brine. **HP:** 18.
+- **Role:** intent control. **Elements:** Ink, Brine. **HP:** 22.
 - **Dice:** Seal, Moon d12 (Ink) × 2 + Brass d6 (Brine), 5 s. Chance of an Ink face or Star on a roll: 66%.
 - **Trait, Fine Print:** for monsters within 3 hexes you see, faintly, the intent they currently plan to declare at the next Bell. It can still change if the board changes before then. The range is from you to where the monster stands now, and only while you can act. Nothing is shown when that monster will not declare: its live intent outlasts the next Bell, it will take Riposte, or no hero is free of its Dread. The faint picture is the declaration it would make on the hex it means to reach, with the damage it would declare. It does not play out a butter skid, and it does not apply the damage or push of an intent that resolves on that same Bell.
 - **Move, Substitution** (4 s; an Ink face, else Recoil 2): swap places with an ally, summon or object within 4, or a monster within 2. The other unit takes your place in every telegraph, so a monster swapped into another's attack is a Turnabout, and an ally swapped carelessly takes your hit. [M]: +2 range.
 - **Hand:** 4 slots. Why: a slim case, one clause always on top; the Notary wins with a few precise edits, not volume.
 - **Keepsake:** Amend the Clause (Arts). Why: redirecting an intent is the class; it must be there when the right telegraph appears.
-- **Active, Amend the Clause** (Arts, 5 s). Blot a monster within 4 hexes and choose the rotation (60° either way). The amended intent deals +2 damage to every monster it hits, and if it hits one the Notary gains a Star. [E:Ink] or [P] 4+: up to 120°; [E:Ink] also Exposes the target. **Enrage** (the Blotted monster).
+- **Active, Amend the Clause** (Arts, 5 s). Blot a monster within 4 hexes and choose the rotation (60° either way). The amended intent deals +2 damage to every monster it hits, and if it hits one the Notary gains a Star. When that aim has no other monster in it, the hit lands on the monster that made the intent for 50% of its damage, rounded down the way Brace halves damage. [E:Ink] or [P] 4+: up to 120°; [E:Ink] also Exposes the target. **Enrage** (the Blotted monster).
 - **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]. Bind a monster within 4 hexes and the monster nearest it (also within 4): whenever one takes damage, the other takes the same (no chains). [E:Brine]: both are Salted. **Jam 3.**
 - **Combo, Countersigned** (Calls, 10 s). Needs [E:Ink] and [P]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). **Recoil 2.**
 - **Also in the pool:** Quill Flick (Arts, 3.5 s): 1 damage at range 3; [P] adds pips; [E] applies.
@@ -177,7 +177,7 @@ Every element appears in two or three classes. Roles never repeat.
 - **Move, Hedged Leap** (2.5 s; any 1 face, Cracks included): pick a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it, which may be inside a telegraph. Paying with a Star skips the toss. [M]: range 4.
 - **Hand:** 6 slots. Why: a full table of open bets; long support cards need room to wait for the right moment.
 - **Keepsake:** none, fully drawn. Why: a gambler's hand is never the same twice.
-- **Active, Adjust the Odds** (Arts, 3 s): Flip, Reroll or Gift one face in your Tray or in an ally's Tray within 4 hexes. Flipping a Crack into a Star also deals 3 damage to a monster within 4 (collecting the debt). [P] 3+: two faces.
+- **Active, Adjust the Odds** (Arts, 3 s): Flip, Reroll or Gift one face in your Tray or in an ally's Tray within 4 hexes. Flipping a Crack into a Star deals 3 damage to a monster within 4 (collecting the debt) and 1 Backlash to you, at most 2 HP per Bell. [P] 3+: two faces.
 - **Passive, Policy** (Rites, 10 s, lasts 3 Bells): insure an ally within 4. Once per Bell, when they take damage, they gain a Star and you gain an Ink face. [E:Ink]: lasts 1 more Bell. **Exhaust** (Ink die).
 - **Combo, Double or Nothing** (Calls, 12 s): choose a hero within 4 and toss a coin. Heads (50%): every Pips face in their Tray doubles (max 6), and a monster within 4 takes damage equal to the Pips gained. Tails: every Pips face halves, rounding down (0 becomes Blank and is discarded). [Star]: toss twice and keep the better (75% heads). Tails also **Recoil 2**.
 - **Fuse cards in the pool:**

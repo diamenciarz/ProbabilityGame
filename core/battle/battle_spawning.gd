@@ -427,7 +427,67 @@ func monster_cap() -> int:
 
 ## Boss adds on the board at once. Further adds stay queued until one dies.
 func add_alive_cap() -> int:
+	var scale: PartyScaleData = party_scale()
+	var players: int = battle.party_at_start if battle.party_at_start > 0 else battle.setup.heroes.size()
+	if scale != null:
+		return scale.add_cap_base + scale.add_cap_per_player * players
 	return 4 + 2 * battle.setup.heroes.size()
+
+
+## Party tables for this fight's boss, or null when the fight has none.
+func party_scale() -> PartyScaleData:
+	var enc: EncounterData = battle.setup.encounter
+	if enc != null and enc.boss != null and enc.boss.party_scale != null:
+		return enc.boss.party_scale
+	for m: Unit in battle.monsters():
+		if m.enemy != null and m.enemy.party_scale != null:
+			return m.enemy.party_scale
+	return null
+
+
+## Offsets a marked intent uses now. Ring intents grow to the party table.
+func scaled_offsets(data: IntentData) -> Array[Vector2i]:
+	if data == null:
+		var empty: Array[Vector2i] = []
+		return empty
+	var scale: PartyScaleData = party_scale()
+	if scale == null or not scale.is_ring(data.id):
+		return data.offsets
+	var rings_n: int = scale.at(scale.toll_rings, battle.party_at_start)
+	if rings_n <= 1:
+		return data.offsets
+	return HexCoord.rings(Vector2i.ZERO, rings_n)
+
+
+## Heroes one Clapper Swing strikes. Other intents strike one line.
+func clapper_hits(data: IntentData) -> int:
+	if data == null:
+		return 1
+	var scale: PartyScaleData = party_scale()
+	if scale == null or not scale.is_swing(data.id):
+		return 1
+	return maxi(scale.at(scale.clapper_hits, battle.party_at_start), 1)
+
+
+## Adds surfaced by one toll. The authored batch is the fallback.
+func toll_batch(adds: BossAddsData) -> int:
+	var scale: PartyScaleData = party_scale()
+	if scale != null and not scale.toll_spawns.is_empty():
+		return maxi(scale.at(scale.toll_spawns, battle.party_at_start), 1)
+	return maxi(adds.batch, 1)
+
+
+## Bells a routine waits on the attention cap before it ends.
+## Adds in a party-scaled fight reach that threshold sooner. The boss does not.
+func attention_wait_limit(m: Unit) -> int:
+	var base: int = battle.rules.routine_wait_bells
+	if m == null or m.enemy == null or m.enemy.boss:
+		return base
+	var scale: PartyScaleData = party_scale()
+	if scale == null:
+		return base
+	var sooner: int = scale.at(scale.attention_bells_sooner, battle.party_at_start)
+	return maxi(0, base - sooner)
 
 
 func _adds_alive() -> int:
@@ -574,7 +634,7 @@ func _queue_batched(adds: BossAddsData, budget: int) -> void:
 	var roster: Array[EnemyData] = battle._spawning._scaled_roster(adds, budget)
 	var idx: int = 0
 	var bell: int = adds.first_bell
-	var batch: int = maxi(adds.batch, 1)
+	var batch: int = battle._spawning.toll_batch(adds)
 	while idx < roster.size():
 		var n: int = mini(batch, roster.size() - idx)
 		for j: int in n:

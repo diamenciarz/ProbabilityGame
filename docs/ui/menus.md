@@ -49,7 +49,7 @@ flowchart LR
 | Option | What it does |
 |---|---|
 | **Standard fight** | One solo fight against the standard encounter: class select, then the fight, then the result screen and back to the title. |
-| **Campaign** | Pick a save slot (3), then a night on the city map. Night 1 (the Tallow Reach) goes to the lobby and class select, then the skippable story intro, with the Road at Dusk walked in parallel before its last panel by anyone who has not walked their hero's road, then the district map. Each map node is one fight of that node's tides. The deck view names the node and lists every tide's lesson unless hints are Off. A reward follows each cleared fight, and the Chandlery workshop is the stop after fight 2. The outro follows the boss. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
+| **Campaign** | Pick a save slot (3), then a night on the city map. Night 1 (the Tallow Reach) goes to the lobby and class select, then the story intro ([story pages](#story-pages)), with the Road at Dusk walked in parallel before its last panel by anyone who has not walked their hero's road, then the district map. Each map node is one fight of that node's tides. The deck view names the node and lists every tide's lesson unless hints are Off. A reward follows each cleared fight, and the Chandlery workshop is the stop after fight 2. The outro follows the boss. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
 | **Roads** | The Road at Dusk for every unlocked hero, Out the Door included, with a lamp for each Gold; any beat can be replayed ([onboarding](../campaign/onboarding.md#2-who-walks-what)). |
 | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. |
 | **Host** | Opens a lobby on this machine and shows its IP and port. The lobby lists players, class and ready on plaques with the lobby art. Start sends the setup to every player. |
@@ -72,12 +72,22 @@ Standard fight, Campaign and Endless stay offline. Campaign still opens the loca
 
 ## Class select
 
-- Ten class tiles. Locked classes show a silhouette and their unlock hint.
+- Ten class tiles. Locked classes show a silhouette and the night that unlocks them ([campaign roster](../classes/overview.md#campaign-roster)).
 - Selected class panel: name, one-line fantasy, role, elements, HP, hand size, keepsakes, dice groups with their faces, trait, signature cards.
-- Each class can be picked by one player only, in every mode (Campaign, Standard fight and Endless): a class another player has confirmed is greyed out with their name on it.
+- Each class can be picked by one player only, in every mode (Campaign, Standard fight and the Long Night): a taken tile is greyed and shows that player's name.
 - Each tile shows a lit lamp when this profile has walked that hero's road.
 - Outside a campaign, the first time a profile picks a hero whose road it has not walked, a banner offers it with **Walk** and **Not now**. In a campaign the road is walked before the night instead.
 - **Confirm** locks the class for this night.
+
+## Story pages
+
+A night's story intro and outro are painted pages with captions, one page at a time. The party turns them together by vote.
+
+- **Votes.** Each player votes **Next**, **Back** or **Skip** with the three buttons under the page (or their keys). The party list beside the page shows each player's current vote next to their name. A player can change their vote at any time; a vote clears when the page turns.
+- **An action happens as soon as every player has voted for it.** Next turns to the next page, Back to the previous one, and Skip ends the story and goes to the map or the night summary.
+- **Next countdown.** When every player but one has voted Next, a 5 s countdown ring appears on the Next button, and the page turns when it ends, so the last player keeps those seconds to finish reading. If anyone changes their vote away from Next, the countdown cancels. Back and Skip have no countdown: they need every player.
+- **Solo**, Next, Back and Skip act at once.
+- Back does nothing on the first page. Captions are always subtitled.
 
 ## Deck view
 

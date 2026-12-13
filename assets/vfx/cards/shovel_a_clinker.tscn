@@ -1,0 +1,88 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/star4.svg" id="tx_star4"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/spark.svg" id="tx_spark"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/dot_soft.svg" id="tx_dot_soft"]
+
+[sub_resource type="Gradient" id="grad_1"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.9569, 0.8471, 1, 0.9412, 0.6275, 0.3137, 0)
+
+[sub_resource type="Curve" id="curve_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.8235, 0.4784, 1, 1, 0.4784, 0.1647, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_5"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.898, 0.2824, 0.302, 0.8, 0.898, 0.2824, 0.302, 0)
+
+[sub_resource type="Curve" id="curve_6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="ShovelAClinker" type="Node2D"]
+
+[node name="Flare" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 8
+lifetime = 0.4
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_star4")
+direction = Vector2(1, -0.3)
+spread = 30
+gravity = Vector2(0, 0)
+initial_velocity_min = 160
+initial_velocity_max = 240
+scale_amount_min = 0.6
+scale_amount_max = 1
+color_ramp = SubResource("grad_1")
+damping_min = 200
+damping_max = 300
+scale_amount_curve = SubResource("curve_2")
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 12
+lifetime = 0.4
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_spark")
+direction = Vector2(1, -0.3)
+spread = 40
+gravity = Vector2(0, 300)
+initial_velocity_min = 280
+initial_velocity_max = 380
+scale_amount_min = 0.3
+scale_amount_max = 0.6
+color_ramp = SubResource("grad_3")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_4")
+
+[node name="Rage" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 4
+lifetime = 0.4
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_dot_soft")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 30
+initial_velocity_max = 60
+scale_amount_min = 0.6
+scale_amount_max = 0.9
+color_ramp = SubResource("grad_5")
+scale_amount_curve = SubResource("curve_6")

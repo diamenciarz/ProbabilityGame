@@ -871,17 +871,31 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/frame_the_half_drowned.svg` | SVG | 300 × 420 | top left | Card frame for the the half drowned; art window open, slots in `AssetLookup.CARD_SLOTS` |
 | `res://assets/ui/hud/cards/frame_underwriter.svg` | SVG | 300 × 420 | top left | Card frame for the underwriter; art window open, slots in `AssetLookup.CARD_SLOTS` |
 | `res://assets/ui/hud/cards/art/banked_coals.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `banked_coals` |
+| `res://assets/ui/hud/cards/art/bedtime_milk.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bedtime_milk` |
+| `res://assets/ui/hud/cards/art/bleed_the_line.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bleed_the_line` |
 | `res://assets/ui/hud/cards/art/blow_the_valve.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `blow_the_valve` |
+| `res://assets/ui/hud/cards/art/boil_over.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `boil_over` |
 | `res://assets/ui/hud/cards/art/brace.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brace` |
 | `res://assets/ui/hud/cards/art/brass_hound.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brass_hound` |
+| `res://assets/ui/hud/cards/art/butter_churn.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `butter_churn` |
+| `res://assets/ui/hud/cards/art/coal_hook.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `coal_hook` |
 | `res://assets/ui/hud/cards/art/construct.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `construct` |
 | `res://assets/ui/hud/cards/art/heavy_swing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `heavy_swing` |
+| `res://assets/ui/hud/cards/art/hot_coal_in_the_pocket.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `hot_coal_in_the_pocket` |
 | `res://assets/ui/hud/cards/art/jab.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `jab` |
 | `res://assets/ui/hud/cards/art/keen_eye.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `keen_eye` |
 | `res://assets/ui/hud/cards/art/ladle_lob.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `ladle_lob` |
 | `res://assets/ui/hud/cards/art/lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `lunge` |
+| `res://assets/ui/hud/cards/art/packed_lunch.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `packed_lunch` |
+| `res://assets/ui/hud/cards/art/rennet.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `rennet` |
+| `res://assets/ui/hud/cards/art/riddle_the_grate.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `riddle_the_grate` |
+| `res://assets/ui/hud/cards/art/second_helping.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `second_helping` |
+| `res://assets/ui/hud/cards/art/shift_whistle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shift_whistle` |
 | `res://assets/ui/hud/cards/art/shovel.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shovel` |
+| `res://assets/ui/hud/cards/art/shovel_a_clinker.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shovel_a_clinker` |
 | `res://assets/ui/hud/cards/art/simmer.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `simmer` |
+| `res://assets/ui/hud/cards/art/souffle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `souffle` |
+| `res://assets/ui/hud/cards/art/tap_the_slag.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `tap_the_slag` |
 | `res://assets/ui/hud/cards/art/three_course_supper.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `three_course_supper` |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
@@ -1295,3 +1309,77 @@ Art and sound for Fall Back (core rules 5.8) and the fight objectives (core rule
 | `res://assets/ui/objectives/objective_icon_hold.svg` | SVG | 96 × 96 | centre | Banner icon: Hold (pennant on a hex) |
 | `res://assets/ui/objectives/objective_icon_protect_citizens.svg` | SVG | 96 × 96 | centre | Banner icon: Protect citizens (shield and walking figure) |
 | `res://assets/ui/objectives/objective_icon_destroy.svg` | SVG | 96 × 96 | centre | Banner icon: Destroy (crosshair on a cracked bell) |
+
+
+## Deck play effects and key caps
+
+Generated by `tools/art/gen_cards_decks.py`, with the deck card art above. `AssetLookup.card_play_vfx(card_id)` gives a card's play effect (a one-shot `CPUParticles2D` scene, no scripts: instance it at the hero's hex when the card is played and free it after 1 s), `card_play_sound(card_id)` its play sound (at most 0.6 s) and `key_cap(key)` a key cap icon (72 px tall at 2×, draw at 0.5). Each gives null for a missing file: skip the effect, play `sfx/card_play.wav`, or write the key name as a Label. See the [art and audio guide](../art-audio-guide.md#30-deck-card-art-play-effects-and-key-caps).
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/vfx/cards/banked_coals.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `banked_coals` played |
+| `res://assets/vfx/cards/bedtime_milk.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `bedtime_milk` played |
+| `res://assets/vfx/cards/bleed_the_line.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `bleed_the_line` played |
+| `res://assets/vfx/cards/blow_the_valve.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `blow_the_valve` played |
+| `res://assets/vfx/cards/boil_over.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `boil_over` played |
+| `res://assets/vfx/cards/butter_churn.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `butter_churn` played |
+| `res://assets/vfx/cards/coal_hook.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `coal_hook` played |
+| `res://assets/vfx/cards/hot_coal_in_the_pocket.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `hot_coal_in_the_pocket` played |
+| `res://assets/vfx/cards/ladle_lob.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `ladle_lob` played |
+| `res://assets/vfx/cards/packed_lunch.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `packed_lunch` played |
+| `res://assets/vfx/cards/rennet.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `rennet` played |
+| `res://assets/vfx/cards/riddle_the_grate.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `riddle_the_grate` played |
+| `res://assets/vfx/cards/second_helping.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `second_helping` played |
+| `res://assets/vfx/cards/shift_whistle.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `shift_whistle` played |
+| `res://assets/vfx/cards/shovel.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `shovel` played |
+| `res://assets/vfx/cards/shovel_a_clinker.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `shovel_a_clinker` played |
+| `res://assets/vfx/cards/simmer.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `simmer` played |
+| `res://assets/vfx/cards/souffle.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `souffle` played |
+| `res://assets/vfx/cards/tap_the_slag.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `tap_the_slag` played |
+| `res://assets/vfx/cards/three_course_supper.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, at the hero's hex | Card `three_course_supper` played |
+| `res://assets/sfx/cards/banked_coals.wav` | WAV, 0.55 s | - | - | Card `banked_coals` played |
+| `res://assets/sfx/cards/bedtime_milk.wav` | WAV, 0.60 s | - | - | Card `bedtime_milk` played |
+| `res://assets/sfx/cards/bleed_the_line.wav` | WAV, 0.55 s | - | - | Card `bleed_the_line` played |
+| `res://assets/sfx/cards/blow_the_valve.wav` | WAV, 0.60 s | - | - | Card `blow_the_valve` played |
+| `res://assets/sfx/cards/boil_over.wav` | WAV, 0.60 s | - | - | Card `boil_over` played |
+| `res://assets/sfx/cards/butter_churn.wav` | WAV, 0.55 s | - | - | Card `butter_churn` played |
+| `res://assets/sfx/cards/coal_hook.wav` | WAV, 0.55 s | - | - | Card `coal_hook` played |
+| `res://assets/sfx/cards/hot_coal_in_the_pocket.wav` | WAV, 0.50 s | - | - | Card `hot_coal_in_the_pocket` played |
+| `res://assets/sfx/cards/ladle_lob.wav` | WAV, 0.50 s | - | - | Card `ladle_lob` played |
+| `res://assets/sfx/cards/packed_lunch.wav` | WAV, 0.45 s | - | - | Card `packed_lunch` played |
+| `res://assets/sfx/cards/rennet.wav` | WAV, 0.50 s | - | - | Card `rennet` played |
+| `res://assets/sfx/cards/riddle_the_grate.wav` | WAV, 0.55 s | - | - | Card `riddle_the_grate` played |
+| `res://assets/sfx/cards/second_helping.wav` | WAV, 0.50 s | - | - | Card `second_helping` played |
+| `res://assets/sfx/cards/shift_whistle.wav` | WAV, 0.50 s | - | - | Card `shift_whistle` played |
+| `res://assets/sfx/cards/shovel.wav` | WAV, 0.50 s | - | - | Card `shovel` played |
+| `res://assets/sfx/cards/shovel_a_clinker.wav` | WAV, 0.55 s | - | - | Card `shovel_a_clinker` played |
+| `res://assets/sfx/cards/simmer.wav` | WAV, 0.55 s | - | - | Card `simmer` played |
+| `res://assets/sfx/cards/souffle.wav` | WAV, 0.60 s | - | - | Card `souffle` played |
+| `res://assets/sfx/cards/tap_the_slag.wav` | WAV, 0.60 s | - | - | Card `tap_the_slag` played |
+| `res://assets/sfx/cards/three_course_supper.wav` | WAV, 0.60 s | - | - | Card `three_course_supper` played |
+| `res://assets/ui/hud/keys/1.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 1: select, press again to fire |
+| `res://assets/ui/hud/keys/2.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 2: select, press again to fire |
+| `res://assets/ui/hud/keys/3.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 3: select, press again to fire |
+| `res://assets/ui/hud/keys/4.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 4: select, press again to fire |
+| `res://assets/ui/hud/keys/5.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 5: select, press again to fire |
+| `res://assets/ui/hud/keys/6.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 6: select, press again to fire |
+| `res://assets/ui/hud/keys/7.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 7: select, press again to fire |
+| `res://assets/ui/hud/keys/8.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 8: select, press again to fire |
+| `res://assets/ui/hud/keys/9.svg` | SVG | 72 × 72 | top left | Key cap: Hand slot 9: select, press again to fire |
+| `res://assets/ui/hud/keys/a.svg` | SVG | 72 × 72 | top left | Key cap: Menus: focus left |
+| `res://assets/ui/hud/keys/d.svg` | SVG | 72 × 72 | top left | Key cap: Menus: focus right |
+| `res://assets/ui/hud/keys/down.svg` | SVG | 72 × 72 | top left | Key cap: Focus down |
+| `res://assets/ui/hud/keys/e.svg` | SVG | 72 × 72 | top left | Key cap: Add a face from bag 3 |
+| `res://assets/ui/hud/keys/enter.svg` | SVG | 136 × 72 | top left | Key cap: Confirm |
+| `res://assets/ui/hud/keys/esc.svg` | SVG | 104 × 72 | top left | Key cap: Cancel the aim; menus: back |
+| `res://assets/ui/hud/keys/f1.svg` | SVG | 88 × 72 | top left | Key cap: Open the Codex |
+| `res://assets/ui/hud/keys/left.svg` | SVG | 72 × 72 | top left | Key cap: Focus left |
+| `res://assets/ui/hud/keys/q.svg` | SVG | 72 × 72 | top left | Key cap: Add a face from bag 1 |
+| `res://assets/ui/hud/keys/r.svg` | SVG | 72 × 72 | top left | Key cap: Add a face from bag 4 |
+| `res://assets/ui/hud/keys/right.svg` | SVG | 72 × 72 | top left | Key cap: Focus right (Codex: into the entry) |
+| `res://assets/ui/hud/keys/s.svg` | SVG | 72 × 72 | top left | Key cap: Menus: focus down |
+| `res://assets/ui/hud/keys/shift.svg` | SVG | 136 × 72 | top left | Key cap: With Tab: previous tab |
+| `res://assets/ui/hud/keys/space.svg` | SVG | 232 × 72 | top left | Key cap: Add a face from the class dice group |
+| `res://assets/ui/hud/keys/tab.svg` | SVG | 104 × 72 | top left | Key cap: Next tab (Shift+Tab: previous) |
+| `res://assets/ui/hud/keys/up.svg` | SVG | 72 × 72 | top left | Key cap: Focus up |
+| `res://assets/ui/hud/keys/w.svg` | SVG | 72 × 72 | top left | Key cap: Add a face from bag 2 (menus: focus up) |

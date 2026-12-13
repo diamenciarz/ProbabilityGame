@@ -135,6 +135,50 @@ static func card_art(card_id: StringName) -> Texture2D:
 	return find(CARD_ART % card_id) as Texture2D
 
 
+# ---- Card play effects and key caps (art guide, "Deck card art, play effects
+# and key caps"). Each is null when missing; the caller skips the effect or
+# writes the key name as a Label.
+
+## One-shot CPUParticles2D scene for a card's play, at the hero's hex; free it
+## after 1 s.
+const CARD_PLAY_VFX: String = "res://assets/vfx/cards/%s.tscn"
+## A card's play sound, at most 0.6 s.
+const CARD_PLAY_SFX: String = "res://assets/sfx/cards/%s.wav"
+## Key cap icons, 72 px tall at 2x (draw at 0.5).
+const KEY_CAP: String = "res://assets/ui/hud/keys/%s.svg"
+## Other spellings of a key name -> its file name.
+const KEY_CAP_ALIASES: Dictionary[String, String] = {
+	" ": "space", "escape": "esc", "return": "enter", "kp_enter": "enter",
+	"arrow_up": "up", "arrow_down": "down", "arrow_left": "left", "arrow_right": "right",
+	"uparrow": "up", "downarrow": "down", "leftarrow": "left", "rightarrow": "right",
+}
+
+
+## The play effect scene for a card, or null.
+static func card_play_vfx(card_id: StringName) -> PackedScene:
+	return find(CARD_PLAY_VFX % card_id) as PackedScene
+
+
+## The play sound for a card, or null (stay silent, or play sfx/card_play).
+static func card_play_sound(card_id: StringName) -> AudioStream:
+	return find(CARD_PLAY_SFX % card_id) as AudioStream
+
+
+## The file name for a key: "Space", "Q", "1", "Esc", "Up" or an alias.
+static func key_cap_name(key: String) -> String:
+	var k: String = key if key == " " else key.strip_edges().to_lower().replace(" ", "_")
+	return KEY_CAP_ALIASES.get(k, k)
+
+
+## The key cap icon for a key (as key_cap_name takes it), or null when there
+## is no file for it.
+static func key_cap(key: String) -> Texture2D:
+	var name: String = key_cap_name(key)
+	if name.is_empty():
+		return null
+	return find(KEY_CAP % name) as Texture2D
+
+
 static func vfx(file: String) -> PackedScene:
 	return find(VFX % file) as PackedScene
 

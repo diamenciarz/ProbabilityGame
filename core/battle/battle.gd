@@ -45,6 +45,8 @@ var wellspring_count: int = 2
 var intent_damage_bonus: int = 0
 var max_ticks: int = 9000
 var threat_budget: int = 0
+## Heroes not downed when the battle was constructed. Party scale reads this, not the live count.
+var party_at_start: int = 1
 var reward_percent: int = 100
 var monster_damage_dealt: int = 0
 var monsters_killed: int = 0
@@ -111,6 +113,7 @@ var _spawning: BattleSpawning
 var _queries: BattleQueries
 var _dice: BattleDice
 var _cards: BattleCards
+var _fuses: BattleFuses
 
 ## Part of one hit credited to a hero and card other than the hit's own
 ## (an Exposed bonus, a gate's extra Bump damage).
@@ -151,6 +154,8 @@ class ActPlan:
 	var data: IntentData
 	var facing: int = 0
 	var marked: Array[Vector2i] = []
+	## Extra facings unioned into one aimed telegraph (Clapper Swing).
+	var strike_facings: Array[int] = []
 	var snap: bool = false
 	var flip_alternate: bool = false
 	## Set when RoutineRunner owns this act. The other fields still describe
@@ -190,6 +195,8 @@ class PlayContext:
 	var rotation_up_to: int = 0
 	## Volley percent for this card's damage and healing (core rules 13).
 	var volley_percent: int = 100
+	## Sink cards deal this instead of their listed damage. -1 means not a sink.
+	var sink_pay: int = -1
 	var elements: Array[StringName] = []
 	var extra: Array[EffectData] = []
 	var self_extra: Array[EffectData] = []
@@ -220,6 +227,7 @@ func _init(p_setup: BattleSetup) -> void:
 	_queries = BattleQueries.new(self)
 	_dice = BattleDice.new(self)
 	_cards = BattleCards.new(self)
+	_fuses = BattleFuses.new(self)
 	setup = p_setup
 	rules = setup.rules
 	rng = SimRng.new(setup.rng_seed)
@@ -236,6 +244,11 @@ func _init(p_setup: BattleSetup) -> void:
 	buildings_at_start = board.building_hexes().size()
 	for i: int in n:
 		_spawning._spawn_hero(setup.heroes[i], i)
+	party_at_start = 0
+	for u: Unit in heroes():
+		if u.alive and (u.hero == null or not u.hero.downed):
+			party_at_start += 1
+	party_at_start = maxi(party_at_start, 1)
 	_spawning._build_encounter()
 	_emit(T.BATTLE_STARTED, -1, -1, n, setup.encounter.id)
 	for u: Unit in heroes():
@@ -277,6 +290,7 @@ func step() -> void:
 	_dice._advance_clocks(t)
 	_resolve_commands(t)
 	_update_channels(t)
+	_fuses.resolve_due(t)
 	_intents._resolve_scheduled(t)
 	if t == next_bell_tick:
 		_ring_bell(t)
@@ -365,6 +379,11 @@ func pending_spawns() -> Array[EnemyData]:
 ## Places a monster directly (scripted encounters and tests).
 func spawn_monster(e: EnemyData, h: Vector2i) -> Unit:
 	return _spawning.spawn_monster(e, h)
+
+
+## Live hero telegraphs: caster colour, countdown and the area as it stands now.
+func fuse_telegraphs() -> Array[FuseTelegraph]:
+	return _fuses.telegraphs()
 
 ## Places `owner`'s summon or object `s` on `h` as a Calls card would
 ## (scripted fights and tests).
@@ -882,6 +901,7 @@ func _check_end(t: int) -> void:
 func _finish(result_name: String) -> void:
 	if result_name == "loss":
 		_spawning._fall_buildings(board.building_hexes(), &"loss")
+	_fuses.snuff_all("ended")
 	ended = true
 	outcome = result_name
 	_emit(T.BATTLE_ENDED, -1, -1, tick, StringName(result_name))

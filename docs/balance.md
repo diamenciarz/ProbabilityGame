@@ -106,6 +106,24 @@ Current Brinebloat swarm on main, which breaks the cap:
 - **Clear times.** Solo F0 clears run 64-97 s against 55-65 s; Lockkeeper (97 s) and Underwriter (84 s) are the slowest. 4-player means are inside 70-95 s, but two F0 windows clear in 68 s and the Lamplighter and Half-Drowned windows at F1 take 97 and 99 s. 6-player parties average 96 s.
 - **Timeouts.** Solo F0 Affineur does not time out (0 of 50).
 
+## Old Gloam's Gloam Bell
+
+The encounter tables above do not include the Gloam Bell (core rules section 2.3). Compare `old_gloam` with it on and off, at the 4.0 s Bell. p is the players alive at fight start: Toll Ring rings are 1 / 2 / 3 / 4 for p = 1 / 2 or 3 / 4 or 5 / 6; each Clapper Swing hits ceil(p/2) heroes; each toll spawns 1 + floor(p/2) adds, at most 4 + 2p alive; adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player.
+
+| Setting | Runs |
+|---|---|
+| Party | Solo for each class; 4 players in the ten mixed windows above; p = 1 through 6 for the scaling table |
+| Fathom | 0 and 1 |
+| Bots | `batch` and `asap` |
+| Gloam Bell | off; on with `min_warning_bells` 0.5; on with 0 |
+| Fights | 50 per cell, 300 s cap, same seeds for on and off |
+
+**Measure:** win rate, fight length (median and 90th percentile, won fights), HP lost, Downs, Staggers, monster intents resolved per minute (15 off and 16.875 per monster on), the share of hero damage taken from intents resolved on a Gloam toll, Toll Ring ring count, heroes hit per Clapper Swing, adds surfaced per toll, and how many Bells sooner adds reach their attention threshold.
+
+**Expected from the timing alone:** each monster lands about 12.5% more hits (16.875 a minute against 15), so monster damage rises by about the same share; with the floor off the rise is up to 37.5%. A 115 s solo fight has 11 tolls and an 80 s four-player fight 8.
+
+**Targets:** with the Gloam Bell on, the `batch` bot's win rate drops by no more than 10 points solo and stays at 85% or more with 4 players at Fathom 0; fights lengthen by under 10%, and solo HP lost rises by no more than 5. The `asap` bot should lose more than `batch` does, since the irregular turns reward reading the bell heart. If the drop is bigger, lower boss damage or the add budget, not the period.
+
 ## Utility card value per play
 
 50 solo fights per class, seed 61, from `tools/balance/card_credit.py`.
@@ -121,7 +139,6 @@ Current Brinebloat swarm on main, which breaks the cap:
 | Change Ringing | 7.82 s cooldown refunded | useful |
 
 Banked Coals is the ally-guard rite: 1 less from each hit that is not the holder's, and a hero within 1 hex takes that 1 while the Stoker takes it. Its row is that rule.
-
 
 ## Open issues
 

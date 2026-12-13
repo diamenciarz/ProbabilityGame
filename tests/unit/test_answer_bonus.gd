@@ -169,6 +169,10 @@ func test_ward_inside_telegraph_adds_one() -> void:
 	assert_eq(u.ward, 3, "Ward 2 becomes 3")
 	assert_eq(_triggers(b).size(), 1)
 	assert_eq(_triggers(b)[0].hex, u.hex)
+	var packed: Dictionary = _triggers(b)[0].to_dict()
+	assert_eq(packed["actor"], u.id)
+	assert_eq(packed["key"], String(card.id))
+	assert_eq(packed["hex"], [u.hex.x, u.hex.y])
 
 
 func test_ward_outside_telegraph_is_unchanged() -> void:

@@ -40,14 +40,17 @@ func _cmd_step(u: Unit, cmd: BattleCommand) -> void:
 ## Drawback keywords paid as the card is played (core rules 5.8). `slot` is
 ## the played card's slot, or -1 for a Move (its Jam falls on the first slot).
 ## Recoil and Kick wait until the card has resolved (_apply_drawbacks_after).
-func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Array[Unit] = []) -> void:
+func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Array[Unit] = [], force: bool = false) -> void:
 	var h: HeroState = u.hero
 	for d: DrawbackData in list:
+		if not force and (d.fuse_seconds > 0.0 or d.kind == DrawbackData.Kind.BACKFIRE):
+			continue
 		match d.kind:
 			DrawbackData.Kind.SPOIL:
 				for k: int in mini(d.amount, h.tray.size()):
 					var old: Face = h.tray.pop_front()
 					h.spoiled += 1
+					battle._dice._note_face_left(u, old)
 					battle._emit(battle.T.FACE_DISCARDED, u.id, -1, old.uid, &"spoil")
 			DrawbackData.Kind.JAM:
 				var n: int = h.hand.slots.size()
@@ -72,10 +75,12 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Ar
 
 ## Recoil and Kick, paid once the card has resolved (core rules 5.8). Kick
 ## pushes the player along `kick_dir` (-1: nothing to be kicked away from).
-func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], kick_dir: int) -> void:
+func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], kick_dir: int, force: bool = false) -> void:
 	for d: DrawbackData in list:
 		if not u.on_board():
 			return
+		if not force and (d.fuse_seconds > 0.0 or d.kind == DrawbackData.Kind.BACKFIRE):
+			continue
 		match d.kind:
 			DrawbackData.Kind.RECOIL:
 				battle._deal_damage(null, u, d.amount, -1, false, &"recoil")
@@ -272,7 +277,8 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 			else:
 				battle._deal_damage(null, u, md.hp_cost_if_gauge_short, -1, false, md.id)
 		if md.costs_satchel_roll and h.class_data.satchel_dice != null:
-			battle._dice._start_cooldown(u, h.group(&"satchel"), h.class_data.satchel_dice.cooldown_seconds)
+			var reload: float = BagPrice.reload_seconds(battle.rules, h.class_data.satchel_dice.dice.size())
+			battle._dice._start_cooldown(u, h.group(&"satchel"), reload)
 	battle._interrupt_channel(u)
 	if pays_own_cost:
 		battle._dice._start_cooldown(u, h.group(&"move"), md.cooldown_seconds)

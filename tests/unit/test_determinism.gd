@@ -65,9 +65,9 @@ func test_each_bot_mode_is_deterministic_per_seed() -> void:
 
 
 func test_batch_reaches_more_volleys_than_asap() -> void:
-	# 30 fights. Over 10, the counts can differ by a single Volley either way.
-	var batch: Dictionary = FightRunner.run_batch(30, 42, {"bot": "batch"})
-	var asap: Dictionary = FightRunner.run_batch(30, 42, {"bot": "asap"})
+	# 60 solo Stoker fights. Over 30 the counts can sit a Volley or two either way.
+	var batch: Dictionary = FightRunner.run_batch(60, 42, {"bot": "batch"})
+	var asap: Dictionary = FightRunner.run_batch(60, 42, {"bot": "asap"})
 	assert_gt(int(batch["summary"]["volleys"]), int(asap["summary"]["volleys"]))
 
 

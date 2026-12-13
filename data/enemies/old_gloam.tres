@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="10_bloat"]
 [ext_resource type="Script" path="res://core/data/routine_data.gd" id="11_rt"]
 [ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="12_st"]
+[ext_resource type="Resource" path="res://data/party/old_gloam_party.tres" id="13_party"]
 
 [sub_resource type="Resource" id="Resource_swing"]
 script = ExtResource("1_int")
@@ -296,5 +297,6 @@ boss = true
 intent = SubResource("Resource_swing")
 alternate_intent = SubResource("Resource_ring")
 phases = Array[ExtResource("7_phase")]([SubResource("Resource_p1"), SubResource("Resource_p2"), SubResource("Resource_p3")])
+party_scale = ExtResource("13_party")
 codex_text = "Lockhaven's first bell cracked in the great frost and was sunk in the Tallow Reach two hundred years ago. Something has grown inside it, and tonight it wants to be rung. Three phases: a clapper and a ring with a safe centre, then a Dread undertoll under a verdigris shell, then a last peal with a snap and a riposte."
 keywords = PackedStringArray("boss", "dread", "bell", "phase", "barnacle")

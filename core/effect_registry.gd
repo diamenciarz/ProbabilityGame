@@ -64,4 +64,5 @@ static func _shared() -> Array[EffectHandler]:
 	out.append(AddDieEffect.new())
 	out.append(LoadDieEffect.new())
 	out.append(StepToTargetEffect.new())
+	out.append(SwapWithPlayerEffect.new())
 	return out

@@ -941,6 +941,9 @@ static func drawback_text(d: DrawbackData) -> String:
 			return "Corruption +%d. Your Corruption gauge rises by %d. Free when the gauge has room." % [d.amount, d.amount]
 		DrawbackData.Kind.KICK:
 			return "Kick %d. After the card resolves you are pushed %d hex%s directly away from the target. Free when the hexes behind you are clear of telegraphs, canal and walls." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
+		DrawbackData.Kind.BACKFIRE:
+			var secs: float = d.fuse_seconds if d.fuse_seconds > 0.0 else 3.0
+			return "Backfire %d. %.1f s after the play, you and every adjacent unit take %d damage, allies included." % [d.amount, secs, d.amount]
 	return ""
 
 

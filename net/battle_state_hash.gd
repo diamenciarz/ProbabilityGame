@@ -24,6 +24,7 @@ static func snapshot(battle: Battle) -> String:
 	_board(lines, battle)
 	_units(lines, battle)
 	_intents(lines, battle)
+	_fuses(lines, battle)
 	_spawns(lines, battle, battle._spawn_queue, "spawn")
 	_spawns(lines, battle, battle._bubbling, "bubble")
 	_pending(lines, battle)
@@ -63,6 +64,7 @@ static func _counters(lines: PackedStringArray, battle: Battle) -> void:
 	lines.append("intent_bonus %d" % battle.intent_damage_bonus)
 	lines.append("max_ticks %d" % battle.max_ticks)
 	lines.append("threat %d" % battle.threat_budget)
+	lines.append("party_at_start %d" % battle.party_at_start)
 	lines.append("reward %d" % battle.reward_percent)
 	lines.append("monster_damage %d" % battle.monster_damage_dealt)
 	lines.append("killed %d" % battle.monsters_killed)
@@ -147,7 +149,7 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 	lines.append(_row([
 		"hero", u.id, _rid(h.class_data), h.player_id, h.gauge, h.tray_size, h.cooldown_percent,
 		_yn(h.blanks_are_cracks), _yn(h.downed), _yn(h.ghost), h.bleed_bells,
-		_yn(h.last_breath), h.turnabout_this_bell, h.held_by, h.channel_target, h.channel_end,
+		_yn(h.last_breath), h.turnabout_this_bell, h.backlash_bell, h.backlash_hp, h.held_by, h.channel_target, h.channel_end,
 		h.volley_start, _ints_join(h.volley_units), h.volley_count,
 		h.damage_dealt, h.support_damage, h.damage_taken, h.healing_done,
 		h.cards_played, h.answers, h.volleys, h.moves, h.spoiled, h.jams,
@@ -165,9 +167,10 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 			_ints_join(rec.target_ids), _ints_join(rec.summon_ids),
 		])
 	for f: Face in h.tray:
-		lines.append("face %d %d %d %d %s %s %s %d %d" % [
+		lines.append("face %d %d %d %d %s %s %s %d %d %s" % [
 			u.id, f.uid, int(f.kind), f.pips, _esc(String(f.element)),
 			_rid(f.die), _esc(String(f.die_element)), f.added_tick, f.expires_tick,
+			_esc(String(f.source_group)),
 		])
 	var hand: CardHand = h.hand
 	lines.append("hand %d %d" % [u.id, hand.draws])
@@ -190,7 +193,25 @@ static func _intents(lines: PackedStringArray, battle: Battle) -> void:
 			it.damage, it.push, _yn(it.lulled), it.redirected_by,
 			_esc(String(it.redirect_card)), it.bonus_vs_monsters, it.reward_stars, _yn(it.canal),
 			_esc(String(it.routine_id)), it.routine_step, it.routine_steps, _hex(it.leap_hex),
-			it.due_tick,
+			it.due_tick, _ints_join(it.strike_facings), it.self_hit_percent,
+		]))
+
+
+static func _fuses(lines: PackedStringArray, battle: Battle) -> void:
+	var book: BattleFuses = battle._fuses
+	if book.live.is_empty() and book.next_id == 1 and book.next_order == 0:
+		return
+	lines.append("fuse_seq %d %d" % [book.next_id, book.next_order])
+	for f: Fuse in book.live:
+		var hexes: PackedStringArray = PackedStringArray()
+		for h: Vector2i in book.area_hexes(f):
+			hexes.append(_hex(h))
+		var dues: PackedStringArray = PackedStringArray()
+		for i: int in f.drawback_due.size():
+			dues.append("%d:%s" % [f.drawback_due[i], _yn(f.drawback_paid[i])])
+		lines.append(_row([
+			"fuse", f.id, f.order, f.caster_id, _rid(f.card), f.lit_tick, f.resolve_tick,
+			int(f.anchor), f.clung_id, _yn(f.effects_done), ",".join(hexes), ",".join(dues),
 		]))
 
 
@@ -262,9 +283,10 @@ static func _group(g: GroupState) -> String:
 	var dice: PackedStringArray = PackedStringArray()
 	for d: DiceData in g.extra_dice:
 		dice.append(_rid(d))
-	return "%s %d %d %d %d %s %s %s %s" % [
+	return "%s %d %d %d %d %s %s %s %s %s %d %d %s" % [
 		_esc(String(g.id)), g.remaining, g.ready_since, g.idle_ticks, g.uses,
 		_yn(g.load_next), ",".join(dice), _names(g.extra_elements), _names(g.exhausted),
+		_yn(g.holding), g.pending_faces, g.jackpot_bell, _yn(g.skip_reload),
 	]
 
 

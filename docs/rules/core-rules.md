@@ -62,6 +62,63 @@ flowchart LR
   W --> B
 ```
 
+### 2.3 Off-sync Bells: the Gloam Bell
+
+A boss can ring a Bell of its own beside the game Bell. Today only Old Gloam does: the **Gloam Bell** ([The First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell) section 3.5). Each Gloam toll is an extra **monster turn**. The game Bell stays the only clock that hero-side effects follow, so the Gloam Bell changes when monsters act and nothing else.
+
+Seconds in this section use the 4.0 s Bell (section 16.1). The schedule is stored in Bells (`ExtraBellData`, [data formats](../data-formats.md#enemies-summons-and-encounters)), so it scales with the Bell length and with game speed.
+
+**Schedule**
+
+- **Period:** 8/3 of a Bell (10.67 s).
+- **First toll:** 0.5 Bell (2.0 s) after the boss's first game Bell, that is, the first game Bell after it surfaces. Toll *k* (from 0) rings at that Bell + (1/2 + 8k/3) Bells.
+- The period is the same in every phase, and a phase break does not reset it. The Gloam Bell stops when the boss dies. Pause freezes it with every other clock.
+- **Safety rule:** if a toll would land within 0.5 s of a game Bell (possible only if the Bell length changes mid-fight), it rings 0.5 s after that game Bell instead. Only that toll moves; later tolls keep the schedule.
+
+**Why these numbers.** A toll's place inside its Bell is (1/2 + 8k/3) mod 1 = (1/2 + 2k/3) mod 1, which takes only three values:
+
+| Toll in the cycle | Rings at | Place in its Bell | Nearest game Bell |
+|---|---|---|---|
+| 1st | Bell 0 + 0.5 | 2.0 s after a Bell (on the half-Bell) | 2.0 s |
+| 2nd | Bell 3 + 1/6 | 0.67 s after a Bell | 0.67 s |
+| 3rd | Bell 5 + 5/6 | 0.67 s before a Bell | 0.67 s |
+
+- No toll ever lands on a game Bell (1/2 + 2k/3 is never a whole number), and the closest any toll comes is **1/6 Bell (0.67 s)**, for the whole fight.
+- The pattern repeats every **3 tolls = 8 Bells (32 s)**, so it stays learnable: listen for "one on the half, then two that crowd a Bell".
+
+**What a Gloam toll does.** It runs only the monster parts of the Bell sequence (section 2.2):
+
+1. Hero actions queued on this tick resolve (as on any tick).
+2. **Monster intents** that are due resolve, oldest first, then by order number.
+3. **Monsters move**, then **declare**. A monster in a routine declares its next step ([section 6.6](#66-routines)).
+
+It skips everything else: summon intents and declares, Ward removal, status ticks, Surfacing, Wellsprings and add schedules. When a toll lands on the half-Bell, Snap intents due on that half-Bell resolve first, then the toll.
+
+**What counts a Gloam toll as a Bell**
+
+| Counts it (monster side) | Ignores it (hero side and the fight's schedule) |
+|---|---|
+| Intent warnings: a Standard intent is due on the monster's next turn, a Slow intent on the second | Bleed-out and revive timers, status and passive durations (on monsters too), Rite durations |
+| Lulled: a delayed intent resolves on the next monster turn | Fuse countdowns, card cooldowns, dice cooldowns, Tray face life |
+| Routine steps advance | Ward removal, summon durations and summon intents |
+| Riposte lasts until the monster's next turn | Surfacing, Wellsprings, add schedules ("every 3rd Bell"), the Snap limit, the Leviathan Surge |
+| A phase break between turns: its opening is due one monster turn later | Per-Bell caps on heroes (Turnabout Stars), the Bellringer's beat |
+
+**Minimum warning.** An intent is due only on a monster turn at least **0.5 Bell (2.0 s)** after it was declared, the same warning as a Snap. A turn sooner than that does not count for that intent, for a Standard or a Slow one. Without this rule a toll 0.67 s after a Bell would land intents declared on that Bell with a 0.67 s warning, shorter than a practised dodge. An intent delayed by Lulled has already been on screen for its full warning, so it resolves on the very next turn.
+
+**Timing maths** (4.0 s Bell, Standard intents, checked by scaling the enumerated 8-Bell cycle):
+
+| Measure | Without the Gloam Bell | With it |
+|---|---|---|
+| Monster turns per minute | 15 | **20.625** (+5.625, +37.5%) |
+| Two monster turns within 1.5 s of each other | never | 2 of every 3 tolls, always 0.67 s apart: **3.75 per minute**, once every 16 s on average; 2 of every 8 Bells hold such a pair (25%) |
+| Closest two turns | 4.0 s | 0.67 s |
+| Hits per minute from one monster declaring back to back | 15 | **16.875** (+12.5%): one extra hit every 32 s |
+| Warnings that monster's hits get | 4.0 s | 2.0, 3.33, 4.0 or 4.67 s |
+| Gloam tolls in a fight of 60 / 80 / 100 / 115 s | none | 6 / 8 / 10 / 11 |
+
+So the Gloam Bell is felt mostly as rhythm: a hit 2.0 s after the last one on the half-Bell, and pairs of turns 0.67 s apart in which different monsters act. With the minimum warning switched off (0 Bells) a monster could act twice 0.67 s apart, and hits per monster would rise to 20.625 a minute (+37.5%).
+
 ## 3. Hero kit
 
 Every hero has, at all times:
@@ -289,6 +346,8 @@ At step 7 of every Bell, each monster declares an **intent**: the hexes it will 
 | **Marked** | Violet sigils on the ground | Fixed hexes. Moving the monster does not move the attack. |
 
 Every intent shows: its hexes, damage number, push arrow if any, an **order number** badge, and a ring that fills as it approaches. In the last 1 s the hexes pulse and a rising tick plays. The HUD Bell bar is full when the Bell rings and drains until the next one, with no count and no time.
+
+In a fight with an off-sync Bell (section 2.3), "next Bell" in this table means the monster's next turn, a game Bell or a Gloam toll, at least 0.5 Bell after the intent is declared; the ring fills to that turn.
 
 Each monster has **at most one live intent**. A monster with a live intent (including one delayed by Lulled) neither moves nor declares; it moves and declares again at the first Bell after that intent resolves or is cancelled. A summon declares its first intent as soon as it is placed, and from then on at step 7 like monsters.
 
@@ -648,6 +707,8 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Telegraph delay, Slow | 8.0 s (resolves two Bells later) |
 | Telegraph delay, Snap | 2.0 s (resolves next half-Bell) |
 | Snap limit | 1 per elite or boss per 3 Bells |
+| Gloam Bell (Old Gloam only, section 2.3) | period 8/3 Bell; first toll 0.5 Bell after the boss's first Bell; a toll within 0.5 s of a game Bell rings 0.5 s after it; minimum warning 0.5 Bell |
+| Old Gloam party scale | p is the players alive at fight start. Toll Ring: 1 / 2 / 3 / 4 rings for p = 1 / 2–3 / 4–5 / 6. Each Clapper Swing hits ceil(p/2) heroes. Each toll spawns 1 + floor(p/2) adds, at most 4 + 2p alive. Adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player |
 | Telegraph pulse warning | final 1.0 s |
 | Dread damage (Fathom 0) | Dredger Undertow 9, Abbess flower 10, Leviathan Surge 8 |
 | Dread warning | Slow (8 s), or 4 s for an elite's Standard Dread |
@@ -699,7 +760,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Bag reload | starts when all the bag's faces are spent; 4.0 s × 1.0 / 0.93 / 0.85 for 1 / 2 / 3 dice |
 | Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |
 | Face weights | whole numbers per face; plain dice all 1 |
-| Value budget | 6.0 per bag (average of its dice prices); die price and face prices in [dice](dice.md#31-value-budget) |
+| Value budget | 6.0 per bag (sum of its dice prices, plus the Doubles term when the bag has more than one die); die price and face prices in [dice](dice.md#31-value-budget) |
 | Sink cards | base 3 + 0.5 × summed face value of the faces taken; about 1 card in 8 |
 | Socket auto-fill priority | Needs sockets first; highest Pips; matching Essence; nearest to expiry |
 
@@ -755,7 +816,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Lockkeeper | High Water | Rites | 10.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [P] 4+: 5 hexes | Exhaust (Brine die) |
 | Lockkeeper | Rusted Lock Gate | Calls | 12.0 | 2 adj hexes; 10 HP, 4 Bells | Blocks; units bumped into it +1 Bump damage, Corroded 1 | [E:Rust]: Corroded 2 | none |
 | Notary | Quill Flick | Arts | 3.5 | 1 unit, range 3 | 1 damage | [P]: + value; [E]: apply | none |
-| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a Star | [E:Ink]: up to 120° and the target is Exposed; [P] 4+: up to 120° | Enrage (the Blotted monster) |
+| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a Star. If no other monster stands in that aim, the hit lands on the monster that made it for 50% damage, rounded down | [E:Ink]: up to 120° and the target is Exposed; [P] 4+: up to 120° | Enrage (the Blotted monster) |
 | Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | Damage to one is dealt to the other (no chains) | needs [Any]; [E:Brine]: both Salted | Jam 3 |
 | Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [E:Ink], [P] | Recoil 2 |
 | Bellringer | Toll | Arts | 3.5 | Radius 2 | 2 damage and Knell 1 to every monster | [E:Milk]: Lulled; [P] 4+: radius 3 | none |
@@ -770,7 +831,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Scrap Shepherd | Wind a Lamb | Calls | 4.0 | Adj hex; lamb 5 HP, 6 Bells, max 5 | Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [E:Steam]: bursts on death, 2 damage to adj | none |
 | Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction; each lamb Bump on an enemy deals it 2 damage | [M]: +1 hex each | none |
 | Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 4 Bells | Lambs with 1+ adj lamb: no Bump damage, nibble 3 | [E:Rust]: nibble Corroded 2 | Jam 1 |
-| Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star also deals 3 damage to a monster within 4 (collecting the debt) | [P] 3+: 2 faces | none |
+| Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star deals 3 damage to a monster within 4 (collecting the debt) and 1 Backlash to the caster, at most 2 HP per Bell | [P] 3+: 2 faces | none |
 | Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell | Exhaust (Ink die) |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6) and a monster within 4 takes damage equal to the Pips gained; 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
 | Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 2 damage | [P]: + value; [E:Ink]: Blotted | Corruption +1 |

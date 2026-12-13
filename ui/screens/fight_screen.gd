@@ -253,12 +253,16 @@ func _window_focused() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _accepts_input() or not event.is_pressed() or event.is_echo():
 		return
-	var groups: Array[StringName] = session.hero().hero.dice_group_ids()
-	for i: int in mini(groups.size(), UiInput.DICE_HOTKEY_COUNT):
+	var bags: Array[StringName] = session.hero().hero.bag_ids()
+	for i: int in mini(bags.size(), UiInput.DICE_HOTKEY_COUNT):
 		if event.is_action_pressed(UiInput.dice_action(i)):
-			press_roll(groups[i])
+			press_roll(bags[i])
 			get_viewport().set_input_as_handled()
 			return
+	if event.is_action_pressed(&"roll_class_dice"):
+		press_roll(ClassData.CLASS_DICE_GROUP)
+		get_viewport().set_input_as_handled()
+		return
 	for i: int in hud.slots.size():
 		if event.is_action_pressed(UiInput.hand_action(i)):
 			press_slot(i)

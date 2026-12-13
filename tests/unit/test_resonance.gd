@@ -13,6 +13,12 @@ func _fight(classes: Array[ClassData]) -> Battle:
 
 
 ## Drop across the tick `b` is about to process: one clock tick, plus `cut`.
+func _spend_tray(b: Battle, u: Unit) -> void:
+	var faces: Array[Face] = u.hero.tray.duplicate()
+	for f: Face in faces:
+		b._dice._spend_face(u, f)
+
+
 func _assert_bell_drop(before: int, after: int, cut: int) -> void:
 	assert_gt(before, GroupState.SCALE, "the Bell's own tick does not finish the clock")
 	assert_eq(after, maxi(before - GroupState.SCALE - cut, 0))
@@ -36,6 +42,8 @@ func test_each_bell_cuts_one_second_from_the_satchel_only() -> void:
 	BF.act(b, BattleCommand.roll(0, hero.id, &"satchel"))
 	BF.act(b, BattleCommand.roll(0, other.id, &"satchel"))
 	BF.act(b, BattleCommand.roll(0, hero.id, &"class_dice"))
+	_spend_tray(b, hero)
+	_spend_tray(b, other)
 	var hand: GroupState = hero.hero.hand.clocks[0]
 	hand.start(b.rules.seconds_to_ticks(8.0), b.tick)
 	BF.advance_to(b, 120)
@@ -113,6 +121,7 @@ func test_the_cut_is_the_class_value() -> void:
 	BF.advance_to(b, 90)
 	var u: Unit = b.heroes()[0]
 	BF.act(b, BattleCommand.roll(0, u.id, &"satchel"))
+	_spend_tray(b, u)
 	BF.advance_to(b, 120)
 	var before: int = u.hero.group(&"satchel").remaining
 	b.step()
@@ -123,7 +132,9 @@ func test_the_cut_is_the_class_value() -> void:
 
 func test_carry_on_the_peal_winds_back_at_the_next_bell() -> void:
 	var b: Battle = _fight([load("res://data/classes/bellringer.tres") as ClassData])
-	BF.advance_to(b, 1)
+	# Tick 20 is still inside the 1 s beat. A 2-die bag reloads in 3.72 s, so a
+	# cooldown opened on tick 1 would already be ready before the next Bell.
+	BF.advance_to(b, 20)
 	var u: Unit = b.heroes()[0]
 	u.hero.tray.clear()
 	BF.act(b, BattleCommand.move(0, u.id, Vector2i(3, 0)))
@@ -135,7 +146,7 @@ func test_carry_on_the_peal_winds_back_at_the_next_bell() -> void:
 	assert_false(g.is_ready(), "still cooling just before the next Bell")
 	var before: int = g.remaining
 	b.step()
-	assert_true(g.is_ready(), "Resonance finishes the 4 s Satchel on that Bell")
+	assert_true(g.is_ready(), "Resonance finishes the Satchel reload on that Bell")
 	assert_gt(before, GroupState.SCALE)
 	assert_eq(u.hero.group(&"class_dice").remaining, 0)
 

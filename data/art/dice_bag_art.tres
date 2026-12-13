@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="DiceBagArt" format=3]
+
+[ext_resource type="Script" path="res://ui/fight/dice_bag_art.gd" id="1_bag"]
+
+[resource]
+script = ExtResource("1_bag")
+styles = Dictionary[StringName, Dictionary]({
+&"soot": {
+"name": "Soot",
+"cloth": "#353435",
+"pattern_colour": "#7F7C77",
+"okabe_ito": "black",
+"pattern": "checks",
+"glyph": "key"
+},
+&"russet": {
+"name": "Russet",
+"cloth": "#8D4A10",
+"pattern_colour": "#B28961",
+"okabe_ito": "vermillion",
+"pattern": "stripes",
+"glyph": "rook"
+},
+&"ochre": {
+"name": "Ochre",
+"cloth": "#B6710E",
+"pattern_colour": "#6A4716",
+"okabe_ito": "orange",
+"pattern": "chevrons",
+"glyph": "crescent"
+},
+&"mustard": {
+"name": "Mustard",
+"cloth": "#B1AA50",
+"pattern_colour": "#68663A",
+"okabe_ito": "yellow",
+"pattern": "dots",
+"glyph": "trefoil"
+},
+&"moss": {
+"name": "Moss",
+"cloth": "#57845B",
+"pattern_colour": "#365240",
+"okabe_ito": "bluish green",
+"pattern": "waves",
+"glyph": "fish"
+},
+&"woad": {
+"name": "Woad",
+"cloth": "#639AB8",
+"pattern_colour": "#3D5E74",
+"okabe_ito": "sky blue",
+"pattern": "diamonds",
+"glyph": "bell"
+},
+&"prussian": {
+"name": "Prussian",
+"cloth": "#0A4E79",
+"pattern_colour": "#668B9E",
+"okabe_ito": "blue",
+"pattern": "crosshatch",
+"glyph": "anchor"
+},
+&"mulberry": {
+"name": "Mulberry",
+"cloth": "#835E7B",
+"pattern_colour": "#AD95A0",
+"okabe_ito": "reddish purple",
+"pattern": "scales",
+"glyph": "crown"
+}
+})
+groups = Dictionary[StringName, StringName]({&"satchel_starter": &"soot", &"firebox": &"russet", &"pantry": &"mustard", &"wick": &"ochre", &"sluice": &"moss", &"carillon": &"woad", &"seal": &"prussian", &"cellar": &"mulberry", &"flock": &"russet", &"undertow": &"moss", &"ledger": &"prussian"})
+style_order = Array[StringName]([&"soot", &"russet", &"ochre", &"mustard", &"moss", &"woad", &"prussian", &"mulberry"])
+wear_levels = PackedStringArray("new", "used", "battered")
+die_glyph_rect = Dictionary[StringName, Rect2]({&"d2": Rect2(28.0, 28.0, 32.0, 32.0), &"d4": Rect2(24.0, 91.0, 30.0, 30.0), &"d6": Rect2(20.0, 20.0, 32.0, 32.0), &"d8": Rect2(15.0, 60.0, 32.0, 32.0), &"d10": Rect2(64.0, 113.0, 32.0, 32.0), &"d12": Rect2(19.0, 45.0, 32.0, 32.0)})
+pip_alpha = PackedFloat32Array(1.0, 0.9, 0.8)

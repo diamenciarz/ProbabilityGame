@@ -30,6 +30,19 @@ func hostile(it: Intent) -> bool:
 	return owner != null and owner.team == Unit.Team.MONSTERS
 
 
+## Hostile intents on `u`: x is live, y were declared this Bell.
+func attention_on(u: Unit) -> Vector2i:
+	var live: int = 0
+	var fresh: int = 0
+	for it: Intent in battle.intents:
+		if not battle.hostile(it) or not battle.intent_hexes(it).has(u.hex):
+			continue
+		live += 1
+		if it.declared_bell == battle.bell_index:
+			fresh += 1
+	return Vector2i(live, fresh)
+
+
 ## Live Dread intents covering hero `u` now.
 func dread_on(u: Unit) -> Array[Intent]:
 	var out: Array[Intent] = []
@@ -172,10 +185,16 @@ func _rotate_intents(target: Unit, steps: int, source: Unit, max_steps: int = 0,
 		if it.data.anchor != IntentData.Anchor.AIMED:
 			continue
 		out.append(it)
+		it.strike_facings.clear()
 		if steps == 0:
 			it.facing = battle._intents._best_redirect(target, it, max_steps)
 		else:
 			it.facing = posmod(it.facing + steps, 6)
+		it.self_hit_percent = 0
+		if source != null and source.is_hero() and source.hero.class_data != null:
+			var pct: int = source.hero.class_data.redirect_self_percent
+			if pct > 0 and not battle._intents._redirect_hits_other_monster(target, it):
+				it.self_hit_percent = pct
 		if source != null and source.is_hero():
 			it.redirected_by = source.id
 			it.redirect_card = rcard
@@ -207,6 +226,70 @@ func _best_redirect(owner: Unit, it: Intent, max_steps: int = 0) -> int:
 			best_score = score
 			best = f
 	return best
+
+
+## True when the aimed facing covers a monster other than the one that declared it.
+func _redirect_hits_other_monster(owner: Unit, it: Intent) -> bool:
+	for o: Vector2i in it.data.offsets:
+		var v: Unit = battle.board.unit_at(owner.hex + HexCoord.rotate_v(o, it.facing))
+		if v != null and v != owner and v.on_board() and v.team == Unit.Team.MONSTERS:
+			return true
+	return false
+
+
+## Extra facings so one swing hits `clapper_hits` distinct heroes. Empty when one line is enough.
+func _extra_swings(stand: Vector2i, data: IntentData, primary: int, targets: Array[Unit]) -> Array[int]:
+	var extras: Array[int] = []
+	var need: int = battle._spawning.clapper_hits(data)
+	if need <= 1 or primary < 0:
+		return extras
+	var hit: Dictionary = {}
+	_mark_line(stand, data, primary, targets, hit)
+	while hit.size() < need:
+		var best_face: int = -1
+		var best_hp: int = 1000000
+		var best_id: int = 1000000
+		for f: int in 6:
+			if f == primary or extras.has(f):
+				continue
+			var raw: Array[Vector2i] = []
+			for o: Vector2i in data.offsets:
+				raw.append(stand + HexCoord.rotate_v(o, f))
+			for h: Vector2i in _aimed_hexes(stand, raw):
+				var v: Unit = battle.board.unit_at(h)
+				if v == null or not targets.has(v) or hit.has(v.id):
+					continue
+				if v.hp < best_hp or (v.hp == best_hp and v.id < best_id):
+					best_hp = v.hp
+					best_id = v.id
+					best_face = f
+		if best_face < 0:
+			break
+		extras.append(best_face)
+		_mark_line(stand, data, best_face, targets, hit)
+	return extras
+
+
+func _mark_line(stand: Vector2i, data: IntentData, face: int, targets: Array[Unit], hit: Dictionary) -> void:
+	var raw: Array[Vector2i] = []
+	for o: Vector2i in data.offsets:
+		raw.append(stand + HexCoord.rotate_v(o, face))
+	for h: Vector2i in _aimed_hexes(stand, raw):
+		var v: Unit = battle.board.unit_at(h)
+		if v != null and targets.has(v):
+			hit[v.id] = true
+
+
+func _strike_dir(it: Intent, owner: Unit, victim: Unit) -> int:
+	var faces: Array[int] = [it.facing]
+	for f: int in it.strike_facings:
+		if not faces.has(f):
+			faces.append(f)
+	for f: int in faces:
+		for o: Vector2i in it.data.offsets:
+			if owner.hex + HexCoord.rotate_v(o, f) == victim.hex:
+				return f
+	return it.facing
 
 
 # --- The Bell ---------------------------------------------------------------
@@ -263,10 +346,13 @@ func _resolve_intent(it: Intent) -> void:
 	var e: BattleEvent = battle._emit(battle.T.TELEGRAPH_RESOLVED, owner.id if owner != null else -1, -1, it.uid, it.data.id, "dread" if it.data.dread else "")
 	e.hexes = hexes
 	var victims: Array[Unit] = []
-	for h: Vector2i in hexes:
-		var v: Unit = battle.board.unit_at(h)
-		if v != null and v != owner and v.on_board() and not (it.data.spares_allies and v.team == owner.team):
-			victims.append(v)
+	if it.self_hit_percent > 0 and owner != null and owner.on_board():
+		victims.append(owner)
+	else:
+		for h: Vector2i in hexes:
+			var v: Unit = battle.board.unit_at(h)
+			if v != null and v != owner and v.on_board() and not (it.data.spares_allies and v.team == owner.team):
+				victims.append(v)
 	var prev: StringName = battle._card_override
 	for v: Unit in victims:
 		var credit: int = owner.id if owner != null else -1
@@ -293,6 +379,8 @@ func _resolve_intent(it: Intent) -> void:
 				if rh != null and rh.hero != null and rh.alive:
 					battle._dice._add_stars(rh, it.reward_stars)
 				it.reward_stars = 0
+			if it.self_hit_percent > 0 and v == owner:
+				dmg = dmg * it.self_hit_percent / 100
 		# Dread (core rules 6.4): 4+ Ward braces for half damage and no Stagger.
 		var dread_hero: bool = it.data.dread and v.hero != null
 		var braced: bool = dread_hero and v.ward >= battle.rules.brace_ward
@@ -308,8 +396,8 @@ func _resolve_intent(it: Intent) -> void:
 		if it.data.status != &"" and v.on_board():
 			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
 			battle._apply_status(v, battle.rules.status(it.data.status), st, battle.unit(credit) if credit >= 0 else owner)
-		if it.push > 0 and v.on_board() and owner != null:
-			var dir: int = it.facing if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
+		if it.push > 0 and v.on_board() and owner != null and v != owner:
+			var dir: int = battle._intents._strike_dir(it, owner, v) if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
 			battle._push(v, dir, it.push, credit)
 		if it.data.pull > 0 and v.on_board() and owner != null and owner.on_board():
 			battle._intents._pull_hit(owner, v, it.data.pull)
@@ -317,9 +405,10 @@ func _resolve_intent(it: Intent) -> void:
 			battle._intents._expose_hit(owner, v)
 	battle._card_override = prev
 	var actor: int = owner.id if owner != null else -1
-	for h: Vector2i in hexes:
-		if battle.board.is_building(h):
-			battle._spawning._damage_building(h, it.damage + enrage, actor, it.data.id)
+	if it.self_hit_percent <= 0:
+		for h: Vector2i in hexes:
+			if battle.board.is_building(h):
+				battle._spawning._damage_building(h, it.damage + enrage, actor, it.data.id)
 	if it.snap and owner != null and owner.alive and owner.enemy != null:
 		var g: GuardData = battle._spawning._active_guard(owner, GuardData.Kind.RIPOSTE)
 		if g != null and g.when == GuardData.When.AFTER_SNAP:
@@ -540,6 +629,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 		act.data = data
 		act.facing = best_face
 		act.flip_alternate = alternating
+		act.strike_facings = battle._intents._extra_swings(act.move_to, data, act.facing, targets)
 		return act
 	if marked_choice.is_empty():
 		marked_choice = battle._intents._marked_plan(m, data, reach, targets)
@@ -565,7 +655,7 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 	act.declare = true
 	act.data = data
 	act.facing = 0
-	for o: Vector2i in data.offsets:
+	for o: Vector2i in battle._spawning.scaled_offsets(data):
 		act.marked.append(best_center + o)
 	act.flip_alternate = alternating
 	return act
@@ -603,7 +693,7 @@ func _marked_plan(m: Unit, data: IntentData, reach: Dictionary[Vector2i, int], t
 				continue
 			var count: int = 0
 			var covered: int = 0
-			for o: Vector2i in data.offsets:
+			for o: Vector2i in battle._spawning.scaled_offsets(data):
 				var hex: Vector2i = c + o
 				var v: Unit = battle.board.unit_at(hex)
 				if v != null and targets.has(v):
@@ -725,6 +815,15 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 		it.due_bell = battle.bell_index + battle.rules.standard_delay_bells
 	it.facing = posmod(facing + (owner.status_sum(&"rotates_declared_steps") if owner != null else 0), 6)
 	it.marked_hexes = marked
+	if owner != null and data.anchor == IntentData.Anchor.AIMED:
+		var pool: Array[Unit] = []
+		var foes: Array[Unit] = battle.monsters()
+		if owner.team == Unit.Team.MONSTERS:
+			foes = battle.heroes()
+		for foe: Unit in foes:
+			if foe.active() and foe.on_board() and foe != owner:
+				pool.append(foe)
+		it.strike_facings = _extra_swings(owner.hex, data, it.facing, pool)
 	it.damage = data.damage + (battle.intent_damage_bonus if owner == null or owner.team == Unit.Team.MONSTERS else 0)
 	it.push = data.push
 	battle.intents.append(it)

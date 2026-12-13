@@ -28,6 +28,16 @@ enum Type {
 	ROUTINE_TELL,
 	## A routine ended. detail is finished, waited, broken, died or phase.
 	ROUTINE_ENDED,
+	## A hero Fuse was lit. amount is its duration in ticks, key is the card.
+	FUSE_LIT,
+	## A Fuse's card effects resolved. amount is how many units they hit.
+	FUSE_RESOLVED,
+	## Snuffed: nothing resolves. detail is downed, ghost, ended or canal.
+	FUSE_SNUFFED,
+	## A charge socket was empty when the final pulse began.
+	FUSE_GUTTERED,
+	## A single-target Clung Fuse lost its unit. detail is anchor.
+	FUSE_FIZZLED,
 	## The card's main number gained answer_main_bonus. actor is the hero,
 	## key is the card, hex is one telegraph hex the play hit, moved or
 	## shielded, amount is the bonus. Once per play. Not part of the state hash.
@@ -77,7 +87,8 @@ func to_dict() -> Dictionary:
 		d["amount"] = amount
 	if key != &"":
 		d["key"] = String(key)
-	if hex != Vector2i.ZERO:
+	# ANSWER_TRIGGERED always names its hex, including (0, 0).
+	if hex != Vector2i.ZERO or type == Type.ANSWER_TRIGGERED:
 		d["hex"] = [hex.x, hex.y]
 	if not hexes.is_empty():
 		var hs: Array = []

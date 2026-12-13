@@ -67,6 +67,12 @@ func _execute(m: Unit, act: Battle.ActPlan) -> void:
 		m.facing = act.facing
 		battle._raise_riposte(m, battle._spawning._active_guard(m, GuardData.Kind.RIPOSTE))
 		return
+	var wait_limit: int = battle._spawning.attention_wait_limit(m)
+	if act.routine_wait and wait_limit <= 0:
+		if act.routine_starting:
+			_assign(m, act)
+		_end(m, "waited")
+		return
 	if act.routine_starting:
 		_assign(m, act)
 	if act.routine_wait or act.routine_delay:
@@ -74,7 +80,7 @@ func _execute(m: Unit, act: Battle.ActPlan) -> void:
 			intents._monster_move(m, act.move_to, act.through_butter)
 		if act.routine_wait:
 			m.routine_waits += 1
-			if m.routine_waits >= battle.rules.routine_wait_bells:
+			if m.routine_waits >= wait_limit:
 				_end(m, "waited")
 		return
 	if act.moves and m.on_board():
@@ -239,6 +245,7 @@ func _plan_aimed(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data: Inte
 	if step.rooted or opening:
 		act.moves = false
 		act.move_to = m.hex
+	act.strike_facings = intents._extra_swings(act.move_to, data, act.facing, pool)
 
 
 func _plan_marked(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data: IntentData, targets: Array[Unit], avoid: Array[Unit], opening: bool) -> void:
@@ -277,7 +284,7 @@ func _plan_marked(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data: Int
 func _plan_same_hexes(m: Unit, act: Battle.ActPlan, step: RoutineStepData, data: IntentData, targets: Array[Unit], avoid: Array[Unit], opening: bool) -> void:
 	var centre: Vector2i = m.routine_centre
 	var hexes: Array[Vector2i] = []
-	for o: Vector2i in data.offsets:
+	for o: Vector2i in battle._spawning.scaled_offsets(data):
 		hexes.append(centre + o)
 	if _covers(hexes, avoid):
 		_as_wait(m, act, step, targets, opening)
@@ -314,7 +321,7 @@ func _fill_marked(act: Battle.ActPlan, data: IntentData, stand: Vector2i, centre
 	act.routine_has_centre = true
 	act.routine_centre = centre
 	act.marked.clear()
-	for o: Vector2i in data.offsets:
+	for o: Vector2i in battle._spawning.scaled_offsets(data):
 		act.marked.append(centre + o)
 	if step.rooted or opening:
 		act.moves = false
@@ -508,7 +515,8 @@ func _units_in_area(m: Unit, routine: RoutineData, targets: Array[Unit]) -> int:
 		if area.intent.centre_on_hero and not targets.is_empty():
 			origin = intents._nearest(stand, targets).hex
 	var n: int = 0
-	for o: Vector2i in area.intent.offsets:
+	var area_offsets: Array[Vector2i] = battle._spawning.scaled_offsets(area.intent) if area.intent.anchor == IntentData.Anchor.MARKED else area.intent.offsets
+	for o: Vector2i in area_offsets:
 		var hex: Vector2i = origin + o if area.intent.anchor == IntentData.Anchor.MARKED else stand + HexCoord.rotate_v(o, face)
 		var v: Unit = battle.board.unit_at(hex)
 		if v != null and v != m and v.on_board():
@@ -755,15 +763,10 @@ func _capped(targets: Array[Unit]) -> Array[Unit]:
 	var live_lim: int = battle.rules.attention_live
 	var new_lim: int = battle.rules.attention_new_per_bell
 	for u: Unit in targets:
-		var live: int = 0
-		var fresh: int = 0
-		for it: Intent in battle.intents:
-			if not battle.hostile(it) or not battle.intent_hexes(it).has(u.hex):
-				continue
-			live += 1
-			if it.declared_bell == battle.bell_index:
-				fresh += 1
-		if live >= live_lim or fresh >= new_lim:
+		var load: Vector2i = battle._intents.attention_on(u)
+		load.x += battle._fuses.covering(u, false)
+		load.y += battle._fuses.covering(u, true)
+		if load.x >= live_lim or load.y >= new_lim:
 			out.append(u)
 	return out
 

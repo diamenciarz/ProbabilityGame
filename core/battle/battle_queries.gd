@@ -55,7 +55,7 @@ func _check_roll(u: Unit, cmd: BattleCommand) -> String:
 	var h: HeroState = u.hero
 	if not h.dice_group_ids().has(cmd.group):
 		return "not a dice group"
-	if h.ghost and cmd.group != &"satchel":
+	if h.ghost and not h.is_bag(cmd.group):
 		return "ghost"
 	if not h.group(cmd.group).is_ready():
 		return "cooldown"
@@ -98,8 +98,10 @@ func _check_play(u: Unit, cmd: BattleCommand) -> String:
 				return "needs socket %d" % i
 			continue
 		ctx.area_bonus += card.sockets[i].bonus_area
-	battle._cards._card_targets(u, card, cmd, ctx, _line_blot(u, card))
-	return ctx.error
+	var targets: Array[Unit] = battle._cards._card_targets(u, card, cmd, ctx, _line_blot(u, card))
+	if not ctx.error.is_empty():
+		return ctx.error
+	return battle._fuses.refuse(u, card, ctx, targets)
 
 ## A status that turns the hero's next line card (Blot), or null.
 func _line_blot(u: Unit, card: CardData) -> StatusInstance:
@@ -412,7 +414,8 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 				var need: int = battle.rules.seconds_to_ticks(float(d.amount)) * GroupState.SCALE
 				var have: int = h.hand.clocks[c.jam_slot].remaining
 				if c.jam_slot == slot:
-					have = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(h.cooldown_percent) / 100.0) * GroupState.SCALE
+					var pct: int = battle.rules.card_cooldown_percent(h.bag_count(), h.cooldown_percent)
+					have = roundi(card.cooldown_seconds * float(battle.rules.tick_rate) * float(pct) / 100.0) * GroupState.SCALE
 				c.free = have >= need
 				c.text = "Jam %d: slot %d %s." % [d.amount, c.jam_slot + 1, "is already locked that long" if c.free else "locks for %d s" % d.amount]
 			else:
@@ -442,6 +445,9 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 			var gd: GaugeData = h.class_data.gauge
 			c.free = gd != null and h.gauge + d.amount < gd.max_value
 			c.text = "Corruption +%d: %s." % [d.amount, "the gauge absorbs it" if c.free else "the gauge fills"]
+		DrawbackData.Kind.BACKFIRE:
+			var secs: float = d.fuse_seconds if d.fuse_seconds > 0.0 else battle.rules.backfire_seconds
+			c.text = "Backfire %d: %.1f s later, you and adjacent units take %d." % [d.amount, secs, d.amount]
 		DrawbackData.Kind.KICK:
 			if not aimed or kick_dir < 0:
 				c.text = "Kick %d: pushed %d hex%s away from the target." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
@@ -456,6 +462,8 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 						c.kick_danger = true
 				c.free = not c.kick_danger
 				c.text = "Kick %d: %s." % [d.amount, "you land clear" if c.free else ("you land in the canal" if kicked.canal else ("you hit something behind you" if kicked.has_bump else "you land in a telegraph"))]
+	if d.fuse_seconds > 0.0 and d.kind != DrawbackData.Kind.BACKFIRE and not c.text.is_empty():
+		c.text = "Fuse %.1f s. %s" % [d.fuse_seconds, c.text]
 	return c
 
 

@@ -13,6 +13,8 @@ var die: DiceData
 var die_element: StringName = &""
 var added_tick: int = 0
 var expires_tick: int = 0
+## Bag whose roll put this face in the Tray. Empty for class dice, Stars and gifted faces.
+var source_group: StringName = &""
 
 
 static func from_token(token: String, attuned: StringName) -> Face:

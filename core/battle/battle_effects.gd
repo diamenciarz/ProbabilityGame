@@ -111,8 +111,11 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 	for e: EffectData in card.effects:
 		if e.on_self or (e.monsters_only and target.team == u.team) or (e.allies_only and target.team != u.team):
 			continue
+		if e.on_beat_only and not on_beat():
+			continue
 		if e.kind == EffectData.Kind.DAMAGE:
-			dmg += e.amount
+			var base: int = ctx.sink_pay if ctx != null and ctx.sink_pay >= 0 else e.amount
+			dmg += base + _star_bonus(u, e)
 			has_damage = true
 		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 			dmg += u.hero.gauge
@@ -467,8 +470,30 @@ func _split_by_stacks(amount: int, sources: Array[Array], credit: int, card: Str
 			out.append(Battle.Share.new(int(row[0]), StringName(row[1]), parts[i]))
 	return out
 
+## True on a Bell tick, and for `beat_seconds` after the previous Bell.
+func on_beat() -> bool:
+	if battle.tick == battle.next_bell_tick:
+		return true
+	return battle.tick - battle.last_bell_tick <= battle.rules.seconds_to_ticks(battle.rules.beat_seconds)
+
+
+## Extra damage from Stars in the caster's Tray. 0 when the effect has none.
+func _star_bonus(u: Unit, e: EffectData) -> int:
+	if e.per_star_damage <= 0 or u == null or u.hero == null:
+		return 0
+	var n: int = 0
+	for f: Face in u.hero.tray:
+		if f.kind == Face.Kind.STAR:
+			n += 1
+	if e.max_stars > 0:
+		n = mini(n, e.max_stars)
+	return n * e.per_star_damage
+
+
 ## Whether apply would run `e` (the chosen option, and a required element).
 func _effect_applies(e: EffectData, ctx: Battle.PlayContext) -> bool:
+	if e.on_beat_only and not on_beat():
+		return false
 	if e.option >= 0 and (ctx == null or ctx.option != e.option):
 		return false
 	if not e.requires_elements.is_empty():

@@ -90,13 +90,14 @@ Model and sim: `tools/balance/dice/` (see its README). Charts: `docs/balance/bag
 
 ### Price and budget
 
-Bag price = sum over its dice of the weighted mean face price, plus 7.2·Σ_{pips v≥3}(w_v/Σw)² for each bag with more than one die. The extra term prices Doubles/Jackpot. Weights are whole numbers per face.
+Bag price = sum over its dice of the weighted mean face price, plus a Doubles/Jackpot term for each bag with more than one die. The real price is the sim's exact Doubles pricing (pair and triple odds), which the example dice table below uses. 7.2·Σ_{pips v≥3}(w_v/Σw)² is a quick estimate of that term, accurate to about ±0.2; e.g. the plain d6 comes out at 4.78 against 4.83. Weights are whole numbers per face.
 
 | Face | Pips 1 | 2 | 3 | 4 | 5 | 6 | Essence | Motion | Ward | Star | Blank | Crack |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Price | 1.2 | 2.2 | 3.4 | 4.7 | 5.7 | 6.7 | 1.9 | 1.0 | 0.5 | 7.8 | 0 | −1.5 |
 
-- Per-bag budget: 6.0, the same for 1-die bags. A bag is legal when its price is at most 6.0.
+- Per-bag budget: 6.0. A bag is legal when its price is at most 6.0.
+- 1-die bags get the same 6.0 budget, with no 4.83 cap, so a 1-die bag can hold a strong special die up to about 1.4 pips ahead of a plain d6. This is intended. "Tuned dice are never strictly better" compares dice at the same price, and it doesn't apply across bag sizes. A 1-die bag pays for its special die by not feeding sinks and by reloading at ×1.0.
 - Baseline die: plain d6 [1,2,3,4,5,6], price 4.83.
 
 ### Rules
@@ -107,6 +108,8 @@ Bag price = sum over its dice of the weighted mean face price, plus 7.2·Σ_{pip
 - A sink card pays its base 3 plus 0.5× the summed face value. Target sink share: about 1 in 8 cards.
 
 ### Example dice
+
+Prices are the real prices from the sim's exact Doubles pricing.
 
 | Die | Weights | Price | Status |
 |---|---|---|---|
@@ -127,7 +130,7 @@ Bag price = sum over its dice of the weighted mean face price, plus 7.2·Σ_{pip
 
 ### Current results
 
-- With Doubles priced, no legal die beats the plain d6 by more than 0.27 pips in any class.
+- With Doubles priced, no die priced at or below 4.83 beats the plain d6 by more than 0.27 pips in any class.
 - At a 10% penalty per extra bag, 6 bags reach 0.96 and 8 bags 0.87 of the best DPS; the best is 4 bags.
 - A plain 3-dice bag matches a 1-die special only at about 0.8 dice/s spent, and is 4-10% behind at 0.1-0.4 dice/s.
 - With sinks at 1 in 8, a partly spent bag stays locked for a median of 1.5 s and a p90 of about 4.8 s.

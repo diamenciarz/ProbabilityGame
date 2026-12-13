@@ -34,7 +34,7 @@ Supporting checks: `fit.py` and `fit2.py` fit die value against mean pips and va
 - `model.py`: die faces, socket demand per class, exact per-die socket odds.
 - `ctx.py`: exact group value of a tuned die in each class's dice group.
 - `budget.py`: face prices in pip-equivalents, averaged over the ten classes.
-- `scan.py`, `cmp.py`, `table.py`: die price = weighted mean face price + Doubles/Jackpot term (pair and triple odds, Star 7.8, cooldown reset 4.0). `docs/balance.md` gives the rounded closed form 7.2·Σ(w_v/Σw)².
+- `scan.py`, `cmp.py`, `table.py`: die price = weighted mean face price + Doubles/Jackpot term (pair and triple odds, Star 7.8, cooldown reset 4.0). `docs/balance.md` gives this exact price as the real price, and 7.2·Σ(w_v/Σw)² as a quick estimate.
 - `sim.py`: time-stepped bag sim (0.25 s steps, 120 s fights, real class decks and hand sizes, tray of 6, faces last 8 s). Bags reroll only when empty; each bag after the first slows card cooldowns; sink cards spend 2 or 3 dice from one bag.
 - `exp_a.py`-`exp_d.py`, `sk.py`, `final.py`: the sweeps above.
 - `charts.py`: the two charts in `docs/balance/`.

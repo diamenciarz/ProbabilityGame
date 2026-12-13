@@ -812,10 +812,10 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Lockkeeper | High Water | Rites | 10.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [P] 4+: 5 hexes | Exhaust (Brine die) |
 | Lockkeeper | Rusted Lock Gate | Calls | 12.0 | 2 adj hexes; 10 HP, 4 Bells | Blocks; units bumped into it +1 Bump damage, Corroded 1 | [E:Rust]: Corroded 2 | none |
 | Notary | Quill Flick | Arts | 3.5 | 1 unit, range 3 | 1 damage | [P]: + value; [E]: apply | none |
-| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a Star. If no other monster stands in that aim, the hit lands on the monster that made it for 50% damage, rounded down | [E:Ink]: up to 120° and the target is Exposed; [P] 4+: up to 120° | Enrage (the Blotted monster) |
+| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a Star. If no other monster stands in that aim, the hit lands on the monster that made it for 50% damage, rounded down. The redirect grants Ward 3 until the next Bell and heals 4 when the intent resolves | [E:Ink]: up to 120° and the target is Exposed; [P] 4+: up to 120° | Enrage (the Blotted monster) |
 | Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | Damage to one is dealt to the other (no chains) | needs [Any]; [E:Brine]: both Salted | Jam 3 |
 | Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [E:Ink], [P] | Recoil 2 |
-| Bellringer | Toll | Arts | 3.5 | Radius 2 | 2 damage and Knell 1 to every monster | [E:Milk]: Lulled; [P] 4+: radius 3 | none |
+| Bellringer | Toll | Arts | 3.5 | Radius 2 | 2 damage and Knell 1 to every monster (Knell fades 1 Bell after the last Toll) | [E:Milk]: Lulled; [P] 4+: radius 3 | none |
 | Bellringer | Change-Ringing | Rites | 12.0 | Allies within 3 and self, 2 Bells | Cooldowns tick 1.25× as fast | [E:Gaslight]: next Bell, monsters adj to allies Exposed | Exhaust (Gaslight die) |
 | Bellringer | Early Bell | Calls | 12.0 | Global | Next Bell rings 2 s sooner (at once if due within 2 s) and is a Loud Bell (section 2.2) | none | Jam 2 |
 | Stoker | Shovel | Arts | 5.0 | 1 adj unit | 2 damage, push 1 | [P]: + value; [E:Steam]: Pressure +2 | Enrage |
@@ -831,7 +831,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell | Exhaust (Ink die) |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6) and a monster within 4 takes damage equal to the Pips gained; 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
 | Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 2 damage | [P]: + value; [E:Ink]: Blotted | Corruption +1 |
-| Half-Drowned | Let It In | Rites | 6.0 | Self, 2 Bells | +2 Corruption; heal 1 now and 1 per Bell (2 in or beside the canal); hits apply Proving 1 | none | none |
+| Half-Drowned | Let It In | Rites | 6.0 | Self, 2 Bells | +2 Corruption; hits apply Proving 1 | none | none |
 | Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | Every monster gains Proving 2 and Blooms: at the next Bell, after Proving grows, it and every unit beside it take its Proving, which is removed | [E:Ferment]: +1 Proving | Corruption +2 |
 
 **Class trait values:**
@@ -841,13 +841,13 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Kitchen Witch | Tray 8 |
 | Lamplighter | Lamps Expose adj monsters every Bell |
 | Lockkeeper | Canal push damage 0 to self; may stand in canal |
-| Notary | Sees planned intents within 3 hexes |
+| Notary | Sees planned intents within 3 hexes. Redirecting an aimed intent grants Ward 3 until the next Bell and heals 4 when it resolves |
 | Bellringer | Satchel cooldown −1.0 s at every Bell |
 | Stoker | Boiler 0–10: +1 per damage taken, +2 per Crack (no Backlash). At 10: 6 damage to all adj, 3 to self, reset |
 | Affineur | Immune to push and pull |
 | Scrap Shepherd | Lamb cap 5; a killed lamb gives 1 Motion face. Running out of Bells does not. A downed or ghost shepherd gains none. |
-| Underwriter | Cracks: no Backlash, stay in Tray |
-| Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 10: aimed intent next Bell at the nearest enemy, 3 hexes, 6 damage to enemies only, then reset |
+| Underwriter | Cracks: no HP Backlash, +1 s cooldown, stay in Tray; 1 HP per Crack in the Tray at every Bell |
+| Half-Drowned | Corruption 0–10: +1 per Crack (no Backlash, Crack stays); +1 Arts damage per 2 Corruption; at 4 or more, lose 1 HP at every Bell; at 10: aimed intent next Bell at the nearest enemy, 3 hexes, 6 damage to enemies only, then reset |
 
 **Simulation placeholder cards.** Until each class has a full card pool, starter decks (section 16.3) are filled with these. Each has its own cooldown:
 

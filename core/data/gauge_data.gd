@@ -20,8 +20,10 @@ extends Resource
 @export var at_max_melts_butter: bool = false
 ## Every this many gauge points add 1 damage to the hero's Arts cards (0 = none).
 @export var arts_damage_per: int = 0
-## At or above this gauge value the hero loses drain_hp HP at every Bell. 0 = off.
+## At or above this value, the hero loses `drain_hp` at every Bell while
+## they can act. 0 means off.
 @export var drain_at: int = 0
+## HP lost at every Bell while the gauge is at or above `drain_at`.
 @export var drain_hp: int = 0
 ## At max the gauge takes hold: at the next Bell the hero declares this intent
 ## (aimed at the nearest unit; see IntentData.spares_allies) and cannot act until it

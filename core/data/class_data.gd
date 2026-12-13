@@ -23,15 +23,20 @@ extends Resource
 ## its monster damage. Rounded down, the same way Brace halves damage
 ## (`damage * percent / 100`). 0 leaves a redirect that hits nobody.
 @export var redirect_self_percent: int = 0
-## Debt interest: HP the hero loses per Crack in the Tray at every Bell. 0 = off.
+## HP lost at every Bell for each Crack still in the Tray. 0 means off.
 @export var crack_interest_self: int = 0
-## Underwriter debt: Cracks stay in the Tray; hp = still cost Backlash HP, time = still add the cooldown penalty.
+## Cracks stay in the Tray. `crack_debt_hp` and `crack_debt_time` choose
+## which parts of Backlash still apply. Off uses the gauge's Crack rules,
+## or ordinary Backlash when the class has no gauge.
 @export var crack_debt: bool = false
+## With `crack_debt`, a Crack still deals Backlash HP.
 @export var crack_debt_hp: bool = false
+## With `crack_debt`, a Crack still adds the Backlash cooldown.
 @export var crack_debt_time: bool = false
-## HP the hero heals when an intent they redirected resolves. 0 = off.
+## HP healed when an intent this hero redirected resolves. 0 means off.
 @export var redirect_heal: int = 0
-## Ward the hero gains each time they redirect an intent (lasts to the next Bell). 0 = off.
+## Ward gained each time this hero redirects an aimed intent. It lasts
+## until the next Bell, like any Ward. 0 means off.
 @export var redirect_ward: int = 0
 ## Resonance: seconds removed from the Satchel cooldown at every Bell. 0 = off.
 @export var resonance_seconds: float = 0.0

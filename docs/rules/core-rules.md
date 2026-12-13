@@ -13,6 +13,7 @@ This document is the source of truth for the combat loop and its numbers. Dice, 
   - **Wall:** blocks movement and lines.
   - **Building:** blocks movement and lines. Each building hex has its own HP and is an objective (sections 6.2, 10 and 16.5).
 - One unit per hex. Units are heroes, monsters, summons and objects (lamps, wheels, gates).
+- **Projectiles** are not units. They sit on hexes and move across them, and hit the first unit in their way ([projectiles](projectiles.md)).
 
 ## 2. Time
 
@@ -22,6 +23,7 @@ This document is the source of truth for the combat loop and its numbers. Dice, 
 | Design grain | Every duration and cooldown is a multiple of 0.5 s (15 ticks). |
 | **Bell** | Every **4.0 s**. Monsters and summons act only on the Bell. |
 | Half-Bell | 2.0 s after each Bell. Only Snap intents resolve here. |
+| Projectile step | 1.0 s and 3.0 s after each Bell (0.25 and 0.75 of the Bell). Every projectile moves one hex ([projectiles](projectiles.md#2-timing-the-step)). |
 | Durations | Statuses and passives last a whole number of Bells. A duration of N Bells ends during the Nth Bell after it started (step 5 below). |
 
 Heroes act at any moment. A hero's action resolves on the next tick (at most 1/30 s later). If two heroes act on the same tick, the host resolves them in the order it received them. Hero actions arriving on a Bell tick resolve **before** the Bell.
@@ -49,7 +51,7 @@ On every Bell, in this order:
 7. **Monsters move**, then **declare** their next intents. Summons declare too.
 8. Wellsprings chosen for the next Bell start bubbling.
 
-Monsters never move between Bells except when pushed or pulled. Everything a monster will do is visible from step 7 until it resolves.
+Monsters never move between Bells except when pushed or pulled. Everything a monster will do is visible from step 7 until it resolves. Projectiles fired at step 3 move on their own steps between Bells, never on a Bell tick ([projectiles](projectiles.md)).
 
 **Loud Bell.** The Bellringer's Early Bell makes the Bell it pulls forward a Loud Bell, with its own chime and a "LOUD BELL" call. At a Loud Bell every summon intent that resolves (step 2) deals +2 damage, and every status that grows at the Bell (Proving, Knell) grows twice (step 5).
 
@@ -456,11 +458,16 @@ The order badge carries **step pips**: one pip per step of the routine, the curr
 - **Turnabouts.** Same-facing and same-hexes steps stay put while monsters move, so a party that knows the next step can push other monsters into it.
 - **Openings.** Winded steps and guard steps reward a party that holds its Volley for the right Bell and punish one that fires everything on ready.
 
+### 6.7 Projectiles
+
+Some monsters attack with **Shoot** intents, and a few hero cards launch shots. A Shoot is declared and telegraphed like any aimed intent; when it resolves, a **projectile** appears on the hex in front of the shooter and then moves **one hex every 2.0 s** (on the quarter-Bells) along its line, up to range 6. It hits the **first unit in its way**: whatever stands in the hex right in front of it when it steps, or walks into its hex. Heroes, monsters and summons are all hit (a monster's shot on a monster is a Turnabout). A unit, a wall, a building or another projectile stops it: when two projectiles meet, both are removed. Its path, front hex and the unit it will hit are always drawn. Full rules, hero shots, and the grace step for heroes pushed or pulled into a path are in [projectiles](projectiles.md); the shooters are in the [monster roster](monsters.md#6-shooters).
+
 ## 7. Friendly fire
 
 - Hero cards hit **every unit** in their area, allies included, for full damage, pushes and pulls. Element statuses land only on monsters ([elements](elements.md)), so an ally caught in a card takes its damage but never its status.
 - While aiming, hexes with allies the card would damage, push or pull are outlined red.
 - Summon intents follow the same rules and are drawn in teal.
+- Projectiles hit the first unit in their way, friend or foe: a hero's shot hurts an ally in its path, and a monster's shot hurts a monster ([projectiles](projectiles.md#3-hits)).
 - The Gentle Fire easing halves friendly damage (section 12).
 
 ## 8. Movement, pushes and terrain
@@ -505,6 +512,9 @@ Used for tuning card numbers. The intent listed is each monster's basic attack; 
 | Bell-Jar Abbess (elite) | 24 | 6 | Slow **Dread** marked 7-hex flower, 10 damage; Snap aimed adjacent 5; Riposte at the Bell after her Snap. Routines in the roster |
 | Brinebloat (Canal-born, small) | 6 | 1 | Aimed, 1 adjacent hex, 2 damage; spawns with Proving 2, so it bursts on death |
 | Toll-Taker (corrupted citizen) | 8 | 2 | Aimed, line of 4, 4 damage, push 1 |
+| Bilge Spitter (Canal-born, canal-bound) | 7 | 2 | Shoot: Bilge Gob, 4 damage ([projectiles](projectiles.md)) |
+| Lantern Angler (Canal-born) | 12 | 3 | Shoot: Corpse-Light, bends 60° after 2 hexes, 5 damage |
+| Hermit Carronade (Canal-born) | 16 | 4 | Shoot: Round Shot, 5 damage, push 1, Recoil 1; Barnacle 3 |
 | Old Gloam, the Sunken Bell (Night 1 boss) | 90 | adds: 1-player list × N | Three phases; see [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell) |
 
 ## 10. Downed, revive and defeat
@@ -741,6 +751,9 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Gloam Bell (Old Gloam only, section 2.3) | period 8/3 Bell; first toll 0.5 Bell after the boss's first Bell; a toll within 0.5 s of a game Bell rings 0.5 s after it; minimum warning 0.5 Bell |
 | Old Gloam party scale | p is the players alive at fight start. Toll Ring: 1 / 2 / 3 / 4 rings for p = 1 / 2–3 / 4–5 / 6. Each Clapper Swing hits ceil(p/2) heroes. Each toll spawns 1, 2, 4, 7, 8, 10 adds for p = 1 to 6, at most 4 + 4p alive. The open wells take the first of a toll; the rest of that toll surface on the nearest free hex. Adds other than the boss have +0 / 0 / 150 / 300 / 350 / 400% HP. A Toll Ring or Clapper Swing that catches 2 or more heroes spawns 1 extra Spawnling, one per hit, still inside that cap. Adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player |
 | Telegraph pulse warning | final 1.0 s |
+| Projectile step ([projectiles](projectiles.md)) | 0.5 Bell (2.0 s) per hex, at 0.25 and 0.75 of each Bell; range 6; front-hex pulse in the final 0.5 s before a step |
+| Projectile limits | 3 per shooter; 2 + N monster shots on the board; 2 live hero shots per hero; at most 1 + N shooters alive |
+| Projectile grace step | a hero put in a front hex by a monster's push, pull, skid or leap, or by another hero's pull: that projectile holds 1 step |
 | Dread damage (Fathom 0) | Dredger Undertow 9, Abbess flower 10, Leviathan Surge 8 |
 | Dread warning | Slow (8 s), or 4 s for an elite's Standard Dread |
 | Stagger | locked slots and dice groups +2.0 s; ready slots lock 2.0 s |

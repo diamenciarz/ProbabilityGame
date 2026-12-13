@@ -312,12 +312,12 @@ A class with no lesson written plays tide 3b as a normal tide.
 
 ### 3.1 Story intro
 
-The intro plays after class select and before the map: five painted panels with captions, about 45 s, turned by the party's vote ([story pages](../ui/menus.md#story-pages)), with subtitles always on. Panels pan slowly; the Bell tolls on a 4 s rhythm under the music throughout.
+The intro plays after class select and before the map: five painted panels with captions, about 45 s, turned by the party's vote ([story pages](../ui/menus.md#story-pages)), with subtitles always on. Panels pan slowly; the Bell tolls on a 5 s rhythm under the music throughout.
 
 | Panel | Picture | Caption |
 |---|---|---|
 | 1 | Lockhaven at dusk from the bell tower: locks, chimneys, gas lamps coming on along the canals | "Lockhaven runs on salt, steam and cheese. And on the Bell." |
-| 2 | The great Bell in its tower, its keeper winding the clockwork that strikes it | "Every five seconds it rings. Every four seconds, the city is still ours." |
+| 2 | The great Bell in its tower, its keeper winding the clockwork that strikes it | "Every five seconds it rings. Every five seconds, the city is still ours." |
 | 3 | Night on a quay: the canal surface bulges; wet, jointed shapes crawl up the steps | "At night, things climb out of the canals. They come between the strokes." |
 | 4 | A lock-toll collector in his booth, black water running from his eyes, still counting coins | "They call to us. Some of us answer. We bring those ones home." |
 | 5 | The heroes on a bridge, lamps lit, tools in hand: the starter classes chosen in the lobby | "Tonight the Bell in the Tallow Reach rang wrong. Go and find out why." |

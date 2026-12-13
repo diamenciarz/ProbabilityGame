@@ -3,7 +3,7 @@
 Night 1 of the campaign, and the first 20 minutes a new player spends in Bell & Brine. This document has three parts:
 
 1. **[Game feel](#1-game-feel)**: how every hit, card, roll and kill looks and sounds. It applies to every fight, not only Night 1, and builds on the VFX and audio rules in the [art and audio guide](../art-audio-guide.md) (sections 8 and 11).
-2. **[Onboarding in Night 1](#2-onboarding)**: how the Night 1 fights practise the game by play, one idea per tide, with short edge hints that can be skipped. The Class Trials that teach each class before the campaign, played by the whole party in parallel, and the pause-and-explain rules are in [onboarding](onboarding.md).
+2. **[Onboarding in Night 1](#2-onboarding)**: how the Night 1 fights practise the game by play, one idea per tide, with short edge hints that can be skipped. The Road at Dusk, each hero's walk from work to the meeting spot that teaches their hero before the night, walked by the whole party in parallel, is in [onboarding](onboarding.md).
 3. **[The Night 1 arc](#3-the-night-1-arc)**: the story intro, the canal district map, three fights and a boss, the reward pick between fights, and the hook for Night 2.
 
 Rules and numbers referenced here are in [core rules](../rules/core-rules.md), [elements](../rules/elements.md) and the [class overview](../classes/overview.md). The new enemies and the boss are listed with the reference monsters in core rules sections 9.1 and 16.6; their full behaviour is in section 3.5 below. Every table is laid out so that it maps onto a data resource, one row per entry.
@@ -232,7 +232,7 @@ The caps below are per screen, so each of six players always sees a readable fig
 
 ### 2.1 Principles
 
-Night 1 is the second onboarding layer, after the Class Trials ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the Class Trials). A player who has finished their class's trial plays Night 1 with few hints: the Basics already taught reading a telegraph, the Bell, Answers and friendly fire.
+Night 1 is the second onboarding layer, after the Road at Dusk ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the roads). A player who has walked their hero's road plays Night 1 with few hints: Out the Door already taught reading a telegraph, the Bell, Answers and friendly fire.
 
 - **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix, on that node's arena, makes one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
 - **Reward the right play, rather than punish the wrong one.** Players learn timing because Answers, Volleys and Turnabouts look and feel great (section 1), not because spamming loses. Night 1 runs at Fathom 0 with no Leviathan Surge, and its fights are smaller than the standard encounter, so a player who fires every card the moment it is ready still wins most fights. Some classes can do so all night (the Kitchen Witch's Butter Glide escapes every Dread area); the lessons hold for them because they are about earning more, not surviving.
@@ -311,7 +311,7 @@ A class with no lesson written plays tide 3b as a normal tide.
 
 ### 3.1 Story intro
 
-The intro plays after class select and before the map: five painted panels with captions, about 45 s, skippable with the back button (held for 1 s), with subtitles always on. Panels pan slowly; the Bell tolls on a 4 s rhythm under the music throughout.
+The intro plays after the lobby and before the map: five painted panels with captions, about 45 s, skippable with the back button (held for 1 s), with subtitles always on. Panels pan slowly; the Bell tolls on a 4 s rhythm under the music throughout.
 
 | Panel | Picture | Caption |
 |---|---|---|
@@ -321,7 +321,7 @@ The intro plays after class select and before the map: five painted panels with 
 | 4 | A lock-toll collector in his booth, black water running from his eyes, still counting coins | "They call to us. Some of us answer. We bring those ones home." |
 | 5 | The heroes on a bridge, lamps lit, tools in hand: the starter classes chosen in the lobby | "Tonight the Bell in the Tallow Reach rang wrong. Go and find out why." |
 
-Panel 5 is assembled from the party's chosen classes (each class supplies one painted pose), so every party sees itself.
+Panel 5 is assembled from the party's chosen classes (each class supplies one painted pose), so every party sees itself. When anyone in the party has a road to walk, panels 1 to 4 play before the roads and panel 5 plays when the whole party has arrived on the bridge, the First Night's meeting spot ([onboarding](onboarding.md#3-together-on-the-road)).
 
 ### 3.2 The Tallow Reach: the map
 
@@ -349,7 +349,7 @@ flowchart LR
 - The Tallow Lock gate is a wall along r = 0 from q = −5 to q = 5 except the street hex (0, 0). That hex is the 1-hex lane. South of the gate the dry basin is street: one street hex there has at least three adjacent monster spawns that are also street. Toll-Takers cannot stand on water, so the cut they cross is that street graph.
 - A lost fight can be retried at once (core rules section 10); after a loss the lobby offers Steady Clock or Gentle Fire for the retry, with their reward change shown.
 
-**Timeline of a first Night 1** (a new player, solo or in a small party):
+**Timeline of a first Night 1** (a new player, solo or in a small party). A first road adds about 8 minutes between the story intro's fourth and fifth panels ([onboarding](onboarding.md)); the timeline leaves it out:
 
 | Minute | What happens |
 |---|---|

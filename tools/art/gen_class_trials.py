@@ -1,5 +1,5 @@
-"""Class Trials art: intro cards, party progress strip, spectator frame, emotes and emote sounds
-(docs/art-audio-guide.md, "Class Trials"; scripts in docs/campaign/trials/, flow in docs/campaign/onboarding.md).
+"""Road at Dusk art: intro cards, party progress strip, spectator frame, emotes and emote sounds
+(docs/art-audio-guide.md, "The Road at Dusk"; scripts in docs/campaign/road-at-dusk/, flow in docs/campaign/onboarding.md).
 
 Run: python3 tools/art/gen_class_trials.py   (needs numpy and Pillow; writes SVG sources to /tmp and rasterises
 them with node tools/art/render_batch.js, which needs Playwright and Chromium. Set BB_RENDERER=/path/to/other.js to
@@ -20,7 +20,7 @@ Writes, all PNG at 2x unless noted:
   assets/sfx/emote/emote_<id>.wav             eight short sounds, each under 0.3 s
   docs/art/mockups/class_trials.png           preview of all of it                                                   1920 x 1080
 
-Texts on the cards come from docs/campaign/trials/*.md (class name, tagline, the six beats), so a changed script
+Texts on the cards come from docs/campaign/road-at-dusk/*.md (class name, tagline, the six beats), so a changed script
 gives a changed card on the next run. Everything else comes from fixed numbers and seeds, so reruns give identical files.
 """
 from __future__ import annotations
@@ -45,7 +45,7 @@ SR = 44100
 TMP = Path("/tmp/bb_trials")
 OUT = ROOT / "assets/ui/trials"
 SFX_OUT = ROOT / "assets/sfx/emote"
-TRIAL_DOCS = ROOT / "docs/campaign/trials"
+TRIAL_DOCS = ROOT / "docs/campaign/road-at-dusk"
 
 CLASS_FILES = {
     "kitchen_witch": "kitchen-witch", "lamplighter": "lamplighter", "lockkeeper": "lockkeeper",

@@ -61,15 +61,6 @@ func start(ticks: int, now: int) -> void:
 		ready_since = now
 
 
-## Adds whole ticks to the current cooldown (Stagger).
-func add_ticks(ticks: int, now: int) -> void:
-	if remaining <= 0:
-		if ready_since >= 0:
-			idle_ticks += now - ready_since
-		ready_since = -1
-	remaining += ticks * SCALE
-
-
 ## Removes up to `ticks` from the cooldown (Hasten, Resonance). Returns true if now ready.
 func cut_ticks(ticks: int, now: int) -> bool:
 	if remaining <= 0 or holding:

@@ -26,7 +26,18 @@ Tone stays as the vision sets it: funny on the surface (a bailiff repossessing a
 
 Every boss fights with one idea of its own, and no two share it: Old Gloam rings an off-beat second bell, the Vat-Mother rolls kegs the party can send back, the Auditor makes its clerks pay its debts, the Unrung is shelled in a mould that only bodies can break, and the Precentor detunes the Constant itself.
 
-### 1.2 What a night looks like
+### 1.2 Who defends the city
+
+Each hero is one person of Lockhaven, so **no class appears twice in a party**, in the campaign and in [the Long Night](long-night.md). Six classes are open from the start: the ones easiest to learn. The other four, those with the most complex mechanics, join one per night: each is a citizen the party meets in that night's story, who joins the defence when the night is won and can be picked from the next night on. The full roster rule is in the [class overview](../classes/overview.md#campaign-roster).
+
+| Night | Citizen who joins | Story moment | First playable |
+|---|---|---|---|
+| 1, the Tallow Reach | the Scrap Shepherd | Her clockwork lambs kept the Spawnlings out of her scrap-yard on Lamp Quay all night | Night 2 |
+| 2, the Brewery Wharves | the Underwriter | He insured every cask in the Great Vat and wants to know who paid the Choir | Night 3 |
+| 3, the Chancery Cut | the Notary of the Deep | The clerk who refused to countersign the Choir's ledger, and can read what monsters mean to do | Night 4 |
+| 4, the Foundry Locks | the Half-Drowned | The hooded stranger, whose sister the Precentor took to the canal | Night 5 |
+
+### 1.3 What a night looks like
 
 From Night 2 the district map **branches**: every route is 3 fights and the boss, with a Workshop after the second fight. Nights 2 to 4 may add an optional, harder **Detour** before the boss.
 
@@ -77,8 +88,9 @@ A towering figure of froth and barrel hoops rising out of the Great Vat, the shi
 | 2 | The party on the wharf at night, heads turned towards the distant tower; a single ring of sound drawn across the sky, slightly askew | "Then, across the city, the Constant rang. Half a beat late." |
 | 3 | Inside the fork's case, a sheet of wet manuscript: a musical score with five staves, each named for a bell | "Counter-Peal for Five Bells. Signed only with a P." |
 | 4 | The hooded figure from Night 1 on the wharf, their tentacle arm in a sling, handing the party a ledger page | "'They're called the Quiet Choir,' says the stranger. 'They pay for everything at the Chancery. Follow the money.'" |
+| 5 | A thin man in a waxed coat on the wharf steps, a policy for every cask under his arm, snapping his ledger shut | "'Somebody paid for that choir,' says the brewery's underwriter. 'I'd like a word with them. I'm coming with you.'" |
 
-The score names the five bells the Choir means to turn: the sunken bell, the shift bell, the Closing Bell, a bell "yet to be cast", and the Constant. It hangs in the Codex as a page the party fills in, one bell crossed out a night. The hooded figure is the Half-Drowned (Codex: Seen), who does not give their name yet.
+The score names the five bells the Choir means to turn: the sunken bell, the shift bell, the Closing Bell, a bell "yet to be cast", and the Constant. It hangs in the Codex as a page the party fills in, one bell crossed out a night. Winning Night 2 unlocks the Underwriter. The hooded figure is the Half-Drowned (Codex: Seen), who does not give their name yet.
 
 ---
 
@@ -116,6 +128,9 @@ The Dredger and the Bell-Jar Abbess appear here too, as the night's Dread source
 | 1 | The Exchange floor, quiet, ledgers everywhere; the Closing Bell lies cracked among them | "The Closing Bell is closed." |
 | 2 | The party reading a ledger by lamplight: one line circled in red ink | "The Quiet Choir sold the city's debts to the deep. In return, it bought the Bell Foundry." |
 | 3 | The Foundry Locks at night: furnaces lit, and in the casting pit, something glowing and bell-shaped | "Down at the Foundry, they are casting a new bell. In canal water." |
+| 4 | A young notary in ink-stained cuffs stepping out of the Exchange's shadow, her quill already moving | "'I wouldn't countersign for them,' says the notary. 'And I can read what those things mean to do before they do it.'" |
+
+Winning Night 3 unlocks the Notary of the Deep.
 
 ---
 
@@ -154,7 +169,7 @@ A bell-shaped mass of glowing brass in the casting pit, wrapped in a cracked cla
 | 3 | On the tower's steps, a choir in grey robes, and at their head a man with a conductor's baton and a ruined throat | "The Precentor is climbing the tower. The whole Choir is with him." |
 | 4 | The hooded figure taking off their hood: the Half-Drowned, offering the party their hand | "'He took my sister to the canal,' they say. 'I'm coming with you.'" |
 
-Clearing Night 4 unlocks the Half-Drowned through the data-driven unlock rules (the unlock is data; the class must also be finished).
+Winning Night 4 unlocks the Half-Drowned, who is playable on Night 5.
 
 ---
 

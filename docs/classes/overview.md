@@ -21,6 +21,23 @@ Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W]
 
 Every element appears in two or three classes. Roles never repeat.
 
+## Campaign roster
+
+Each hero is one person of Lockhaven, so **no class appears twice in a party**, in the campaign and in the Long Night.
+
+**Open from the start** (the six easiest to learn): Kitchen Witch, Stoker, Lockkeeper, Affineur, Lamplighter, Bellringer. Each has one gauge or one kind of object to track, and its trait works without planning around other heroes.
+
+**Joining one per night** (the four with the most complex mechanics), each a citizen met in that night's story who joins the defence when the night is won ([Nights 2 to 5](../campaign/nights-2-5.md#12-who-defends-the-city)):
+
+| Unlocked by winning | Class | Story moment | Why it waits |
+|---|---|---|---|
+| Night 1, the Tallow Reach | Scrap Shepherd | Her clockwork lambs held her scrap-yard on Lamp Quay ([the First Night](../campaign/first-night.md#37-outro-and-the-night-2-hook)) | Up to five summons to steer, and a Tray fed by their deaths |
+| Night 2, the Brewery Wharves | Underwriter | The brewery's insurer, who wants to know who paid the Choir | Dice debt with Bell interest: a long-term resource |
+| Night 3, the Chancery Cut | Notary of the Deep | The clerk who refused to countersign the Choir's ledger | Reads next-Bell intents and rewrites them: needs a player who already reads telegraphs |
+| Night 4, the Foundry Locks | The Half-Drowned | The hooded stranger, whose sister the Precentor took | Corruption that drains HP and can take control: the riskiest trait |
+
+A class unlocked by a night can be picked from the next night on. The host's profile decides which classes the party can pick, in the campaign and in the Long Night.
+
 ---
 
 ## 1. Kitchen Witch

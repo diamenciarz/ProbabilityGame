@@ -72,9 +72,9 @@ Standard fight, Campaign and Endless stay offline. Campaign still opens the loca
 
 ## Class select
 
-- Ten class tiles. Locked classes show a silhouette and their unlock hint.
+- Ten class tiles. Locked classes show a silhouette and the night that unlocks them ([campaign roster](../classes/overview.md#campaign-roster)).
 - Selected class panel: name, one-line fantasy, role, elements, HP, hand size, keepsakes, dice groups with their faces, trait, signature cards.
-- Two players may pick the same class; the tile shows a count.
+- Each class can be picked by one player only, in the campaign and in the Long Night: a taken tile is greyed and shows that player's name.
 - Each tile and the lobby row show the player's mastery badge for that class (Apprentice, Journeyman, Master).
 - Outside a campaign, the first time a profile picks a class it has never played, a banner offers its trial with **Play Trial** and **Not now**. In a campaign the trial is part of the parallel trial block instead.
 - **Confirm** locks the class for this night.

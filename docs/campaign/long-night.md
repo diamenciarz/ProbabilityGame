@@ -224,6 +224,7 @@ Each Boon can be taken once per run.
 
 | Campaign content | Long Night use |
 |---|---|
+| Classes | The classes the host's profile has unlocked in the campaign; no class appears twice in a party |
 | Districts (nights) | Unlocked for the Long Night when the host's profile clears that night. Night 1 alone opens the mode with the Tallow Reach only. |
 | Fight arenas | The arena pool of each district; boss arenas only for Bell waves |
 | Monsters | The home rosters (section 2.2), with roles in their data |

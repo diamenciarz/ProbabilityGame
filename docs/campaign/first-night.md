@@ -240,7 +240,7 @@ Night 1 is the second onboarding layer, after the Class Trials ([onboarding](onb
 - **Short hints that retire.** A hint is at most 8 words, sits at the edge of the screen with a pointer to what it means, and never covers a telegraph. Each hint retires for good once the player has done the thing it teaches, so a quick learner sees almost none.
 - **Skippable at every level.** Settings, Gameplay has **Hints: All, New only (default), Off**. Holding the Codex key (F1, or Select) on a hint opens its Codex entry; tapping it dismisses it. A profile that has cleared Night 1 is offered **Skip lessons** in the lobby, which plays Night 1 with the standard tide mixes and no lesson hints.
 - **Co-op aware.** Hints are per player and local: each player sees only the hints their profile still needs, in their own view. Party lessons (friendly fire, Duets) need at least two heroes and show only then. Solo players learn friendly fire through their own drawbacks and bursts (tide 3a).
-- **Class lessons.** Each class has one class lesson (tide 3b) taught by its own hints, so a party of mixed classes each learns their own trick in the same tide. Only the starter classes, the Stoker and the Kitchen Witch, have lessons written so far; other classes add theirs as data when they are unlocked.
+- **Class lessons.** Each class has one class lesson (tide 3b) taught by its own hints, so a party of mixed classes each learns their own trick in the same tide. The Stoker's and the Kitchen Witch's lessons are written here; every other class adds its own as data.
 
 ### 2.2 The lesson map
 
@@ -504,17 +504,18 @@ The **Workshop at the Chandlery** follows fight 2 (core rules section 16.3: remo
 
 ### 3.7 Outro and the Night 2 hook
 
-After the boss's room clear, three panels, about 30 s, skippable:
+After the boss's room clear, four panels, about 40 s, skippable:
 
 | Panel | Picture | Caption |
 |---|---|---|
 | 1 | The basin, calm; the party pulls the drowned bell-ringer out of the water, alive and coughing | "The ringer kept the old Bell once. Nobody knows how long he was down there." |
 | 2 | The ringer, wrapped in a blanket, pointing upriver to the brewery chimneys | "'I wasn't ringing it,' he says. 'I was trying to stop it. It was answering something.'" |
 | 3 | Far upriver in the Brewery Wharves, a second dark ring opens in the water, and on a rooftop a hooded figure with a tentacle arm watches | "Somewhere upriver, another bell has started to ring." |
+| 4 | On Lamp Quay, a woman in a patched apron behind a gate of scrap, her clockwork lambs bleating round the party's feet | "'They kept the little ones off my yard all night,' says the Scrap Shepherd. 'Upriver, is it? Me and the girls are coming.'" |
 
 - **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster, and the Leviathan Surge begins when the party plays at Fathom 1 or higher. Its story and boss idea are in [Nights 2 to 5](nights-2-5.md), and its fights are not designed yet; the endless mode is [the Long Night](long-night.md).
 - The hooded figure is the Half-Drowned, seen before they are playable; the Codex gains a Seen entry for them (menus, Codex: Known, Seen, Locked).
-- The night summary shows citizens brought home, the best moment of each fight, and Renown earned; unlocks follow the data-driven unlock rules (no class is unlocked by Night 1 alone).
+- The night summary shows citizens brought home, the best moment of each fight, and Renown earned; winning Night 1 unlocks the Scrap Shepherd, who is playable from Night 2 ([class overview](../classes/overview.md#campaign-roster)).
 
 ### 3.8 Pillar check
 

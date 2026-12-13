@@ -34,7 +34,7 @@
 - **Edge hint** (first Whistle that Bumps 2 or more): "One card, five bodies. The more lambs face the same monsters, the bigger the Whistle."
 - **Success:** one Whistle Bumps 3 monsters, then every monster is down.
 - **Failure:** Downed, or Bell 20.
-- **Now or wait:** Whistle comes back in 3 s, so it is easy to fire on ready. A Whistle when the lambs and monsters have lined up hits three; one before hits one.
+- **Now or wait:** Whistle comes back in 5 s, so it is easy to fire on ready. A Whistle when the lambs and monsters have lined up hits three; one before hits one.
 
 ## Beat 3: Flock (trait)
 

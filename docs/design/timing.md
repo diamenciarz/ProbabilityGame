@@ -197,13 +197,13 @@ Every class group and the Satchel bag roll themselves the moment they are ready 
 |---|---|---|
 | Satchel (starter bag) | every hero | bag reload 4.0 s |
 | Pantry | Kitchen Witch | 5.0 s |
-| Wick | Lamplighter | 5.0 s |
-| Sluice | Lockkeeper | 5.0 s |
-| Seal | Notary | 5.0 s |
-| Carillon | Bellringer | 6.0 s |
-| Firebox | Stoker | 5.0 s |
+| Wick | Lamplighter | 4.5 s |
+| Sluice | Lockkeeper | 3.0 s |
+| Seal | Notary | 4.0 s |
+| Carillon | Bellringer | 9.0 s |
+| Firebox | Stoker | 3.5 s |
 | Cellar | Affineur | 5.0 s |
-| Flock | Scrap Shepherd | 6.0 s |
+| Flock | Scrap Shepherd | 7.0 s |
 | Ledger | Underwriter | 5.0 s |
 | Undertow | Half-Drowned | 5.0 s |
 
@@ -232,18 +232,18 @@ Rites with a duration, and their cooldowns.
 | Card | Class | Duration | Cooldown |
 |---|---|---|---|
 | Banked Coals | Stoker | 3 Bells | 10.0 s |
-| Binding Contract | Notary | 2 Bells | 12.0 s |
-| Change-Ringing | Bellringer | 2 Bells | 12.0 s |
-| Flocking | Scrap Shepherd | 4 Bells | 11.0 s |
+| Binding Contract | Notary | 2 Bells | 10.0 s |
+| Change-Ringing | Bellringer | 2 Bells | 24.0 s |
+| Flocking | Scrap Shepherd | 4 Bells | 14.0 s |
 | High Water | Lockkeeper | 3 Bells | 12.0 s |
 | Keen Eye | Stoker | 2 Bells | 10.0 s |
 | Let It In | Half-Drowned | 2 Bells | 6.0 s |
 | Pilot Flame | Lamplighter | 2 Bells | 8.0 s |
-| Policy | Underwriter | 3 Bells | 12.0 s |
+| Policy | Underwriter | 3 Bells | 14.0 s |
 | Second Wind | shared | 2 Bells | 8.0 s |
 | Simmer | Kitchen Witch | 3 Bells | 11.5 s |
 
-Other cards: Adjust the Odds 3.0 s, Aged Rind 12.0, Amend the Clause 5.0, Arc the Wick 4.5, Blow the Valve 8.0, Bowl 5.5, Brace 5.0, Brass Hound 10.0, Construct 10.0, Countersigned 10.0, Double or Nothing 12.0, Early Bell 14.0, Flash Powder 8.0, Grasp of the Deep 5.0, Heavy Swing 6.0, Jab 3.5, Ladle Lob 3.0, Light a Lamp 10.0, Lunge 5.0, Open the Sluice 4.5, Quill Flick 3.5, Roll Out a Wheel 8.0, Rusted Lock Gate 12.0, Shovel 5.0, Spore Bloom 10.0, Three-Course Supper 14.0, Toll 3.5, Whistle 3.0, Wind a Lamb 4.0.
+Other cards: Adjust the Odds 6.0 s, Aged Rind 12.0, Amend the Clause 3.5, Arc the Wick 2.0, Blow the Valve 4.0, Bowl 5.5, Brace 5.0, Brass Hound 3.5, Construct 10.0, Countersigned 3.5, Double or Nothing 16.0, Early Bell 26.0, Flash Powder 8.0, Grasp of the Deep 5.0, Heavy Swing 6.0, Jab 3.5, Ladle Lob 3.5, Light a Lamp 5.0, Lunge 5.0, Open the Sluice 2.0, Quill Flick 2.0, Roll Out a Wheel 8.0, Rusted Lock Gate 4.0, Shovel 3.0, Spore Bloom 10.0, Three-Course Supper 14.0, Toll 8.0, Whistle 5.0, Wind a Lamb 6.0.
 
 Summons cap how many of each can be out, so a summon outliving its card's cooldown is not a free 100% uptime.
 

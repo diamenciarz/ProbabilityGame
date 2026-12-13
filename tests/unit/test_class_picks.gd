@@ -93,6 +93,12 @@ func test_knell_fades_one_bell_after_the_last_toll() -> void:
 	assert_true(m.has_status(&"knell"), "Knell holds until the next Bell")
 	BF.advance_to(b, bell + 1)
 	assert_false(m.has_status(&"knell"), "it fades 1 Bell after the last Toll")
+	# Toll's cooldown is longer than a Bell: wait for its slot.
+	var hand: CardHand = b.heroes()[0].hero.hand
+	var slot: int = hand.find_slot(&"toll")
+	while not hand.clocks[slot].is_ready():
+		BF.advance_to(b, b.tick + 1)
+	assert_false(m.has_status(&"knell"), "still faded while Toll comes back")
 	_play(b, &"toll")
 	assert_true(m.has_status(&"knell"), "a new Toll starts it again")
 	bell = b.next_bell_tick

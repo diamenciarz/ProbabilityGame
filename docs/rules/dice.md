@@ -20,6 +20,7 @@ A die with an Essence face is attuned to one element, written as e.g. "Copper d8
 
 | Die | Faces | Avg pips per roll | P(Essence) | P(Star) | P(Crack) | Identity |
 |---|---|---|---|---|---|---|
+| Plain d6 | 1, 2, 3, 4, 5, 6 | 3.50 | 0% | 0% | 0% | Baseline for pricing |
 | Cog d4 | 1, 2, Motion, Ward | 0.75 | 0% | 0% | 0% | Safe, reactive |
 | Brass d6 | 1, 2, 3, X, Ward, Blank | 1.00 | 16.7% | 0% | 0% | Safe, light element |
 | Copper d8 | 1, 2, 3, 4, X, X, Motion, Crack | 1.25 | 25.0% | 0% | 12.5% | Workhorse |
@@ -38,9 +39,22 @@ A die can be both re-faced and weighted. A plain die has every weight 1.
 
 ### 3.1 Value budget
 
-Every die is priced on one **value budget** that combines its mean and its variance. A tuned die feels good to roll but is never strictly better than a plain one: what it gains on one side of the budget it pays for on the other.
+Every die is priced on one **value budget**, so a tuned die feels good to roll but is never strictly better than a plain one.
 
-> **TBD (Playtest & Balance):** the formula that turns a die's faces and weights into its value, and the budget each bag size gets.
+- **Die price** = the average face price, using the face weights, plus **7.2 × Σ P(v)²** over each Pips value v of 3 or more when the die is in a bag of 2 or 3 dice. That second term is the die's chance of matching another die, so it charges for Doubles and Jackpots.
+- **Face prices:**
+
+| Face | 1 | 2 | 3 | 4 | 5 | 6 | Essence | Motion | Ward | Star | Blank | Crack |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Price | 1.2 | 2.2 | 3.4 | 4.7 | 5.7 | 6.7 | 1.9 | 1.0 | 0.5 | 7.8 | 0 | −1.5 |
+
+- **Budget:** every bag has 6.0. A bag's price is the average of its dice prices, and must be 6.0 or less.
+
+| Die | Alone in a bag | In a bag of 2 or 3 |
+|---|---|---|
+| Plain d6 | 3.98 | 4.78 (the baseline) |
+| 4, 5, 6 weighted 1, 3, 3 | 5.99 (legal) | 8.78 (illegal) |
+| 3, 4 weighted 2, 4 | 4.27 (legal) | 8.27 (illegal) |
 
 ## 4. Bags
 
@@ -57,15 +71,18 @@ A rule, card or trait that names "the Satchel group" acts on the hero's first ba
 - A **bag reloads only after all its dice are spent.** A face is spent when it leaves the Tray for any reason: filling a socket, being tapped, being Gifted or Spoiled, expiring or being pushed out by overflow. The bag's cooldown starts on the tick its last face is spent.
 - So holding faces back is **greed**: it keeps options in the Tray but delays that bag's next roll.
 - Bags reload independently of each other and of the class group.
-- **Bigger bags reload slightly faster** than small ones, because they take longer to spend. The starter bag (2 dice) reloads in 4.0 s.
+- **Bigger bags reload slightly faster** than small ones, because they take longer to spend. A bag's reload is 4.0 s times its size multiplier:
 
-> **TBD (Playtest & Balance):** the reload cooldown for 1-, 2- and 3-die bags. The curve must keep 3 dice faster than 2, and 2 faster than 1.
+| Bag size | 1 die | 2 dice | 3 dice |
+|---|---|---|---|
+| Multiplier | 1.0 | 0.93 | 0.85 |
+| Reload | 4.0 s | 3.72 s | 3.4 s |
 
 ### 4.2 How many bags
 
 - There is no belt limit: a hero may hold any number of bags.
 - The number of bags held never affects rewards outside combat.
-- **In combat, each bag beyond the first makes all of that hero's card cooldowns 5% slower.** The slowdown is additive: three bags give +10%. It applies to hand slots only, not to dice groups or the Move ([core rules section 3](core-rules.md#3-hero-kit)).
+- **In combat, each bag beyond the first makes all of that hero's card cooldowns 10% slower.** The slowdown is additive: three bags give +20%. It applies to hand slots only, not to dice groups or the Move ([core rules section 3](core-rules.md#3-hero-kit)).
 
 ### 4.3 Quality against quantity
 
@@ -84,7 +101,7 @@ Bag generation for rewards must follow this.
 
 ### 4.5 Doubles and Jackpot
 
-If one roll shows two identical faces that are either the same Essence or the same Pips value of 3 or more, gain 1 bonus Star. **Jackpot:** three identical such faces: gain 2 Stars and that group's next cooldown is skipped. A 1-die bag cannot roll either; a 2-die bag cannot roll a Jackpot.
+If one roll shows two identical faces that are either the same Essence or the same Pips value of 3 or more, gain 1 bonus Star. **Jackpot:** three identical such faces: gain 2 Stars and that group's next cooldown is skipped. This reset happens at most once per Bell for each bag. A 1-die bag cannot roll either; a 2-die bag cannot roll a Jackpot.
 
 Reference figures for every class group are in the [class overview](../classes/overview.md#dice-group-figures).
 
@@ -101,4 +118,4 @@ A Lantern Ghost keeps its bags. They reload by the rules above at double cooldow
 
 ## 6. Sink cards
 
-A few uncommon cards accept **several faces at once**, so a hero can empty a big bag in one play and start its reload. They are uncommon in draft offers, so they are rare in fights.
+Some cards accept **several faces at once**, so a hero can empty a big bag in one play and start its reload. A sink card pays its base 3 plus 0.5 × the summed face value of the faces it takes. About 1 card in 8 is a sink.

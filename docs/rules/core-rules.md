@@ -68,7 +68,7 @@ Every hero has, at all times:
 |---|---|---|
 | **Move** | The class's own way of moving (section 3.1). | 2.5 to 4 s, plus its cost |
 | **Class dice group** | 2 to 4 dice fixed by class. | 4 to 6 s (by class) |
-| **Satchel** | Bags of 1 to 3 loot dice; each bag is its own dice group. Starting Satchel: one bag of 2 Cog d4. | 4 s for the starter bag; a bag reloads only once all its dice are spent ([dice](dice.md#4-bags)) |
+| **Satchel** | Bags of 1 to 3 loot dice; each bag is its own dice group. Starting Satchel: one bag of 2 Cog d4. | 3.72 s for the starter bag; a bag reloads only once all its dice are spent ([dice](dice.md#4-bags)) |
 | **Hand** | 4 to 6 card slots, set by class. Each slot holds one card or is locked. | Each slot locks for the cooldown of the card played from it |
 | **Tray** | Up to 6 rolled faces. | Each face lasts 8 s |
 
@@ -76,7 +76,7 @@ Every hero runs several independent clocks: Move, the class dice group, one per 
 
 **Dice cooldown rule:** a dice group rolls itself when its cooldown ends. The class group's cooldown starts on the roll; a bag's starts once all its faces are spent. Full rules in [dice](dice.md#41-rolling-and-reloading).
 
-**Card cooldown rule:** every card has its own cooldown. Playing a card empties its hand slot and locks that slot for the card's cooldown. When the slot unlocks it draws the top card of the class deck at once. See section 5.2. In combat, each bag a hero holds beyond the first makes all that hero's card cooldowns 5% slower, additively ([dice](dice.md#42-how-many-bags)).
+**Card cooldown rule:** every card has its own cooldown. Playing a card empties its hand slot and locks that slot for the card's cooldown. When the slot unlocks it draws the top card of the class deck at once. See section 5.2. In combat, each bag a hero holds beyond the first makes all that hero's card cooldowns 10% slower, additively ([dice](dice.md#42-how-many-bags)).
 
 ### 3.1 Moves
 
@@ -661,7 +661,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 
 | Group | Dice | Cooldown |
 |---|---|---|
-| Starter bag (every hero) | 2 Cog d4 | 4.0 s |
+| Starter bag (every hero) | 2 Cog d4 | 3.72 s |
 | Kitchen Witch, Pantry | Moon d12 (Milk), Moon d12 (Cheese), Moon d12 (Ferment) | 5.0 s |
 | Lamplighter, Wick | 2 Brass d6 (Gaslight), Copper d8 (Steam) | 5.0 s |
 | Lockkeeper, Sluice | Copper d8 (Brine), Copper d8 (Rust), Cog d4 | 5.0 s |
@@ -685,12 +685,13 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Motion face tapped | make your class Move now, ignoring its cooldown; the face pays its cost |
 | Crack Backlash | 1 damage to the roller, +1.0 s on that dice group's next cooldown |
 | Doubles (2 matching Essences, or 2 matching Pips of 3+) | +1 Star |
-| Jackpot (3 matching) | +2 Stars, that dice group's next cooldown skipped |
+| Jackpot (3 matching) | +2 Stars, that dice group's next cooldown skipped; for a bag, at most once per Bell |
 | Bag size | 1 to 3 dice; no limit on bags held |
-| Bag reload | starts when all the bag's faces are spent; cooldown by bag size TBD (Playtest & Balance), bigger bags faster |
-| Extra bags in combat | +5% card cooldowns per bag beyond the first, additive |
+| Bag reload | starts when all the bag's faces are spent; 4.0 s × 1.0 / 0.93 / 0.85 for 1 / 2 / 3 dice |
+| Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |
 | Face weights | whole numbers per face; plain dice all 1 |
-| Value budget | per bag, shared across its dice; formula TBD (Playtest & Balance) |
+| Value budget | 6.0 per bag (average of its dice prices); die price and face prices in [dice](dice.md#31-value-budget) |
+| Sink cards | base 3 + 0.5 × summed face value of the faces taken; about 1 card in 8 |
 | Socket auto-fill priority | Needs sockets first; highest Pips; matching Essence; nearest to expiry |
 
 ### 16.3 Cards, hand and deck
@@ -705,7 +706,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 |---|---|
 | Hand size | 4 to 6 slots by class (class overview), keepsake slots included |
 | Keepsakes | 0 to 2 per class; each has its own slot and returns after its cooldown |
-| Slot lock | the played card's cooldown, +5% per bag held beyond the first (additive) |
+| Slot lock | the played card's cooldown, +10% per bag held beyond the first (additive) |
 | Answer | slot lock is half the card's cooldown |
 | Volley | 2+ Arts or Calls from one hero within 1.5 s, all hitting a shared unit: 2nd card ×1.25, 3rd and later ×1.75 (damage and healing) |
 | Drawbacks | Enrage +3 on the target's next intent; Jam N; Kick N; Spoil N; Recoil N; Exhaust 1 die for 1 roll; Corruption +N; Backfire N; any of Kick, Recoil, Jam and Spoil fused (section 5.8); max 2 per card |

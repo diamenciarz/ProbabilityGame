@@ -89,7 +89,7 @@ Helpers: `element(id)`, `status(id)`, `combo_for(primer, detonator)` and `second
 | `style` | `int` | Index of the bag's colour and pattern pair on the HUD. |
 | `wear` | `int` | Cosmetic wear level, raised over a run. |
 
-The reload cooldown is not stored per bag: it comes from the bag's size through `RulesData` (`bag_reload_seconds`, one value per size, TBD by Playtest & Balance). `RulesData.extra_bag_card_cooldown_percent` (5) is the card cooldown slowdown per bag beyond the first.
+The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0), `face_prices` (by face token) and `match_price_factor` (7.2) price bags ([dice](rules/dice.md#31-value-budget)); `jackpot_resets_per_bell` (1) caps Jackpot resets per bag.
 
 ## CardData
 

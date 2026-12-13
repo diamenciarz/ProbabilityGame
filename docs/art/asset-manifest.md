@@ -779,7 +779,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/dice/d6/tumble_1.png` | PNG, tumble frame 1 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
 | `res://assets/ui/hud/dice/d6/tumble_2.png` | PNG, tumble frame 2 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
 | `res://assets/ui/hud/dice/d6/tumble_3.png` | PNG, tumble frame 3 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
-| `res://assets/ui/hud/dice/d6/<face>.svg` | SVG | 160 × 160 | centre | Landed brass d6 showing a face; faces: `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `blank`, `crack`, `essence`, `essence_brine`, `essence_cheese`, `essence_ferment`, `essence_gaslight`, `essence_ink`, `essence_milk`, `essence_rust`, `essence_steam`, `motion`, `star`, `ward` |
+| `res://assets/ui/hud/dice/d6/<face>.svg` | SVG | 160 × 160 | centre | Landed brass d6 showing a face; faces: `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `blank`, `crack`, `essence`, `essence_brine`, `essence_cheese`, `essence_ferment`, `essence_gaslight`, `essence_ink`, `essence_milk`, `essence_rust`, `essence_steam`, `force_1`, `force_1+fork_1`, `force_1+hook_1`, `force_1+key_1`, `force_1+motion_1`, `force_1+motion_1+fork_1`, `force_1+motion_1+hook_1`, `force_1+motion_1+key_1`, `force_1+motion_1+poppet_1`, `force_1+motion_1+spring_1`, `force_1+motion_1+spring_1+fork_1`, `force_1+motion_1+spring_1+hook_1`, `force_1+motion_1+spring_1+key_1`, `force_1+motion_1+spring_1+poppet_1`, `force_1+motion_1+ward_1`, `force_1+motion_1+ward_1+fork_1`, `force_1+motion_1+ward_1+hook_1`, `force_1+motion_1+ward_1+key_1`, `force_1+motion_1+ward_1+poppet_1`, `force_1+motion_2`, `force_1+motion_2+fork_1`, `force_1+motion_2+hook_1`, `force_1+motion_2+key_1`, `force_1+motion_2+poppet_1`, `force_1+poppet_1`, `force_1+spring_1`, `force_1+spring_1+fork_1`, `force_1+spring_1+hook_1`, `force_1+spring_1+key_1`, `force_1+spring_1+poppet_1`, `force_1+spring_2`, `force_1+spring_2+fork_1`, `force_1+spring_2+hook_1`, `force_1+spring_2+key_1`, `force_1+spring_2+poppet_1`, `force_1+ward_1`, `force_1+ward_1+fork_1`, `force_1+ward_1+hook_1`, `force_1+ward_1+key_1`, `force_1+ward_1+poppet_1`, `force_1+ward_1+spring_1`, `force_1+ward_1+spring_1+fork_1`, `force_1+ward_1+spring_1+hook_1`, `force_1+ward_1+spring_1+key_1`, `force_1+ward_1+spring_1+poppet_1`, `force_1+ward_2`, `force_1+ward_2+fork_1`, `force_1+ward_2+hook_1`, `force_1+ward_2+key_1`, `force_1+ward_2+poppet_1`, `force_2`, `force_2+fork_1`, `force_2+hook_1`, `force_2+key_1`, `force_2+motion_1`, `force_2+motion_1+fork_1`, `force_2+motion_1+hook_1`, `force_2+motion_1+key_1`, `force_2+motion_1+poppet_1`, `force_2+poppet_1`, `force_2+spring_1`, `force_2+spring_1+fork_1`, `force_2+spring_1+hook_1`, `force_2+spring_1+key_1`, `force_2+spring_1+poppet_1`, `force_2+ward_1`, `force_2+ward_1+fork_1`, `force_2+ward_1+hook_1`, `force_2+ward_1+key_1`, `force_2+ward_1+poppet_1`, `force_3`, `force_3+fork_1`, `force_3+hook_1`, `force_3+key_1`, `force_3+poppet_1`, `motion`, `motion_1`, `motion_1+fork_1`, `motion_1+hook_1`, `motion_1+key_1`, `motion_1+poppet_1`, `motion_1+spring_1`, `motion_1+spring_1+fork_1`, `motion_1+spring_1+hook_1`, `motion_1+spring_1+key_1`, `motion_1+spring_1+poppet_1`, `motion_1+spring_2`, `motion_1+spring_2+fork_1`, `motion_1+spring_2+hook_1`, `motion_1+spring_2+key_1`, `motion_1+spring_2+poppet_1`, `motion_1+ward_1`, `motion_1+ward_1+fork_1`, `motion_1+ward_1+hook_1`, `motion_1+ward_1+key_1`, `motion_1+ward_1+poppet_1`, `motion_1+ward_1+spring_1`, `motion_1+ward_1+spring_1+fork_1`, `motion_1+ward_1+spring_1+hook_1`, `motion_1+ward_1+spring_1+key_1`, `motion_1+ward_1+spring_1+poppet_1`, `motion_1+ward_2`, `motion_1+ward_2+fork_1`, `motion_1+ward_2+hook_1`, `motion_1+ward_2+key_1`, `motion_1+ward_2+poppet_1`, `motion_2`, `motion_2+fork_1`, `motion_2+hook_1`, `motion_2+key_1`, `motion_2+poppet_1`, `motion_2+spring_1`, `motion_2+spring_1+fork_1`, `motion_2+spring_1+hook_1`, `motion_2+spring_1+key_1`, `motion_2+spring_1+poppet_1`, `motion_2+ward_1`, `motion_2+ward_1+fork_1`, `motion_2+ward_1+hook_1`, `motion_2+ward_1+key_1`, `motion_2+ward_1+poppet_1`, `motion_3`, `motion_3+fork_1`, `motion_3+hook_1`, `motion_3+key_1`, `motion_3+poppet_1`, `spring_1`, `spring_1+fork_1`, `spring_1+hook_1`, `spring_1+key_1`, `spring_1+poppet_1`, `spring_2`, `spring_2+fork_1`, `spring_2+hook_1`, `spring_2+key_1`, `spring_2+poppet_1`, `spring_3`, `spring_3+fork_1`, `spring_3+hook_1`, `spring_3+key_1`, `spring_3+poppet_1`, `star`, `ward`, `ward_1`, `ward_1+fork_1`, `ward_1+hook_1`, `ward_1+key_1`, `ward_1+poppet_1`, `ward_1+spring_1`, `ward_1+spring_1+fork_1`, `ward_1+spring_1+hook_1`, `ward_1+spring_1+key_1`, `ward_1+spring_1+poppet_1`, `ward_1+spring_2`, `ward_1+spring_2+fork_1`, `ward_1+spring_2+hook_1`, `ward_1+spring_2+key_1`, `ward_1+spring_2+poppet_1`, `ward_2`, `ward_2+fork_1`, `ward_2+hook_1`, `ward_2+key_1`, `ward_2+poppet_1`, `ward_2+spring_1`, `ward_2+spring_1+fork_1`, `ward_2+spring_1+hook_1`, `ward_2+spring_1+key_1`, `ward_2+spring_1+poppet_1`, `ward_3`, `ward_3+fork_1`, `ward_3+hook_1`, `ward_3+key_1`, `ward_3+poppet_1` |
 | `res://assets/ui/hud/dice/d8/frames.tres` | SpriteFrames | tumble (4 frames, 8 fps, once), landed | centre | The copper d8 rolling, then its body |
 | `res://assets/ui/hud/dice/d8/landed.png` | PNG | 160 × 160 | die centre (80, 80) | Painted copper d8 body with an empty face window |
 | `res://assets/ui/hud/dice/d8/tumble_0.png` | PNG, tumble frame 0 | 160 × 160 | die centre (80, 80) | Roll, 0.5 s in all |
@@ -1458,3 +1458,182 @@ Generated by `tools/art/gen_sockets.py`. When a card is selected, its sockets si
 | `res://assets/vfx/sockets/socket_fill.tscn` | Scene (CPUParticles2D) | about 1 socket | origin, at the socket's centre | A face goes into a socket |
 | `res://assets/sfx/sockets/socket_fill.wav` | WAV, 0.24 s | - | - | A face goes into a socket: brass latch click |
 | `res://assets/sfx/sockets/socket_reject.wav` | WAV, 0.26 s | - | - | A face fits no socket, or the card has no free socket: two dull knocks |
+
+
+## Symbol faces
+
+Generated by `tools/art/gen_symbol_faces.py` from one glyph per symbol (Force brass piston, Motion teal arrow, Ward steel shield, Spring copper clock spring, Hook iron grapnel, Fork tuning fork, Poppet stitched doll, Skeleton Key skull-bowed key, Blank dashed ring). Each face repeats a symbol's glyph for its count; a bright face has a brass rim. The files cover every face of `data/dice/` and every face the bag generator can build. `AssetLookup.symbol_face(face)` gives the SVG for a face Dictionary, or null when it has no file (write the face as text instead); `AssetLookup.symbol_face_file(face)` gives the name. 160 × 160 like the other landed d6 faces, each with a PNG copy. See the [art and audio guide](../art-audio-guide.md#32-symbol-faces). `docs/art/mockups/symbol_faces.png` is the contact sheet.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/ui/hud/dice/d6/blank.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: Blank face |
+| `res://assets/ui/hud/dice/d6/force_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1 |
+| `res://assets/ui/hud/dice/d6/force_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2 |
+| `res://assets/ui/hud/dice/d6/motion_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1 |
+| `res://assets/ui/hud/dice/d6/ward_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1 |
+| `res://assets/ui/hud/dice/d6/spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x1 |
+| `res://assets/ui/hud/dice/d6/force_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_3.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x3 |
+| `res://assets/ui/hud/dice/d6/force_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, key x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_2+motion_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, motion x1 |
+| `res://assets/ui/hud/dice/d6/force_2+ward_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, ward x1 |
+| `res://assets/ui/hud/dice/d6/force_2+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, spring x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x2 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+ward_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, ward x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, spring x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x2 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, spring x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x2 |
+| `res://assets/ui/hud/dice/d6/motion_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2 |
+| `res://assets/ui/hud/dice/d6/motion_3.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x3 |
+| `res://assets/ui/hud/dice/d6/motion_2+ward_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, ward x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, spring x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x2 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, spring x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x2 |
+| `res://assets/ui/hud/dice/d6/ward_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2 |
+| `res://assets/ui/hud/dice/d6/ward_3.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x3 |
+| `res://assets/ui/hud/dice/d6/ward_2+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, spring x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x2 |
+| `res://assets/ui/hud/dice/d6/spring_2.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x2 |
+| `res://assets/ui/hud/dice/d6/spring_3.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x3 |
+| `res://assets/ui/hud/dice/d6/force_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, key x1 |
+| `res://assets/ui/hud/dice/d6/force_3+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x3, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_3+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x3, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_3+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x3, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_3+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x3, key x1 |
+| `res://assets/ui/hud/dice/d6/force_2+motion_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, motion x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_2+motion_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, motion x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_2+motion_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, motion x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_2+motion_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, motion x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_2+ward_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, ward x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_2+ward_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, ward x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_2+ward_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, ward x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_2+ward_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, ward x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_2+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_2+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_2+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_2+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x2, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x2, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+ward_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, ward x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+ward_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, ward x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+ward_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, ward x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+ward_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, ward x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+motion_1+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, motion x1, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x2, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+ward_1+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, ward x1, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/force_1+spring_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: force x1, spring x2, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_3+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x3, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_3+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x3, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_3+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x3, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_3+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x3, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+ward_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, ward x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+ward_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, ward x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+ward_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, ward x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+ward_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, ward x1, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_2+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x2, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x2, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+ward_1+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, ward x1, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/motion_1+spring_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: motion x1, spring x2, key x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, key x1 |
+| `res://assets/ui/hud/dice/d6/ward_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/ward_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/ward_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/ward_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, key x1 |
+| `res://assets/ui/hud/dice/d6/ward_3+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x3, hook x1 |
+| `res://assets/ui/hud/dice/d6/ward_3+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x3, fork x1 |
+| `res://assets/ui/hud/dice/d6/ward_3+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x3, poppet x1 |
+| `res://assets/ui/hud/dice/d6/ward_3+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x3, key x1 |
+| `res://assets/ui/hud/dice/d6/ward_2+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/ward_2+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/ward_2+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/ward_2+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x2, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/ward_1+spring_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: ward x1, spring x2, key x1 |
+| `res://assets/ui/hud/dice/d6/spring_1+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x1, hook x1 |
+| `res://assets/ui/hud/dice/d6/spring_1+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x1, fork x1 |
+| `res://assets/ui/hud/dice/d6/spring_1+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x1, poppet x1 |
+| `res://assets/ui/hud/dice/d6/spring_1+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x1, key x1 |
+| `res://assets/ui/hud/dice/d6/spring_2+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x2, hook x1 |
+| `res://assets/ui/hud/dice/d6/spring_2+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x2, fork x1 |
+| `res://assets/ui/hud/dice/d6/spring_2+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x2, poppet x1 |
+| `res://assets/ui/hud/dice/d6/spring_2+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x2, key x1 |
+| `res://assets/ui/hud/dice/d6/spring_3+hook_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x3, hook x1 |
+| `res://assets/ui/hud/dice/d6/spring_3+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x3, fork x1 |
+| `res://assets/ui/hud/dice/d6/spring_3+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x3, poppet x1 |
+| `res://assets/ui/hud/dice/d6/spring_3+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x3, key x1 |

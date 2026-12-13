@@ -18,7 +18,7 @@ Paths match the tabletop HUD code (PR 70, ui/fight/table_top.gd and die_view.gd)
   the die body (flat vector, no filters) with the face in its window. The
   category is d2, d4, d6, d8, d10 or d12 (the die's face count); the token is
   the sim's face label: 1-9, essence, essence_<element>, motion, ward, star,
-  crack, blank.
+  crack. The Blank face (d6/blank.svg) comes from gen_symbol_faces.py.
 - Tumble: res://assets/ui/hud/dice/<category>/tumble_0..3.png, landed.png
   (no face) and frames.tres, 160 x 160 at 2x, painted. The die's centre is
   the canvas centre in every frame.
@@ -445,12 +445,6 @@ def face_crack() -> str:
             + f'<path d="{crack}" fill="none" stroke="#E2725B" stroke-width="4" stroke-linejoin="miter" stroke-linecap="round"/>')
 
 
-def face_blank() -> str:
-    """Blank: an empty window with a faint ring. Only the Brass d6 has one,
-    and timing.md section 6 turns it into Motion."""
-    return f'<circle cx="40" cy="40" r="22" fill="none" stroke="{BONE}" stroke-width="2" stroke-dasharray="4 5" opacity="0.4"/>'
-
-
 def face_bodies() -> dict[str, str]:
     """Face token -> SVG body in the 80 x 80 face box. Tokens are the sim's
     face labels (Pips are their number)."""
@@ -458,7 +452,7 @@ def face_bodies() -> dict[str, str]:
     out["essence"] = face_essence(None)
     for el in ELEMENT_ICONS:
         out[f"essence_{el}"] = face_essence(el)
-    out.update({"motion": face_motion(), "ward": face_ward(), "star": face_star(), "crack": face_crack(), "blank": face_blank()})
+    out.update({"motion": face_motion(), "ward": face_ward(), "star": face_star(), "crack": face_crack()})
     return out
 
 

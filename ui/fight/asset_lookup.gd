@@ -367,6 +367,32 @@ static func face_icon(token: String) -> Texture2D:
 	return tex
 
 
+# Symbol dice faces (art guide, "Symbol faces"; tools/art/gen_symbol_faces.py):
+# one d6 face file per face, composed from one glyph per symbol.
+## Symbols in the order a face file names them: commons, then rares.
+const SYMBOL_ORDER: Array[String] = ["force", "motion", "ward", "spring", "hook", "fork", "poppet", "key"]
+
+
+## The d6 face file name for a symbol face `{symbol id: count}`: symbols in
+## SYMBOL_ORDER, each as `<id>_<count>`, joined by `+` (`force_1+hook_1`). An
+## empty face or a Blank is `blank`.
+static func symbol_face_file(face: Dictionary) -> String:
+	if face.is_empty() or DiceData.is_blank_face(face):
+		return "blank"
+	var keys: Array = face.keys()
+	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return SYMBOL_ORDER.find(str(a)) < SYMBOL_ORDER.find(str(b)))
+	var parts: PackedStringArray = PackedStringArray()
+	for k: Variant in keys:
+		parts.append("%s_%d" % [str(k), int(face[k])])
+	return "+".join(parts)
+
+
+## The landed d6 picture of a symbol face (160 x 160, like dice_face), or null
+## when its file is missing.
+static func symbol_face(face: Dictionary) -> Texture2D:
+	return find(DICE_FACE % ["d6", symbol_face_file(face)]) as Texture2D
+
+
 ## A tumble or landing sound for a die category: variant 1 to
 ## DICE_SOUND_VARIANTS of its material (pick one at random per die), else the
 ## generic dice_tumble or dice_land, else null.

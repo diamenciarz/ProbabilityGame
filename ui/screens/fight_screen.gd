@@ -158,6 +158,7 @@ func _process(delta: float) -> void:
 	board.refresh()
 	_update_highlights()
 	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, delta, preview if show_drawbacks else null)
+	_sync_gloam()
 	_telegraph_warnings()
 	if _end_wait >= 0.0 and not finished:
 		_end_wait -= delta if autoplay == null else END_DELAY
@@ -181,6 +182,7 @@ func run_ticks(ticks: int) -> void:
 	board.refresh()
 	_update_highlights()
 	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, 0.0, preview if show_drawbacks else null)
+	_sync_gloam()
 
 
 # --- Input --------------------------------------------------------------------
@@ -614,6 +616,36 @@ func _telegraph_warnings() -> void:
 		if b.intent_due_tick(it) - b.tick <= b.rules.tick_rate:
 			_warned[it.uid] = true
 			play_sfx("dread_warn" if it.data.dread else "enemy_telegraph_warn")
+
+
+## Old Gloam's clapper, hidden unless a Gloam phase exists. The strike sound
+## plays on the hit tick, with no delay.
+func _sync_gloam() -> void:
+	if session == null or board == null or hud == null:
+		return
+	var b: Battle = session.battle
+	var phase: GloamPhase = GloamClapper.read_phase(b)
+	var alive: bool = false
+	var on_screen: bool = true
+	for u: Unit in b.units:
+		if u.enemy == null or u.enemy.id != &"old_gloam":
+			continue
+		var view: UnitView = board.view_of(u.id)
+		if view == null or view.clapper == null:
+			continue
+		if not view.clapper_struck.is_connected(_on_gloam_clapper):
+			view.clapper_struck.connect(_on_gloam_clapper)
+		if u.alive and u.on_board():
+			alive = true
+			on_screen = board.unit_on_screen(u.id, size)
+			view.apply_gloam(phase)
+		else:
+			view.apply_gloam(null)
+	hud.show_gloam(alive, on_screen, phase)
+
+
+func _on_gloam_clapper(_anim: StringName) -> void:
+	play_sfx("bosses/old_gloam_clapper_strike")
 
 
 func play_sfx(file: String) -> void:

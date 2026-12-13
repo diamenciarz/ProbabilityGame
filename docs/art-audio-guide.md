@@ -178,7 +178,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 **Cooldowns and the Bell**
 - Dice groups and locked hand slots show a radial fill as they recharge, with a glow and a click when ready. Tray faces show a draining ring over their 8 s life.
-- The HUD Bell dial always shows time to the next Bell; the Bell itself gets a deep toll and a brief pulse along every telegraph.
+- The HUD Bell bar is full when the Bell rings and drains until the next one, with no count and no time. The Bell itself gets a deep toll and a brief pulse along every telegraph.
 
 **Volleys** (core rules section 13)
 - When a hero's 2nd card lands on the shared target within the 1.5 s window, a Volley counter pops on that target: a round brass plate reading **×2**. The 3rd and later cards swap it for a larger toothed plate with Bone rays and a Lamp glow reading **×3**, **×4** and so on. Escalation reads by size and outline, never colour alone.
@@ -320,7 +320,8 @@ HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/ico
 | Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
 | Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg` | Name, dice, a timer bar that fills, "READY" text and a lit outline when ready, and the key prompt. |
 | Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
-| Bell dial | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. Only enemies and summons follow the Bell, so the dial carries a tentacle badge and the caption "Enemies act in N s". Eight ticks mark 0.5 s steps; a jagged tooth marks the half-Bell (Snap intents). It sits apart from the player's own clocks. |
+| Bell bar | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. The ring is full when the Bell rings and drains until the next Bell. No count and no time ([fight HUD](ui/hud.md)). It sits apart from the player's own clocks. |
+| Gloam clapper | `gloam_clapper_icon.svg`, `gloam_clapper_icon_clapper.svg`, `sprites/enemies/old_gloam/clapper.png` | A 48 px icon beside the Bell bar, and a clapper layer on Old Gloam (pivot top centre, 0° straight down, rims at −35° and +35°). Same pendulum swing. The icon shows only while Old Gloam is alive and off the screen. A missing file is drawn as a shape. |
 | Volley | `volley_badge_x2.svg`, `volley_badge_x3.svg`, `volley_window_ring_under/fill.svg`, `res://assets/sfx/volley_x2.wav`, `volley_x3.wav` | See section 8, Volleys. |
 | Pause | `pause_plaque.svg`, `pause_icon.svg`, `resume_ring_under/fill.svg` | The world dims, a brass plaque reads "Paused by <host name>" and the host's pause menu opens. On resume a 1 s ring countdown shows to everyone, then every clock restarts together. |
 | Player identity | `icons/player_ring.svg`, `player_ring_keyline.svg`, `player_mark_{dot,cross,diamond,bar,chevron,star}.svg` | White shapes tinted with the player colour (section 4.5); the keyline ring sits under Steel blue and Berry. |

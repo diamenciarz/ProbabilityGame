@@ -131,10 +131,12 @@ Not Canal-born. 24 HP (elite scaling), threat 6, move 1. Guard: Riposte at the B
 
 Canal-born, canal-bound, 90 HP at 1 player (elite and boss scaling), move 1 along the basin. Phases, adds and breaks are in [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell). Old Gloam never leaps. Its attacks:
 
-- **Clapper Swing:** aimed line of 3, 5, push 2. One swing strikes ceil(N/2) heroes (1, 1, 2, 2, 3, 3 for 1 to 6 heroes alive at the start of the fight), each on its own facing from the same hex, as one telegraph. **Backswing:** the same line behind it, 4, push 2. Backswing stays one line.
-- **Toll Ring:** marked concentric rings within 4, placed to cover the most heroes, with a safe centre; 4 (5 in the Last Peal). The ring count is 1, 2, 2, 3, 3, 4 for 1 to 6 heroes alive at the start of the fight. Ring 1 is the 6 hexes around the centre; each further ring is the next hex ring out. **Hush:** the Toll Ring's centre hex alone, 6 (7 in the Last Peal).
+- **Clapper Swing:** aimed line of 3, 5, push 2. One swing strikes ceil(p/2) heroes (1, 1, 2, 2, 3, 3 for 1 to 6 heroes alive at the start of the fight), each on its own facing from the same hex, as one telegraph. p is the players alive at fight start. **Backswing:** the same line behind it, 4, push 2. Backswing stays one line.
+- **Toll Ring:** marked concentric rings within 4, placed to cover the most heroes, with a safe centre. The ring count is 1, 2, 2, 3, 3, 4 (1 / 2 / 3 / 4 for p = 1 / 2 or 3 / 4 or 5 / 6). Ring 1 is the 6 hexes around the centre; each further ring is the next hex ring out. Damage is 4 on every ring (5 in the Last Peal). **Hush:** the Toll Ring's centre hex alone, 6 (7 in the Last Peal).
 - **Undertoll:** Slow **Dread** marked 7-hex flower centred on a hero within 4, 9. **Backwash:** ring of 12 around the Undertoll's centre, 3, push 1 outward.
 - **Clapper Snap:** Snap, adjacent hex, 6.
+
+Each surfacing brings 1 + floor(p/2) adds, and at most 4 + 2p adds are alive. An add reaches its attention threshold floor((p − 1) / 2) Bells sooner than it does at 1 player. The roster and the per-p table are in [the First Night](../campaign/first-night.md#35-boss-old-gloam-the-sunken-bell).
 
 A **Gloam toll's big hit** warns for 70% of its normal telegraph and resolves on that tick. The big hits are the Muffled Toll's Hush, the Undertoll, the Last Peal's Hush, and both hits of the Knell that deal 5 (the Clapper Swing and the Toll Ring). Other steps keep a full warning. A phase break between Bells still adds a Bell before that percent is applied, so the warning is not pulled onto an earlier Bell.
 

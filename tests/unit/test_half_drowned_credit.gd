@@ -88,43 +88,46 @@ func test_take_hold_credits_the_half_drowned() -> void:
 	assert_eq(hit.source_card, &"")
 
 
-func test_let_it_in_burst_and_heal_credit_the_half_drowned() -> void:
+func test_let_it_in_proving_and_heal_credit_the_half_drowned() -> void:
 	var b: Battle = _party([_card("let_it_in"), BF.strike(&"hd_strike", 2, 3.0, 8)])
 	var hd: Unit = _hd(b)
 	var ally: Unit = b.heroes()[0]
 	var victim: Unit = b.spawn_monster(BF.enemy(4), hd.hex + Vector2i(2, 0))
 	var beside: Unit = b.spawn_monster(BF.enemy(30), victim.hex + Vector2i(1, 0))
+	hd.hp = 10
 	_play(b, hd, &"let_it_in")
+	assert_eq(hd.hp, 11, "heal 1 now")
+	var heal: BattleEvent = BF.last_of(b, BattleEvent.Type.HEAL)
+	assert_eq(heal.source_card, &"let_it_in")
+	assert_eq(heal.source_hero, hd.id)
+	assert_eq(heal.amount, 1)
 	_play(b, hd, &"hd_strike", victim.id)
 	assert_eq(victim.stacks(&"proving"), 1)
 	assert_eq(victim.statuses[&"proving"].source_id, hd.id)
-	hd.hp = 10
 	victim.hp = 2
 	_play(b, ally, &"strike", victim.id)
 	assert_false(victim.alive)
 	assert_eq(beside.hp, 29, "the death burst is the one Proving stack")
 	assert_eq(hd.hero.card_stat(&"let_it_in")[1], 1)
 	assert_eq(ally.hero.damage_dealt, 2, "the ally keeps only the killing blow")
-	assert_eq(hd.hp, 11)
-	var heal: BattleEvent = BF.last_of(b, BattleEvent.Type.HEAL)
-	assert_eq(heal.source_card, &"let_it_in")
-	assert_eq(heal.source_hero, hd.id)
-	assert_eq(heal.amount, 1)
 
 
 func test_spore_bloom_credits_the_caster_not_the_applier() -> void:
 	var b: Battle = _party([_card("spore_bloom")])
 	var hd: Unit = _hd(b)
 	var ally: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(1, 0))
-	var beside: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(2, 0))
+	var m: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(2, 0))
+	var beside: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(3, 0))
 	b._apply_status(m, b.rules.status(&"proving"), 3, ally, -1, &"from_ally")
-	b.give_face(hd, Face.Kind.ESSENCE, 0, &"ferment")
 	_play(b, hd, &"spore_bloom")
+	assert_true(m.has_status(&"blooming"))
+	BF.advance_to(b, 121)
 	assert_true(m.alive)
-	assert_eq(beside.hp, 27)
-	assert_eq(hd.hero.damage_dealt, 3)
-	assert_eq(hd.hero.card_stat(&"spore_bloom")[1], 3)
+	assert_false(m.has_status(&"proving"))
+	var burst: int = 30 - beside.hp
+	assert_gt(burst, 3, "the ally's stacks plus Spore Bloom's, grown at the Bell")
+	assert_eq(30 - m.hp, burst, "the Blooming monster takes its own burst")
+	assert_eq(hd.hero.card_stat(&"spore_bloom")[1], 2 * burst)
 	assert_eq(ally.hero.damage_dealt, 0)
 	assert_eq(ally.hero.support_damage, 0)
 

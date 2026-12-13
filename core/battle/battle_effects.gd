@@ -111,8 +111,10 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 	for e: EffectData in card.effects:
 		if e.on_self or (e.monsters_only and target.team == u.team) or (e.allies_only and target.team != u.team):
 			continue
+		if e.on_beat_only and not on_beat():
+			continue
 		if e.kind == EffectData.Kind.DAMAGE:
-			dmg += e.amount
+			dmg += e.amount + _star_bonus(u, e)
 			has_damage = true
 		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 			dmg += u.hero.gauge
@@ -465,8 +467,30 @@ func _split_by_stacks(amount: int, sources: Array[Array], credit: int, card: Str
 			out.append(Battle.Share.new(int(row[0]), StringName(row[1]), parts[i]))
 	return out
 
+## True on a Bell tick, and for `beat_seconds` after the previous Bell.
+func on_beat() -> bool:
+	if battle.tick == battle.next_bell_tick:
+		return true
+	return battle.tick - battle.last_bell_tick <= battle.rules.seconds_to_ticks(battle.rules.beat_seconds)
+
+
+## Extra damage from Stars in the caster's Tray. 0 when the effect has none.
+func _star_bonus(u: Unit, e: EffectData) -> int:
+	if e.per_star_damage <= 0 or u == null or u.hero == null:
+		return 0
+	var n: int = 0
+	for f: Face in u.hero.tray:
+		if f.kind == Face.Kind.STAR:
+			n += 1
+	if e.max_stars > 0:
+		n = mini(n, e.max_stars)
+	return n * e.per_star_damage
+
+
 ## Whether apply would run `e` (the chosen option, and a required element).
 func _effect_applies(e: EffectData, ctx: Battle.PlayContext) -> bool:
+	if e.on_beat_only and not on_beat():
+		return false
 	if e.option >= 0 and (ctx == null or ctx.option != e.option):
 		return false
 	if not e.requires_elements.is_empty():
@@ -521,9 +545,14 @@ func _tick_statuses() -> void:
 	for u: Unit in battle.units:
 		if not u.on_board():
 			continue
+		var blooms: Array[StatusInstance] = []
+		var by_canal: bool = _by_canal(u)
 		for heal_inst: StatusInstance in u.statuses.values():
-			if heal_inst.data.heal_per_bell > 0:
-				battle._damage._heal(u, heal_inst.data.heal_per_bell, u, heal_inst.source_card)
+			var heal: int = heal_inst.data.heal_per_bell
+			if heal > 0 and by_canal:
+				heal += heal_inst.data.canal_heal_bonus
+			if heal > 0:
+				battle._damage._heal(u, heal, u, heal_inst.source_card)
 		for id: StringName in u.statuses.keys():
 			if not u.statuses.has(id):
 				continue
@@ -533,21 +562,51 @@ func _tick_statuses() -> void:
 				if other.data.freezes_status == id:
 					frozen = true
 			if not frozen:
-				inst.stacks = mini(inst.stacks - inst.data.decay_per_bell + inst.data.growth_per_bell, maxi(inst.data.max_stacks, 1))
+				var grow: int = inst.data.growth_per_bell * (2 if battle._intents.loud_bell else 1)
+				inst.stacks = mini(inst.stacks - inst.data.decay_per_bell + grow, maxi(inst.data.max_stacks, 1))
 				inst.sync_stacks()
 			if inst.bells_left > 0:
 				inst.bells_left -= 1
 				if inst.bells_left == 0:
 					battle._effects._remove_status(u, id)
+					if inst.data.bursts_on_end:
+						blooms.append(inst)
 					continue
 			if inst.stacks <= 0:
 				battle._effects._remove_status(u, id)
+		# Blooms burst after Proving has grown this Bell.
+		for inst: StatusInstance in blooms:
+			_bloom(u, inst)
 		for id: StringName in u.statuses.keys():
 			var link: StringName = u.statuses[id].data.ends_with
 			if link != &"" and not u.statuses.has(link):
 				battle._effects._remove_status(u, id)
 		if battle.board.terrain.has(u.hex):
 			battle._movement._terrain_enter(u)
+	battle._intents.loud_bell = false
+
+
+## True if `u` stands in or beside a canal hex.
+func _by_canal(u: Unit) -> bool:
+	if battle.board.is_water(u.hex):
+		return true
+	for i: int in 6:
+		if battle.board.is_water(u.hex + HexCoord.DIRECTIONS[i]):
+			return true
+	return false
+
+
+## Spore Bloom (bursts_on_end): `u` bursts its Proving now: it takes the
+## stacks as damage, then every adjacent unit does (core rules, Proving).
+func _bloom(u: Unit, cause: StatusInstance) -> void:
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.burst_on_death and inst.stacks > 0:
+			var st: int = inst.stacks
+			var card: StringName = cause.source_card
+			battle._effects._remove_status(u, inst.data.id)
+			battle._deal_damage(null, u, st, cause.source_id, false, &"burst", true, card)
+			battle._damage._burst(u, st, cause.source_id, card)
+			return
 
 func _tick_rites() -> void:
 	for u: Unit in battle.heroes():

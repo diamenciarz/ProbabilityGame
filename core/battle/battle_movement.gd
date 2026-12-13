@@ -40,9 +40,11 @@ func _cmd_step(u: Unit, cmd: BattleCommand) -> void:
 ## Drawback keywords paid as the card is played (core rules 5.8). `slot` is
 ## the played card's slot, or -1 for a Move (its Jam falls on the first slot).
 ## Recoil and Kick wait until the card has resolved (_apply_drawbacks_after).
-func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Array[Unit] = []) -> void:
+func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Array[Unit] = [], force: bool = false) -> void:
 	var h: HeroState = u.hero
 	for d: DrawbackData in list:
+		if not force and (d.fuse_seconds > 0.0 or d.kind == DrawbackData.Kind.BACKFIRE):
+			continue
 		match d.kind:
 			DrawbackData.Kind.SPOIL:
 				for k: int in mini(d.amount, h.tray.size()):
@@ -72,10 +74,12 @@ func _apply_drawbacks(u: Unit, list: Array[DrawbackData], slot: int, targets: Ar
 
 ## Recoil and Kick, paid once the card has resolved (core rules 5.8). Kick
 ## pushes the player along `kick_dir` (-1: nothing to be kicked away from).
-func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], kick_dir: int) -> void:
+func _apply_drawbacks_after(u: Unit, list: Array[DrawbackData], kick_dir: int, force: bool = false) -> void:
 	for d: DrawbackData in list:
 		if not u.on_board():
 			return
+		if not force and (d.fuse_seconds > 0.0 or d.kind == DrawbackData.Kind.BACKFIRE):
+			continue
 		match d.kind:
 			DrawbackData.Kind.RECOIL:
 				battle._deal_damage(null, u, d.amount, -1, false, &"recoil")
@@ -131,6 +135,10 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		if c.dest == cmd.target_hex:
 			p.choice = c
 			break
+	var held: Dictionary[Vector2i, bool] = battle._intents.grip_hexes(u)
+	if p.choice != null and not held.is_empty() and not held.has(p.choice.dest):
+		p.error = "gripped by Dread"
+		return p
 	if p.choice == null:
 		p.error = "out of range"
 		if md.verb == MoveData.Verb.GLIDE and battle._movement._move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):

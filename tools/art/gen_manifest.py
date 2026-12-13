@@ -566,7 +566,7 @@ def main() -> None:
           "`docs/art/mockups/tabletop.png` shows the table strip with two dice trays and landed dice, every die's tumble frames and every face icon. "
           "`docs/art/mockups/card_frames.png` shows the ten class frames with sample labels and the thirteen Night 1 cards in their frames. "
           "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + GLOAM_HEART_SECTION + STORY_SECTION + ROUTINE_SECTION + TABLETOP_SECTION + CARD_SECTION
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + GLOAM_HEART_SECTION + STORY_SECTION + ROUTINE_SECTION + TABLETOP_SECTION + CARD_SECTION + dice_bag_section()
     text = "\n".join(L)
     path = ROOT / "docs/art/asset-manifest.md"
     if "--check" in sys.argv[1:]:
@@ -732,6 +732,34 @@ def shape_origins() -> dict[str, str]:
 
 
 NIGHT1_TABLE = _table_section()
+
+
+# Dice bags (gen_dice_bags.py), looked up through DiceBagArt (ui/fight/dice_bag_art.gd).
+def dice_bag_section() -> list[str]:
+    import gen_dice_bags as g
+    L = ["", "## Dice bags", "",
+         "`data/art/dice_bag_art.tres` (`DiceBagArt`, `ui/fight/dice_bag_art.gd`) maps each dice group id (`DiceGroupData.id`) to a bag style and names every file below; "
+         "`DiceBagArt.style_for_index()` gives a bag's style from its style index, `DiceBagArt.belt_styles()` gives the styles for one belt with no style twice (up to eight), and `DiceBagArt.key_for_slot()` gives the key (1 to 6) of a bag by belt position. Files are found through `AssetLookup.find`, so a missing file gives null and the caller draws a shape in `DiceBagArt.colour()`. "
+         "Die overlays are keyed by die category (`d2` to `d12`, as the table HUD's dice folders), use the die body canvas (160 × 160 at 2×, die centre = canvas centre) and draw over the body in this order: rim band, wear, then the face icon and the glyph at `DiceBagArt.glyph_rect()`. "
+         "Key numbers are separate overlays because they follow belt order: draw `bag_key_<n>.svg` over the bag icon or sprite (same 128 × 128 geometry, scaled with it) and `tag_key_<n>.svg` over `tag.svg`; bags after the sixth have none, and dice never show a key. "
+         "See the [art and audio guide](../art-audio-guide.md#24-dice-bags) for the palette.", "",
+         "| Style | Groups | Files |", "|---|---|---|"]
+    for sid, (name, cloth, _src, pat, gl) in g.STYLES.items():
+        groups = ", ".join(f"`{k}`" for k, v in g.GROUPS.items() if v == sid)
+        L.append(f"| {name} (`{sid}`, `{cloth}`, {pat}, {gl}) | {groups} | `res://assets/dice/bags/{sid}/bag_icon.svg` (128 × 128), `bag.png` (256 × 256), "
+                 f"`tag.svg` (72 × 102), `die_glyph.svg` (32 × 32), `edge_<category>.svg` (160 × 160) |")
+    L += ["", "| File | Type | Size | Pivot | Used for |", "|---|---|---|---|---|"]
+    for p in sorted((ROOT / "assets/dice/wear").glob("*.svg")):
+        what = "bag icon or sprite" if p.stem.startswith("bag_") else p.stem.rsplit("_", 1)[0] + " die body"
+        L.append(f"| `res://assets/dice/wear/{p.name}` | SVG overlay | {svg_size(p)} | centre | Wear `{p.stem.rsplit('_', 1)[1]}` over the {what} |")
+    for p in sorted((ROOT / "assets/dice/keys").glob("*.svg"), key=lambda q: (q.stem[:3], int(q.stem.rsplit("_", 1)[1]))):
+        n = p.stem.rsplit("_", 1)[1]
+        over = "`bag_icon.svg` or `bag.png`" if p.stem.startswith("bag_") else "`tag.svg`"
+        L.append(f"| `res://assets/dice/keys/{p.name}` | SVG overlay | {svg_size(p)} | top left, over {over} | Bag in belt slot {n}: key number {n} on the tag plate |")
+    L.append(f"| `res://assets/dice/marks/weight_plug.svg` | SVG | {svg_size(ROOT / 'assets/dice/marks/weight_plug.svg')} | centre | Weighted die: small brass plug on the heavy face |")
+    L.append(f"| `res://docs/art/dice_bag_check.png` | PNG | - | - | Check sheet: every group as normal, grayscale and colour-blind simulations (`tools/art/check_dice_bags.py`) |")
+    L.append("")
+    return L
 
 if __name__ == "__main__":
     main()

@@ -113,6 +113,7 @@ var _spawning: BattleSpawning
 var _queries: BattleQueries
 var _dice: BattleDice
 var _cards: BattleCards
+var _fuses: BattleFuses
 
 ## Part of one hit credited to a hero and card other than the hit's own
 ## (an Exposed bonus, a gate's extra Bump damage).
@@ -214,6 +215,7 @@ func _init(p_setup: BattleSetup) -> void:
 	_queries = BattleQueries.new(self)
 	_dice = BattleDice.new(self)
 	_cards = BattleCards.new(self)
+	_fuses = BattleFuses.new(self)
 	setup = p_setup
 	rules = setup.rules
 	rng = SimRng.new(setup.rng_seed)
@@ -276,6 +278,7 @@ func step() -> void:
 	_dice._advance_clocks(t)
 	_resolve_commands(t)
 	_update_channels(t)
+	_fuses.resolve_due(t)
 	_intents._resolve_scheduled(t)
 	if t == next_bell_tick:
 		_ring_bell(t)
@@ -364,6 +367,11 @@ func pending_spawns() -> Array[EnemyData]:
 ## Places a monster directly (scripted encounters and tests).
 func spawn_monster(e: EnemyData, h: Vector2i) -> Unit:
 	return _spawning.spawn_monster(e, h)
+
+
+## Live hero telegraphs: caster colour, countdown and the area as it stands now.
+func fuse_telegraphs() -> Array[FuseTelegraph]:
+	return _fuses.telegraphs()
 
 ## Places `owner`'s summon or object `s` on `h` as a Calls card would
 ## (scripted fights and tests).
@@ -876,6 +884,7 @@ func _check_end(t: int) -> void:
 func _finish(result_name: String) -> void:
 	if result_name == "loss":
 		_spawning._fall_buildings(board.building_hexes(), &"loss")
+	_fuses.snuff_all("ended")
 	ended = true
 	outcome = result_name
 	_emit(T.BATTLE_ENDED, -1, -1, tick, StringName(result_name))

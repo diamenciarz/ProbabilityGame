@@ -72,7 +72,7 @@ func test_tells_of_one_monster_differ_in_silhouette() -> void:
 
 
 func _mask(tex: Texture2D) -> PackedByteArray:
-	var img: Image = tex.get_image()
+	var img: Image = tex.get_image().duplicate() as Image  # never resize the texture's own image
 	img.resize(img.get_width() / 4, img.get_height() / 4, Image.INTERPOLATE_BILINEAR)
 	var out := PackedByteArray()
 	for y: int in img.get_height():
@@ -135,3 +135,20 @@ func test_fuse_outline_survives_zoom() -> void:
 	var text: String = FileAccess.get_file_as_string("res://assets/ui/telegraphs/fuse/fuse_hex_outline.svg")
 	assert_true(text.contains("stroke=\"#0E1420\" stroke-width=\"14\""), "Ink keyline")
 	assert_true(text.contains("stroke=\"#FFFFFF\" stroke-width=\"8\""), "tinted cord 8 px")
+
+
+## A tell pose may be shrunk a little to stay on the canvas, never below 0.8 of normal size,
+## and no frame is cut off at the top or sides.
+func test_tell_poses_fit_the_canvas_near_full_size() -> void:
+	var src: String = FileAccess.get_file_as_string("res://tools/art/gen_tells.py")
+	var block: String = src.substr(src.find("FIT: dict[str, float] = {"))
+	block = block.substr(0, block.find("}"))
+	var re: RegEx = RegEx.create_from_string("\"([a-z0-9_]+/[01])\": ([0-9.]+)")
+	for m: RegExMatch in re.search_all(block):
+		assert_gte(m.get_string(2).to_float(), 0.8, "%s drawn at %s of normal size" % [m.get_string(1), m.get_string(2)])
+	for id: StringName in RoutineTellArt.routine_ids():
+		var frames: SpriteFrames = RoutineTellArt.tell_frames(id)
+		for i: int in 2:
+			var img: Image = frames.get_frame_texture(StringName("tell_%s" % id), i).get_image()
+			var r: Rect2i = img.get_used_rect()
+			assert_true(r.position.x > 1 and r.position.y > 1 and r.end.x < img.get_width() - 1, "%s frame %d inside the canvas %s" % [id, i, r])

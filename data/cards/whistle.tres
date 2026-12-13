@@ -8,7 +8,7 @@
 script = ExtResource("1_x")
 kind = 34
 amount = 2
-value = 1
+value = 2
 on_self = true
 
 [sub_resource type="Resource" id="Resource_2"]

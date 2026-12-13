@@ -5,21 +5,25 @@
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
 [ext_resource type="Script" path="res://core/data/drawback_data.gd" id="4_x"]
 
-[sub_resource type="Resource" id="Resource_1"]
+[sub_resource type="Resource" id="Resource_seed"]
 script = ExtResource("1_x")
-kind = 14
+kind = 8
+amount = 2
+status = &"proving"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_bloom"]
+script = ExtResource("1_x")
+kind = 8
+amount = 1
+status = &"blooming"
 monsters_only = true
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("2_x")
 kind = 1
 element = &"ferment"
-required = true
-
-[sub_resource type="Resource" id="Resource_3"]
-script = ExtResource("2_x")
-kind = 6
-bonus_area = 1
+apply_face_element = true
 
 [sub_resource type="Resource" id="Resource_4"]
 script = ExtResource("4_x")
@@ -30,12 +34,12 @@ amount = 2
 script = ExtResource("3_x")
 id = &"spore_bloom"
 display_name = "Spore Bloom"
-description = "Needs [E:Ferment]. Every monster within 2 bursts its Proving now as if it had died (they survive; Proving is removed). [Crack]: radius 3. Corruption +2."
+description = "Every monster within 2 gains Proving 2 and starts Blooming. At the next Bell, after Proving grows, each Blooming monster bursts: it and every unit beside it take damage equal to its Proving, which is removed. [E:Ferment]: +1 Proving. Corruption +2."
 group = 2
 cooldown_seconds = 10.0
 target = 4
 range_hexes = 0
 area = 2
-effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
-sockets = Array[ExtResource("2_x")]([SubResource("Resource_2"), SubResource("Resource_3")])
+effects = Array[ExtResource("1_x")]([SubResource("Resource_seed"), SubResource("Resource_bloom")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_2")])
 drawbacks = Array[ExtResource("4_x")]([SubResource("Resource_4")])

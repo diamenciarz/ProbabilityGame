@@ -7,6 +7,9 @@ const AUTO_CARD: StringName = Battle.AUTO_CARD
 
 var battle: Battle
 var runner: RoutineRunner
+## Loud Bell (Early Bell): true from the Early Bell until the Bell it pulled
+## forward has ticked statuses.
+var loud_bell: bool = false
 
 
 func _init(p_battle: Battle) -> void:
@@ -25,6 +28,19 @@ func hostile(it: Intent) -> bool:
 		return true
 	var owner: Unit = battle.unit(it.owner_id)
 	return owner != null and owner.team == Unit.Team.MONSTERS
+
+
+## Hostile intents on `u`: x is live, y were declared this Bell.
+func attention_on(u: Unit) -> Vector2i:
+	var live: int = 0
+	var fresh: int = 0
+	for it: Intent in battle.intents:
+		if not battle.hostile(it) or not battle.intent_hexes(it).has(u.hex):
+			continue
+		live += 1
+		if it.declared_bell == battle.bell_index:
+			fresh += 1
+	return Vector2i(live, fresh)
 
 
 ## Live Dread intents covering hero `u` now.
@@ -354,6 +370,8 @@ func _resolve_intent(it: Intent) -> void:
 		var dmg: int = it.damage + enrage
 		if flock != null and flock.flock_damage > 0:
 			dmg = flock.flock_damage
+		if loud_bell and owner != null and owner.kind == Unit.Kind.SUMMON and dmg > 0:
+			dmg += battle.rules.loud_bell_summon_damage
 		if v.team == Unit.Team.MONSTERS:
 			dmg += it.bonus_vs_monsters
 			if it.reward_stars > 0 and it.redirected_by >= 0:
@@ -408,6 +426,47 @@ func _blocks_own_move(u: Unit) -> bool:
 		if inst.data.blocks_own_movement:
 			return true
 	return false
+
+
+## Grip (core rules 6.4): a strike (a card aimed at a unit, a line or an
+## area: not a summon, terrain or a card on yourself) that `u` plays while
+## standing in Dread intents lets every one of them grip `u`.
+func grip(u: Unit, card: CardData) -> void:
+	if not battle.rules.dread_grips or not strikes(card):
+		return
+	for it: Intent in dread_on(u):
+		it.gripped[u.id] = true
+
+
+## True for a card that grips (core rules 6.4): aimed at a unit, a line or
+## an area around the player.
+static func strikes(card: CardData) -> bool:
+	return card.summon == null and card.target in [CardData.Target.UNIT, CardData.Target.LINE, CardData.Target.RADIUS, CardData.Target.ADJACENT]
+
+
+## Grip (core rules 6.4): true while a Dread intent that gripped `u` still
+## covers them; their Move (by cost or by Motion face) cannot leave its hexes.
+func gripped(u: Unit) -> bool:
+	return not grip_hexes(u).is_empty()
+
+
+## The hexes `u`'s Move must stay inside while gripped (core rules 6.4): the
+## hexes shared by every Dread intent that grips them. Empty when not gripped.
+func grip_hexes(u: Unit) -> Dictionary[Vector2i, bool]:
+	var out: Dictionary[Vector2i, bool] = {}
+	if u.hero == null:
+		return out
+	var first: bool = true
+	for it: Intent in dread_on(u):
+		if not it.gripped.has(u.id):
+			continue
+		var next: Dictionary[Vector2i, bool] = {}
+		for h: Vector2i in battle.intent_hexes(it):
+			if first or out.has(h):
+				next[h] = true
+		out = next
+		first = false
+	return out
 
 
 func _monster_act(m: Unit) -> void:

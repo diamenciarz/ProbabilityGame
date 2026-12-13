@@ -118,8 +118,10 @@ TELLS: dict[str, dict] = {
     "brinebloat_belch": dict(m="brinebloat", q=dict(reach=0.3), t=(1.26, 1.22, 0, 0, 0), acc=lambda: "".join(
         f'<circle cx="{x}" cy="{y}" r="{r}" fill="#59622A" stroke="{INK}" stroke-width="2" opacity="0.85"/>' for x, y, r in ((-10, -132, 9), (10, -150, 7), (-4, -168, 5)))),
     "citizen_old_habits": dict(m="drowned_citizen", q=dict(arm=-10), t=(1.2, 1.06, -16, -4, 0), acc=lambda: drops([(46, -146), (56, -134), (40, -128)])),
-    "citizen_last_embrace": dict(m="drowned_citizen", q=dict(arm=-95), t=(1.22, 0.96, 4, 0, 0), acc=lambda: drops([(30, -132), (34, -120)], "#7FB2BC")
-                                 + f'<path d="M -50 -130 Q -70 -110 -62 -80" stroke="#2E3A44" stroke-width="12" fill="none" stroke-linecap="round"/>'),
+    # arms flung out to both sides, body upright and narrow so the span fits the canvas
+    "citizen_last_embrace": dict(m="drowned_citizen", q=dict(arm=-70), t=(0.92, 1.0, -10, -14, 0), acc=lambda: drops([(22, -128), (26, -116)], "#7FB2BC")
+                                 + f'<path d="M -24 -140 Q -60 -132 -86 -112" stroke="#2E3A44" stroke-width="12" fill="none" stroke-linecap="round"/>'
+                                 + f'<path d="M -86 -112 l -8 12 M -86 -112 l -12 2 M -86 -112 l -4 14" stroke="#7F8F86" stroke-width="4" stroke-linecap="round"/>'),
     "toll_taker_collect": dict(m="toll_taker", q=dict(arm=300, reach=0.3), t=(1.0, 0.94, 6, 0, 0), sway=True, acc=lambda: star(88, -12, 12) + coin(66, -24)),
     "toll_taker_final_demand": dict(m="toll_taker", q=dict(arm=-60), t=(0.9, 1.06, 4, -10, 0), acc=lambda: f'<g transform="translate(22 -150) scale(1.4) translate(-58 150)">{palm(58, -150)}</g>'),
     "toll_taker_lamp_sweep": dict(m="toll_taker", q=dict(arm=-420), t=(0.95, 1.1, -4, 0, 0), acc=lambda: glow(68, -232, 36)),
@@ -136,8 +138,11 @@ TELLS: dict[str, dict] = {
     "dredger_dredge": dict(m="dredger", q=dict(reach=1.0), t=(1.06, 0.92, 8, 0, 0), acc=lambda: gravel(0)),
     "dredger_backwash": dict(m="dredger", q=dict(reach=-0.9), t=(0.94, 1.1, -6, 0, 0), acc=lambda:
                              f'<path d="M -40 -4 a 40 10 0 1 0 80 0 a 26 6 0 1 0 -52 0" stroke="{BONE}" stroke-width="4" fill="none"/>'),
-    "dredger_dump": dict(m="dredger", q=dict(reach=0.3), t=(1.16, 0.76, 4, 0, 0), acc=lambda: grind(-30, -140)),
-    "abbess_vespers": dict(m="bell_jar_abbess", q=dict(reach=1.0), t=(0.94, 1.1, 0, 0, 0), acc=lambda: arcs(0, -238, 3, 34, 12, -150, -30) + star(0, -272, 10)),
+    # hunched flat under its shell, rake folded in: low and wide by squashing, not stretching
+    "dredger_dump": dict(m="dredger", q=dict(reach=0.85), t=(1.0, 0.72, 0, -16, 0), acc=lambda: grind(-40, -110)),
+    # both arms raised to the jar; the ringing goes out to the sides, not above the head
+    "abbess_vespers": dict(m="bell_jar_abbess", q=dict(reach=0.85), t=(0.96, 0.96, 0, 0, 0), acc=lambda: arcs(-40, -186, 2, 22, 12, 150, 230) + arcs(40, -186, 2, 22, 12, -50, 30)
+                           + star(-74, -206, 8) + star(74, -206, 8)),
     "abbess_compline": dict(m="bell_jar_abbess", q=dict(reach=0.0), t=(1.08, 0.9, 0, 0, 0), acc=lambda: arcs(0, -160, 2, 80, 14, -160, -20, BONE, "8 8")),
     "abbess_procession": dict(m="bell_jar_abbess", q=dict(reach=-0.35, step=1), t=(1.0, 0.84, 6, 0, 0), acc=lambda: "".join(
         f'<path d="M {x} -2 l 10 -6 l 8 6" stroke="#C9D8D4" stroke-width="3" fill="none"/>' for x in (-70, -40, 30, 60))),
@@ -155,20 +160,14 @@ TELLS: dict[str, dict] = {
 # per (routine id, frame); found by `--fit` and written here.
 FIT: dict[str, float] = {
     "abbess_compline/1": 0.88,
-    "abbess_vespers/0": 0.92,
-    "abbess_vespers/1": 0.76,
     "choir_call/0": 0.92,
     "choir_call/1": 0.92,
     "choir_dirge_echo/0": 0.84,
     "choir_dirge_echo/1": 0.8,
     "choir_harmony/1": 0.96,
-    "citizen_last_embrace/0": 0.76,
-    "citizen_last_embrace/1": 0.68,
     "dredger_backwash/0": 0.96,
     "dredger_backwash/1": 0.92,
     "dredger_dredge/1": 0.88,
-    "dredger_dump/0": 0.76,
-    "dredger_dump/1": 0.72,
     "gloam_knell/0": 0.92,
     "gloam_knell/1": 0.92,
     "gloam_last_peal/0": 0.92,

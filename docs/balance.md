@@ -13,6 +13,9 @@ Baseline from the Godot `sim_runner` on main **818db0f** (PR 44), pinned Godot 4
 | HP lost, solo | 15-25 |
 | Cards per second | 0.7-0.9 |
 | DPS | within ±15% of the class goal (core rules 16.8) |
+| Old Gloam win rate, solo | about 85% |
+| Old Gloam win rate, 4 players | about 80% |
+| Old Gloam win rate, 6 players | about 75% |
 
 ## Standard encounter
 
@@ -64,7 +67,32 @@ Same columns, `old_gloam` encounter; 300 s cap.
 | underwriter | 38% | 40% | 85% | 85% | 93% | 132 | 28.8 | 0.51 | 0.81 (1.65, -51%) |
 
 
+**Boss tuning.** Old Gloam stays at 90 HP (solo base). Its difficulty comes from a telegraph 30% shorter than normal on each Gloam toll's big hit, and from adds that attack instead of only blocking. Win-rate targets: solo about 85%, 4 players about 80%, 6 players about 75%.
+
+**Current on main 3c87e2a** (200 fights each, 90 HP):
+
+| Party | Win | Median fight (s) |
+|---|---|---|
+| Solo Stoker | 100% | 88 |
+| Solo Kitchen Witch | 98.5% | 91 |
+| 4 players | 98.5% | 68 |
+| 6 players | 95.5% | 71 |
+
+These fights are too easy. A rerun is pending the Gloam timer and monster routines.
+
 Charts: `docs/balance/dps_vs_goal.png`, `ttk_distribution.png`, `win_rates.png`.
+
+## Swarms
+
+Swarms and boss adds: at most 4 + 2 × players alive at once, and at most 6 per player surfacing in one fight (6, 24 and 36 at 1, 4 and 6 players).
+
+Current Brinebloat swarm on main, which breaks the cap:
+
+| Party | Peak alive | Total surfaced | Cap alive / surfaced | Win rate |
+|---|---|---|---|---|
+| 1 player | 11 | 6 | 6 / 6 | Solo Stoker 33%, solo Kitchen Witch 96% |
+| 4 players | 20 | 48 | 12 / 24 | 27% |
+| 6 players | 26 | 169 | 16 / 36 | 78% |
 
 ## Reading it
 
@@ -78,6 +106,20 @@ Charts: `docs/balance/dps_vs_goal.png`, `ttk_distribution.png`, `win_rates.png`.
 
 - Scrap Shepherd's Flocking is played when a lamb or an ally stands in a live telegraph.
 - Played often, no damage: Spore Bloom (150 plays) and Let It In (214 plays, 7 damage) on the Half-Drowned; Change Ringing and Early Bell on the Bellringer (525 and 604 plays); Banked Coals and Keen Eye on the Stoker. Brace, Simmer, Aged Rind, Adjust the Odds and Policy are support cards.
+
+## Utility card value per play
+
+50 solo fights per class, seed 61, from `tools/balance/card_credit.py`.
+
+| Card | Value per play | Status |
+|---|---|---|
+| Spore Bloom | 0.12 damage | being reworked |
+| Let It In | 0.05 heal | being reworked |
+| Early Bell | 0.54 s saved on 50% of plays | being reworked |
+| Flocking | 0.03 Bump damage avoided | being reworked |
+| Banked Coals | 0.89 damage prevented (75% of it the Stoker's own self-damage) | being reworked |
+| Keen Eye | +0.85 damage | useful |
+| Change Ringing | 7.8 s cooldown refunded | useful |
 
 ## Open issues
 

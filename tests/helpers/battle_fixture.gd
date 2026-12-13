@@ -66,15 +66,13 @@ static func dice_group(dice: Array[DiceData], cooldown: float) -> DiceGroupData:
 
 ## A hero whose hand holds `keepsakes` (always back after cooldown) plus
 ## `hand_size - keepsakes` slots drawn from `deck`. Without `class_dice` the
-## class group has no dice, and there is no Satchel.
+## class group is two Force 1 dice; the Satchel holds a Motion and a Ward die.
 static func hero_class(keepsakes: Array[CardData] = [], deck: Array[CardData] = [], hand_size: int = 0, class_dice: DiceGroupData = null, hp: int = 20) -> ClassData:
 	var c: ClassData = ClassData.new()
 	c.id = &"test_hero"
 	c.max_hp = hp
-	# Groups roll by themselves, so the default hero has dice that land no faces:
-	# tests give faces with face() or pass their own dice.
-	c.class_dice = class_dice if class_dice != null else dice_group([], 5.0)
-	c.satchel_dice = dice_group([], 4.0)
+	c.class_dice = class_dice if class_dice != null else dice_group([die(["force_1"]), die(["force_1"])], 5.0)
+	c.satchel_dice = dice_group([die(["motion_1"]), die(["ward_1"])], 4.0)
 	c.keepsakes = keepsakes
 	c.deck = deck
 	c.hand_size = hand_size if hand_size > 0 else keepsakes.size()

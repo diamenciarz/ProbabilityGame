@@ -9,7 +9,7 @@ const BF := preload("res://tests/helpers/battle_fixture.gd")
 func _battle(dice: Array[DiceData], c: ClassData = null) -> Battle:
 	var cls: ClassData = c if c != null else BF.hero_class([], [], 0, BF.dice_group(dice, 5.0))
 	cls.satchel_dice = null
-	var b: Battle = BF.make([cls])
+	var b: Battle = BF.make([cls], 1, null, BF.auto_rules())
 	b.spawn_monster(BF.enemy(50), Vector2i(3, 0))
 	return b
 

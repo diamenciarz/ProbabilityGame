@@ -10,6 +10,9 @@ func test_round_trip_every_action() -> void:
 	play.face_uids = PackedInt32Array([7, 8, -1])
 	play.seq = 15
 	samples.append(play)
+	var roll: BattleCommand = BattleCommand.roll(3, 1, &"satchel")
+	roll.seq = 11
+	samples.append(roll)
 	var step: BattleCommand = BattleCommand.step_to(1, 2, Vector2i(-3, 4))
 	step.seq = 1
 	samples.append(step)

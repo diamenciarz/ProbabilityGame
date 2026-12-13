@@ -367,6 +367,25 @@ static func face_icon(token: String) -> Texture2D:
 	return tex
 
 
+# Symbol face icons for the symbol dice (art guide, "Symbol faces";
+# tools/art/gen_symbol_faces.py). One per SymbolData id in data/symbols/.
+const SYMBOL_FACE: String = "res://assets/dice/symbols/%s.svg"
+const SYMBOL_FACE_PNG: String = "res://assets/dice/symbols/%s.png"
+## Symbol face icons are 80 x 80 at 2x, like face_icon(): draw at DIE_ART_SCALE.
+const SYMBOL_FACE_SIZE: Vector2 = Vector2(80, 80)
+
+
+## The icon of one symbol (`force`, `hook`, `blank`, ...), 80 x 80 at 2x: the
+## SVG, else its PNG, else null when neither file is there.
+static func symbol_face(symbol_id: StringName) -> Texture2D:
+	if String(symbol_id) == "":
+		return null
+	var tex: Texture2D = find(SYMBOL_FACE % symbol_id) as Texture2D
+	if tex == null:
+		tex = find(SYMBOL_FACE_PNG % symbol_id) as Texture2D
+	return tex
+
+
 ## A tumble or landing sound for a die category: variant 1 to
 ## DICE_SOUND_VARIANTS of its material (pick one at random per die), else the
 ## generic dice_tumble or dice_land, else null.

@@ -201,6 +201,8 @@ Force (in brass), Spring (in brass) and the rare symbols (in Bone) are drawn as 
 | Poppet | Stitched doll with cross-stitched eyes |
 | Key | Long key with a skull bow |
 
+The standalone symbol icons (section 32) follow the same silhouettes, with Spring in copper and each rare symbol in its own accent colour.
+
 ## 10. UI look
 
 - Steampunk instrument panels: dark iron plates, brass rivets, glass gauges. Panels can carry painted texture; buttons, icons and text stay crisp and high contrast.
@@ -783,3 +785,23 @@ A selected card shows its sockets as drawn slots ([core rules section 5.5](rules
 **Events.** A face going into a socket plays the fill effect and `socket_fill`. A dice key or a click that adds nothing (the group has no fitting face, every socket is full, or the face fits no socket) plays `socket_reject` and flashes the matching sockets invalid for 0.3 s.
 
 **Lookups and fallbacks:** `AssetLookup.socket(type, state)` takes the type as the file names spell it or as the rules write it (`F`, `[M]`, `Any`, `rare slot`), the engine's `SocketData.Kind` names in lower case (`pips` is `force`, `star` is the rare slot) or a rare symbol's id (`hook`, `fork`, `poppet`, `key` all give the rare slot). `hover`, `lit` and `target` mean `valid`. An unknown type or state, or a missing file, gives null and the HUD draws a plain circle with the socket's letter; `socket_rail()`, `socket_needs_badge()`, `socket_fill_vfx()`, `socket_fill_sfx()` and `socket_reject_sfx()` give null when their file is missing, and the caller draws nothing or stays silent.
+
+## 32. Symbol faces
+
+One icon per symbol of the symbol dice, for the Tray, the die window, filled sockets, the Codex and bag previews. `tools/art/gen_symbol_faces.py` makes them from the ids in `data/symbols/`; the [asset manifest](art/asset-manifest.md#symbol-faces) lists them, `tests/unit/test_symbol_face_art.gd` checks that every symbol has a face that loads, and `docs/art/mockups/symbol_faces.png` is the contact sheet (each face at 2×, on a die, at 40 and 24 px, as a flat silhouette and in greyscale).
+
+- **Files:** `res://assets/dice/symbols/<symbol id>.svg` and `.png`, 80 × 80 at 2× like the dice face icons (section 21): draw at `AssetLookup.DIE_ART_SCALE` (0.5), centred. Transparent canvas, so the icon sits on any window or plate.
+- **Look:** steampunk metal for the common symbols, witchcraft trinkets for the rare ones. Each icon is lit from the upper left, has a thick Ink keyline and one bold silhouette unlike any other, plus its own colour accent, so it reads at Tray size by shape alone and in greyscale. Crisp SVG with gradients only, no filters and no text.
+- **Lookup and fallback:** `AssetLookup.symbol_face(symbol_id)` gives the SVG, else the PNG, else null; on null the caller writes the symbol's name.
+
+| Id | Name | Icon | Accent |
+|---|---|---|---|
+| `force` | Force | Brass piston, rod up, ribbed cylinder | Brass |
+| `motion` | Motion | Arrow pointing right with two speed lines | Teal |
+| `ward` | Ward | Heater shield with a brass boss and a scratched ward rune | Steel |
+| `spring` | Spring | Clock spring, two and a quarter turns on a brass arbor, tail out to the right | Copper |
+| `hook` | Hook | Iron grapnel with three tines curling up, a ring and a hemp rope | Iron |
+| `fork` | Fork | Tuning fork, prongs up, with two sound arcs each side | Verdigris |
+| `poppet` | Poppet | Stitched doll, arms out, cross-stitched eyes, a brass pin through it | Plum |
+| `key` | Skeleton Key | Long key on the diagonal with a bone skull bow and a toothed bit | Bone |
+| `blank` | Blank | Dashed Bone ring around a small rivet: an empty face drawn on purpose, so it never reads as missing art | Faint Bone |

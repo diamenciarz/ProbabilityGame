@@ -136,6 +136,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		if not g.is_ready():
 			g.remaining = maxi(ticks, 0) * GroupState.SCALE
 		battle._emit(battle.T.ANSWER, u.id, -1, ticks, card.id)
+		RelicEffects.on_answer(battle, u)
 
 func _card_percent(u: Unit) -> int:
 	return battle.rules.card_cooldown_percent(u.hero.bag_count(), u.hero.cooldown_percent)

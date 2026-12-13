@@ -453,7 +453,7 @@ func _drawback_cost(u: Unit, card: CardData, slot: int, d: DrawbackData, fills: 
 				c.text = "Kick %d: pushed %d hex%s away from the target." % [d.amount, d.amount, "" if d.amount == 1 else "es"]
 			else:
 				var from: Vector2i = ctx.lunge_to if ctx.lunge else u.hex
-				var kicked: PathForecast = battle._movement.predict_push(u, from, kick_dir, d.amount, null, PathForecast.Source.CARD)
+				var kicked: PathForecast = battle._movement.predict_push(u, from, kick_dir, d.amount, null, PathForecast.Source.CARD, u.id)
 				c.kick_path = kicked.path
 				var hostile: Dictionary[Vector2i, bool] = _hostile_hexes(u)
 				c.kick_danger = kicked.has_bump or kicked.canal
@@ -492,7 +492,8 @@ func telegraph_paths() -> Array[PathForecast]:
 				continue
 			if it.push > 0:
 				var dir: int = it.facing if aimed else HexCoord.direction_between(battle._movement.standing(owner, shift), h)
-				var f: PathForecast = battle._movement.predict_push(v, h, dir, it.push, shift, PathForecast.Source.ENEMY)
+				var bump_credit: int = it.redirected_by if v.team == Unit.Team.MONSTERS else -1
+				var f: PathForecast = battle._movement.predict_push(v, h, dir, it.push, shift, PathForecast.Source.ENEMY, bump_credit)
 				if not f.empty():
 					out.append(f)
 					shift.commit(f, v)
@@ -556,7 +557,7 @@ func card_paths(u: Unit, slot: int, hex: Vector2i) -> Array[PathForecast]:
 			var from: Vector2i = battle._movement.standing(u, shift)
 			if ctx.lunge and from == u.hex:
 				from = ctx.lunge_to
-			var kicked: PathForecast = battle._movement.predict_push(u, from, kick_dir, d.amount, shift, PathForecast.Source.CARD)
+			var kicked: PathForecast = battle._movement.predict_push(u, from, kick_dir, d.amount, shift, PathForecast.Source.CARD, u.id)
 			if not kicked.empty():
 				out.append(kicked)
 				shift.commit(kicked, u)

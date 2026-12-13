@@ -1,8 +1,8 @@
 class_name RelicData
 extends Resource
 ## A passive that lasts the rest of the night. `effect` is the rules hook.
-## `volley_window_seconds` is applied to the next fights; other hooks are
-## carried on the run and shown on the night summary.
+## `volley_window_seconds` widens the next fight's Volley window. The other
+## hooks apply to the hero who holds the relic (`RelicEffects`).
 
 @export var id: StringName = &""
 @export var display_name: String = ""

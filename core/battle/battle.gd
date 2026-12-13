@@ -694,9 +694,9 @@ func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 
 ## Where a push of `n` hexes along `dir` would take `target`. Pure: same
 ## plan _push resolves, including a butter skid and a canal landing.
-func predict_push(target: Unit, dir: int, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.ENEMY) -> PathForecast:
+func predict_push(target: Unit, dir: int, n: int, shift: PathForecast.Shift = null, kind: PathForecast.Source = PathForecast.Source.ENEMY, credit: int = -1) -> PathForecast:
 	var from: Vector2i = target.hex if target != null else Vector2i.ZERO
-	return _movement.predict_push(target, from, dir, n, shift, kind)
+	return _movement.predict_push(target, from, dir, n, shift, kind, credit)
 
 
 ## Where a pull of `n` hexes toward `toward` would take `target`. Pure.

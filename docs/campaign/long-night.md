@@ -56,11 +56,12 @@ where w is the wave number counting from 1, N the player count, F the Fathom, an
 
 ### 2.2 The district of a wave
 
-Every wave takes place in one **district**: one of the campaign nights the party's host has unlocked (section 7). The district sets the arena (one of that night's fight arenas, chosen at random without repeats inside a Watch), the building defended, and the **home roster** the wave draws from. Each Watch moves through districts in campaign order, so a run that has every night unlocked visits the Tallow Reach, then the Chancery Cut, and so on, and loops. Nights 2 to 4 join this list once their fights are designed; until then their rows below are provisional.
+Every wave takes place in one **district**: one of the campaign nights the party's host has unlocked (section 7). The district sets the arena (one of that night's fight arenas, chosen at random without repeats inside a Watch), the building defended, and the **home roster** the wave draws from. Each Watch moves through districts in campaign order, so a run that has every night unlocked visits the Tallow Reach, then the Brewery Wharves, then the Chancery Cut, and so on, and loops.
 
 | District | Home roster |
 |---|---|
 | The Tallow Reach | Spawnling, Brinebloat, Drowned Citizen, Toll-Taker, Lamprey, Choir Singer |
+| The Brewery Wharves | Spawnling, Brinebloat, Drayman, Hop Bine, Head of Froth, Dredger |
 | The Chancery Cut | Spawnling, Drowned Citizen, Witness, Repossessor, Galley Press, Lamprey, Dredger |
 | The Foundry Locks | Spawnling, Toll-Taker, Slag Hauler, Riveter, Kiln Toad, Lamprey, Dredger |
 | The Constant | Spawnling, Drowned Citizen, Hush Acolyte, Leviathan Tendril, Choir Singer, Lamprey |

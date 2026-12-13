@@ -39,7 +39,7 @@ From Night 2 the district map **branches**: every route is 3 fights and the boss
 
 ## 2. Night 2: the Brewery Wharves
 
-The night the party learns the bells are being turned on purpose, meets the first sign of the Quiet Choir, and hears the Constant miss a beat. Its fights, numbers and assets are designed after Stan's Night 1 playtest; its story, boss idea and monster concepts are set here.
+The night the party learns the bells are being turned on purpose, meets the first sign of the Quiet Choir, and hears the Constant miss a beat. Its fights are not designed yet.
 
 ### 2.1 Story intro
 
@@ -184,14 +184,14 @@ The Constant is the game Bell. On Night 5 the Quiet Choir pulls it off the beat,
 
 **Where offsets come from.**
 
-- **Detune**, the Choir's action. A support intent with no hexes: a tuning-fork icon over the singer and over the note it targets (the second note on the stave when declared), with a countdown ring and an arrow. At the next Bell it adds 1.0 s to that note's offset, in the direction the note already leans (either way if it is in tune). It is **interrupted**, and does nothing, if before then its singer takes damage from a hero, is pushed, pulled or knocked down, is Lulled, or dies. Interrupting a Detune counts as an Answer (core rules 5.3). At most one Detune per 2 heroes (rounded up) is live at once.
+- **Detune**, the Choir's action. A support intent with no hexes: a tuning-fork icon over the singer and over the note it targets (the second note on the stave when declared), with a countdown ring. The icon shows which note will move, never which way. At the next Bell it adds 1.0 s to that note's offset, in the direction the note already leans (either way if it is in tune). It is **interrupted**, and does nothing, if before then its singer takes damage from a hero, is pushed, pulled or knocked down, is Lulled, or dies. Interrupting a Detune counts as an Answer (core rules 5.3). At most one Detune per 2 heroes (rounded up) is live at once.
 - **The Choir's song**, in the finale only (section 5.6): while the Precentor stands, each new note that enters the stave arrives with an offset of its own.
 - **The Tuning Weights**, below. Nothing else changes an offset.
 
-**The Tuning Weights.** Two bronze weights hang on chains from the tower's mechanism at the edge of every Night 5 arena: **the Brass Weight** and **the Iron Weight**. A hit on one moves the **next** Bell by 0.5 s: one makes it earlier, the other later. Which does which is chosen at random when the night starts and holds for the whole night. **Nothing on the Weights says which is which**: they swing, glow and sound the same, and a hit on either gives the same deep clang. The player finds out by hitting one and watching the next note slide on the stave, then remembers it for the rest of the night.
+**The Tuning Weights.** Two bronze weights hang on chains from the tower's mechanism at the edge of every Night 5 arena: **the Brass Weight** and **the Iron Weight**. A hit on one moves the **next** Bell by 0.5 s: one makes it earlier, the other later. Which does which is chosen at random when the night starts and holds for the whole night. **Nothing on the Weights says which is which**: they hang still, with no swing or glow, look the same apart from their metal, and a hit on either gives the same deep clang. The player finds out by hitting one and watching the next note slide on the stave, then remembers it for the rest of the night.
 
 - **A hit** is any hero card that damages or pushes the Weight, a Move that strikes it, a Bump into it, a hero's shot reaching it, or any monster's or the Leviathan's attack that covers it. A hit from a monster moves the Bell too, so the Leviathan can help or hurt.
-- After a hit the Weight swings away and back for 1.0 s and cannot be hit again until it settles. So each Weight gives at most about four corrections per Bell, and one hit is never a full fix: an offset of 1.5 s needs three.
+- After a hit a Weight cannot move the Bell again for 1.0 s. So each Weight gives at most about four corrections per Bell, and one hit is never a full fix: an offset of 1.5 s needs three.
 - The Weights are objects (core rules section 1): they block movement and lines, cannot be killed or moved, and have no HP. There is no tuning button and nothing to do in a pause. A hero tunes by spending a card, a Move or a shot on a Weight instead of a monster, before the next Bell.
 
 ### 5.3 The district map
@@ -226,16 +226,16 @@ The mixes use Night 1's monsters and Night 5's own, so the night needs nothing f
 
 ### 5.4 Learning the rhythm: the Tower Steps
 
-The first fight teaches the whole system in order, one idea per beat, through the fight itself. Hints are one sentence each, shown as in the First Night (section 1.8), and retire once done.
+The first fight teaches the whole system in order, one idea per beat, through the fight alone: no text, no hints and no pause. The stave is the only thing that says whether a Bell is early or late.
 
-| Beat | What happens | Hint | Retires when |
-|---|---|---|---|
-| 1. The stave | The fight opens with the stave unrolled across the top of the screen at double size for 2 Bells, every note gold on its bar line, the Constant's toll clean | "The Bell should ring on the bar lines." | 2 Bells pass |
-| 2. Detune | On Bell 3 the nearest Hush Acolyte declares its first Detune; the fork appears over it and over a note | "Hit the singer to stop the fork." | a Detune is interrupted |
-| 3. An offset lands | The second Acolyte surfaces across the canal, out of most reach, and its first Detune is likely to land: a note slides off its bar line and the toll sounds sour | "Hit a Weight. Watch the next note." | a hit on a Weight brings a note into tune |
-| 4. The cost | The first Bell that rings badly out brings a Mooring Throw from the moat | "Bells far off the line wake the deep." | a Mooring Throw is dodged or blocked |
+| Beat | What happens | What the player sees |
+|---|---|---|
+| 1. The stave | The fight opens with the stave unrolled across the top of the screen at double size for 2 Bells, every note on its bar line | What "on the beat" looks like |
+| 2. Detune | On Bell 3 the nearest Hush Acolyte, a few hexes from the party, declares its first Detune; the fork appears over it and over a note. The party's natural first attack on it stops the song | Hitting the singer makes the fork vanish and the note stays put |
+| 3. An offset lands | The second Acolyte surfaces across the canal, out of most reach, and its first Detune is likely to land | A note slides off its bar line, and the Bell rings early or late |
+| 4. The Weights move the Bell | The arena puts both Weights between the moat and the steps, so the first Mooring Throw from the moat (section 5.3) most often stops on a Weight | The shot clangs on the Weight and the next note slides 0.5 s on the stave |
 
-By the end of the Tower Steps a player has seen a Detune, stopped one, hit both Weights or seen a teammate do it, and knows which Weight does what for the rest of the night.
+By the end of the Tower Steps a player has seen a Detune, stopped one, and seen a hit on a Weight move a note; hitting both Weights shows which does what for the rest of the night.
 
 ### 5.5 New enemies
 
@@ -317,15 +317,12 @@ Clearing Night 5 unlocks [the Long Night](long-night.md) in full. The campaign s
 
 ### 5.9 Hints
 
+The Bell's rhythm has no hints: the stave teaches it. Night 5's only hints are for its monsters.
+
 | id | Trigger | Text | Retire |
 |---|---|---|---|
-| `stave` | Night 5 starts | "The Bell should ring on the bar lines." | 2 Bells pass |
-| `detune` | the first Detune declared | "Hit the singer to stop the fork." | interrupt a Detune |
-| `weights` | the first note off its bar line by 1.0 s or more | "Hit a Weight. Watch the next note." | a Weight hit brings a note into tune |
-| `stir` | the first Bell badly out | "Bells far off the line wake the deep." | dodge or block a Mooring Throw |
 | `deny` | a Call the Deep mark declared | "Stand on a mark to stop the spawn." | deny a spawn |
 | `downbeat` | a Downbeat declared | "Turn the doubled attack onto them." | a Downbeat intent hits a monster |
-| `slumber` | the finale starts | "Beat the Precentor and close the eye." | clear the finale |
 
 ---
 
@@ -337,7 +334,7 @@ Everything above is data on the existing resources plus the items below. The con
 
 | Kind or system | What it does | Used by |
 |---|---|---|
-| `SHIFT_BELL` | Adds `amount` seconds (signed, or "away from on time") to the offset of the note `target_note` places ahead (1 = the next Bell), clamped to ±2.0 s and never bringing the next Bell within 1.0 s of now. Replaces the fixed `EARLY_BELL` with a general one | Detune, the Tuning Weights |
+| `SHIFT_BELL` | Adds `amount` seconds (signed, or "away from on time") to the offset of the note `target_note` places ahead (1 = the next Bell), clamped to ±2.0 s and never bringing the next Bell within 1.0 s of now. | Detune, the Tuning Weights |
 | Per-Bell offsets | The Bell scheduler keeps a queue of the next 4 Bells, each due 5 s after the one before plus its own offset, instead of a fixed period. New notes take their offset from the encounter's song table, if any | Night 5 |
 | `TuningObjectData` | An object that, when hit, applies `SHIFT_BELL` with its `amount` to the next Bell, then cannot be hit for `settle_seconds`. Night 5 draws a random `amount` sign for each of its two Weights at night start and keeps it for the night | The Brass and Iron Weights |
 | Interruptible support intent | `support` intents gain `interruptible`: cancelled if the owner takes hero damage, is moved or knocked down, is Lulled or dies before it resolves; an interruption is an Answer | Detune |

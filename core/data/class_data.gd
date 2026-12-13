@@ -23,6 +23,8 @@ extends Resource
 ## its monster damage. Rounded down, the same way Brace halves damage
 ## (`damage * percent / 100`). 0 leaves a redirect that hits nobody.
 @export var redirect_self_percent: int = 0
+## Waterborn cost: HP lost each time this hero uses its Move and ends in a canal hex. 0 = off.
+@export var canal_swim_cost: int = 0
 ## HP lost at every Bell for each Crack still in the Tray. 0 means off.
 @export var crack_interest_self: int = 0
 ## Cracks stay in the Tray. `crack_debt_hp` and `crack_debt_time` choose

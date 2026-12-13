@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/elements/ferment.tres" id="23_lv4su"]
 [ext_resource type="Script" path="res://core/data/status_data.gd" id="24_52yg3"]
 [ext_resource type="Resource" path="res://data/statuses/pitted.tres" id="25_pl506"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="99_chill"]
 [ext_resource type="Resource" path="res://data/statuses/pickled.tres" id="26_trq0o"]
 [ext_resource type="Resource" path="res://data/statuses/iron_gall.tres" id="27_id5c7"]
 [ext_resource type="Resource" path="res://data/statuses/salt_ground.tres" id="28_0n8h7"]
@@ -73,6 +74,7 @@ jackpot_stars = 2
 max_rites_running = 2
 answer_cooldown_percent = 50
 answer_main_bonus = 1
+unanswered_chill_bells = 1
 volley_window_seconds = 1.5
 volley_percents = PackedInt32Array(100, 125, 175)
 bot_keep_ready = 1
@@ -150,4 +152,4 @@ close_hp_percent = 25
 gloam_toll_warning_percent = 70
 elements = Array[ExtResource("15_6c2s2")]([ExtResource("16_ihn6w"), ExtResource("17_557y8"), ExtResource("18_fqg37"), ExtResource("19_ms0i7"), ExtResource("20_nljof"), ExtResource("21_0gp3y"), ExtResource("22_kngkt"), ExtResource("23_lv4su")])
 combos = Array[ExtResource("1_uvvdn")]([ExtResource("2_rri0q"), ExtResource("3_k0j3n"), ExtResource("4_36o5h"), ExtResource("5_l775h"), ExtResource("6_u4yho"), ExtResource("7_ik2a5"), ExtResource("8_2fcvy"), ExtResource("9_at6dh"), ExtResource("10_u8mvd"), ExtResource("11_rsc4g"), ExtResource("12_12u74"), ExtResource("13_sok2j"), ExtResource("14_0pd2e")])
-extra_statuses = Array[ExtResource("24_52yg3")]([ExtResource("25_pl506"), ExtResource("26_trq0o"), ExtResource("27_id5c7"), ExtResource("28_0n8h7"), ExtResource("29_gk12d"), ExtResource("30_jyvdu"), ExtResource("31_shtia"), ExtResource("32_ty1u6"), ExtResource("33_ss6rf"), ExtResource("34_onyvf"), ExtResource("37_knell"), ExtResource("38_bloom")])
+extra_statuses = Array[ExtResource("24_52yg3")]([ExtResource("99_chill"), ExtResource("25_pl506"), ExtResource("26_trq0o"), ExtResource("27_id5c7"), ExtResource("28_0n8h7"), ExtResource("29_gk12d"), ExtResource("30_jyvdu"), ExtResource("31_shtia"), ExtResource("32_ty1u6"), ExtResource("33_ss6rf"), ExtResource("34_onyvf"), ExtResource("37_knell"), ExtResource("38_bloom")])

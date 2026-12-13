@@ -44,6 +44,19 @@ func attention_on(u: Unit) -> Vector2i:
 
 
 ## Live Dread intents covering hero `u` now.
+## Unanswered telegraphs (core rules 5.3): an Answer (ANSWER_TRIGGERED) on
+## any hex of a live enemy telegraph marks it answered for everyone it hits.
+func mark_answered(hexes: Array[Vector2i]) -> void:
+	for it: Intent in battle.intents:
+		if it.answered or not hostile(it):
+			continue
+		var cover: Array[Vector2i] = battle.intent_hexes(it)
+		for h: Vector2i in hexes:
+			if cover.has(h):
+				it.answered = true
+				break
+
+
 func dread_on(u: Unit) -> Array[Intent]:
 	var out: Array[Intent] = []
 	for it: Intent in battle.intents:
@@ -357,6 +370,11 @@ func _resolve_intent(it: Intent) -> void:
 			var v: Unit = battle.board.unit_at(h)
 			if v != null and v != owner and v.on_board() and not (it.data.spares_allies and v.team == owner.team):
 				victims.append(v)
+	# An enemy telegraph nobody answered chills every hero it hits, allies
+	# caught by friendly fire included (core rules 5.3).
+	var chill: StatusData = null
+	if battle.rules.unanswered_chill_bells > 0 and not it.answered and hostile(it):
+		chill = battle.rules.status(battle.rules.unanswered_chill_status)
 	var prev: StringName = battle._card_override
 	for v: Unit in victims:
 		var credit: int = owner.id if owner != null else -1
@@ -397,6 +415,8 @@ func _resolve_intent(it: Intent) -> void:
 			battle._damage._stagger(v, it)
 		if owner != null and owner.team == Unit.Team.MONSTERS and v.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
 			battle._damage._turnabout()
+		if chill != null and v.is_hero() and v.on_board() and not v.hero.downed:
+			battle._apply_status(v, chill, 1, owner, battle.rules.unanswered_chill_bells)
 		if it.data.status != &"" and v.on_board():
 			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
 			battle._apply_status(v, battle.rules.status(it.data.status), st, battle.unit(credit) if credit >= 0 else owner)

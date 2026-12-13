@@ -213,6 +213,8 @@ class PlayContext:
 	var answer_kind: int = -1
 	## One hex inside a live enemy telegraph that this play hits, moves or shields.
 	var answer_hex: Vector2i = Vector2i.ZERO
+	## Every hex inside a live enemy telegraph that this play hits, moves or shields.
+	var answer_hexes: Array[Vector2i] = []
 	var error: String = ""
 
 	func main_bonus(kind: int) -> int:

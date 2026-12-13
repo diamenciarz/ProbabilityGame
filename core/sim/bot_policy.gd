@@ -391,7 +391,7 @@ func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 		rest.append_array(_join_answer(b, u, answers, rest))
 		var volley: Array[BattleCommand] = _retarget(b, u, _answer_focus(b, u, answers), rest)
 		volley.append_array(answers)
-		if volley.size() >= 2:
+		if volley.size() >= 2 or not _has_damage(u, answers):
 			_dmg_held_since.erase(u.id)
 			return volley
 	if not cmds.is_empty():
@@ -700,6 +700,10 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 func _drawback_ok(b: Battle, u: Unit, card: CardData, cmd: BattleCommand) -> bool:
 	if mode != "batch" or card.drawbacks.is_empty():
 		return true
+	# A shield played onto a hero inside a seen telegraph protects now and
+	# gets the Answer bonus: its drawback is worth paying at any HP.
+	if _shield_answers(b, u, card, cmd):
+		return true
 	var slot: int = u.hero.hand.find_slot(card.id)
 	var hex: Vector2i = u.hex
 	var target: Unit = b.unit(cmd.target_id)
@@ -732,6 +736,19 @@ func _drawback_ok(b: Battle, u: Unit, card: CardData, cmd: BattleCommand) -> boo
 		_drawback_held.erase(key)
 		return true
 	return false
+
+
+func _shield_answers(b: Battle, u: Unit, card: CardData, cmd: BattleCommand) -> bool:
+	var shield: bool = false
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.WARD or e.kind == EffectData.Kind.RIND:
+			shield = true
+	if not shield:
+		return false
+	var v: Unit = b.unit(cmd.target_id) if cmd.target_id >= 0 else u
+	if v == null or v.team != u.team:
+		return false
+	return _seen_telegraph_hexes(b).has(v.hex)
 
 
 ## Damage of every ready Arts and Calls card together (a Volley's base).

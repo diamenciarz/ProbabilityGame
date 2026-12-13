@@ -290,6 +290,10 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 		return
 	var other: Unit = battle.unit(c.other_id)
 	MoveRegistry.execute(self, u, md, c, ctx, other, toss)
+	if u.alive and u.hero.class_data.canal_swim_cost > 0 and battle.board.is_water(u.hex):
+		u.hero.canal_swims += 1
+		if u.hero.canal_swims % 2 == 0:
+			battle._deal_damage(u, u, u.hero.class_data.canal_swim_cost, -1, false, &"canal_chill")
 	# The anchor pays last, so a lamp or wheel at its last HP still carries you.
 	if pays_own_cost and not p.waived and other != null and other.alive and not c.fallback:
 		if md.anchor_hp_cost > 0:

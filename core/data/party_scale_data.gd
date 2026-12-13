@@ -12,6 +12,8 @@ extends Resource
 ## Bells sooner an add reaches the attention wait. Old Gloam: 0, 0, 1, 1, 2, 2.
 @export var attention_bells_sooner: PackedInt32Array = PackedInt32Array()
 ## Boss adds alive at once: base + per_player * heroes alive at fight start.
+## Extra HP percent for every add (not the boss), by party size.
+@export var add_hp_percent: PackedInt32Array = PackedInt32Array()
 @export var add_cap_base: int = 4
 @export var add_cap_per_player: int = 2
 ## Intent ids that grow into this many concentric hex rings.

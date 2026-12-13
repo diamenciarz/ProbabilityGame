@@ -315,6 +315,10 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	var u: Unit = battle._spawning._new_unit(Unit.Kind.MONSTER, Unit.Team.MONSTERS, e.id)
 	u.enemy = e
 	var hp: float = float(e.max_hp) * (1.0 + float(battle.setup.fathom * battle.rules.fathom_hp_percent) / 100.0)
+	if not e.boss:
+		var scale: PartyScaleData = party_scale()
+		if scale != null:
+			hp *= 1.0 + float(scale.at(scale.add_hp_percent, battle.party_at_start)) / 100.0
 	if e.elite:
 		hp *= battle.rules.elite_hp_base + battle.rules.elite_hp_per_player * float(battle.setup.heroes.size())
 	u.max_hp = maxi(1, roundi(hp))

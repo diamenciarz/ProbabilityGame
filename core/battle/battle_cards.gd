@@ -99,6 +99,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		h.answer_triggers += 1
 		var triggered: BattleEvent = battle._emit(battle.T.ANSWER_TRIGGERED, u.id, -1, ctx.answer_bonus, card.id)
 		triggered.hex = ctx.answer_hex
+		battle._intents.mark_answered(ctx.answer_hexes)
 	if blot != null:
 		battle._effects._remove_status(u, blot.data.id)
 	if ctx.lunge:
@@ -365,9 +366,15 @@ func _note_answer(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Arr
 	var kind: int = _first_main_kind(card)
 	if kind < 0:
 		return
-	var touched: Array[Vector2i] = _first_telegraph_hex(_answer_hexes(u, card, ctx, targets))
+	var all_hexes: Array[Vector2i] = _answer_hexes(u, card, ctx, targets)
+	var touched: Array[Vector2i] = _first_telegraph_hex(all_hexes)
 	if touched.is_empty():
 		return
+	var covered: Dictionary[Vector2i, bool] = _hostile_telegraph_hexes()
+	ctx.answer_hexes.clear()
+	for h: Vector2i in all_hexes:
+		if covered.has(h) and not ctx.answer_hexes.has(h):
+			ctx.answer_hexes.append(h)
 	ctx.answer_bonus = battle.rules.answer_main_bonus
 	ctx.answer_kind = kind
 	ctx.answer_hex = touched[0]

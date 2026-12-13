@@ -11,6 +11,7 @@ var hand: CardHand
 var tray: Array[Face] = []
 var tray_size: int = 6
 var gauge: int = 0
+var canal_swims: int = 0
 ## Running Rites, oldest first.
 var rites: Array[RiteRecord] = []
 var cooldown_percent: int = 100

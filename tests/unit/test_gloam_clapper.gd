@@ -47,19 +47,93 @@ func test_each_swing_is_monotonic_and_reverses() -> void:
 		down = next_down
 
 
-func test_strike_side_alternates_and_matches_the_rim_sign() -> void:
+func test_strike_side_follows_the_ball_across_the_pivot() -> void:
 	var previous: StringName = &""
 	for swing: int in 4:
 		var rim: float = _angle(0.0, swing)
+		var ball: Vector2 = GloamClapper.ball_offset(rim, GloamClapper.ROD_LENGTH)
 		var anim: StringName = GloamClapper.strike_anim(swing, MAX_ANGLE, RATIO)
-		if rim < 0.0:
-			assert_eq(anim, GloamClapper.STRIKE_LEFT, "negative rim")
+		assert_eq(anim, GloamClapper.strike_for_x(ball.x, 0.0), "side comes from the ball's x")
+		if ball.x > 0.0:
+			assert_lt(rim, 0.0, "a ball on the right is a negative angle")
+			assert_eq(anim, GloamClapper.STRIKE_RIGHT, "right of the pivot")
 		else:
-			assert_gt(rim, 0.0, "a ring is on a rim")
-			assert_eq(anim, GloamClapper.STRIKE_RIGHT, "positive rim")
+			assert_lt(ball.x, 0.0, "a ring is off the centre line")
+			assert_gt(rim, 0.0, "a ball on the left is a positive angle")
+			assert_eq(anim, GloamClapper.STRIKE_LEFT, "left of the pivot")
 		if swing > 0:
 			assert_ne(anim, previous, "the side changes each ring")
 		previous = anim
+
+
+func test_flash_side_for_plus_and_minus_35() -> void:
+	var angles: PackedFloat32Array = PackedFloat32Array([-35.0, 35.0])
+	for angle: float in angles:
+		var node: Node2D = Node2D.new()
+		node.rotation_degrees = angle
+		var ball: Vector2 = node.transform * Vector2(0.0, GloamClapper.ROD_LENGTH)
+		var anim: StringName = GloamClapper.strike_for_x(ball.x, node.position.x)
+		assert_eq(anim, GloamClapper.strike_for_x(GloamClapper.ball_offset(angle, GloamClapper.ROD_LENGTH).x, 0.0))
+		if angle < 0.0:
+			assert_gt(ball.x, 0.0, "−35° is screen right")
+			assert_eq(anim, GloamClapper.STRIKE_RIGHT)
+			assert_eq(GloamClapper.strike_anim(0, 35.0, 1.0), GloamClapper.STRIKE_RIGHT)
+		else:
+			assert_lt(ball.x, 0.0, "+35° is screen left")
+			assert_eq(anim, GloamClapper.STRIKE_LEFT)
+			assert_eq(GloamClapper.strike_anim(1, 35.0, 1.0), GloamClapper.STRIKE_LEFT)
+		node.free()
+
+
+func test_flipped_parent_uses_the_ball_screen_side() -> void:
+	var root: Node2D = Node2D.new()
+	root.scale = Vector2(-1.0, 1.0)
+	var view: GloamClapperView = GloamClapperView.new()
+	root.add_child(view)
+	add_child_autofree(root)
+	# Swing 0 starts at −35°, which is locally to the right. The flipped parent puts that ball on screen left.
+	view.apply_phase(_phase(0.0, 0))
+	assert_eq(view.strike_name, GloamClapper.STRIKE_LEFT, "screen x, not the angle sign")
+
+
+func test_hinge_comes_from_each_phase_and_the_canvas_stays() -> void:
+	var expected: Dictionary[StringName, Vector2] = {
+		&"muffled": Vector2(256, 160),
+		&"cracked": Vector2(256, 148),
+		&"last_peal": Vector2(256, 100),
+	}
+	for id: StringName in expected:
+		var art: Dictionary = NightArt.phase_art(id)
+		var hinge_v: Variant = art.get("clapper_hinge", null)
+		assert_true(hinge_v is Vector2, String(id))
+		var hinge: Vector2 = hinge_v
+		assert_eq(hinge, expected[id], String(id))
+		var frames: SpriteFrames = NightArt.find("frames", String(art["frames"])) as SpriteFrames
+		assert_eq(frames.get_frame_texture(&"idle", 0).get_size(), GloamClapper.BOSS_CANVAS, "%s canvas" % id)
+		assert_eq(GloamClapper.pivot_for_phase(id), hinge - GloamClapper.TEXTURE_FEET, String(id))
+	assert_eq(GloamClapper.pivot_on_sprite(), Vector2(0, -88), "hard-coded mouth")
+	assert_eq(GloamClapper.pivot_for_phase(&"no_such_phase"), GloamClapper.pivot_on_sprite(), "no art keeps the offset")
+
+
+func test_clapper_on_the_boss_tracks_the_phase_hinge() -> void:
+	var b: Battle = BF.make([BF.hero_class()])
+	var gloam: EnemyData = load("res://data/enemies/old_gloam.tres") as EnemyData
+	var u: Unit = b.spawn_monster(gloam, Vector2i(2, 0))
+	var frames: SpriteFrames = NightArt.find("frames", String(NightArt.phase_art(&"muffled")["frames"])) as SpriteFrames
+	var view: UnitView = UnitView.new()
+	add_child_autofree(view)
+	view.setup(u, frames)
+	assert_eq(view.clapper.position, GloamClapper.pivot_for_phase(&"muffled"))
+	u.phase_index = 1
+	view.sync(u)
+	assert_eq(view.clapper.position, GloamClapper.pivot_for_phase(&"cracked"))
+	u.phase_index = 2
+	view.sync(u)
+	assert_eq(view.clapper.position, GloamClapper.pivot_for_phase(&"last_peal"))
+	var shape: UnitView = UnitView.new()
+	shape.setup(u, null)
+	assert_eq(shape.clapper.position, Vector2(0, -70), "no sprite keeps the shape offset")
+	shape.free()
 
 
 func test_strike_fires_on_the_hit_tick() -> void:
@@ -70,8 +144,9 @@ func test_strike_fires_on_the_hit_tick() -> void:
 	assert_eq(hits.size(), 0, "mid-swing is not a hit")
 	view.apply_phase(_phase(0.0, 1))
 	assert_eq(hits.size(), 1, "the new swing's ring strikes at once")
-	assert_eq(hits[0], GloamClapper.STRIKE_RIGHT)
-	assert_eq(view.strike_name, GloamClapper.STRIKE_RIGHT)
+	# Swing 1 starts at +35°, so the ball is on the left of the pivot.
+	assert_eq(hits[0], GloamClapper.STRIKE_LEFT)
+	assert_eq(view.strike_name, GloamClapper.STRIKE_LEFT)
 	assert_almost_eq(view.strike_left, GloamClapper.STRIKE_SECONDS, 0.000001)
 	view.free()
 

@@ -77,7 +77,7 @@ Each rare symbol sits on one die type only and always shares its face with a com
 | Poppet | 0.40 | 33% | 0% | 0% | 33% | 17% | 17% Poppet | 17% | Guards a friend |
 | Lockpick | 1.80 | 83% | 50% | 0% | 0% | 0% | 17% Key | 17% | Breaks guards; Satchel only |
 
-The Grapnel, Fork and Poppet dice each sit in one class's dice group ([core rules section 16.2](core-rules.md#162-dice)) and can also be drawn as Satchel dice. The Lockpick is only a Satchel die. Odds for every class group are in the [class overview](../classes/overview.md#dice-group-figures).
+The Grapnel, Fork and Poppet dice each sit in one class's dice group ([core rules section 16.2](core-rules.md#162-dice)) and can also come in a bag. The Lockpick only comes in bags. Odds for every class group are in the [class overview](../classes/overview.md#dice-group-figures).
 
 ### 2.1 How a die is shown
 

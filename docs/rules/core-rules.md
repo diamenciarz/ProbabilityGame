@@ -222,7 +222,7 @@ An enemy telegraph that lands unanswered gives **Chilled** for 1 Bell to every h
 - **A badly planned hold still loses.** Held cards earn nothing while they wait; a batch with no shared target gets no Volley; and a hold that ignores the telegraphs eats full monster damage.
 - The expected-value checks in section 14 show a planned batch beating firing everything the moment it is ready by 11 to 13% in damage terms (section 14.1), and, with Dread, guards and drawbacks, winning about 98% of solo standard fights at Fathom 1 where firing on ready wins about 4% (section 14.3).
 
-**Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a Satchel die after each fight, and removing or upgrading a card at Workshops.
+**Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a bag after each fight, and removing or upgrading a card at Workshops.
 
 ### 5.5 Sockets: dice modify cards
 
@@ -521,9 +521,17 @@ Used for tuning card numbers. The intent listed is each monster's basic attack; 
 
 - At 0 HP a hero is **Downed**: cannot act, Tray emptied, bleeds out after **3 Bells**.
 - **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
-- If bleed-out ends, the hero becomes a **Lantern Ghost** for the rest of the fight: they cannot be targeted, their bags still reload at double cooldown, and they can Gift any of their faces to an ally. They return at 30% of max HP after the fight (section 16.3).
+- If bleed-out ends, the hero becomes a **Lantern Ghost**: they cannot be targeted, their Satchel bags still roll at double cooldown, and they can Gift those faces to allies.
+- **Ghost gifting:** each bag roll's faces land in the Ghost's Tray. The Ghost may Gift at most **1 face from each roll to any one ally**, so to use a whole roll it must spread the faces across different allies.
+- **Holding a roll:** the Ghost holds one bag roll at a time, and held faces do not expire. That bag's cooldown (double, as above) starts only once every face of the current roll has been gifted or dropped; **Drop all** clears the rest of the roll in one action. The game never pauses for the Ghost.
+- The tension is intended: gifting quickly brings the next roll sooner, while holding faces for the right moment means fewer rolls in total.
+- **Ally view:** a Ghost sees a simple strip per ally (HP, which dice groups are ready, a short need hint) and can open any ally's full detail (Tray faces, hand cards, exact cooldowns), so it can choose whom to Gift to without voice chat. Layout in the [art and audio guide](../art-audio-guide.md#135-fight-hud).
+- **Rekindling:** a Lantern Ghost rekindles at the start of the next wave's breather (the 1-Bell pause before a new wave, such as the next tide of a campaign fight) and returns at **50% of max HP**, rounded down. Cooldowns stay as they were; nothing is made ready.
+- A hero who becomes a Ghost during the final wave of a fight (including a fight that has only one wave) stays a Ghost until the fight ends and returns at 30% of max HP after the fight (section 16.3).
+- **Long Night:** each wave is its own fight, so a Ghost returns at 30% of max HP when that wave's fight ends. A Rest restores it to full HP.
+- Aim: no player is out of play for more than about 30 s.
 - **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, every dice group, hand slot and the Move are ready at once, and adjacent units are pushed 1.
-- The fight is lost when every hero is Downed or a Ghost. Every building still standing falls, and the party may retry the fight. Buildings still standing when the fight is won are saved. A timeout leaves them standing and saves none.
+- The fight is lost when every hero is Downed or a Ghost at the same time. Every building still standing falls, and the party may retry the fight. Buildings still standing when the fight is won are saved. A timeout leaves them standing and saves none.
 
 ## 11. Player-count scaling
 
@@ -538,6 +546,8 @@ Each fight has a **Threat budget** spent on monsters (reference threat values in
 | Active Wellsprings | 2 | 2 | 3 | 3 | 4 | 4 |
 | Arena (walkable hexes) | 70 | 70 | 95 | 95 | 120 | 120 |
 | Solo extras | HP × 1.25, Last Breath | | | | | |
+
+Solo at Fathom 0 has two levers of its own, both off: `solo_f0_hp_percent` replaces the × 1.25 hero HP when set (−1 keeps × 1.25), and `solo_f0_last_breath` set to false takes Last Breath away. Neither applies at Fathom 1 or above, or to a party.
 
 Per-hero threat stays at 1.0 at every party size. Parties still gain Duets, layered statuses from several classes and Turnabouts, and elites and larger arenas are added on top, which keeps a 4-player fight at 70 to 95 s. When the board is at its monster cap, extra threat waits and surfaces as monsters die. Encounter rule: no single hero should face more than 3 live intents at once at Fathom 0.
 
@@ -559,7 +569,7 @@ Chosen by the party before each fight. The game suggests a Fathom from the party
 - **Spring Tide:** one extra Wellspring.
 - **Hungry Tide:** monsters that took no damage since the last Bell heal 2.
 - **Sticky Blanks:** a waiting Blank rerolls 1 s later.
-- **Sealed Graves:** no Revive; Downed heroes become Lantern Ghosts at once.
+- **Sealed Graves:** no Revive; Downed heroes become Lantern Ghosts at once. Ghosts still rekindle at the next wave's breather.
 
 ### 12.3 Easings (party, gentler; each −20% rewards)
 
@@ -823,7 +833,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Deck size limits | min 8, max 20 (keepsakes not counted) |
 | In-fight deck choices | none |
 | Target plays per second (keep-1 play) | 0.8 to 0.9 |
-| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 dice rewards (a Satchel die to swap into the Satchel group, or a face etching on a Satchel die), or 1 of 2 relics, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
+| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 dice rewards (a new bag for the Satchel, or a face etching on a die in one of the hero's bags), or 1 of 2 relics, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
 | Relics | passive rules that last the night; at most 3 per hero; reset with the deck each night |
 | Draft offer | 3 cards of random categories, never a duplicate of a keepsake |
 | Workshop | after fights 2 and 4 of each night (every 3rd wave in endless): remove 1 card **or** upgrade 1 card |
@@ -934,7 +944,8 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Turnabout | a `force x2` face per hero, max 2 per hero per Bell |
 | Downed bleed-out | 3 Bells |
 | Revive | 2.0 s channel; returns at 6 HP |
-| Lantern Ghost | Satchel at 2× cooldown; can Gift faces |
+| Lantern Ghost | Satchel bags at 2× cooldown, starting once the held roll is all gifted or dropped; held faces do not expire; can Gift faces, at most 1 face per roll to any one ally; sees a compact strip per ally (HP, dice groups ready or not, a need hint), with full detail (Tray faces, hand cards, exact cooldowns) on hover or click-to-pin |
+| Ghost rekindle | at the start of the next wave's breather, 50% max HP (rounded down), cooldowns as they were; a Ghost from the final wave returns at 30% after the fight |
 | Last Breath (solo) | once per fight; 8 HP, every dice group, hand slot and the Move ready, push adj 1 |
 | Building hex HP | 12, not scaled by player count or Fathom |
 | Building damage | the intent's damage plus Enrage; no Ward and no status |
@@ -970,6 +981,7 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Regular monster HP | not scaled by player count |
 | Wellsprings | 2 (1–2 players), 3 (3–4), 4 (5–6) |
 | Solo hero HP | × 1.25 |
+| Solo, Fathom 0 only | hero HP × `solo_f0_hp_percent` / 100 instead of × 1.25 (default −1 keeps × 1.25); Last Breath only while `solo_f0_last_breath` is true (default true) |
 | Fathom F (0–8) | threat × (1 + 0.10F), monster HP × (1 + 0.10F), rewards × (1 + 0.15F) |
 | Fathom damage step | +1 damage on every monster intent at F = 2, 4, 6, 8 |
 | Leviathan Surge | from Fathom 1, every 6 Bells: Slow Dread 7-hex flower on each hero not already targeted by Dread, 8 damage (+ Fathom damage step) |
@@ -977,7 +989,7 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Omen: Spring Tide | +1 Wellspring; rewards +20% |
 | Omen: Hungry Tide | undamaged monsters heal 2 per Bell; rewards +20% |
 | Omen: Sticky Blanks | waiting Blanks reroll 1 s later; rewards +20% |
-| Omen: Sealed Graves | no Revive; rewards +20% |
+| Omen: Sealed Graves | no Revive (Ghosts still rekindle); rewards +20% |
 | Easing: Gentle Fire | friendly damage × 0.5, no harmful ally statuses; rewards −20% |
 | Easing: Steady Clock | game speed × 0.8; rewards −20% |
 | Easing: Long Tray | face lifetime 12.0 s; rewards −20% |

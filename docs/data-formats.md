@@ -49,7 +49,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 - **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Duet and Turnabout numbers, `building_hp` (12, the HP of each building hex).
 - **Dread** (core rules 6.4, 12.1): `stagger_seconds` (2.0), `brace_ward` (4), `brace_damage_percent` (50) and `dread_grips` (true: any card played inside a Dread intent grips the hero, whose Move must then end inside it); the Leviathan Surge: `surge_intent` (Slow Dread 7-hex flower, 8 damage), `surge_every_bells` (6) and `surge_from_fathom` (1).
 - **Butter** (core rules 8.1): `butter_bells` (3), `butter_max_hexes` (8 per hero; laying more melts the oldest), `skid_max_hexes` (5) and `skid_collision_damage` (2).
-- **Downed**: bleed-out Bells, revive time and HP, Ghost Satchel cooldown, Last Breath.
+- **Downed** (core rules 10): `bleed_out_bells` (3), `revive_seconds` (2.0), `revive_hp` (6), `ghost_satchel_cooldown_percent` (200), `ghost_gifts_per_ally_per_roll` (1, the most faces from one bag roll a Lantern Ghost may Gift to any one ally), `ghost_rekindle_hp_fraction` (0.5, the share of max HP a Lantern Ghost returns with when it rekindles at a wave's breather; after the fight a Ghost has 0 HP and gets the usual `fight_heal_percent` heal), `last_breath_hp` (8) and `last_breath_push` (1).
 - **Elements**: `elements` and `extra_statuses` (statuses not owned by an element).
 - **Loud Bell** (Early Bell): `loud_bell_summon_damage` (2), added to every summon intent that resolves on a Loud Bell; statuses that grow at the Bell grow twice on it.
 - **Scaling**: threat budget (`base_threat` × (`threat_base` + `threat_per_player` × N)), monster cap (`monster_cap_base` + `monster_cap_per_player` × N), elite HP (`elite_hp_base`, `elite_hp_per_player`), `wellsprings_by_players`, solo HP and Last Breath, start threat and Surfacing timing.
@@ -100,7 +100,7 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 | `material` | `StringName` | Body material for art and sound (`iron`, `brass`, `copper`, `bone`, `moonstone`, `coin`). |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `force_range()` returns the lowest and highest `force` count among the die's faces that carry Force; Flip turns a face with n Force into one with (lowest + highest − n) Force (core rules 5.7). `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). The value budget is computed from `faces`, not stored ([dice](rules/dice.md#31-value-budget)).
+`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). The value budget is computed from `faces`, not stored ([dice](rules/dice.md#31-value-budget)).
 
 Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`, `clockwork`, and the rare dice `grapnel`, `fork`, `poppet` and `lockpick`; their faces are in [dice section 3](rules/dice.md#3-tuned-dice). `plain` (`data/dice/plain.tres`: `force x1` three times, `force x2` twice, `force x3` once) is the balance baseline and is not in any class loadout.
 
@@ -312,7 +312,7 @@ A live projectile in the battle state holds: its `ProjectileData`, owner (a mons
 
 ## Between-fight decks
 
-`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and Satchel die swaps go through it. A campaign etching replaces one face on a Satchel die in this copy.
+`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and new bags go through it. A campaign etching replaces one face of a die in one of the hero's bags in this copy.
 
 ## Campaign nights
 
@@ -325,9 +325,9 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 | `TideListData` | `tide_list_data.gd` | The night's tides, plus `fallback_from` / `fallback_to` enemy ids. |
 | `TideData` | `tide_data.gd` | One wave of a node, at 1 player: `enemy_ids`, `counts`, `threat`, `max_bells`, `lesson`. `max_bells` is bells from the Bell that wave surfaces before the next wave is due; 0 means no cap. The node's tides become one fight: the first tide is the opening mix, and each later tide is a `WaveData` on `EncounterData.next_waves`. |
 | `RewardPoolData` | `reward_pool_data.gd` | `bands`, `relics`, `etchings`. |
-| `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards, Satchel dice, etchings and relics are offered, and how many of each. |
+| `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards, bags, etchings and relics are offered, and how many of each. |
 | `RelicData` | `relic_data.gd` | `effect` (`volley_window_seconds`, `answer_ward_face`, `turnabout_faces`, `first_blank_force`, `bump_bonus`, `duet_bonus`), `amount` or `seconds`, `party_only`. The fight copies the run's relics onto its hero. `volley_window_seconds` replaces the Volley window. The other hooks apply to that hero (`RelicEffects`; Ward faces and Turnabout Stars through the effect handlers). |
-| `EtchingData` | `etching_data.gd` | `remove_faces`, `add_face`, `allowed_dice` (empty means any Satchel die). |
+| `EtchingData` | `etching_data.gd` | `remove_faces`, `add_face`, `allowed_dice` (empty means any die in a bag). |
 | `StorySequenceData` | `story_sequence_data.gd` | Intro, approach or outro. `panels` are `StoryPanelData` (`picture`, `caption`). |
 
 `tallow_reach.tres` is the Night 1 map. `night1_tides.tres` is the tide list. `night1_rewards.tres` is the reward pool. `night1.tres` ties them to `night1_intro.tres`, `night1_approach.tres` and `night1_outro.tres`.

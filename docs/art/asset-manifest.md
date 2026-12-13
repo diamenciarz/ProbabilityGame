@@ -639,6 +639,20 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/telegraphs/paths/canal_splash.svg` | SVG | 160 × 160 | centre | The path ends in the canal: the unit climbs out (3 damage) |
 | `res://assets/ui/telegraphs/paths/canal_drowned.svg` | SVG | 160 × 160 | centre | The path ends in the canal and the unit drowns (max HP 6 or less, not Canal-born) |
 | `res://assets/ui/theme/path_overlay_theme.tres` | Theme | - | - | Path overlay colours and textures under the theme type `PathOverlay` (see the art guide, Push and skid paths) |
+| `res://assets/sprites/enemies/old_gloam/clapper.png` | PNG | 192 × 160 | hinge (96, 16) | The bell heart's clapper, rotated about the hinge by the Gloam Bell's swing; hangs straight down at 0° |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l.tres` | SpriteFrames, `default`, 3 frames at 25 fps, once | 192 × 160 | hinge (96, 16) | Strike flash as the clapper hits the left rim (+35°); drawn unrotated, on the hinge |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_0.png` | PNG, strike frame 0 | 192 × 160 | hinge (96, 16) | Frame 0 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_1.png` | PNG, strike frame 1 | 192 × 160 | hinge (96, 16) | Frame 1 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_l_2.png` | PNG, strike frame 2 | 192 × 160 | hinge (96, 16) | Frame 2 of the left rim (+35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r.tres` | SpriteFrames, `default`, 3 frames at 25 fps, once | 192 × 160 | hinge (96, 16) | Strike flash as the clapper hits the right rim (−35°); drawn unrotated, on the hinge |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_0.png` | PNG, strike frame 0 | 192 × 160 | hinge (96, 16) | Frame 0 of the right rim (−35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_1.png` | PNG, strike frame 1 | 192 × 160 | hinge (96, 16) | Frame 1 of the right rim (−35°) strike flash |
+| `res://assets/sprites/enemies/old_gloam/clapper_strike_r_2.png` | PNG, strike frame 2 | 192 × 160 | hinge (96, 16) | Frame 2 of the right rim (−35°) strike flash |
+| `res://assets/ui/hud/gloam_clapper_icon.svg` | SVG | 48 × 48 | hinge (24, 13) | Off-screen Gloam Bell icon beside the Bell bar: the bell outline |
+| `res://assets/ui/hud/gloam_clapper_icon_clapper.svg` | SVG | 48 × 48 | hinge (24, 13) | Off-screen Gloam Bell icon: the clapper, rotated like the heart's |
+| `res://assets/sfx/bosses/old_gloam_clapper_strike.wav` | WAV, 1.60 s | - | - | Each Gloam toll (the clapper hits the rim); the attack is at sample 0 |
+| `res://assets/sfx/bosses/old_gloam_clapper_strike_l.wav` | WAV, 1.60 s | - | - | The clapper hits the left rim; the attack is at sample 0 |
+| `res://assets/sfx/bosses/old_gloam_clapper_strike_r.wav` | WAV, 1.60 s | - | - | The clapper hits the right rim; the attack is at sample 0 |
 | `res://assets/story/night1/panel_01.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 1: Lockhaven at dusk from the bell tower, gas lamps coming on along the canals |
 | `res://assets/story/night1/panel_02.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 2: the great Bell in its tower, its keeper winding the clockwork |
 | `res://assets/story/night1/panel_03.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro 3: night on a quay, the canal bulging, Spawnlings crawling up the steps |
@@ -853,6 +867,17 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 
 **Music.** `NightMusic` (`ui/audio/night_music.gd`) plays the four stems together on the Music bus (its own volume in Settings, Audio). They are 96 BPM, so one Bell (5 s) is 8 beats, 2 bars of 4/4, and the loop is 20 Bells (100 s); `NightMusic.BELL_SECONDS` and `BPM` hold the timing. Ambience and night play all night; the boss layer fades in while Old Gloam is up and the peal layer in its Last Peal phase. A phase break plays the phase's sting, cuts to the ambience, and brings the layers back on the first Bell downbeat at least one Bell later. GameFeel's layer-5 ducking (a Dread declare ducks music 6 dB for 500 ms, warnings 4 dB, your own sounds 2 dB) is applied on top.
 
+
+## The Gloam Bell
+
+Old Gloam's bell heart shows the Gloam Bell (art guide section 16.2). The `old_gloam` entry in `data/art/night1_art.tres` names every file: `clapper`, `clapper_strike_l`, `clapper_strike_r`, `clapper_strike_sfx` (with `_l` and `_r`), `gloam_icon` and `gloam_icon_clapper`, plus `clapper_pivot` (96, 16), `clapper_rim_degrees` (35) and `gloam_icon_pivot` (24, 13). Each phase entry carries `clapper_hinge`, the hinge pixel on that phase's 512 × 592 frames: (256, 160) Muffled, (256, 148) Cracked, (256, 100) Last Peal. `NightArt.find_in(entry, key)` loads a file and follows `NightArt.FALLBACKS`: a missing left or right strike sound falls back to `clapper_strike_sfx`, then to `bosses/old_gloam_clapper_snap`. A missing image gives null and that piece is not drawn.
+
+| Piece | How to place it |
+|---|---|
+| Clapper | `Sprite2D` child of the boss sprite, `centered = false`, `offset = -clapper_pivot`, `position = clapper_hinge - Vector2(256, 296) + offset` in the boss sprite's own pixels (it is centred, `offset` (0, −84)), so it inherits the boss's 0.5 scale. Rotation 0° hangs straight down. Godot turns clockwise for positive angles, so +35° puts the ball on the left rim and −35° on the right. Hide it during `down`; those frames have a clapper drawn in. |
+| Strike flash | `AnimatedSprite2D` placed exactly like the clapper but never rotated; play `clapper_strike_l` on a left-rim hit and `clapper_strike_r` on a right-rim hit (about 120 ms), then hide it. |
+| HUD icon | Both SVGs at the same position, 48 × 48; rotate `gloam_clapper_icon_clapper` about `gloam_icon_pivot` with the same angle as the heart's clapper. Shown only while Old Gloam is off your screen. |
+| Sound | Play `clapper_strike_sfx_l` or `_r` on each hit, starting on the frame the clapper reaches the rim. |
 
 ## Story panels and class poses
 

@@ -149,7 +149,7 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 	lines.append(_row([
 		"hero", u.id, _rid(h.class_data), h.player_id, h.gauge, h.tray_size, h.cooldown_percent,
 		_yn(h.blanks_are_cracks), _yn(h.downed), _yn(h.ghost), h.bleed_bells,
-		_yn(h.last_breath), h.turnabout_this_bell, h.backlash_bell, h.backlash_hp, h.held_by, h.channel_target, h.channel_end,
+		_yn(h.last_breath), h.turnabout_this_bell, h.cracks_spared, h.backlash_bell, h.backlash_hp, h.held_by, h.channel_target, h.channel_end,
 		h.volley_start, _ints_join(h.volley_units), h.volley_count,
 		h.damage_dealt, h.support_damage, h.damage_taken, h.healing_done,
 		h.cards_played, h.answers, h.volleys, h.moves, h.spoiled, h.jams,

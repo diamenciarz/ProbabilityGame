@@ -55,6 +55,7 @@ static func _shared() -> Array[EffectHandler]:
 	out.append(AdjacentMonstersStatusEffect.new())
 	out.append(TerrainEffect.new())
 	out.append(AddStarsEffect.new())
+	out.append(AddWardFaceEffect.new())
 	out.append(HastenEffect.new())
 	out.append(RerollFaceEffect.new())
 	out.append(FlipFaceEffect.new())

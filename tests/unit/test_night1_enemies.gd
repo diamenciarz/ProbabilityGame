@@ -438,7 +438,7 @@ func test_every_add_flees_when_old_gloam_dies() -> void:
 	assert_eq(fight.outcome, "win", "the room clears when every add has fled")
 
 
-func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
+func test_canal_bound_push_stops_at_the_edge_and_deals_no_bump() -> void:
 	var a: ArenaData = BF.arena()
 	a.canal = [Vector2i(0, 0), Vector2i(1, 0)]
 	var push1: CardData = BF.card(&"push1", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PUSH, 1)])
@@ -446,6 +446,7 @@ func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
 	var b: Battle = BF.make([BF.hero_class([push1, push3])], 1, a)
 	var hero: Unit = b.heroes()[0]
 	b.board.place(hero, Vector2i(-1, 0))
+	var bystander: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var bound: EnemyData = BF.enemy(30)
 	bound.canal_born = true
 	bound.canal_bound = true
@@ -453,7 +454,9 @@ func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, hero.id, &"push1", edge.id))
 	assert_eq(edge.hex, Vector2i(1, 0), "the push stops on the last canal hex")
-	assert_eq(edge.hp, 30 - b.rules.bump_damage_per_hex, "a blocked push deals 1 Bump damage")
+	assert_eq(edge.hp, 30, "an edge stop deals no Bump")
+	assert_eq(bystander.hp, 30, "a unit past the tether is not hit")
+	assert_eq(BF.events_of(b, T.BUMPED).size(), 0)
 	var along: Battle = BF.make([BF.hero_class([push3])], 1, a)
 	var hero2: Unit = along.heroes()[0]
 	along.board.place(hero2, Vector2i(-1, 0))
@@ -464,7 +467,8 @@ func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
 	BF.advance_to(along, 1)
 	BF.act(along, BattleCommand.play(0, hero2.id, &"push3", swimmer.id))
 	assert_eq(swimmer.hex, Vector2i(1, 0), "it still slides along the canal")
-	assert_eq(swimmer.hp, 30 - 2 * along.rules.bump_damage_per_hex, "Bump is 1 per hex of push still unused")
+	assert_eq(swimmer.hp, 30, "the unused hexes of the push deal no Bump")
+	assert_eq(BF.events_of(along, T.BUMPED).size(), 0)
 	var loose: Battle = BF.make([BF.hero_class([push1])], 1, a)
 	var hero3: Unit = loose.heroes()[0]
 	loose.board.place(hero3, Vector2i(-1, 0))
@@ -475,6 +479,83 @@ func test_canal_bound_push_stops_at_the_edge_and_bumps() -> void:
 	BF.act(loose, BattleCommand.play(0, hero3.id, &"push1", bloat.id))
 	assert_eq(bloat.hex, Vector2i(2, 0), "a Canal-born unit that is not canal-bound can leave the water")
 	assert_eq(bloat.hp, before, "leaving the canal is not a Bump")
+
+
+func test_canal_bound_pull_and_knockback_stay_in_the_water() -> void:
+	var a: ArenaData = BF.arena()
+	a.canal = [Vector2i(0, 0), Vector2i(1, 0)]
+	var pull3: CardData = BF.card(&"pull3", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PULL, 3)])
+	var pulled: Battle = BF.make([BF.hero_class([pull3])], 1, a)
+	var hero: Unit = pulled.heroes()[0]
+	pulled.board.place(hero, Vector2i(3, 0))
+	var deep: EnemyData = BF.enemy(30, null, 0, true)
+	deep.canal_bound = true
+	var swimmer: Unit = pulled.spawn_monster(deep, Vector2i(0, 0))
+	BF.advance_to(pulled, 1)
+	BF.act(pulled, BattleCommand.play(0, hero.id, &"pull3", swimmer.id))
+	assert_eq(swimmer.hex, Vector2i(1, 0), "the pull stops on the last canal hex")
+	assert_eq(swimmer.hp, 30, "a tethered pull deals no damage")
+	assert_eq(hero.hp, hero.max_hp)
+	var knock: Battle = BF.make([BF.hero_class()], 1, a)
+	knock.board.place(knock.heroes()[0], Vector2i(-2, 0))
+	var intent: IntentData = BF.intent([Vector2i(1, 0)], 0)
+	intent.push = 2
+	var pusher: Unit = knock.spawn_monster(BF.enemy(10, intent, 0, true), Vector2i(0, 0))
+	var bound: EnemyData = BF.enemy(30, null, 0, true)
+	bound.canal_bound = true
+	var boss: Unit = knock.spawn_monster(bound, Vector2i(1, 0))
+	var land: Unit = knock.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	BF.advance_to(knock, 1)
+	knock._declare(pusher, intent, 0, [] as Array[Vector2i], false)
+	BF.advance_to(knock, 121)
+	assert_eq(boss.hex, Vector2i(1, 0), "a knockback stops on the last canal hex")
+	assert_eq(boss.hp, 30, "the knockback deals no Bump")
+	assert_eq(land.hp, 30, "the unit on the street is not hit")
+	assert_true(knock.board.is_water(boss.hex))
+
+
+func test_push_off_the_map_deals_no_bump() -> void:
+	var push1: CardData = BF.card(&"push1", CardData.Group.ARTS, 3.0, CardData.Target.UNIT, 4, [BF.effect(EffectData.Kind.PUSH, 1)])
+	var b: Battle = BF.make([BF.hero_class([push1])], 1, BF.arena(2))
+	var hero: Unit = b.heroes()[0]
+	b.board.place(hero, Vector2i(0, 0))
+	var rim: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	BF.advance_to(b, 1)
+	BF.act(b, BattleCommand.play(0, hero.id, &"push1", rim.id))
+	assert_eq(rim.hex, Vector2i(2, 0), "the push stops on the last arena hex")
+	assert_eq(rim.hp, 30, "the arena edge deals no Bump")
+	assert_eq(hero.hp, hero.max_hp)
+	assert_eq(BF.events_of(b, T.BUMPED).size(), 0)
+
+
+func test_old_gloam_steps_only_on_water() -> void:
+	var s: BattleSetup = BF.setup([BF.hero_class()])
+	s.encounter = load("res://data/encounters/old_gloam.tres") as EncounterData
+	var b: Battle = Battle.new(s)
+	var boss: Unit = b.monsters()[0]
+	var reach: Dictionary[Vector2i, int] = b.board.reachable(boss, boss.move, true)
+	for h: Vector2i in reach:
+		assert_true(b.board.is_water(h), "%s is water" % h)
+
+
+func test_flood_drying_reels_a_canal_bound_unit_back() -> void:
+	var a: ArenaData = BF.arena()
+	a.canal = [Vector2i(0, 0)]
+	var b: Battle = BF.make([BF.hero_class()], 1, a)
+	b.board.place(b.heroes()[0], Vector2i(-2, 0))
+	var data: EnemyData = BF.enemy(30, null, 0, true)
+	data.canal_bound = true
+	var u: Unit = b.spawn_monster(data, Vector2i(0, 0))
+	var street: Vector2i = Vector2i(1, 0)
+	b.board.set_cell(street, Board.Cell.CANAL)
+	b.board.flood[street] = 1
+	b.board.place(u, street)
+	assert_true(b.board.is_water(u.hex))
+	BF.advance_to(b, 121)
+	assert_eq(b.board.cell(street), Board.Cell.STREET, "the flood dries")
+	assert_ne(u.hex, street)
+	assert_true(b.board.is_water(u.hex), "the tether puts it back on water")
+	assert_eq(u.hp, 30, "reeling deals no Bump")
 
 
 ## Brinebloats spend Old Gloam's add budget: the 1-player count (2) repeated

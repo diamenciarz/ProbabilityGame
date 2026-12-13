@@ -52,10 +52,10 @@ flowchart LR
 | **Campaign** | Pick a save slot (3), then a night on the city map. Night 1 (the Tallow Reach) goes to the lobby and class select, then the parallel Class Trials for anyone who has not finished their class's trial, then a skippable story intro, then the district map. Each map node is one fight of that node's tides. The deck view names the node and lists every tide's lesson unless hints are Off. A reward follows each cleared fight, and the Chandlery workshop is the stop after fight 2. The outro follows the boss. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
 | **Trials** | Each unlocked class's solo Class Trial (Basics, three class scenarios, the Proving) with its medals and mastery badge; finished trials can be replayed ([onboarding](../campaign/onboarding.md#4-trial-structure)). |
 | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. |
-| **Host** | Choose Campaign or Endless, then open a lobby. Shows this machine's IP and port to share. |
-| **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. Shows why a join failed (host full, version mismatch, timed out). |
+| **Host** | Opens a lobby on this machine and shows its IP and port. The lobby lists players, class and ready. Start loads a local fight. |
+| **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. A refused connection or a timeout explains why and returns to Play. |
 
-Solo play is a host with no clients and goes straight to the lobby.
+Standard fight, Campaign and Endless stay offline. Campaign still opens the local lobby.
 
 ## Lobby
 

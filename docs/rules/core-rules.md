@@ -375,6 +375,7 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 - **Ally view:** a Ghost sees a simple strip per ally (HP, which dice groups are ready, a short need hint) and can open any ally's full detail (Tray faces, hand cards, exact cooldowns), so it can choose whom to Gift to without voice chat. Layout in the [art and audio guide](../art-audio-guide.md#135-fight-hud).
 - **Rekindling:** a Lantern Ghost rekindles at the start of the next wave's breather (the 1-Bell pause before a new wave, such as the next tide of a campaign fight) and returns at **50% of max HP**, rounded down. Cooldowns stay as they were; nothing is made ready.
 - A hero who becomes a Ghost during the final wave of a fight (including a fight that has only one wave) stays a Ghost until the fight ends and returns at 50% HP after the fight.
+- **Long Night:** each wave is its own fight, so a Ghost returns at 50% HP when that wave's fight ends. A Rest restores it to full HP.
 - Aim: no player is out of play for more than about 30 s.
 - **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, every dice group, hand slot and the Move are ready at once, and adjacent units are pushed 1.
 - The fight is lost when every hero is Downed or a Ghost at the same time. Every building still standing falls, and the party may retry the fight. Buildings still standing when the fight is won are saved. A timeout leaves them standing and saves none.
@@ -776,7 +777,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Turnabout | +1 Star per hero, max 2 per hero per Bell |
 | Downed bleed-out | 3 Bells |
 | Revive | 2.0 s channel; returns at 6 HP |
-| Lantern Ghost | Satchel at 2× cooldown, starting once the held roll is all gifted or dropped; held faces do not expire; can Gift faces, at most 1 face per roll to any one ally; sees every ally's Tray, hand, cooldowns and HP |
+| Lantern Ghost | Satchel at 2× cooldown, starting once the held roll is all gifted or dropped; held faces do not expire; can Gift faces, at most 1 face per roll to any one ally; sees a compact strip per ally (HP, dice groups ready or not, a need hint), with full detail (Tray faces, hand cards, exact cooldowns) on hover or click-to-pin |
 | Ghost rekindle | at the start of the next wave's breather, 50% max HP (rounded down), cooldowns as they were; a Ghost from the final wave returns at 50% after the fight |
 | Last Breath (solo) | once per fight; 8 HP, every dice group, hand slot and the Move ready, push adj 1 |
 | Building hex HP | 12, not scaled by player count or Fathom |

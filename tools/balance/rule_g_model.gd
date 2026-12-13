@@ -158,8 +158,7 @@ func socket_specs(card: Object) -> Dictionary:
 	for s: Object in prop(card, "sockets", []):
 		var k: String = kind_name(s)
 		if k in REMOVED_KINDS:
-			var el: String = String(prop(s, "element", &""))
-			skipped.append({"socket": k.capitalize() + ((":" + el) if el != "" else ""),
+			skipped.append({"socket": k.capitalize(),
 				"reason": "socket kind removed from the dice rules"})
 			continue
 		match k:
@@ -258,7 +257,7 @@ func _symbol_spec(s: Object, symbol: String) -> Dictionary:
 				sp["spring_seconds"] = float(prop(s, "spring_seconds", float(model.get("socket_spring_default", 2.0))))
 	_add_bonuses(s, sp)
 	var fx: Dictionary = _effects_spec(s)
-	sp["flat"] = fx["flat"]
+	_merge_flat(sp, fx["flat"], bool(prop(s, "effects_per_count", false)))
 	for k: String in fx["self_keys"]:
 		(sp["self_keys"] as Array).append(k)
 	(sp["manual"] as Array).append_array(fx["manual"])
@@ -285,7 +284,7 @@ func _legacy_pips_spec(s: Object) -> Dictionary:
 		pf["damage"] = int(pf.get("damage", 0)) + dpf
 	_add_bonuses(s, sp)
 	var fx: Dictionary = _effects_spec(s)
-	sp["flat"] = fx["flat"]
+	_merge_flat(sp, fx["flat"], bool(prop(s, "effects_per_count", false)))
 	sp["self_keys"] = fx["self_keys"]
 	(sp["manual"] as Array).append_array(fx["manual"])
 	return sp
@@ -301,16 +300,39 @@ func _add_bonuses(s: Object, sp: Dictionary) -> void:
 	if int(prop(s, "bonus_summon_hp", 0)) > 0:
 		pc["summon_hp"] = int(prop(s, "bonus_summon_hp", 0))
 		(sp["self_keys"] as Array).append("summon_hp")
+	var area: int = int(prop(s, "bonus_area", 0))
+	if area > 0:
+		pc["area_hex"] = area
+	var bells: int = int(prop(s, "bonus_bells", 0))
+	if bells > 0:
+		pc["bell"] = bells
+	var bumps: int = int(prop(s, "bonus_bump_stacks", 0))
+	if bumps > 0:
+		pc["bump_stack"] = bumps
+	var shared: int = int(prop(s, "bonus_shared_damage", 0))
+	if shared > 0:
+		pc["shared_damage"] = shared
+	var flat: Dictionary = sp["flat"]
+	var rot: int = int(prop(s, "rotation_up_to", 0))
+	if rot > 0:
+		flat["rotation_step"] = float(rot)
+	var tosses: int = int(prop(s, "bonus_tosses", 0))
+	if tosses > 0:
+		flat["extra_toss"] = float(tosses)
+	if bool(prop(s, "spare_allies", false)):
+		flat["ally_spared"] = float(model.get("allies_in_area", 1))
+	if prop(s, "rite_status_override", null) != null:
+		flat["rite_upgrade"] = 1.0
 	var manual: Array = sp["manual"]
-	for f: String in ["bonus_area", "bonus_bells", "bonus_tosses", "bonus_bump_stacks", "rotation_up_to"]:
-		if int(prop(s, f, 0)) > 0:
-			manual.append("%s %d" % [f, int(prop(s, f, 0))])
 	if bool(prop(s, "waives_move_cost", false)):
 		manual.append("waives_move_cost")
-	if prop(s, "rite_status_override", null) != null:
-		manual.append("rite_status_override")
-	if bool(prop(s, "apply_element", false)) or bool(prop(s, "apply_face_element", false)):
-		manual.append("applies the card's element")
+
+
+## Adds a socket's effect values to its spec; `per_count` makes them scale with the face's count.
+func _merge_flat(sp: Dictionary, flat: Dictionary, per_count: bool) -> void:
+	var dst: Dictionary = sp["per_count"] if per_count else sp["flat"]
+	for k: String in flat:
+		dst[k] = float(dst.get(k, 0.0)) + float(flat[k])
 
 
 ## Socket effects, valued once per fill.
@@ -338,11 +360,13 @@ func _effects_spec(s: Object) -> Dictionary:
 				amount = maxi(amount, 1)
 			"GAUGE_ADD":
 				key = "gauge"
+			"RIND":
+				key = "rind"
 		if key == "" or amount == 0:
 			manual.append("effect %s" % (k if k != "" else "unknown"))
 			continue
 		flat[key] = float(flat.get(key, 0.0)) + amount
-		if bool(prop(e, "on_self", false)) or key in ["heal", "ward", "gauge"]:
+		if bool(prop(e, "on_self", false)) or key in ["heal", "ward", "gauge", "rind"]:
 			if not key in self_keys:
 				self_keys.append(key)
 	return {"flat": flat, "self_keys": self_keys, "manual": manual}

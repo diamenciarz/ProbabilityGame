@@ -357,7 +357,6 @@ func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 	v.summon = s
 	v.owner_id = u.id
 	v.summon_card = card.id
-	v.summon_element = ctx.socket_element
 	v.max_hp = s.max_hp + ctx.summon_hp_bonus
 	v.hp = v.max_hp
 	v.move = s.move

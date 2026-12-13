@@ -74,20 +74,6 @@ func test_needs_socket_blocks_the_card_when_empty() -> void:
 	assert_true(b.can_play(u, card))
 
 
-func test_socket_element_applies_with_any_face() -> void:
-	var s: SocketData = SocketData.new()
-	s.kind = SocketData.Kind.ANY
-	s.apply_element = true
-	s.element = &"rust"
-	var card: CardData = BF.card(&"flick", CardData.Group.ARTS, 2.5, CardData.Target.UNIT, 3, [BF.effect(K.DAMAGE, 2)], [s])
-	var b: Battle = _battle([card])
-	var u: Unit = b.heroes()[0]
-	BF.face(b, u, "ward_1")
-	BF.advance_to(b, 1)
-	BF.act(b, BattleCommand.play(0, u.id, &"flick", b.monsters()[0].id))
-	assert_true(b.monsters()[0].has_status(&"corroded"))
-
-
 func test_shovel_from_data_pushes_and_takes_steam() -> void:
 	var shovel: CardData = load("res://data/cards/shovel.tres") as CardData
 	var b: Battle = BF.make([BF.hero_class([shovel])])
@@ -339,6 +325,7 @@ func test_amend_the_clause_turns_the_intent_onto_a_monster() -> void:
 	var other: Unit = b.spawn_monster(BF.enemy(30), Vector2i(0, 1))
 	var u: Unit = b.heroes()[0]
 	BF.advance_to(b, 10)
+	BF.face(b, u, "force_2")
 	BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
 	BF.advance_to(b, b.bell_ticks + 1)
 	assert_eq(u.hp, u.max_hp)
@@ -351,20 +338,20 @@ func test_amend_the_clause_turns_the_intent_onto_a_monster() -> void:
 	assert_gte(bright, 1, "a force x2 face for hitting a monster")
 
 
-func test_amend_the_clause_turns_120_degrees_only_with_a_socket() -> void:
+func test_amend_the_clause_turns_120_degrees_only_with_a_force_2_face() -> void:
 	var amend: CardData = load("res://data/cards/amend_the_clause.tres") as CardData
-	for with_ink: bool in [false, true]:
+	for with_face: bool in [false, true]:
 		var b: Battle = BF.make([BF.hero_class([amend])])
 		var lamprey: Unit = b.spawn_monster(BF.enemy(30, BF.intent([Vector2i(1, 0)], 3)), Vector2i(1, 0))
 		var other: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, -1))
 		var u: Unit = b.heroes()[0]
 		BF.advance_to(b, 10)
-		if with_ink:
-			BF.face(b, u, "force_1")
+		if with_face:
+			BF.face(b, u, "force_2")
 		BF.act(b, BattleCommand.play(0, u.id, &"amend_the_clause", lamprey.id))
-		assert_eq(lamprey.has_status(&"exposed"), with_ink)
+		assert_eq(lamprey.has_status(&"exposed"), with_face)
 		BF.advance_to(b, b.bell_ticks + 1)
-		assert_eq(other.hp, 22 if with_ink else 30)
+		assert_eq(other.hp, 22 if with_face else 30)
 
 
 func test_flip_mirrors_force_on_its_die() -> void:

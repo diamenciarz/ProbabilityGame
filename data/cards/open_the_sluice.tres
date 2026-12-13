@@ -11,34 +11,32 @@ amount = 1
 per_hex_damage = 1
 knockdown_min_hexes = 2
 
-[sub_resource type="Resource" id="Resource_m1"]
-script = ExtResource("2_sluice")
-kind = 1
-bonus_push = 1
-grants_step = true
-
-[sub_resource type="Resource" id="Resource_m2"]
-script = ExtResource("2_sluice")
-kind = 1
-bonus_push = 1
-grants_step = true
-
-[sub_resource type="Resource" id="Resource_brine"]
-script = ExtResource("2_sluice")
-kind = 4
-apply_element = true
-ward_per_ward = 0
-spring_seconds = 0.0
+[sub_resource type="Resource" id="Resource_n1"]
+script = ExtResource("1_sluice")
+kind = 7
 element = &"brine"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("2_sluice")
+kind = 1
+bonus_push = 1
+grants_step = true
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("2_sluice")
+kind = 1
+bonus_push = 1
+grants_step = true
 
 [resource]
 script = ExtResource("3_sluice")
 id = &"open_the_sluice"
 display_name = "Open the Sluice"
-description = "Push every unit in a line of 4 one hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born pushed 2+ hexes is knocked down (its live intent is cancelled). Each [M]: +1 push and a Step (your next Lock Swim this Bell is free, with the face in its [M]). [Any] Brine: Salted. Then Fall Back 1."
+description = "Push every unit in a line of 4 one hex along it; each takes 1 damage per hex moved, and monsters are Salted (Brine). A unit that is not Canal-born pushed 2+ hexes is knocked down (its live intent is cancelled). Each [M]: +1 push and a Step (your next Lock Swim this Bell is free, with the face in its [M]). Then Fall Back 1."
 cooldown_seconds = 2.0
 target = 3
 range_hexes = 0
 area = 4
-effects = Array[ExtResource("1_sluice")]([SubResource("Resource_push")])
-sockets = Array[ExtResource("2_sluice")]([SubResource("Resource_m1"), SubResource("Resource_m2"), SubResource("Resource_brine")])
+effects = Array[ExtResource("1_sluice")]([SubResource("Resource_push"), SubResource("Resource_n1")])
+sockets = Array[ExtResource("2_sluice")]([SubResource("Resource_s2"), SubResource("Resource_s3")])

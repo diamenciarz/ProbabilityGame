@@ -57,20 +57,8 @@ static func face_text(face: Dictionary) -> String:
 	return ", ".join(parts)
 
 
-## The d6 face file name for a face: `force_1`, `force_1+hook_1`, `blank`.
-static func face_file(face: Dictionary) -> String:
-	if face.is_empty() or DiceData.is_blank_face(face):
-		return "blank"
-	var keys: Array = face.keys()
-	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return _order(str(a)) < _order(str(b)))
-	var parts: PackedStringArray = PackedStringArray()
-	for k: Variant in keys:
-		parts.append("%s_%d" % [str(k), int(face[k])])
-	return "+".join(parts)
-
-
 static func _order(symbol: String) -> int:
-	return ["force", "motion", "ward", "spring", "hook", "fork", "poppet", "key"].find(symbol)
+	return AssetLookup.SYMBOL_ORDER.find(symbol)
 
 
 static func _cell(die: DiceData, index: int, text: String) -> Control:
@@ -80,7 +68,7 @@ static func _cell(die: DiceData, index: int, text: String) -> Control:
 	cell.tooltip_text = text
 	var art: Texture2D = null
 	if index < die.faces.size():
-		art = AssetLookup.find(AssetLookup.DICE_FACE % ["d6", face_file(die.faces[index])]) as Texture2D
+		art = AssetLookup.symbol_face(die.faces[index])
 	if art != null:
 		var pic: TextureRect = TextureRect.new()
 		pic.texture = art

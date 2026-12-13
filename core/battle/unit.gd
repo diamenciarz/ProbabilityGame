@@ -33,7 +33,6 @@ var owner_id: int = -1
 ## Summons: id of the card that created it (per-card damage stats).
 var summon_card: StringName = &""
 ## Summons: element socketed when it was placed (Simmer).
-var summon_element: StringName = &""
 var bells_left: int = 0
 ## Objects spanning 2 hexes: the other segment's id (one HP pool).
 var link_id: int = -1

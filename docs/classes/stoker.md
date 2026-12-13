@@ -136,7 +136,7 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 | Shovel | [M] | the free Steam Dash, and +1 push per Motion on the shove | Step: the free Steam Dash | passes: Step plus a push |
 | Blow the Valve | [W] | 3 Ward per Ward on him, and every adjacent ally spared damage equal to the Boiler (4 to 10 each) and the push | Cover: 2 Ward per Ward on him | passes, alone too |
 | Blow the Valve | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
-| Banked Coals | [W] | 3 Ward per Ward to him and each hero within 1 | Cover: 2 Ward per Ward to him | passes, alone too |
+| Banked Coals | [W] | 3 Ward per Ward to him | Cover: 2 Ward per Ward to him | passes, alone too |
 | Banked Coals | [S] | +1 Bell of the guard per Spring | Wind: 1 s | passes |
 | Hot Coal in the Pocket | open [F] | +2 damage per Force to each unit within 1 | Charge: +1 per Force to each unit within 1 | passes, with any Force count |
 | Shovel a Clinker | [F] | +2 damage per Force | Charge: +1 per Force | passes |

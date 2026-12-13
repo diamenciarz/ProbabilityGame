@@ -407,7 +407,7 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 			if card.target == CardData.Target.ALLY_OR_SELF and t.team != u.team:
 				ctx.error = "not an ally"
 				return out
-			if HexCoord.distance_v(u.hex, t.hex) > card.range_hexes:
+			if HexCoord.distance_v(u.hex, t.hex) > card.range_hexes + ctx.range_bonus:
 				ctx.error = "out of range"
 				return out
 			var lunge: EffectData = battle._effects._effect_of(card, EffectData.Kind.STEP_TO_TARGET)
@@ -429,7 +429,7 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 			ctx.hex = t.hex
 			out.append(t)
 			if card.second_monster:
-				var second: Unit = second_monster(u, card, t)
+				var second: Unit = second_monster(u, card, t, ctx.range_bonus)
 				if second == null:
 					ctx.error = "needs a second monster"
 					return out
@@ -451,7 +451,7 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 					out.append(v)
 		CardData.Target.EMPTY_HEX:
 			var h: Vector2i = cmd.target_hex
-			if HexCoord.distance_v(u.hex, h) > card.range_hexes or battle.board.cell(h) != Board.Cell.STREET or battle.board.unit_at(h) != null:
+			if HexCoord.distance_v(u.hex, h) > card.range_hexes + ctx.range_bonus or battle.board.cell(h) != Board.Cell.STREET or battle.board.unit_at(h) != null:
 				ctx.error = "hex not free"
 				return out
 			ctx.hex = h
@@ -463,7 +463,7 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 				ctx.hexes = [h, second]
 		CardData.Target.HEX:
 			var hx: Vector2i = cmd.target_hex
-			if HexCoord.distance_v(u.hex, hx) > card.range_hexes or battle.board.cell(hx) == Board.Cell.NONE:
+			if HexCoord.distance_v(u.hex, hx) > card.range_hexes + ctx.range_bonus or battle.board.cell(hx) == Board.Cell.NONE:
 				ctx.error = "out of range"
 				return out
 			ctx.hex = hx
@@ -482,11 +482,11 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 
 ## Binding Contract's second target: the monster nearest `first` within
 ## the card's range of the player (lowest id on a tie), or null.
-func second_monster(u: Unit, card: CardData, first: Unit) -> Unit:
+func second_monster(u: Unit, card: CardData, first: Unit, range_bonus: int = 0) -> Unit:
 	var best: Unit = null
 	var best_d: int = 1000000
 	for m: Unit in battle.monsters():
-		if m == first or HexCoord.distance_v(u.hex, m.hex) > card.range_hexes:
+		if m == first or HexCoord.distance_v(u.hex, m.hex) > card.range_hexes + range_bonus:
 			continue
 		var d: int = HexCoord.distance_v(first.hex, m.hex)
 		if d < best_d or (d == best_d and m.id < best.id):

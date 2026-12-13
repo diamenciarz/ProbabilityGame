@@ -231,7 +231,7 @@ Cards list sockets. A socket marked **needs** must be filled or the card cannot 
 | [M] | a face with Motion | +1 range, +1 push or +1 hex moved per Motion. |
 | [W] | a face with Ward | You gain 2 Ward per Ward, or a protective rider. |
 | [S] | a face with Spring | The card's slot locks 2 s less per Spring (never below half its cooldown), or a Rite lasts 1 more Bell. |
-| [Any] | any face | The card lists what each symbol gives, so one socket accepts every face. |
+| [Any] | any face | The card lists what each symbol gives, so one socket accepts every face. No shipped card uses it. |
 | rare slot | a face with a rare symbol | Every card has one. Hook, Fork, Poppet or Skeleton Key adds its effect ([dice section 1.1](dice.md#11-symbols)). |
 
 A face fills one socket, and the socket reads only its own symbol; counts add (a `force x3` face is 3 Force). A rare face in a socket that reads its common symbol counts both; in the rare slot only its rare symbol counts.
@@ -856,33 +856,33 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells. The Kitchen Wit
 
 | Class | Card | Category | Cooldown | Range / area | Base effect | Sockets | Drawback |
 |---|---|---|---|---|---|---|---|
-| Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies); **Milk or Cheese**, chosen at play; butters the target hex | [F]: +2 per Force; [M]: butters the 2 hexes beyond the target and pushes it 1 onto them | none |
+| Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies); **Milk or Cheese**, chosen at play; butters the target hex | [F]: +2 per Force; [M]: pushes the target 1 and gives a Step | none |
 | Kitchen Witch | Simmer | Rites | 11.5 | Cauldron on adj hex, 6 HP, 3 Bells | Each Bell: adj allies heal 2 and gain 1 `ward x1` face | [S]: +1 Bell | none |
-| Kitchen Witch | Three-Course Supper | Calls | 14.0 | Radius 2 | **Milk and Cheese.** Allies heal 4; monsters take 4 damage, Curdled and Lulled | needs [F], [M], [W] (the three ingredients); [S]: −2 s lock per Spring | none |
-| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | **Gaslight.** Place: 1 damage to each adjacent monster. Each Bell: adj monsters Exposed | [F] 2+: lamp 8 HP; [M]: range 3 + 2 per Motion; [S]: +2 Bells | none |
-| Lamplighter | Arc the Wick | Arts | 4.5 | Line you–lamp or lamp–lamp, max 6 hexes | **Gaslight.** 1 damage to every unit on the line; monsters Exposed | [F]: +2 per Force; [W]: allies on the line take no damage | none |
+| Kitchen Witch | Three-Course Supper | Calls | 14.0 | Radius 2 | **Milk and Cheese.** Allies heal 4; monsters take 4 damage, Curdled and Lulled | needs [F], [M], [W] (the three ingredients): [F] +1 damage per Force, [M] +1 radius and a Step per Motion, [W] 3 Ward per Ward; [S]: −2 s lock per Spring | none |
+| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | **Gaslight.** Place: 1 damage to each adjacent monster. Each Bell: adj monsters Exposed | [F] 2+: lamp 8 HP; [M]: range 3 + 2 and a Step per Motion; [S]: +2 Bells | none |
+| Lamplighter | Arc the Wick | Arts | 4.5 | Line you–lamp or lamp–lamp, max 6 hexes | **Gaslight.** 1 damage to every unit on the line; monsters Exposed | [F]: +2 per Force; [W]: allies on the line take no damage and 3 Ward per Ward | none |
 | Lamplighter | Pilot Flame | Rites | 8.0 | All lamps, 2 Bells | **Steam.** Lamp radius 2; +1 Pressure per Bell to monsters in radius | [S]: +1 Bell | Recoil 1 |
-| Lockkeeper | Open the Sluice | Arts | 4.5 | Line of 4 from you | **Brine.** Push every unit 1 along the line; 1 damage per hex moved; monsters Salted; a non-Canal-born unit pushed 2+ hexes is knocked down (its live intent is cancelled); then **Fall Back 1** | [M]: +1 push each; [W]: allies on the line are not pushed or damaged | none |
+| Lockkeeper | Open the Sluice | Arts | 4.5 | Line of 4 from you | **Brine.** Push every unit 1 along the line; 1 damage per hex moved; monsters Salted; a non-Canal-born unit pushed 2+ hexes is knocked down (its live intent is cancelled); then **Fall Back 1** | [M]: +1 push and a Step each | none |
 | Lockkeeper | High Water | Rites | 12.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [F] 2+: 5 hexes | none |
 | Lockkeeper | Rusted Lock Gate | Calls | 12.0 | 2 adj hexes; 10 HP, 4 Bells | **Rust.** Blocks; units bumped into it +1 Bump damage; monsters bumped into it Corroded 1 | [F] 2+: Corroded 2; [S]: +2 Bells | none |
-| Notary | Quill Flick | Arts | 3.5 | 1 unit, range 3 | **Ink.** 1 damage, Blotted | [F]: +2 per Force; [S]: −2 s lock | none |
+| Notary | Quill Flick | Arts | 3.5 | 1 unit, range 3 | **Ink.** 1 damage, Blotted | [F]: +2 per Force | none |
 | Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | **Ink.** Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a `force x2` face. If no other monster stands in that aim, the hit lands on the monster that made it for 50% damage, rounded down. The redirect grants Ward 3 until the next Bell and heals 4 when the intent resolves | [F] 2+: up to 120° and the target is Exposed | Enrage (the Blotted monster) |
-| Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | **Brine.** Damage to one is dealt to the other (no chains); both Salted | needs [Any]: +1 to each shared hit per Force, +2 range per Motion, 2 Ward per Ward, +1 Bell per Spring | Recoil 2 |
-| Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [F], [M] | Recoil 2 |
-| Bellringer | Toll | Arts | 3.5 | Radius 2 | 2 damage and Knell 1 to every monster (Knell fades 1 Bell after the last Toll) | **Milk**, [W]: Lulled; [F] 2+: radius 3; [M]: centred up to 1 hex away per Motion | none |
-| Bellringer | Change-Ringing | Rites | 12.0 | Allies within 3 and self, 2 Bells | Cooldowns tick 1.2× as fast | **Gaslight**, [F] 2+: next Bell, monsters adj to allies Exposed; [S]: +1 Bell | none |
+| Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | **Brine.** Damage to one is dealt to the other (no chains); both Salted | [F]: +1 to each shared hit per Force; [M]: +2 range and a Step per Motion; [W]: 3 Ward per Ward; [S]: +1 Bell per Spring; each face pays the Recoil | Recoil 2 |
+| Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [F], [M]: the [F] face Exposes the target, the [M] face adds 2 range and a Step per Motion | Recoil 2 |
+| Bellringer | Toll | Arts | 3.5 | Radius 2 | 2 damage and Knell 1 to every monster (Knell fades 1 Bell after the last Toll) | [W]: Lulled (**Milk**) and 3 Ward per Ward; [F] 2+: radius 3, +1 damage per Force and +1 Knell | none |
+| Bellringer | Change-Ringing | Rites | 12.0 | Allies within 3 and self, 2 Bells | Cooldowns tick 1.2× as fast | [S]: +1 Bell | none |
 | Bellringer | Early Bell | Calls | 14.0 | Global | Next Bell rings 2 s sooner (at once if due within 2 s) and is a Loud Bell (section 2.2) | [S]: 1 s sooner per Spring | none |
-| Stoker | Banked Coals | Rites | 10.0 | Self, 3 Bells | You take 1 less from each hit that is not your own. A hero within 1 takes 1 less from each such hit, and you take that 1 (Ward can absorb it; your own reduction does not). +1 extra Boiler per hit you take, and +1 Boiler per HP that hit costs you; **Rust:** each monster that damages you gains Corroded 1 | [W]: you and each hero within 1 gain 3 Ward per Ward; [S]: +1 Bell | none |
+| Stoker | Banked Coals | Rites | 10.0 | Self, 3 Bells | You take 1 less from each hit that is not your own. A hero within 1 takes 1 less from each such hit, and you take that 1 (Ward can absorb it; your own reduction does not). +1 extra Boiler per hit you take, and +1 Boiler per HP that hit costs you; **Rust:** each monster that damages you gains Corroded 1 | [W]: you gain 3 Ward per Ward; [S]: +1 Bell | none |
 | Affineur | Roll Out a Wheel | Calls | 8.0 | Adj hex; wheel 8 HP, max 2, permanent | Lands for 2 damage to adj monsters; blocks movement and lines | [F] 2+: 12 HP | none |
 | Affineur | Bowl | Arts | 5.5 | Adj wheel rolls up to 6 hexes | **Cheese.** Struck unit: 4 + hexes travelled damage; a struck monster is Curdled | [F]: +2 per Force; [M]: +1 hex of roll per Motion | none |
-| Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | Rind +3, then +1 per Bell (max 8) | [W]: +2 Rind per Ward; [S]: +1 Bell | none |
-| Scrap Shepherd | Wind a Lamb | Calls | 4.0 | Adj hex; lamb 5 HP, 6 Bells, max 5 | **Rust.** Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | **Steam**, [F] 2+: bursts on death, 2 damage to adj units and 1 Pressure to adj monsters; [W]: +3 HP per Ward; [S]: +2 Bells | none |
+| Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | Rind +3, then +1 per Bell (max 8) | [W]: +3 Rind per Ward | none |
+| Scrap Shepherd | Wind a Lamb | Calls | 4.0 | Adj hex; lamb 5 HP, 6 Bells, max 5 | **Rust.** Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [W]: +4 HP per Ward; [S]: +2 Bells | none |
 | Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction; each lamb Bump on an enemy deals it 2 damage | [M]: +1 hex each | none |
 | Scrap Shepherd | Flocking | Rites | 11.0 | All lambs, 4 Bells | Lambs with 1+ adj lamb: no Bump damage, nibble 3 | **Rust**, [F] 2+: nibble Corroded 2 | none |
 | Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Set or Gift 1 face, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted | [F]: +2 per Force; [M]: range 6; [S]: also a second face | none |
-| Underwriter | Policy | Rites | 12.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally gains a `force x2` face, you gain a `ward x1` face | [W]: the ally gains 2 Ward per Ward now; [S]: +1 Bell | none |
+| Underwriter | Policy | Rites | 12.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally gains a `force x2` face, you gain a `ward x1` face | [S]: +1 Bell | none |
 | Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: every Force face in their Tray gains 1 Force (max 3) and a monster within 4 takes 2 damage per Force gained; 50%: every Force face loses 1 Force (a `force x1` face is left as it is) | [S]: toss twice, keep better (75%) | tails: Recoil 2 |
-| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | **Ink.** Pull to adj hex, 2 damage, Blotted | [F]: +2 per Force; [M]: +1 range per Motion | Corruption +1 |
+| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | **Ink.** Pull to adj hex, 2 damage, Blotted | [F]: +2 per Force; [M]: +1 range and a Step per Motion | Corruption +1 |
 | Half-Drowned | Let It In | Rites | 6.0 | Self, 2 Bells | +2 Corruption; **Ferment:** your hits give monsters Proving 1 | [W]: 2 Ward per Ward; [S]: +1 Bell | none |
 | Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | **Ferment.** Every monster gains Proving 2 and Blooms: at the next Bell, after Proving grows, it and every unit beside it take its Proving, which is removed | [F] 2+: +1 Proving | Corruption +2 |
 

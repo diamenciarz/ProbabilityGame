@@ -15,31 +15,36 @@ script = ExtResource("1_x")
 kind = 0
 amount = 2
 
-[sub_resource type="Resource" id="Resource_3"]
-script = ExtResource("2_x")
-damage_per_force = 2
-
-[sub_resource type="Resource" id="Resource_4"]
-script = ExtResource("2_x")
-kind = 4
-apply_element = true
-ward_per_ward = 0
-spring_seconds = 0.0
-element = &"ink"
-
 [sub_resource type="Resource" id="Resource_drawback"]
 script = ExtResource("db_x")
 kind = 2
+
+[sub_resource type="Resource" id="Resource_n1"]
+script = ExtResource("1_x")
+kind = 7
+element = &"ink"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("2_x")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("2_x")
+kind = 1
+bonus_range = 1
+grants_step = true
 
 [resource]
 script = ExtResource("3_x")
 id = &"grasp_of_the_deep"
 display_name = "Grasp of the Deep"
-description = "Pull a unit in line within 3 to an adjacent hex: 2 damage. [F]: +2 damage per Force. [Any] Ink: Blotted. Corruption +1."
+description = "Pull a unit in line within 3 to an adjacent hex: 2 damage, Blotted (Ink). [F]: +2 damage per Force. [M]: +1 range and a Step per Motion. Corruption +1."
 group = 0
 cooldown_seconds = 5.0
 target = 1
 range_hexes = 3
-effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2")])
-sockets = Array[ExtResource("2_x")]([SubResource("Resource_3"), SubResource("Resource_4")])
+effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_n1")])
 drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s2"), SubResource("Resource_s3")])

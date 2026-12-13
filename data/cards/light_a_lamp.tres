@@ -4,22 +4,32 @@
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/summons/lamp.tres" id="3_x"]
 
-[sub_resource type="Resource" id="Resource_1"]
+[sub_resource type="Resource" id="Resource_s1"]
 script = ExtResource("1_x")
-kind = 4
-ward_per_ward = 0
-spring_seconds = 0.0
-element = &"gaslight"
+kind = 0
+min_force = 2
 bonus_summon_hp = 4
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("1_x")
+kind = 1
+bonus_range = 2
+grants_step = true
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("1_x")
+kind = 3
+spring_seconds = 0.0
+bonus_bells = 2
 
 [resource]
 script = ExtResource("2_x")
 id = &"light_a_lamp"
 display_name = "Light a Lamp"
-description = "Place a lamp (4 HP, 4 Bells, max 3) on an empty hex within 3. Placing it deals 1 damage to each adjacent monster. At each Bell, every monster adjacent to a lamp becomes Exposed. [Any] Gaslight: the lamp has 8 HP."
+description = "Place a lamp (4 HP, 4 Bells, max 3) on an empty hex within 3. Placing it deals 1 damage to each adjacent monster. At each Bell, every monster adjacent to a lamp becomes Exposed (Gaslight). [F] 2+: the lamp has 8 HP. [M]: +2 range per Motion and a Step. [S]: +2 Bells."
 group = 2
 cooldown_seconds = 5.0
 target = 6
 range_hexes = 3
-sockets = Array[ExtResource("1_x")]([SubResource("Resource_1")])
 summon = ExtResource("3_x")
+sockets = Array[ExtResource("1_x")]([SubResource("Resource_s1"), SubResource("Resource_s2"), SubResource("Resource_s3")])

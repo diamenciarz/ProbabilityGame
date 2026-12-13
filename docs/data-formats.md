@@ -169,7 +169,6 @@ Generation runs on the host with the run's `SimRng`, so every player sees the sa
 | `second_monster` | `bool` | `UNIT` cards: also target the monster nearest the chosen one within `range_hexes` of the player (lowest id on a tie). The card cannot be played without one (Binding Contract). |
 | `gauge_min` | `int` | Gauge needed to play. |
 | `effects` | `Array[EffectData]` | What the card does. |
-| `elements` | `Array[StringName]` | The element the card applies, printed on its banner; empty for a card with none. With two, the player picks one at play (Ladle Lob: Milk or Cheese). The element's status lands on every unit hit, unless a socket ties it (below). Each must be one of the class's elements. |
 | `sockets` | `Array[SocketData]` | Dice sockets; how dice modify the card. |
 | `rite_status` | `StatusData` | Rites: the status the Rite applies while it runs. |
 | `duration_bells` | `int` | Rites: how many Bells it runs. |
@@ -193,18 +192,20 @@ Generation runs on the host with the run's `SimRng`, so every player sees the sa
 | `required` | The card cannot be played without filling it. |
 | `min_force` | Lowest Force accepted on the face ("[F] 2+" is 2). |
 | `open` | Fuse cards: a flag on the socket. Faces filled at play are locked in. The sim does not accept a face after the play. |
-| `apply_element` | The card's element lands only when this socket is filled ("**Milk**, [W]: Lulled"). |
 | `charge` | An `open` socket the Fuse needs: empty when it closes, the Fuse gutters (no effects, no fused drawbacks) and the slot unlocks at `fuse_gutter_cooldown_percent` of the cooldown from the play. At most one per card. |
 | `damage_per_force` | Damage added per Force on the face (2 for "+2 per Force"). |
 | `ward_per_ward` | Ward gained per Ward on the face in a `WARD` or `ANY` socket; -1 uses the rules' `socket_ward`. |
 | `waives_drawbacks` | Filled, the card's drawbacks are not paid: the face pays the price. |
 | `grants_step` | Filled with a Motion face, the hero's next class Move this Bell is a Step (dice 1.2). |
-| `bonus_push`, `bonus_area`, `bonus_bells`, `bonus_summon_hp` | Bonuses when filled. |
+| `bonus_push`, `bonus_area`, `bonus_bells`, `bonus_summon_hp` | Bonuses per filled count. |
+| `bonus_range` | Hexes added to the card's range per count (Binding Contract's [M]). |
+| `bonus_shared_damage` | Damage added per count to every hit a Rite's `shares_damage` bond passes on (Binding Contract's [F]). |
+| `spare_allies` | Filled, the card's damage skips allied units. |
+| `effects_per_count` | The socket's `effects` run once per count on the face instead of once. |
 | `bonus_tosses` | Extra coin tosses, keeping the best (Double or Nothing's [S]). |
 | `bonus_bump_stacks` | Extra stacks of the placed object's Bump status (Rusted Lock Gate). |
 | `rotation_up_to` | Raises a chosen rotation's limit to at least this many steps. |
 | `spring_seconds` | Seconds a filled `SPRING` or `ANY` socket takes off the card's slot lock per Spring (2.0; 0 for a Spring socket that does something else). |
-| `element` | The element this socket ties to the card: effects that require it run when the socket is filled. |
 | `waives_move_cost` | On a Move: the anchor's cost and the Move's always-paid drawbacks are skipped when filled. |
 | `rite_status_override` | A different Rite status when filled. |
 | `effects` | Extra effects when filled. |
@@ -226,7 +227,7 @@ Double or Nothing's "tails: Recoil 2" is part of its coin effect (`value` on its
 
 ### EffectData
 
-`core/data/effect_data.gd`, embedded in cards, sockets and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER`, `EARLY_BELL`, `DOUBLE_OR_NOTHING`, `FLOOD`, `GAUGE_ADD`, `MOVE_SUMMONS`, `ADD_WARD_FACE` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), `option` (the effect applies only when the player chose that option of the card) and `requires_elements` (the effect applies only when the element chosen for the card at play is one of these). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_faces` (`force x2` faces added to the player's Tray if it hits a monster). `FLIP_FACE` and `SET_FACE` change one Tray face (dice section 5). Fuse extras: `SWAP_WITH_PLAYER` (the player and the target trade hexes and telegraph places), `HASTEN` with `group` `hand_locked` (every locked hand slot), `on_beat_only` (the effect applies only when it resolves within the rules' `beat_seconds` after a Bell), `per_bright_damage` and `max_bright` (damage per bright face in the player's Tray when the effect resolves), `direction_from_play` (a push keeps the board direction chosen at play). There is no anchored status.
+`core/data/effect_data.gd`, embedded in cards, sockets and gauges. `kind` picks the effect (damage, heal, Ward, Rind, push, pull, element and status changes, intent cancel and rotation, terrain, face and dice changes, `HASTEN`, `STEP_TO_TARGET`, `BUTTER`, `EARLY_BELL`, `DOUBLE_OR_NOTHING`, `FLOOD`, `GAUGE_ADD`, `MOVE_SUMMONS`, `ADD_WARD_FACE` and others; each kind is documented in the enum). Parameters: `amount`, `value`, `radius`, `element`, `status`, `group` (a dice group id, `move`, or `hand` for every hand slot), `die`, `on_self`, `monsters_only` and `allies_only` (skip units of the other team), `option` (the effect applies only when the player chose that option of the card). Push extras: `per_hex_damage` (damage per hex actually moved) and `knockdown_min_hexes` (a unit that is not Canal-born moved this far loses its live intents). Rotation extras: `max_rotation` (steps either way for a chosen rotation), `bonus_vs_monsters` (extra damage the rotated intent deals to each monster) and `reward_faces` (`force x2` faces added to the player's Tray if it hits a monster). `FLIP_FACE` and `SET_FACE` change one Tray face (dice section 5). Fuse extras: `SWAP_WITH_PLAYER` (the player and the target trade hexes and telegraph places), `HASTEN` with `group` `hand_locked` (every locked hand slot), `on_beat_only` (the effect applies only when it resolves within the rules' `beat_seconds` after a Bell), `per_bright_damage` and `max_bright` (damage per bright face in the player's Tray when the effect resolves), `direction_from_play` (a push keeps the board direction chosen at play). There is no anchored status.
 
 ## ClassData
 

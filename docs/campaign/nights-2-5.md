@@ -39,10 +39,10 @@ Each hero is one person of Lockhaven, so **no class appears twice in a party**, 
 
 ### 1.3 What a night looks like
 
-Every Night is a **fixed story sequence** of fights and a boss, the same each time it is played. There are no branches, route choices, reward tags or Detours.
+Every Night is a **fixed story sequence** of fights and a boss, the same each time it is played. There are no branches or route choices.
 
 - **Story pages.** Every night opens with a story intro and ends with an outro, painted pages the party turns by vote: Next, Back or Skip, each acting once every player has voted for it, with a 5 s countdown when all but one have voted Next ([story pages](../ui/menus.md#story-pages)).
-- **Between fights.** There is no reward pick and no Workshop. HP carries from fight to fight within a night, with 30% healed after each win, and heroes may hand bags to each other (core rules 16.3).
+- **Between fights.** HP carries from fight to fight within a night, with 30% healed after each win, and heroes may hand bags to each other (core rules 16.3).
 - **Objectives.** Each fight has its own objective, set by the Night's story (core rules 10.1): Defend, Hold, Protect citizens or Destroy before a timer, and Clear where none is named. Only Defend and Hold fights have buildings with HP. Each Night also brings its own new monsters and mechanics.
 - **Bags.** Clearing a Night, first time or replay, awards one bag per hero into the campaign's pool, at that Night's rarity curve and the difficulty played ([dice 8.7](../rules/dice.md#87-the-bag-pool)). A party stuck on a Night can replay an earlier one at a higher difficulty for better bags.
 - **Failing** a Night restarts it from its first fight; Nights already cleared stay cleared.
@@ -378,7 +378,7 @@ New enemies `hush_acolyte`, `leviathan_tendril`; boss `precentor`; off-board act
 
 ## 7. Night 5 scaling estimates
 
-Expected-value estimates from the model of core rules sections 14.2 and 16.8, extended to the campaign. Assumptions: the batch bot's fight DPS (1.82 solo, about 1.89 per hero in a party); decks are fixed, so hero damage does not grow during the night (the figures below still include about +3% per drafted card and are optimistic until rerun); boss fights convert 70% of DPS into boss and add damage. The simulation must confirm them.
+Expected-value estimates from the model of core rules sections 14.2 and 16.8, extended to the campaign. Assumptions: the batch bot's fight DPS (1.82 solo, about 1.89 per hero in a party); decks are fixed, so hero damage does not grow during the night (the figures below assume about 3% more hero damage per fight than fixed decks give, so they are optimistic until rerun); boss fights convert 70% of DPS into boss and add damage. The simulation must confirm them.
 
 Threat = 23 × (1.5N − 0.5) × (1 + 0.1F) × the fight's share.
 
@@ -392,7 +392,7 @@ Threat = 23 × (1.5N − 0.5) × (1 + 0.1F) × the fight's share.
 | 0 | 65 s, 14 HP | 76 s, 15 HP | 78 s, 15 HP | 126 s, 21 HP | 90 s, 18 HP | 86 s, 17 HP |
 | 2 | 82 s, 21 HP | 109 s, 24 HP | 113 s, 24 HP | 160 s, 31 HP | 116 s, 26 HP | 111 s, 26 HP |
 
-HP lost is per hero, from the core rules 14.3 figures scaled by the square root of the fight's length, a mechanics factor of 1.2, 1.1 for boss intents (the figures still include a reduction for deck growth from drafting, which the game no longer has). The finale's total length is set by the Slumber meter (section 5.7), not by the Precentor's HP: about 3 minutes solo and under 2.5 minutes in a party. The Leviathan's damage on top of the Precentor's is the cost of a slow meter; a solo hero at Fathom 2 leans on Last Breath here.
+HP lost is per hero, from the core rules 14.3 figures scaled by the square root of the fight's length, a mechanics factor of 1.2, 1.1 for boss intents (the figures assume hero damage grows during the night and are optimistic until rerun). The finale's total length is set by the Slumber meter (section 5.7), not by the Precentor's HP: about 3 minutes solo and under 2.5 minutes in a party. The Leviathan's damage on top of the Precentor's is the cost of a slow meter; a solo hero at Fathom 2 leans on Last Breath here.
 
 ---
 

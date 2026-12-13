@@ -116,7 +116,7 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 
 ## BagData
 
-`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). Bags made during a run live in the run's save, with the same fields. `BagData` is not in code yet; these field names are the ones to use.
+`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). Bags won in the campaign live in its save's bag pool, with the same fields. `BagData` is not in code yet; these field names are the ones to use.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

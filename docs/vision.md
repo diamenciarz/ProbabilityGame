@@ -21,7 +21,7 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 5. **Strange, specific heroes.** Ten classes at launch, each with a mechanic no other class has. No generic mage, warrior or rogue. Elements come from the city: Brine, Cheese, Milk, Steam, Ink, Rust, Gaslight, Ferment.
 6. **Scale to the table.** Difficulty grows with player count automatically, and the group (or a single player) can also choose a harder or gentler night, in the spirit of Gloomhaven's scenario levels.
 7. **Two ways to play.** A replayable story campaign of nights, and an endless mode, the Long Night, built from dynamically generated waves. Both are fighting only.
-8. **Fuses: delayed time combos.** A signature mechanic: cards can set any effect to go off seconds later, whether the player still wants it or not, so the same clock gives rewards (a rescue timed for the next hit, a blast landing on a primed monster, a delayed Fall Back out of danger) and risks (your own blast, a Backfire, an ally who moved).
+8. **Fuses: delayed time combos.** A signature mechanic: cards can set any effect to go off seconds later, whether the player still wants it or not, so the same clock gives rewards (a rescue timed for the next hit, a blast landing on a Winded monster, a delayed Fall Back out of danger) and risks (your own blast, a Backfire, an ally who moved).
 
 ## Progression
 
@@ -38,11 +38,11 @@ The game is a **replayable story campaign**, not a roguelike.
 
 ## Player fantasy
 
-"I am one of the few people in this city who knows how to fight the things in the water, and I do it with my trade." The lamplighter wins by lighting lamps. The kitchen witch wins by cooking. The notary wins by paperwork. Players should leave a fight telling stories like "I flipped your crack into a star, you bowled the cheese wheel into the brute, and the brute's swipe killed the singer behind it."
+"I am one of the few people in this city who knows how to fight the things in the water, and I do it with my trade." The lamplighter wins by lighting lamps. The kitchen witch wins by cooking. The notary wins by paperwork. Players should leave a fight telling stories like "I gifted you my big Force face, you bowled the cheese wheel into the brute, and the brute's swipe killed the singer behind it."
 
 ## Target feel
 
-- **Rhythm:** a steady tick-tock towards each Bell. Planning happens in the first second after a Bell; execution in the next three.
+- **Rhythm:** a steady tick-tock towards each Bell. Planning happens in the first second after a Bell; execution in the next four.
 - **Pressure without panic:** 5 seconds is enough to read two or three telegraphs and act, not enough to read ten. Encounter design keeps the number of live threats near each hero readable.
 - **Bursts of joy:** rolls, welds, Answers, Turnabouts and Jackpots each have a loud, distinct sound and on-screen word.
 - **Fights last 60 to 120 seconds** (15 to 30 Bells). A night is 4 to 6 fights.
@@ -51,7 +51,7 @@ The game is a **replayable story campaign**, not a roguelike.
 
 - Not an action game. There is no aiming skill, no dodge-roll, no twitch reflex test beyond acting within a 5-second window.
 - Not a puzzle game. No lever puzzles, keys or riddles. Every map is a fight.
-- Not a hand-management game. Draws are automatic; in a fight the only card choice is which card in hand to play and when. Deck choices happen between fights.
+- Not a hand-management game. Draws are automatic; in a fight the only card choice is which card in hand to play and when. Decks are fixed; between Nights the choice is which bags to take.
 - Not built on fire, water, earth and air, and not built on fireballs and sword slashes.
 - Not a pause-and-plan tactics game. The host can pause at any time, but every number is balanced for play in real time.
 - Not grimdark misery. The city is worth saving and the heroes are funny people doing a terrible job.

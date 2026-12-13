@@ -37,7 +37,7 @@ Each stretch is a chain of short street fights called beats. Each beat teaches e
 | Across Town beat | Teaches |
 |---|---|
 | 1 | the hero's dice group, and the trick in their Move |
-| 2 | the signature card: its shape, its cooldown and its drawback |
+| 2 | the signature card: its shape, its cooldown and its drawback, if it has one |
 | 3 | the trait: the one rule no other hero has |
 | 4 | one layering play, where dice change a card or a card changes dice, or two statuses land on one monster |
 | 5 | the final fight: everything above at real speed, with a shuffled deck and fair dice |

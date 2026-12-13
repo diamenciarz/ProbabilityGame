@@ -368,7 +368,9 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 
 - At 0 HP a hero is **Downed**: cannot act, Tray emptied, bleeds out after **3 Bells**.
 - **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
-- If bleed-out ends, the hero becomes a **Lantern Ghost**: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift any of its faces to an ally.
+- If bleed-out ends, the hero becomes a **Lantern Ghost**: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift its faces to allies.
+- **Ghost gifting:** each Satchel roll's faces land in the Ghost's Tray. The Ghost may Gift at most **1 face from each roll to any one ally**, so to use a whole roll it must spread the faces across different allies. Faces it cannot or does not Gift expire from its Tray as usual.
+- **Ally view:** a Ghost sees every ally's Tray faces, hand cards, dice group and hand slot cooldowns, and HP, so it can choose whom to Gift to without voice chat.
 - **Rekindling:** a Lantern Ghost rekindles at the start of the next wave's breather (the 1-Bell pause before a new wave, such as the next tide of a campaign fight) and returns at **50% of max HP**, rounded down. Cooldowns stay as they were; nothing is made ready.
 - A hero who becomes a Ghost during the final wave of a fight (including a fight that has only one wave) stays a Ghost until the fight ends and returns at 50% HP after the fight.
 - Aim: no player is out of play for more than about 30 s.
@@ -772,7 +774,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Turnabout | +1 Star per hero, max 2 per hero per Bell |
 | Downed bleed-out | 3 Bells |
 | Revive | 2.0 s channel; returns at 6 HP |
-| Lantern Ghost | Satchel at 2× cooldown; can Gift faces |
+| Lantern Ghost | Satchel at 2× cooldown; can Gift faces, at most 1 face per roll to any one ally; sees every ally's Tray, hand, cooldowns and HP |
 | Ghost rekindle | at the start of the next wave's breather, 50% max HP (rounded down), cooldowns as they were; a Ghost from the final wave returns at 50% after the fight |
 | Last Breath (solo) | once per fight; 8 HP, every dice group, hand slot and the Move ready, push adj 1 |
 | Building hex HP | 12, not scaled by player count or Fathom |

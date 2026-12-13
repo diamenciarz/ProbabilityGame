@@ -15,7 +15,7 @@ var _carry: float = 0.0
 var _seen: int = 0
 
 
-static func create(class_data: ClassData, rng_seed: int, fathom: int = 0, modifiers: Array[ModifierData] = [], encounter: EncounterData = null, rules: RulesData = null, relics: Array[RelicData] = [], start_hp: int = -1) -> FightSession:
+static func create(class_data: ClassData, rng_seed: int, fathom: int = 0, modifiers: Array[ModifierData] = [], encounter: EncounterData = null, rules: RulesData = null, start_hp: int = -1) -> FightSession:
 	var setup: BattleSetup = BattleSetup.new()
 	setup.rules = rules if rules != null else load(RULES_PATH) as RulesData
 	setup.encounter = encounter if encounter != null else load(ENCOUNTER_PATH) as EncounterData
@@ -23,7 +23,6 @@ static func create(class_data: ClassData, rng_seed: int, fathom: int = 0, modifi
 	setup.modifiers = modifiers
 	setup.rng_seed = rng_seed
 	var hero: HeroSetup = setup.add_hero(class_data, 0)
-	hero.relics.assign(relics)
 	hero.start_hp = start_hp
 	setup.host_player_id = 0
 	var s: FightSession = FightSession.new()

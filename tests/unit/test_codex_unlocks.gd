@@ -44,7 +44,7 @@ func test_unlock_state_saves_and_loads() -> void:
 	u.best_wave = 7
 	assert_eq(u.save_to(Fixture.UNLOCKS_PATH), OK)
 	var back: UnlockState = UnlockState.load_or_new(Fixture.UNLOCKS_PATH)
-	assert_true(back.renown_unlocks.has("card/heavy_swing"))
+	assert_true(back.campaign_unlocks.has("card/heavy_swing"))
 	assert_eq(back.sightings_of("combo/froth"), 1)
 	assert_eq(back.best_wave, 7)
 

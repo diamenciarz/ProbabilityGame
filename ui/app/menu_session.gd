@@ -13,6 +13,9 @@ var hosting: bool = true
 var host_ip: String = ""
 var host_port: int = 0
 var campaign_slot: int = -1
+## The campaign saved in `campaign_slot`: cleared Nights, the bag pool and each
+## hero's loadout. The host owns it. Null outside a campaign.
+var save: CampaignSave
 var night: int = 1
 ## Lobby players: {name, class_id, ready, ping, local}. The local player is
 ## always first.
@@ -37,8 +40,9 @@ var run_hp: RunHp = RunHp.new()
 var fight_number: int = 0
 var fights_won: int = 0
 var buildings_saved: int = 0
-var renown_earned: int = 0
 var unlocks_gained: PackedStringArray = PackedStringArray()
+## Bags the last cleared Night put into the pool, for the night summary.
+var bags_awarded: Array[StringName] = []
 ## Party stats for the night summary.
 var stats: Dictionary = {"Damage": 0, "Answers": 0, "Turnabouts": 0, "Jackpots": 0}
 var rng: SimRng = SimRng.new(Time.get_ticks_usec())
@@ -56,8 +60,8 @@ func start_lobby(local_name: String) -> void:
 	fight_number = 0
 	fights_won = 0
 	buildings_saved = 0
-	renown_earned = 0
 	unlocks_gained = PackedStringArray()
+	bags_awarded.clear()
 	for k: String in stats:
 		stats[k] = 0
 

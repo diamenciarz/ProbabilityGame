@@ -1,35 +1,37 @@
 extends MenuScreen
-## Campaign: pick one of 3 save slots (menus.md, Play). A slot is a small
-## ConfigFile in user:// holding the night reached.
+## Campaign: pick one of 3 save slots (menus.md, Play). A slot is a
+## `CampaignSave` in user://: the cleared Nights, the bag pool and the
+## loadouts. A missing or unreadable slot starts a new campaign.
 
-const SLOTS: int = 3
+const SLOTS: int = CampaignSave.SLOTS
 
 
 static func slot_path(slot: int) -> String:
-	return "user://campaign_slot_%d.cfg" % (slot + 1)
+	return CampaignSave.slot_path(slot)
 
 
-static func slot_night(slot: int) -> int:
-	var cfg: ConfigFile = ConfigFile.new()
-	if cfg.load(slot_path(slot)) != OK:
-		return 0
-	return int(cfg.get_value("campaign", "night", 1))
+## "Night N of M unlocked" text for a slot, or "New campaign".
+static func slot_text(slot: int, save: CampaignSave) -> String:
+	if save.status != CampaignSave.Status.LOADED:
+		return "Slot %d: New campaign" % (slot + 1)
+	return "Slot %d: %d of %d Nights unlocked · %d bags in the pool" % [slot + 1, save.unlocked_count(), save.nights.count(), save.pool_size()]
 
 
 func build() -> void:
 	var c: VBoxContainer = layout("Campaign: choose a save slot")
+	var catalog: BagCatalog = BagCatalog.scan()
+	var nights: NightList = NightList.load_default()
 	for i: int in SLOTS:
-		var night: int = slot_night(i)
-		var text: String = "Slot %d: %s" % [i + 1, "Night %d" % night if night > 0 else "New campaign"]
-		var b: Button = UiKit.button(text, _pick.bind(i))
+		var save: CampaignSave = CampaignSave.load_or_new(slot_path(i), catalog, nights)
+		var b: Button = UiKit.button(slot_text(i, save), _pick.bind(i, save))
 		b.name = "Slot%d" % (i + 1)
 		c.add_child(b)
+		if save.status == CampaignSave.Status.RECOVERED:
+			c.add_child(UiKit.dim("Slot %d could not be read and starts a new campaign." % (i + 1)))
 
 
-func _pick(slot: int) -> void:
-	if slot_night(slot) == 0:
-		var cfg: ConfigFile = ConfigFile.new()
-		cfg.set_value("campaign", "night", 1)
-		cfg.save(slot_path(slot))
+func _pick(slot: int, save: CampaignSave) -> void:
 	app.session.campaign_slot = slot
-	app.push(&"city_map", {"slot": slot})
+	app.session.save = save
+	save.save_to(slot_path(slot))
+	app.push(&"night_select", {"slot": slot})

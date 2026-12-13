@@ -89,7 +89,6 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	u.hero = h
 	h.class_data = c
 	h.player_id = hs.player_id
-	h.relics.assign(hs.relics)
 	var hp_percent: int = 100
 	if battle.setup.heroes.size() == 1:
 		hp_percent = battle.rules.solo_hp_percent

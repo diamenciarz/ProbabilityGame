@@ -4,30 +4,21 @@ extends RefCounted
 ## Screens call these methods and render the phase. Solo play is a host with
 ## no clients, so the same run drives a solo night.
 ##
-## Renown recorded per cleared fight node (a map fight or the boss), not per tide.
+## A won fight opens the next one on the Night's chart; nothing is picked
+## between fights.
 
-const RENOWN_PER_FIGHT: int = 10
-
-enum Phase { INTRO, MAP, TIDE, REWARD, APPROACH, OUTRO, SUMMARY, DEFEATED }
+enum Phase { INTRO, MAP, TIDE, APPROACH, OUTRO, SUMMARY, DEFEATED }
 
 var content: NightContent
 var rng: SimRng
 var phase: Phase = Phase.INTRO
 var node_index: int = 0
 var tide_index: int = 0
-## Fight nodes cleared (Lamp Quay is 1). The reward band uses this.
+## Fight nodes cleared (Lamp Quay is 1).
 var fights_cleared: int = 0
 var buildings_saved: int = 0
 var approach_done: bool = false
 var party_size: int = 1
-
-var offers_ready: bool = false
-var reward_resolved: bool = false
-var last_reward_id: StringName = &""
-var pending_dice: Array[DiceData] = []
-var pending_etchings: Array[EtchingData] = []
-var pending_relics: Array[RelicData] = []
-var relics: Array[RelicData] = []
 
 
 static func start(p_content: NightContent, p_rng: SimRng) -> CampaignRun:
@@ -112,7 +103,9 @@ func on_tide_cleared() -> Phase:
 	if node != null and (node.kind == MapNodeData.Kind.BOSS or last_node):
 		phase = Phase.OUTRO
 		return phase
-	phase = Phase.REWARD
+	node_index += 1
+	tide_index = 0
+	phase = Phase.MAP
 	return phase
 
 
@@ -132,21 +125,6 @@ func retry() -> Phase:
 
 func abandon() -> Phase:
 	phase = Phase.SUMMARY
-	return phase
-
-
-func finish_reward() -> Phase:
-	if phase != Phase.REWARD:
-		return phase
-	if not reward_resolved:
-		last_reward_id = &"skip"
-		reward_resolved = true
-	reward_resolved = false
-	offers_ready = false
-	_clear_offers()
-	node_index += 1
-	tide_index = 0
-	phase = Phase.MAP
 	return phase
 
 
@@ -246,167 +224,3 @@ func _boss_add_percent(boss_enemy: EnemyData) -> int:
 		if authored != null and authored.add_threat_percent > 0:
 			return authored.add_threat_percent
 	return 50
-
-
-func prepare_offers(deck: RunDeck, dice_pool: Array[DiceData]) -> void:
-	if phase != Phase.REWARD or offers_ready or deck == null:
-		return
-	offers_ready = true
-	var band: RewardBandData = content.night.rewards.band_after(fights_cleared)
-	if band == null:
-		return
-	if band.dice and band.dice_choices > 0:
-		pending_dice = _pick_dice(dice_pool, band.dice_choices)
-	if band.etchings and band.etching_choices > 0:
-		pending_etchings = _pick_etchings(deck, band.etching_choices)
-	if band.relics and band.relic_choices > 0:
-		pending_relics = _pick_relics(band.relic_choices)
-
-
-func apply_die(die: DiceData, die_index: int, deck: RunDeck) -> bool:
-	if not _can_take() or die == null or not pending_dice.has(die):
-		return false
-	if not deck.swap_satchel_die(die_index, die):
-		return false
-	_taken(die.id)
-	return true
-
-
-func apply_etching(etching: EtchingData, die_index: int, deck: RunDeck) -> bool:
-	if not _can_take() or etching == null or not pending_etchings.has(etching):
-		return false
-	if deck.satchel == null:
-		return false
-	var index := die_index
-	if index < 0 or index >= deck.satchel.dice.size() or not etching.fits(deck.satchel.dice[index]):
-		index = _first_fit(etching, deck)
-	if index < 0:
-		return false
-	var die: DiceData = deck.satchel.dice[index]
-	var copy := die.duplicate(true) as DiceData
-	var faces := copy.faces.duplicate()
-	var at: int = etching.face_index(copy)
-	if at < 0:
-		return false
-	faces[at] = etching.add_face
-	copy.faces = faces
-	var old_atts: Array[StringName] = deck.satchel.attunements.duplicate()
-	deck.satchel.dice[index] = copy
-	if etching.add_face == "X":
-		var atts: Array[StringName] = deck.satchel.attunements.duplicate()
-		while atts.size() < deck.satchel.dice.size():
-			atts.append(&"")
-		atts[index] = _class_element(deck)
-		deck.satchel.attunements = atts
-	if not BagPrice.legal(deck.rules, deck.satchel.dice, deck.satchel.attunements):
-		deck.satchel.dice[index] = die
-		deck.satchel.attunements = old_atts
-		return false
-	_taken(etching.id)
-	return true
-
-
-func apply_relic(relic: RelicData) -> bool:
-	if not _can_take() or relic == null or not pending_relics.has(relic):
-		return false
-	if relic.party_only and party_size < 2:
-		return false
-	relics.append(relic)
-	_taken(relic.id)
-	return true
-
-
-func skip_reward() -> void:
-	if phase != Phase.REWARD or reward_resolved:
-		return
-	_taken(&"skip")
-
-
-func relic_candidates() -> Array[RelicData]:
-	var out: Array[RelicData] = []
-	if content == null or content.night == null or content.night.rewards == null:
-		return out
-	for relic: RelicData in content.night.rewards.relics:
-		if relic.party_only and party_size < 2:
-			continue
-		if _owns(relic.id):
-			continue
-		out.append(relic)
-	return out
-
-
-func _can_take() -> bool:
-	return phase == Phase.REWARD and not reward_resolved
-
-
-func _taken(id: StringName) -> void:
-	last_reward_id = id
-	reward_resolved = true
-
-
-func _owns(id: StringName) -> bool:
-	for relic: RelicData in relics:
-		if relic.id == id:
-			return true
-	return false
-
-
-func _clear_offers() -> void:
-	pending_dice.clear()
-	pending_etchings.clear()
-	pending_relics.clear()
-
-
-func _pick_dice(pool: Array[DiceData], count: int) -> Array[DiceData]:
-	var candidates: Array[DiceData] = []
-	for die: DiceData in pool:
-		if die != null and not candidates.has(die):
-			candidates.append(die)
-	var offer: Array[DiceData] = []
-	for i: int in count:
-		if candidates.is_empty():
-			break
-		offer.append(candidates.pop_at(rng.pick_index(candidates.size())))
-	return offer
-
-
-func _pick_etchings(deck: RunDeck, count: int) -> Array[EtchingData]:
-	var candidates: Array[EtchingData] = []
-	for etching: EtchingData in content.night.rewards.etchings:
-		if _first_fit(etching, deck) >= 0:
-			candidates.append(etching)
-	var offer: Array[EtchingData] = []
-	for i: int in count:
-		if candidates.is_empty():
-			break
-		offer.append(candidates.pop_at(rng.pick_index(candidates.size())))
-	return offer
-
-
-func _pick_relics(count: int) -> Array[RelicData]:
-	var candidates: Array[RelicData] = relic_candidates()
-	var offer: Array[RelicData] = []
-	for i: int in count:
-		if candidates.is_empty():
-			break
-		offer.append(candidates.pop_at(rng.pick_index(candidates.size())))
-	return offer
-
-
-func _first_fit(etching: EtchingData, deck: RunDeck) -> int:
-	if etching == null or deck.satchel == null:
-		return -1
-	for i: int in deck.satchel.dice.size():
-		if etching.fits(deck.satchel.dice[i]):
-			return i
-	return -1
-
-
-func _class_element(deck: RunDeck) -> StringName:
-	var group: DiceGroupData = deck.class_data.class_dice if deck.class_data != null else null
-	if group == null:
-		return &""
-	for element: StringName in group.attunements:
-		if element != &"":
-			return element
-	return &""

@@ -35,24 +35,6 @@ func test_ghost_returns_at_thirty_percent() -> void:
 	assert_eq(hp.start_hp(0), 30)
 
 
-func test_patch_up_heals_forty_percent_capped() -> void:
-	var hp := RunHp.new()
-	hp.after_fight([_row(0, 0, 100)], _rules())
-	hp.patch_up(_rules())
-	assert_eq(hp.start_hp(0), 70)
-	hp.patch_up(_rules())
-	hp.patch_up(_rules())
-	assert_eq(hp.start_hp(0), 100)
-
-
-func test_patch_up_is_not_a_reward_pick() -> void:
-	var run := CampaignRun.start(NightContent.load_night(), SimRng.new(7))
-	var hp := RunHp.new()
-	hp.after_fight([_row(0, 50, 100)], _rules())
-	hp.patch_up(_rules())
-	assert_false(run.reward_resolved)
-
-
 func test_reset_gives_full_hp() -> void:
 	var hp := RunHp.new()
 	hp.after_fight([_row(0, 10, 100)], _rules())

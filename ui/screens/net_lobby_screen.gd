@@ -50,6 +50,10 @@ func build() -> void:
 	start_button = UiKit.button("Start", _start_fight)
 	start_button.name = "Start"
 	footer.add_child(start_button)
+	if app.lobby.campaign != null:
+		var bags: Button = UiKit.button("Bag pool", func() -> void: app.push(&"bag_pool", {"next": "view"}))
+		bags.name = "BagPool"
+		footer.add_child(bags)
 	if not app.lobby.roster_changed.is_connected(_refresh):
 		app.lobby.roster_changed.connect(_refresh)
 	if not app.lobby.kicked.is_connected(_on_kicked):
@@ -299,6 +303,8 @@ func _on_setup(player_id: int, rng_seed: int) -> void:
 ## The fight screen still runs this machine's hero in a local FightSession.
 func _open_fight(player_id: int, class_ids: Array[StringName], rng_seed: int) -> void:
 	var class_data: ClassData = _class_data(class_ids[player_id] if player_id < class_ids.size() else &"")
+	if app.lobby.campaign != null:
+		class_data = app.lobby.campaign.kit_for(class_data)
 	app.session.quick_fight = true
 	app.session.chosen_class = class_data
 	app.session.fight_seed = rng_seed

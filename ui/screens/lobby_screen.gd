@@ -57,7 +57,6 @@ func build() -> void:
 		s.fathom = int(v)
 		_refresh())
 	fathom_row.add_child(fathom_spin)
-	fathom_row.add_child(UiKit.dim("Suggested: %d (from average Renown)" % suggested_fathom()))
 	right.add_child(fathom_row)
 	reward_label = UiKit.label("")
 	reward_label.name = "Reward"
@@ -99,10 +98,6 @@ func _modifier_toggles(parent: Container, kind: ModifierData.Kind, title: String
 			_refresh())
 		cb.disabled = not app.session.hosting
 		UiKit.tag_codex(cb, "modifier/" + m.id, app)
-
-
-func suggested_fathom() -> int:
-	return clampi(floori(app.unlocks.average_renown() / 100.0), 0, app.rules.fathom_max)
 
 
 ## Reward multiplier from Fathom and every chosen modifier.

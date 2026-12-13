@@ -82,7 +82,6 @@ hand_size_max = 6
 starting_deck = 10
 deck_min = 8
 deck_max = 20
-reward_dice_choices = 2
 resume_countdown_seconds = 1.0
 rind_max = 8
 bump_damage_per_hex = 1

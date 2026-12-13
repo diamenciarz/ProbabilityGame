@@ -111,7 +111,7 @@ func _args_for(id: StringName) -> Dictionary:
 			return {"stats": {"outcome": "loss"}, "quick": true}
 		&"story_intro":
 			return {"night": 2}
-		&"city_map":
+		&"night_select":
 			return {"slot": 0}
 		_:
 			return {}

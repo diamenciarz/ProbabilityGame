@@ -102,12 +102,9 @@ extends Resource
 @export var starting_deck: int = 10
 @export var deck_min: int = 8
 @export var deck_max: int = 20
-@export var reward_dice_choices: int = 2
 ## After each won fight every hero heals this percent of max HP, rounded up.
 ## A Ghost returns at that same share.
 @export var fight_heal_percent: int = 30
-## Patch Up, taken instead of a reward, heals this percent of max HP, rounded up.
-@export var patch_up_heal_percent: int = 40
 
 @export_group("Fuse")
 ## Shortest Fuse a card may be authored with (content rule; the sim does not refuse others).

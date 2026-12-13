@@ -57,6 +57,9 @@ var rejected_commands: int = 0
 var owners: Dictionary[int, int] = {}
 ## The hero this peer owns, or -1 before a setup.
 var my_player_id: int = -1
+## The campaign the heroes' bags come from, or null for a plain fight. The
+## host's is authoritative; a client's is the copy `LobbyRoom` synced.
+var campaign: CampaignSave
 
 var _peer_ids: Array[int] = []
 var _seqs: Array[int] = []
@@ -77,7 +80,7 @@ func set_battle(next: Battle) -> void:
 func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: int) -> void:
 	if role != Role.HOST or peer_ids.size() != class_ids.size():
 		return
-	var next: Battle = NetFightSetup.build(class_ids, rng_seed)
+	var next: Battle = NetFightSetup.build(class_ids, rng_seed, campaign)
 	if next == null:
 		return
 	_bind_owners(peer_ids)
@@ -257,7 +260,7 @@ func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int) -> void:
 	var mine: int = ids.find(multiplayer.get_unique_id())
 	if mine < 0:
 		return
-	var next: Battle = NetFightSetup.build(classes, rng_seed)
+	var next: Battle = NetFightSetup.build(classes, rng_seed, campaign)
 	if next == null:
 		return
 	_bind_owners(ids)

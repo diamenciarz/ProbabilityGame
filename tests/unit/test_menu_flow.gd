@@ -153,19 +153,21 @@ func test_campaign_reaches_lobby_through_map_and_intro() -> void:
 	_press("PlayButton")
 	_press("Campaign")
 	_press("Slot3")
-	assert_eq(app.top().name, "city_map")
-	_press("Night1")
+	assert_eq(app.top().name, "night_select")
+	_press("PlayNight")
 	assert_eq(app.top().name, "lobby", "Night 1 opens the lobby before the intro")
 	(app.top().get(&"ready_toggle") as CheckButton).button_pressed = true
 	_press("Start")
 	assert_eq(app.top().name, "class_select")
 	_press("stoker")
 	_press("Confirm")
+	assert_eq(app.top().name, "bag_pool", "the hero takes bags from the pool before the Night")
+	_press("Done")
 	assert_eq(app.top().name, "story_intro")
 	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 1 of 5")
 	_press("Skip")
 	assert_eq(app.top().name, "tallow_map")
-	DirAccess.remove_absolute("user://campaign_slot_3.cfg")
+	DirAccess.remove_absolute(CampaignSave.slot_path(2))
 
 
 func test_full_night_flow() -> void:
@@ -194,13 +196,10 @@ func test_full_night_flow() -> void:
 	app.pop()
 	_win_fight()
 	_press("Continue")
-	assert_eq(app.top().name, "reward_pick")
-	app.top().call(&"_done")
-	assert_eq(app.top().name, "deck_view")
+	assert_eq(app.top().name, "deck_view", "a win goes straight to the next fight: nothing is picked")
 	_press("StartFight")
 	_win_fight()
 	_press("Continue")
-	app.top().call(&"_done")
 	assert_eq(app.top().name, "deck_view")
 	_press("StartFight")
 	# A lost fight ends the night.
@@ -210,7 +209,6 @@ func test_full_night_flow() -> void:
 	assert_eq(app.top().name, "night_summary")
 	_press("Continue")
 	assert_eq(app.top().name, "lobby")
-	assert_eq(int(app.unlocks.renown.get(&"stoker", 0)), 20, "Renown saved to the local unlocks")
 	assert_gt(app.unlocks.sightings_of("enemy/spawnling"), 0, "fighting records sightings")
 
 

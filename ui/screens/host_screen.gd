@@ -16,6 +16,9 @@ func build() -> void:
 		call_deferred("_abandon")
 		return
 	app.lobby.open_as_host()
+	# A campaign Night hosted from the Night select: the lobby plays that campaign.
+	if app.session.save != null:
+		app.lobby.set_campaign(app.session.save)
 	app.session.hosting = true
 	app.session.host_ip = NetSession.lan_address()
 	app.session.host_port = port

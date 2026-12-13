@@ -92,7 +92,7 @@ func _fill() -> void:
 			_body.add_child(row)
 	for bi: int in d.bag_list().size():
 		var bag: DiceGroupData = d.bag_list()[bi]
-		var reload: float = BagPrice.reload_seconds(r, bag.dice.size())
+		var reload: float = bag.reload_seconds(r)
 		var title: String = bag.display_name if not bag.display_name.is_empty() else ("Satchel" if bi == 0 else "Bag %d" % (bi + 1))
 		_body.add_child(UiKit.header("%s: %s, %s s" % [title, str(bag.dice.size()) + " dice", str(reload)]))
 		for i: int in bag.dice.size():

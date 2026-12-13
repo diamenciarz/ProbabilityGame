@@ -1,8 +1,8 @@
 extends GutTest
-## Solo Night 1 from the main menu: intro, tides, the Chandlery, rewards, outro.
+## Solo Night 1 from the main menu: intro, tides, the Chandlery, outro.
 
 const Fixture: GDScript = preload("res://tests/helpers/menu_fixture.gd")
-const SLOT_PATH := "user://campaign_slot_1.cfg"
+const SLOT_PATH := "user://campaign_slot_1.json"
 
 var app: MenuApp
 
@@ -33,13 +33,15 @@ func test_solo_night1_reaches_the_outro() -> void:
 	_press("PlayButton")
 	_press("Campaign")
 	_press("Slot1")
-	_press("Night1")
+	_press("PlayNight")
 	assert_eq(app.top().name, "lobby")
 	app.session.fight_seed = 11
 	(app.top().get(&"ready_toggle") as CheckButton).button_pressed = true
 	_press("Start")
 	_press("kitchen_witch")
 	_press("Confirm")
+	assert_eq(app.top().name, "bag_pool")
+	_press("Done")
 	assert_eq(app.top().name, "story_intro")
 	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 1 of 5")
 	_press("Skip")
@@ -71,8 +73,6 @@ func test_solo_night1_reaches_the_outro() -> void:
 					fail_test("a tide did not end (%s)" % outcome)
 					return
 				_press("Retry")
-		elif screen == "reward_pick":
-			_press("Skip")
 		elif screen == "story_intro":
 			_press("Skip")
 		else:

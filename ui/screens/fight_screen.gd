@@ -74,12 +74,10 @@ func build() -> void:
 	var mods: Array[ModifierData] = []
 	var encounter: EncounterData = null
 	var rules: RulesData = null
-	var relics: Array[RelicData] = []
 	var run: CampaignRun = app.session.campaign
 	if run != null and run.phase == CampaignRun.Phase.TIDE:
 		encounter = run.current_encounter()
-		relics = run.relics
-	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, relics, app.session.run_hp.start_hp(0))
+	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, app.session.run_hp.start_hp(0))
 	FightPalette.apply_settings(app.settings)
 	if app.settings != null:
 		show_drawbacks = app.settings.get_bool("gameplay", "drawback_previews")

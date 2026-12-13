@@ -4,13 +4,12 @@ extends SceneTree
 ## Usage:
 ##   godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json
 ##     [--players P] [--classes stoker,stoker] [--fathom F]
-##     [--bot batch|keep1|asap] [--patch-below PCT]
+##     [--bot batch|keep1|asap]
 ##
 ## Plays N Night 1 runs through the deterministic core sim (NightRunner): the
 ## three fights then Old Gloam, in order, with hero HP carried between fights,
-## the fight heal and Patch Up from RulesData. The bot takes Patch Up when a
-## hero is below --patch-below percent of max HP (default 40). Writes one JSON
-## row per Night (win, fights_won, lost_at, patches, timeouts, per-fight HP).
+## and the fight heal from RulesData. Writes one JSON row per Night (win,
+## fights_won, lost_at, timeouts, per-fight HP).
 ## Exit code 0 on success, 1 on bad arguments or a write failure, 2 when
 ## ErrorWatch logged a script error or push_error during the run (warnings
 ## do not count). Godot itself would still exit 0 after those errors.
@@ -75,13 +74,8 @@ func _run(args: PackedStringArray) -> int:
 					return _fail("--bot needs one of %s" % ", ".join(BotPolicy.MODES))
 				options["bot"] = value
 				i += 2
-			"--patch-below":
-				if not value.is_valid_int() or value.to_int() < 0 or value.to_int() > 100:
-					return _fail("--patch-below needs 0 to 100")
-				options["patch_below_percent"] = value.to_int()
-				i += 2
 			"-h", "--help":
-				print("Usage: godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--bot batch|keep1|asap] [--patch-below PCT]")
+				print("Usage: godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--bot batch|keep1|asap]")
 				return 0
 			_:
 				return _fail("unknown argument: %s" % arg)

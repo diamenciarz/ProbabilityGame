@@ -567,6 +567,495 @@ def weight_plug_svg() -> str:
     return svg_doc(24, 24, body).replace('width="24" height="24" viewBox', 'width="24" height="24" viewBox')
 
 
+# ------------------------------------------------------------------ rarity: tags, drawstrings, reveal flashes and stings
+
+# Rarity classes (BagData.RARITIES, docs/rules/dice.md 8.5), lowest first. Rarity is drawn on the tag and the
+# drawstring only, never on the cloth or the dice. The tag metal reads at a glance; the rivet count (1 to 6) reads
+# in grayscale and for colour-blind players.
+# id: (name, tag fill light, tag fill, tag fill dark, edge, rivet fill, glyph light, glyph fill)
+RARITY: dict[str, tuple[str, str, str, str, str, str, str, str]] = {
+    "hedge": ("Hedge", "#DCCBA2", "#C9B48A", "#A89268", "#7A6A48", "#B08D46", "#E8DAB8", "#4A3A22"),
+    "tinkered": ("Tinkered", "#D3D7DB", "#A8ADB3", "#7E838A", "#5D6168", "#C3C7CC", "#E3E6EA", "#3E4248"),
+    "hexed": ("Hexed", "#55555D", "#3A3A40", "#26262B", "#8F897C", "#6A6670", "#0E1420", "#B4AEA2"),
+    "gilded": ("Gilded", "#F2D88C", "#D9B45A", "#A9812F", "#7A5A1A", "#E8CB86", "#FFF0C0", "#5E4720"),
+    "aetherbound": ("Aetherbound", "#E8CB86", "#B08D46", "#5E4720", "#3A2B14", "#E8CB86", "#F4E2A8", "#3A2B14"),
+    "eldritch": ("Eldritch", "#2A3036", "#15181E", "#0A0C10", "#5FA58E", "#5FA58E", "#7FA89A", "#CFE3DA"),
+}
+RARITIES = list(RARITY)
+# Drawstring per class: (cord colour, cord shade, twist or highlight colour, toggle style)
+DRAWSTRING: dict[str, tuple[str, str, str]] = {
+    "hedge": ("#B89A6A", "#7E6540", "#DCC69A"),        # plain twine
+    "tinkered": ("#4A3326", "#2A1C14", "#9C7A5E"),     # waxed cord, glossy
+    "hexed": ("#5A5560", "#2C2A30", "#9A94A0"),        # braided cord, two tones
+    "gilded": ("#D9B45A", "#7A5A1A", "#FFF0C0"),       # gold cord
+    "aetherbound": ("#F2E3B0", "#A8925A", "#FFF8E2"),  # glowing thread
+    "eldritch": ("#15181E", "#050608", "#4A5A58"),     # tarred cord, witch's knots
+}
+AETHER_GLOW, SIGIL_GLOW = "#F4E2A8", "#CFE3DA"  # warm pale gold (lamp light), cold pale grey-green: no signal colour
+GLOW_CLASSES = ("aetherbound", "eldritch")
+RTAG_W, RTAG_H = 36, 60  # tag canvas at 1x (written at 2x: 72 x 120); the tag fills TAG_BOX, the Eldritch bell hangs below
+REVEAL_SECONDS = {"hedge": 0.6, "tinkered": 0.75, "hexed": 0.9, "gilded": 1.0, "aetherbound": 1.15, "eldritch": 1.2}
+
+
+def rarity_glyph_box(x: float, y: float, w: float, h: float) -> tuple[float, float, float]:
+    """A rarity tag's glyph: a little smaller and lower than on the plain brass tag, to leave the rivet row above it."""
+    gs = w * 0.56
+    return x + (w - gs) / 2, y + h * 0.29, gs
+
+
+def rivet_points(n: int, x: float, y: float, w: float, h: float) -> list[tuple[float, float]]:
+    """n rivets in a row along the top of the tag, under the hole and above the glyph, evenly spaced."""
+    ry = y + h * 0.235
+    if n == 1:
+        return [(x + w * 0.24, ry)]
+    m = w * 0.13
+    return [(x + m + (w - 2 * m) * i / (n - 1), ry) for i in range(n)]
+
+
+def rivet(cx: float, cy: float, r: float, fill: str) -> str:
+    return (f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="{fill}" stroke="{INK}" stroke-width="{f(r * 0.5)}"/>'
+            f'<circle cx="{f(cx - r * 0.3)}" cy="{f(cy - r * 0.3)}" r="{f(r * 0.35)}" fill="#FFFFFF" fill-opacity="0.6"/>')
+
+
+def filigree(x: float, y: float, w: float, h: float, c: str) -> str:
+    """Small scrolls along the inside of the tag's sides and foot."""
+    o = []
+    for k in range(4):
+        sy = y + h * (0.36 + 0.13 * k)
+        o.append(f'<path d="M{f(x + 2.6)},{f(sy)} q2,-2.4 0.2,-4.4 q-1.4,1.6 0.8,2.6" fill="none" stroke="{c}" stroke-width="0.8" stroke-linecap="round"/>')
+        o.append(f'<path d="M{f(x + w - 2.6)},{f(sy)} q-2,-2.4 -0.2,-4.4 q1.4,1.6 -0.8,2.6" fill="none" stroke="{c}" stroke-width="0.8" stroke-linecap="round"/>')
+    return "".join(o)
+
+
+def drowned_bell(cx: float, top: float, s: float) -> str:
+    """A tiny verdigris bell on a short ring, hung below the Eldritch tag."""
+    body = (f"M{f(cx - 0.9 * s)},{f(top + 2.2 * s)} c0,-1.6 1.8,-2 1.8,-2 c0,0 1.8,0.4 1.8,2 v1.8 l0.6,0.8 h-4.8 l0.6,-0.8 Z")
+    return (f'<circle cx="{f(cx)}" cy="{f(top - 0.3 * s)}" r="{f(0.55 * s)}" fill="none" stroke="#2F6B5C" stroke-width="{f(0.35 * s)}"/>'
+            f'<path d="{body}" fill="#5FA58E" stroke="{INK}" stroke-width="{f(0.3 * s)}" stroke-linejoin="round"/>'
+            f'<path d="M{f(cx - 0.4 * s)},{f(top + 1.6 * s)} v1.6" stroke="#B5D9CC" stroke-width="{f(0.3 * s)}" stroke-linecap="round"/>'
+            f'<circle cx="{f(cx)}" cy="{f(top + 4.3 * s)}" r="{f(0.45 * s)}" fill="#2F6B5C" stroke="{INK}" stroke-width="{f(0.2 * s)}"/>')
+
+
+def rarity_tag_markup(cls: str, x: float, y: float, w: float, h: float, uid: str) -> tuple[str, str]:
+    """(defs, body) of a rarity class's tag at (x, y, w, h), with its rivets and empty key plate but no glyph:
+    the glyph is a separate overlay (rarity_glyph_markup) because it belongs to the bag's style."""
+    _n, hi, mid, lo, edge, rv_fill, _gl, _gf = RARITY[cls]
+    defs = lin(f"{uid}rt", [(0, hi, 1), (0.5, mid, 1), (1, lo, 1)], 0, 0, 1, 1)
+    gx, gy, gs = rarity_glyph_box(x, y, w, h)
+    gcx, gcy = gx + gs / 2, gy + gs / 2
+    px, py, pw, ph = plate_box(x, y, w, h)
+    shape = tag_shape(x, y, w, h)
+    o = []
+    if cls == "hedge":
+        # Waxed card: soft edge, a corner punched out at the upper right, wax sheen.
+        o.append(f'<path d="{shape}" fill="url(#{uid}rt)" stroke="{edge}" stroke-width="1.6" stroke-linejoin="round"/>')
+        o.append(f'<circle cx="{f(x + w - w * 0.16)}" cy="{f(y + w * 0.3)}" r="{f(w * 0.06)}" fill="{INK}" stroke="{edge}" stroke-width="0.6"/>')
+        o.append(f'<path d="M{f(x + 4)},{f(y + h * 0.5)} q{f(w * 0.3)},{f(-h * 0.06)} {f(w * 0.6)},{f(h * 0.02)}" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.4"/>')
+    elif cls == "tinkered":
+        # Stamped tin with a rolled edge: a thick light rim and a dark line inside it.
+        o.append(f'<path d="{shape}" fill="url(#{uid}rt)" stroke="{edge}" stroke-width="2" stroke-linejoin="round"/>')
+        o.append(f'<path d="{tag_shape(x + 1.6, y + 1.6, w - 3.2, h - 3.2)}" fill="none" stroke="{hi}" stroke-width="2.2" stroke-linejoin="round"/>')
+        o.append(f'<path d="{tag_shape(x + 3.2, y + 3.2, w - 6.4, h - 6.4)}" fill="none" stroke="{lo}" stroke-width="0.8" stroke-linejoin="round"/>')
+    elif cls == "hexed":
+        # Blackened iron, a hex ring scratched round the glyph.
+        o.append(f'<path d="{shape}" fill="url(#{uid}rt)" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>')
+        o.append(f'<path d="{tag_shape(x + 2.5, y + 2.5, w - 5, h - 5)}" fill="none" stroke="{edge}" stroke-opacity="0.5" stroke-width="0.8"/>')
+        hr = gs * 0.66
+        pts = [(gcx + hr * math.cos(math.radians(-90 + 60 * i)), gcy + hr * math.sin(math.radians(-90 + 60 * i))) for i in range(6)]
+        o.append(f'<polygon points="{pts_str(pts)}" fill="none" stroke="{edge}" stroke-width="0.9" stroke-dasharray="2.4 0.8 1.2 0.8" stroke-linejoin="round"/>')
+        for k in range(3):
+            o.append(f'<path d="M{f(x + 4 + k * 9)},{f(y + h * 0.62 + k)} l{f(4 + k)},{f(-1.5)}" stroke="{edge}" stroke-opacity="0.45" stroke-width="0.5"/>')
+    elif cls == "gilded":
+        # Gilt brass with a filigree edge.
+        o.append(f'<path d="{shape}" fill="url(#{uid}rt)" stroke="{edge}" stroke-width="2" stroke-linejoin="round"/>')
+        o.append(f'<path d="{tag_shape(x + 2, y + 2, w - 4, h - 4)}" fill="none" stroke="#FFF0C0" stroke-opacity="0.7" stroke-width="0.8"/>')
+        o.append(filigree(x, y, w, h * 0.92, edge))
+    elif cls == "aetherbound":
+        # Brass frame round a glass lens; the glow behind the glyph is faint here and pulses in the glow overlay.
+        defs += rad(f"{uid}ln", [(0, "#FFF8E2", 0.95), (0.55, "#E9DDB8", 0.8), (1, "#9C8A62", 0.9)], 0.42, 0.4, 0.62)
+        defs += rad(f"{uid}lg", [(0, AETHER_GLOW, 0.55), (1, AETHER_GLOW, 0)], 0.5, 0.5, 0.5)
+        lr = gs * 0.52
+        o.append(f'<path d="{shape}" fill="url(#{uid}rt)" stroke="{edge}" stroke-width="2" stroke-linejoin="round"/>')
+        o.append(f'<circle cx="{f(gcx)}" cy="{f(gcy)}" r="{f(lr + 1.6)}" fill="{lo}" stroke="{BRASS_LIGHT}" stroke-width="0.8"/>')
+        o.append(f'<circle cx="{f(gcx)}" cy="{f(gcy)}" r="{f(lr)}" fill="url(#{uid}ln)" stroke="{INK}" stroke-width="0.7"/>')
+        o.append(f'<circle cx="{f(gcx)}" cy="{f(gcy)}" r="{f(lr * 0.85)}" fill="url(#{uid}lg)"/>')
+        o.append(f'<path d="M{f(gcx - lr * 0.6)},{f(gcy - lr * 0.35)} a{f(lr * 0.7)},{f(lr * 0.7)} 0 0,1 {f(lr * 0.55)},{f(-lr * 0.4)}" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="0.9" stroke-linecap="round"/>')
+    elif cls == "eldritch":
+        # Black glass in a verdigris frame; a tiny drowned bell hangs below.
+        defs += lin(f"{uid}gl", [(0, "#3A4248", 1), (0.35, mid, 1), (1, lo, 1)], 0, 0, 0.6, 1)
+        o.append(drowned_bell(x + w / 2, y + h + 1.6, 1.7))
+        o.append(f'<path d="{shape}" fill="{edge}" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>')
+        o.append(f'<path d="{tag_shape(x + 2.4, y + 2.4, w - 4.8, h - 4.8)}" fill="url(#{uid}gl)" stroke="#2F6B5C" stroke-width="0.8"/>')
+        o.append(f'<path d="M{f(x + 6)},{f(y + h * 0.3)} l{f(w * 0.22)},{f(-h * 0.08)}" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.2" stroke-linecap="round"/>')
+        o.append(f'<circle cx="{f(gcx)}" cy="{f(gcy)}" r="{f(gs * 0.62)}" fill="none" stroke="{SIGIL_GLOW}" stroke-opacity="0.35" stroke-width="0.6"/>')
+    else:
+        raise ValueError(cls)
+    # Hole: Hedge card is string-tied, so its hole has a brass eyelet; the others are plain punched holes.
+    hx, hy, hr = x + w / 2, y + h * 0.12, w * 0.07
+    eye = BRASS if cls == "hedge" else edge
+    o.append(f'<circle cx="{f(hx)}" cy="{f(hy)}" r="{f(hr)}" fill="{INK}" stroke="{eye}" stroke-width="1"/>')
+    n = RARITIES.index(cls) + 1
+    rr = w * 0.045
+    o += [rivet(rx, ry, rr, rv_fill) for rx, ry in rivet_points(n, x, y, w, h)]
+    # Empty key plate, as on the brass tag, so tag_key_<n>.svg and bag_key_<n>.svg sit on it.
+    # On the dark tags (iron, black glass) the plate is a pale inlay, so the brass key number still reads.
+    plate = f'fill="#C9C3B6" fill-opacity="0.9" stroke="{edge}"' if cls in ("hexed", "eldritch") else f'fill="{INK}" fill-opacity="0.18" stroke="{lo}"'
+    o.append(f'<rect x="{f(px)}" y="{f(py)}" width="{f(pw)}" height="{f(ph)}" rx="{f(ph * 0.3)}" {plate} stroke-width="0.9"/>')
+    o.append(f'<path d="M{f(px + 1)},{f(py + ph)} H{f(px + pw)} V{f(py + 1)}" fill="none" stroke="{hi}" stroke-opacity="0.6" stroke-width="0.8"/>')
+    return defs, "".join(o)
+
+
+def rarity_glyph_markup(cls: str, gname: str, x: float, y: float, w: float, h: float) -> str:
+    """The bag's glyph struck into a rarity tag: stamped (light lower-right edge under a dark fill) on card, tin and
+    brass, scratched bright into iron, a dark silhouette on the Aetherbound lens, a lit sigil on the Eldritch glass."""
+    _n, _hi, _mid, _lo, _edge, _rv, light, fill = RARITY[cls]
+    gx, gy, gs = rarity_glyph_box(x, y, w, h)
+    if cls == "eldritch":
+        # A soft verdigris halo first, so the sigil reads as lit from within.
+        return f'<g opacity="0.55">{glyph(gname, "#2F6B5C", gx, gy, gs, keyline="#2F6B5C", kw=1.4)}</g>' + glyph(gname, fill, gx, gy, gs)
+    if cls == "hexed":
+        return glyph(gname, light, gx + 0.6, gy + 0.6, gs) + glyph(gname, fill, gx, gy, gs)
+    if cls == "aetherbound":
+        return glyph(gname, fill, gx, gy, gs)
+    return glyph(gname, light, gx + 0.7, gy + 0.7, gs) + glyph(gname, fill, gx, gy, gs)
+
+
+def rarity_glow_markup(cls: str, x: float, y: float, w: float, h: float, uid: str) -> tuple[str, str]:
+    """The pulsing layer (Aetherbound lens glow, Eldritch sigil light): drawn over the tag and under the glyph;
+    the game pulses its alpha (4 s, Eldritch 6 s) and leaves it at rest with reduced motion."""
+    gx, gy, gs = rarity_glyph_box(x, y, w, h)
+    c = AETHER_GLOW if cls == "aetherbound" else SIGIL_GLOW
+    defs = rad(f"{uid}pg", [(0, c, 0.85), (0.45, c, 0.4), (1, c, 0)], 0.5, 0.5, 0.5)
+    r = gs * (0.56 if cls == "aetherbound" else 0.75)
+    return defs, f'<circle cx="{f(gx + gs / 2)}" cy="{f(gy + gs / 2)}" r="{f(r)}" fill="url(#{uid}pg)"/>'
+
+
+def _tag_doc(body: str, defs: str = "") -> str:
+    return _x2(svg_doc(RTAG_W, RTAG_H, body, defs), RTAG_W, RTAG_H)
+
+
+def rarity_tag_svg(cls: str) -> str:
+    defs, body = rarity_tag_markup(cls, *TAG_BOX, f"r{cls}")
+    return _tag_doc(body, defs)
+
+
+def rarity_tag_glyph_svg(cls: str, gname: str) -> str:
+    return _tag_doc(rarity_glyph_markup(cls, gname, *TAG_BOX))
+
+
+def rarity_glow_svg(cls: str, on_bag: bool) -> str:
+    if on_bag:
+        defs, body = rarity_glow_markup(cls, TAG_X, TAG_Y, TAG_W, TAG_H, f"gb{cls}")
+        return svg_doc(128, 128, body, defs)
+    defs, body = rarity_glow_markup(cls, *TAG_BOX, f"gt{cls}")
+    return _tag_doc(body, defs)
+
+
+def rarity_bag_tag_svg(cls: str) -> str:
+    """The class's tag on the bag's 128 x 128 canvas, covering the brass tag of bag_icon.svg and bag.png."""
+    defs, body = rarity_tag_markup(cls, TAG_X, TAG_Y, TAG_W, TAG_H, f"rb{cls}")
+    return svg_doc(128, 128, body, defs)
+
+
+def rarity_bag_glyph_svg(cls: str, gname: str) -> str:
+    return svg_doc(128, 128, rarity_glyph_markup(cls, gname, TAG_X, TAG_Y, TAG_W, TAG_H))
+
+
+def _cord(d: str, cls: str, width: float) -> str:
+    """A cord along path d in the class's drawstring: an Ink keyline, the cord, then its twist, braid or sheen."""
+    c, shade, twist = DRAWSTRING[cls]
+    o = []
+    if cls == "aetherbound":
+        o.append(f'<path d="{d}" fill="none" stroke="{AETHER_GLOW}" stroke-opacity="0.22" stroke-width="{f(width + 6)}" stroke-linecap="round"/>')
+        o.append(f'<path d="{d}" fill="none" stroke="{AETHER_GLOW}" stroke-opacity="0.3" stroke-width="{f(width + 3)}" stroke-linecap="round"/>')
+    o.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{f(width + 2)}" stroke-linecap="round" stroke-linejoin="round"/>')
+    o.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{f(width)}" stroke-linecap="round" stroke-linejoin="round"/>')
+    if cls == "hedge":    # twisted twine: short diagonal dashes
+        o.append(f'<path d="{d}" fill="none" stroke="{shade}" stroke-width="{f(width * 0.8)}" stroke-dasharray="0.9 1.6"/>')
+    elif cls == "tinkered":  # waxed: a gloss line
+        o.append(f'<path d="{d}" fill="none" stroke="{twist}" stroke-opacity="0.8" stroke-width="{f(width * 0.28)}" stroke-linecap="round"/>')
+    elif cls == "hexed":   # braid: two offset dash trains
+        o.append(f'<path d="{d}" fill="none" stroke="{twist}" stroke-width="{f(width * 0.7)}" stroke-dasharray="1.6 1.6"/>')
+        o.append(f'<path d="{d}" fill="none" stroke="{shade}" stroke-width="{f(width * 0.35)}" stroke-dasharray="1.6 1.6" stroke-dashoffset="1.6"/>')
+    elif cls == "gilded":  # gold cord: dark twist and a bright sheen
+        o.append(f'<path d="{d}" fill="none" stroke="{shade}" stroke-width="{f(width * 0.7)}" stroke-dasharray="1 2"/>')
+        o.append(f'<path d="{d}" fill="none" stroke="{twist}" stroke-opacity="0.8" stroke-width="{f(width * 0.25)}" stroke-linecap="round"/>')
+    elif cls == "aetherbound":
+        o.append(f'<path d="{d}" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="{f(width * 0.3)}" stroke-linecap="round"/>')
+    elif cls == "eldritch":  # tar sheen
+        o.append(f'<path d="{d}" fill="none" stroke="{twist}" stroke-opacity="0.7" stroke-width="{f(width * 0.25)}" stroke-dasharray="4 3" stroke-linecap="round"/>')
+    return "".join(o)
+
+
+def _knot(cx: float, cy: float, r: float, cls: str) -> str:
+    c, shade, twist = DRAWSTRING[cls]
+    return (f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="{c}" stroke="{INK}" stroke-width="1.4"/>'
+            f'<path d="M{f(cx - r * 0.6)},{f(cy - r * 0.2)} q{f(r * 0.6)},{f(r * 0.9)} {f(r * 1.2)},{f(0)}" fill="none" stroke="{shade}" stroke-width="1"/>'
+            f'<path d="M{f(cx - r * 0.4)},{f(cy - r * 0.6)} q{f(r * 0.5)},{f(-r * 0.2)} {f(r * 0.9)},{f(r * 0.2)}" fill="none" stroke="{twist}" stroke-opacity="0.8" stroke-width="0.8"/>')
+
+
+def rarity_drawstring_svg(cls: str) -> str:
+    """The class's drawstring on the bag's 128 x 128 canvas: neck band, toggle or knot, and the cord to the tag.
+    It covers the leather drawcord and brass toggle of bag_icon.svg and bag.png."""
+    c, shade, twist = DRAWSTRING[cls]
+    hole = (TAG_X + TAG_W / 2, TAG_Y + TAG_H * 0.12)
+    o = []
+    # Neck band: the gathered cord round the neck, drawn as two turns of cord over the band shape.
+    o.append(f'<path d="{NECK}" fill="{shade}" stroke="{INK}" stroke-width="2.4" stroke-linejoin="round"/>')
+    o.append(_cord("M42,38.5 C54,44.5 74,44.5 86,38.5", cls, 3.2))
+    o.append(_cord("M41,42.5 C54,48.5 74,48.5 87,42.5", cls, 3.2))
+    cord = f"M84,42 C96,46 {f(hole[0] + 1)},{f(hole[1] - 10)} {f(hole[0])},{f(hole[1] - 1)}"
+    if cls == "hedge":
+        # String-tied: the twine runs through the hole and loops back.
+        o.append(_cord(cord, cls, 2.4))
+        o.append(_cord(f"M{f(hole[0])},{f(hole[1])} c-4,-2 -6,-8 -4,-11", cls, 1.8))
+        o.append(_knot(84.5, 42.5, 5.6, cls))
+        o.append(_cord("M83,47 q-2,4 -1,8 M86,47 q2,3 2,7", cls, 1.6))  # loose ends of a tied bow
+    elif cls == "tinkered":
+        o.append(_cord(cord, cls, 2.6))
+        o.append(f'<rect x="79.5" y="36.5" width="10" height="12" rx="1.5" fill="#A8ADB3" stroke="{INK}" stroke-width="2"/>'
+                 f'<path d="M80.5,40 h8 M80.5,44 h8" stroke="#5D6168" stroke-width="1"/><path d="M81.5,38 v9" stroke="#E3E6EA" stroke-width="0.9"/>')
+    elif cls == "hexed":
+        o.append(_cord(cord, cls, 2.8))
+        o.append(_knot(84.5, 42.5, 6, cls))
+        # Knot charm: a little iron hex nut on a short cord.
+        o.append(_cord("M81,46 q-3,5 -2,10", cls, 1.4))
+        nut = [(79 + 4 * math.cos(math.radians(60 * i)), 60 + 4 * math.sin(math.radians(60 * i))) for i in range(6)]
+        o.append(f'<polygon points="{pts_str(nut)}" fill="#3A3A40" stroke="{INK}" stroke-width="1.2"/><circle cx="79" cy="60" r="1.6" fill="{INK}" stroke="#8F897C" stroke-width="0.6"/>')
+    elif cls == "gilded":
+        o.append(_cord(cord, cls, 2.8))
+        o.append(f'<ellipse cx="84.5" cy="42.5" rx="5.5" ry="6.5" fill="#D9B45A" stroke="{INK}" stroke-width="2"/>'
+                 f'<path d="M80,42.5 h9" stroke="#7A5A1A" stroke-width="1.2"/><ellipse cx="83" cy="40" rx="1.6" ry="2" fill="#FFF0C0" fill-opacity="0.8"/>')
+        # Short tassel under the toggle.
+        o.append("".join(f'<path d="M{f(83 + k)},{f(48.5)} l{f(k * 0.4 - 0.6)},6" stroke="#D9B45A" stroke-width="1"/>' for k in range(4)))
+    elif cls == "aetherbound":
+        o.append(_cord(cord, cls, 2.2))
+        o.append(f'<circle cx="84.5" cy="42.5" r="8" fill="{AETHER_GLOW}" fill-opacity="0.25"/>'
+                 f'<circle cx="84.5" cy="42.5" r="5.8" fill="#B08D46" stroke="{INK}" stroke-width="1.8"/>'
+                 f'<circle cx="84.5" cy="42.5" r="3.4" fill="#FFF8E2" stroke="#5E4720" stroke-width="0.8"/>'
+                 f'<circle cx="83.4" cy="41.4" r="1" fill="#FFFFFF"/>')
+    elif cls == "eldritch":
+        o.append(_cord(cord, cls, 3))
+        # Witch's knots: a big knot at the neck and small loops along the cord.
+        o.append(_knot(84.5, 42.5, 6.4, cls))
+        for t in (0.35, 0.7):
+            px, py = bezier((84, 42), (96, 46), (hole[0] + 1, hole[1] - 10), (hole[0], hole[1] - 1), t)
+            o.append(f'<circle cx="{f(px)}" cy="{f(py)}" r="2.6" fill="{c}" stroke="{INK}" stroke-width="1"/>'
+                     f'<path d="M{f(px - 1.6)},{f(py)} a1.6,1.6 0 1,1 3.2,0" fill="none" stroke="{twist}" stroke-width="0.7"/>')
+    return svg_doc(128, 128, "".join(o))
+
+
+def bezier(p0, p1, p2, p3, t: float) -> tuple[float, float]:
+    mt = 1 - t
+    return tuple(mt ** 3 * p0[i] + 3 * mt * mt * t * p1[i] + 3 * mt * t * t * p2[i] + t ** 3 * p3[i] for i in range(2))
+
+
+# Reveal flash: one-shot CPUParticles2D scene per class, centred on the bag, intensity rising with rarity.
+def reveal_scenes() -> dict[str, str]:
+    from gen_vfx import Scene, burst, col
+    out = {}
+    for i, cls in enumerate(RARITIES):
+        _n, hi, mid, lo, edge, rv, light, _gf = RARITY[cls]
+        k = i / 5.0  # 0 for Hedge to 1 for Eldritch
+        tone = SIGIL_GLOW if cls == "eldritch" else (AETHER_GLOW if cls == "aetherbound" else hi)
+        s = Scene()
+        # Flash disc behind the bag: brighter and larger with rarity.
+        flash_a, flash_s = 0.35 + 0.5 * k, 0.8 + 1.0 * k
+        # The disc and the murk draw behind the bag when the scene is the bag's sibling or child; the particles draw in front.
+        s.node("Flash", "Sprite2D", texture=s.tex("dot_soft"), modulate=f"Color({col(tone, 0)})", scale="Vector2(0.2, 0.2)", z_index="-1")
+        tracks = [("Flash:scale", [0, 0.12, 0.5 + 0.3 * k], ["Vector2(0.2, 0.2)", f"Vector2({flash_s * 4:g}, {flash_s * 4:g})", f"Vector2({flash_s * 5:g}, {flash_s * 5:g})"]),
+                  ("Flash:modulate", [0, 0.08, 0.5 + 0.3 * k], [f"Color({col(tone, 0)})", f"Color({col(tone, flash_a)})", f"Color({col(tone, 0)})"])]
+        if i >= 1:  # an expanding ring from Tinkered up
+            s.node("Ring", "Sprite2D", texture=s.tex("ring"), modulate=f"Color({col(tone, 0.9)})", scale="Vector2(0.2, 0.2)")
+            r1 = 0.8 + 0.8 * k
+            tracks += [("Ring:scale", [0, 0.35 + 0.25 * k], ["Vector2(0.2, 0.2)", f"Vector2({r1:g}, {r1:g})"]),
+                       ("Ring:modulate", [0, 0.35 + 0.25 * k], [f"Color({col(tone, 0.6 + 0.3 * k)})", f"Color({col(tone, 0)})"])]
+        s.anim("reveal", 0.6 + 0.6 * k, tracks)
+        if cls == "hedge":
+            burst(s, "Dust", "puff", 6, 0.5, (40, 80), [(0, "#C9B48A", 0.45), (1, "#C9B48A", 0)], scale=(0.4, 0.7), damping=(120, 160), radius=30)
+            burst(s, "Flecks", "dot_soft", 8, 0.5, (110, 180), [(0, "#FFFFFF", 1), (0.3, "#E8DAB8", 1), (1, "#A89268", 0)], scale=(0.3, 0.5), gravity=(0, 260))
+        if cls == "tinkered":
+            burst(s, "Sparks", "spark", 12, 0.4, (180, 300), [(0, "#FFFFFF", 1), (0.4, hi, 1), (1, mid, 0)], scale=(0.25, 0.45), gravity=(0, 400), align=True)
+            burst(s, "Glints", "star4", 6, 0.45, (30, 70), [(0, "#FFFFFF", 0.9), (1, hi, 0)], scale=(0.3, 0.5), radius=24, angular=(-160, 160))
+        if cls == "hexed":
+            burst(s, "Sparks", "spark", 14, 0.45, (160, 280), [(0, "#E6E0D2", 1), (0.5, edge, 1), (1, lo, 0)], scale=(0.25, 0.45), gravity=(0, 380), align=True)
+            burst(s, "Smoke", "puff", 8, 0.8, (30, 70), [(0, "#26262B", 0.7), (1, "#3A3A40", 0)], scale=(0.6, 1.1), gravity=(0, -60), radius=18, damping=(40, 60))
+            s.node("Hex", "Sprite2D", texture=s.tex("hex_glow"), modulate=f"Color({col(edge, 0.5)})", scale="Vector2(0.5, 0.5)")
+        if cls == "gilded":
+            burst(s, "Sparks", "spark", 22, 0.55, (220, 380), [(0, "#FFFFFF", 1), (0.3, "#FFF0C0", 1), (1, mid, 0)], scale=(0.3, 0.5), gravity=(0, 360), align=True)
+            burst(s, "Glints", "star4", 10, 0.7, (40, 110), [(0, "#FFFFFF", 1), (1, hi, 0)], scale=(0.4, 0.8), radius=36, angular=(-180, 180))
+        if cls == "aetherbound":
+            burst(s, "Rays", "spark", 12, 0.5, (420, 600), [(0, "#FFFFFF", 0), (0.12, AETHER_GLOW, 0.9), (1, AETHER_GLOW, 0)], scale=(0.8, 1.3),
+                  align=True, damping=(700, 900), shrink=False)
+            burst(s, "Motes", "dot_soft", 26, 1.0, (40, 110), [(0, "#FFF8E2", 1), (0.6, AETHER_GLOW, 0.8), (1, AETHER_GLOW, 0)], scale=(0.25, 0.5),
+                  gravity=(0, -90), radius=40, damping=(20, 40))
+            burst(s, "Glints", "star4", 14, 0.8, (60, 140), [(0, "#FFFFFF", 1), (1, AETHER_GLOW, 0)], scale=(0.4, 0.9), radius=30, angular=(-200, 200))
+        if cls == "eldritch":
+            # Motes drawn in from a wide ring towards the bag before the burst.
+            burst(s, "Implode", "dot_soft", 24, 0.35, (0, 0), [(0, SIGIL_GLOW, 0), (0.5, SIGIL_GLOW, 0.8), (1, "#5FA58E", 0)], scale=(0.3, 0.5),
+                  radius=100, shrink=False)
+            s.nodes[-1] += "radial_accel_min = -900.0\nradial_accel_max = -700.0\n"
+            burst(s, "Bubbles", "ring", 18, 1.1, (40, 120), [(0, SIGIL_GLOW, 0.9), (1, "#5FA58E", 0)], scale=(0.05, 0.12), gravity=(0, -160),
+                  radius=36, damping=(10, 30), shrink=False)
+            burst(s, "Motes", "dot_soft", 30, 1.1, (60, 160), [(0, "#FFFFFF", 1), (0.4, SIGIL_GLOW, 0.9), (1, "#2F6B5C", 0)], scale=(0.25, 0.5),
+                  radius=30, damping=(40, 70))
+            burst(s, "Glints", "star4", 16, 0.9, (80, 170), [(0, "#FFFFFF", 1), (1, SIGIL_GLOW, 0)], scale=(0.4, 1.0), radius=26, angular=(-160, 160))
+            s.node("Murk", "Sprite2D", texture=s.tex("hex_glow"), modulate=f"Color({col('#0A0C10', 0.55)})", scale="Vector2(1.2, 1.2)", z_index="-2")
+        out[f"reveal_{cls}"] = s.text("BagReveal" + _n.replace(" ", ""))
+    return out
+
+
+# Reveal stings: 44.1 kHz 16-bit mono, at most 1.2 s, each class louder, longer and busier than the last.
+SR = 44100
+CHIME_SCALE = [587.33, 698.46, 783.99, 880.0, 1046.5, 1174.66]  # D minor pentatonic upward from D5, the Night music's key
+
+
+def _t(d: float):
+    import numpy as np
+    return np.arange(int(SR * d)) / SR
+
+
+def _chime(freq: float, d: float, decay: float, bright: float = 0.35):
+    import numpy as np
+    t = _t(d)
+    out = np.zeros_like(t)
+    for ratio, amp in ((1, 1.0), (2.0, 0.45), (3.01, bright * 0.6), (4.2, bright * 0.35), (5.43, bright * 0.2)):
+        out += amp * np.sin(2 * np.pi * freq * ratio * t) * np.exp(-t * ratio ** 0.6 / decay)
+    return out * np.clip(t / 0.002, 0, 1)
+
+
+def _metal(freqs: list[float], d: float, decay: float, seed: int):
+    """Inharmonic metal strike (tick, clink, ring): a few partials with slightly random phases."""
+    import numpy as np
+    t = _t(d)
+    r = np.random.default_rng(seed)
+    out = np.zeros_like(t)
+    for i, fr in enumerate(freqs):
+        out += np.sin(2 * np.pi * fr * t + r.uniform(0, 6.28)) * np.exp(-t / (decay / (1 + 0.4 * i))) / (1 + 0.5 * i)
+    return out * np.clip(t / 0.0008, 0, 1)
+
+
+def _noise_band(d: float, lo: float, hi: float, seed: int):
+    import numpy as np
+    n = int(SR * d)
+    spec = np.fft.rfft(np.random.default_rng(seed).uniform(-1, 1, n))
+    fr = np.fft.rfftfreq(n, 1 / SR)
+    spec[(fr < lo) | (fr > hi)] = 0
+    return np.fft.irfft(spec, n)
+
+
+def _toll(freq: float, d: float, decay: float, wobble: float = 0.0):
+    """Church-bell partials (hum, prime, minor third, fifth, nominal) for the deep bells."""
+    import numpy as np
+    t = _t(d)
+    out = np.zeros_like(t)
+    vib = 1 + wobble * np.sin(2 * np.pi * 3.1 * t)
+    for ratio, amp, dk in ((0.5, 0.8, 1.4), (1, 1.0, 1.0), (1.19, 0.5, 0.7), (1.5, 0.35, 0.6), (2.0, 0.45, 0.5), (2.66, 0.15, 0.35)):
+        ph = 2 * np.pi * np.cumsum(freq * ratio * vib) / SR
+        out += amp * np.sin(ph) * np.exp(-t / (decay * dk))
+    return out * np.clip(t / 0.004, 0, 1)
+
+
+def reveal_sting(cls: str):
+    import numpy as np
+    i = RARITIES.index(cls)
+    total = REVEAL_SECONDS[cls]
+    buf = np.zeros(int(SR * total))
+
+    def put(x, at: float, gain: float) -> None:
+        s = int(at * SR)
+        n = min(len(x), len(buf) - s)
+        if n > 0:
+            buf[s:s + n] += x[:n] * gain
+
+    gap = 0.11 - 0.008 * i  # chimes come quicker as rarity rises
+    if cls == "hedge":
+        flick = _noise_band(0.05, 2500, 9000, 1) * np.exp(-_t(0.05) / 0.012)
+        put(flick / (np.max(np.abs(flick)) + 1e-9), 0, 0.6)
+        put(_chime(CHIME_SCALE[0] / 2, 0.55, 0.22, 0.2), 0.04, 0.8)
+    elif cls == "tinkered":
+        put(_metal([3100, 4700, 6900], 0.08, 0.02, 2), 0, 0.5)
+        for k in range(2):
+            put(_chime(CHIME_SCALE[k], 0.6, 0.2), 0.05 + k * gap, 0.6)
+    elif cls == "hexed":
+        put(_metal([1180, 1890, 2770, 3900], 0.2, 0.06, 3), 0, 0.55)
+        for k, fr in enumerate((CHIME_SCALE[0], CHIME_SCALE[1], CHIME_SCALE[3])):  # a minor triad: D, F, A
+            put(_chime(fr, 0.65, 0.22), 0.06 + k * gap, 0.55)
+        whisper = _noise_band(0.6, 900, 3200, 4) * np.sin(np.pi * np.clip(_t(0.6) / 0.6, 0, 1)) ** 2
+        whisper *= 1 + 0.5 * np.sin(2 * np.pi * 7 * _t(0.6))
+        put(whisper / (np.max(np.abs(whisper)) + 1e-9), 0.25, 0.12)
+    elif cls == "gilded":
+        put(_metal([880, 1405, 2093, 2960, 4110], 0.5, 0.18, 5), 0, 0.5)
+        for k in range(4):
+            put(_chime(CHIME_SCALE[k], 0.6, 0.24, 0.45), 0.05 + k * gap, 0.55)
+        for k, fr in enumerate(CHIME_SCALE[2:] + [1396.91, 1760.0]):  # short flourish: a quick run up
+            put(_chime(fr, 0.35, 0.12, 0.5), 0.05 + 4 * gap + k * 0.035, 0.3)
+    elif cls == "aetherbound":
+        put(_chime(2349.3, 0.9, 0.45, 0.15), 0, 0.35)  # glass ring: pure, high, long
+        put(_metal([2349.3 * 2.76, 2349.3 * 5.4], 0.3, 0.12, 6), 0, 0.12)
+        for k in range(5):
+            put(_chime(CHIME_SCALE[k], 0.7, 0.26, 0.4), 0.04 + k * gap, 0.5)
+        put(_toll(146.83, 0.75, 0.5), 0.04 + 5 * gap, 0.55)  # soft bell toll on D3
+    elif cls == "eldritch":
+        hum_t = _t(total)
+        hum = (np.sin(2 * np.pi * 55 * hum_t) + 0.5 * np.sin(2 * np.pi * 82.4 * hum_t + 1) + 0.25 * np.sin(2 * np.pi * 110.6 * hum_t))
+        hum *= np.clip(hum_t / 0.35, 0, 1) * np.clip((total - hum_t) / 0.15, 0, 1) * (1 + 0.15 * np.sin(2 * np.pi * 4.3 * hum_t))
+        put(hum, 0, 0.18)
+        for k in range(6):  # six chimes sinking in pitch, each one bending down as it rings
+            fr = CHIME_SCALE[5 - k]
+            d = 0.6
+            t = _t(d)
+            bend = fr * (1 - 0.06 * t / d)
+            ph = 2 * np.pi * np.cumsum(bend) / SR
+            c = (np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.2 * np.sin(3.01 * ph)) * np.exp(-t / 0.2) * np.clip(t / 0.002, 0, 1)
+            put(c, k * gap, 0.5)
+        under = _toll(73.42, 0.75, 0.6, wobble=0.008)  # deep underwater bell on D2, muffled
+        a = 0.08
+        for _ in range(3):  # three passes of a one-pole low-pass
+            y = np.zeros_like(under)
+            acc = 0.0
+            for n_, v in enumerate(under):
+                acc += a * (v - acc)
+                y[n_] = acc
+            under = y
+        put(under / (np.max(np.abs(under)) + 1e-9), 6 * gap - 0.05, 0.9)
+    peak_db = -6.0 + i  # rising loudness: Hedge peaks at -6 dB, Eldritch at -1 dB
+    buf = buf / (np.max(np.abs(buf)) + 1e-9) * 10 ** (peak_db / 20)
+    fade = int(0.03 * SR)
+    buf[-fade:] *= np.linspace(1, 0, fade)
+    return buf
+
+
+def write_wav(rel: str, data) -> None:
+    import wave
+    import numpy as np
+    p = ROOT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(p), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(data, -1, 1) * 32767).astype("<i2").tobytes())
+
+
+def write_rarity() -> None:
+    glyphs = sorted({s[4] for s in STYLES.values()})
+    for cls in RARITIES:
+        base = f"{OUT}/rarity/{cls}"
+        write(f"{base}/tag.svg", rarity_tag_svg(cls))
+        write(f"{base}/bag_tag.svg", rarity_bag_tag_svg(cls))
+        write(f"{base}/drawstring.svg", rarity_drawstring_svg(cls))
+        for g in glyphs:
+            write(f"{base}/tag_glyph_{g}.svg", rarity_tag_glyph_svg(cls, g))
+            write(f"{base}/bag_glyph_{g}.svg", rarity_bag_glyph_svg(cls, g))
+        if cls in GLOW_CLASSES:
+            write(f"{base}/tag_glow.svg", rarity_glow_svg(cls, False))
+            write(f"{base}/bag_glow.svg", rarity_glow_svg(cls, True))
+        write_wav(f"assets/sfx/bags/reveal_{cls}.wav", reveal_sting(cls))
+    for name, text in reveal_scenes().items():
+        write(f"assets/vfx/bags/{name}.tscn", text)
+
+
 # ------------------------------------------------------------------ lookup table
 
 def table_tres() -> str:
@@ -594,6 +1083,11 @@ def table_tres() -> str:
 
 
 def main() -> None:
+    import sys
+    write_rarity()
+    if "--rarity-only" in sys.argv[1:]:
+        print(f"{len(RARITIES)} rarity classes written")
+        return
     JOBS.mkdir(parents=True, exist_ok=True)
     jobs = []
     for sid in STYLES:

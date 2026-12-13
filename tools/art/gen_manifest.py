@@ -858,6 +858,23 @@ def dice_bag_section() -> list[str]:
         L.append(f"| `res://assets/dice/keys/{p.name}` | SVG overlay | {svg_size(p)} | top left, over {over} | Bag in belt slot {n}: key number {n} on the tag plate |")
     L.append(f"| `res://assets/dice/marks/weight_plug.svg` | SVG | {svg_size(ROOT / 'assets/dice/marks/weight_plug.svg')} | centre | Weighted die: small brass plug on the heavy face |")
     L.append(f"| `res://docs/art/dice_bag_check.png` | PNG | - | - | Check sheet: every group as normal, grayscale and colour-blind simulations (`tools/art/check_dice_bags.py`) |")
+    # Rarity: tag, drawstring, glyphs and glow per class, reveal flash and sting (AssetLookup.rarity_tag, rarity_tag_glyph,
+    # rarity_drawstring, rarity_glow, bag_reveal_vfx, bag_reveal_sting; null for a missing file or an unknown class).
+    for cls in g.RARITIES:
+        name = g.RARITY[cls][0]
+        n = g.RARITIES.index(cls) + 1
+        base = f"assets/dice/rarity/{cls}"
+        L.append(f"| `res://{base}/tag.svg` | SVG | {svg_size(ROOT / base / 'tag.svg')} | top left, the tag fills the top 72 × 102 as `tag.svg` | {name} rarity tag alone ({n} rivet{'s' if n > 1 else ''}, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |")
+        L.append(f"| `res://{base}/bag_tag.svg` | SVG overlay | {svg_size(ROOT / base / 'bag_tag.svg')} | top left, over `bag_icon.svg` or `bag.png` | {name} rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |")
+        L.append(f"| `res://{base}/drawstring.svg` | SVG overlay | {svg_size(ROOT / base / 'drawstring.svg')} | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | {name} drawstring, covering the leather drawcord |")
+        L.append(f"| `res://{base}/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the {name} metal, one per glyph ({', '.join(sorted({s[4] for s in g.STYLES.values()}))}) |")
+        if cls in g.GLOW_CLASSES:
+            L.append(f"| `res://{base}/tag_glow.svg`, `bag_glow.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left, between the tag and its glyph | {name} glow: pulse its alpha ({'4' if cls == 'aetherbound' else '6'} s), at rest with reduced motion |")
+    for cls in g.RARITIES:
+        L.append(f"| `res://assets/vfx/bags/reveal_{cls}.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A {g.RARITY[cls][0]} bag is revealed: one-shot flash, free it after 1.5 s |")
+    for cls in g.RARITIES:
+        w = ROOT / f"assets/sfx/bags/reveal_{cls}.wav"
+        L.append(f"| `res://assets/sfx/bags/reveal_{cls}.wav` | WAV, {wav_len(w)} | - | - | A {g.RARITY[cls][0]} bag is revealed: reveal sting |")
     L.append("")
     return L
 

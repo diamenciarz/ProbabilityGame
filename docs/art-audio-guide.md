@@ -224,6 +224,7 @@ Force (in brass), Spring (in brass) and the rare symbols (in Bone) are drawn as 
 | Hits and moments | Punchy transients, a low thud on heavy hits; each Turnabout, Doubles and Jackpot has its own sting |
 | Telegraphs and the Bell | A deep bell toll every Bell; a rising tick in the last 1 s of an intent; an impact sting when it resolves |
 | Eldritch | Wet gurgles, sub-bass rumbles, reversed whispers; Wellspring bubbling |
+| Bags | A reveal sting per rarity class, rising in chimes, layers and loudness (section 24.7) |
 
 Mix: telegraph ticks, the Bell and cooldown-ready cues always sit above combat noise. Voice caps limit overlapping hit sounds.
 
@@ -612,7 +613,27 @@ A bag's rarity class ([dice 8.5](rules/dice.md#85-rarity-classes)) is drawn on i
 - Rivets sit along the tag's top edge, evenly spaced, above the glyph and the key-number plate, and never cover either.
 - The Aetherbound glow and the Eldritch sigil are the only moving parts: a slow pulse (4 s, Eldritch 6 s) at low strength, off with reduced motion and under the HUD's flash reduction. They use no signal colour (a warm pale gold, as the lamp light, and a cold pale grey-green for the sigil), so the 24.2 check still holds.
 - The tag metal also sets the class's text style where the class name is printed (Satchel, bag pool, naming prompt): small caps in the tag's metal tone on Bone, with the rivet count drawn as dots before it.
-- Files: tag and drawstring sets per class in `assets/dice/rarity/` (SVG, generated with the other bag art by `tools/art/gen_dice_bags.py`), six reveal stings in the sound list. Not drawn yet.
+- **Layers.** The class's drawstring covers the bag's leather drawcord and brass toggle, and its tag covers the brass tag. The bag's glyph is a separate overlay struck in the class's metal: stamped into card, tin and brass, scratched bright into iron, a dark silhouette on the Aetherbound lens and a lit sigil on the Eldritch glass. Draw, bottom to top: bag, drawstring, tag, glow (Aetherbound and Eldritch only), glyph, key number. On the dark tags (Hexed, Eldritch) the key plate is a pale inlay so the brass number reads.
+
+**Reveal.** When a bag is revealed (a reward, or the bag pool's 2 × 3 face grid opening), a short flash plays on the bag with the class's sting. Both rise with rarity, so the class is felt before it is read.
+
+| Class | Flash (one-shot particles on the bag) | Sting length |
+|---|---|---|
+| Hedge | Soft disc, a puff of dust and card flecks | 0.6 s |
+| Tinkered | Disc and ring, tin sparks and a few glints | 0.75 s |
+| Hexed | Disc and ring, iron sparks, dark smoke and a faint hex | 0.9 s |
+| Gilded | Larger disc and ring, gold sparks and glints | 1.0 s |
+| Aetherbound | Bright warm disc and ring, light rays, rising motes and glints | 1.15 s |
+| Eldritch | Brightest cold disc and ring, motes drawn in then thrown out, bubbles, glints over a dark murk | 1.2 s |
+
+- The stings follow the table above: each adds a chime and a layer to the class below, and each peaks 1 dB louder (Hedge at −6 dB, Eldritch at −1 dB). The chimes are on D minor pentatonic from D5, the key of the Night music; the Eldritch chimes go down the scale and bend flat as they ring.
+- Flash colours are the tag's metal tones, the lamp gold and the sigil grey-green, never a signal colour. With flash reduction the flash can be skipped and the sting kept.
+
+**Files.** All rarity art is generated with the other bag art by `tools/art/gen_dice_bags.py` (`--rarity-only` writes just these files) and listed in the [asset manifest](art/asset-manifest.md#dice-bags):
+
+- `assets/dice/rarity/<class>/`: `tag.svg` (the tag alone, 72 × 120 at 2×: the tag fills the top 72 × 102 like the brass `tag.svg`, so `tag_key_<n>.svg` lines up; the Eldritch bell hangs below), `bag_tag.svg` and `drawstring.svg` (on the bag's 128 × 128 canvas), `tag_glyph_<glyph>.svg` and `bag_glyph_<glyph>.svg` for each of the eight glyphs, and `tag_glow.svg` and `bag_glow.svg` for Aetherbound and Eldritch.
+- `assets/vfx/bags/reveal_<class>.tscn` (CPUParticles2D, no scripts; free after 1.5 s) and `assets/sfx/bags/reveal_<class>.wav` (at most 1.2 s).
+- Code finds them through `AssetLookup.rarity_tag(class, on_bag)`, `rarity_tag_glyph(class, glyph, on_bag)`, `rarity_drawstring(class)`, `rarity_glow(class, on_bag)`, `bag_reveal_vfx(class)` and `bag_reveal_sting(class)`, keyed by `BagData.rarity`; each gives null for a missing file, and the bag then keeps its brass tag and leather drawcord.
 
 ## 25. Answer feedback
 

@@ -399,6 +399,24 @@ TABLETOP_SECTION = [
 ]
 
 
+def card_rows() -> list[str]:
+    L = []
+    for p in sorted((ROOT / "assets/ui/hud/cards").glob("frame_*.svg")):
+        cid = p.stem.removeprefix("frame_")
+        L.append(f"| `res://assets/ui/hud/cards/{p.name}` | SVG | {svg_size(p)} | top left | Card frame for the {cid.replace('_', ' ')}; art window open, slots in `AssetLookup.CARD_SLOTS` |")
+    for p in sorted((ROOT / "assets/ui/hud/cards/art").glob("*.png")):
+        L.append(f"| `res://assets/ui/hud/cards/art/{p.name}` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `{p.stem}` |")
+    return L
+
+
+CARD_SECTION = [
+    "", "## Card frames and card art", "",
+    "`AssetLookup.card_frame(class_id)` gives a class's frame (300 × 420) and `card_art(card_id)` a card's painting (512 × 360). "
+    "Draw the art in the frame's `art` slot first, then the frame over it, then the labels in the other `CARD_SLOTS` (frame pixels, scaled with the frame). "
+    "A class without a frame falls back to `card_category_frame(group)`, the 150 × 210 placeholder; a card without art leaves the window dark.",
+]
+
+
 STORY_SECTION = [
     "", "## Story panels and class poses", "",
     "`AssetLookup.story_panel(sequence_id, index)` finds the painting for picture `index` (from 0) of a `StorySequenceData`: "
@@ -506,6 +524,7 @@ def main() -> None:
     L += tell_rows()
     L += fuse_rows()
     L += tabletop_rows()
+    L += card_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
         stem = p.stem
         anchor = next((a for a in TEL_EVENT if stem.startswith(a)), None)
@@ -545,8 +564,9 @@ def main() -> None:
         f"`{k}` ({v})" for k, v in shape_origins().items()) + ".", "", "## Preview", "", "`docs/art/mockups/slice_sprites.png` shows the slice heroes, enemies, telegraphs, tiles, highlights and the butter trail on a hex board at 1×. "
           "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. "
           "`docs/art/mockups/tabletop.png` shows the table strip with two dice trays and landed dice, every die's tumble frames and every face icon. "
+          "`docs/art/mockups/card_frames.png` shows the ten class frames with sample labels and the thirteen Night 1 cards in their frames. "
           "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + GLOAM_HEART_SECTION + STORY_SECTION + ROUTINE_SECTION + TABLETOP_SECTION
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + GLOAM_HEART_SECTION + STORY_SECTION + ROUTINE_SECTION + TABLETOP_SECTION + CARD_SECTION
     text = "\n".join(L)
     path = ROOT / "docs/art/asset-manifest.md"
     if "--check" in sys.argv[1:]:

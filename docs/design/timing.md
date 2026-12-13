@@ -111,7 +111,7 @@ At most about 4 to 5 chunks, by design:
 | Thing | Most at once | Kept small by |
 |---|---|---|
 | Telegraphs covering you | 3 (4 from Fathom 3) | the attention cap |
-| Your ready cards | hand of 4 to 6 slots (5 proposed, section 5.1) | ready outlines and the Answer glint |
+| Your ready cards | hand of 4 to 6 slots | ready outlines and the Answer glint |
 | Tray faces | read when a card has sockets | faces only add to a card, never gate it ([dice.md](../rules/dice.md)) |
 | Dice groups and bags | not tracked | they roll themselves |
 | Your Move | 1 | one button |
@@ -137,7 +137,6 @@ At most about 4 to 5 chunks, by design:
   | Underwriter | 0.59 | **0.62** | above |
 
 - **Minimum card cooldown:** 3.0 s for Arts, about two practised plays, so no slot is the only thing a player can do. No current card is below it.
-- **Rites:** a Rite's cooldown is at least its duration plus one Bell. Otherwise it is up all the time and playing it stops being a timing choice. Every current Rite with a duration fails this (section 5.4).
 - **Moves:** cooldown at most one Bell, so a hero can dodge once per Bell. All current Moves (2.5 to 4.0 s) pass.
 - **Dice groups and bags:** they roll themselves, so their cooldown costs no attention, only face supply.
 
@@ -154,47 +153,45 @@ Numbers in the simulation do not change with player count; only the suggested sp
 
 ## 5. Every current time value
 
-"Now" is the value the code and data hold. "Proposed" is the value from this model. **Bold** marks a change. This document does not change any of them; the balance pass that applies them reruns the anti-spam and Night 1 checks.
+These are the values the code and data hold.
 
 ### 5.1 Clock, telegraphs and rules
 
-| Value | Where | Now | Proposed |
-|---|---|---|---|
-| Simulation tick | `tick_rate` | 30 per s | unchanged |
-| Bell | `bell_seconds` | 5.0 s | unchanged |
-| Half-Bell | `half_bell_seconds` | 2.5 s | unchanged |
-| Standard intent delay | `standard_delay_bells` | 1 Bell (5 s) | unchanged |
-| Slow intent delay | `slow_delay_bells` | 2 Bells (10 s) | unchanged |
-| Snap intent delay | half-Bell | 2.5 s | unchanged |
-| Snap limit | `snap_every_bells` | 1 per 3 Bells | unchanged |
-| Attention cap | `attention_new_per_bell`, `attention_live` | 2 new, 3 live per hero (4 from Fathom 3) | unchanged |
-| Routine tell | `routine_tell_seconds` | 0.6 s pose | unchanged |
-| Projectile step | core rules 16.1 | 2.5 s per hex | unchanged |
-| Final-warning pulse | view | last 1.0 s | **last 1.0 real s** |
-| Answer refund | `answer_cooldown_percent` | half the card's cooldown | unchanged |
-| Leviathan Surge (Night 5 only) | `surge_every_bells` | every 6 Bells (30 s) | unchanged |
-| Carry on the Peal beat | `beat_seconds` | 1.0 s after a Bell | unchanged (a beat is anticipated, not reacted to) |
-| Resume countdown | `resume_countdown_seconds` | 1.0 s | **1.0 real s** |
-| Revive channel | `revive_seconds` | 2.0 s | unchanged |
-| Bleed-out | `bleed_out_bells` | 3 Bells (15 s) | unchanged |
-| Butter | `butter_bells` | 3 Bells (15 s) | unchanged |
-| Threat surfacing | `surfacing_bells` | over 12 Bells (60 s) | unchanged |
-| Quick Bells omen | modifier | 3.5 s Bell | unchanged (an Omen is a challenge above the practised load) |
-| Steady Clock easing | modifier | 80% speed | unchanged |
-| Tray face life | `face_lifetime_seconds` | 8.0 s | **10.0 s** (2 Bells) |
-| Long Tray easing | modifier | 12.0 s | **15.0 s** (3 Bells) |
-| Bag reload | `bag_reload_seconds` | 4.0 s after its last face leaves | unchanged |
-| Bot aim time | `bot_aim_seconds` | 1.0 s | **2.0 s** (a practised dodge; sims only) |
-| Bot batch telegraph trigger | `bot_batch_telegraph_seconds` | 1.5 s | unchanged |
-| Bot drawback wait | `bot_drawback_wait_seconds` | 4.0 s | **5.0 s** (one Bell; sims only) |
-| Hand size | `hand_size_max` | 4 to 6 | **4 to 5** |
-| Lowest Arts cooldown | core rules 16.3 | 3.0 s | unchanged |
-
-**Hand size:** Bellringer and Underwriter go from 6 to **5** slots. This is the lever for their throughput (0.92 and 0.62 plays per second with `asap`) and keeps every hand inside the 4-chunk budget. The Scrap Shepherd (0.77, 5 slots) needs card cooldowns instead: its Wind a Lamb is a 4.0 s Call. Notary, Lockkeeper and Half-Drowned sit below the band; recheck them after the Rite change before touching their cards.
+| Value | Where | Value now |
+|---|---|---|
+| Simulation tick | `tick_rate` | 30 per s |
+| Bell | `bell_seconds` | 5.0 s |
+| Half-Bell | `half_bell_seconds` | 2.5 s |
+| Standard intent delay | `standard_delay_bells` | 1 Bell (5 s) |
+| Slow intent delay | `slow_delay_bells` | 2 Bells (10 s) |
+| Snap intent delay | half-Bell | 2.5 s |
+| Snap limit | `snap_every_bells` | 1 per 3 Bells |
+| Attention cap | `attention_new_per_bell`, `attention_live` | 2 new, 3 live per hero (4 from Fathom 3) |
+| Routine tell | `routine_tell_seconds` | 0.6 s pose |
+| Projectile step | core rules 16.1 | 2.5 s per hex |
+| Final-warning pulse | view | last 1.0 s |
+| Answer refund | `answer_cooldown_percent` | half the card's cooldown |
+| Leviathan Surge (Night 5 only) | `surge_every_bells` | every 6 Bells (30 s) |
+| Carry on the Peal beat | `beat_seconds` | 1.0 s after a Bell |
+| Resume countdown | `resume_countdown_seconds` | 1.0 s |
+| Revive channel | `revive_seconds` | 2.0 s |
+| Bleed-out | `bleed_out_bells` | 3 Bells (15 s) |
+| Butter | `butter_bells` | 3 Bells (15 s) |
+| Threat surfacing | `surfacing_bells` | over 12 Bells (60 s) |
+| Quick Bells omen | modifier | 3.5 s Bell |
+| Steady Clock easing | modifier | 80% speed |
+| Tray face life | `face_lifetime_seconds` | 8.0 s |
+| Long Tray easing | modifier | 12.0 s |
+| Bag reload | `bag_reload_seconds` | 4.0 s after its last face leaves |
+| Bot aim time | `bot_aim_seconds` | 1.0 s |
+| Bot batch telegraph trigger | `bot_batch_telegraph_seconds` | 1.5 s |
+| Bot drawback wait | `bot_drawback_wait_seconds` | 4.0 s |
+| Hand size | `hand_size_max` | 4 to 6 |
+| Lowest Arts cooldown | core rules 16.3 | 3.0 s |
 
 ### 5.2 Dice groups
 
-Every class group and the Satchel bag roll themselves the moment they are ready ([dice.md](../rules/dice.md)). A bag is ready 4.0 s after its last face leaves the Tray. No change is proposed.
+Every class group and the Satchel bag roll themselves the moment they are ready ([dice.md](../rules/dice.md)). A bag is ready 4.0 s after its last face leaves the Tray.
 
 | Group | Class | Cooldown |
 |---|---|---|
@@ -212,7 +209,7 @@ Every class group and the Satchel bag roll themselves the moment they are ready 
 
 ### 5.3 Moves
 
-All within one Bell; no change proposed.
+All within one Bell.
 
 | Move | Cooldown |
 |---|---|
@@ -230,23 +227,23 @@ All within one Bell; no change proposed.
 
 ### 5.4 Cards
 
-Only Rites with a duration change: each gets a cooldown of its duration plus one Bell. Every other card keeps its cooldown.
+Rites with a duration, and their cooldowns.
 
-| Card | Class | Duration | Cooldown now | Proposed |
-|---|---|---|---|---|
-| Banked Coals | Stoker | 3 Bells | 10.0 s | **20.0 s** |
-| Binding Contract | Notary | 2 Bells | 12.0 s | **15.0 s** |
-| Change-Ringing | Bellringer | 2 Bells | 12.0 s | **15.0 s** |
-| Flocking | Scrap Shepherd | 4 Bells | 11.0 s | **25.0 s** |
-| High Water | Lockkeeper | 3 Bells | 12.0 s | **20.0 s** |
-| Keen Eye | Stoker | 2 Bells | 10.0 s | **15.0 s** |
-| Let It In | Half-Drowned | 2 Bells | 6.0 s | **15.0 s** |
-| Pilot Flame | Lamplighter | 2 Bells | 8.0 s | **15.0 s** |
-| Policy | Underwriter | 3 Bells | 12.0 s | **20.0 s** |
-| Second Wind | shared | 2 Bells | 8.0 s | **15.0 s** |
-| Simmer | Kitchen Witch | 3 Bells | 11.5 s | **20.0 s** |
+| Card | Class | Duration | Cooldown |
+|---|---|---|---|
+| Banked Coals | Stoker | 3 Bells | 10.0 s |
+| Binding Contract | Notary | 2 Bells | 12.0 s |
+| Change-Ringing | Bellringer | 2 Bells | 12.0 s |
+| Flocking | Scrap Shepherd | 4 Bells | 11.0 s |
+| High Water | Lockkeeper | 3 Bells | 12.0 s |
+| Keen Eye | Stoker | 2 Bells | 10.0 s |
+| Let It In | Half-Drowned | 2 Bells | 6.0 s |
+| Pilot Flame | Lamplighter | 2 Bells | 8.0 s |
+| Policy | Underwriter | 3 Bells | 12.0 s |
+| Second Wind | shared | 2 Bells | 8.0 s |
+| Simmer | Kitchen Witch | 3 Bells | 11.5 s |
 
-Unchanged: Adjust the Odds 3.0 s, Aged Rind 12.0, Amend the Clause 5.0, Arc the Wick 4.5, Blow the Valve 8.0, Bowl 5.5, Brace 5.0, Brass Hound 10.0, Construct 10.0, Countersigned 10.0, Double or Nothing 12.0, Early Bell 14.0, Flash Powder 8.0, Grasp of the Deep 5.0, Heavy Swing 6.0, Jab 3.5, Ladle Lob 3.0, Light a Lamp 10.0, Lunge 5.0, Open the Sluice 4.5, Quill Flick 3.5, Roll Out a Wheel 8.0, Rusted Lock Gate 12.0, Shovel 5.0, Spore Bloom 10.0, Three-Course Supper 14.0, Toll 3.5, Whistle 3.0, Wind a Lamb 4.0.
+Other cards: Adjust the Odds 3.0 s, Aged Rind 12.0, Amend the Clause 5.0, Arc the Wick 4.5, Blow the Valve 8.0, Bowl 5.5, Brace 5.0, Brass Hound 10.0, Construct 10.0, Countersigned 10.0, Double or Nothing 12.0, Early Bell 14.0, Flash Powder 8.0, Grasp of the Deep 5.0, Heavy Swing 6.0, Jab 3.5, Ladle Lob 3.0, Light a Lamp 10.0, Lunge 5.0, Open the Sluice 4.5, Quill Flick 3.5, Roll Out a Wheel 8.0, Rusted Lock Gate 12.0, Shovel 5.0, Spore Bloom 10.0, Three-Course Supper 14.0, Toll 3.5, Whistle 3.0, Wind a Lamb 4.0.
 
 Summons cap how many of each can be out, so a summon outliving its card's cooldown is not a free 100% uptime.
 

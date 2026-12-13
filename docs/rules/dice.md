@@ -204,14 +204,3 @@ Each symbol answers one design pillar ([vision](../vision.md)) and has one job n
 | Spring | Cooldown timing | The clock is the game's core tension; Spring is the only face that buys time back, so holding or spending it is a timing choice. |
 | Hook, Fork, Poppet, Key | Co-op, telegraphs, guards | Each rare adds one effect any card can carry, gives its die a clear identity, and has a basic use that needs no card. |
 | Blank | Cooldown timing | The only cost a die can have: waiting. It never harms and always comes back as a real face. |
-
-Candidates that were cut:
-
-- **Star (wild):** a face that is every face makes every choice the same and blurs die identity. Cards that reward a player give a `force x2` face or a Hasten.
-- **Crack:** a face that hurts breaks the rule that ignoring a die only wastes it, so no face and no trait punishes a roll.
-- **Essence (element faces):** elements live on cards, so a party's elements come from its classes, not its luck.
-- **Ratchet** (rare tempo): Spring does its job as a common.
-- **Mirror** (copy another face): a Star by another name.
-- **Echo** (replay the card): doubles a card's output for free and undercuts card cooldowns.
-- **Lantern** (a common for helping allies): dead in solo play. Gift, Poppet and co-op bonuses carry the co-op pillar instead.
-- **Lens** (rotate an aimed card): overlaps Ink's Blotted and the Notary's identity.

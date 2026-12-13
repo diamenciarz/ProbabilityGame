@@ -51,7 +51,7 @@ Every class owns 1 or 2 elements. Every element but Ferment appears in two or th
 - **Move, Wick Jump** (3 s; the lamp loses 2 HP): jump to a hex beside one of your lamps within 6; the flame flashes along the line you crossed for 1 damage to every unit on it, allies included. With no lamp: 1 hex and Recoil 1. [W]: the lamp loses nothing.
 - **Hand:** 4 slots. Why: one hand holds the pole; each card is placed with care around the lamps.
 - **Keepsake:** Light a Lamp (Calls). Why: every other card needs lamps on the board, so the lamp is never out of reach.
-- **Summon, Light a Lamp** (Calls, 10 s): place a lamp on an empty hex within 3. Placing it deals 1 damage to each adjacent monster. [F] 2+: the lamp has 8 HP. [S]: the lamp lasts 2 more Bells.
+- **Summon, Light a Lamp** (Calls, 10 s): place a lamp on an empty hex within 3. Placing it deals 1 damage to each adjacent monster. [F] 2+: the lamp has 8 HP. [M]: +2 range per Motion, to plant a lamp ahead of the crowd. [S]: the lamp lasts 2 more Bells.
 - **Active, Arc the Wick** (Arts, 4 s): flame runs along a straight line between you and a lamp, or between two lamps (up to 6 hexes). 1 damage to every unit on it, allies included. **Gaslight:** every monster on it is Exposed (its guards are off). [F]: +2 damage per Force. [W]: allies on the line take no damage. **Jam 2.**
 - **Passive, Pilot Flame** (Rites, 8 s, lasts 2 Bells): lamps affect monsters within 2 hexes instead of 1 and add 1 Pressure (**Steam**) at each Bell to every monster in range. [S]: lasts 1 more Bell. **Recoil 1.**
 - **Fuse cards in the pool:**

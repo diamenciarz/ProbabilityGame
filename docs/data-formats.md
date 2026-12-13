@@ -11,6 +11,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | Folder | Class | Contents |
 | --- | --- | --- |
 | `data/rules/` | `RulesData` | `core_rules.tres`, the starting numbers from core rules section 16. |
+| `data/symbols/` | `SymbolData` | The 9 face symbols, one file each, with their socket, basic use, card rule numbers and price. |
 | `data/dice/` | `DiceData` | Die types, every one a d6, including `plain`, the balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
 | `data/bags/` | `BagData` | Bags: the starter bag and bags given by rewards or story. |
@@ -39,7 +40,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 `core/data/rules_data.gd`, stored as `data/rules/core_rules.tres`. One resource holds every global number, grouped in the inspector:
 
 - **Time**: `tick_rate` (30), `bell_seconds` (4.0), `half_bell_seconds`, intent delays in Bells (`standard_delay_bells`, `slow_delay_bells`, `snap_every_bells`), `step_cooldown_seconds` and `step_distance` (the step of a class with no Move of its own), `bot_aim_seconds`.
-- **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `socket_ward`, `blank_reroll_seconds` (0.5, the tumble of a waiting Blank), `jackpot_resets_per_bell` (1), `bright_force_min` (2, the Force that makes a face bright), the basic uses (`charge_max` 3, `cover_ward_per` 2, `wind_seconds_per` 1.0, `haul_range` 3, `spark_damage` 1 and `spark_range` 2, `stand_in_ward` 3 and `stand_in_range` 4, `pick_range` 3), and the rare symbol numbers in cards: `hook_pull` (1), `fork_range` (2) and `fork_damage_percent` (50, rounded up), `poppet_ward` (3).
+- **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `socket_ward`, `blank_reroll_seconds` (0.5, the tumble of a waiting Blank), `jackpot_resets_per_bell` (1), `bright_count_min` (2, the count of one common symbol that makes a face bright) and `symbols` (the `SymbolData` list; every per-symbol number lives there, below).
 - **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent; `answer_main_bonus` (1), added once to a card's main number when the play hits, moves or shields a hex inside a live enemy telegraph (0 turns it off; the play then emits `ANSWER_TRIGGERED` once, with the hero, the card and one such hex, and that event is not in the state hash; `answer_eligible(hero, card)` is the read-only query the hand uses to glow a card while a telegraph is showing); `unanswered_chill_bells` (1) and `unanswered_chill_status` (`chilled`): an enemy telegraph that lands with no `ANSWER_TRIGGERED` on any of its hexes applies that status for that many Bells to every hero it hits, and one such play answers the telegraph for everyone it hits. The fight emits `TELEGRAPH_ANSWERED` once, the first time a telegraph becomes answered (the answering hero and that telegraph), and `CHILL_APPLIED` for each hero chilled (the hero and the duration in Bells). Neither event is in the state hash; `volley_window_seconds` (1.5) and `volley_percents` (100, 125, 175: damage and healing percent by position in a Volley, the last entry for every later card); the sim bot's play policies: `bot_batch_cards` and `bot_batch_telegraph_seconds` (batch), `bot_keep_ready` and `bot_keep_extra_from_hand` (keep1).
 - **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
 - **Fuse** (core rules 5.9, 16.10): `fuse_min_seconds` (1.5), `fuse_min_seconds_ally_risk` (2.5), `fuse_max_seconds` (6.0), `fuse_max_live_per_hero` (2), `fuse_socket_close_seconds` (1.0), `fuse_gutter_cooldown_percent` (50), `backfire_seconds` (3.0), `beat_seconds` (1.0), and `fuse_counts_for_attention_cap` (true: another hero's Fuse that would damage, push, pull or swap a hero counts as a telegraph on them).
@@ -56,6 +57,36 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 
 Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 
+## SymbolData
+
+`core/data/symbol_data.gd`, stored in `data/symbols/<id>.tres`. One file per symbol is the single table of what a face symbol does; `RulesData.symbols` lists them and `RulesData.symbol(id)` finds one. Rules text in [dice section 1.1](rules/dice.md#11-symbols).
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id`, `display_name` | `StringName`, `String` | Id used in `DiceData.faces`, and the name shown. |
+| `kind` | `Kind` | `COMMON`, `RARE` or `BLANK`. |
+| `socket` | `SocketData.Kind` | The socket it fills: `FORCE`, `MOTION`, `WARD`, `SPRING`, or `RARE` (the rare slot). `BLANK` fills none. |
+| `basic_use` | `BasicUse` | `CHARGE`, `STEP`, `COVER`, `WIND`, `HAUL`, `SPARK`, `STAND_IN`, `PICK` or `NONE`. |
+| `basic_amount` | `float` | Per count of the symbol: Charge +1 main number, Cover 2 Ward, Wind 1.0 s, Haul 1 hex, Spark 1 damage, Stand-in 3 Ward. 0 for Step and Pick. |
+| `basic_cap` | `int` | Most a basic use can bank: Charge 3. 0 means no cap. |
+| `basic_range` | `int` | Hexes from the hero: Haul 3, Spark 2, Stand-in 4, Pick 3. 0 for uses with no target. |
+| `card_amount` | `float` | Rare symbols in a card, per count: Hook 1 hex pulled, Fork 50 (percent of the first damage, rounded up), Poppet 3 Ward. 0 for Key and the commons (a card's own socket says what a common gives). |
+| `card_range` | `int` | Rare symbols in a card: Fork 2 (hexes from the first unit hit to the echo target). 0 otherwise. |
+| `price` | `float` | Value budget price per count ([dice section 3.1](rules/dice.md#31-value-budget)): `force` 2.4, `motion` 1.0, `ward` 0.5, `spring` 1.0, `hook` 2.0, `fork` 2.0, `poppet` 1.5, `key` 1.5, `blank` 0. |
+| `icon` | `Texture2D` | The face icon (art guide section 9.1). |
+
+| `id` | Kind | Socket | Basic use | Basic numbers | Card numbers |
+| --- | --- | --- | --- | --- | --- |
+| `force` | common | `FORCE` | `CHARGE` | amount 1, cap 3 | from the card's socket |
+| `motion` | common | `MOTION` | `STEP` | none | from the card's socket |
+| `ward` | common | `WARD` | `COVER` | amount 2 | from the card's socket |
+| `spring` | common | `SPRING` | `WIND` | amount 1.0 s | from the card's socket |
+| `hook` | rare | `RARE` | `HAUL` | amount 1, range 3 | amount 1 |
+| `fork` | rare | `RARE` | `SPARK` | amount 1, range 2 | amount 50%, range 2 |
+| `poppet` | rare | `RARE` | `STAND_IN` | amount 3, range 4 | amount 3 |
+| `key` | rare | `RARE` | `PICK` | range 3 | none |
+| `blank` | blank | none | `NONE` | none | none |
+
 ## DiceData
 
 `core/data/dice_data.gd`, stored in `data/dice/`. Every die is a d6: exactly six faces, each equally likely.
@@ -67,7 +98,7 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 | `material` | `StringName` | Body material for art and sound (`iron`, `brass`, `copper`, `bone`, `moonstone`, `coin`). |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `force_range()` returns the lowest and highest Force on the die's Force faces (Flip uses it). `is_bright(face)` is true for a face with a rare symbol or `bright_force_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). The value budget is computed from `faces`, not stored ([dice](rules/dice.md#31-value-budget)).
+`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `force_range()` returns the lowest and highest `force` count among the die's faces that carry Force; Flip turns a face with n Force into one with (lowest + highest − n) Force (core rules 5.7). `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). The value budget is computed from `faces`, not stored ([dice](rules/dice.md#31-value-budget)).
 
 Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`, `clockwork`, and the rare dice `grapnel`, `fork`, `poppet` and `lockpick`; their faces are in [dice section 3](rules/dice.md#3-tuned-dice). `plain` (`data/dice/plain.tres`: `force x1` three times, `force x2` twice, `force x3` once) is the balance baseline and is not in any class loadout.
 
@@ -94,7 +125,7 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 | `pattern` | `StringName` | The bag's pattern id (`checks`, `stripes`, `chevrons`, `dots`, `waves`, `diamonds`, `crosshatch`, `scales`). The bag and all its dice carry it. |
 | `wear` | `int` | Cosmetic wear level, raised over a run. |
 
-The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0), `symbol_prices` (by symbol id) and `blank_factor` (the factor by Blank count, 0 to 4) follow the price table ([dice](rules/dice.md#31-value-budget)); a face's price is the sum of its symbols' prices × counts, and a die in a bag of 2 or 3 adds Σ P(f)² × price(f) over its bright faces. When a bag joins a loadout, its `colour` and `pattern` start as the first look that differs in both parts from every other group the hero carries; in a fight, a group whose look an earlier group in the party has is drawn with a free pattern (art guide 24.1).
+The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0), `SymbolData.price` and `blank_factor` (the factor by Blank count, 0 to 4) follow the price table ([dice](rules/dice.md#31-value-budget)); a face's price is the sum of its symbols' prices × counts, and a die in a bag of 2 or 3 adds Σ P(f)² × price(f) over its bright faces. When a bag joins a loadout, its `colour` and `pattern` start as the first look that differs in both parts from every other group the hero carries; in a fight, a group whose look an earlier group in the party has is drawn with a free pattern (art guide 24.1).
 
 ## CardData
 

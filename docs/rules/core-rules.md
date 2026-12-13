@@ -224,7 +224,7 @@ An enemy telegraph that lands unanswered gives **Chilled** for 1 Bell to every h
 
 ### 5.5 Sockets: dice modify cards
 
-Cards list sockets. A socket marked **needs** must be filled or the card cannot be fired. Other sockets are optional boosts. Every class's cards have sockets for all four common symbols, so every face is useful to every hero.
+Cards list sockets. A socket marked **needs** must be filled or the card cannot be fired. Other sockets are optional boosts. Every class's cards (not counting its Move) have sockets for all four common symbols, so every face is useful to every hero.
 
 | Socket | Filled by | Typical boost (the card says) |
 |---|---|---|
@@ -834,7 +834,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies); **Milk or Cheese**, chosen at play; butters the target hex | [M]: range 5; [F]: +2 per Force | none |
 | Kitchen Witch | Simmer | Rites | 10.0 | Cauldron on adj hex, 6 HP, 3 Bells | Each Bell: adj allies heal 2 and gain 1 `ward x1` face | [S]: +1 Bell | Spoil 1 |
 | Kitchen Witch | Three-Course Supper | Calls | 12.0 | Radius 2 | **Milk and Cheese.** Allies heal 4; monsters take 4 damage, Curdled and Lulled | needs [F], [M], [W] (the three ingredients) | Spoil 2 |
-| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | **Gaslight.** Place: 1 damage to each adjacent monster. Each Bell: adj monsters Exposed | [F] 2+: lamp 8 HP; [S]: +2 Bells | none |
+| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | **Gaslight.** Place: 1 damage to each adjacent monster. Each Bell: adj monsters Exposed | [F] 2+: lamp 8 HP; [M]: range 3 + 2 per Motion; [S]: +2 Bells | none |
 | Lamplighter | Arc the Wick | Arts | 4.0 | Line you–lamp or lamp–lamp, max 6 hexes | **Gaslight.** 1 damage to every unit on the line; monsters Exposed | [F]: +2 per Force; [W]: allies on the line take no damage | Jam 2 |
 | Lamplighter | Pilot Flame | Rites | 8.0 | All lamps, 2 Bells | **Steam.** Lamp radius 2; +1 Pressure per Bell to monsters in radius | [S]: +1 Bell | Recoil 1 |
 | Lockkeeper | Open the Sluice | Arts | 4.0 | Line of 4 from you | **Brine.** Push every unit 1 along the line; 1 damage per hex moved; monsters Salted; a non-Canal-born unit pushed 2+ hexes is knocked down (its live intent is cancelled) | [M]: +1 push each; [W]: allies on the line are not pushed or damaged | Kick 1 |

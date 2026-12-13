@@ -12,6 +12,17 @@ const KINDS: Dictionary[String, DrawbackData.Kind] = {
 	"Corruption": DrawbackData.Kind.CORRUPTION, "Kick": DrawbackData.Kind.KICK,
 }
 
+## Exhaust cards: the die core rules 16.4 names, and the element that picks the
+## same die in the current data. DrawbackData still picks the die by element; when
+## DiceData is re-faced as six-symbol d6s (docs/rules/dice.md) the drawback names a
+## die id instead, and the second column goes.
+const EXHAUST_DIE: Dictionary = {
+	"High Water": ["copper", "brine"],
+	"Change-Ringing": ["clockwork", "gaslight"],
+	"Aged Rind": ["copper", "cheese"],
+	"Policy": ["moon", "ink"],
+}
+
 
 func _drawback(kind: DrawbackData.Kind, amount: int = 1, element: StringName = &"") -> DrawbackData:
 	var d: DrawbackData = DrawbackData.new()
@@ -110,9 +121,11 @@ func test_every_drawback_in_the_docs_is_card_data() -> void:
 		elif word == "Enrage":
 			assert_eq(d.amount, 3, "%s: Enrage is +3 (core rules 16.1)" % card_name)
 		if word == "Exhaust":
-			# The doc names the die by type ("the Moon die"); the data still picks it by
-			# element until dice are re-faced as six-symbol d6s (docs/rules/dice.md).
-			assert_ne(String(d.element), "", "%s: Exhaust die" % card_name)
+			var die: String = text.get_slice("(", 1).trim_prefix("a ").trim_prefix("the ").get_slice(" ", 0).to_lower()
+			assert_true(EXHAUST_DIE.has(card_name), "%s: Exhaust card listed" % card_name)
+			if EXHAUST_DIE.has(card_name):
+				assert_eq(die, EXHAUST_DIE[card_name][0], "%s: Exhaust die named in the doc" % card_name)
+				assert_eq(String(d.element), EXHAUST_DIE[card_name][1], "%s: Exhaust die in the data" % card_name)
 		assert_string_contains(c.description, word, "%s: drawback in the card text" % card_name)
 		checked += 1
 	assert_gt(checked, 15, "drawback cards checked")

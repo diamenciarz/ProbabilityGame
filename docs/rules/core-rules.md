@@ -369,7 +369,9 @@ Used for tuning card numbers. Full roster lives in a later monster document.
 - At 0 HP a hero is **Downed**: cannot act, Tray emptied, bleeds out after **3 Bells**.
 - **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
 - If bleed-out ends, the hero becomes a **Lantern Ghost**: they cannot be targeted, can still roll their Satchel group at double cooldown, and can Gift its faces to allies.
-- **Ghost gifting:** each Satchel roll's faces land in the Ghost's Tray. The Ghost may Gift at most **1 face from each roll to any one ally**, so to use a whole roll it must spread the faces across different allies. Faces it cannot or does not Gift expire from its Tray as usual.
+- **Ghost gifting:** each Satchel roll's faces land in the Ghost's Tray. The Ghost may Gift at most **1 face from each roll to any one ally**, so to use a whole roll it must spread the faces across different allies.
+- **Holding a roll:** the Ghost holds one Satchel roll at a time, and held faces do not expire. Its Satchel cooldown (double, as above) starts only once every face of the current roll has been gifted or dropped; **Drop all** clears the rest of the roll in one action. The game never pauses for the Ghost.
+- The tension is intended: gifting quickly brings the next roll sooner, while holding faces for the right moment or combo means fewer rolls in total.
 - **Ally view:** a Ghost sees a simple strip per ally (HP, which dice groups are ready, a short need hint) and can open any ally's full detail (Tray faces, hand cards, exact cooldowns), so it can choose whom to Gift to without voice chat. Layout in the [art and audio guide](../art-audio-guide.md#135-fight-hud).
 - **Rekindling:** a Lantern Ghost rekindles at the start of the next wave's breather (the 1-Bell pause before a new wave, such as the next tide of a campaign fight) and returns at **50% of max HP**, rounded down. Cooldowns stay as they were; nothing is made ready.
 - A hero who becomes a Ghost during the final wave of a fight (including a fight that has only one wave) stays a Ghost until the fight ends and returns at 50% HP after the fight.
@@ -774,7 +776,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Turnabout | +1 Star per hero, max 2 per hero per Bell |
 | Downed bleed-out | 3 Bells |
 | Revive | 2.0 s channel; returns at 6 HP |
-| Lantern Ghost | Satchel at 2× cooldown; can Gift faces, at most 1 face per roll to any one ally; sees every ally's Tray, hand, cooldowns and HP |
+| Lantern Ghost | Satchel at 2× cooldown, starting once the held roll is all gifted or dropped; held faces do not expire; can Gift faces, at most 1 face per roll to any one ally; sees every ally's Tray, hand, cooldowns and HP |
 | Ghost rekindle | at the start of the next wave's breather, 50% max HP (rounded down), cooldowns as they were; a Ghost from the final wave returns at 50% after the fight |
 | Last Breath (solo) | once per fight; 8 HP, every dice group, hand slot and the Move ready, push adj 1 |
 | Building hex HP | 12, not scaled by player count or Fathom |

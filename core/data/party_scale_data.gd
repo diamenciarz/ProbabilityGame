@@ -7,11 +7,15 @@ extends Resource
 @export var toll_rings: PackedInt32Array = PackedInt32Array()
 ## Heroes each Clapper Swing hits. Old Gloam: 1, 1, 2, 2, 3, 3.
 @export var clapper_hits: PackedInt32Array = PackedInt32Array()
-## Adds surfaced by each toll. Old Gloam: 1, 2, 2, 3, 3, 4.
+## Adds surfaced by each toll. Old Gloam: 1, 2, 4, 7, 8, 10.
 @export var toll_spawns: PackedInt32Array = PackedInt32Array()
 ## Bells sooner an add reaches the attention wait. Old Gloam: 0, 0, 1, 1, 2, 2.
 @export var attention_bells_sooner: PackedInt32Array = PackedInt32Array()
+## Extra HP percent for every add (not the boss), by party size.
+## Old Gloam: 0, 0, 150, 300, 350, 400.
+@export var add_hp_percent: PackedInt32Array = PackedInt32Array()
 ## Boss adds alive at once: base + per_player * heroes alive at fight start.
+## Old Gloam: base 4 and 4 per player.
 @export var add_cap_base: int = 4
 @export var add_cap_per_player: int = 2
 ## Intent ids that grow into this many concentric hex rings.

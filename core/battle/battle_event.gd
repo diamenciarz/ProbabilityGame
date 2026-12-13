@@ -42,6 +42,13 @@ enum Type {
 	## key is the card, hex is one telegraph hex the play hit, moved or
 	## shielded, amount is the bonus. Once per play. Not part of the state hash.
 	ANSWER_TRIGGERED,
+	## The first time a telegraph becomes answered. actor is the hero whose
+	## play emitted ANSWER_TRIGGERED inside it, amount is the intent uid,
+	## key is the intent id. Once per telegraph. Not part of the state hash.
+	TELEGRAPH_ANSWERED,
+	## Chilled from an unanswered telegraph. actor is the hero, amount is
+	## the duration in Bells, key is the status. Not part of the state hash.
+	CHILL_APPLIED,
 }
 
 var type: Type

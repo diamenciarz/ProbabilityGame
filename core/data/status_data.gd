@@ -58,6 +58,7 @@ extends Resource
 ## Ends when the named status ends.
 @export var ends_with: StringName = &""
 ## Cooldowns of the holder run this much faster, in percent (25 = 1.25x).
+## A negative value slows them. Chilled is -50, so clocks advance at half speed.
 @export var cooldown_speed_percent: int = 0
 ## Holder heals this much at each Bell (step 5).
 @export var heal_per_bell: int = 0

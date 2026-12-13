@@ -145,7 +145,7 @@ There is no generic step. Every class moves in its own way, and **every move cos
 |---|---|---|---|
 | Kitchen Witch | Butter Glide | Lay 3 hexes of butter in a line and glide along it; allies glide on butter, monsters skid (section 8.1) | A Milk or Cheese face, or Jam 2 |
 | Lamplighter | Wick Jump | Jump to a hex beside one of her lamps; the flame flashes along the line crossed | The lamp loses 2 HP |
-| Lockkeeper | Lock Swim | Swim up to 4 canal hexes, or wade 2 hexes on the street | Jam 2 |
+| Lockkeeper | Lock Swim | Swim up to 4 canal hexes, or wade 2 hexes on the street | Jam 2. Every second swim that ends in the canal costs 1 HP |
 | Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2 | An Ink face, or Recoil 2 |
 | Bellringer | Carry on the Peal | Up to 3 hexes on the beat (1 s after a Bell), else 1 hex | The Satchel group's next roll |
 | Stoker | Steam Dash | Dash up to 3 hexes in a line through units, scalding them | 2 Boiler, or 2 HP |
@@ -206,6 +206,10 @@ The game marks Answer-able plays while aiming, so the player can see the refund 
 A card that resolves while an enemy telegraph is showing, and that hits, moves or shields a hex inside that telegraph, adds **1** to its main number. The main number is the card's first damage, gauge-damage, push, pull, Ward, Rind or step. One card gets 1, however many telegraphs overlap that hex. A telegraph that has already resolved does not count, and a hex outside every live enemy telegraph does not count. Hero Fuses are not enemy telegraphs. The 1 is part of the main number before a Volley percent. `answer_main_bonus` is that 1; 0 turns it off. This bonus is separate from the half-cooldown refund above.
 
 When that 1 is applied, the fight emits `ANSWER_TRIGGERED` once: the hero, the card, and one hex inside the telegraph that the play hit, moved or shielded. The hand can ask `answer_eligible(hero, card)` while a telegraph is showing. It is true when that card could hit, move or shield a hex inside a live enemy telegraph, including while the slot is still locked. The query does not change the fight. The event is for the +1 pop, the chime and the hand glow; it is not part of the state hash.
+
+A live enemy telegraph becomes answered the first time a hero's play emits `ANSWER_TRIGGERED` on one of its hexes. That one play answers it for every hero it hits. The fight emits `TELEGRAPH_ANSWERED` once, with the answering hero and that telegraph. A later play inside the same telegraph does not emit it again.
+
+An enemy telegraph that lands unanswered gives **Chilled** for 1 Bell to every hero it hits, including an ally who was only standing in the same blast. While Chilled, that hero's cooldowns advance at half speed, until the next Bell. The fight emits `CHILL_APPLIED` for each hero: the hero and the duration in Bells. `TELEGRAPH_ANSWERED` and `CHILL_APPLIED` are not part of the state hash. `unanswered_chill_bells` is that 1; 0 turns the chill off.
 
 ### 5.4 Why the timing choice is real
 
@@ -708,7 +712,7 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Telegraph delay, Snap | 2.0 s (resolves next half-Bell) |
 | Snap limit | 1 per elite or boss per 3 Bells |
 | Gloam Bell (Old Gloam only, section 2.3) | period 8/3 Bell; first toll 0.5 Bell after the boss's first Bell; a toll within 0.5 s of a game Bell rings 0.5 s after it; minimum warning 0.5 Bell |
-| Old Gloam party scale | p is the players alive at fight start. Toll Ring: 1 / 2 / 3 / 4 rings for p = 1 / 2–3 / 4–5 / 6. Each Clapper Swing hits ceil(p/2) heroes. Each toll spawns 1 + floor(p/2) adds, at most 4 + 2p alive. A Toll Ring or Clapper Swing that catches 2 or more heroes spawns 1 extra Spawnling, one per hit, still inside that cap. Adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player |
+| Old Gloam party scale | p is the players alive at fight start. Toll Ring: 1 / 2 / 3 / 4 rings for p = 1 / 2–3 / 4–5 / 6. Each Clapper Swing hits ceil(p/2) heroes. Each toll spawns 1, 2, 4, 7, 8, 10 adds for p = 1 to 6, at most 4 + 4p alive. The open wells take the first of a toll; the rest of that toll surface on the nearest free hex. Adds other than the boss have +0 / 0 / 150 / 300 / 350 / 400% HP. A Toll Ring or Clapper Swing that catches 2 or more heroes spawns 1 extra Spawnling, one per hit, still inside that cap. Adds reach their attention threshold floor((p − 1) / 2) Bells sooner than at 1 player |
 | Telegraph pulse warning | final 1.0 s |
 | Dread damage (Fathom 0) | Dredger Undertow 9, Abbess flower 10, Leviathan Surge 8 |
 | Dread warning | Slow (8 s), or 4 s for an elite's Standard Dread |
@@ -794,7 +798,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Upgrade | the card's listed upgrade, else one of: +1 base damage, −0.5 s cooldown, +1 Bell duration, +1 range |
 | New night | decks reset to the class starter deck; permanent unlocks stay |
 | Bot `asap` | Every tick: roll every ready dice group; play every ready card at once in slot order, each at the nearest legal target (attacks: the monster in range with the lowest HP; support: self, then the nearest ally), with auto-filled sockets; tap Ward faces at once; make the Move only to leave a telegraph. It ignores guards, primer order, drawback previews and ally outlines. Movement and dodging otherwise follow the batch bot, so the bots differ only in what they play and when. |
-| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it, or to chip it when no unguarded monster is within 3. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. While standing in a Dread that the Move can still leave, play no cards (any card would Grip the hero, section 6.4); after 2 Bells of this, play anyway. Keep Ward cards for bracing while a monster that can cast Dread is on the board. If no monster has lost HP for 4 Bells, close in through telegraphs, past the range it usually holds. When no legal Move gets closer, it still takes one, so a ride that rolls the wrong way does not leave the hero standing until the fight times out. 2. Play any card that would be an Answer to a live intent on the hero, and play every ready card that would get the Answer bonus (section 5.3) into a telegraph the bot has seen, before it lands, instead of holding it for the Volley. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target, primers before detonators. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: jammed slot already locked, clear Kick path, Spoil faces within 2 s of expiry or none, Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption; Exhaust always costs); after 4 s waiting, play it anyway if the hero is above half HP. A held drawback card still joins a Volley fired under step 4. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
+| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it, or to chip it when no unguarded monster is within 3. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. While standing in a Dread that the Move can still leave, play no cards (any card would Grip the hero, section 6.4); after 2 Bells of this, play anyway. Keep Ward cards for bracing while a monster that can cast Dread is on the board. If no monster has lost HP for 4 Bells, close in through telegraphs, past the range it usually holds. When no legal Move gets closer, it still takes one, so a ride that rolls the wrong way does not leave the hero standing until the fight times out. 2. Play any card that would be an Answer to a live intent on the hero, and play every ready card that would get the Answer bonus (section 5.3) into a telegraph the bot has seen, before it lands, instead of holding it for the Volley. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target, primers before detonators. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: jammed slot already locked, clear Kick path, Spoil faces within 2 s of expiry or none, Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption; Exhaust always costs); after 4 s waiting, play it anyway if the hero is above half HP. A held drawback card still joins a Volley fired under step 4. A Ward or Rind card that shields a hero standing inside a telegraph the bot has seen is played at once, its drawback included. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
 
 **Starter decks for simulation:** 2 copies of each non-keepsake signature card, then placeholders added in this order until the deck has 10 cards: Jab, Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound, Second Wind, Flash Powder.
 
@@ -809,7 +813,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies) | [E] ×2: apply each; in socket order; primer then detonator fires the combo; Milk or Cheese butters the target hex | none |
 | Kitchen Witch | Simmer | Rites | 10.0 | Cauldron on adj hex, 6 HP, 3 Bells | Each Bell: adj allies heal 2 and gain 1 Essence face | needs [E]: sets the element | Spoil 1 |
 | Kitchen Witch | Three-Course Supper | Calls | 12.0 | Radius 2 | Allies heal 4, Rind +3; monsters take 4 damage, Curdled, Proving +2 | needs [E:Milk], [E:Cheese], [E:Ferment] | Spoil 2 |
-| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | Each Bell: adj monsters Exposed | [E:Gaslight]: lamp 8 HP | none |
+| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | Place: 1 damage to each adjacent monster. Each Bell: adj monsters Exposed | [E:Gaslight]: lamp 8 HP | none |
 | Lamplighter | Arc the Wick | Arts | 4.0 | Line you–lamp or lamp–lamp, max 6 hexes | 1 damage to every unit on the line | [P]: + value; [E:Gaslight]: Exposed | Jam 2 |
 | Lamplighter | Pilot Flame | Rites | 8.0 | All lamps, 2 Bells | Lamp radius 2; +1 Pressure per Bell to monsters in radius | [E:Steam]: +1 Bell | Recoil 1 |
 | Lockkeeper | Open the Sluice | Arts | 4.0 | Line of 4 from you | Push every unit 1 along the line; 1 damage per hex moved; a non-Canal-born unit pushed 2+ hexes is knocked down (its live intent is cancelled) | [M]: +1 push each; [E:Brine]: Salted | Kick 1 |
@@ -843,8 +847,8 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Class | Trait value |
 |---|---|
 | Kitchen Witch | Tray 8 |
-| Lamplighter | Lamps Expose adj monsters every Bell |
-| Lockkeeper | Canal push damage 0 to self; may stand in canal |
+| Lamplighter | Placing a lamp deals 1 damage to each adjacent monster. Lamps Expose adj monsters every Bell |
+| Lockkeeper | Canal push damage 0 to self; may stand in canal. Every second Lock Swim that ends in the canal costs 1 HP |
 | Notary | Sees planned intents within 3 hexes. Redirecting an aimed intent grants Ward 3 until the next Bell and heals 4 when it resolves |
 | Bellringer | Satchel cooldown −1.0 s at every Bell |
 | Stoker | Boiler 0–10: +1 per damage taken, +2 per Crack (no Backlash). At 10: 6 damage to all adj, 3 to self, reset |
@@ -883,6 +887,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Blotted | rotate aimed intent 60° |
 | Corroded | +1 damage taken per stack; max 3; −1 stack per Bell |
 | Exposed | next hit +3; lasts 2 Bells |
+| Chilled | 1 Bell; cooldowns advance at half speed. An unanswered enemy telegraph applies it to every hero that telegraph hits |
 | Proving | +1 per Bell; max 6; burst on death = stacks to each adj unit |
 | Push into wall, building or unit (Bump) | 1 damage to both per hex of push remaining |
 | Push or pull a canal-bound unit off the canal | stops on the last water hex; 0 Bump damage |
@@ -994,7 +999,7 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 |---|---|---|---|---|---|---|
 | Kitchen Witch | Butter Glide | Lay butter on 3 hexes in a straight line from an adjacent hex, then glide to any of them | 3.0 | Milk or Cheese face (or Star); else Jam 2 | Butter, 3 Bells (section 8.1) | [M]: 5 hexes |
 | Lamplighter | Wick Jump | To a free hex beside one of your lamps within 6 | 3.0 | That lamp loses 2 HP; with no lamp: 1 hex and Recoil 1 | 1 damage to every unit on the straight line crossed, allies included; melts butter | [M]: range 8; [E:Gaslight]: the lamp loses no HP |
-| Lockkeeper | Lock Swim | Up to 4 hexes through connected canal; else up to 2 hexes (street, or into or out of the canal) | 2.5 | Jam 2 | A Canal-born unit in the swim path is pushed 1 aside (Bump applies) | [M]: +2 canal hexes; [E:Brine]: no Jam |
+| Lockkeeper | Lock Swim | Up to 4 hexes through connected canal; else up to 2 hexes (street, or into or out of the canal) | 2.5 | Jam 2. Every second swim that ends in the canal costs 1 HP | A Canal-born unit in the swim path is pushed 1 aside (Bump applies) | [M]: +2 canal hexes; [E:Brine]: no Jam |
 | Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2 | 4.0 | Ink face (or Star); else Recoil 2 | The swapped unit takes your place in every telegraph; a monster swapped into another's intent is a redirect (Turnabout, Answer) | [M]: +2 range |
 | Bellringer | Carry on the Peal | Up to 3 hexes, any path, within 1.0 s after a Bell; otherwise 1 hex | 2.5 | The Satchel group goes on its cooldown without rolling | none | [M]: +1 hex |
 | Stoker | Steam Dash | Straight line up to 3 hexes, through units, ending on a free hex | 4.0 | 2 Boiler; at Boiler 0 to 1, 2 HP instead (which feeds the Boiler) | Every unit passed through takes 2 damage and 1 Pressure, allies included; melts butter | [M]: +1 hex; [E:Steam]: +1 Pressure |

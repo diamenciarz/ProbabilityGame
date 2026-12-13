@@ -6,7 +6,8 @@ const BF := preload("res://tests/helpers/battle_fixture.gd")
 const T := BattleEvent.Type
 const RINGS: Array[int] = [1, 2, 2, 3, 3, 4]
 const HITS: Array[int] = [1, 1, 2, 2, 3, 3]
-const SPAWNS: Array[int] = [1, 2, 2, 3, 3, 4]
+const SPAWNS: Array[int] = [1, 2, 4, 7, 8, 10]
+const ADD_HP: Array[int] = [0, 0, 150, 300, 350, 400]
 const SOONER: Array[int] = [0, 0, 1, 1, 2, 2]
 const RING: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
 const CLUMP_WELLS: Array[Vector2i] = [Vector2i(4, -1), Vector2i(3, 2), Vector2i(-3, -1)]
@@ -19,8 +20,9 @@ func test_party_tables(players: int = use_parameters([1, 2, 3, 4, 5, 6])) -> voi
 	assert_eq(scale.at(scale.toll_rings, players), RINGS[index], "rings at %d" % players)
 	assert_eq(scale.at(scale.clapper_hits, players), HITS[index], "hits at %d" % players)
 	assert_eq(scale.at(scale.toll_spawns, players), SPAWNS[index], "spawns at %d" % players)
+	assert_eq(scale.at(scale.add_hp_percent, players), ADD_HP[index], "add HP at %d" % players)
 	assert_eq(scale.at(scale.attention_bells_sooner, players), SOONER[index], "sooner at %d" % players)
-	assert_eq(scale.add_cap_base + scale.add_cap_per_player * players, 4 + 2 * players)
+	assert_eq(scale.add_cap_base + scale.add_cap_per_player * players, 4 + 4 * players)
 	assert_eq(scale.clump_heroes, 2)
 	assert_eq(scale.clump_adds, 1)
 	assert_eq(scale.clump_add.id, &"spawnling")
@@ -73,7 +75,7 @@ func test_each_toll_spawns_the_party_batch(players: int = use_parameters([1, 2, 
 	s.encounter = load("res://data/encounters/old_gloam.tres") as EncounterData
 	var b: Battle = Battle.new(s)
 	assert_eq(b.party_at_start, players)
-	assert_eq(b.add_alive_cap(), 4 + 2 * players)
+	assert_eq(b.add_alive_cap(), 4 + 4 * players)
 	var batch: int = SPAWNS[players - 1]
 	BF.advance_to(b, 3 * b.bell_ticks + 1)
 	assert_eq(_surfaced(b, &"spawnling"), batch, "first toll at %d" % players)
@@ -344,7 +346,7 @@ func test_sim_runner_reports_old_gloam_party_scale(players: int = use_parameters
 	var results: Array = batch["results"]
 	var fight: Dictionary = results[0]
 	assert_eq(int(fight["party_at_start"]), players, "sim sets party_at_start at %d" % players)
-	assert_eq(int(fight["add_cap"]), 4 + 2 * players, "add cap at %d" % players)
+	assert_eq(int(fight["add_cap"]), 4 + 4 * players, "add cap at %d" % players)
 	var rules: RulesData = load("res://data/rules/core_rules.tres") as RulesData
 	assert_eq(int(fight["attention_wait"]), maxi(0, rules.routine_wait_bells - SOONER[index]), "attention wait at %d" % players)
 	var rings: Array = fight["toll_rings"]

@@ -62,6 +62,16 @@ var _reserved_faces: int = 6
 var _hint_until: float = 0.0
 var _hint_sticky: String = ""
 var _clock: float = 0.0
+## The drawn sockets above the selected card (art guide section 31).
+var socket_rail: SocketRail
+## Uid of the Tray face under the pointer, or -1. It lights the sockets that read it.
+var hovered_face: int = -1
+## Socket states now, one per socket of the selected card (empty when none is selected).
+var socket_states: Array[String] = []
+## "fill" or "reject", one per socket sound played (tests read it).
+var socket_sounds: Array[String] = []
+var _reject_until: float = 0.0
+var _socket_player: AudioStreamPlayer
 
 
 func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
@@ -251,6 +261,11 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	countdown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(countdown)
+	socket_rail = SocketRail.new()
+	add_child(socket_rail)
+	_socket_player = AudioStreamPlayer.new()
+	_socket_player.name = "SocketSfx"
+	add_child(_socket_player)
 	_tooltips(h, codex)
 
 
@@ -358,10 +373,15 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		fv.name = "Face%d" % faces.size()
 		fv.custom_minimum_size = Vector2(_face_px(), _face_px())
 		fv.gui_input.connect(_on_face_input.bind(fv))
+		fv.mouse_entered.connect(func() -> void: hovered_face = fv.uid)
+		fv.mouse_exited.connect(func() -> void:
+			if hovered_face == fv.uid:
+				hovered_face = -1)
 		tray_box.add_child(fv)
 		faces.append(fv)
 	var targeting: CardTargeting = b.card_targeting(u, selected_slot) if selected_slot >= 0 else null
 	show_drawbacks(preview)
+	_update_sockets(b, u, selected_slot)
 	for i: int in faces.size():
 		var fv: FaceView = faces[i]
 		fv.visible = i < h.tray.size()
@@ -404,6 +424,94 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		countdown.text = "Paused"
 	else:
 		countdown.text = ""
+
+
+## The socket kind's art type (AssetLookup.socket_type_name), or "" for a kind
+## with no art.
+static func socket_art_type(kind: SocketData.Kind) -> String:
+	match kind:
+		SocketData.Kind.PIPS:
+			return "force"
+		SocketData.Kind.ESSENCE:
+			return "spring"
+		SocketData.Kind.MOTION:
+			return "motion"
+		SocketData.Kind.WARD:
+			return "ward"
+		SocketData.Kind.ANY:
+			return "any"
+		SocketData.Kind.STAR:
+			return "rare"
+	return ""
+
+
+## Draws the selected card's sockets from the battle state: filled from the
+## host's socketed faces, valid or invalid from the Tray face under the pointer
+## (or for 0.3 s after a refused key), else empty. Reads state only.
+func _update_sockets(b: Battle, u: Unit, selected_slot: int) -> void:
+	var h: HeroState = u.hero
+	var card: CardData = null
+	if selected_slot >= 0 and selected_slot < h.hand.slots.size():
+		card = h.hand.slots[selected_slot]
+	socket_states.clear()
+	if card == null or card.sockets.is_empty() or selected_slot >= slots.size():
+		socket_rail.hide_rail()
+		return
+	var hover: Face = h.find_face(hovered_face) if hovered_face >= 0 else null
+	var held: bool = h.socket_slot == selected_slot
+	var open: Array[SocketRail.Entry] = []
+	var needs: Array[SocketRail.Entry] = []
+	for i: int in card.sockets.size():
+		var s: SocketData = card.sockets[i]
+		var e: SocketRail.Entry = SocketRail.Entry.new()
+		e.index = i
+		e.type = socket_art_type(s.kind)
+		e.needs = s.required
+		var f: Face = h.socketed[i] if held and i < h.socketed.size() else null
+		if f != null:
+			e.state = "filled"
+			e.face_token = f.label()
+		elif _clock < _reject_until:
+			e.state = "invalid"
+		elif hover != null:
+			e.state = "valid" if b._cards._face_fits(hover, s) else "invalid"
+		socket_states.append(e.state)
+		if s.required:
+			needs.append(e)
+		else:
+			open.append(e)
+	var order: Array[SocketRail.Entry] = needs + open
+	var rect: Rect2 = slots[selected_slot].get_global_rect()
+	var ok: bool = socket_rail.show_entries(order, rect.size.x)
+	if ok:
+		socket_rail.position = Vector2(rect.position.x + (rect.size.x - socket_rail.size.x) / 2.0, rect.position.y - SocketRail.RAIL_H + 8.0) - global_position
+
+
+## True while the socket row is drawn. False means a socket's art is missing and
+## the caller should say it in text.
+func sockets_drawn() -> bool:
+	return socket_rail != null and socket_rail.drawn
+
+
+## A face went into socket `index` of the selected card (the FACE_SOCKETED
+## event): the fill effect and click.
+func socket_filled(index: int) -> void:
+	socket_rail.play_fill_effect(index)
+	_play_socket_sound("fill", AssetLookup.socket_fill_sfx())
+
+
+## A dice key added nothing: the knock, and the open sockets show invalid for 0.3 s.
+func socket_rejected() -> void:
+	_reject_until = _clock + 0.3
+	_play_socket_sound("reject", AssetLookup.socket_reject_sfx())
+
+
+func _play_socket_sound(kind: String, stream: AudioStream) -> void:
+	if stream == null:
+		return
+	socket_sounds.append(kind)
+	_socket_player.stream = stream
+	_socket_player.play()
 
 
 func _face_tooltip(f: Face) -> String:

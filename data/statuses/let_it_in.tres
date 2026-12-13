@@ -10,5 +10,5 @@ element = &"brine"
 harmful = false
 hits_apply_status = &"proving"
 hits_apply_stacks = 1
-heal_per_bell = 1
-canal_heal_bonus = 1
+heal_per_bell = 0
+canal_heal_bonus = 0

@@ -773,6 +773,18 @@ func _ring_bell(t: int) -> void:
 	next_bell_tick = t + bell_ticks
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
+	for dru: Unit in heroes():
+		var drg: GaugeData = dru.hero.class_data.gauge if dru.hero.class_data != null else null
+		if drg != null and drg.drain_at > 0 and dru.hero.gauge >= drg.drain_at and dru.active():
+			_deal_damage(dru, dru, drg.drain_hp, -1, false, &"drain")
+	for iu: Unit in heroes():
+		if iu.hero.class_data != null and iu.hero.class_data.crack_interest_self > 0:
+			var owed: int = 0
+			for cf: Face in iu.hero.tray:
+				if cf.kind == Face.Kind.CRACK:
+					owed += iu.hero.class_data.crack_interest_self
+			if owed > 0:
+				_deal_damage(iu, iu, owed, -1, false, &"backlash")
 	# Resonance (core rules 3) lands with the ring, before due intents.
 	_apply_resonance()
 	_damage._end_ripostes()

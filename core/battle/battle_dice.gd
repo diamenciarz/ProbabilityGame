@@ -235,6 +235,15 @@ func _crack(u: Unit, g: GroupState, f: Face) -> void:
 	var gauge: GaugeData = u.hero.class_data.gauge
 	if gauge != null and gauge.per_crack > 0:
 		battle._gain_gauge(u, gauge.per_crack)
+	if u.hero.class_data.crack_debt:
+		var dextra: int = battle.rules.seconds_to_ticks(battle.rules.backlash_cooldown_seconds)
+		if u.hero.class_data.crack_debt_time:
+			g.add_ticks(dextra, battle.tick)
+		if u.hero.class_data.crack_debt_hp:
+			battle._emit(battle.T.BACKLASH, u.id, u.id, battle.backlash_damage, g.id)
+			battle._deal_damage(u, u, battle.backlash_damage, -1, false, &"backlash")
+		_add_face(u, f)
+		return
 	if gauge != null and gauge.cracks_skip_backlash:
 		if gauge.cracks_stay_in_tray:
 			_add_face(u, f)

@@ -7,6 +7,6 @@ script = ExtResource("1_x")
 id = &"knell"
 display_name = "Knell"
 max_stacks = 3
-duration_bells = 3
+duration_bells = 1
 growth_per_bell = 1
 extra_damage_taken_per_stack = 1

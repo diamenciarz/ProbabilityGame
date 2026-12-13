@@ -23,6 +23,16 @@ extends Resource
 ## its monster damage. Rounded down, the same way Brace halves damage
 ## (`damage * percent / 100`). 0 leaves a redirect that hits nobody.
 @export var redirect_self_percent: int = 0
+## Debt interest: HP the hero loses per Crack in the Tray at every Bell. 0 = off.
+@export var crack_interest_self: int = 0
+## Underwriter debt: Cracks stay in the Tray; hp = still cost Backlash HP, time = still add the cooldown penalty.
+@export var crack_debt: bool = false
+@export var crack_debt_hp: bool = false
+@export var crack_debt_time: bool = false
+## HP the hero heals when an intent they redirected resolves. 0 = off.
+@export var redirect_heal: int = 0
+## Ward the hero gains each time they redirect an intent (lasts to the next Bell). 0 = off.
+@export var redirect_ward: int = 0
 ## Resonance: seconds removed from the Satchel cooldown at every Bell. 0 = off.
 @export var resonance_seconds: float = 0.0
 ## Hand slots (keepsakes included).

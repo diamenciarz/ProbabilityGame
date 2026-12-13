@@ -200,6 +200,8 @@ func _rotate_intents(target: Unit, steps: int, source: Unit, max_steps: int = 0,
 			it.redirect_card = rcard
 		var e: BattleEvent = battle._emit(battle.T.TELEGRAPH_ROTATED, source.id if source != null else -1, target.id, it.uid)
 		e.hexes = battle.intent_hexes(it)
+	if source != null and source.is_hero() and source.hero.class_data != null and source.hero.class_data.redirect_ward > 0 and not out.is_empty():
+		battle._damage._gain_ward(source, source.hero.class_data.redirect_ward)
 	return out
 
 
@@ -404,6 +406,10 @@ func _resolve_intent(it: Intent) -> void:
 		if it.data.exposes and v.is_hero() and v.on_board():
 			battle._intents._expose_hit(owner, v)
 	battle._card_override = prev
+	if it.redirected_by >= 0 and owner != null:
+		var rh2: Unit = battle.unit(it.redirected_by)
+		if rh2 != null and rh2.hero != null and rh2.alive and rh2.hero.class_data != null and rh2.hero.class_data.redirect_heal > 0:
+			battle._damage._heal(rh2, rh2.hero.class_data.redirect_heal, rh2)
 	var actor: int = owner.id if owner != null else -1
 	if it.self_hit_percent <= 0:
 		for h: Vector2i in hexes:

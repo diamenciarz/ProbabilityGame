@@ -642,3 +642,48 @@ The Class Trial ([onboarding](campaign/onboarding.md), scripts in [campaign/tria
 - **Emote pop:** an emote appears with a scale punch of 0.4 s: scale 0.4 at 0 s, 1.25 at 0.16 s, 0.94 at 0.28 s and 1.0 at 0.4 s, smooth between the keys; `AssetLookup.emote_pop_scale(t)` gives the scale for t seconds after it appears and `EMOTE_POP_KEYS` holds the keys. The sound starts with the pop. It stays 3 s in all (`EMOTE_SHOW_SECONDS`, onboarding 2.2) and fades over its last 0.3 s. Reduced motion skips the punch and fades in over 0.15 s instead. Emotes stack at the edge of the trainee's screen beside the strip, never over the play area.
 - **Emote sounds:** `sfx(AssetLookup.EMOTE_BRAVO)`, `EMOTE_LOVELY_ANSWER`, `EMOTE_BELLS_ON_YOUR_SIDE`, `EMOTE_CLAP`, `EMOTE_BUTTERFINGERS`, `EMOTE_YAWN`, `EMOTE_ROTTEN_TOMATO` and `EMOTE_WRONG_WAY` (or `emote_sound(emote_id)` for the name). Each is 44.1 kHz 16-bit mono WAV at -3 dBFS peak and under 0.3 s: two rising brass-horn notes (0.28 s), three quick glassy plucks (0.28 s), a ding-dong of two small bells (0.29 s), three claps (0.24 s), a falling slide-whistle and a dull drop (0.29 s), a breathy falling yawn (0.29 s), a wet splat and a drip (0.24 s) and two falling buzzer notes (0.27 s). They differ from each other and from the Bell toll, the Answer chime, the dice and card sounds and the lobby sounds. An emote that is hidden by Mute heckles ([onboarding 2.3](campaign/onboarding.md#23-enemy-heckles)) also plays no sound.
 - **Fallbacks:** every accessor returns null when its file is missing, and `trial_chip_frame`, `trial_chip_badge` and `emote` also give null for a slot or id they do not know. The screen then draws a brass panel with the class name for a card, a filled, ringed or hollow circle for a pip, a dark bar for the strip, a brass rectangle with a band in the player colour for a chip, a teal outline for the spectator frame, the emote's label for an icon and the word "watching" for the eye; a missing sound is silent.
+
+## 28. Projectiles
+
+Projectiles ([core rules 6.7](rules/core-rules.md#67-projectiles), [projectiles](rules/projectiles.md)) are slow shots that cross the board one hex every 2 s. A player must read, at a glance and in greyscale, where each one is, which way it faces, the hex it hits next, who it will hit, and when. These are the look needs for Art; none of the files exists yet.
+
+**Bodies.** One sprite per `ProjectileData` id, painted at 2× for a 128 px hex, about 56 to 72 px across on screen so it never hides the unit behind it. Each is drawn facing east with a clear front and a trailing smear or wake, so its facing reads when it is rotated to the six directions (rotate at draw time; the bodies are round enough not to need six paintings). Each has a 2-frame idle wobble and a short **lunge** (0.15 s) on each step from one hex to the next, so movement reads as a hop on the rhythm, not a glide.
+
+| Id | Fired by | Look |
+|---|---|---|
+| `bilge_gob` | Bilge Spitter | A glossy black-green gob of canal sludge with a dripping tail |
+| `corpse_light` | Lantern Angler | A pale blue-white wisp with a faint face in it and a curling tail; slightly see-through |
+| `round_shot` | Hermit Carronade | A barnacled iron ball trailing smoke; for Chain Shot, two balls joined by a sagging chain that snaps when one is removed |
+| `ember` | Lamplighter | A bright gaslight ember with sparks, in a white core that takes the player tint at its rim |
+| `clinker` | Stoker | A white-hot clinker of slag, rolling, with a heat shimmer |
+| `drift_log` | Lockkeeper | A short waterlogged log with a rope end, rolling end over end |
+
+**Path line.** Chevrons on each hex from the projectile to the end of its range or the first blocker, pointing along its facing, with the bend drawn as a turned chevron. Monster shots use Aimed orange with its diagonal hatch on the chevrons; hero shots are white art tinted to the player colour with their shape mark at the far end, like the Fuse telegraph (section 22). The line is thinner than an intent's tether and fades over its last two hexes, so a crowded board still shows which hexes are areas and which are paths.
+
+**Front hex.** The hex a shot hits next: a filled hex in the path colour with a ring that fills over the 2 s step and pulses in its last 0.5 s. It must stand apart from intent hexes in greyscale: use a solid fill with a bright rim, not a hatch or runes.
+
+**Impact marker.** On the first unit on the path: a crosshair in the path colour, the damage number, and one pip per step left (no digits). Heroes it would hit also get the Hostile red double outline. The marker is the most important piece: test it at 1 to 3 pips over every unit type.
+
+**Clash star.** A small brass four-point star on the hex or hex edge where two paths meet on the same step. While aiming, it is drawn brighter.
+
+**Edge pointer.** A 48 px arrow in the path colour with pips, for a shot outside the view whose path reaches a hero.
+
+**Effects.** Each 0.2 to 0.4 s, drawn in the feel layer:
+
+- **Launch:** a muzzle puff (sludge spray, a flare from the lure, cannon smoke, sparks from the lamp, a shovel scrape of embers, a splash) at the muzzle hex.
+- **Hit:** a burst in the shot's material on the unit, plus the usual damage number.
+- **Wall or building:** a splat or shatter on the blocker's face.
+- **Fizzle:** at the end of its range the shot drops and dissolves (sludge drips, the wisp goes out, the ball thuds and rolls to a stop, the ember dies, the log sinks).
+- **Clash:** the big one. Both shots burst into each other with a bright ring and sparks thrown sideways, a 0.1 s screen-shake at the "others" scale for other players' clashes, and the "Shot down!" callout when a hero's shot was one of them. It should be the most satisfying small effect in the fight.
+- **Holding:** a short stutter of the body and stripes across the front hex for the grace step.
+
+**Sounds.** 44.1 kHz 16-bit mono WAV at -3 dBFS peak, distinct from the Bell toll, the Answer chime, the dice and the Fuse hiss:
+
+- **Step tick:** a very soft tick on every step, one for all projectiles on that step: low and woody when only monster shots step, higher and glassy when a hero's shot steps. It carries the rhythm (Bell, step, half-Bell, step) and must sit under the music.
+- **Front-hex warning:** for a projectile whose next hex holds a hero, a short rising tick in the last 0.5 s, on that hero's layer only.
+- **Launch, hit, wall, fizzle** per projectile id, under 0.4 s each.
+- **Clash:** a bright double impact with a ring-out, under 0.6 s, played for everyone.
+
+**Shooter tells.** The nine routine tells of the three shooters (Spitter: cheeks balloon, double throat pulse, belly-up roll; Angler: lure swells, lure dims to a pinprick, jaw unhinges; Carronade: ramming a stone, broadside swing, legs dug in) follow section 20: held poses no smaller than 0.8 of full size and a sound each.
+
+**Colour check.** No new signal colour is used: Aimed orange, the player colours, Hostile red and brass are already checked (sections 4.4 and 4.5). The bodies are painted world art and must keep a contrast of at least 3:1 against both cobbles and canal water, and must not use Aimed orange or Signal teal as their main colour, so a shot never reads as a telegraph hex or a summon intent.

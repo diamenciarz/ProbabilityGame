@@ -11,6 +11,19 @@ The fight HUD is the layer over the board: the hero panel, the Bell bar, a flat 
 - **Basic uses:** with no card selected, clicking a face uses its symbol's basic use ([dice section 1.1](../rules/dice.md#11-symbols)). Hovering shows the basic-use icon and what it would do, greyed when it would do nothing.
 - **Bag names** appear in tooltips and hint lines wherever a face or a reload is mentioned ("Nan's Lucky Socks is reloading").
 
+## Projectiles
+
+Projectiles ([projectiles](../rules/projectiles.md)) are drawn on the board, not in the HUD layer, but the HUD reads them the same way it reads intents. The art and sounds are in the [art and audio guide](../art-audio-guide.md#28-projectiles).
+
+- **A declared Shoot** is an Aimed telegraph: the shooter's tether, the muzzle hex, and the path line of every shot it will fire to the end of its range, with the order badge, step pips and the damage number on the first unit each path would hit. A recoil shows as a short grey arrow behind the shooter.
+- **A projectile in flight** shows its body facing along its line, its path line ahead of it (Aimed orange chevrons for a monster's shot, the player's colour with their shape mark for a hero's), its front hex filled with a ring that fills to the next step and pulses in the last 0.5 s, and an **impact marker** on the first unit on its path: a crosshair, the damage number and one pip per step left. A hero it would hit gets the Hostile red double outline. The marker moves at once when a unit steps in or out of the path.
+- **Clash stars** mark the hex or hex edge where two paths meet on the same step if nothing changes. While a launching card is aimed, its own preview path, impact marker and clash stars update live, and an Answer mark shows when its shot would take a monster shot off a hero.
+- **Move and push previews:** a Move whose landing hex is a front hex, or a push arrow (a monster's or a hero's) that ends in one, draws a red ring on that hex. A landing hex anywhere else on a path shows the pips of the shot that would reach it.
+- **Holding:** a projectile on its grace step (a hero was pushed into its front hex by a monster) shows its ring paused and the front hex striped, for that step only.
+- **Off screen:** if the view does not show a projectile whose path reaches a hero, a pointer in the shot's colour sits on the screen edge towards it, with the pips.
+- **Callouts:** "Shot down!" when a hero's shot clashes with a monster's, and the usual Turnabout callout when a monster's shot hits a monster.
+- **Counts:** the hint line names a hero's live shots when they try to play a third launching card ("Two shots already in the air").
+
 ## Bell bar
 
 The Bell bar is the ring at the top centre. It is full the moment the Bell rings and drains to empty as the next Bell approaches, then fills again on the ring. The fill is the time remaining divided by the Bell's period. That period is the fight's Bell length: `RulesData.bell_seconds`, turned into ticks by the simulation clock. A modifier that replaces the Bell length replaces the period the bar uses. The bar shows no Bell count and no time.

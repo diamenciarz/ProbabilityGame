@@ -15,6 +15,10 @@ const VFX_LABELS: String = "res://assets/vfx/%s.tres"
 const SFX: String = "res://assets/sfx/%s.wav"
 const STORY_PANEL: String = "res://assets/story/%s/panel_%02d.png"
 const CLASS_POSE: String = "res://assets/sprites/classes/%s/pose.png"
+## Hero Fuse telegraph (core rules 5.9): a Theme of type FuseTelegraph with a
+## tint colour per player slot (player_1 to player_6) and every Fuse texture.
+const FUSE_THEME: String = "res://assets/ui/theme/fuse_telegraph_theme.tres"
+const FUSE_THEME_TYPE: StringName = &"FuseTelegraph"
 
 ## Story sequence id -> [art folder under assets/story, number of its first
 ## panel]. Panel i of a sequence (from 0) is panel_<first + i>.png.
@@ -114,3 +118,28 @@ static func story_panel_path(sequence_id: StringName, index: int) -> String:
 ## A class's showcase pose (feet at POSE_FEET), or null.
 static func class_pose(class_id: StringName) -> Texture2D:
 	return find(CLASS_POSE % class_id) as Texture2D
+
+
+## The Fuse telegraph theme, or null.
+static func fuse_theme() -> Theme:
+	return find(FUSE_THEME) as Theme
+
+
+## A Fuse texture by its theme name (hex_outline, hex_fill, ring_under,
+## ring_fill, spark, badge, socket_empty, socket_filled, gutter_spark, cord,
+## carried_ring, mark_<slot>), or null (draw the plain hex outline instead).
+static func fuse_icon(name: StringName) -> Texture2D:
+	var theme: Theme = fuse_theme()
+	if theme == null or not theme.has_icon(name, FUSE_THEME_TYPE):
+		return null
+	return theme.get_icon(name, FUSE_THEME_TYPE)
+
+
+## The tint for a caster's Fuse: their player slot colour (1 to 6). White if
+## the theme is missing, so the untinted art still shows.
+static func fuse_colour(player_slot: int) -> Color:
+	var theme: Theme = fuse_theme()
+	var key := StringName("player_%d" % player_slot)
+	if theme == null or not theme.has_color(key, FUSE_THEME_TYPE):
+		return Color.WHITE
+	return theme.get_color(key, FUSE_THEME_TYPE)

@@ -890,6 +890,15 @@ def sprite_frames_tres(key: str) -> str:
             frames.append(f'{{\n"duration": 1.0,\n"texture": ExtResource("{idx}")\n}}')
             idx += 1
         anims.append(f'{{\n"frames": [{", ".join(frames)}],\n"loop": {"true" if loop else "false"},\n"name": &"{anim}",\n"speed": {fps}\n}}')
+    # routine tells (gen_tells.py): wind-up 0.2 s, then held 0.4 s, played once
+    from gen_tells import tells_for
+    for rid in tells_for(name):
+        frames = []
+        for i, dur in ((0, 1.0), (1, 2.0)):
+            ext.append(f'[ext_resource type="Texture2D" path="res://assets/sprites/{folder}/{name}_tell_{rid}_{i}.png" id="{idx}"]')
+            frames.append(f'{{\n"duration": {dur},\n"texture": ExtResource("{idx}")\n}}')
+            idx += 1
+        anims.append(f'{{\n"frames": [{", ".join(frames)}],\n"loop": false,\n"name": &"tell_{rid}",\n"speed": 5.0\n}}')
     return (f'[gd_resource type="SpriteFrames" load_steps={idx} format=3]\n\n' + "\n".join(ext)
             + "\n\n[resource]\nanimations = [" + ", ".join(anims) + "]\n")
 

@@ -1,0 +1,49 @@
+[gd_resource type="Theme" load_steps=18 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_hex_outline.svg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_hex_fill.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_ring_under.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_ring_fill.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_spark.svg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_badge.svg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_socket_empty.svg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_socket_filled.svg" id="8"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_gutter_spark.svg" id="9"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_cord.svg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/ui/telegraphs/fuse/fuse_carried_ring.svg" id="11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/player_mark_dot.svg" id="12"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/player_mark_cross.svg" id="13"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/player_mark_diamond.svg" id="14"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/player_mark_bar.svg" id="15"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/player_mark_chevron.svg" id="16"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/player_mark_star.svg" id="17"]
+
+[resource]
+FuseTelegraph/colors/ally_hit = Color(0.898039, 0.282353, 0.301961, 1)
+FuseTelegraph/colors/outline = Color(0.054902, 0.0784314, 0.12549, 1)
+FuseTelegraph/colors/player_1 = Color(0.984314, 1, 0.807843, 1)
+FuseTelegraph/colors/player_2 = Color(0.729412, 0.909804, 0.0627451, 1)
+FuseTelegraph/colors/player_3 = Color(0.643137, 0.878431, 0.960784, 1)
+FuseTelegraph/colors/player_4 = Color(0.243137, 0.541176, 0.658824, 1)
+FuseTelegraph/colors/player_5 = Color(0.811765, 0.654902, 0.501961, 1)
+FuseTelegraph/colors/player_6 = Color(0.643137, 0.34902, 0.435294, 1)
+FuseTelegraph/colors/spark = Color(1, 0.878431, 0.541176, 1)
+FuseTelegraph/constants/final_pulse_ms = 1000
+FuseTelegraph/constants/socket_close_ms = 1000
+FuseTelegraph/icons/hex_outline = ExtResource("1")
+FuseTelegraph/icons/hex_fill = ExtResource("2")
+FuseTelegraph/icons/ring_under = ExtResource("3")
+FuseTelegraph/icons/ring_fill = ExtResource("4")
+FuseTelegraph/icons/spark = ExtResource("5")
+FuseTelegraph/icons/badge = ExtResource("6")
+FuseTelegraph/icons/socket_empty = ExtResource("7")
+FuseTelegraph/icons/socket_filled = ExtResource("8")
+FuseTelegraph/icons/gutter_spark = ExtResource("9")
+FuseTelegraph/icons/cord = ExtResource("10")
+FuseTelegraph/icons/carried_ring = ExtResource("11")
+FuseTelegraph/icons/mark_1 = ExtResource("12")
+FuseTelegraph/icons/mark_2 = ExtResource("13")
+FuseTelegraph/icons/mark_3 = ExtResource("14")
+FuseTelegraph/icons/mark_4 = ExtResource("15")
+FuseTelegraph/icons/mark_5 = ExtResource("16")
+FuseTelegraph/icons/mark_6 = ExtResource("17")

@@ -102,7 +102,7 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	gloam_icon.position = Vector2(176, 36)
 	add_child(gloam_icon)
 	# Controls help, top right, clear of the Bell bar.
-	var help: Label = UiKit.dim("Bags %s   Cards %s   %s class dice   Shift Move   click a face to tap it\nRight-click cancels   Esc or P pauses" % [dice_key_list(), card_key_list(), UiInput.short_key(&"roll_class_dice")])
+	var help: Label = UiKit.dim("Bags %s   Cards %s   %s class dice   Shift Move   click a face to tap it\nRight-click or Esc cancels   Esc or P pauses" % [dice_key_list(), card_key_list(), UiInput.short_key(UiInput.CLASS_DICE_ACTION)])
 	help.name = "HelpKeys"
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	help.offset_left = -420.0
@@ -494,7 +494,7 @@ func layout_for(viewport: Vector2) -> void:
 
 func _tray_key(h: HeroState, gid: StringName) -> String:
 	if gid == ClassData.CLASS_DICE_GROUP:
-		return UiInput.short_key(&"roll_class_dice")
+		return UiInput.short_key(UiInput.CLASS_DICE_ACTION)
 	var belt: int = h.bag_ids().find(gid)
 	if belt >= 0 and belt < UiInput.DICE_HOTKEY_COUNT:
 		return UiInput.short_key(UiInput.dice_action(belt))

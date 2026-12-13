@@ -41,18 +41,19 @@ A die can be both re-faced and weighted. A plain die has every weight 1.
 
 Every die is priced on one **value budget**, so a tuned die feels good to roll but is never strictly better than a plain one.
 
-- **Die price** = the average face price, using the face weights, plus **7.2 × Σ P(v)²** over each Pips value v of 3 or more when the die is in a bag of 2 or 3 dice. That second term is the die's chance of matching another die, so it charges for Doubles and Jackpots.
-- **Face prices:**
+The exact price table is canonical ([example dice](../balance.md#example-dice)). The plain d6 there is the baseline, at 4.83. **7.2 × Σ P(v)²**, over each Pips value v of 3 or more, is only a quick estimate of that table. It stands in for the Doubles and Jackpot charge a die pays in a bag of 2 or 3 dice. A die alone in a bag pays the weighted average of the face prices below.
+
+**Face prices:**
 
 | Face | 1 | 2 | 3 | 4 | 5 | 6 | Essence | Motion | Ward | Star | Blank | Crack |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Price | 1.2 | 2.2 | 3.4 | 4.7 | 5.7 | 6.7 | 1.9 | 1.0 | 0.5 | 7.8 | 0 | −1.5 |
 
-- **Budget:** every bag has 6.0. A bag's price is the average of its dice prices, and must be 6.0 or less.
+**Budget:** every bag has 6.0. A bag's price is the average of its dice prices, and must be 6.0 or less. The rows below are the quick estimate of that table.
 
 | Die | Alone in a bag | In a bag of 2 or 3 |
 |---|---|---|
-| Plain d6 | 3.98 | 4.78 (the baseline) |
+| Plain d6 | 3.98 | 4.78 |
 | 4, 5, 6 weighted 1, 3, 3 | 5.99 (legal) | 8.78 (illegal) |
 | 3, 4 weighted 2, 4 | 4.27 (legal) | 8.27 (illegal) |
 

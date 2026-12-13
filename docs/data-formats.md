@@ -93,7 +93,7 @@ Shipped dice: Bent Coin d2, Cog d4, Brass d6, Plain d6, Copper d8, Witchbone d10
 | `style` | `int` | Index of the bag's colour and pattern pair on the HUD. |
 | `wear` | `int` | Cosmetic wear level, raised over a run. |
 
-The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0), `face_prices` (by face token) and `match_price_factor` (7.2) price bags ([dice](rules/dice.md#31-value-budget)); `jackpot_resets_per_bell` (1) caps Jackpot resets per bag.
+The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0) and `face_prices` (by face token) follow the exact price table ([dice](rules/dice.md#31-value-budget)). `match_price_factor` (7.2) is only a quick estimate of that table. `jackpot_resets_per_bell` (1) caps Jackpot resets per bag.
 
 ## CardData
 

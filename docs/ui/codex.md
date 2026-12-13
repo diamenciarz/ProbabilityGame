@@ -81,6 +81,7 @@ The die's faces as icons, average pips and the odds of Essence, Star and Crack. 
 ### Enemies and telegraphs
 
 - Enemy entry: art, tier, HP, Canal-born or not, movement, and each intent it can declare.
+- **Routines:** each routine the player has seen at least once, as a strip of small hex diagrams, one per step, with its tell pose, a button that plays its tell sound, and the payoff step marked. A routine not yet seen shows as a locked strip with its number of steps, so players know there is more to learn. The fight text names what the payoff punishes and how to beat it.
 - Each intent is drawn on a small hex diagram exactly as the fight shows it: Aimed orange with a tether or Marked violet sigils, the hatch fill or rune sigils, speed (Standard, Slow, Snap), damage, push and order badge.
 - **How to answer it:** which verbs work (push, rotate, Lull, kill, brace for Dread) and how it can hit other monsters.
 - **Guards:** Riposte and Barnacle, with their icons and how to break or avoid them.

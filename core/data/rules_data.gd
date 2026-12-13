@@ -209,6 +209,12 @@ extends Resource
 @export var wellsprings_by_players: PackedInt32Array = PackedInt32Array([2, 2, 3, 3, 4, 4])
 @export var solo_hp_percent: int = 125
 @export var solo_last_breath: bool = true
+## Solo at Fathom 0 only: hero HP percent used instead of solo_hp_percent.
+## -1 keeps solo_hp_percent. Fathom 1+ and parties never read it.
+@export var solo_f0_hp_percent: int = -1
+## Solo at Fathom 0 only: false takes Last Breath away. Fathom 1+ and parties
+## never read it.
+@export var solo_f0_last_breath: bool = true
 
 @export_group("Fathom")
 @export var fathom_max: int = 8

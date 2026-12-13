@@ -512,6 +512,8 @@ Each fight has a **Threat budget** spent on monsters (reference threat values in
 | Arena (walkable hexes) | 70 | 70 | 95 | 95 | 120 | 120 |
 | Solo extras | HP × 1.25, Last Breath | | | | | |
 
+Solo at Fathom 0 has two levers of its own, both off: `solo_f0_hp_percent` replaces the × 1.25 hero HP when set (−1 keeps × 1.25), and `solo_f0_last_breath` set to false takes Last Breath away. Neither applies at Fathom 1 or above, or to a party.
+
 Per-hero threat stays at 1.0 at every party size. Parties still gain Duets, cross-hero combos and Turnabouts, and elites and larger arenas are added on top, which keeps a 4-player fight at 70 to 95 s. When the board is at its monster cap, extra threat waits and surfaces as monsters die. Encounter rule: no single hero should face more than 3 live intents at once at Fathom 0.
 
 ## 12. Player-chosen difficulty
@@ -940,6 +942,7 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Regular monster HP | not scaled by player count |
 | Wellsprings | 2 (1–2 players), 3 (3–4), 4 (5–6) |
 | Solo hero HP | × 1.25 |
+| Solo, Fathom 0 only | hero HP × `solo_f0_hp_percent` / 100 instead of × 1.25 (default −1 keeps × 1.25); Last Breath only while `solo_f0_last_breath` is true (default true) |
 | Fathom F (0–8) | threat × (1 + 0.10F), monster HP × (1 + 0.10F), rewards × (1 + 0.15F) |
 | Fathom damage step | +1 damage on every monster intent at F = 2, 4, 6, 8 |
 | Leviathan Surge | from Fathom 1, every 6 Bells: Slow Dread 7-hex flower on each hero not already targeted by Dread, 8 damage (+ Fathom damage step) |

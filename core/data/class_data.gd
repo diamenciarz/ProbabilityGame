@@ -18,6 +18,11 @@ extends Resource
 ## Fine Print: hexes within which this class sees the intent a monster
 ## plans to declare at the next Bell. 0 means the class has none.
 @export var fine_print_range: int = 0
+## When this class redirects an aimed intent and no other monster stands in
+## that aim, the hit lands on the monster that made it for this percent of
+## its monster damage. Rounded down, the same way Brace halves damage
+## (`damage * percent / 100`). 0 leaves a redirect that hits nobody.
+@export var redirect_self_percent: int = 0
 ## Resonance: seconds removed from the Satchel cooldown at every Bell. 0 = off.
 @export var resonance_seconds: float = 0.0
 ## Hand slots (keepsakes included).

@@ -613,10 +613,12 @@ func test_boss_encounter_spawns_spawnlings_on_bells_3_and_6() -> void:
 	BF.advance_to(b, 2 * 120 + 1)
 	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 0)
 	BF.advance_to(b, 3 * 120 + 1)
-	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 2)
+	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 1, "one player: one add per toll")
 	BF.advance_to(b, 6 * 120 + 1)
-	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 4)
+	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 2)
 	BF.advance_to(b, 9 * 120 + 1)
+	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 3)
+	BF.advance_to(b, 12 * 120 + 1)
 	assert_eq(_count_key(b, T.SURFACED, &"spawnling"), 4, "the 40% share is spent")
 
 

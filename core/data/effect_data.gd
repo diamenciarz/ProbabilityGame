@@ -75,6 +75,10 @@ enum Kind {
 @export var bonus_vs_monsters: int = 0
 ## ROTATE_INTENTS: Stars the card's player gains if the rotated intent hits a monster.
 @export var reward_stars: int = 0
+## FLIP_FACE: Backlash HP the caster takes for each Crack flipped. 0 = none.
+@export var backlash: int = 0
+## FLIP_FACE: most Backlash HP this effect deals its caster in one Bell. 0 = no cap.
+@export var backlash_cap_per_bell: int = 0
 ## The effect applies only within `beat_seconds` after a Bell, or on the Bell tick.
 @export var on_beat_only: bool = false
 ## Extra damage per Star in the caster's Tray when the effect resolves. 0 adds nothing.

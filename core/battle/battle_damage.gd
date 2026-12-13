@@ -81,7 +81,7 @@ func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, 
 ## out from the context); `extra` lists parts of `amount` credited to other
 ## sources. Statuses on the target that add damage (Exposed, Corroded,
 ## Salted) credit their own source for what they add.
-func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Battle.Share] = []) -> int:
+func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Battle.Share] = [], dealt_bonus: Array[Battle.Share] = []) -> int:
 	if amount <= 0 or not target.on_board() or (target.hero != null and target.hero.downed):
 		return 0
 	var main_card: StringName = battle._damage._resolve_card(credit, source, card)
@@ -122,7 +122,16 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 			base += added
 	for id: StringName in spent:
 		battle._effects._remove_status(target, id)
-	dmg -= target.status_sum(&"damage_taken_reduction")
+	var reduction: int = 0
+	var reduction_rows: Array[Battle.Share] = []
+	for red_inst: StatusInstance in target.statuses.values():
+		var red: int = red_inst.data.damage_taken_reduction
+		if red <= 0:
+			continue
+		reduction += red
+		reduction_rows.append(Battle.Share.new(red_inst.source_id, red_inst.source_card, red))
+	var before_reduction: int = maxi(dmg, 0)
+	dmg -= reduction
 	if from_card and source != null and source != target and source.team == target.team:
 		dmg = dmg * battle.friendly_percent / 100
 	dmg = maxi(dmg, 0)
@@ -149,6 +158,21 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		ev.detail = "absorbed=%d" % absorbed
 	ev.source_hero = battle._damage._credit_unit(credit)
 	ev.source_card = main_card
+	var prevented_left: int = mini(reduction, before_reduction)
+	var prevented_parts: Array[Battle.Share] = []
+	for row: Battle.Share in reduction_rows:
+		var kept: int = mini(prevented_left, row.amount)
+		if kept <= 0:
+			continue
+		prevented_left -= kept
+		prevented_parts.append(Battle.Share.new(row.credit, row.card, kept))
+	ev.prevented = battle._damage._credit_rows(prevented_parts)
+	ev.dealt_bonus = battle._damage._credit_rows(dealt_bonus)
+	var flock_inst: StatusInstance = battle._movement._flock_instance(target)
+	if flock_inst != null and lost > 0:
+		ev.flock_taken = lost
+		ev.flock_card = flock_inst.source_card
+		ev.flock_hero = battle._damage._credit_unit(flock_inst.source_id)
 	# The hit's own source takes the HP lost first, then each share in turn.
 	var main_lost: int = mini(lost, maxi(base, 0))
 	var left: int = lost - main_lost
@@ -233,6 +257,23 @@ func _share_rows(credit: int, card: StringName, amount: int, others: Array[Battl
 	return rows
 
 
+## {hero, card, amount} rows for a log field, merged by hero and card.
+func _credit_rows(parts: Array[Battle.Share]) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for x: Battle.Share in parts:
+		if x.amount <= 0:
+			continue
+		var hero_id: int = battle._damage._credit_unit(x.credit)
+		var merged: bool = false
+		for row: Dictionary in rows:
+			if row["hero"] == hero_id and row["card"] == String(x.card):
+				row["amount"] = int(row["amount"]) + x.amount
+				merged = true
+		if not merged:
+			rows.append({"hero": hero_id, "card": String(x.card), "amount": x.amount})
+	return rows
+
+
 func _on_zero_hp(u: Unit, credit: int) -> void:
 	if u.hero == null:
 		battle._damage._kill(u, credit)
@@ -291,7 +332,7 @@ func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 		battle._emit(battle.T.TELEGRAPH_CANCELLED, u.id, -1, it.uid, &"owner died")
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.burst_on_death and inst.stacks > 0:
-			battle._damage._burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card)
+			battle._damage._burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card, inst.stack_sources())
 	if u.enemy != null and u.enemy.boss:
 		battle._spawning._flee_adds(u)
 
@@ -320,18 +361,74 @@ func _heal_on_death(dead: Unit) -> void:
 		for inst: StatusInstance in h.statuses.values():
 			var d: StatusData = inst.data
 			if d.heal_on_death_of != &"" and dead.has_status(d.heal_on_death_of) and HexCoord.distance_v(h.hex, dead.hex) <= d.heal_on_death_radius:
-				battle._damage._heal(h, d.heal_on_death_amount, h)
+				battle._damage._heal(h, d.heal_on_death_amount, h, inst.source_card)
 
 
-func _burst(u: Unit, stacks: int, credit: int, card: StringName = AUTO_CARD) -> void:
+func _burst(u: Unit, stacks: int, credit: int, card: StringName = AUTO_CARD, sources: Array = []) -> void:
 	battle._emit(battle.T.BURST, credit, u.id, stacks)
+	var groups: Array[Battle.Share] = battle._damage._burst_groups(stacks, credit, card, sources)
 	for i: int in 6:
 		var v: Unit = battle.board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
-		if v != null and v != u:
-			battle._deal_damage(null, v, stacks, credit, false, &"burst", true, card)
+		if v == null or v == u:
+			continue
+		if groups.size() <= 1:
+			var g: Battle.Share = groups[0] if groups.size() == 1 else Battle.Share.new(credit, card, stacks)
+			battle._deal_damage(null, v, stacks, g.credit, false, &"burst", true, g.card)
+		else:
+			# One hit, so Ward and Exposed apply once. Each hero's stacks are
+			# their own damage (no hitter to keep the whole hit).
+			var extras: Array[Battle.Share] = []
+			for g2: Battle.Share in groups:
+				extras.append(Battle.Share.new(g2.credit, g2.card, g2.amount))
+			battle._deal_damage(null, v, stacks, -1, false, &"burst", true, &"", extras)
 
 
-func _heal(u: Unit, amount: int, source: Unit) -> void:
+## One share per hero and card. Stacks with no hero stay with `credit`
+## (the killer, for an unowned Proving). An empty `sources` is one share,
+## so a card that bursts now (Spore Bloom, Spirit Flare) keeps the whole hit.
+func _burst_groups(stacks: int, credit: int, card: StringName, sources: Array) -> Array[Battle.Share]:
+	if sources.is_empty():
+		return [Battle.Share.new(credit, card, stacks)]
+	var order: Array[String] = []
+	var merged: Dictionary = {}
+	var unowned: int = 0
+	for row: Variant in sources:
+		var rec: Array = row
+		var sid: int = int(rec[0])
+		var scard: StringName = rec[1]
+		var n: int = int(rec[2])
+		if battle._damage._credit_unit(sid) < 0:
+			unowned += n
+			continue
+		var key: String = "%d:%s" % [sid, String(scard)]
+		if not merged.has(key):
+			merged[key] = Battle.Share.new(sid, scard, 0)
+			order.append(key)
+		var share: Battle.Share = merged[key]
+		share.amount += n
+	if unowned > 0:
+		var fallback: String = "%d:%s" % [credit, String(card)]
+		if not merged.has(fallback):
+			merged[fallback] = Battle.Share.new(credit, card, 0)
+			order.append(fallback)
+		var owned: Battle.Share = merged[fallback]
+		owned.amount += unowned
+	var out: Array[Battle.Share] = []
+	for key2: String in order:
+		var g: Battle.Share = merged[key2]
+		if g.amount > 0:
+			out.append(g)
+	if out.is_empty():
+		return [Battle.Share.new(credit, card, stacks)]
+	var sum: int = 0
+	for g2: Battle.Share in out:
+		sum += g2.amount
+	if sum != stacks:
+		out[0].amount += stacks - sum
+	return out
+
+
+func _heal(u: Unit, amount: int, source: Unit, card: StringName = AUTO_CARD) -> void:
 	if amount <= 0 or not u.on_board():
 		return
 	for inst: StatusInstance in u.statuses.values():
@@ -344,7 +441,10 @@ func _heal(u: Unit, amount: int, source: Unit) -> void:
 	var ch: HeroState = battle._damage._credit_hero(source.id) if source != null else null
 	if ch != null and u.team == Unit.Team.HEROES:
 		ch.healing_done += healed
-	battle._emit(battle.T.HEAL, source.id if source != null else -1, u.id, healed)
+	var ev: BattleEvent = battle._emit(battle.T.HEAL, source.id if source != null else -1, u.id, healed)
+	if source != null:
+		ev.source_card = battle._damage._resolve_card(source.id, source, card)
+		ev.source_hero = source.id if source.hero != null else battle._damage._credit_unit(source.id)
 
 
 func _gain_ward(u: Unit, amount: int) -> void:

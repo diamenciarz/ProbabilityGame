@@ -252,6 +252,9 @@ func _resolve_intent(it: Intent) -> void:
 		if owner != null and owner.kind == Unit.Kind.SUMMON:
 			credit = owner.owner_id
 			battle._card_override = owner.summon_card
+		elif owner != null and owner.is_hero():
+			# A hero's own intent (Half-Drowned take-hold) is that hero's hit.
+			credit = owner.id
 		elif v.team == Unit.Team.MONSTERS:
 			credit = it.redirected_by
 			if credit >= 0:

@@ -80,7 +80,7 @@ func test_night1_data_is_resources() -> void:
 	assert_false(night.rewards.band_after(2).relics)
 	assert_true(night.rewards.band_after(3).relics)
 	assert_eq(night.rewards.relics.size(), 6)
-	assert_eq(night.rewards.etchings.size(), 5)
+	assert_eq(night.rewards.etchings.size(), 4)
 	assert_eq(night.intro.panels.size(), 5)
 	assert_eq(night.outro.panels.size(), 3)
 	assert_eq(night.approach.panels.size(), 1)
@@ -129,7 +129,7 @@ func test_etching_changes_a_satchel_face_and_metronome_widens_volley() -> void:
 	var run := _run()
 	var deck := _deck()
 	_until(run, CampaignRun.Phase.REWARD, 2)
-	var cog := load("res://data/dice/cog_d4.tres") as DiceData
+	var cog := load("res://data/dice/cog.tres") as DiceData
 	run.prepare_offers(deck, deck.deck.duplicate(), [cog])
 	assert_gt(run.pending_etchings.size(), 0)
 	var before_0 := deck.satchel.dice[0].faces.duplicate()
@@ -145,15 +145,14 @@ func test_etching_changes_a_satchel_face_and_metronome_widens_volley() -> void:
 	assert_eq(rules.volley_window_seconds, 1.5)
 
 
-func test_class_ink_attunes_the_class_element() -> void:
+func test_filled_gap_needs_two_blanks() -> void:
 	var run := _run()
 	var deck := _deck()
-	var ink: EtchingData = run.content.night.rewards.etching(&"class_ink")
-	run.phase = CampaignRun.Phase.REWARD
-	run.pending_etchings.append(ink)
-	assert_true(run.apply_etching(ink, 0, deck))
-	assert_eq(deck.satchel.dice[0].faces[0], "X")
-	assert_eq(deck.satchel.attunements[0], &"steam")
+	var gap: EtchingData = run.content.night.rewards.etching(&"filled_gap")
+	assert_eq(gap.min_blanks, 2)
+	assert_false(gap.fits(load("res://data/dice/cog.tres") as DiceData), "one Blank is not enough")
+	assert_true(gap.fits(load("res://data/dice/witchbone.tres") as DiceData))
+	assert_eq(gap.added_spec(), {"force": 1})
 
 
 func test_mess_tin_is_offered_only_in_a_party() -> void:

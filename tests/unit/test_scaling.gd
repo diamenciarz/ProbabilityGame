@@ -107,12 +107,11 @@ func test_fathom_scales_threat_hp_and_damage() -> void:
 
 
 func test_omens_and_easings_change_the_fight() -> void:
-	var quick: Battle = _standard(1, 0, ["quick_bells", "spring_tide", "bitter_cracks"])
+	var quick: Battle = _standard(1, 0, ["quick_bells", "spring_tide"])
 	assert_eq(quick.bell_ticks, 105)
 	assert_eq(quick.half_ticks, 53, "1.75 s rounds to the nearest tick")
 	assert_eq(quick.wellspring_count, 3)
-	assert_eq(quick.backlash_damage, 2)
-	assert_eq(quick.reward_percent, 160)
+	assert_eq(quick.reward_percent, 140)
 	var easy: Battle = _standard(1, 0, ["long_tray", "second_wind_easing", "gentle_fire"])
 	assert_eq(easy.face_life_ticks, 360)
 	assert_eq(easy.revive_ticks, 30)

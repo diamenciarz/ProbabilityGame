@@ -229,7 +229,7 @@ func test_aiming_previews_targets_friendly_fire_and_drawbacks() -> void:
 	screen.run_ticks(0)
 	assert_eq(screen.hud.drawback_box.get_child_count(), 0, "nothing aimed, no preview")
 	# Jam and Spoil: the slot that would lock and the face that would go.
-	var face: Face = b.give_face(u, Face.Kind.WARD)
+	var face: Face = b.give_face(u, {&"ward": 1})
 	screen.press_slot(1)
 	board_hover(screen, m.hex)
 	screen.run_ticks(0)

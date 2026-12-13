@@ -65,8 +65,8 @@ func test_draft_offer_is_seeded_and_skips_keepsakes() -> void:
 
 func test_satchel_swap_and_workshop_timing() -> void:
 	var d: RunDeck = _deck()
-	var d8: DiceData = load("res://data/dice/copper_d8.tres") as DiceData
-	assert_true(d.swap_satchel_die(1, d8, &"brine"))
+	var d8: DiceData = load("res://data/dice/copper.tres") as DiceData
+	assert_true(d.swap_satchel_die(1, d8))
 	assert_eq(d.satchel.dice[1], d8)
 	var original: DiceGroupData = load("res://data/dice_groups/satchel_starter.tres") as DiceGroupData
 	assert_ne(original.dice[1], d8, "the starter Satchel is untouched")

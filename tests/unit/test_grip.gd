@@ -20,7 +20,6 @@ func _dash() -> MoveData:
 	md.verb = MoveData.Verb.DASH
 	md.range_hexes = 3
 	md.cooldown_seconds = 3.0
-	md.cost_star = false
 	return md
 
 

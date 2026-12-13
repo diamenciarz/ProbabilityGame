@@ -148,7 +148,7 @@ func test_banked_coals_rust_corrodes_the_attacker() -> void:
 	var u: Unit = b.heroes()[0]
 	var ally: Unit = b.heroes()[1]
 	b.board.place(ally, Vector2i(1, 0))
-	var face: Face = b.give_face(u, Face.Kind.ESSENCE, 0, &"rust")
+	var face: Face = BF.face(b, u, "force_1")
 	var cmd: BattleCommand = BattleCommand.play(0, u.id, &"banked_coals", u.id)
 	cmd.face_uids = PackedInt32Array([face.uid])
 	for i: int in u.hero.hand.slots.size():

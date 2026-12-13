@@ -513,7 +513,7 @@ After the boss's room clear, four panels, about 40 s, skippable:
 | 3 | Far upriver in the Brewery Wharves, a second dark ring opens in the water, and on a rooftop a hooded figure with a tentacle arm watches | "Somewhere upriver, another bell has started to ring." |
 | 4 | On Lamp Quay, a woman in a patched apron behind a gate of scrap, her clockwork lambs bleating round the party's feet | "'They kept the little ones off my yard all night,' says the Scrap Shepherd. 'Upriver, is it? Me and the girls are coming.'" |
 
-- **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster, and the Leviathan Surge begins when the party plays at Fathom 1 or higher. Its story and boss idea are in [Nights 2 to 5](nights-2-5.md), and its fights are not designed yet; the endless mode is [the Long Night](long-night.md).
+- **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster, and the Leviathan Surge begins when the party plays at Fathom 1 or higher. Its story and boss idea are in [Nights 2 to 5](nights-2-5.md); the endless mode is [the Long Night](long-night.md).
 - The hooded figure is the Half-Drowned, seen before they are playable; the Codex gains a Seen entry for them (menus, Codex: Known, Seen, Locked).
 - The night summary shows citizens brought home, the best moment of each fight, and Renown earned; winning Night 1 unlocks the Scrap Shepherd, who is playable from Night 2 ([class overview](../classes/overview.md#campaign-roster)).
 

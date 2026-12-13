@@ -1,6 +1,6 @@
 # Nights 2 to 5
 
-The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. Nights 2 to 4 are at concept level: what each boss does and what its monsters are for, with no numbers yet. Night 5 is complete and stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
+The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. For Nights 2 to 4 it gives what each boss does and what its monsters are for. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
 
 **Rules basis.** These nights use a **5 s Bell** with a 2.5 s half-Bell, the attention cap of 2 new and 3 live telegraphs per hero (4 live from Fathom 3), monster routines (core rules 6.6), slow projectiles, and **symbol dice**: every die is a d6 of Force, Motion, Ward and Spring faces with the rare Hook, Fork, Poppet and Skeleton Key, and Blanks that reroll by themselves ([dice](../rules/dice.md)). Elements are printed on cards and give monsters plain statuses; monster attacks deal damage and pushes to heroes and give statuses only to monsters. Durations are given in Bells.
 
@@ -50,7 +50,7 @@ From Night 2 the district map **branches**: every route is 3 fights and the boss
 
 ## 2. Night 2: the Brewery Wharves
 
-The night the party learns the bells are being turned on purpose, meets the first sign of the Quiet Choir, and hears the Constant miss a beat. Its fights are not designed yet.
+The night the party learns the bells are being turned on purpose, meets the first sign of the Quiet Choir, and hears the Constant miss a beat.
 
 ### 2.1 Story intro
 
@@ -96,7 +96,7 @@ The score names the five bells the Choir means to turn: the sunken bell, the shi
 
 ## 3. Night 3: the Chancery Cut
 
-The city's money street. The party learns where the Choir's money comes from. Concept level: no numbers yet.
+The city's money street. The party learns where the Choir's money comes from.
 
 ### 3.1 Story intro
 
@@ -136,7 +136,7 @@ Winning Night 3 unlocks the Notary of the Deep.
 
 ## 4. Night 4: the Foundry Locks
 
-The foundries that cast every bell in the city. The party learns the Choir's plan and the Precentor's name. Concept level: no numbers yet.
+The foundries that cast every bell in the city. The party learns the Choir's plan and the Precentor's name.
 
 ### 4.1 Story intro
 
@@ -235,7 +235,7 @@ flowchart LR
 | 3b. Keepers' Walk | `keepers_walk` (medium, the tower's outer walk) | the Keeper's Lodge | 125% (29) | Defend | Dice+ | Abbess, 2 Hush Acolytes, 2 Toll-Takers, 2 Lampreys, 1 Leviathan Tendril, 4 Spawnlings |
 | Finale: the Tower Square | `tower_square` (large at every party size: the tower's foot, a moat ring, 3 Wellsprings, the two Weights on opposite sides; every moat hex is next to the square) | the Keeper's Stair | boss + 60% adds | Defend | none | The Precentor and adds (section 5.6) |
 
-The mixes use Night 1's monsters and Night 5's own, so the night needs nothing from Nights 2 to 4. When those nights are designed, their monsters join these mixes.
+The mixes use Night 1's monsters and Night 5's own, so the night needs nothing from Nights 2 to 4.
 
 **The Leviathan stirs.** In Night 5's fights before the finale, every Bell that rings badly out brings a **Mooring Throw** from the moat (section 5.6) at the hero with the most HP. It is the cost of a Bell left out of tune, shown before the finale raises the stakes.
 
@@ -343,7 +343,7 @@ The Bell's rhythm has no hints: the stave teaches it. Night 5's only hints are f
 
 ## 6. Data and code needed
 
-Everything above is data on the existing resources plus the items below. The content freeze while `battle.gd` is refactored means none of it is built yet; the list is the work order. Night 5 needs only the first table and the fields under it; Nights 2 to 4 will add their own when designed.
+Everything above is data on the existing resources plus the items below. Night 5 needs the first table and the fields under it.
 
 ### 6.1 New effect kinds and systems for Night 5
 
@@ -363,7 +363,14 @@ Fields: `IntentData.effects` (the list of effects an intent applies, using the k
 
 ### 6.2 Likely needs for Nights 2 to 4
 
-To be confirmed when those nights are designed: a projectile that **reverses** when a hero hits it (the Vat-Mother's kegs), a unit that splits on a big hit (Head of Froth), a pull towards the owner (Hop Bine), `INDEMNITY` (the Auditor's co-sign), a line held between two partner monsters (Witness pairs), `CHARGE` (Slag Hauler), `GRANT_GUARD` (Riveter), and a guard broken by bodies rather than damage (the Mould).
+- A projectile that **reverses** when a hero hits it (the Vat-Mother's kegs).
+- A unit that splits on a big hit (Head of Froth).
+- A pull towards the owner (Hop Bine).
+- `INDEMNITY` (the Auditor's co-sign).
+- A line held between two partner monsters (Witness pairs).
+- `CHARGE` (Slag Hauler).
+- `GRANT_GUARD` (Riveter).
+- A guard broken by bodies rather than damage (the Mould).
 
 ### 6.3 Content files
 

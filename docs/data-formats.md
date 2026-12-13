@@ -28,7 +28,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/campaign/` | `NightData` and the resources it points at | A campaign night: district map, tide list, reward pool, story sequences. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
-| `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
+| `data/progression/` | `StarterUnlocks`, `UnlockData` | `starter_unlocks.tres`: starter classes and base dice every player has from the start; one `UnlockData` per Renown unlock. |
 | `data/ui/` | `TableUiConfig` | `table_hud.tres`: presentation numbers for the table HUD. The simulation does not read them. |
 
 ## TableUiConfig
@@ -72,7 +72,7 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 | `basic_range` | `int` | Hexes from the hero: Haul 3, Spark 2, Stand-in 4, Pick 3. 0 for uses with no target. |
 | `card_amount` | `float` | Rare symbols in a card, per count: Hook 1 hex pulled, Fork 50 (percent of the first damage, rounded up), Poppet 3 Ward. 0 for Key and the commons (a card's own socket says what a common gives). |
 | `card_range` | `int` | Rare symbols in a card: Fork 2 (hexes from the first unit hit to the echo target). 0 otherwise. |
-| `price` | `float` | Value budget price per count ([dice section 3.1](rules/dice.md#31-value-budget)): `force` 2.4, `motion` 1.0, `ward` 0.5, `spring` 1.0, `hook` 2.0, `fork` 2.0, `poppet` 1.5, `key` 1.5, `blank` 0. |
+| `price` | `float` | Price per count ([dice section 3.1](rules/dice.md#31-value-model)): `force` 2.4, `motion` 1.0, `ward` 0.5, `spring` 1.0, `hook` 2.0, `fork` 2.0, `poppet` 1.5, `key` 1.5, `blank` 0. A symbol's worth in the value model is its price / Force's price. |
 | `icon` | `Texture2D` | The face icon (art guide section 9.1). |
 
 | `id` | Kind | Socket | Basic use | Basic numbers | Card numbers |
@@ -98,7 +98,7 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 | `material` | `StringName` | Body material for art and sound (`iron`, `brass`, `copper`, `bone`, `moonstone`, `coin`). |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). The value budget is computed from `faces`, not stored ([dice](rules/dice.md#31-value-budget)).
+`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). A die's worth is computed from `faces`, not stored ([dice](rules/dice.md#31-value-model)).
 
 Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`, `clockwork`, and the rare dice `grapnel`, `fork`, `poppet` and `lockpick`; their faces are in [dice section 3](rules/dice.md#3-tuned-dice). `plain` (`data/dice/plain.tres`: `force x1` three times, `force x2` twice, `force x3` once) is the balance baseline and is not in any class loadout.
 
@@ -120,12 +120,33 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 | --- | --- | --- |
 | `id` | `StringName` | Id. |
 | `name` | `String` | The player's name for the bag, asked for when the bag joins a loadout ([menus](ui/menus.md#naming-a-bag)); starts as a generated name. Shown wherever the bag appears. |
-| `dice` | `Array[DiceData]` | 1 to 3 dice, by reference. |
+| `dice` | `Array[DiceData]` | 1 to 3 dice, by reference. Generated bags carry their own tuned dice, stored inside the bag. |
+| `cooldown_seconds` | `float` | The bag's cooldown, 2.5 to 9.0 s in 0.1 s steps (the starter bag, written by hand, has 3.7). It starts once every face of the bag is spent ([dice 4.1](rules/dice.md#41-rolling-blanks-and-reloading)). |
+| `score` | `int` | Hidden score ([dice 8.1](rules/dice.md#81-score-and-drift)). Never shown to players. Hand-made bags carry the score their value gives (the starter bag 1310). |
+| `rarity` | `StringName` | Visible class id: `hedge`, `tinkered`, `hexed`, `gilded`, `aetherbound` or `eldritch`. Set from `score` when the bag is made and stored, so a later change to the bands never re-classes a bag a player owns. |
 | `colour` | `StringName` | The bag's colour id (`soot`, `russet`, `ochre`, `mustard`, `moss`, `woad`, `prussian`, `mulberry`). The bag and all its dice are drawn in it. |
 | `pattern` | `StringName` | The bag's pattern id (`checks`, `stripes`, `chevrons`, `dots`, `waves`, `diamonds`, `crosshatch`, `scales`). The bag and all its dice carry it. |
 | `wear` | `int` | Cosmetic wear level, raised over a run. |
 
-The reload cooldown is not stored per bag: it is `RulesData.bag_reload_base_seconds` (4.0) times `bag_reload_multipliers` ([1.0, 0.93, 0.85], by bag size). `RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `RulesData.bag_budget` (6.0), `SymbolData.price` and `blank_factor` (the factor by Blank count, 0 to 4) follow the price table ([dice](rules/dice.md#31-value-budget)); a face's price is the sum of its symbols' prices × counts, and a die in a bag of 2 or 3 adds Σ P(f)² × price(f) over its bright faces. When a bag joins a loadout, its `colour` and `pattern` start as the first look that differs in both parts from every other group the hero carries; in a fight, a group whose look an earlier group in the party has is drawn with a free pattern (art guide 24.1).
+`RulesData.extra_bag_card_cooldown_percent` (10) is the card cooldown slowdown per bag beyond the first. `value(style)` returns the bag's useful symbols per second ([dice 3.1](rules/dice.md#31-value-model)), using `SymbolData.price` for the reference worths. When a bag joins a loadout, its `colour` and `pattern` start as the first look that differs in both parts from every other group the hero carries; in a fight, a group whose look an earlier group in the party has is drawn with a free pattern (art guide 24.1). `rarity` never changes the look: it picks the tag, the drawstring and the rivet count (art guide 24.7).
+
+### BagGenData
+
+`core/data/bag_gen_data.gd`, stored as `data/rules/bag_gen.tres`. Every number of bag generation ([dice section 8](rules/dice.md#8-bag-generation-and-rarity)). Not in code yet.
+
+| Group | Fields (value) |
+| --- | --- |
+| Score curve | `score_sd` (300), `score_min` (1200, reflected), `score_max` (3400, clamped), `night_centre_base` (1350), `night_centre_per_night` (100), `long_night_centre_base` (1750), `long_night_centre_per_wave` (12), `long_night_centre_max` (2700) |
+| Score to value | `score_per_point` (10), `value_per_point` (0.01), `starter_score` (1310), `starter_bag` (`BagData`, the anchor) |
+| Value model | `reference_seconds_per_face` (1.5), `blank_round_seconds` (1.0: tumble 0.5 + pick-up 0.5), `face_lifetime_seconds` (from `RulesData`, 8) |
+| Class shape | `blank_curve` (mean Blanks per die by score: 2.3 at 1200 to 0 at 2050, straight lines between points), `blank_jitter` (0.6, normal sd before rounding), `cooldown_curve` (median cooldown by score: 6.3 s at 1200, 4.0 s at 2050, 3.8 s at 2800), `cooldown_jitter` (0.22, lognormal sd), `cooldown_fit` (0.15, how far the final fit may move the drawn cooldown) |
+| Caps | `cooldown_min` (2.5), `cooldown_max` (9.0), `cooldown_step` (0.1), `blank_max` (4), `face_count_max` (3), `rare_faces_max` (1) |
+| Generator | `dice_weights` ([0.3, 0.4, 0.3]), `theme_weights` (Force 0.4, Motion, Ward, Spring 0.2), `mono_theme` (0.6), `die_focus_alpha` (1.2), `lever_weights` (upgrade 3, extra common 1), `rare_weight_low` (0.25 at 1300), `rare_weight_high` (1.5 at 2300), `tolerance` (0.004) |
+| Classes | `rarity_classes: Array[BagRarityData]`, lowest first |
+
+**BagRarityData** (embedded): `id`, `display_name`, `min_score` (0, 1400, 1650, 1850, 2050, 2400), `rivets` (1 to 6), `tag` (art id of the tag and drawstring set), `reveal_sound` (the reward reveal sting). A bag's class is the last entry whose `min_score` its score reaches.
+
+Generation runs on the host with the run's RNG, so every player sees the same offers.
 
 ## CardData
 
@@ -291,11 +312,11 @@ A Motion face clicked with no card selected (Step) makes the Move at once: it ig
 
 ## Between-fight decks
 
-`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and new bags go through it. A campaign etching replaces one face of a die in one of the hero's bags in this copy.
+`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, and new bags go through it. A campaign etching replaces one face on a die in one of the hero's bags in this copy.
 
 ## Campaign nights
 
-Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one night and points at the other resources, so adding a tide or a relic is a data edit.
+Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one night and points at the other resources, so adding a tide or an etching is a data edit.
 
 | Resource | Script | Role |
 | --- | --- | --- |
@@ -303,9 +324,8 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 | `MapNodeData` | `map_node_data.gd` | A stop: `kind` (`FIGHT`, `WORKSHOP`, `BOSS`), `building`, `threat_percent`, `arena`, `tide_ids`, `blurb`. |
 | `TideListData` | `tide_list_data.gd` | The night's tides, plus `fallback_from` / `fallback_to` enemy ids. |
 | `TideData` | `tide_data.gd` | One wave of a node, at 1 player: `enemy_ids`, `counts`, `threat`, `max_bells`, `lesson`. `max_bells` is bells from the Bell that wave surfaces before the next wave is due; 0 means no cap. The node's tides become one fight: the first tide is the opening mix, and each later tide is a `WaveData` on `EncounterData.next_waves`. |
-| `RewardPoolData` | `reward_pool_data.gd` | `bands`, `relics`, `etchings`. |
-| `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards, bags, etchings and relics are offered, and how many of each. |
-| `RelicData` | `relic_data.gd` | `effect` (`volley_window_seconds`, `answer_ward_face`, `turnabout_faces`, `first_blank_force`, `bump_bonus`, `duet_bonus`), `amount` or `seconds`, `party_only`. The fight copies the run's relics onto its hero. `volley_window_seconds` replaces the Volley window. The other hooks apply to that hero (`RelicEffects`; Ward faces and Turnabout Stars through the effect handlers). |
+| `RewardPoolData` | `reward_pool_data.gd` | `bands`, `etchings`. |
+| `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards, new bags and etchings are offered, and how many of each. New bags are generated from the night's score curve (`BagGenData`). |
 | `EtchingData` | `etching_data.gd` | `remove_faces`, `add_face`, `allowed_dice` (empty means any die in a bag). |
 | `StorySequenceData` | `story_sequence_data.gd` | Intro, approach or outro. `panels` are `StoryPanelData` (`picture`, `caption`). |
 
@@ -314,6 +334,21 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 ## Tests
 
 `tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid starter deck, and finishes a sim fight. `tests/unit/test_buildings.gd` checks building HP, intent damage, an aimed line stopping on a building and passing a wall, the marked tie-break, a loss felling standing buildings, and a win saving the ones still up. `tests/unit/test_night1_waves.gd` checks the one-Bell breather, a `max_bells` start while monsters are still up, and that the fight ends only after the last wave. `tests/unit/test_night1_arenas.gd` checks each Night 1 building, the Tallow Lock lane, and the dry basin.
+
+## UnlockData
+
+`core/data/unlock_data.gd`, stored in `data/progression/unlocks/`. One permanent Renown unlock. Unlocks are sidegrades: they never change a hero's starting power or the difficulty ([vision](vision.md#progression)). Not in code yet.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `StringName` | Id. |
+| `kind` | `Kind` | `CARD` (joins a class's draft pool) or `LORE` (a Codex entry). There is no dice or bag unlock. |
+| `content` | `Resource` | The `CardData` or `LoreData` unlocked. |
+| `class_id` | `StringName` | The class whose Renown pays for it; empty for party-wide Renown. |
+| `renown_cost` | `int` | Renown needed. |
+| `competes_with` | `CardData` | `CARD` only: the starter card of the same category and role. The unlocked card's value per second of cooldown must be at most this card's ([core rules 5.10](rules/core-rules.md#510-unlockable-cards)). |
+
+Nothing reads Renown or unlocks when setting Fathom, starting HP, the starter deck or the starter bag.
 
 ## LoreData
 

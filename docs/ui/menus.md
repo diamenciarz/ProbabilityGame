@@ -62,7 +62,7 @@ Standard fight, Campaign and Endless stay offline. Campaign still opens the loca
 - **Player list** (1 to 6): name, chosen class, ping, ready state. The host can kick.
 - **Ready up:** each player toggles Ready. The host's Start unlocks when everyone is ready.
 - **Difficulty (host sets, all see):**
-  - **Fathom** 0 to 8, with the game's suggestion from average Renown and the reward multiplier.
+  - **Fathom** 0 to 8, with its reward multiplier. The game does not suggest a level: difficulty is the party's choice.
   - **Omens** (harder) and **Easings** (gentler) as toggles, each showing its reward change.
 - **Scaling preview:** player count, threat multiplier, elite count and Wellsprings for this party size (core rules section 11).
 - **Personal (each player sets their own):** one Burden or Boon, shown to everyone.
@@ -96,24 +96,24 @@ Opened before each fight, after rewards, and from the pause menu (read only duri
 - Hand size and keepsakes at the top.
 - Deck list grouped by category (Arts, Rites, Calls) with count, cooldown and a damage-per-second-of-cooldown figure.
 - Deck size against the limits (8 to 20).
-- Satchel: each bag under its name, in its colour and pattern, with its dice as 2 × 3 face grids, and the card cooldown slowdown from extra bags ([dice](../rules/dice.md#42-how-many-bags)). **Rename** and **Restyle** on each bag open the naming prompt again.
+- Satchel: each bag under its name, with its rarity class in small caps beneath it, its tag (the class's metal and rivets), its cooldown in seconds, and its dice as 2 × 3 face grids in its colour and pattern; the card cooldown slowdown from extra bags shows at the top ([dice](../rules/dice.md#42-how-many-bags)). **Rename** and **Restyle** on each bag open the naming prompt again. **Give** (co-op, between fights) offers the bag to another player, who accepts or declines on their screen; the bag keeps its name, look, class and wear.
 - Each card links to its Codex entry and to the entries of the statuses it applies.
 
 ## Reward pick (after each fight)
 
 - Three card offers, each showing category, cooldown and the change it makes to the deck's average cooldown. A card that applies a status no one in the party applies yet gets a **New status** tag naming it, since layering different statuses on one monster is the payoff ([core rules 13](../rules/core-rules.md#13-co-op-bonuses)).
-- **Or** one of two dice rewards: a new bag of 1 to 3 dice generated on the value budget ([dice](../rules/dice.md#43-quality-against-quantity)), or a face etching that replaces one face of a die in a bag. A new bag shows its dice as 2 × 3 face grids; an etching shows the die's grid before and after, side by side. Taking a new bag opens the naming prompt.
-- **Or** one of two relics, each with its flavour line and its rule; the hero's current relics (at most 3) show beside them.
+- **Or** one of two dice rewards: a new bag of 1 to 3 dice generated from a hidden score ([dice section 8](../rules/dice.md#8-bag-generation-and-rarity)), or a face etching that replaces one face of a die in a bag. A new bag shows its class, its cooldown and its dice as 2 × 3 face grids; an etching shows the die's grid before and after, side by side. Taking a new bag opens the naming prompt.
+- **Bag reveal.** A bag offer arrives closed, tag face down. The tag flips over (about 0.6 s) and a rivet stamps in with a rising chime for each rivet, so a six-rivet tag takes a beat longer than a one-rivet one; Gilded adds a short brass flourish, Aetherbound a soft bell toll and the tag's glow, and Eldritch dims the screen edges for a moment under a deep underwater bell. Then the drawstring loosens and the dice grids slide out. Any key or click skips to the end. With reduced motion the tag shows face up and only the chimes play.
 - **Patch Up** takes no card: every hero heals 40% of max HP, rounded up and capped. HP carries between fights, so this is the way to trade a reward for health.
 - **Skip** is always available.
-- In Night 1 the kinds open one fight at a time: cards after fight 1, dice from fight 2, relics from fight 3 ([the First Night](../campaign/first-night.md#36-rewards-between-fights)).
+- In Night 1 the kinds open one fight at a time: cards after fight 1, dice from fight 2 ([the First Night](../campaign/first-night.md#36-rewards-between-fights)).
 - In co-op, each player picks on their own screen; a strip shows who has finished.
 
 ## Naming a bag
 
 Opened whenever a bag joins a hero's loadout: a new bag from a reward, the starter bag on a new profile, or a bag moved from storage to the belt. It can be reopened from the Satchel.
 
-- **Name field** at the top, with the cursor in it, filled with a generated name (two words from the bag's look and its best symbol, such as "Mustard Springs"). Enter keeps it. Names are up to 24 characters.
+- **Name field** at the top, with the cursor in it, filled with a generated name (two words from the bag's look and its best symbol, such as "Mustard Springs"). Enter keeps it. Names are up to 24 characters. The bag's tag, in its class's metal with its rivets and class name, hangs beside the field; the class is not part of the name and cannot be changed.
 - **Look**, under the name: a row of the 8 colours and a row of the 8 patterns, with the bag drawn in the chosen pair. It starts on the first look whose colour and pattern both differ from every other dice group the hero carries ([art guide 24.1](../art-audio-guide.md#241-colours-and-patterns)); a pair the hero already uses is marked.
 - **Dice**, below: every die in the bag as a 2 × 3 grid of its face pictures, in face order, drawn in the bag's look, so the player sees what they are naming. Hovering a face shows its symbols and their rules.
 - **Done** (or Enter) saves; Esc keeps the generated name and look.
@@ -127,7 +127,7 @@ Opened whenever a bag joins a hero's loadout: a new bag from a reward, the start
 
 ## Night summary
 
-- Fights won, buildings saved, Renown earned, unlocks gained (with Codex links).
+- Fights won, buildings saved, Renown earned, unlocks gained (sidegrade cards and lore, with Codex links).
 - Party stats: damage, Answers, Volleys, Duets, Turnabouts, Jackpots.
 
 ## Pause menu

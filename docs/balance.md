@@ -214,50 +214,22 @@ Per class group roll:
 
 Model and sim: `tools/balance/dice/` (see its README). Charts: `docs/balance/bag_hoarding.png`, `docs/balance/bag_reload_sinks.png`.
 
-### Price and budget
+### Value and cooldowns
 
-Face price = the sum of its symbols' prices × their counts. A die's price alone is the mean price of its non-Blank faces times its Blank factor; in a bag of 2 or 3 it adds Σ P(f)² × price(f) over its bright faces, the value of the welds it brings. Bag price = the sum of its dice prices.
+A bag's value is its useful symbols per second, in Force units ([dice 3.1](rules/dice.md#31-value-model)): symbol worth = price / 2.4, a die gives one landed face per roll (Blanks reroll), and a cycle takes the bag's cooldown, plus τ per face spent, plus 1.0 s per Blank reroll round, less weld and Jackpot savings. Each bag has its own cooldown, 2.5 to 9.0 s, with a median that falls with rarity class (about 6 s for Hedge to 4 s for Aetherbound); the starter bag (2 Cog) has 3.7 s and is worth 0.172 Force per second at the reference playstyle (τ = 1.5 s per face).
 
 | Symbol | `force` | `motion` | `ward` | `spring` | `hook` | `fork` | `poppet` | `key` | `blank` |
 |---|---|---|---|---|---|---|---|---|---|
 | Price per count | 2.4 | 1.0 | 0.5 | 1.0 | 2.0 | 2.0 | 1.5 | 1.5 | 0 |
 
-**Blank factor.** A Blank costs time, not a face: it waits until the rest of its roll is spent, then rerolls. A timed model (0.5 faces spent per second, 4 s reload) measures how much of a die's face rate each Blank count keeps; the price uses the fitted factor 1 − 0.15b − 0.25b², b the Blank share, so heavy Blank dice are priced a little below the 1-die bag measurement.
-
-| Blank faces | Share | Kept, 1-die bag | Kept, 2-die bag | Formula 1 - 0.15b - 0.25b^2 |
-|---|---|---|---|---|
-| 1 of 6 | 0.17 | 0.98 | 0.99 | 0.97 |
-| 2 of 6 | 0.33 | 0.94 | 0.98 | 0.92 |
-| 3 of 6 | 0.50 | 0.89 | 0.96 | 0.86 |
-| 4 of 6 | 0.67 | 0.80 | 0.89 | 0.79 |
-| 5 of 6 | 0.83 | 0.62 | 0.70 | 0.70 |
-
-- Per-bag budget: 6.0. A bag is legal when its price is at most 6.0. A die has at most 4 Blanks.
-- Force is priced linearly (2.4 per Force), so the Plain die costs 4.00 alone and 4.73 in a bag.
-- Blanks are the only quality dial: a die with big faces pays for them with Blanks. Four Blanks and two `force x3` faces cost 5.68 alone, inside a 1-die bag's budget.
-- Rare symbols are priced at about the damage they add on an average play: a Hook or Fork at 2.0, a Poppet or Key at 1.5. They are first estimates; the sim does not model them yet.
+- A Blank costs one 1.0 s round each time it lands, never a face, so it costs more in a bag that cycles fast and in a 1-die bag (no other face to spend while it waits).
+- Rare symbols are priced at about the damage they add on an average play: a Hook or Fork at 2.0, a Poppet or Key at 1.5. They are first estimates.
 
 ### Rules
 
 - A Jackpot cooldown reset happens at most once per Bell per bag.
 - Each bag after the first makes card cooldowns 10% slower, additive.
-- Reload multipliers: 1.0, 0.93 and 0.85 for 1, 2 and 3 dice.
 - A sink card deals its base 3 plus 1 per Force on the faces it takes. Target sink share: about 1 in 8 cards.
-
-### Example dice
-
-Faces with their number of copies in brackets; each die has six faces.
-
-| Die | Avg Force | Alone | In a bag of 2-3 |
-|---|---|---|---|
-| Plain: `force x1` (3); `force x2` (2); `force x3` (1) | 1.67 | 4.00 | 4.73 |
-| `force x1` (2); `motion x1` (1); blank (3) | 0.67 per face landed | 1.67 | 1.67 |
-| `force x2` (2); `motion x1` (2); `spring x1` (2) | 1.33 | 2.27 | 2.80 |
-| `force x3` (2); blank (4) | 3.00 | 5.68 | 6.48 |
-| `force x3` (3); blank (3) | 3.00 | 6.21 | 8.01 |
-| `force x2` (3); `force x3` (3) | 2.50 | 6.00 | 9.00 |
-
-Three `force x3` faces with three Blanks is over budget even alone; the all-big die fits only as a 1-die bag (6.00 exactly). `force x3` twice with four Blanks fits a 1-die bag with room to spare.
 
 ### Current results
 
@@ -265,4 +237,104 @@ Three `force x3` faces with three Blanks is over budget even alone; the all-big 
 - A plain 3-dice bag matches a 1-die special only at about 0.8 dice/s spent, and is 4-10% behind at 0.1-0.4 dice/s.
 - With sinks at 1 in 8, a partly spent bag stays locked for a median of 1.5 s and a p90 of about 4.8 s.
 
-Model limits: these three results come from the bag sim (`sim.py` and the `exp_*` sweeps), which rolls numbered faces with no Blanks and measures spending and reload timing. It does not model waiting Blanks, welds (only priced), rare symbols, basic uses, Answer refunds or the Bell.
+Model limits: these three results come from the bag timing sim (`sim.py` and the `exp_*` sweeps), which still rolls numbered faces with no Blanks and gives every bag a fixed reload of 4.0 s × 1.0 / 0.93 / 0.85 by size, not its own cooldown; they depend mostly on spending and reload timing, and are due a rerun on six-faced symbol dice with waiting Blanks. Welds are only priced, not simulated, and Answer refunds, rare symbols, basic uses and the Bell are not modelled.
+
+## Bag rarity
+
+Model and sim: `tools/balance/dice/bag_gen.py` and `bag_rarity_sim.py` (see the README); rules in [dice section 8](rules/dice.md#8-bag-generation-and-rarity). Charts: `docs/balance/bag_value_score.png`, `docs/balance/bag_rarity_drift.png`. Numbers below are from `bag_rarity_sim.py --seed 7` (20,000 bags, 300 random playstyles).
+
+**Playstyles.** The sim's random playstyle multiplies each common symbol's worth by a lognormal factor (sd 0.5), all rares by one shared lognormal taste (sd 0.6) with a little spread each, and draws τ (seconds per face spent) log-uniform from 0.7 to 3.0 s.
+
+### Targets
+
+| Check | Target | Result |
+|---|---|---|
+| Value rises with score, smoothly | monotonic; 10 score = +1% | every 200-score bin rises; reference value within 1% of target for over 99.5% of bags, worst 1.2% |
+| Holds under other playstyles | high rank correlation | Spearman of value with score: median 0.974, lowest 0.876 |
+| One class up beats one class down | 60% or more | 83% to 95% |
+| Two classes up | 85% or more | 96% to 100% |
+| No higher-class bag strictly worse | none | 0 of 3,000 random pairs per class step is worse for every playstyle; each class's median beats the class below for every playstyle |
+| Starter bag against Hedge drops | starter at least the median Hedge | median Night 1 Hedge drop = 0.985 of the starter bag (p10 0.914, p90 1.070) |
+| No dominant split at equal score | no split best for most playstyles | best for at most 39% of playstyles |
+| Every bag legal | 0 illegal | 0 of 20,000 |
+| Analytic value matches the timed sim | close | timed / analytic median 0.994, p10 0.926, p90 1.033; rank correlation 0.997 |
+
+### Classes
+
+Drop share by Night, and what each class's bags look like (Night 3 drops). Blanks and the cooldown follow the class curves (Blanks 2.3 per die at 1200 to 0 at 2050; median cooldown 6.3 s at 1200 to 4.0 s at 2050 and 3.8 s at 2800).
+
+| Class | Score | Night 1 | Night 2 | Night 3 | Night 4 | Night 5 | Median cooldown (p10 to p90) | Blanks per die | Bags with a rare | Value vs Hedge, reference | Random playstyles p10 / median / p90 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hedge | under 1400 | 44% | 36% | 28% | 19% | 11% | 5.9 s (4.4 to 7.8) | 2.0 | 29% | 1.00 | 1.00 |
+| Tinkered | 1400 to 1649 | 38% | 37% | 35% | 31% | 25% | 5.4 s (4.0 to 7.0) | 1.3 | 56% | 1.24 | 1.21 / 1.24 / 1.29 |
+| Hexed | 1650 to 1849 | 13% | 17% | 21% | 25% | 26% | 4.8 s (3.6 to 6.7) | 0.8 | 79% | 1.53 | 1.47 / 1.54 / 1.64 |
+| Gilded | 1850 to 2049 | 4% | 7% | 11% | 16% | 21% | 4.3 s (3.2 to 5.8) | 0.4 | 88% | 1.85 | 1.74 / 1.87 / 2.02 |
+| Aetherbound | 2050 to 2399 | 1% | 2% | 5% | 9% | 15% | 4.0 s (3.0 to 5.3) | 0 | 97% | 2.27 | 2.11 / 2.32 / 2.57 |
+| Eldritch | 2400 and up | under 1% | under 1% | under 1% | 1% | 1% | 3.8 s (2.9 to 4.9) | 0 | 100% | 3.14 | 2.85 / 3.22 / 3.62 |
+
+### Value against score
+
+| Score | 1200-1399 | 1400-1599 | 1600-1799 | 1800-1999 | 2000-2199 | 2200-2399 | 2400-2599 | 2600-2799 | 2800-2999 |
+|---|---|---|---|---|---|---|---|---|---|
+| Value / starter bag, reference | 0.99 | 1.21 | 1.48 | 1.80 | 2.20 | 2.68 | 3.27 | 4.00 | 4.88 |
+| Value / starter bag, random playstyles (median) | 0.97 | 1.20 | 1.45 | 1.78 | 2.19 | 2.68 | 3.29 | 4.05 | 4.81 |
+
+### Higher class against lower class
+
+P(a random bag of the row's class gives more value than a random bag of the column's class), same random playstyle, Night 3 scores within each band:
+
+| Higher \ lower | Hedge | Tinkered | Hexed | Gilded | Aetherbound |
+|---|---|---|---|---|---|
+| Tinkered | 84% | | | | |
+| Hexed | 96% | 84% | | | |
+| Gilded | 99% | 96% | 83% | | |
+| Aetherbound | 100% | 99% | 97% | 86% | |
+| Eldritch | 100% | 100% | 100% | 99% | 95% |
+
+How much the class gap depends on how different playstyles are (symbol worth sd):
+
+| Worth sd | One class up, lowest | mean | Two classes up, lowest | mean |
+|---|---|---|---|---|
+| 0.3 | 89% | 91% | 98% | 99% |
+| 0.5 | 81% | 85% | 95% | 96% |
+| 0.8 | 76% | 80% | 89% | 91% |
+| 1.1 | 70% | 74% | 83% | 86% |
+
+**Trading.** For a random bag and a party of 4 random playstyles, the bag is worth (against each player's own starter bag) a median 1.30× as much to the player it suits best as to the one it suits least (p90 1.82×).
+
+### Splits at equal score
+
+Score 1800, bags grouped by dice count and cooldown (tempo under 4 s, steady 4 to 6 s, burst 6 s and over). Value is against the mean of all bags at that score for the same playstyle; "fast" players spend a face in under 1.45 s.
+
+| Split | Reference | Random p10 | median | p90 | Fast players | Slow players | Best for |
+|---|---|---|---|---|---|---|---|
+| 1 die, steady | 1.00 | 0.81 | 0.97 | 1.18 | 0.91 | 1.05 | 38% |
+| 1 die, tempo | 1.00 | 0.88 | 0.98 | 1.11 | 0.94 | 1.03 | 0% |
+| 2 dice, burst | 1.00 | 0.94 | 1.00 | 1.06 | 0.96 | 1.03 | 4% |
+| 2 dice, steady | 1.00 | 0.97 | 1.00 | 1.04 | 1.00 | 1.00 | 3% |
+| 2 dice, tempo | 1.00 | 0.95 | 1.00 | 1.06 | 1.03 | 0.98 | 7% |
+| 3 dice, burst | 1.00 | 0.96 | 1.01 | 1.05 | 1.01 | 1.00 | 16% |
+| 3 dice, steady | 1.00 | 0.96 | 1.00 | 1.04 | 1.03 | 0.98 | 0% |
+| 3 dice, tempo | 1.00 | 0.92 | 1.00 | 1.09 | 1.06 | 0.95 | 30% |
+
+At 1400 and 2200 the picture is the same: no split is best for more than 39% of playstyles, and 1-die bags swing furthest either way.
+
+### Drift
+
+| Stage | Curve centre | Hedge | Tinkered | Hexed | Gilded | Aetherbound | Eldritch | Median value / starter |
+|---|---|---|---|---|---|---|---|---|
+| Night 1 | 1350 | 44% | 38% | 13% | 4% | 1% | under 1% | 1.13 |
+| Night 2 | 1450 | 36% | 37% | 17% | 7% | 2% | under 1% | 1.19 |
+| Night 3 | 1550 | 28% | 35% | 21% | 11% | 5% | under 1% | 1.28 |
+| Night 4 | 1650 | 19% | 31% | 25% | 16% | 9% | 1% | 1.41 |
+| Night 5 | 1750 | 11% | 25% | 26% | 21% | 15% | 1% | 1.55 |
+| Long Night wave 10 | 1870 | 6% | 17% | 25% | 25% | 23% | 4% | 1.75 |
+| Long Night wave 20 | 1990 | 2% | 10% | 19% | 26% | 34% | 9% | 1.97 |
+| Long Night wave 40 | 2230 | under 1% | 2% | 7% | 17% | 44% | 29% | 2.51 |
+| Long Night wave 80 | 2700 | 0% | under 1% | under 1% | 1% | 14% | 84% | 3.99 |
+
+### Model limits
+
+- The value model counts symbols, not fights. It does not know which cards a hero holds, so a playstyle is only a set of symbol worths and a spending speed; the class-gap numbers move with how different those are (table above).
+- The extra-bag card cooldown penalty (+10% per bag) is not in a bag's value. A Hedge bag near the 1200 floor (0.90 of the starter bag) may not pay for that penalty for every hero; the bag timing sim should check this once it uses per-bag cooldowns.
+- At the Long Night's cap (centre 2700) Eldritch is 84% of drops; the hidden score still sets each bag's strength, but the class says less that deep.

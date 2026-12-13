@@ -29,7 +29,7 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 | **Locked** | A dark silhouette, "???" as the name and an **unlock hint**, such as "Unlocked with Notary Renown" or "Trigger Salt Crust in a fight" | Nothing yet |
 
 - Starter classes, their starter decks and keepsakes, the 6 base dice and the 8 elements are always Known.
-- Cards and dice become Known when Renown unlocks them.
+- Unlockable cards become Known when Renown unlocks them. They are sidegrades: an unlocked card is never stronger than the starter card it competes with ([core rules 5.10](../rules/core-rules.md#510-unlockable-cards)). Renown never unlocks dice or bags.
 - Enemies, telegraphs and statuses become Seen the first time they appear and Known after the player has fought or triggered them 3 times.
 - Lore entries unlock from campaign nights, Long Night wave milestones and enemy kills.
 - New entries carry a small **New** badge until opened. A counter on each category shows Known out of total (for example 5 / 8 statuses).
@@ -91,7 +91,7 @@ One entry per Omen, Easing, Burden and Boon: its kind, reward change and every r
 
 ### Lore
 
-Short entries, at most about 150 words each, about Lockhaven, its districts, guilds and the things in the water. Each class has three lore entries unlocked by Renown. Enemies have one each.
+Short entries, at most about 150 words each, about Lockhaven, its districts, guilds and the things in the water. Each class has three lore entries unlocked by that class's Renown. Enemies have one each.
 
 ## Accessibility
 

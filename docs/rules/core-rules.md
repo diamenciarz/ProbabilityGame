@@ -127,7 +127,7 @@ Every hero has, at all times:
 |---|---|---|
 | **Move** | The class's own way of moving (section 3.1). | 2.5 to 4 s, plus its cost |
 | **Class dice group** | 2 to 4 dice fixed by class. | 4 to 6 s (by class) |
-| **Satchel** | Bags of 1 to 3 loot dice; each bag is its own dice group. Starting Satchel: one bag of 2 Cog. | 3.72 s for the starter bag; a bag reloads only once all its dice are spent ([dice](dice.md#4-bags)) |
+| **Satchel** | Bags of 1 to 3 loot dice; each bag is its own dice group. Starting Satchel: one bag of 2 Cog. | Each bag's own, 2.5 to 9.0 s by rarity (starter bag 3.7 s); a bag reloads only once all its dice are spent ([dice](dice.md#4-bags)) |
 | **Hand** | 4 to 6 card slots, set by class. Each slot holds one card or is locked. | Each slot locks for the cooldown of the card played from it |
 | **Tray** | Up to 6 rolled faces (Blanks wait on their die instead). | Each face lasts 8 s |
 
@@ -220,7 +220,7 @@ An enemy telegraph that lands unanswered gives **Chilled** for 1 Bell to every h
 - **A badly planned hold still loses.** Held cards earn nothing while they wait; a batch with no shared target gets no Volley; and a hold that ignores the telegraphs eats full monster damage.
 - The expected-value checks in section 14 show a planned batch beating firing everything the moment it is ready by 11 to 13% in damage terms (section 14.1), and, with Dread, guards and drawbacks, winning about 98% of solo standard fights at Fathom 1 where firing on ready wins about 4% (section 14.3).
 
-**Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a bag after each fight, and removing or upgrading a card at Workshops.
+**Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a new bag after each fight, and removing or upgrading a card at Workshops.
 
 ### 5.5 Sockets: dice modify cards
 
@@ -348,6 +348,15 @@ An open socket can change numbers, statuses and whether the Fuse goes off; it ne
 **Attention limits.** A hero has at most **2 live Fuses** of their own; a third cannot be lit until one resolves. Another hero's Fuse that would damage, push, pull or swap a hero counts as a telegraph on that hero for the attention cap (2 new per Bell, 3 live), together with monster intents: a monster that would break the cap picks another target as usual, and a Fuse that would break it cannot be lit there (the aiming preview names the ally). Your own Fuses never count against your own cap, because you aimed them.
 
 **Delayed drawbacks.** A drawback can carry its own Fuse, written **Kick 1 (Fuse 4)**: it is paid when that Fuse ends, judged where things stand then. **Backfire** is always fused. Values are in the drawback table (section 5.8) and the damage budget in section 16.10. A fused drawback counts towards the card's limit of 2.
+
+### 5.10 Unlockable cards
+
+Renown unlocks cards into a class's pool permanently ([vision](../vision.md#progression)). They are **sidegrades**:
+
+- An unlockable card adds a new mechanic, move or play pattern. It **must not beat the starter card it competes with on value per cooldown**: its damage, healing, Ward or control per second of cooldown, counted with expected Force (section 16.4), is at most that of the starter card of the same category and role in its class.
+- Drawbacks, Fuses and sockets are priced the same way for starter and unlocked cards, so an unlocked card can trade power for reach or timing, never gain it.
+- Unlocks never change a hero's starting power: every run starts from the starter deck and starter bag.
+- Renown unlocks only cards and Codex lore, never dice or bags. Bags are won only during a run ([dice 8](dice.md#8-bag-generation-and-rarity)) and none carries over between runs or campaigns.
 
 ## 6. Monsters and telegraphs
 
@@ -545,7 +554,7 @@ Per-hero threat stays at 1.0 at every party size. Parties still gain Duets, laye
 
 ### 12.1 Fathom (party level, 0 to 8)
 
-Chosen by the party before each fight. The game suggests a Fathom from the party's average Renown (see [vision](../vision.md#progression)).
+Chosen by the party before each fight, purely as the players' choice: the game makes no suggestion, and nothing about it depends on Renown or unlocks (see [vision](../vision.md#progression)).
 
 | Per Fathom | Effect |
 |---|---|
@@ -762,7 +771,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 
 | Group | Dice | Cooldown |
 |---|---|---|
-| Starter bag (every hero) | 2 Cog | 3.72 s |
+| Starter bag (every hero) | 2 Cog | 3.7 s |
 | Kitchen Witch, Pantry | 3 Moon | 5.0 s |
 | Lamplighter, Wick | 2 Brass, Fork | 5.0 s |
 | Lockkeeper, Sluice | 2 Copper, Grapnel | 5.0 s |
@@ -790,10 +799,10 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Doubles (2 identical bright faces in one roll) | they weld into one face with both faces' symbols |
 | Jackpot (3 identical bright faces in one roll) | all three weld; that dice group's next cooldown skipped; for a bag, at most once per Bell |
 | Bag size | 1 to 3 dice; no limit on bags held |
-| Bag reload | starts when all the bag's faces are spent and no Blank waits; 4.0 s × 1.0 / 0.93 / 0.85 for 1 / 2 / 3 dice |
+| Bag cooldown | starts when all the bag's faces are spent and no Blank waits; each bag's own, 2.5 to 9.0 s, set at generation (median about 6 s for Hedge down to 4 s for Aetherbound) |
 | Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |
 | Face odds | every face of a die equally likely; no weights |
-| Value budget | 6.0 per bag; die price = mean non-Blank face price × (1 − 0.15 b − 0.25 b²), b the Blank share; a die in a bag of 2 or 3 adds Σ P(f)² × price(f) over its bright faces; symbol prices in [dice](dice.md#31-value-budget) |
+| Bag value and rarity | value = useful symbols per second in Force units; hidden score: points = (score − 1000) / 10, each point +1% value, starter bag 1310; score ~ normal(1350 + 100 per Night, sd 300); classes Hedge, Tinkered (1400), Hexed (1650), Gilded (1850), Aetherbound (2050), Eldritch (2400) ([dice 8](dice.md#8-bag-generation-and-rarity)) |
 | Sink cards | base 3 + 1 per Force on the faces taken; about 1 card in 8 |
 | Bot socket fill priority | Needs sockets first; most Force; rare face before an equal plain one; nearest to expiry |
 
@@ -820,13 +829,12 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Deck size limits | min 8, max 20 (keepsakes not counted) |
 | In-fight deck choices | none |
 | Target plays per second (keep-1 play) | 0.8 to 0.9 |
-| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 dice rewards (a new bag for the Satchel, or a face etching on a die in one of the hero's bags), or 1 of 2 relics, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
-| Relics | passive rules that last the night; at most 3 per hero; reset with the deck each night |
+| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 dice rewards (a new generated bag with its hidden score and rarity class, [dice 8](dice.md#8-bag-generation-and-rarity), or a face etching on a die in one of the hero's bags), or Patch Up, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
 | Draft offer | 3 cards of random categories, never a duplicate of a keepsake |
 | Workshop | after fights 2 and 4 of each night (every 3rd wave in endless): remove 1 card **or** upgrade 1 card |
 | Upgrade | the card's listed upgrade, else one of: +1 base damage, −0.5 s cooldown, +1 Bell duration, +1 range |
 | HP between fights | HP carries from fight to fight within a night. After each won fight every hero heals 30% of max HP, rounded up and capped at max; a Ghost (0 HP) returns at that same 30% (`fight_heal_percent`) |
-| Patch Up | in the reward pick, instead of a card, die, etching or relic: heal 40% of max HP, rounded up and capped (`patch_up_heal_percent`) |
+| Patch Up | in the reward pick, instead of a card, bag or etching: heal 40% of max HP, rounded up and capped (`patch_up_heal_percent`) |
 | New night | decks reset to the class starter deck and every hero returns to full HP; permanent unlocks stay. Endless also resets HP at each Workshop (every 3rd wave) |
 | Bot `asap` | Every tick: roll every ready dice group; play every ready card at once in slot order, each at the nearest legal target (attacks: the monster in range with the lowest HP; support: self, then the nearest ally), with sockets filled by the bot priority (section 16.2); use Ward faces for Cover at once; make the Move only to leave a telegraph. It ignores guards, drawback previews and ally outlines. Movement and dodging otherwise follow the batch bot, so the bots differ only in what they play and when. |
 | Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or Volley that breaks it, or to chip it when no unguarded monster is within 3. 1. Dread first: answer it with a card, else a Move or Motion face if one is ready, else brace with Ward faces; while a Dread intent targets the hero, keep Ward and Motion faces out of optional sockets. While standing in a Dread that the Move can still leave, play no cards (any card would Grip the hero, section 6.4); after 2 Bells of this, play anyway. Keep Ward cards for bracing while a monster that can cast Dread is on the board. If no monster has lost HP for 4 Bells, close in through telegraphs, past the range it usually holds. When no legal Move gets closer, it still takes one, so a ride that rolls the wrong way does not leave the hero standing until the fight times out. 2. Play any card that would be an Answer to a live intent on the hero, and play every ready card that would get the Answer bonus (section 5.3) into a telegraph the bot has seen, before it lands, instead of holding it for the Volley. 3. Play into openings: an Exposed target, a Duet window, or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together as a Volley on one shared target. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: jammed slot already locked, clear Kick path, Spoil faces within 2 s of expiry or none, Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption; Exhaust always costs); after 4 s waiting, play it anyway if the hero is above half HP. A held drawback card still joins a Volley fired under step 4. A Ward or Rind card that shields a hero standing inside a telegraph the bot has seen is played at once, its drawback included. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |

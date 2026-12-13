@@ -228,7 +228,7 @@ Calculated by full enumeration of every face combination (`tools/balance/dice/sy
 
 | Dice group | Cooldown | Avg Force | P(1+ Motion) | P(1+ Ward) | P(1+ Spring) | P(1+ rare) | P(1+ Blank) | P(Doubles) | P(Jackpot) |
 |---|---|---|---|---|---|---|---|---|---|
-| Starter bag: 2 Cog | 3.72 s | 0.80 | 36% | 36% | 36% | 0% | 31% | 0.0% | 0.00% |
+| Starter bag: 2 Cog | 3.7 s | 0.80 | 36% | 36% | 36% | 0% | 31% | 0.0% | 0.00% |
 | Kitchen Witch, Pantry: 3 Moon | 5 s | 1.50 | 70% | 70% | 0% | 0% | 0% | 7.4% | 0.46% |
 | Lamplighter, Wick: 2 Brass, Fork | 5 s | 2.00 | 49% | 49% | 36% | 20% Fork | 42% | 7.4% | 0.46% |
 | Lockkeeper, Sluice: 2 Copper, Grapnel | 5 s | 1.83 | 42% | 42% | 42% | 17% Hook | 0% | 2.8% | 0.00% |

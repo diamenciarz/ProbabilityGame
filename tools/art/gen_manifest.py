@@ -297,6 +297,57 @@ STORY_PICTURES = [
 ]
 
 
+def gloam_heart_rows() -> list[str]:
+    import gen_gloam_heart as gh
+    d = "assets/sprites/enemies/old_gloam"
+    w, h = gh.CLAPPER_SIZE
+    piv = f"hinge ({gh.CLAPPER_PIVOT[0]}, {gh.CLAPPER_PIVOT[1]})"
+    ip = f"hinge ({gh.ICON_PIVOT[0]}, {gh.ICON_PIVOT[1]})"
+    side = {"l": "left rim (+35°)", "r": "right rim (−35°)"}
+    L = [f"| `res://{d}/clapper.png` | PNG | {w} × {h} | {piv} | The bell heart's clapper, rotated about the hinge by the Gloam Bell's swing; hangs straight down at 0° |"]
+    for s_ in ("l", "r"):
+        L.append(f"| `res://{d}/clapper_strike_{s_}.tres` | SpriteFrames, `default`, {gh.STRIKE_FRAMES} frames at {gh.STRIKE_FPS:g} fps, once | {w} × {h} | {piv} | Strike flash as the clapper hits the {side[s_]}; drawn unrotated, on the hinge |")
+        for i in range(gh.STRIKE_FRAMES):
+            L.append(f"| `res://{d}/clapper_strike_{s_}_{i}.png` | PNG, strike frame {i} | {w} × {h} | {piv} | Frame {i} of the {side[s_]} strike flash |")
+    L.append(f"| `res://assets/ui/hud/gloam_clapper_icon.svg` | SVG | {gh.ICON} × {gh.ICON} | {ip} | Off-screen Gloam Bell icon beside the Bell bar: the bell outline |")
+    L.append(f"| `res://assets/ui/hud/gloam_clapper_icon_clapper.svg` | SVG | {gh.ICON_CLAPPER[0]} × {gh.ICON_CLAPPER[1]} | hinge, top centre ({gh.ICON_CLAPPER[0] // 2}, 0) | Off-screen Gloam Bell icon: the clapper, hung at the outline's hinge and rotated like the heart's |")
+    for name, ev in (("", "Each Gloam toll (the clapper hits the rim)"), ("_l", "The clapper hits the left rim"), ("_r", "The clapper hits the right rim")):
+        n = f"bosses/old_gloam_clapper_strike{name}"
+        L.append(f"| `res://assets/sfx/{n}.wav` | WAV, {wav_len(ROOT / 'assets/sfx' / (n + '.wav'))} | - | - | {ev}; the attack is at sample 0 |")
+    return L
+
+
+def gh():
+    import gen_gloam_heart
+    return gen_gloam_heart
+
+
+def _pt(p: tuple) -> str:
+    return f"({p[0]}, {p[1]})"
+
+
+def _hinge(phase: int) -> str:
+    from gen_sprites import heart_hinge_canvas
+    x, y = heart_hinge_canvas(phase)
+    return f"({x}, {y})"
+
+
+GLOAM_HEART_SECTION = [
+    "", "## The Gloam Bell", "",
+    "Old Gloam's bell heart shows the Gloam Bell (art guide section 16.2). The `old_gloam` entry in `data/art/night1_art.tres` names every file: "
+    "`clapper`, `clapper_strike_l`, `clapper_strike_r`, `clapper_strike_sfx` (with `_l` and `_r`), `gloam_icon` and `gloam_icon_clapper`, "
+    f"plus `clapper_pivot` {_pt(gh().CLAPPER_PIVOT)}, `clapper_rim_degrees` (35) and `gloam_icon_pivot` {_pt(gh().ICON_PIVOT)}. Each phase entry carries `clapper_hinge`, the hinge pixel on that phase's "
+    "512 × 592 frames: " + ", ".join(f"{_hinge(i)} {n}" for i, n in ((1, "Muffled"), (2, "Cracked"), (3, "Last Peal"))) + ". `NightArt.find_in(entry, key)` loads a file and follows `NightArt.FALLBACKS`: "
+    "a missing left or right strike sound falls back to `clapper_strike_sfx`, then to `bosses/old_gloam_clapper_snap`. A missing image gives null and that piece is not drawn.",
+    "",
+    "| Piece | How to place it |", "|---|---|",
+    "| Clapper | A child of the boss sprite, so it inherits the 0.5 scale, hung from the top centre of `clapper.png` (as `GloamClapperView` does). Its position is `clapper_hinge - Vector2(256, 380)` in the boss sprite's own pixels, from the current phase's entry. Rotation 0° hangs straight down. Godot turns clockwise for positive angles, so +35° puts the ball on the left rim and −35° on the right. Hide it during `down`; those frames have a clapper drawn in. |",
+    "| Strike flash | `AnimatedSprite2D` placed exactly like the clapper but never rotated; play `clapper_strike_l` on a left-rim hit and `clapper_strike_r` on a right-rim hit (about 120 ms), then hide it. |",
+    "| HUD icon | `gloam_clapper_icon.svg` fills the 48 × 48 icon; `gloam_clapper_icon_clapper.svg` (16 × 32) hangs from its top centre at `gloam_icon_pivot` and turns with the same angle as the heart's clapper. Shown only while Old Gloam is off your screen. |",
+    "| Sound | Play `clapper_strike_sfx_l` or `_r` on each hit, starting on the frame the clapper reaches the rim. |",
+]
+
+
 def story_rows() -> list[str]:
     L = []
     for i, pic in enumerate(STORY_PICTURES, 1):
@@ -398,6 +449,7 @@ def main() -> None:
     L += extra_rows()
     L += night1_rows()
     L += night1_wiring_rows()
+    L += gloam_heart_rows()
     L += story_rows()
     L += tabletop_rows()
     for p in sorted((ROOT / "assets/ui/telegraphs").glob("*.svg")):
@@ -435,7 +487,7 @@ def main() -> None:
           "`docs/art/mockups/classes_moves_dread.png` shows all ten heroes, the Move summons and the Dredger, the Move reach previews, normal and Dread intents side by side, both guards and the drawback markers. "
           "`docs/art/mockups/tabletop.png` shows the table strip with two dice trays and landed dice, every die's tumble frames and every face icon. "
           "`docs/art/mockups/first_night.png` shows the Brinebloat, the Toll-Taker, Old Gloam's three phases with its boss bar, its attacks, the readability extras, damage numbers and pops.", ""]
-    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + STORY_SECTION + TABLETOP_SECTION
+    L += FIGHT_WIRING + SIGNAL_WIRING + NIGHT1_WIRING + NIGHT1_TABLE + GLOAM_HEART_SECTION + STORY_SECTION + TABLETOP_SECTION
     (ROOT / "docs/art/asset-manifest.md").write_text("\n".join(L))
     print("manifest written")
 

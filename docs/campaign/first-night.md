@@ -359,7 +359,7 @@ flowchart LR
 | 2:45 to 4:15 | Fight 1, room clear, reward (cards only) |
 | 4:15 to 6:15 | Fight 2, room clear, reward (cards or dice) |
 | 6:15 to 7:30 | Workshop at the Chandlery |
-| 7:30 to 9:45 | Fight 3, room clear, reward (cards, dice or relic) |
+| 7:30 to 9:45 | Fight 3, room clear, reward (cards or dice) |
 | 9:45 to 10:15 | Boss approach: one painted panel and the wrong Bell's toll |
 | 10:15 to 13:00 | Boss fight |
 | 13:00 to 14:30 | Outro and the Night 2 hook |
@@ -464,12 +464,11 @@ After every won fight each hero makes **one** pick on their own screen (menus, R
 |---|---|---|
 | Fight 1 | 1 of 3 cards, or skip | cards |
 | Fight 2 | 1 of 3 cards, or 1 of 2 dice rewards, or skip | cards, dice |
-| Fight 3 | 1 of 3 cards, or 1 of 2 dice rewards, or 1 of 2 relics, or skip | cards, dice, relics |
-| From Night 2 | all three kinds after every fight | cards, dice, relics |
+| Fight 3 | 1 of 3 cards, or 1 of 2 dice rewards, or skip | cards, dice |
+| From Night 2 | both kinds after every fight | cards, dice |
 
 - **Cards:** as core rules section 16.3 (1 of 3 from the unlocked pool, with the New status tag).
-- **Dice rewards** are either a new bag (as section 16.3) or a **face etching**: replace one face of one die in one of the hero's bags for the rest of the night. The screen shows the die's faces before and after and its face odds.
-- **Relics** are small passive rules that last the rest of the night. A hero holds at most 3 relics; relics reset with the deck at the start of each night.
+- **Dice rewards** are either a new bag, generated on the Night 1 score curve ([dice section 8](../rules/dice.md#8-bag-generation-and-rarity)), or a **face etching**: replace one face of one die in one of the hero's bags for the rest of the night. The screen shows the die's faces before and after and its face odds.
 
 | Etching | Face removed | Face added | Allowed on |
 |---|---|---|---|
@@ -477,26 +476,6 @@ After every won fight each hero makes **one** pick on their own screen (menus, R
 | Ward plate | a Blank or `force x1` | `ward x1` | any die in a bag |
 | Filled gap | a Blank | `force x1` | any die in a bag with 2+ Blanks |
 | Lucky notch | `force x1` | `motion x1` or `spring x1` | Cog, Brass |
-
-Night 1's relic pool (later nights add more through Renown unlocks):
-
-| Relic | Flavour | Effect | Teaches |
-|---|---|---|---|
-| **Brass Metronome** | A ringer's practice metronome, still ticking. | Your Volley window is 2.0 s instead of 1.5 s. | Volleys |
-| **Salt Pouch** | Every lock-keeper carries one. | Each Answer you make puts a Ward face in your Tray. | Answers, bracing |
-| **Toll Coin** | Taken back from a Toll-Taker, still warm. | Each Turnabout gives you a `force x3` face instead of `force x2` (the cap of 2 per Bell stays). | Enemy-on-enemy |
-| **Chipped Teacup** | Nobody knows why this works. | The first Blank you roll each fight lands as `force x2` at once instead of waiting. | Dice |
-| **Lock Wedge** | A wooden wedge from the Tallow Lock gates. | Bumps you cause deal +1 damage to both units. | Pushes |
-| **Mess Tin** | Dented from a hundred shared suppers. | Duets you complete deal +3 instead of +2. Offered only in a party. | Co-op |
-
-The hero who holds the relic is the only one it changes. Salt Pouch adds its `amount` of Ward faces to that hero's Tray on each Answer; those faces expire with the Tray. Toll Coin raises the Force of that hero's Turnabout faces to its `amount`, and that hero still gains at most `turnabout_max_per_bell` Turnabout faces in one Bell. Chipped Teacup turns the first `amount` Blanks that hero rolls each fight into `force x2` faces that go straight into the Tray. Lock Wedge adds its `amount` to a Bump that hero is credited for, once on each unit that Bump damages. A wall Bump damages only the mover. A stop at the canal edge is not a Bump, and neither is a skid. Mess Tin replaces `duet_bonus` with its `amount` on a Duet that hero completes (the second hit).
-
-| Relic data field | Meaning |
-|---|---|
-| `id`, `display_name`, `flavour` | as for cards |
-| `effect` | one rules hook and its value (`volley_window_seconds`, `answer_ward_face`, `turnabout_faces`, `first_blank_force`, `bump_bonus`, `duet_bonus`) |
-| `party_only` | offered only with 2+ heroes |
-| `unlock` | Renown unlock id, or none for the Night 1 pool |
 
 The **Workshop at the Chandlery** follows fight 2 (core rules section 16.3: remove or upgrade one card). Night 1 has no second Workshop: the night ends with the boss.
 
@@ -519,11 +498,11 @@ After the boss's room clear, four panels, about 40 s, turned by the party's vote
 
 | Pillar | How the arc serves it | Risk | Guard |
 |---|---|---|---|
-| High dopamine | A new monster every tide, a new reward kind every fight, a 3-phase boss with two big breaks, citizens brought home | Too much new for a first night | One new monster per tide; reward kinds open one at a time |
-| Skill over spamming | Bloats, Toll-Takers and the boss's Toll Ring and Undertoll all pay for reading and waiting; relics reward Answers, Volleys and Turnabouts, not raw rate | Night 1 is easy enough that spam wins | Intended for a first night; checked by telemetry (section 3.9). Fathom 1 adds the Surge from Night 2 on |
+| High dopamine | A new monster every tide, a new reward kind after each of the first two fights, a rarity reveal on every bag, a 3-phase boss with two big breaks, citizens brought home | Too much new for a first night | One new monster per tide; reward kinds open one at a time |
+| Skill over spamming | Bloats, Toll-Takers and the boss's Toll Ring and Undertoll all pay for reading and waiting; Answers, Volleys and Turnabouts pay more than raw rate | Night 1 is easy enough that spam wins | Intended for a first night; checked by telemetry (section 3.9). Fathom 1 adds the Surge from Night 2 on |
 | Readable telegraphs | Each boss phase has 2 intents at most, plus 1 Snap in the last; the safe centre of the Toll Ring is drawn; phase notches on the HP bar | Phase break surprises | Breaks happen at visible notches, and their opening intents are Slow or Standard |
-| Co-op 1 to 6 | Tides and boss scale by the standard threat and HP rules; Mess Tin and Duets for parties; the intro shows the party's own heroes | Boss melts at 6 players | Boss HP scales × (0.5 + 0.5p), with p the players alive at fight start. Toll Ring rings, Clapper Swing targets, adds per toll and add attention scale with p. At most 4 + 4p adds are alive, and adds other than the boss take the add HP percents in section 3.5 |
-| Original flavour | A sunken bell boss, a toll collector, a fermenting bloat, relics from the city's trades; no fireballs or slashes | none | none |
+| Co-op 1 to 6 | Tides and boss scale by the standard threat and HP rules; Duets for parties; the intro shows the party's own heroes | Boss melts at 6 players | Boss HP scales × (0.5 + 0.5p), with p the players alive at fight start. Toll Ring rings, Clapper Swing targets, adds per toll and add attention scale with p. At most 4 + 4p adds are alive, and adds other than the boss take the add HP percents in section 3.5 |
+| Original flavour | A sunken bell boss, a toll collector, a fermenting bloat, dice bags stitched from the city's trades; no fireballs or slashes | none | none |
 
 ### 3.9 Telemetry for Night 1
 

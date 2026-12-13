@@ -25,8 +25,11 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 
 ## Progression
 
-- **Permanent unlocks.** Heroes earn Renown across all nights. Renown unlocks new cards into each class's pool and new dice for bags, permanently. The game suggests a Fathom from the party's average Renown.
-- **A draft each night.** Each night starts from the class's starter deck. After every fight, each hero adds 1 of 3 new cards to their deck, takes a bag or a face etching, or takes a relic that lasts the night, and Workshops let them remove or upgrade a card (numbers in core rules section 16). Endless mode drafts the same way after every wave.
+- **Every run starts at the same level.** Heroes grow stronger only within a run: dice bags, card picks, face etchings and Workshop upgrades. A new night or Long Night starts every hero from their class's starter deck and starter bag, whatever they have unlocked.
+- **Permanent unlocks are sidegrades.** Heroes earn Renown across all nights. Renown unlocks only new cards into each class's pool and Codex lore, permanently. An unlocked card brings a new mechanic or move, never more power than the starter card it competes with (core rules section 5.10). Renown never unlocks dice or bags.
+- **Bags are won, never kept.** Bags come only from rewards during a run, rolled on the rarity curves ([dice section 8](rules/dice.md#8-bag-generation-and-rarity)), and they are the main way heroes grow stronger. No bag carries over between runs or campaigns.
+- **Difficulty is the players' choice.** The party picks its Fathom, Omens and Easings; nothing about starting power or difficulty depends on progression.
+- **A draft each night.** Each night starts from the class's starter deck. After every fight, each hero adds 1 of 3 new cards to their deck, takes a new dice bag or a face etching, or takes Patch Up to heal, and Workshops let them remove or upgrade a card (numbers in core rules section 16). Endless mode drafts the same way after every wave.
 
 ## Player fantasy
 

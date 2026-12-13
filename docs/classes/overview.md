@@ -10,7 +10,7 @@ Notation: [P] Pips, [E] any Essence, [E:Ink] a specific Essence, [M] Motion, [W]
 |---|---|---|---|---|---|---|
 | Kitchen Witch | Support: sustain and buffs | Milk, Cheese, Ferment | 22 | 5 | 1 | Bigger Tray; cooks three-ingredient recipes |
 | Lamplighter | Zone control | Gaslight, Steam | 18 | 4 | 1 | Damage runs only along lines between lamps |
-| Lockkeeper | Displacement and terrain | Brine, Rust | 22 | 5 | 0 | Walks in the canal; floods the streets |
+| Lockkeeper | Displacement and terrain | Brine, Rust | 21 | 5 | 0 | Walks in the canal; floods the streets |
 | Notary of the Deep | Intent control | Ink, Brine | 22 | 4 | 1 | Sees monsters' next intents a Bell early; rewrites them |
 | Bellringer | Tempo and cooldown support | Milk, Gaslight | 20 | 6 | 0 | The only hero who touches the Bell |
 | Stoker | Tank and burst | Steam, Rust | 32 | 4 | 2 | Boiler gauge fills when hit; vents on everyone nearby |

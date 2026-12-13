@@ -612,7 +612,7 @@ A bag's rarity class ([dice 8.5](rules/dice.md#85-rarity-classes)) is drawn on i
 - Rivets sit along the tag's top edge, evenly spaced, above the glyph and the key-number plate, and never cover either.
 - The Aetherbound glow and the Eldritch sigil are the only moving parts: a slow pulse (4 s, Eldritch 6 s) at low strength, off with reduced motion and under the HUD's flash reduction. They use no signal colour (a warm pale gold, as the lamp light, and a cold pale grey-green for the sigil), so the 24.2 check still holds.
 - The tag metal also sets the class's text style where the class name is printed (Satchel, bag pool, naming prompt): small caps in the tag's metal tone on Bone, with the rivet count drawn as dots before it.
-- Files: tag and drawstring sets per class in `assets/dice/rarity/` (SVG, generated with the other bag art by `tools/art/gen_dice_bags.py`), six reveal stings in the sound list. Not drawn yet.
+- Files: tag and drawstring sets per class in `assets/dice/rarity/` (SVG, generated with the other bag art by `tools/art/gen_dice_bags.py`), six reveal stings in the sound list. Not drawn yet. The bag reveal and the bag pool draw plain tags with dots for rivets and stay silent until the files exist; the game finds them through `rarity_tag(rarity)`, `rarity_drawstring(rarity)`, `bag_reveal_vfx(rarity)` and `bag_reveal_sting(rarity)` on the art registry, each returning null for a missing file ([architecture](architecture.md#ui-menus-and-codex)).
 
 ## 25. Answer feedback
 

@@ -71,7 +71,18 @@ static func legal(rules: RulesData, dice: Array[DiceData], attunements: Array[St
 	for die: DiceData in dice:
 		if die == null or die.faces.is_empty():
 			return false
+	if _all_symbol_dice(dice):
+		# A symbol die is priced by the bag generator's value model and legal by
+		# its caps (`BagGenerator.legal_problems`), not by the pip face budget.
+		return true
 	return price(rules, dice, attunements) <= rules.bag_budget + 0.000001
+
+
+static func _all_symbol_dice(dice: Array[DiceData]) -> bool:
+	for die: DiceData in dice:
+		if die.symbol_faces.size() != 6:
+			return false
+	return true
 
 
 ## Seconds a bag of `count` dice waits after its last face is spent.

@@ -14,7 +14,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/symbols/` | `SymbolData` | The 9 face symbols, one file each, with their socket, basic use, card rule numbers and price. |
 | `data/dice/` | `DiceData` | Die types, every one a d6, including `plain`, the balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
-| `data/bags/` | `BagData` | Bags: the starter bag and every other bag a cleared Night can award into the campaign's pool. |
+| `data/bags/` | `BagData` | The starter bag, the only bag written by hand. Every other bag is generated (`BagGenData`) and lives in the campaign save. |
 | `data/cards/` | `CardData` | Cards. |
 | `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its fixed class deck (core rules 16.3). |
 | `data/elements/` | `ElementData` | The 8 elements. |
@@ -92,18 +92,19 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 
 ## DiceData
 
-`core/data/dice_data.gd`, stored in `data/dice/`. Every die is a d6: exactly six faces, each equally likely.
+`core/data/dice_data.gd`, stored in `data/dice/`. A die type.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id`, `display_name` | | Id and themed name. |
-| `faces` | `Array[Dictionary]` | Exactly 6 entries, in face order. Each maps symbol ids to counts, written in [dice](rules/dice.md#3-tuned-dice) as `force x2` or `force x1, fork x1` and stored as `{"force": 2}` or `{"force": 1, "fork": 1}`. A Blank is `{"blank": 1}`. Symbol ids are `force`, `motion`, `ward`, `spring`, `hook`, `fork`, `poppet`, `key` and `blank` ([dice section 1.1](rules/dice.md#11-symbols)). A face has at most one rare symbol, always with a common one. |
-| `material` | `StringName` | Body material for art and sound (`iron`, `brass`, `copper`, `bone`, `moonstone`, `coin`). |
+| `id`, `display_name` | | Id and name. |
+| `faces` | `PackedStringArray` | One token per face, in face order: `"1"` to `"6"` (Pips), `"X"` (Essence), `"motion"`, `"ward"`, `"star"`, `"blank"`, `"crack"`. This is what the fight engine rolls today. |
+| `face_weights` | `PackedInt32Array` | Whole-number weight per face; empty means every face weighs 1. |
+| `symbol_faces` | `Array[Dictionary]` | Symbol faces: six entries in face order, each `{symbol id: count}` (`{"force": 2}`, `{"force": 1, "fork": 1}`, a Blank is `{}`), the faces of [dice section 3](rules/dice.md#3-tuned-dice). Empty for a pip die. |
 | `icon` | `Texture2D` | Optional icon. |
 
-`roll_index(rng)` draws a face index from 0 to 5 with the simulation RNG. There are no face weights. `is_bright(face)` is true for a face with a rare symbol or `bright_count_min` or more of one common symbol. `blank_count()` counts Blank faces (at most 4). A die's worth is computed from `faces`, not stored ([dice](rules/dice.md#31-value-model)).
+**Dice engine status.** The fight engine rolls `faces` only; it does not roll `symbol_faces` yet (symbol dice, Blanks that reroll and the Tray's symbol faces are not in the engine). The bag generator builds `symbol_faces`, which are what a generated die is and what the bag pool and reveal screens show as 2 × 3 grids. Each generated die also carries a lossy lowering of its faces in `faces` (`BagGenerator.lower_face`: Force is that many pips, Motion and Ward their tokens, any rare a `"star"`, a Blank `"blank"`, Spring a one-pip face), so the engine never meets an empty die and a generated bag can be equipped and played with those tokens until the engine reads symbols. A bag whose dice all have six `symbol_faces` is legal by the generator's caps (`BagGenerator.legal_problems`), not by the pip face budget (`BagPrice.legal` accepts it). `roll_index(rng)` draws a face index with the simulation RNG, weighted by `face_weights`. `data/dice/cog_d4.tres` has four pip faces and six `symbol_faces` (the starter bag's Cog die, `force x1` twice, `motion`, `ward`, `spring` and a Blank).
 
-Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`, `clockwork`, and the rare dice `grapnel`, `fork`, `poppet` and `lockpick`; their faces are in [dice section 3](rules/dice.md#3-tuned-dice). `plain` (`data/dice/plain.tres`: `force x1` three times, `force x2` twice, `force x3` once) is the balance baseline and is not in any class loadout.
+Dice files: `bent_coin_d2`, `cog_d4`, `plain_d6`, `brass_d6`, `copper_d8`, `witchbone_d10`, `moon_d12`.
 
 ## DiceGroupData
 
@@ -118,7 +119,7 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 
 ## BagData
 
-`core/data/bag_data.gd`, stored in `data/bags/`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). `BagCatalog` (`core/campaign/bag_catalog.gd`) scans the directory by id, so a new `.tres` needs no code change. The starter bag is `starter` (two Cog dice, 3.7 s, score 1310) and never runs out; every other bag is in the pool only as many times as the campaign has been awarded it.
+`core/data/bag_data.gd`. A bag is one dice group of the Satchel ([dice](rules/dice.md#4-bags)). The starter bag is `starter` (`data/bags/starter.tres`: two Cog dice, 3.7 s, score 1310) and never runs out; `BagCatalog` (`core/campaign/bag_catalog.gd`) scans `data/bags/` for it. Every other bag is generated by `BagGenerator` ([BagGenData](#baggendata)), kept in the campaign save, and is in the pool only as many times as the campaign has been awarded it. A generated bag's `id` is `g` and 16 hex digits of a hash of its cooldown, score and faces, so the same bag is the same id wherever it is generated; its `name` and look (`colour`, `pattern`) come from that hash too. `to_dict()` and `BagData.from_dict()` are its save form.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -136,7 +137,7 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 
 ## BagGenData
 
-`core/data/bag_gen_data.gd`, stored as `data/rules/bag_gen.tres`. Every number of bag generation ([dice section 8](rules/dice.md#8-bag-generation-and-rarity)). Not in code yet.
+`core/data/bag_gen_data.gd`, stored as `data/rules/bag_gen.tres`. Every number of bag generation ([dice section 8](rules/dice.md#8-bag-generation-and-rarity)); `BagGenerator` reads it and carries none. `BagGenData.load_default()` loads it.
 
 | Group | Fields (value) |
 | --- | --- |
@@ -145,12 +146,13 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 | Value model | `reference_seconds_per_face` (1.5), `blank_round_seconds` (1.0: tumble 0.5 + pick-up 0.5), `face_lifetime_seconds` (from `RulesData`, 8) |
 | Class shape | `blank_curve` (mean Blanks per die by score: 2.3 at 1200 to 0 at 2050, straight lines between points), `blank_jitter` (0.6, normal sd before rounding), `cooldown_curve` (median cooldown by score: 6.3 s at 1200, 4.0 s at 2050, 3.8 s at 2800), `cooldown_jitter` (0.22, lognormal sd), `cooldown_fit` (0.15, how far the final fit may move the drawn cooldown) |
 | Caps | `cooldown_min` (2.5), `cooldown_max` (9.0), `cooldown_step` (0.1), `blank_max` (4), `face_count_max` (3), `rare_faces_max` (1) |
-| Generator | `dice_weights` ([0.3, 0.4, 0.3]), `theme_weights` (Force 0.4, Motion, Ward, Spring 0.2), `mono_theme` (0.6), `die_focus_alpha` (1.2), `lever_weights` (upgrade 3, extra common 1), `rare_weight_low` (0.25 at 1300), `rare_weight_high` (1.5 at 2300), `tolerance` (0.004) |
+| Generator | `dice_weights` ([0.3, 0.4, 0.3]), `theme_weights` (Force 0.4, Motion, Ward, Spring 0.2), `mono_theme` (0.6), `die_focus_alpha` (1.2), `lever_weights` (upgrade 3, extra common 1), `rare_weight_low` (0.25 at `rare_weight_from_score` 1300), `rare_weight_high` (1.5 at `rare_weight_to_score` 2300), `tolerance` (0.004) |
+| Symbols | `symbol_prices` (symbol id to price; worth is the price over Force's), `commons`, `rares`, `bright_count_min` (2) |
 | Classes | `rarity_classes: Array[BagRarityData]`, lowest first |
 
 **BagRarityData** (embedded): `id`, `display_name`, `min_score` (0, 1400, 1650, 1850, 2050, 2400), `rivets` (1 to 6), `tag` (art id of the tag and drawstring set), `reveal_sound` (the bag reveal sting). A bag's class is the last entry whose `min_score` its score reaches.
 
-Generation runs on the host with the run's RNG, so every player sees the same offers.
+Generation runs on the host with the run's `SimRng`, so every player sees the same offers; one seed always gives the same bags. `BagGenerator.for_night(night, fathom)` and `for_long_night(wave, fathom)` draw a score around `night_centre(night, fathom)` or `long_night_centre(wave, fathom)` (each Fathom level adds `fathom_centre_step`) and build the bag. The value model and `starter_bag` are in code and data as in the reference implementation, `tools/balance/dice/bag_gen.py`. The class a bag has is stored on the bag. `BagGenerator.legal_problems()` lists every rule of [dice 8.4](rules/dice.md#84-caps-and-legality) a bag breaks.
 
 ## CardData
 
@@ -350,7 +352,7 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 
 ### Night list
 
-`data/campaign/nights.json`, read by `NightList` (`core/campaign/night_list.gd`), lists the campaign's Nights in order (the five Nights of [nights 2 to 5](campaign/nights-2-5.md)). Each entry has `number`, `name`, `boss`, `resource` (the path of the Night's `NightData`, or `""` for a Night that has none yet; such a Night opens a short story intro and the lobby) and `award_weights`, the weight of each rarity class among the bags a clear awards (the Night 1, 3 and 5 columns of [dice 8.5](rules/dice.md#85-rarity-classes), the others between them). Night 1 is always open; Night N opens when Night N-1 is cleared.
+`data/campaign/nights.json`, read by `NightList` (`core/campaign/night_list.gd`), lists the campaign's Nights in order (the five Nights of [nights 2 to 5](campaign/nights-2-5.md)). Each entry has `number`, `name`, `boss`, `resource` (the path of the Night's `NightData`, or `""` for a Night that has none yet; such a Night opens a short story intro and the lobby) The class mix of a clear's bags is not stored here: it comes from the Night's number through the score curve of [BagGenData](#baggendata) ([dice 8.5](rules/dice.md#85-rarity-classes)). Night 1 is always open; Night N opens when Night N-1 is cleared.
 
 ### Campaign save
 
@@ -361,19 +363,20 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 | `format_version` | `int` | 1. A file with another value, or none, is unreadable. |
 | `clears` | `{night: count}` | Times each Night was cleared. A Night is cleared when its count is above 0. |
 | `best_fathom` | `{night: fathom}` | The highest Fathom a clear was played at. |
-| `pool` | `{bag id: count}` | The bags the party owns, never the starter bag. |
+| `bags` | `{bag id: bag}` | Every generated bag the pool holds, in `BagData.to_dict()` form (`id`, `name`, `cooldown`, `score`, `rarity`, `colour`, `pattern`, `wear`, `dice`: per die six faces as `{symbol: count}`). Optional; a bag that is not valid, or not in the pool, is dropped on load. |
+| `pool` | `{bag id: count}` | The bags the party owns, never the starter bag. Each id is a bag in `bags`. |
 | `loadouts` | `{class id: [bag id]}` | Each hero's bags in belt order, at most 4, on keys Q, W, E and R. |
 
 Loading never fails. A missing file is a new campaign, and a file that is not JSON, not a dictionary, has no supported `format_version` or has the wrong types is also a new campaign (`status` is `RECOVERED`, and the file is untouched until the next save). Inside a readable file, entries that name an unknown Night or bag are dropped, and the loadouts are cut to 4 bags and to what the pool holds, so a loaded campaign is always valid. A saved valid campaign loads back with the same `to_dict()`.
 
 A bag can be equipped as many times as the pool holds it, summed over every hero; the starter bag has no limit. `equip_problem()` says why a bag cannot go into a slot, `drop_in()` gives a hero the starter bag when they have no loadout, `release()` returns a hero's bags, and `return_bags()` returns every hero's at the end of a Night.
 
-`BagAwards` (`core/campaign/bag_awards.gd`) draws the bags a clear awards: one per hero, a rarity from the Night's `award_weights` with each Fathom level adding 10% weight per rarity step above Hedge, then a bag of that rarity from `data/bags/` (the nearest class with bags when that one has none). The awards come from the hand-written bags in the directory.
+`BagAwards` (`core/campaign/bag_awards.gd`) asks `BagGenerator` for the bags an award gives: `for_night(cfg, night, party_size, fathom, rng)` for a cleared Night and `for_long_night(cfg, wave, party_size, fathom, rng)` for a Long Night Bell wave, one bag per hero, and `put_in_pool(save, bags)` stores them (`CampaignSave.award_bag`). `LongNightBags` (`core/campaign/long_night_bags.gd`) is the Long Night's side: `is_open(save)` (Night 1 cleared), `take()` a bag for a hero, `award_bell_wave()` and `award_run()` (every 5th wave cleared), `finish_run()` (every hero's bags back to the pool).
 
 
 ## Tests
 
-`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid deck, and finishes a sim fight. `tests/unit/test_buildings.gd` checks building HP, intent damage, an aimed line stopping on a building and passing a wall, the marked tie-break, a loss felling standing buildings, and a win saving the ones still up. `tests/unit/test_night1_waves.gd` checks the one-Bell breather, a `max_bells` start while monsters are still up, and that the fight ends only after the last wave. `tests/unit/test_night1_arenas.gd` checks each Night 1 building, the Tallow Lock lane, and the dry basin.
+`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid deck, and finishes a sim fight. `tests/unit/test_buildings.gd` checks building HP, intent damage, an aimed line stopping on a building and passing a wall, the marked tie-break, a loss felling standing buildings, and a win saving the ones still up. `tests/unit/test_night1_waves.gd` checks the one-Bell breather, a `max_bells` start while monsters are still up, and that the fight ends only after the last wave. `tests/unit/test_night1_arenas.gd` checks each Night 1 building, the Tallow Lock lane, and the dry basin. `tests/unit/test_bag_gen.gd` checks the bag generator: the data file against the docs, the same seed giving the same bags, the class mix over 1000 seeded draws on Nights 1, 3 and 5 against the docs' weights, legality and landing within 1.2% of the value target. `tests/unit/test_long_night_bags.gd` covers the Long Night drawing bags from the pool, returning them and awarding Bell-wave bags. `tests/unit/test_bag_reveal.gd` covers the 2 × 3 grids, the reveal, the award and pool screens, and the fallback when the rarity art accessors are missing or return null.
 
 ## LoreData
 

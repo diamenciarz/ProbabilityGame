@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="BagGenData" format=3]
+
+[ext_resource type="Script" path="res://core/data/bag_gen_data.gd" id="1_gen"]
+[ext_resource type="Script" path="res://core/data/bag_rarity_data.gd" id="2_rar"]
+[ext_resource type="Resource" path="res://data/bags/starter.tres" id="3_starter"]
+
+[sub_resource type="Resource" id="rar_hedge"]
+script = ExtResource("2_rar")
+id = &"hedge"
+display_name = "Hedge"
+min_score = 0
+rivets = 1
+tag = &"hedge"
+reveal_sound = &"reveal_hedge"
+
+[sub_resource type="Resource" id="rar_tinkered"]
+script = ExtResource("2_rar")
+id = &"tinkered"
+display_name = "Tinkered"
+min_score = 1400
+rivets = 2
+tag = &"tinkered"
+reveal_sound = &"reveal_tinkered"
+
+[sub_resource type="Resource" id="rar_hexed"]
+script = ExtResource("2_rar")
+id = &"hexed"
+display_name = "Hexed"
+min_score = 1650
+rivets = 3
+tag = &"hexed"
+reveal_sound = &"reveal_hexed"
+
+[sub_resource type="Resource" id="rar_gilded"]
+script = ExtResource("2_rar")
+id = &"gilded"
+display_name = "Gilded"
+min_score = 1850
+rivets = 4
+tag = &"gilded"
+reveal_sound = &"reveal_gilded"
+
+[sub_resource type="Resource" id="rar_aetherbound"]
+script = ExtResource("2_rar")
+id = &"aetherbound"
+display_name = "Aetherbound"
+min_score = 2050
+rivets = 5
+tag = &"aetherbound"
+reveal_sound = &"reveal_aetherbound"
+
+[sub_resource type="Resource" id="rar_eldritch"]
+script = ExtResource("2_rar")
+id = &"eldritch"
+display_name = "Eldritch"
+min_score = 2400
+rivets = 6
+tag = &"eldritch"
+reveal_sound = &"reveal_eldritch"
+
+[resource]
+script = ExtResource("1_gen")
+starter_bag = ExtResource("3_starter")
+rarity_classes = Array[ExtResource("2_rar")]([SubResource("rar_hedge"), SubResource("rar_tinkered"), SubResource("rar_hexed"), SubResource("rar_gilded"), SubResource("rar_aetherbound"), SubResource("rar_eldritch")])

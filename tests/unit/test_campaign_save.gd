@@ -1,4 +1,6 @@
 extends GutTest
+
+const BagFixture := preload("res://tests/helpers/bag_fixture.gd")
 ## The campaign save (docs/rules/dice.md 8.7): cleared Nights, the shared bag
 ## pool and each hero's loadout. Headless, no scene tree.
 
@@ -40,9 +42,9 @@ func _played() -> CampaignSave:
 	assert_true(s.record_clear(1, 2))
 	assert_true(s.record_clear(1, 0))
 	assert_true(s.record_clear(2, 3))
-	assert_true(s.award(&"wet_pennies", 2))
-	assert_true(s.award(&"gaffers_pocket"))
-	assert_true(s.award(&"old_ladle"))
+	assert_true(BagFixture.award(s, &"wet_pennies", 2))
+	assert_true(BagFixture.award(s, &"gaffers_pocket"))
+	assert_true(BagFixture.award(s, &"old_ladle"))
 	assert_true(s.equip(&"stoker", &"starter"))
 	assert_true(s.equip(&"stoker", &"wet_pennies"))
 	assert_true(s.equip(&"kitchen_witch", &"starter"))
@@ -56,7 +58,7 @@ func _played() -> CampaignSave:
 func test_every_bag_in_data_is_valid_and_legal() -> void:
 	var rules: RulesData = load("res://data/rules/core_rules.tres") as RulesData
 	assert_not_null(_catalog.starter(), "the starter bag exists")
-	assert_gt(_catalog.pool_bags().size(), 5)
+	assert_eq(_catalog.bags.size(), 1, "the starter bag is the only hand-written bag")
 	for id: StringName in _catalog.bags:
 		var bag: BagData = _catalog.bags[id]
 		assert_eq(bag.problems(), PackedStringArray(), "bag %s" % id)
@@ -75,11 +77,6 @@ func test_the_night_list_matches_the_docs() -> void:
 	assert_eq(_nights.entry(5).display_name, "The Constant")
 	assert_true(_nights.entry(1).has_content(), "Night 1 has its NightData")
 	assert_null(_nights.entry(6))
-	for e: NightList.Entry in _nights.nights:
-		var total: int = 0
-		for w: int in e.award_weights.values():
-			total += w
-		assert_between(total, 99, 101, "Night %d award weights are the docs' percentages" % e.number)
 
 
 # --- Save and load --------------------------------------------------------------
@@ -137,6 +134,7 @@ func test_wrong_types_inside_a_good_save_are_ignored() -> void:
 		"format_version": 1,
 		"clears": {"1": 1, "x": 3, "2": "two", "9": 4},
 		"best_fathom": [],
+		"bags": {"wet_pennies": BagFixture.bag(&"wet_pennies").to_dict(), "garbled": {"id": "garbled", "dice": "no"}},
 		"pool": {"wet_pennies": 1, "no_such_bag": 5, "starter": 3, "old_ladle": -2, "gaffers_pocket": "many"},
 		"loadouts": {"stoker": "starter", "kitchen_witch": ["starter", 7, null, "no_such_bag", "wet_pennies"], "": ["starter"]},
 	}))
@@ -152,6 +150,7 @@ func test_wrong_types_inside_a_good_save_are_ignored() -> void:
 func test_a_hand_edited_save_cannot_hold_more_than_the_pool() -> void:
 	_write(JSON.stringify({
 		"format_version": 1,
+		"bags": {"wet_pennies": BagFixture.bag(&"wet_pennies").to_dict()},
 		"pool": {"wet_pennies": 1},
 		"loadouts": {
 			"stoker": ["wet_pennies", "starter", "starter", "starter", "starter"],
@@ -181,7 +180,7 @@ func test_a_loadout_holds_at_most_four_bags_on_q_w_e_r() -> void:
 func test_the_same_bag_cannot_be_equipped_beyond_its_pool_count() -> void:
 	var s: CampaignSave = _fresh()
 	assert_false(s.equip(&"stoker", &"wet_pennies"), "an empty pool has no copy to take")
-	s.award(&"wet_pennies", 2)
+	BagFixture.award(s, &"wet_pennies", 2)
 	assert_true(s.equip(&"stoker", &"wet_pennies"))
 	assert_true(s.equip(&"kitchen_witch", &"wet_pennies"))
 	assert_eq(s.free_copies(&"wet_pennies"), 0)
@@ -198,14 +197,14 @@ func test_the_starter_bag_never_runs_out() -> void:
 	var s: CampaignSave = _fresh()
 	for hero: StringName in [&"stoker", &"kitchen_witch", &"lamplighter", &"bellringer", &"lockkeeper", &"affineur"]:
 		assert_true(s.equip(hero, &"starter"), String(hero))
-	assert_false(s.award(&"starter"), "the starter bag is not in the pool")
+	assert_false(BagFixture.award(s, &"starter"), "the starter bag is not in the pool")
 	assert_eq(s.pool_size(), 0)
 
 
 func test_equip_replaces_a_slot_and_unequip_closes_the_gap() -> void:
 	var s: CampaignSave = _fresh()
-	s.award(&"wet_pennies")
-	s.award(&"old_ladle")
+	BagFixture.award(s, &"wet_pennies")
+	BagFixture.award(s, &"old_ladle")
 	s.equip(&"stoker", &"starter")
 	s.equip(&"stoker", &"wet_pennies")
 	s.equip(&"stoker", &"starter")
@@ -221,7 +220,7 @@ func test_equip_replaces_a_slot_and_unequip_closes_the_gap() -> void:
 
 func test_a_loadout_becomes_the_heros_bags_in_belt_order() -> void:
 	var s: CampaignSave = _fresh()
-	s.award(&"old_ladle")
+	BagFixture.award(s, &"old_ladle")
 	s.equip(&"stoker", &"old_ladle")
 	s.equip(&"stoker", &"starter")
 	var stoker: ClassData = load("res://data/classes/stoker.tres") as ClassData
@@ -243,7 +242,7 @@ func test_a_loadout_becomes_the_heros_bags_in_belt_order() -> void:
 
 func test_bag_cooldowns_and_slowdown_reach_the_fight() -> void:
 	var s: CampaignSave = _fresh()
-	s.award(&"old_ladle")
+	BagFixture.award(s, &"old_ladle")
 	s.equip(&"stoker", &"starter")
 	s.equip(&"stoker", &"old_ladle")
 	var setup: BattleSetup = BattleSetup.new()
@@ -298,28 +297,39 @@ func test_a_save_that_clears_a_night_out_of_order_still_loads_valid() -> void:
 
 # --- Awards ---------------------------------------------------------------------
 
-func test_a_clear_awards_one_bag_per_hero() -> void:
-	var entry: NightList.Entry = _nights.entry(1)
+func test_a_clear_awards_one_generated_bag_per_hero() -> void:
+	var cfg: BagGenData = BagGenData.load_default()
 	for party: int in [1, 3, 6]:
-		var ids: Array[StringName] = BagAwards.draw(_catalog, entry, party, 0, SimRng.new(11))
+		var bags: Array[BagData] = BagAwards.for_night(cfg, 1, party, 0, SimRng.new(11))
+		assert_eq(bags.size(), party)
+		var s: CampaignSave = _fresh()
+		var ids: Array[StringName] = BagAwards.put_in_pool(s, bags)
 		assert_eq(ids.size(), party)
 		for id: StringName in ids:
-			assert_true(_catalog.has(id))
+			assert_true(s.has_bag(id))
 			assert_ne(id, BagData.STARTER_ID)
-	assert_eq(BagAwards.draw(_catalog, entry, 4, 0, SimRng.new(3)), BagAwards.draw(_catalog, entry, 4, 0, SimRng.new(3)), "the same seed draws the same bags")
-	assert_true(BagAwards.draw(_catalog, null, 2, 0, SimRng.new(1)).is_empty())
+			assert_gt(s.owned(id), 0)
+	assert_true(BagAwards.for_night(cfg, 0, 2, 0, SimRng.new(1)).is_empty())
 
 
 func test_a_higher_fathom_raises_the_bag_odds() -> void:
-	var entry: NightList.Entry = _nights.entry(1)
-	var rng_low: SimRng = SimRng.new(5)
-	var rng_high: SimRng = SimRng.new(5)
+	var cfg: BagGenData = BagGenData.load_default()
 	var low: int = 0
 	var high: int = 0
-	for ids: Array in [BagAwards.draw(_catalog, entry, 400, 0, rng_low)]:
-		for id: StringName in ids:
-			low += BagData.RARITIES.find(_catalog.bag(id).rarity)
-	for ids: Array in [BagAwards.draw(_catalog, entry, 400, 8, rng_high)]:
-		for id: StringName in ids:
-			high += BagData.RARITIES.find(_catalog.bag(id).rarity)
+	for b: BagData in BagAwards.for_night(cfg, 1, 400, 0, SimRng.new(5)):
+		low += BagData.RARITIES.find(b.rarity)
+	for b: BagData in BagAwards.for_night(cfg, 1, 400, 8, SimRng.new(5)):
+		high += BagData.RARITIES.find(b.rarity)
 	assert_gt(high, low, "Fathom 8 drops rarer bags than Fathom 0")
+
+
+func test_generated_bags_survive_a_save_and_load() -> void:
+	var s: CampaignSave = _fresh()
+	s.record_clear(1)
+	var ids: Array[StringName] = BagAwards.put_in_pool(s, BagAwards.for_night(BagGenData.load_default(), 1, 4, 0, SimRng.new(8)))
+	s.equip(&"stoker", ids[0])
+	assert_eq(s.save_to(PATH), OK)
+	var back: CampaignSave = CampaignSave.load_or_new(PATH, _catalog, _nights)
+	assert_eq(back.to_dict(), s.to_dict(), "pool, loadouts and the bags themselves come back")
+	assert_eq(back.bag(ids[0]).problems(), PackedStringArray())
+	assert_eq(back.bag(ids[0]).dice[0].symbol_faces, s.bag(ids[0]).dice[0].symbol_faces)

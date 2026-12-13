@@ -10,6 +10,8 @@ extends MenuScreen
 
 ## Tab order: the starter bag, then the rarity classes, lowest first.
 const STARTER_TAB: StringName = &"starter"
+## Bag cards per row (the mockup, docs/art/mockups/bag_pool.png).
+const CARD_COLUMNS: int = 2
 
 var tabs: TabContainer
 var hero_id: StringName = &""
@@ -27,7 +29,8 @@ func build() -> void:
 	hero_id = _local_hero()
 	if hero_id != &"":
 		_campaign().drop_in(hero_id)
-	c.add_child(UiKit.dim("Before Night %d · the campaign's shared bags · each hero takes up to %d" % [app.session.night, CampaignSave.LOADOUT_MAX]))
+	var before: String = "Before the Long Night" if app.session.mode == MenuSession.Mode.ENDLESS else "Before Night %d" % app.session.night
+	c.add_child(UiKit.dim("%s · the campaign's shared bags · each hero takes up to %d" % [before, CampaignSave.LOADOUT_MAX]))
 	var cols: HBoxContainer = UiKit.hbox(32)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	c.add_child(cols)
@@ -107,10 +110,9 @@ func _refresh() -> void:
 	for rarity: StringName in BagData.RARITIES:
 		var bags: Array[BagData] = []
 		var count: int = 0
-		for b: BagData in save.catalog.of_rarity(rarity):
-			if save.owned(b.id) > 0:
-				bags.append(b)
-				count += save.owned(b.id)
+		for b: BagData in save.pool_bags_of(rarity):
+			bags.append(b)
+			count += save.owned(b.id)
 		_add_tab(rarity, "%s %d" % [String(rarity).capitalize(), count], bags)
 	tabs.current_tab = clampi(current, 0, tabs.get_tab_count() - 1)
 	_fill_heroes(save)
@@ -119,12 +121,21 @@ func _refresh() -> void:
 func _add_tab(id: StringName, title: String, bags: Array) -> void:
 	var box: VBoxContainer = UiKit.vbox(8)
 	box.name = "Tab_" + String(id)
+	# Bag cards sit in two columns; each card shows its dice as 2 x 3 grids.
+	var cards: GridContainer = GridContainer.new()
+	cards.name = "Cards"
+	cards.columns = CARD_COLUMNS
+	cards.add_theme_constant_override(&"h_separation", 16)
+	cards.add_theme_constant_override(&"v_separation", 12)
 	for item: Variant in bags:
 		var bag: BagData = item as BagData
 		if bag != null:
-			box.add_child(_bag_row(bag))
-	if box.get_child_count() == 0:
+			cards.add_child(_bag_row(bag))
+	if cards.get_child_count() == 0:
+		cards.free()
 		box.add_child(UiKit.dim("None yet. Clearing a Night puts one bag per hero in here."))
+	else:
+		box.add_child(cards)
 	var scroller: ScrollContainer = UiKit.scroll(box)
 	scroller.name = "Tab_" + String(id)
 	tabs.add_child(scroller)
@@ -135,10 +146,11 @@ func _bag_row(bag: BagData) -> Control:
 	var save: CampaignSave = _campaign()
 	var row: VBoxContainer = UiKit.vbox(2)
 	row.name = "Bag_" + String(bag.id)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head: HBoxContainer = UiKit.hbox()
 	var copies: String = "" if bag.is_starter() else " ×%d" % save.owned(bag.id)
 	head.add_child(UiKit.label("%s%s" % [bag.name, copies]))
-	head.add_child(UiKit.dim("%s · %s s" % [String(bag.rarity).capitalize(), str(bag.cooldown_seconds)]))
+	head.add_child(UiKit.dim("%s · %s s" % [_class_text(bag), str(bag.cooldown_seconds)]))
 	var taken_by: StringName = save.taken_by(bag.id)
 	var free: int = save.free_copies(bag.id)
 	var take: Button = UiKit.button("Take", _take.bind(bag.id))
@@ -148,9 +160,16 @@ func _bag_row(bag: BagData) -> Control:
 		take.text = "Taken by %s" % _hero_name(taken_by)
 	head.add_child(take)
 	row.add_child(head)
-	for die: DiceData in bag.dice:
-		row.add_child(UiKit.dim("  %s: %s" % [die.display_name, " ".join(die.faces)]))
+	row.add_child(BagDiceGrid.for_bag(bag))
 	return row
+
+
+## The class in small caps with a dot per rivet (art guide 24.7).
+func _class_text(bag: BagData) -> String:
+	var cfg: BagGenData = BagGenData.load_default()
+	var r: BagRarityData = cfg.rarity(bag.rarity) if cfg != null else null
+	var dots: String = "●".repeat(r.rivets) + " " if r != null else ""
+	return "%s%s" % [dots, String(bag.rarity).capitalize()]
 
 
 func _fill_heroes(save: CampaignSave) -> void:
@@ -167,7 +186,7 @@ func _fill_heroes(save: CampaignSave) -> void:
 		for i: int in CampaignSave.LOADOUT_MAX:
 			var text: String = "[%s] empty" % CampaignSave.BAG_KEYS[i]
 			if i < bags.size():
-				text = "[%s] %s" % [CampaignSave.BAG_KEYS[i], save.catalog.bag(bags[i]).name]
+				text = "[%s] %s" % [CampaignSave.BAG_KEYS[i], save.bag(bags[i]).name]
 			var b: Button = UiKit.button(text, _put_back.bind(i))
 			b.name = "Slot_%s_%d" % [String(id), i]
 			b.disabled = i >= bags.size() or id != hero_id

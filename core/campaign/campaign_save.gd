@@ -30,6 +30,9 @@ var best_fathom: Dictionary[int, int] = {}
 var pool: Dictionary[StringName, int] = {}
 ## Class id -> bag ids in belt order.
 var loadouts: Dictionary[StringName, PackedStringArray] = {}
+## Every generated bag the pool holds, by id (`BagGenerator`). There is no file
+## for these, so the save carries them.
+var generated: Dictionary[StringName, BagData] = {}
 
 
 static func slot_path(slot: int) -> String:
@@ -75,6 +78,12 @@ static func from_dict(data: Variant, p_catalog: BagCatalog = null, p_nights: Nig
 	var save: CampaignSave = CampaignSave.new(p_catalog, p_nights)
 	save._read_counts(d.get("clears", {}), save.clears)
 	save._read_counts(d.get("best_fathom", {}), save.best_fathom)
+	var bags_in: Variant = d.get("bags", {})
+	if bags_in is Dictionary:
+		for k: Variant in (bags_in as Dictionary):
+			var bag: BagData = BagData.from_dict((bags_in as Dictionary)[k])
+			if bag != null and bag.id == StringName(str(k)) and bag.id != BagData.STARTER_ID:
+				save.generated[bag.id] = bag
 	var pool_in: Variant = d.get("pool", {})
 	if pool_in is Dictionary:
 		for k: Variant in (pool_in as Dictionary):
@@ -109,10 +118,14 @@ func to_dict() -> Dictionary:
 	var out_loadouts: Dictionary = {}
 	for class_id: StringName in loadouts:
 		out_loadouts[String(class_id)] = Array(loadouts[class_id])
+	var out_bags: Dictionary = {}
+	for id: StringName in generated:
+		out_bags[String(id)] = generated[id].to_dict()
 	return {
 		"format_version": FORMAT_VERSION,
 		"clears": out_clears,
 		"best_fathom": out_fathom,
+		"bags": out_bags,
 		"pool": out_pool,
 		"loadouts": out_loadouts,
 	}
@@ -197,13 +210,47 @@ func free_copies(bag_id: StringName) -> int:
 	return owned(bag_id) - equipped(bag_id)
 
 
+## The bag with this id: the starter bag or a generated bag of the pool.
+func bag(bag_id: StringName) -> BagData:
+	if generated.has(bag_id):
+		return generated[bag_id]
+	return catalog.bag(bag_id)
+
+
+func has_bag(bag_id: StringName) -> bool:
+	return generated.has(bag_id) or catalog.has(bag_id)
+
+
 ## Adds bags to the pool. False for an unknown bag, the starter bag or a count
 ## under 1.
 func award(bag_id: StringName, count: int = 1) -> bool:
-	if count < 1 or bag_id == BagData.STARTER_ID or not catalog.has(bag_id):
+	if count < 1 or bag_id == BagData.STARTER_ID or not has_bag(bag_id):
 		return false
 	pool[bag_id] = int(pool.get(bag_id, 0)) + count
 	return true
+
+
+## Puts a generated bag into the pool and returns its id. The same bag
+## generated twice is one id with two copies. Null bags and the starter bag
+## are refused (`&""`).
+func award_bag(new_bag: BagData, count: int = 1) -> StringName:
+	if new_bag == null or new_bag.id == &"" or new_bag.id == BagData.STARTER_ID or not new_bag.problems().is_empty():
+		return &""
+	if not generated.has(new_bag.id):
+		generated[new_bag.id] = new_bag
+	return new_bag.id if award(new_bag.id, count) else &""
+
+
+## Pool bags of one rarity class, in id order.
+func pool_bags_of(rarity: StringName) -> Array[BagData]:
+	var ids: Array[StringName] = pool.keys()
+	ids.sort()
+	var out: Array[BagData] = []
+	for id: StringName in ids:
+		var b: BagData = bag(id)
+		if b != null and b.rarity == rarity:
+			out.append(b)
+	return out
 
 
 ## Total bags in the pool, the starter bag excluded.
@@ -240,7 +287,7 @@ func loadout(class_id: StringName) -> Array[StringName]:
 func equip_problem(class_id: StringName, bag_id: StringName, slot: int = -1) -> String:
 	if class_id == &"":
 		return "No hero."
-	if not catalog.has(bag_id):
+	if not has_bag(bag_id):
 		return "Unknown bag."
 	if slot < -1 or slot >= LOADOUT_MAX:
 		return "No such slot."
@@ -285,9 +332,9 @@ func unequip(class_id: StringName, slot: int) -> bool:
 func bags_for(class_id: StringName) -> Array[BagData]:
 	var out: Array[BagData] = []
 	for id: StringName in loadout(class_id):
-		var bag: BagData = catalog.bag(id)
-		if bag != null:
-			out.append(bag)
+		var held: BagData = bag(id)
+		if held != null:
+			out.append(held)
 	if out.is_empty() and catalog.starter() != null:
 		out.append(catalog.starter())
 	return out
@@ -337,8 +384,11 @@ func sanitize() -> void:
 		if not clears.has(n) or best_fathom[n] < 0:
 			best_fathom.erase(n)
 	for id: StringName in pool.keys():
-		if id == BagData.STARTER_ID or not catalog.has(id) or pool[id] < 1:
+		if id == BagData.STARTER_ID or not has_bag(id) or pool[id] < 1:
 			pool.erase(id)
+	for id: StringName in generated.keys():
+		if not pool.has(id):
+			generated.erase(id)
 	var used: Dictionary[StringName, int] = {}
 	var class_ids: Array[StringName] = loadouts.keys()
 	class_ids.sort()
@@ -348,7 +398,7 @@ func sanitize() -> void:
 			if kept.size() >= LOADOUT_MAX:
 				break
 			var key: StringName = StringName(id)
-			if not catalog.has(key):
+			if not has_bag(key):
 				continue
 			if key != BagData.STARTER_ID:
 				if int(used.get(key, 0)) >= int(pool.get(key, 0)):

@@ -18,6 +18,12 @@ extends Resource
 ## Empty means every face weighs 1.
 @export var face_weights: PackedInt32Array = PackedInt32Array()
 @export var icon: Texture2D
+## Symbol faces of a generated or symbol die (docs/data-formats.md DiceData):
+## six entries, each a face as `{symbol id: count}`; a Blank is `{}`. Empty for
+## a pip die. The fight engine rolls `faces` only; a generated die also carries
+## a lossy token lowering of its faces there (`BagGenerator.lower_face`) so the
+## current engine never meets an empty die.
+@export var symbol_faces: Array[Dictionary] = []
 
 
 func face_count() -> int:

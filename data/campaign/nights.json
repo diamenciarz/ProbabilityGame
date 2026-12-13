@@ -1,14 +1,9 @@
 {
   "nights": [
-    {"number": 1, "name": "The Tallow Reach", "boss": "Old Gloam, the Sunken Bell", "resource": "res://data/campaign/night1.tres",
-     "award_weights": {"hedge": 44, "tinkered": 38, "hexed": 13, "gilded": 4, "aetherbound": 1, "eldritch": 0}},
-    {"number": 2, "name": "The Brewery Wharves", "boss": "The Vat-Mother", "resource": "",
-     "award_weights": {"hedge": 36, "tinkered": 36, "hexed": 17, "gilded": 8, "aetherbound": 3, "eldritch": 0}},
-    {"number": 3, "name": "The Chancery Cut", "boss": "The Auditor", "resource": "",
-     "award_weights": {"hedge": 28, "tinkered": 35, "hexed": 21, "gilded": 11, "aetherbound": 5, "eldritch": 0}},
-    {"number": 4, "name": "The Foundry Locks", "boss": "The Unrung", "resource": "",
-     "award_weights": {"hedge": 20, "tinkered": 30, "hexed": 24, "gilded": 16, "aetherbound": 10, "eldritch": 0}},
-    {"number": 5, "name": "The Constant", "boss": "The Precentor", "resource": "",
-     "award_weights": {"hedge": 11, "tinkered": 25, "hexed": 26, "gilded": 21, "aetherbound": 15, "eldritch": 1}}
+    {"number": 1, "name": "The Tallow Reach", "boss": "Old Gloam, the Sunken Bell", "resource": "res://data/campaign/night1.tres"},
+    {"number": 2, "name": "The Brewery Wharves", "boss": "The Vat-Mother", "resource": ""},
+    {"number": 3, "name": "The Chancery Cut", "boss": "The Auditor", "resource": ""},
+    {"number": 4, "name": "The Foundry Locks", "boss": "The Unrung", "resource": ""},
+    {"number": 5, "name": "The Constant", "boss": "The Precentor", "resource": ""}
   ]
 }

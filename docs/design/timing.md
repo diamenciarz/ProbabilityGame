@@ -188,7 +188,6 @@ Numbers in the simulation do not change with player count; only the suggested sp
 | Bot batch telegraph trigger | `bot_batch_telegraph_seconds` | 1.5 s | unchanged |
 | Bot drawback wait | `bot_drawback_wait_seconds` | 4.0 s | **5.0 s** (one Bell; sims only) |
 | Hand size | `hand_size_max` | 4 to 6 | **4 to 5** |
-| Upgrade | `upgrade_cooldown_seconds` | −0.5 s | unchanged |
 | Lowest Arts cooldown | core rules 16.3 | 3.0 s | unchanged |
 
 **Hand size:** Bellringer and Underwriter go from 6 to **5** slots. This is the lever for their throughput (0.92 and 0.62 plays per second with `asap`) and keeps every hand inside the 4-chunk budget. The Scrap Shepherd (0.77, 5 slots) needs card cooldowns instead: its Wind a Lamb is a 4.0 s Call. Notary, Lockkeeper and Half-Drowned sit below the band; recheck them after the Rite change before touching their cards.

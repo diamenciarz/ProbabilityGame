@@ -1070,6 +1070,12 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | `gloam_undertoll` | `night1/gloam_undertoll_hex_outline`, `marked_hex_fill`, badge `warning_ring_slow_outer` | `sfx/bosses/old_gloam_undertoll` | `vfx/bosses/old_gloam_undertoll` (at the middle of the hexes), `sfx/dread_impact` |
 | `gloam_toll_ring_peal` | `night1/gloam_toll_ring_peal_hex_outline`, `marked_hex_fill`, centre `old_gloam/toll_ring_safe_centre` | `sfx/bosses/old_gloam_creak` | `vfx/bosses/old_gloam_toll_ring_peal` (at the middle of the hexes), `sfx/bosses/old_gloam_toll_ring_peal` |
 | `gloam_clapper_snap` | `night1/gloam_clapper_snap_hex_outline`, `aimed_hex_fill`, badge `warning_ring_snap` | `sfx/bosses/old_gloam_clapper_snap` | `vfx/bosses/old_gloam_clapper` (at the monster, turned down the line), `sfx/bosses/old_gloam_clapper_snap` |
+| `brinebloat_belch`, `brinebloat_belch_windup` | same files as `brinebloat_bite` | generic | same resolve as `brinebloat_bite` |
+| `toll_taker_coin`, `toll_taker_lamp`, `toll_taker_lamp_windup` | `toll_taker_line` outline; the coin uses `marked_hex_fill` | `sfx/enemies/toll_taker_coins` | same resolve as `toll_taker_line` |
+| `gloam_backswing` | same files as `gloam_clapper_swing` | `sfx/bosses/old_gloam_creak` | same resolve as the swing |
+| `gloam_hush`, `gloam_winded` | same files as `gloam_toll_ring`, including the safe centre | `sfx/bosses/old_gloam_creak` | same resolve as the ring |
+| `gloam_hush_peal` | same files as `gloam_toll_ring_peal` | `sfx/bosses/old_gloam_creak` | same resolve as the peal |
+| `gloam_backwash` | `gloam_undertoll` outline, `marked_hex_fill` | `sfx/bosses/old_gloam_creak` | same resolve as the ring |
 
 | Phase id (`PHASE_CHANGED` key) | Sprite | Effect and sound | Music |
 |---|---|---|---|

@@ -44,8 +44,25 @@ func apply_phase(phase: GloamPhase) -> void:
 		_strike(phase.swing_index, ratio)
 
 
-func _strike(swing_index: int, ratio: float) -> void:
-	strike_name = GloamClapper.strike_anim(swing_index, GloamClapper.MAX_ANGLE, ratio)
+func _ball_local() -> Vector2:
+	if _sprite != null and _sprite.texture != null:
+		return Vector2(0.0, _sprite.texture.get_height())
+	return Vector2(0.0, GloamClapper.ROD_LENGTH + 8.0)
+
+
+## The side is the ball's screen x against the pivot at this tick.
+func _strike(_swing_index: int, _ratio: float) -> void:
+	var local: Vector2 = _ball_local()
+	var ball: Vector2
+	var pivot: Vector2
+	if is_inside_tree():
+		var canvas: Transform2D = get_global_transform_with_canvas()
+		ball = canvas * local
+		pivot = canvas * Vector2.ZERO
+	else:
+		ball = transform * local
+		pivot = position
+	strike_name = GloamClapper.strike_for_x(ball.x, pivot.x)
 	strike_left = GloamClapper.STRIKE_SECONDS
 	modulate = Color(1.45, 1.25, 0.75)
 	rim_hit.emit(strike_name)

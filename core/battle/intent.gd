@@ -11,6 +11,8 @@ var declared_tick: int = 0
 var declared_bell: int = 0
 ## Resolves on this Bell (Standard, Slow) or on the half-Bell after it (Snap).
 var due_bell: int = 0
+## When set, the intent resolves on this tick instead of the Bell. -1 keeps the Bell.
+var due_tick: int = -1
 var snap: bool = false
 ## AIMED: facing direction 0..5. MARKED: unused.
 var facing: int = 0
@@ -29,6 +31,13 @@ var bonus_vs_monsters: int = 0
 var reward_stars: int = 0
 ## Declared by the canal itself (Leviathan Surge): no owner unit.
 var canal: bool = false
+## Routine step that declared this intent. 0 when it is not part of a routine.
+var routine_id: StringName = &""
+## 1-based step index, and how many steps the routine has.
+var routine_step: int = 0
+var routine_steps: int = 0
+## Marked centre a leap lands on.
+var leap_hex: Vector2i = Vector2i.ZERO
 
 
 func dread() -> bool:

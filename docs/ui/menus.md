@@ -86,13 +86,13 @@ Opened before each fight, after rewards, and from the pause menu (read only duri
 - Hand size and keepsakes at the top.
 - Deck list grouped by category (Arts, Rites, Calls) with count, cooldown and a damage-per-second-of-cooldown figure.
 - Deck size against the limits (8 to 20).
-- Satchel group with its dice and face odds.
+- Satchel: each bag with its name, colour and pattern, dice and face odds, and the card cooldown slowdown from extra bags ([dice](../rules/dice.md#42-how-many-bags)).
 - Each card links to its Codex entry and related combos.
 
 ## Reward pick (after each fight)
 
 - Three card offers, each showing category, cooldown and the change it makes to the deck's average cooldown. A card that can start or finish a combo with an element a teammate brings gets a **Party combo** tag naming the combo and the teammate.
-- **Or** one of two dice rewards: a Satchel die, or a face etching that replaces one face of a Satchel die. Both show face odds before and after, side by side.
+- **Or** one of two dice rewards: a new bag of 1 to 3 dice generated on the value budget ([dice](../rules/dice.md#43-quality-against-quantity)), or a face etching that replaces one face of a die in a bag. Both show face odds before and after, side by side.
 - **Or** one of two relics, each with its flavour line and its rule; the hero's current relics (at most 3) show beside them.
 - **Skip** is always available.
 - In Night 1 the kinds open one fight at a time: cards after fight 1, dice from fight 2, relics from fight 3 ([the First Night](../campaign/first-night.md#36-rewards-between-fights)).

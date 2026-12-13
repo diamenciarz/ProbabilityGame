@@ -20,7 +20,7 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
 
 ## 2. Fairness and learning
 
-**Time.** With the 5 s Bell of the [timing model](../design/timing.md), a standard fight of 70 to 95 s at 4 players is 14 to 19 Bells, and a solo fight of 55 to 65 s is 11 to 13. A routine of 2 to 4 Standard steps lasts 10 to 20 s; with a Slow step, one Bell longer.
+**Time.** The Bell is `bell_seconds` on CoreRules, 4 s. A standard fight of 70 to 95 s at 4 players is 18 to 24 Bells, and a solo fight of 55 to 65 s is 14 to 16. A routine of 2 to 4 Standard steps lasts 8 to 16 s; a Slow step adds one Bell.
 
 **Lengths follow how long a monster lives.** A monster that dies before its routine ends teaches nothing, so routine length is set from the typical number of Bells a monster is on the board (estimated from the party's damage per Bell in core rules section 16.8 and each monster's HP; the simulation measures it, section 6):
 
@@ -135,6 +135,8 @@ Canal-born, canal-bound, 90 HP at 1 player (elite and boss scaling), move 1 alon
 - **Toll Ring:** marked ring of 6 within 4, placed to cover the most heroes, with a safe centre; 4 (5 in the Last Peal). **Hush:** the Toll Ring's centre hex alone, 6 (7 in the Last Peal).
 - **Undertoll:** Slow **Dread** marked 7-hex flower centred on a hero within 4, 9. **Backwash:** ring of 12 around the Undertoll's centre, 3, push 1 outward.
 - **Clapper Snap:** Snap, adjacent hex, 6.
+
+A **Gloam toll's big hit** warns for 70% of its normal telegraph and resolves on that tick. The big hits are the Muffled Toll's Hush, the Undertoll, the Last Peal's Hush, and both hits of the Knell that deal 5 (the Clapper Swing and the Toll Ring). Other steps keep a full warning. A phase break between Bells still adds a Bell before that percent is applied, so the warning is not pulled onto an earlier Bell.
 
 Each phase plays its routines in the order listed, starting with the first at the phase break (or at Bell 0), then repeating.
 

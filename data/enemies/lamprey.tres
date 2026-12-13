@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://core/data/guard_data.gd" id="3_gs"]
 [ext_resource type="Resource" path="res://data/guards/barnacle_3.tres" id="3_g"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_xtapd"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="5_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="6_step"]
 
 [sub_resource type="Resource" id="Resource_elotp"]
 script = ExtResource("1_w07nu")
@@ -11,6 +13,105 @@ id = &"lamprey_lunge"
 offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
 damage = 6
 push = 1
+
+[sub_resource type="Resource" id="Resource_thrash"]
+script = ExtResource("1_w07nu")
+id = &"lamprey_thrash"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+damage = 3
+
+[sub_resource type="Resource" id="Resource_wind"]
+script = ExtResource("1_w07nu")
+id = &"lamprey_leap_windup"
+offsets = Array[Vector2i]([])
+
+[sub_resource type="Resource" id="Resource_leap"]
+script = ExtResource("1_w07nu")
+id = &"lamprey_leap"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)])
+marked_range = 5
+damage = 5
+centre_on_hero = true
+leap = true
+
+[sub_resource type="Resource" id="Resource_lash"]
+script = ExtResource("1_w07nu")
+id = &"lamprey_lash"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+damage = 2
+pull = 2
+
+[sub_resource type="Resource" id="Resource_hurl"]
+script = ExtResource("1_w07nu")
+id = &"lamprey_hurl"
+damage = 3
+push = 3
+
+[sub_resource type="Resource" id="Step_lt1"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_elotp")
+
+[sub_resource type="Resource" id="Step_lt2"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_thrash")
+rooted = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_lp1"]
+script = ExtResource("6_step")
+kind = 2
+intent = SubResource("Resource_wind")
+replay_tell = true
+
+[sub_resource type="Resource" id="Step_lp2"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_leap")
+
+[sub_resource type="Resource" id="Step_lp3"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_elotp")
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_h1"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_lash")
+
+[sub_resource type="Resource" id="Step_h2"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_hurl")
+same_target = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Routine_thrash"]
+script = ExtResource("5_rt")
+id = &"lamprey_lunge_thrash"
+display_name = "Lunge and Thrash"
+tell_caption = "Rears up; jaws click"
+weight = 3
+steps = Array[ExtResource("6_step")]([SubResource("Step_lt1"), SubResource("Step_lt2")])
+
+[sub_resource type="Resource" id="Routine_leap"]
+script = ExtResource("5_rt")
+id = &"lamprey_leap"
+display_name = "Leap from the Lock"
+tell_caption = "Coils into an S; rattling hiss"
+weight = 2
+hero_within = 5
+no_hero_within = 2
+steps = Array[ExtResource("6_step")]([SubResource("Step_lp1"), SubResource("Step_lp2"), SubResource("Step_lp3")])
+
+[sub_resource type="Resource" id="Routine_hurl"]
+script = ExtResource("5_rt")
+id = &"lamprey_hurl"
+display_name = "Coil and Hurl"
+tell_caption = "Wraps its tail around itself; creak of wet rope"
+weight = 1
+hp_below_percent = 50
+hero_within = 3
+steps = Array[ExtResource("6_step")]([SubResource("Step_h1"), SubResource("Step_h2")])
 
 [resource]
 script = ExtResource("2_xtapd")
@@ -22,3 +123,4 @@ move = 2
 canal_born = true
 intent = SubResource("Resource_elotp")
 guards = Array[ExtResource("3_gs")]([ExtResource("3_g")])
+routines = Array[ExtResource("5_rt")]([SubResource("Routine_thrash"), SubResource("Routine_leap"), SubResource("Routine_hurl")])

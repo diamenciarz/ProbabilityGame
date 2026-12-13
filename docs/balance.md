@@ -67,7 +67,7 @@ Same columns, `old_gloam` encounter; 300 s cap.
 | underwriter | 38% | 40% | 85% | 85% | 93% | 132 | 28.8 | 0.51 | 0.81 (1.65, -51%) |
 
 
-**Boss tuning.** Old Gloam stays at 90 HP (solo base). Its difficulty comes from a telegraph 30% shorter than normal on each Gloam toll's big hit, and from adds that attack instead of only blocking. Win-rate targets: solo about 85%, 4 players about 80%, 6 players about 75%.
+**Boss tuning.** Old Gloam stays at 90 HP (solo base). Each Gloam toll's big hit warns for 70% of its normal telegraph (`gloam_toll_warning_percent`) and resolves on that tick. Adds attack. Win-rate targets: solo about 85%, 4 players about 80%, 6 players about 75%.
 
 **Current on main 3c87e2a** (200 fights each, 90 HP):
 

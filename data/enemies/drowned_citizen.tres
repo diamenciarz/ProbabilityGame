@@ -4,12 +4,72 @@
 [ext_resource type="Script" path="res://core/data/guard_data.gd" id="3_gs"]
 [ext_resource type="Resource" path="res://data/guards/riposte_unreached.tres" id="3_g"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_ijcq6"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="5_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="6_step"]
 
 [sub_resource type="Resource" id="Resource_n0r6i"]
 script = ExtResource("1_u1vem")
 id = &"citizen_swing"
 offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0)])
 damage = 6
+
+[sub_resource type="Resource" id="Resource_back"]
+script = ExtResource("1_u1vem")
+id = &"citizen_backhand"
+offsets = Array[Vector2i]([Vector2i(-1, 0), Vector2i(-2, 0)])
+damage = 4
+
+[sub_resource type="Resource" id="Resource_clutch"]
+script = ExtResource("1_u1vem")
+id = &"citizen_clutch"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+damage = 1
+pull = 2
+
+[sub_resource type="Resource" id="Resource_embrace"]
+script = ExtResource("1_u1vem")
+id = &"citizen_embrace"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, 1)])
+damage = 7
+
+[sub_resource type="Resource" id="Step_oh1"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_n0r6i")
+
+[sub_resource type="Resource" id="Step_oh2"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_back")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_em1"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_clutch")
+
+[sub_resource type="Resource" id="Step_em2"]
+script = ExtResource("6_step")
+intent = SubResource("Resource_embrace")
+same_target = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Routine_habits"]
+script = ExtResource("5_rt")
+id = &"citizen_old_habits"
+display_name = "Old Habits"
+tell_caption = "Squares its shoulders; a cough of canal water"
+weight = 3
+steps = Array[ExtResource("6_step")]([SubResource("Step_oh1"), SubResource("Step_oh2")])
+
+[sub_resource type="Resource" id="Routine_embrace"]
+script = ExtResource("5_rt")
+id = &"citizen_last_embrace"
+display_name = "Last Embrace"
+tell_caption = "Arms spread wide; a wet sob"
+weight = 2
+hp_below_percent = 50
+hero_within = 3
+steps = Array[ExtResource("6_step")]([SubResource("Step_em1"), SubResource("Step_em2")])
 
 [resource]
 script = ExtResource("2_ijcq6")
@@ -19,3 +79,4 @@ max_hp = 9
 threat = 2
 intent = SubResource("Resource_n0r6i")
 guards = Array[ExtResource("3_gs")]([ExtResource("3_g")])
+routines = Array[ExtResource("5_rt")]([SubResource("Routine_habits"), SubResource("Routine_embrace")])

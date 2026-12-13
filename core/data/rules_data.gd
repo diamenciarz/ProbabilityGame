@@ -110,6 +110,11 @@ extends Resource
 @export var workshop_after_fights: PackedInt32Array = PackedInt32Array([2, 4])
 ## In endless mode a Workshop opens every this many waves.
 @export var workshop_every_waves: int = 3
+## After each won fight every hero heals this percent of max HP, rounded up.
+## A Ghost returns at that same share.
+@export var fight_heal_percent: int = 30
+## Patch Up, taken instead of a reward card, heals this percent of max HP, rounded up.
+@export var patch_up_heal_percent: int = 40
 @export var upgrade_damage: int = 1
 @export var upgrade_cooldown_seconds: float = 0.5
 @export var upgrade_bells: int = 1

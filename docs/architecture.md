@@ -102,7 +102,7 @@ Monster behaviour (core rules 6.6 and 16.6) is in `BattleIntents`. A monster wit
 
 ### Between fights
 
-`core/progression/run_deck.gd` (`RunDeck`) is a hero's deck during a night: keepsakes, the class deck and the Satchel. It adds drafted cards, swaps Satchel dice, removes and upgrades cards at Workshops, builds seeded draft offers, and validates the deck against the limits in `RulesData`. `to_class()` gives the `ClassData` for the next fight. A face etching replaces one face of a Satchel die on that copy.
+`core/progression/run_deck.gd` (`RunDeck`) is a hero's deck during a night: keepsakes, the class deck and the Satchel. It adds drafted cards, swaps Satchel dice, removes and upgrades cards at Workshops, builds seeded draft offers, and validates the deck against the limits in `RulesData`. `to_class()` gives the `ClassData` for the next fight. `core/progression/run_hp.gd` (`RunHp`) sits beside it and keeps each hero's HP between the night's fights: a won fight records end HP and heals `fight_heal_percent`, Patch Up heals `patch_up_heal_percent`, and `reset()` restores full HP. `HeroSetup.start_hp` (-1 for full HP) feeds it into the next fight, and `tools/sim_runner.gd --night` carries it across the sim's fights. A face etching replaces one face of a Satchel die on that copy.
 
 ## Campaign nights
 

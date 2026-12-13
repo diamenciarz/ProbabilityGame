@@ -99,7 +99,7 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 		h.cooldown_percent = h.cooldown_percent * m.cooldown_percent / 100
 		h.blanks_are_cracks = h.blanks_are_cracks or m.blanks_are_cracks
 	u.max_hp = maxi(1, roundi(float(c.max_hp * hp_percent) / 100.0))
-	u.hp = u.max_hp
+	u.hp = u.max_hp if hs.start_hp < 0 else clampi(hs.start_hp, 1, u.max_hp)
 	u.push_immune = c.push_immune
 	u.canal_walker = c.canal_walker
 	h.tray_size = c.tray_size if c.tray_size > 0 else battle.rules.tray_size

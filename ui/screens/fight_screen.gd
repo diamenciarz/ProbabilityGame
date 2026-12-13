@@ -80,7 +80,7 @@ func build() -> void:
 		encounter = run.current_encounter()
 		rules = run.adjusted_rules(load(FightSession.RULES_PATH) as RulesData)
 		relics = run.relics
-	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, relics)
+	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, relics, app.session.run_hp.start_hp(0))
 	FightPalette.apply_settings(app.settings)
 	if app.settings != null:
 		show_drawbacks = app.settings.get_bool("gameplay", "drawback_previews")

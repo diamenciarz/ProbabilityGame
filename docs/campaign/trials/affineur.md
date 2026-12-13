@@ -16,13 +16,13 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 1: The Cellar (dice group)
 
 - **Board:** lane. The hero starts in the pocket; the lane mouth is the hex east of the hero.
-- **Hand and dice:** keepsake Roll Out a Wheel; no drawn cards. Tray empty. The first Cellar roll, at 1 s, is loaded: Cheese, Pips 2, Brine.
+- **Hand and dice:** keepsake Roll Out a Wheel; no drawn cards. Tray empty. The first Cellar roll, at 1 s, is loaded: `force x2`, `force x1`, Ward.
 - **Enemies:** Bell 0: 3 Spawnlings at the far end of the lane, walking west 2 hexes a Bell. Bell 5: a Drowned Citizen.
-- **Opening card:** *The Cellar.* "Your Cellar rolls three dice every 5 seconds by itself. A Cheese face makes a wheel 12 HP, not 8." Prompt: "Roll a Cheese wheel into the lane."
+- **Opening card:** *The Cellar.* "Your Cellar rolls three dice every 5 seconds by itself. A face with two Force makes a wheel 12 HP, not 8." Prompt: "Roll a big wheel into the lane."
 - **Mid card** (first wheel lands): *Landing.* "A wheel lands for 2 on every monster beside it. Roll it out where they will stand."
-- **Success:** a Cheese wheel lands on 2 monsters and is still standing at Bell 7.
+- **Success:** a 12 HP wheel lands on 2 monsters and is still standing at Bell 7.
 - **Failure:** Downed, or Bell 16.
-- **Now or wait:** rolled at 1 s, the wheel lands on nothing. The Spawnlings reach the mouth at Bell 1; the Cheese lasts until 9 s.
+- **Now or wait:** rolled at 1 s, the wheel lands on nothing. The Spawnlings reach the mouth at Bell 1; the `force x2` face lasts until 9 s.
 
 ## Beat 2: Bowl (signature card)
 
@@ -49,9 +49,9 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 4: Long Lane, Big Number (combo: dice modify cards)
 
 - **Board:** lane. The hero starts in the pocket with a wheel in the lane mouth.
-- **Hand and dice:** keepsake Roll Out a Wheel; deck Bowl ×6. The first Cellar roll is loaded: Pips 4, Cheese, Ward.
+- **Hand and dice:** keepsake Roll Out a Wheel; deck Bowl ×6. The first Cellar roll is loaded: `force x2`, `force x1`, Ward.
 - **Enemies:** Bell 0: a Lamprey at the far end of the lane, 8 hexes from the hero (Barnacle 3, 14 HP), coming west 2 hexes a Bell. Bell 6: 2 Spawnlings and a Toll-Taker.
-- **Opening card:** *Pips and distance.* "Pips add to Bowl: 4, plus the hexes, plus the face. Enough breaks a shell and the Lamprey." Prompt: "Long lane plus a 4: one Bowl."
+- **Opening card:** *Force and distance.* "Force adds to Bowl: 4, plus the hexes, plus 2 per Force. Enough breaks a shell and the Lamprey." Prompt: "Long lane plus two Force: one Bowl."
 - **Mid card** (first aim at the Lamprey): *The number.* "The preview shows 4 + 6 + 4 = 14. That is the Lamprey's whole life."
 - **Success:** one Bowl kills the Lamprey, then every monster is down.
 - **Failure:** Downed, or Bell 22.
@@ -62,7 +62,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Board:** the stacked lane, with the hero's wheel standing in the Spawnling's hex. Twice: Bell 0 and Bell 5.
 - **Hand and dice:** keepsake Roll Out a Wheel; deck Bowl ×6. The Cellar rolls fair.
 - **Opening card:** *Answer.* "Hit inside a live telegraph for +1. Stop an attack on you, and the slot comes back twice as fast." Prompt: "Wait for the thrust, then Bowl up it."
-- **Mid card** (first +1 pop): *Inside the line.* "Your wheel sat inside the thrust: +1. 4 + 2 + 1 + Pips kills the Toll-Taker."
+- **Mid card** (first +1 pop): *Inside the line.* "Your wheel sat inside the thrust: +1. 4 + 2 + 1 + 2 per Force kills the Toll-Taker."
 - **Success:** 2 Answers and 2 +1 pops.
 - **Failure:** Downed, or Bell 18.
 - **Now or wait:** a Bowl before Bell 1 has no telegraph to earn the +1, and 6 damage leaves the Toll-Taker standing.

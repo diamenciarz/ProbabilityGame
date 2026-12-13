@@ -21,7 +21,7 @@ Each die is a `DieView` (`ui/fight/die_view.gd`), drawn flat. Its category comes
 | 10 | `d10` |
 | 12 | `d12` |
 
-Face art is `res://assets/ui/hud/dice/<category>/<face>.svg`. `<face>` is the sim label: `1` through `6`, `essence`, `motion`, `ward`, `star`, `blank` or `crack`. An Essence label `essence:<element>` uses the file `essence.svg` and the element's colour. `AssetLookup.dice_face` loads it. A missing file is a drawn shape (circle, triangle, square, diamond, kite or pentagon) with the value written on it once the die has landed.
+Face art is `res://assets/ui/hud/dice/<category>/<face>.svg`. `<face>` is the face's symbols joined by `+`, each as `<id>_<count>` (`force_2`, `motion_1`, `force_1+hook_1`; art guide section 21). Faces carry no element. `AssetLookup.dice_face` loads it. A missing file is a drawn shape (circle, triangle, square, diamond, kite or pentagon) with the face's symbols written on it once the die has landed.
 
 ## Rolling
 

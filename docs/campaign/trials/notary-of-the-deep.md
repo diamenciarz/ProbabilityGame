@@ -16,13 +16,13 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 1: The Seal (dice group)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Quill Flick ×6. Tray empty. The first Seal roll, at 1 s, is loaded: Ink, Ink, Brine.
+- **Hand and dice:** deck Quill Flick ×6. Tray empty. The first Seal roll, at 1 s, is loaded: `force x2`, `force x1`, Motion.
 - **Enemies:** Bell 0: a Toll-Taker 4 hexes east, with a Spawnling 2 hexes south-east of it. Bell 1: the Toll-Taker declares Thrust over the hero. Bell 5: a second Toll-Taker, west.
-- **Opening card:** *The Seal.* "Your Seal rolls two Ink dice and a Brine die every 5 seconds by itself. Ink turns an attack 60°." Prompt: "Flick Ink after it aims."
+- **Opening card:** *The Seal.* "Your Seal rolls two Moon dice and a Brass die every 5 seconds by itself. Quill Flick is Ink, and Ink turns an attack 60°." Prompt: "Flick after it aims."
 - **Mid card** (an Ink Flick on a monster with no live attack, or Bell 1): *Too early.* "Blotted turns a live attack and is spent. With nothing aimed, the Ink is wasted."
 - **Success:** 2 thrusts turned off the hero by Ink Flicks, then every monster is down.
 - **Failure:** Downed, or Bell 16.
-- **Now or wait:** at 1 s nothing is aimed. The Ink faces last until 9 s; the thrust is declared at 4 s.
+- **Now or wait:** at 1 s nothing is aimed. The faces last until 9 s; the thrust is declared at 4 s.
 
 ## Beat 2: Amend the Clause (signature card)
 
@@ -49,10 +49,10 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 4: Shadowplay (combo: dice modify cards)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** keepsake Amend the Clause; deck Quill Flick ×6. The first Seal roll is loaded: Ink, Ink, Brine.
+- **Hand and dice:** keepsake Amend the Clause; deck Quill Flick ×6. The first Seal roll is loaded: `force x2`, `force x1`, Ward.
 - **Enemies:** Bell 0: a Toll-Taker 3 hexes north, with 3 Spawnlings scattered around the yard. Bell 6: a Drowned Citizen and a Toll-Taker.
-- **Opening card:** *Shadowplay.* "Amend with Ink Exposes the monster. Ink on an Exposed monster lets you aim its attack any way." Prompt: "Amend with Ink, then Flick Ink."
-- **Mid card** (first Exposed): *Primed.* "The hint icon under Exposed shows Ink. Your second Ink face is the detonator."
+- **Opening card:** *Shadowplay.* "Amend with two Force turns an attack up to 120° and Exposes the monster. Ink on an Exposed monster lets you aim its attack any way." Prompt: "Amend with two Force, then Flick."
+- **Mid card** (first Exposed): *Primed.* "The hint icon under Exposed shows Ink, and your Quill Flick glows: it is the detonator."
 - **Success:** one Shadowplay aims an attack that hits 2 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 22.
 - **Now or wait:** a Flick before the Amend just Blots; wrong order, nothing fires. Hold the Flick for the Exposed icon.

@@ -225,15 +225,15 @@ Kits are in the [class overview](../classes/overview.md). Only the Stoker and th
 
 | Class | Basics card | 2 | 3 | 4 | Proving Silver goal |
 |---|---|---|---|---|---|
-| Kitchen Witch | Ladle Lob (Milk Lulls as the Answer) | **Butter Glide**: the Move and its cost, allies glide, monsters skid, aimed attacks turn with the skid | **On the Hob**: Simmer (keepsake), Larder (8 faces), Spoil timed on a stale face | **Two Ingredients, One Ladle**: Cheese then Milk is Slumber, Ferment then Milk is Souring, wrong order fizzles | Three-Course Supper hits 3+ monsters |
+| Kitchen Witch | Ladle Lob (Milk Lulls as the Answer) | **Butter Glide**: the Move and its cost, allies glide, monsters skid, aimed attacks turn with the skid | **On the Hob**: Simmer (keepsake), Larder (8 faces), Spoil timed on a stale face | **Two Ingredients, One Ladle**: a Cheese Lob then a Milk Lob is Slumber, a Milk Lob on a Brinebloat's Proving is Souring, wrong order fizzles | Three-Course Supper hits 3+ monsters |
 | Lamplighter | Arc the Wick (one lamp already lit) | **Light a Lamp**: the keepsake, the lamp network, 1 damage to each adjacent monster when placed, Exposed at each Bell | **Wick Jump**: the Move, paid in lamp HP; the flash line hits allies too | **Pilot Flame**: wider lamps, Pressure each Bell, Recoil timed under Ward | one Arc the Wick hits 3+ monsters |
-| Lockkeeper | Open the Sluice | **Waterborn**: standing in the canal, and pushes that drown small monsters | **Lock Swim**: the Move, Jam 2, free with Brine, 1 HP on every second swim that ends in the canal | **High Water and the Lock Gate**: flood the street, Exhaust, gate Bumps and Corroded | 3 monsters drowned |
+| Lockkeeper | Open the Sluice | **Waterborn**: standing in the canal, and pushes that drown small monsters | **Lock Swim**: the Move, Jam 2, none with a Ward face, 1 HP on every second swim that ends in the canal | **High Water and the Lock Gate**: flood the street, Exhaust, gate Bumps and Corroded | 3 monsters drowned |
 | Notary of the Deep | Quill Flick | **Fine Print and Amend the Clause**: see next Bell's intents; the keepsake rotates one onto a monster; Enrage | **Substitution**: the Move, swapping into or out of a telegraph | **Countersigned**: swap order numbers so the first attack clears the second; Binding Contract with Jam 3 timed | 2 Turnabouts |
 | Bellringer | Toll (Knell 1, fades 1 Bell after the last Toll; Milk Lulls as an Answer) | **Resonance**: the Satchel's cooldown shrinks at each Bell | **Carry on the Peal**: the Move, cheap in the 1 s after a Bell | **Change-Ringing and Early Bell**: faster cooldowns for friends, Exhaust; Early Bell is a Loud Bell (growing statuses, Knell included, grow twice), Jam 2 | a Loud Bell doubles Knell |
 | Stoker | Shovel (keepsake; Enrage on a kill) | **Boiler**: lost HP fills it, Ward does not; Cracks add 2 instead of Backlash; Banked Coals to take the hit on purpose | **Steam Dash**: the Move, paid in Boiler or HP, hits allies on its line | **Blow the Valve**: vent a full Boiler into a crowd before it Overheats | Blow the Valve hits 3+ monsters |
 | Affineur | Bowl (one wheel already placed) | **Roll Out a Wheel and Heavy**: the keepsake as cover; stand unmoved in a Lamprey's line | **Ride the Wheel**: the Move, paid in wheel HP | **Aged Rind**: Rind on a friend with Exhaust; a long Bowl for Curdled | a Bowl of 5+ hexes |
 | Scrap Shepherd | Whistle (keepsake; two lambs already wound) | **Flock**: Wind a Lamb (also a keepsake), lambs nibble, a fallen lamb drops a Motion face | **Shepherd's Crook**: the Move, swapping with a lamb inside a telegraph | **Flocking**: packed lambs nibble for 3 and take no Bumps; Jam 1 | one Whistle Bumps 3+ monsters |
-| Underwriter | Jab (Adjust the Odds Gifts a face to the cadet) | **Bad Debt**: Cracks stay in the Tray, +1 s cooldown, no HP Backlash; each Crack still in the Tray costs 1 HP at every Bell | **Hedged Leap**: the Move's coin toss, or a Star to skip it | **Adjust the Odds, Policy and Double or Nothing**: Flip a Crack into a Star for 3 damage and 1 Backlash; insure a friend for Stars, Exhaust; read the Tray before you toss | Double or Nothing wins with 4+ Pips gained |
+| Underwriter | Jab (Adjust the Odds Gifts a face to the cadet) | **Bad Debt**: Cracks stay in the Tray, +1 s cooldown, no HP Backlash; each Crack still in the Tray costs 1 HP at every Bell | **Hedged Leap**: the Move's coin toss, or a Star to skip it | **Adjust the Odds, Policy and Double or Nothing**: Flip a Crack into a Star for 3 damage and 1 Backlash; insure a friend for Stars, Exhaust; read the Tray before you toss | Double or Nothing wins with 2+ Force gained |
 | The Half-Drowned | Grasp of the Deep | **Corruption**: Cracks feed it and stay in the Tray, +1 damage per 2; at 4 or more, 1 HP per Bell. **Let It In** applies Proving and does not heal | **Drag Under**: the Move, surfacing by the canal or a Proving monster | **Spore Bloom**: monsters gain Proving and Bloom, then burst at the next Bell; keep Corruption under 10 so the deep never takes hold | Spore Bloom bursts 3+ monsters |
 
 Each class scenario has 3 explain pauses (2 for the Stoker's and the Affineur's Move scenarios, whose Moves need one sentence less), so every trial has 14 or 15.
@@ -247,20 +247,20 @@ Each class scenario has 3 explain pauses (2 for the Stoker's and the Affineur's 
 | B | **Mise en Place** | Basics (section 4.2) with the Pantry, Ladle Lob and Milk's Lull | `trial_drill_yard` | Ladle Lob ×4, then Jab ×6 | all monsters down | 2 Answers | 3 Answers and the cadet untouched |
 | 2 | **Butter Glide** | the Move, its cost, gliding and skids | `trial_scullery_lane` (a 1-hex lane by a canal) | Ladle Lob ×6, Jab ×4 | a Lamprey and 2 Toll-Takers down | 1 skid collision | 2 skid collisions and no Jam paid |
 | 3 | **On the Hob** | Simmer (keepsake), Larder (8 faces) and Spoil | `trial_kitchen_yard` (small, no canal) | keepsake Simmer; Ladle Lob ×6, Jab ×4 | survive 6 Bells, then all monsters down | stand by the cauldron for 3 Bell heals | Spoil costs nothing (every spoiled face was about to spoil anyway) |
-| 4 | **Two Ingredients, One Ladle** | the in-card combo: Cheese then Milk is Slumber; Ferment then Milk is Souring; wrong order fizzles | `trial_scullery_lane` | Ladle Lob ×8, Jab ×2 | 2 Toll-Takers and 2 Brinebloats down | 1 Slumber | 2 Slumbers and no fizzle |
+| 4 | **Two Ingredients, One Ladle** | the combo: a Cheese Lob then a Milk Lob is Slumber; a Milk Lob on a Brinebloat's Proving is Souring; wrong order fizzles | `trial_scullery_lane` | Ladle Lob ×8, Jab ×2 | 2 Toll-Takers and 2 Brinebloats down | 1 Slumber | 2 Slumbers and no fizzle |
 | P | **Three-Course Supper** (Proving) | everything at real speed | `tallow_quay` | real starter deck | the encounter cleared | Three-Course Supper hits 3+ monsters | Silver, plus 1 Slumber, no Jam paid, and 50%+ HP left |
 
-**Mise en Place.** The Basics pauses of section 4.2, with the Kitchen Witch's words: the Dice pause highlights the Pantry ("Your Pantry rolls three Moon dice by itself: Milk, Cheese and Ferment ingredients."), its loaded roll shows Milk, Cheese and Pips 4, and the Answer pause asks for a Lob with Milk on it, which Lulls the Citizen.
+**Mise en Place.** The Basics pauses of section 4.2, with the Kitchen Witch's words: the Dice pause highlights the Pantry ("Your Pantry rolls three Moon dice by itself: Force, Motion and Ward ingredients."), its loaded roll shows Motion, Ward and `force x2`, and the Answer pause asks for a Lob with Milk chosen, which Lulls the Citizen.
 
-**Butter Glide.** Start: two Milk faces in the Tray. Bell 0: a Lamprey in the canal facing the lane. Bell 3: two Toll-Takers at the far end of the lane, which is the only way to the hero.
+**Butter Glide.** Start: two Ward faces in the Tray. Bell 0: a Lamprey in the canal facing the lane. Bell 3: two Toll-Takers at the far end of the lane, which is the only way to the hero.
 
 | Trigger | Highlight | Title | Rule | Try it |
 |---|---|---|---|---|
-| Lamprey declares a line over the hero | the Move button and its cost icon | Butter Glide | Lay 3 hexes of butter and glide along it; it costs a Milk or Cheese face. | Glide out of the line. |
+| Lamprey declares a line over the hero | the Move button and its cost icon | Butter Glide | Lay 3 hexes of butter and glide along it; it costs a Ward face. | Glide out of the line. |
 | first glide ends | the butter trail | Butter | Friends glide on butter; monsters skid until they hit something, for 2 each. | none |
 | Toll-Takers enter the lane | the lane hex and the Toll-Taker's line | Skid | A skidding monster's attack turns with it, onto whatever it faces. | Butter the lane. |
 
-**On the Hob.** Start: Simmer in its keepsake slot, ready; a Cheese face and a Ferment face in the Tray. Spawnlings surface two at a time on Bells 1, 3 and 5; one Brinebloat surfaces on Bell 4.
+**On the Hob.** Start: Simmer in its keepsake slot, ready; a Ward face and a `force x1` face in the Tray. Spawnlings surface two at a time on Bells 1, 3 and 5; one Brinebloat surfaces on Bell 4.
 
 | Trigger | Highlight | Title | Rule | Try it |
 |---|---|---|---|---|
@@ -268,12 +268,12 @@ Each class scenario has 3 explain pauses (2 for the Stoker's and the Affineur's 
 | first Simmer play | the Spoil icon and the oldest Tray face | Spoil | Simmer spoils your oldest face; play it when that face was going stale anyway. | none |
 | Tray reaches 7 faces | the Tray's 8 slots | Larder | Your Tray holds 8 faces, not 6, so you can save ingredients for a meal. | none |
 
-**Two Ingredients, One Ladle.** Start: Tray loaded with Cheese, Milk, Ferment, Milk. Bell 0: a Toll-Taker declares a line over the hero. Bells 2 and 4: a Brinebloat surfaces beside the remaining monsters. Bell 5: a second Toll-Taker.
+**Two Ingredients, One Ladle.** Start: Ladle Lob in two hand slots; Tray loaded with Motion, Motion, `force x2`, Ward. Bell 0: a Toll-Taker declares a line over the hero. Bells 2 and 4: a Brinebloat surfaces beside the remaining monsters. Bell 5: a second Toll-Taker.
 
 | Trigger | Highlight | Title | Rule | Try it |
 |---|---|---|---|---|
-| start | Ladle Lob's two sockets and the Toll-Taker | Two ingredients | Cheese first, then Milk, in one Lob: Slumber, and its next attack is cancelled. | Lob Cheese, then Milk. |
-| a Brinebloat has Proving | the Bloat's Proving pip and its detonator hint icons | Souring | Ferment, then Milk, sours the milk: Curdled for 2 Bells and more Proving. | none |
+| start | Ladle Lob's element choice and the Toll-Taker | Two ingredients | A Cheese Lob, then a Milk Lob on the same monster: Slumber, and its next attack is cancelled. | Lob Cheese, then Milk. |
+| a Brinebloat has Proving | the Bloat's Proving pip and its detonator hint icons | Souring | A Milk Lob on Proving sours the milk: Curdled for 2 Bells and more Proving. | none |
 | first fizzle, or the first Slumber if none | the grey puff, or the cancelled intent | Order | Primer first, detonator second; the other way round, nothing fires. | none |
 
 **Three-Course Supper (Proving).** The Kitchen Witch's real starter deck, fair dice, no pauses, the `tallow_quay` arena. Encounter, 13 threat: 4 Spawnlings, 2 Brinebloats, 2 Toll-Takers and 1 Lamprey, a third at Bell 0 and the rest surfacing over Bells 1 to 8. Before it starts, one plain panel (not a pause) shows the Three-Course Supper card with the line "Pays in full with all three ingredients. Hold them in your Larder across two rolls." This is the only card the trial introduces without a pause; the panel waits for Continue.

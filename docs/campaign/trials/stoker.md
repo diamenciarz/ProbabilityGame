@@ -16,11 +16,11 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 1: The Firebox (dice group)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** keepsake Shovel. Tray empty. The first Firebox roll, at 1 s, is loaded: Pips 4, Pips 6, Ward.
+- **Hand and dice:** keepsake Shovel. Tray empty. The first Firebox roll, at 1 s, is loaded: `force x2`, `force x3`, Ward.
 - **Enemies:** Bell 0: 2 Brinebloats (Proving 2) and a Spawnling, 2 hexes out. Bell 4: 2 Spawnlings.
-- **Opening card:** *The Firebox.* "Your Firebox rolls two big Witchbone dice every 5 seconds by itself: Pips 2 to 6, Steam, Stars." Prompt: "Shovel with Pips: big faces kill."
+- **Opening card:** *The Firebox.* "Your Firebox rolls two big Witchbone dice every 5 seconds by itself: one to three Force, Motion, Ward, Stars." Prompt: "Shovel with Force: big faces kill."
 - **Mid card** (first face with 2 s left, or Bell 2): *Pick the face.* "Shovel comes back in 5 s. The face it skips now spoils before the next one."
-- **Success:** 3 kills by Shovels carrying Pips.
+- **Success:** 3 kills by Shovels carrying Force.
 - **Failure:** Downed, or Bell 16.
 - **Now or wait:** a Bloat killed with the 6 bursts on you for its Proving; the 4 kills it too and the 6 is wasted on it. Pick the target that needs the face.
 
@@ -29,7 +29,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Board:** yard. The hero starts in the centre.
 - **Hand and dice:** keepsake Shovel. The Firebox rolls fair.
 - **Enemies:** Bell 0: a Drowned Citizen (9 HP) and 2 Spawnlings, adjacent or one step away. Bell 5: a Drowned Citizen and a Spawnling.
-- **Opening card:** *Shovel.* "2 damage and push 1 to the hex in front of you. A Pips face adds its number." Prompt: "Shovel the ones it will kill."
+- **Opening card:** *Shovel.* "2 damage and push 1 to the hex in front of you. Each Force on the face adds 2." Prompt: "Shovel the ones it will kill."
 - **Mid card** (first aim at a monster that would survive): *Enrage.* "If it survives to the Bell, its next attack hits +3. A kill costs nothing."
 - **Success:** 3 Shovel kills, and no Enraged attack lands on the hero.
 - **Failure:** Downed, or Bell 18.
@@ -49,13 +49,13 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 4: Blow the Valve (combo: dice modify cards)
 
 - **Board:** yard. The hero starts 2 hexes from the north wall with Boiler 6.
-- **Hand and dice:** keepsakes Shovel and Blow the Valve. The first Firebox roll is loaded: Steam, Steam, Motion.
+- **Hand and dice:** keepsakes Shovel and Blow the Valve. The first Firebox roll is loaded: `force x3`, `force x2`, Motion.
 - **Enemies:** Bell 0: 3 Drowned Citizens 3 hexes north-west, north-east and south; at Bell 1 they step next to the hero, two of them into the hexes against the wall, so pushes Bump them there instead of moving them. Bell 7: 2 Spawnlings and a Drowned Citizen.
-- **Opening card:** *Steam Valve.* "Feed Steam to the Valve: everything beside you takes your Boiler and 2 Pressure. At 4 Pressure, they Vent." Prompt: "Valve with Steam, then Shovel Steam."
-- **Mid card** (first Vent): *Vent.* "A Vent deals 4 and shoves its neighbours. Shovel's Steam added the last 2 Pressure."
-- **Success:** a Steam Valve that hits 3 monsters, then a Vent, then every monster is down.
+- **Opening card:** *Blow the Valve.* "With Boiler 4 or more, the Valve hits everything beside you for your Boiler and 2 Pressure. Shovel the survivors with your big faces." Prompt: "Valve when they close in, then Shovel with three Force."
+- **Mid card** (first Valve): *Finish.* "The Valve left them hurt and steaming. Shovel's Force decides which one falls: pick the one aiming at you."
+- **Success:** a Valve that hits 3 monsters, then a Shovel with `force x3` that kills one of them, then every monster is down.
 - **Failure:** Downed, or Bell 22.
-- **Now or wait:** a Valve at 1 s hits nobody. After Bell 1 it hits three for 6, and the Steam faces last until 9 s. Pressure drops 1 at each Bell, so the Shovel follows before the next one.
+- **Now or wait:** a Valve at 1 s hits nobody. After Bell 1 it hits three for 6. The `force x3` face lasts until 9 s, so the Shovel follows the Valve before it spoils.
 
 ## Beat 5: Stoke the Line (Answer)
 
@@ -63,7 +63,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 - **Hand and dice:** keepsakes Shovel and Blow the Valve. The Firebox rolls fair.
 - **Opening card:** *Answer.* "Hit inside a live telegraph for +1. Stop an attack on you, and the slot comes back twice as fast." Prompt: "Wait for the thrust, then Shovel."
 - **Mid card** (first +1 pop): *Half time.* "That Shovel comes back in 2.5 s, in time for the Second Notice."
-- **Success:** 2 Answers and 2 +1 pops. The Spawnling beside you stands inside the thrust: 2 + 1 kills it with any Pips 2.
+- **Success:** 2 Answers and 2 +1 pops. The Spawnling beside you stands inside the thrust: 2 + 1 + 2 kills it with any Force face.
 - **Failure:** Downed, or Bell 18.
 - **Now or wait:** a Shovel before Bell 1 gets neither the +1 nor the half-time return.
 

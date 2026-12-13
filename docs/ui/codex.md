@@ -32,7 +32,7 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 - Cards and Satchel dice become Known when Renown unlocks them.
 - Enemies, telegraphs and combos become Seen the first time they appear and Known after the player has fought or triggered them 3 times.
 - Lore entries unlock from campaign nights, Long Night wave milestones and enemy kills.
-- New entries carry a small **New** badge until opened. A counter on each category shows Known out of total (for example 9 / 13 combos).
+- New entries carry a small **New** badge until opened. A counter on each category shows Known out of total (for example 5 / 8 combos).
 
 ## Layout
 
@@ -43,7 +43,7 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 
 ### Search and filters
 
-- **Search** matches names, rules text and keywords (for example "push", "Lulled", "Pips 4+"). Results come from every category and show their category icon.
+- **Search** matches names, rules text and keywords (for example "push", "Lulled", "[F] 2+", "Hook"). Results come from every category and show their category icon.
 - **Filters** depend on the category:
   - Cards: class, category (Arts, Rites, Calls), element, socket type, drawback, keepsake, Known only.
   - Dice: die type, face type, group.
@@ -62,7 +62,7 @@ Portrait, role, elements, HP, hand size, keepsakes, dice groups with their face 
 
 The card at full size, its category, cooldown, range and sockets, with each socket's effect spelled out. Below:
 
-- **Related combos:** every combo that the card can start or finish, worked out from the elements it can apply. A card with a plain [E] socket lists all combos for its class's elements.
+- **Related combos:** every combo that the card can start or finish, worked out from the elements printed on it.
 - **Answers:** whether it can kill, cancel, delay, rotate or move an intent (section 5.3 of the [core rules](../rules/core-rules.md#53-answers)), so the player can see which cards refund half a cooldown.
 - **Volley:** whether it is an Art or Call that can join a Volley.
 - **Drawback:** its keyword with the rule, and when it costs nothing (core rules section 5.8).
@@ -70,12 +70,12 @@ The card at full size, its category, cooldown, range and sockets, with each sock
 
 ### Dice
 
-The die's faces as icons, average pips and the odds of Essence, Star and Crack. Groups that use it with their cooldowns. **Related combos:** combos reachable from its Essence faces. Notes on Doubles and Jackpot chances for groups with two or more dice.
+The die's faces as icons, average Force per roll and the odds of Motion, Ward, Star, Crack and its rare symbol. Groups that use it with their cooldowns. Notes on Doubles and Jackpot chances for groups with two or more dice.
 
 ### Elements and combos
 
 - One page per element: icon, colour and pattern, its status and duration, and the classes that use it.
-- A **combo grid** (primer statuses by detonator elements, as in [elements](../rules/elements.md#combo-grid)) with the 13 combos. Known combos show their name and icon; Locked ones show a silhouette. Selecting a cell opens the combo.
+- A **combo grid** (primer statuses by detonator elements, as in [elements](../rules/elements.md#combo-grid)) with the 8 combos. Known combos show their name and icon; Locked ones show a silhouette. Selecting a cell opens the combo.
 - Each combo entry: the primer and the detonator, the effect, a short looping clip of it, and the cards and dice that can set it up, grouped by class.
 
 ### Enemies and telegraphs

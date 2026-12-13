@@ -129,13 +129,13 @@ Playing a card has three beats: **commit, travel, land**. The commit beat plays 
 | Press | The dice group frame dips 4 px and its dice leap out towards the Tray in an arc, staggered 40 ms apart | A shake rattle in the dice's materials |
 | Tumble | Each die tumbles for 0.4 s (art guide section 9), bouncing once on the Tray floor | One landing knock per die, in its material: iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin |
 | Settle | Each face snaps upright, pops 1.0× to 1.12× to 1.0× in 100 ms, and its drain ring starts | A soft click per face |
-| Pips 5 to 6 | The pip face shines once | A brighter click |
-| Essence | The face glows in its element colour and its icon pulses | The element's short sound (art guide section 4.3) |
+| Force 3 | The three pistons pump once, in turn | A brighter click |
+| Rare symbol | The rare icon swings once (the hook casts, the fork rings, the ratchet clicks a tooth, the poppet waves, the key turns) | Its own short sound |
 | Star | A four-point sparkle | Bright chime |
 | Blank | The die greys and slides out | A dull wooden tap |
 | Crack | A Hostile red crack runs across the face; the group's timer bar visibly grows with a sliding notch (+1 s); a small red "−1" rises from the hero | Glass snap and a low thud |
 | Stoker's Crack | The crack's light pours into the Boiler gauge instead, needle jumps 2 | Glass snap into a kettle hiss |
-| Doubles | The two faces join with a brass link; "DOUBLES" pop; the bonus Star flies in | Two chimes |
+| Doubles | The two matching bright faces join with a brass link; "DOUBLES" pop; the bonus Star flies in | Two chimes |
 | Jackpot | The three faces flare gold; "JACKPOT" pop; the group frame refills at once with a spinning ratchet | Fanfare and coin spill (section 1.5) |
 | Face expires | Its drain ring empties, the face shrinks and drifts down like ash | Faint paper rustle (only if no louder sound is playing) |
 
@@ -474,11 +474,10 @@ After every won fight each hero makes **one** pick on their own screen (menus, R
 
 | Etching | Face removed | Face added | Allowed on |
 |---|---|---|---|
-| Brass rivet | Pips 1 | Pips 3 | Cog d4, Brass d6, Copper d8, Moon d12 |
-| Class ink | Pips 1 or a Blank | one Essence of your class's first element | Cog d4, Brass d6 |
-| Ward plate | a Blank or Pips 1 | Ward | any Satchel die |
-| Mended crack | a Crack | Blank | any Satchel die |
-| Lucky notch | Pips 2 | Motion | Cog d4, Brass d6 |
+| Brass rivet | `force x1` | `force x2` | Cog d4, Brass d6, Copper d8, Moon d12 |
+| Ward plate | a Blank or `force x1` | `ward x1` | any Satchel die |
+| Mended crack | a Crack | a Blank | any Satchel die |
+| Lucky notch | `force x1` | `motion x1` | Cog d4, Brass d6 |
 
 Night 1's relic pool (later nights add more through Renown unlocks):
 

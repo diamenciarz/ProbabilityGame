@@ -143,10 +143,10 @@ There is no generic step. Every class moves in its own way, and **every move cos
 
 | Class | Move | In one line | Cost |
 |---|---|---|---|
-| Kitchen Witch | Butter Glide | Lay 3 hexes of butter in a line and glide along it; allies glide on butter, monsters skid (section 8.1) | A Milk or Cheese face, or Jam 2 |
+| Kitchen Witch | Butter Glide | Lay 3 hexes of butter in a line and glide along it; allies glide on butter, monsters skid (section 8.1) | A Ward face, or Jam 2 |
 | Lamplighter | Wick Jump | Jump to a hex beside one of her lamps; the flame flashes along the line crossed | The lamp loses 2 HP |
 | Lockkeeper | Lock Swim | Swim up to 4 canal hexes, or wade 2 hexes on the street | Jam 2. Every second swim that ends in the canal costs 1 HP |
-| Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2 | An Ink face, or Recoil 2 |
+| Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2 | A Motion face, or Recoil 2 |
 | Bellringer | Carry on the Peal | Up to 3 hexes on the beat (1 s after a Bell), else 1 hex | The Satchel group's next roll |
 | Stoker | Steam Dash | Dash up to 3 hexes in a line through units, scalding them | 2 Boiler, or 2 HP |
 | Affineur | Ride the Wheel | Ride a cheese wheel until it strikes something; if none can roll, walk 1 hex | The wheel loses 3 HP; if none can roll, Jam 2 |
@@ -228,14 +228,16 @@ Cards list sockets. A socket marked **needs** must be filled or the card cannot 
 
 | Socket | Filled by | Typical boost |
 |---|---|---|
-| [P] | Pips or Star | Adds the value to damage, distance or healing. Some cards check a threshold such as "pips 4+". |
-| [E] | any Essence or Star | Applies that element's status. The same card behaves differently depending on which element you feed it. |
-| [E:Brine] | that Essence or Star | Element-specific effect. |
+| [F] | Force or Star | Each Force is one step: the card says what a step gives, most often +2 damage per Force. Some cards check a threshold such as "[F] 2+" (a face with 2 or more Force). A Star counts as 1 Force. |
 | [M] | Motion or Star | +1 range, +1 push or +1 hex moved. |
 | [W] | Ward or Star | You gain 2 Ward as you play. |
 | [Any] | any face | Card-specific. |
 
-When a card is aimed, the game auto-fills sockets from the Tray: highest Pips first, matching Essence first, and among equals the face nearest to expiring. The player can tap a socket to swap or empty it before releasing. Auto-fill uses a Star only when no other face fits; a Star in a [P] socket counts as Pips 4, and a Star in a plain [E] socket becomes the class's first element.
+**Elements are on cards, not dice.** Each card that applies an element names it on its banner (each class owns 1 or 2 elements, see the [class overview](../classes/overview.md)). The element's status lands on every unit the card hits, with the friendly-fire exceptions of section 7, unless the card ties it to a socket, as in "Milk, [W]: Lulled". Combos (section 13 and [elements](elements.md#combos)) fire when one card's element detonates a status another card left.
+
+A face fills one socket, and the socket reads only its own symbol. A face with a rare symbol (Hook, Fork, Ratchet, Poppet, Skeleton Key) fits any optional socket and always adds its rare effect to the card ([dice section 1.2](dice.md#12-how-faces-fill-sockets)).
+
+When a card is aimed, the game auto-fills sockets from the Tray: most Force first, a face with a rare symbol before an equal face without one, and among equals the face nearest to expiring. Auto-fill never puts a rare face in a socket that does not read one of its common symbols; the player can, by tapping a socket to swap or empty it before releasing. Auto-fill uses a Star only when no other face fits; a Star in an [F] socket counts as 1 Force.
 
 ### 5.6 How the pieces feed each other
 
@@ -247,8 +249,9 @@ flowchart LR
   T -->|Motion pays, M socket extends| MV[Move]
   MV -->|dash, flash, skid, swap| U
   C -->|Spoil, Exhaust| T
-  C -->|Reroll, Flip, Set, Attune, Gift| T
+  C -->|Reroll, Flip, Set, Gift| T
   C -->|Hasten, Add die, Load| DG
+  T -->|Hook, Fork, Ratchet, Poppet, Key ride any socket| C
   C -->|played: slot locks for its cooldown| S[Hand slot]
   S -->|unlocks: draws top of deck| C
   I[Telegraph] -->|Answer: slot locks for half| S
@@ -263,9 +266,8 @@ flowchart LR
 | Verb | Effect |
 |---|---|
 | Reroll | Reroll one face in a Tray using the die it came from. |
-| Flip | Turn a face to its opposite: Pips v becomes (lowest + highest pip on that die − v); Crack becomes Star; Blank becomes Essence; Motion and Ward swap; Essence and Star stay as they are. The player picks the face; a card played with no pick takes a Crack first, then the lowest Pips. |
-| Set | Choose a face's value. |
-| Attune | Change an Essence face to another element. |
+| Flip | Turn a face to its opposite: a face with n Force gets (lowest + highest Force on that die's faces − n) Force, keeping its other symbols; Crack becomes Star; Blank becomes `force x1`; Motion and Ward swap; Star and rare-only faces stay as they are. The player picks the face; a card played with no pick takes a Crack first, then the face with the least Force. |
+| Set | Turn a face into any face of the die it came from. |
 | Hasten | Cut the remaining cooldown of a dice group or a locked hand slot by the stated seconds. |
 | Add die | Add a die to a dice group's next roll only. |
 | Load | The next roll of a dice group rolls one chosen die twice and keeps the better. |
@@ -387,7 +389,7 @@ Sources: the Dredger's Undertow, the Bell-Jar Abbess's flower, Old Gloam's Under
 Some monsters punish blind hits. Each guard has its own icon over the monster, so the danger is visible before the card is aimed, and aiming at a guarded monster shows the reflected damage in red.
 
 - **Riposte** (crossed blades): a monster that takes Riposte declares it at step 7 instead of an intent, and it lasts until the next Bell. Every hero card or Move that hits it is parried: the monster takes no damage and no status, and the hero who played the card takes 2 damage. Pushes, pulls, Bumps, the canal and other monsters' intents still hurt it normally, so the answer is to move it, turn another monster's attack onto it, or hit something else. Drowned Citizens take Riposte when no hero is in their reach; the Bell-Jar Abbess takes it at the Bell after her Snap resolves.
-- **Barnacle N** (a shell with a number): the shell absorbs damage before Ward and HP. Each hit that the shell absorbs entirely reflects 1 damage to the hitter. A single hit that deals 4 or more damage (after Pips, Exposed, Volley and Duet), any push or pull that moves the monster, or any Bump or skid collision breaks the whole shell at once, and that hit's damage goes to Ward and HP in full. A broken shell does not grow back. Lampreys have Barnacle 3, Dredgers Barnacle 4.
+- **Barnacle N** (a shell with a number): the shell absorbs damage before Ward and HP. Each hit that the shell absorbs entirely reflects 1 damage to the hitter. A single hit that deals 4 or more damage (after Force, Exposed, Volley and Duet), any push or pull that moves the monster, or any Bump or skid collision breaks the whole shell at once, and that hit's damage goes to Ward and HP in full. A broken shell does not grow back. Lampreys have Barnacle 3, Dredgers Barnacle 4.
 
 ### 6.6 Routines
 
@@ -454,14 +456,14 @@ The order badge carries **step pips**: one pip per step of the routine, the curr
 
 ### 8.1 Butter
 
-The Kitchen Witch's butter (Butter Glide, and Ladle Lob fed Milk or Cheese) lies on hexes as a shining trail. It treats allies and monsters differently, and anything pushed onto it skids.
+The Kitchen Witch's butter (Butter Glide, and Ladle Lob) lies on hexes as a shining trail. It treats allies and monsters differently, and anything pushed onto it skids.
 
 - **Allies glide.** A hero who enters a butter hex with their own Move, or a summon that enters one in any way, may glide at once to any hex of the connected trail it is on, in one quick, controlled slide. Players pick the hex while aiming; summons glide to the trail hex nearest their target. A pull moves a hero over butter like any other hex. Gliding out of a telegraph counts as moving out of it (an Answer when it was a card or Move that put them there).
 - **Monsters skid.** A monster that enters a butter hex skids out of control: it keeps moving in the same direction until it would enter a wall, object or occupied hex, or has skidded 5 hexes. Then it **collides**: it and whatever it hit take 2 damage. A skid into the canal follows the canal rules (section 8).
 - **Pushed heroes skid.** A hero pushed onto a butter hex skids along the push direction by the monster rules: no player choice, the same 5-hex limit, and a collision deals 2 damage to the hero and to whatever they hit, ally or monster.
 - **Skids re-aim.** A skidding monster's live aimed intent moves with it and turns to face the skid direction, so its attack can land on other monsters (a Turnabout). Marked intents stay where they were drawn. While a push is aimed at a monster that would skid, the preview draws the whole skid path and where it ends: the collision, or the canal. The intent turns to the skid direction when the skid resolves.
 - **Monsters avoid butter** when they move on their own, unless it is the only way to reach a hero; then they skid too. Butter works as denial, and as a launch ramp for the party's pushes and pulls.
-- **Laying is never free:** Butter Glide costs a Milk or Cheese face (or Jam 2), Ladle Lob costs its card cooldown. A Witch has at most 8 butter hexes; laying more melts the oldest first.
+- **Laying is never free:** Butter Glide costs a Ward face (or Jam 2), Ladle Lob costs its card cooldown. A Witch has at most 8 butter hexes; laying more melts the oldest first.
 - **Melting:** butter melts after 3 Bells. **Heat** melts it at once: any Steam hit, a Vent, the Stoker's Steam Dash path or Overheat, Arc the Wick's flame and Wick Jump's flash melt every butter hex they touch, and a lamp melts the butter on adjacent hexes at each Bell. Melting a trail under a monster that is about to skid is a party mistake the preview warns about.
 
 ## 9. Damage, health and protection
@@ -555,7 +557,7 @@ Lets mixed-skill groups play together. Each affects only that player and that pl
 
 - **Volley:** when 2 or more of one hero's Arts or Calls resolve within 1.5 s of each other and every one of them hits at least one shared unit, the Volley pays: the 2nd card deals ×1.25 damage and healing, and the 3rd and later cards ×1.75. A card that misses the shared unit ends the Volley and gets no bonus. A badge on the shared target shows the Volley building (×1.25, then ×1.75).
 - **Duet:** when two different heroes' cards hit the same monster within 1.0 s of each other, the second hit deals +2 damage. Duets stack with Volleys.
-- **Combos:** when a detonator element hits a unit carrying a matching primer status, a named combo fires and deals 2 damage plus its effect. The wrong order fizzles (see [elements](elements.md#combos)). A party that primes for each other turns combos into a planned co-op play.
+- **Combos:** when a detonator element hits a unit carrying a matching primer status, a named combo fires and deals 2 damage plus its effect. The wrong order fizzles (see [elements](elements.md#combos)). Six of the 8 combos pair elements that no single class owns, so most combos come from one hero priming and another detonating. Every available combo is shown on the primed unit and on the hand of each hero who could fire it.
 - **Turnabout:** section 6.3.
 
 ## 14. Act now or wait: the clock economy
@@ -575,7 +577,7 @@ Every hand slot and dice group trades **reaction** against **throughput**.
 | 8 s | Misses the next Bell | Within 3.0 s |
 | 12 s | Misses the next two Bells | Misses the next Bell |
 
-**The Tray adds a second clock:** faces last 8 s, so a roll made early feeds this window and the next. With a 5 s dice group, a hero who rolls immediately every time has about 1.6 rolls' worth of faces alive at once, which is what lets the Kitchen Witch's three-ingredient recipe come together about 37% of the time across two rolls (7% on a single roll).
+**The Tray adds a second clock:** faces last 8 s, so a roll made early feeds this window and the next. With a 5 s dice group, a hero who rolls immediately every time has about 1.6 rolls' worth of faces alive at once, which is what lets the Kitchen Witch's three-ingredient recipe (Force, Motion and Ward) come together on about 54% of Trays with the Satchel's roll (20% on a single Pantry roll).
 
 ### 14.1 Expected-value check: locked slots and play styles
 
@@ -615,7 +617,7 @@ What the check shows:
 
 ### 14.2 Expected-value check: clear time and damage taken
 
-Each class's damage rate is estimated as 0.93 × (the keepsakes' damage per second of cooldown + the other slots × the starter deck's damage per second of cooldown), counting expected Pips, summon lifetime damage and Rites at their damage value. Fight DPS is that capacity × 0.75 for travel, dodging and idle time, × 1.10 for planned Volleys. The solo standard encounter is 106 HP.
+Each class's damage rate is estimated as 0.93 × (the keepsakes' damage per second of cooldown + the other slots × the starter deck's damage per second of cooldown), counting expected Force, summon lifetime damage and Rites at their damage value. Fight DPS is that capacity × 0.75 for travel, dodging and idle time, × 1.10 for planned Volleys. The solo standard encounter is 106 HP.
 
 | Class | Hand | Capacity DPS | Fight DPS | Solo clear |
 |---|---|---|---|---|
@@ -673,7 +675,7 @@ HP lost counts Last Breath, so a hero can lose more than their maximum HP before
 
 Bell 0 (t = 0.0). Two intents: Lamprey #1 aimed line of 3 through the Lockkeeper's hex (6 damage); Spawnling #2 adjacent to the west (4 damage). The canal is two hexes west.
 
-- t = 0.3: roll Sluice (5 s, ready at 5.3). Faces: 3, Brine, Motion.
+- t = 0.3: roll Sluice (5 s, ready at 5.3). Faces: `force x2` (Copper die), Ward (Copper die), Motion (Grapnel die).
 - t = 0.8: play **Open the Sluice** west (Arts, 4 s) with the Motion face in its [M] socket, so the push is 2, and its **Kick 1** shoves the Lockkeeper 1 hex east, which the aiming preview showed was clear. The Spawnling takes 1 damage for the first hex and is shoved into the canal, where it drowns. It had a live intent on the Lockkeeper, so this is an **Answer**: the slot unlocks after 2 s, at 2.8, and draws a new card. The Lockkeeper keeps the Brine face for later.
 - t = 1.2: **Lock Swim** 2 hexes south along the street (Move, 2.5 s, ready at 3.7) to leave the Lamprey's line, which comes from the north-east. Its **Jam 2** locks the next hand slot until 3.2; that slot holds a Rite the Lockkeeper does not need before the Bell, so the jam costs nothing.
 - Bell 1 (t = 4.0): the Lamprey hits an empty line. New intents appear. The Sluice slot has held a fresh card since 2.8 and the dice are back at 5.3. Had the Lockkeeper pushed at t = 3.5 instead, the slot would still have unlocked in time (5.5), but the Move would have come too late to clear the Lamprey's line before the Bell.
@@ -684,17 +686,17 @@ Bell 3 (t = 12.0). Lamprey #1 aims a line of 3 at the Affineur. A Choir Singer s
 
 - t = 12.4: Notary plays the keepsake **Amend the Clause** and rotates the Lamprey's aim 60° onto the Singer.
 - Bell 4 (t = 16.0): Lamprey #1 hits the Singer for 6 + 2 (amended) = 8, pushing it 1; the Singer survives on 2. **Turnabout**: both heroes gain a Star, and the Notary gains a second Star from Amend the Clause. The Singer's own marked intent (#2) still resolves where it was drawn: the Affineur had already stepped clear.
-- t = 16.5: Affineur plays **Bowl** with the Star as Pips 4: the wheel rolls 3 hexes into the Lamprey for 4 + 3 + 4 = 11 damage and Curdles it.
-- t = 16.9: Notary plays **Quill Flick** (Arts, 3.5 s, 1 damage at range 3) with a Pips 1 face on the same Lamprey 0.4 s later: **Duet**, +2, for 4. The Lamprey (14 HP) falls. Its new intent was aimed at the Affineur, so the kill is an Answer and the Quill Flick slot unlocks after 1.75 s.
+- t = 16.5: Affineur plays **Bowl** with the Star as 1 Force: the wheel rolls 3 hexes into the Lamprey for 4 + 3 + 2 = 9 damage and Curdles it.
+- t = 16.9: Notary plays **Quill Flick** (Arts, 3.5 s, 1 damage at range 3) with a `force x1` face on the same Lamprey 0.4 s later: 1 + 2 for the Force, **Duet** +2, for 5. The Lamprey (14 HP) falls. Its new intent was aimed at the Affineur, so the kill is an Answer and the Quill Flick slot unlocks after 1.75 s.
 
 ### Example C: three players, the Stoker's valve and the cost of waiting
 
 Bell 7 (t = 28.0). The Stoker's Boiler is at 7. Two Drowned Citizens and the Kitchen Witch are adjacent to the Stoker. Both Citizens' intents target the Kitchen Witch for 6 each.
 
 - Option 1, act now: at t = 28.3 the Stoker plays **Blow the Valve** (Calls, 8 s): 7 damage to every adjacent unit. The Citizen already on 6 HP dies; the other (9 HP) survives on 2 and its intent stays. The Kitchen Witch takes 7, of which 3 is absorbed by Rind.
-- Option 2, wait: the Kitchen Witch taps a Motion face at t = 28.6 and makes her **Butter Glide**, paying with the face: she lays 3 hexes of butter away from the Citizens and glides to the far end. The Stoker fires at t = 29.0. The Citizens take the same 7 each, the Witch takes nothing. Waiting cost 0.7 s of an 8 s slot, under a tenth of a play, and saved 4 HP of friendly fire.
+- Option 2, wait: the Kitchen Witch taps a Ward face at t = 28.6 and makes her **Butter Glide**, paying with the face: she lays 3 hexes of butter away from the Citizens and glides to the far end. The Stoker fires at t = 29.0. The Citizens take the same 7 each, the Witch takes nothing. Waiting cost 0.7 s of an 8 s slot, under a tenth of a play, and saved 4 HP of friendly fire.
 - Either way the vent kills a Citizen whose intent targeted the Witch, so the play is an Answer and the Valve slot unlocks after 4 s instead of 8.
-- The right call depends on whether the Witch has a Motion face; the Tray shows that to the whole party.
+- The right call depends on whether the Witch has a Ward face; the Tray shows that to the whole party.
 
 ## 16. Starting numbers
 
@@ -736,16 +738,16 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Group | Dice | Cooldown |
 |---|---|---|
 | Starter bag (every hero) | 2 Cog d4 | 3.72 s |
-| Kitchen Witch, Pantry | Moon d12 (Milk), Moon d12 (Cheese), Moon d12 (Ferment) | 5.0 s |
-| Lamplighter, Wick | 2 Brass d6 (Gaslight), Copper d8 (Steam) | 5.0 s |
-| Lockkeeper, Sluice | Copper d8 (Brine), Copper d8 (Rust), Cog d4 | 5.0 s |
-| Notary, Seal | 2 Moon d12 (Ink), Brass d6 (Brine) | 5.0 s |
-| Bellringer, Carillon | 2 Brass d6 (Milk), Brass d6 (Gaslight), Cog d4 | 6.0 s |
-| Stoker, Firebox | 2 Witchbone d10 (Steam), Cog d4 | 5.0 s |
-| Affineur, Cellar | 2 Copper d8 (Cheese), Brass d6 (Brine) | 5.0 s |
-| Scrap Shepherd, Flock | 3 Cog d4, Copper d8 (Rust) | 6.0 s |
-| Underwriter, Ledger | 2 Bent Coin, Moon d12 (Ink) | 5.0 s |
-| Half-Drowned, Undertow | Witchbone d10 (Ink), Witchbone d10 (Ferment), Bent Coin | 5.0 s |
+| Kitchen Witch, Pantry | 3 Moon d12 | 5.0 s |
+| Lamplighter, Wick | 2 Brass d6, Fork d8 | 5.0 s |
+| Lockkeeper, Sluice | 2 Copper d8, Grapnel d6 | 5.0 s |
+| Notary, Seal | 2 Moon d12, Brass d6 | 5.0 s |
+| Bellringer, Carillon | 3 Brass d6, Clockwork d6 | 6.0 s |
+| Stoker, Firebox | 2 Witchbone d10, Cog d4 | 5.0 s |
+| Affineur, Cellar | 2 Copper d8, Poppet d6 | 5.0 s |
+| Scrap Shepherd, Flock | 3 Cog d4, Copper d8 | 6.0 s |
+| Underwriter, Ledger | 2 Bent Coin, Moon d12 | 5.0 s |
+| Half-Drowned, Undertow | 2 Witchbone d10, Bent Coin | 5.0 s |
 
 **Face and Tray values:**
 
@@ -754,19 +756,22 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Tray size | 6 faces (Kitchen Witch 8) |
 | Face lifetime | 8.0 s |
 | Overflow | oldest face discarded |
-| Star used as Pips | 4 |
+| Star in an [F] socket | 1 Force |
+| Force step on "+ per Force" damage sockets | +2 damage per Force |
 | Ward face tapped | +2 Ward |
 | Motion face tapped | make your class Move now, ignoring its cooldown; the face pays its cost |
 | Crack Backlash | 1 damage to the roller, +1.0 s on that dice group's next cooldown |
-| Doubles (2 matching Essences, or 2 matching Pips of 3+) | +1 Star |
-| Jackpot (3 matching) | +2 Stars, that dice group's next cooldown skipped; for a bag, at most once per Bell |
+| Bright face | a face with a rare symbol or 2+ Force ([dice section 1.3](dice.md#13-bright-faces)) |
+| Doubles (2 identical bright faces in one roll) | +1 Star |
+| Jackpot (3 identical bright faces in one roll) | +2 Stars, that dice group's next cooldown skipped; for a bag, at most once per Bell |
+| Hook / Fork / Ratchet / Poppet / Skeleton Key | pull 1 / half damage, rounded up, to the nearest other monster within 2 / slot lock −2 s, not below half / 3 Ward to the hero nearest the target / ignore Riposte, break Barnacle |
 | Bag size | 1 to 3 dice; no limit on bags held |
 | Bag reload | starts when all the bag's faces are spent; 4.0 s × 1.0 / 0.93 / 0.85 for 1 / 2 / 3 dice |
 | Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |
 | Face weights | whole numbers per face; plain dice all 1 |
-| Value budget | 6.0 per bag (sum of its dice prices, plus the Doubles term when the bag has more than one die); die price and face prices in [dice](dice.md#31-value-budget) |
-| Sink cards | base 3 + 0.5 × summed face value of the faces taken; about 1 card in 8 |
-| Socket auto-fill priority | Needs sockets first; highest Pips; matching Essence; nearest to expiry |
+| Value budget | 6.0 per bag (sum of its dice prices; a die in a bag of 2 or 3 adds 3.0 × Σ P(f)² over its bright faces); symbol prices in [dice](dice.md#31-value-budget) |
+| Sink cards | base 3 + 1 per Force on the faces taken; about 1 card in 8 |
+| Socket auto-fill priority | Needs sockets first; most Force; rare face before an equal plain one; nearest to expiry |
 
 ### 16.3 Cards, hand and deck
 
@@ -804,7 +809,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 
 **Starter decks for simulation:** 2 copies of each non-keepsake signature card, then placeholders added in this order until the deck has 10 cards: Jab, Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound, Second Wind, Flash Powder.
 
-**Damage budget for new cards:** a single-target Arts card deals about **0.75 total expected damage per second of cooldown, counting Pips**. A drawback raises that budget: **+15%** for Kick 1, Jam 2, Spoil 1 or 2, Recoil 1 and Corruption +1; **+30%** for Enrage, Jam 3 or more, Recoil 2 or more, Exhaust and Corruption +2. A card's two drawbacks add. A [P] socket adds **+1.7 expected damage** (it is filled about 60% of the time, at about 2.8 Pips), so a 5 s card with a [P] socket has a base of about 2. An area card deals about half that per unit hit. A summon counts its expected damage over its lifetime. A class's whole deck should average 0.45 to 0.65 damage per second of cooldown, utility cards counting as 0, so that hand size × deck rate lands near the class's DPS goal (section 14.2).
+**Damage budget for new cards:** a single-target Arts card deals about **0.75 total expected damage per second of cooldown, counting Force**. A drawback raises that budget: **+15%** for Kick 1, Jam 2, Spoil 1 or 2, Recoil 1 and Corruption +1; **+30%** for Enrage, Jam 3 or more, Recoil 2 or more, Exhaust and Corruption +2. A card's two drawbacks add. An [F] socket at +2 damage per Force adds **+1.7 expected damage** (it is filled about 60% of the time, by a face with about 1.4 Force), so a 5 s card with an [F] socket has a base of about 2. A rare symbol on the filling face is a bonus on top and is not budgeted. An area card deals about half that per unit hit. A summon counts its expected damage over its lifetime. A class's whole deck should average 0.45 to 0.65 damage per second of cooldown, utility cards counting as 0, so that hand size × deck rate lands near the class's DPS goal (section 14.2).
 
 ### 16.4 Signature card values
 
@@ -812,37 +817,37 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 
 | Class | Card | Category | Cooldown | Range / area | Base effect | Sockets | Drawback |
 |---|---|---|---|---|---|---|---|
-| Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies) | [E] ×2: apply each; in socket order; primer then detonator fires the combo; Milk or Cheese butters the target hex | none |
-| Kitchen Witch | Simmer | Rites | 10.0 | Cauldron on adj hex, 6 HP, 3 Bells | Each Bell: adj allies heal 2 and gain 1 Essence face | needs [E]: sets the element | Spoil 1 |
-| Kitchen Witch | Three-Course Supper | Calls | 12.0 | Radius 2 | Allies heal 4, Rind +3; monsters take 4 damage, Curdled, Proving +2 | needs [E:Milk], [E:Cheese], [E:Ferment] | Spoil 2 |
-| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | Place: 1 damage to each adjacent monster. Each Bell: adj monsters Exposed | [E:Gaslight]: lamp 8 HP | none |
-| Lamplighter | Arc the Wick | Arts | 4.0 | Line you–lamp or lamp–lamp, max 6 hexes | 1 damage to every unit on the line | [P]: + value; [E:Gaslight]: Exposed | Jam 2 |
-| Lamplighter | Pilot Flame | Rites | 8.0 | All lamps, 2 Bells | Lamp radius 2; +1 Pressure per Bell to monsters in radius | [E:Steam]: +1 Bell | Recoil 1 |
-| Lockkeeper | Open the Sluice | Arts | 4.0 | Line of 4 from you | Push every unit 1 along the line; 1 damage per hex moved; a non-Canal-born unit pushed 2+ hexes is knocked down (its live intent is cancelled) | [M]: +1 push each; [E:Brine]: Salted | Kick 1 |
-| Lockkeeper | High Water | Rites | 10.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [P] 4+: 5 hexes | Exhaust (Brine die) |
-| Lockkeeper | Rusted Lock Gate | Calls | 12.0 | 2 adj hexes; 10 HP, 4 Bells | Blocks; units bumped into it +1 Bump damage, Corroded 1 | [E:Rust]: Corroded 2 | none |
-| Notary | Quill Flick | Arts | 3.5 | 1 unit, range 3 | 1 damage | [P]: + value; [E]: apply | none |
-| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a Star. If no other monster stands in that aim, the hit lands on the monster that made it for 50% damage, rounded down. The redirect grants Ward 3 until the next Bell and heals 4 when the intent resolves | [E:Ink]: up to 120° and the target is Exposed; [P] 4+: up to 120° | Enrage (the Blotted monster) |
-| Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | Damage to one is dealt to the other (no chains) | needs [Any]; [E:Brine]: both Salted | Jam 3 |
-| Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [E:Ink], [P] | Recoil 2 |
-| Bellringer | Toll | Arts | 3.5 | Radius 2 | 2 damage and Knell 1 to every monster (Knell fades 1 Bell after the last Toll) | [E:Milk]: Lulled; [P] 4+: radius 3 | none |
-| Bellringer | Change-Ringing | Rites | 12.0 | Allies within 3 and self, 2 Bells | Cooldowns tick 1.25× as fast | [E:Gaslight]: next Bell, monsters adj to allies Exposed | Exhaust (Gaslight die) |
+| Kitchen Witch | Ladle Lob | Arts | 3.0 | 1 unit, range 3 | 2 damage (0 to allies); **Milk or Cheese**, chosen at play; butters the target hex | [M]: range 5 | none |
+| Kitchen Witch | Simmer | Rites | 10.0 | Cauldron on adj hex, 6 HP, 3 Bells | **Milk.** Each Bell: adj allies heal 2 and gain 1 Ward face | none | Spoil 1 |
+| Kitchen Witch | Three-Course Supper | Calls | 12.0 | Radius 2 | **Milk and Cheese.** Allies heal 4, Rind +3; monsters take 4 damage, Curdled and Lulled | needs [F], [M], [W] (the three ingredients) | Spoil 2 |
+| Lamplighter | Light a Lamp | Calls | 10.0 | Empty hex, range 3; lamp 4 HP, 4 Bells, max 3 | **Gaslight.** Place: 1 damage to each adjacent monster. Each Bell: adj monsters Exposed | [F] 2+: lamp 8 HP | none |
+| Lamplighter | Arc the Wick | Arts | 4.0 | Line you–lamp or lamp–lamp, max 6 hexes | **Gaslight.** 1 damage and Exposed to every unit on the line | [F]: +2 per Force | Jam 2 |
+| Lamplighter | Pilot Flame | Rites | 8.0 | All lamps, 2 Bells | **Steam.** Lamp radius 2; +1 Pressure per Bell to monsters in radius | [F] 2+: +1 Bell | Recoil 1 |
+| Lockkeeper | Open the Sluice | Arts | 4.0 | Line of 4 from you | **Brine.** Push every unit 1 along the line; 1 damage per hex moved; Salted; a non-Canal-born unit pushed 2+ hexes is knocked down (its live intent is cancelled) | [M]: +1 push each | Kick 1 |
+| Lockkeeper | High Water | Rites | 10.0 | 3 connected street hexes beside canal, 3 Bells | Hexes become canal; occupants treated as pushed in | [F] 2+: 5 hexes | Exhaust (a Copper die) |
+| Lockkeeper | Rusted Lock Gate | Calls | 12.0 | 2 adj hexes; 10 HP, 4 Bells | **Rust.** Blocks; units bumped into it +1 Bump damage, Corroded 1 | [F] 2+: Corroded 2 | none |
+| Notary | Quill Flick | Arts | 3.5 | 1 unit, range 3 | **Ink.** 1 damage, Blotted | [F]: +2 per Force | none |
+| Notary | Amend the Clause | Arts | 5.0 | 1 monster, range 4 | **Ink.** Blotted, rotation 60° either way; the amended intent deals +2 damage to every monster it hits; if it hits a monster, the Notary gains a Star. If no other monster stands in that aim, the hit lands on the monster that made it for 50% damage, rounded down. The redirect grants Ward 3 until the next Bell and heals 4 when the intent resolves | [F] 2+: up to 120° and the target is Exposed | Enrage (the Blotted monster) |
+| Notary | Binding Contract | Rites | 12.0 | 2 monsters, range 4, 2 Bells | **Brine.** Damage to one is dealt to the other (no chains); both Salted | needs [Any] | Jam 3 |
+| Notary | Countersigned | Calls | 10.0 | Any 2 intents | Swap order numbers, or swap hexes of 2 marked intents | needs [F], [M] | Recoil 2 |
+| Bellringer | Toll | Arts | 3.5 | Radius 2 | 2 damage and Knell 1 to every monster (Knell fades 1 Bell after the last Toll) | **Milk**, [W]: Lulled; [F] 2+: radius 3 | none |
+| Bellringer | Change-Ringing | Rites | 12.0 | Allies within 3 and self, 2 Bells | Cooldowns tick 1.25× as fast | **Gaslight**, [F] 2+: next Bell, monsters adj to allies Exposed | Exhaust (the Clockwork die) |
 | Bellringer | Early Bell | Calls | 12.0 | Global | Next Bell rings 2 s sooner (at once if due within 2 s) and is a Loud Bell (section 2.2) | none | Jam 2 |
-| Stoker | Shovel | Arts | 5.0 | 1 adj unit | 2 damage, push 1 | [P]: + value; [E:Steam]: Pressure +2 | Enrage |
-| Stoker | Banked Coals | Rites | 10.0 | Self, 3 Bells | You take 1 less from each hit that is not your own. A hero within 1 takes 1 less from each such hit, and you take that 1 (Ward can absorb it; your own reduction does not). +1 extra Boiler per hit you take, and +1 Boiler per HP that hit costs you | [E:Rust]: attacker Corroded 1 | none |
-| Stoker | Blow the Valve | Calls | 8.0 | All adj units | Damage = Boiler, push 1, Boiler to 0 | needs Boiler 4+; [E:Steam]: Pressure +2 to all hit | Recoil 1 |
-| Affineur | Roll Out a Wheel | Calls | 8.0 | Adj hex; wheel 8 HP, max 2, permanent | Lands for 2 damage to adj monsters; blocks movement and lines | [E:Cheese]: 12 HP | none |
-| Affineur | Bowl | Arts | 5.0 | Adj wheel rolls up to 6 hexes | Struck unit: 4 + hexes travelled damage, Curdled | [P]: + value | Spoil 1 |
-| Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | Rind +4, then +1 per Bell (max 8) | [E:Brine]: cleanse all statuses | Exhaust (a Cheese die) |
-| Scrap Shepherd | Wind a Lamb | Calls | 4.0 | Adj hex; lamb 5 HP, 6 Bells, max 5 | Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | [E:Steam]: bursts on death, 2 damage to adj | none |
+| Stoker | Shovel | Arts | 5.0 | 1 adj unit | **Steam.** 2 damage, push 1, Pressure +1 | [F]: +2 per Force | Enrage |
+| Stoker | Banked Coals | Rites | 10.0 | Self, 3 Bells | You take 1 less from each hit that is not your own. A hero within 1 takes 1 less from each such hit, and you take that 1 (Ward can absorb it; your own reduction does not). +1 extra Boiler per hit you take, and +1 Boiler per HP that hit costs you; **Rust:** each attacker gains Corroded 1 | none | none |
+| Stoker | Blow the Valve | Calls | 8.0 | All adj units | **Steam.** Damage = Boiler, push 1, Pressure +2, Boiler to 0 | needs Boiler 4+ | Recoil 1 |
+| Affineur | Roll Out a Wheel | Calls | 8.0 | Adj hex; wheel 8 HP, max 2, permanent | Lands for 2 damage to adj monsters; blocks movement and lines | [F] 2+: 12 HP | none |
+| Affineur | Bowl | Arts | 5.0 | Adj wheel rolls up to 6 hexes | **Cheese.** Struck unit: 4 + hexes travelled damage, Curdled | [F]: +2 per Force | Spoil 1 |
+| Affineur | Aged Rind | Rites | 12.0 | 1 ally or self, range 3, 4 Bells | **Cheese.** Rind +4, then +1 per Bell (max 8) | [W]: cleanse all statuses | Exhaust (a Copper die) |
+| Scrap Shepherd | Wind a Lamb | Calls | 4.0 | Adj hex; lamb 5 HP, 6 Bells, max 5 | **Rust.** Each Bell: move 1 toward nearest monster, nibble 1 damage + Corroded 1 | **Steam**, [F] 2+: bursts on death, 2 damage and 1 Pressure to adj | none |
 | Scrap Shepherd | Whistle | Arts | 3.0 | All your lambs | Move up to 2 hexes in one chosen direction; each lamb Bump on an enemy deals it 2 damage | [M]: +1 hex each | none |
-| Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 4 Bells | Lambs with 1+ adj lamb: no Bump damage, nibble 3 | [E:Rust]: nibble Corroded 2 | Jam 1 |
-| Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star deals 3 damage to a monster within 4 (collecting the debt) and 1 Backlash to the caster, at most 2 HP per Bell | [P] 3+: 2 faces | none |
-| Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ink face | [E:Ink]: +1 Bell | Exhaust (Ink die) |
-| Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: Pips faces ×2 (max 6) and a monster within 4 takes damage equal to the Pips gained; 50%: Pips faces halved (round down) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
-| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | Pull to adj hex, 2 damage | [P]: + value; [E:Ink]: Blotted | Corruption +1 |
+| Scrap Shepherd | Flocking | Rites | 10.0 | All lambs, 4 Bells | Lambs with 1+ adj lamb: no Bump damage, nibble 3 | **Rust**, [F] 2+: nibble Corroded 2 | Jam 1 |
+| Underwriter | Adjust the Odds | Arts | 3.0 | Own or ally Tray, range 4 | Flip, Reroll or Gift 1 face; flipping a Crack into a Star collects the debt: **Ink**, 3 damage and Blotted to a monster within 4, and 1 Backlash to the caster, at most 2 HP per Bell | [F]: 2 faces | none |
+| Underwriter | Policy | Rites | 10.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally +1 Star, you +1 Ward face | [F] 2+: +1 Bell | Exhaust (the Moon die) |
+| Underwriter | Double or Nothing | Calls | 12.0 | 1 hero, range 4 | 50%: every Force face in their Tray gains 1 Force (max 3) and a monster within 4 takes 2 damage per Force gained; 50%: every Force face loses 1 Force (a face left with no symbols is discarded) | [Star]: toss twice, keep better (75%) | tails: Recoil 2 |
+| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | **Ink.** Pull to adj hex, 2 damage, Blotted | [F]: +2 per Force | Corruption +1 |
 | Half-Drowned | Let It In | Rites | 6.0 | Self, 2 Bells | +2 Corruption; hits apply Proving 1 | none | none |
-| Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | Every monster gains Proving 2 and Blooms: at the next Bell, after Proving grows, it and every unit beside it take its Proving, which is removed | [E:Ferment]: +1 Proving | Corruption +2 |
+| Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | Every monster gains Proving 2 and Blooms: at the next Bell, after Proving grows, it and every unit beside it take its Proving, which is removed | **Ferment**, [F] 2+: +1 Proving | Corruption +2 |
 
 **Class trait values:**
 
@@ -863,11 +868,11 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 
 | Placeholder | Category | Kind | Cooldown | Effect |
 |---|---|---|---|---|
-| Jab | Arts | basic | 3.5 | 1 damage, range 2; [P]: + value |
+| Jab | Arts | basic | 3.5 | 1 damage, range 2; [F]: +2 per Force |
 | Brace | Arts | basic | 5.0 | Gain 4 Ward (braces against Dread); [W]: +2 more |
 | Construct | Calls | basic | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
-| Lunge | Arts | advanced | 5.0 | Move 1 hex (not your class Move), then 2 damage to an adj unit; [P]: + value |
-| Heavy Swing | Arts | advanced | 6.0 | 3 damage to 1 adj unit, push 1; [P]: + value |
+| Lunge | Arts | advanced | 5.0 | Move 1 hex (not your class Move), then 2 damage to an adj unit; [F]: +2 per Force |
+| Heavy Swing | Arts | advanced | 6.0 | 3 damage to 1 adj unit, push 1; [F]: +2 per Force |
 | Second Wind | Rites | advanced | 8.0 | 2 Bells: heal 1 at each Bell, −1 damage per hit taken |
 | Keen Eye | Rites | advanced | 10.0 | 2 Bells: your hits deal +1 damage |
 | Brass Hound | Calls | advanced | 10.0 | Summon, 8 HP, 3 Bells; each Bell move 2 and 2 damage to 1 adj monster |
@@ -999,12 +1004,12 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 
 | Class | Move | Range and shape | Cooldown | Cost | Path and landing | Sockets |
 |---|---|---|---|---|---|---|
-| Kitchen Witch | Butter Glide | Lay butter on 3 hexes in a straight line from an adjacent hex, then glide to any of them | 3.0 | Milk or Cheese face (or Star); else Jam 2 | Butter, 3 Bells (section 8.1) | [M]: 5 hexes |
-| Lamplighter | Wick Jump | To a free hex beside one of your lamps within 6 | 3.0 | That lamp loses 2 HP; with no lamp: 1 hex and Recoil 1 | 1 damage to every unit on the straight line crossed, allies included; melts butter | [M]: range 8; [E:Gaslight]: the lamp loses no HP |
-| Lockkeeper | Lock Swim | Up to 4 hexes through connected canal; else up to 2 hexes (street, or into or out of the canal) | 2.5 | Jam 2. Every second swim that ends in the canal costs 1 HP | A Canal-born unit in the swim path is pushed 1 aside (Bump applies) | [M]: +2 canal hexes; [E:Brine]: no Jam |
-| Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2 | 4.0 | Ink face (or Star); else Recoil 2 | The swapped unit takes your place in every telegraph; a monster swapped into another's intent is a redirect (Turnabout, Answer) | [M]: +2 range |
+| Kitchen Witch | Butter Glide | Lay butter on 3 hexes in a straight line from an adjacent hex, then glide to any of them | 3.0 | Ward face (or Star); else Jam 2 | Butter, 3 Bells (section 8.1) | [M]: 5 hexes |
+| Lamplighter | Wick Jump | To a free hex beside one of your lamps within 6 | 3.0 | That lamp loses 2 HP; with no lamp: 1 hex and Recoil 1 | 1 damage to every unit on the straight line crossed, allies included; melts butter | [M]: range 8; [W]: the lamp loses no HP |
+| Lockkeeper | Lock Swim | Up to 4 hexes through connected canal; else up to 2 hexes (street, or into or out of the canal) | 2.5 | Jam 2. Every second swim that ends in the canal costs 1 HP | A Canal-born unit in the swim path is pushed 1 aside (Bump applies) | [M]: +2 canal hexes; [W]: no Jam |
+| Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2 | 4.0 | Motion face (or Star); else Recoil 2 | The swapped unit takes your place in every telegraph; a monster swapped into another's intent is a redirect (Turnabout, Answer) | [M]: +2 range |
 | Bellringer | Carry on the Peal | Up to 3 hexes, any path, within 1.0 s after a Bell; otherwise 1 hex | 2.5 | The Satchel group goes on its cooldown without rolling | none | [M]: +1 hex |
-| Stoker | Steam Dash | Straight line up to 3 hexes, through units, ending on a free hex | 4.0 | 2 Boiler; at Boiler 0 to 1, 2 HP instead (which feeds the Boiler) | Every unit passed through takes 2 damage and 1 Pressure, allies included; melts butter | [M]: +1 hex; [E:Steam]: +1 Pressure |
+| Stoker | Steam Dash | Straight line up to 3 hexes, through units, ending on a free hex | 4.0 | 2 Boiler; at Boiler 0 to 1, 2 HP instead (which feeds the Boiler) | Every unit passed through takes 2 damage and 1 Pressure, allies included; melts butter | [M]: +1 hex |
 | Affineur | Ride the Wheel | Step onto an adjacent wheel and ride it in a line until it strikes something, up to 6 hexes | 4.0 | The wheel loses 3 HP; when no adjacent wheel can roll at least 1 hex: 1 hex and Jam 2 | The struck unit takes (4 + hexes rolled) halved, rounded down, and is Curdled; the wheel stops beside it and you end on the hex behind the wheel | [M]: +2 hexes |
 | Scrap Shepherd | Shepherd's Crook | Swap places with one of your lambs within 5, or vault 1 hex | 3.0 | That lamb loses 1 Bell of duration; the vault costs Spoil 1 | The lamb takes your place in every telegraph | [M]: range 7 |
 | Underwriter | Hedged Leap | Choose a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it | 2.5 | Any 1 face (a Crack counts) | A Star as the cost skips the toss | [M]: range 4 |
@@ -1049,22 +1054,22 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 
 | Class | Card | Category | Cooldown | Fuse | Anchor and target | Effect when it resolves | Open sockets (fill) | Drawback | Budget check |
 |---|---|---|---|---|---|---|---|---|---|
-| Kitchen Witch | Packed Lunch | Arts | 4.0 | 4 | Clung: an ally or you, range 3 | Heal 4 | [E:Cheese]: also Rind 3 (61 to 70%) | none | support |
-| Kitchen Witch | Boil-Over | Arts | 5.0 | 3 | Clung: your cauldron, range 4; area: every unit adjacent to it | 2 damage, allies included; then those hexes are buttered | [E]: every unit hit gains that element (79 to 90%) | none | area 2 per unit against 1.9 |
-| Lamplighter | Long Wick | Arts | 5.0 | 3 | Clung: one of your lamps, range 6; area: every unit adjacent to it | 2 damage, allies included; melts butter | [E:Steam]: +2 Pressure (28 to 32%) | none | area 2 against 1.9 |
-| Lamplighter | Gas Main | Calls | 8.0 | 5 | Set: the line between two of your lamps (up to 6 hexes) | 5 damage to every unit on the line, allies included; Exposed | **charge** [E] (61 to 68%) | none | 3.2 expected against 3.2 |
-| Lockkeeper | Floodgate Hook | Arts | 3.5 | 3 | Clung: any unit, range 4 | Push 2 in the direction chosen at play; Bump and canal rules apply | [E:Rust]: Corroded 1 (26 to 30%) | none | control |
-| Lockkeeper | Sluice Timer | Arts | 5.0 | 4 | Set: a line of 4 from you | Push every unit on it 2 along the line, 1 damage per hex moved; a non-Canal-born unit moved 2 or more is knocked down | [E:Brine]: Salted (29 to 31%) | Kick 1 (Fuse 4) | area 2 + knockdown against 2.9 |
-| Notary | Postdated Clause | Arts | 4.0 | 4 | Clung: a monster, range 4 | Blot its live intent 60° the way chosen at play; the turned intent deals +1 damage to every monster it hits; lapses if it has no live intent | [E:Ink]: 120° (if chosen at play) and Exposed (69 to 78%) | none | control |
+| Kitchen Witch | Packed Lunch | Arts | 4.0 | 4 | Clung: an ally or you, range 3 | Heal 4 | [W]: also Rind 3 (85 to 94%) | none | support |
+| Kitchen Witch | Boil-Over | Arts | 5.0 | 3 | Clung: your cauldron, range 4; area: every unit adjacent to it | **Milk.** 2 damage, allies included; then those hexes are buttered | [W]: every unit hit also gains Milk: allies heal 2, monsters Lulled (81 to 91%) | none | area 2 per unit against 1.9 |
+| Lamplighter | Long Wick | Arts | 5.0 | 3 | Clung: one of your lamps, range 6; area: every unit adjacent to it | **Steam.** 2 damage, allies included; melts butter | [F] 2+: +2 Pressure (48 to 57%) | none | area 2 against 1.9 |
+| Lamplighter | Gas Main | Calls | 8.0 | 5 | Set: the line between two of your lamps (up to 6 hexes) | **Gaslight.** 5 damage to every unit on the line, allies included; Exposed | **charge** [F], the spark (100%) | none | 3.2 expected against 3.2 |
+| Lockkeeper | Floodgate Hook | Arts | 3.5 | 3 | Clung: any unit, range 4 | **Rust.** Push 2 in the direction chosen at play; Bump and canal rules apply | [F] 2+: Corroded 1 (44 to 50%) | none | control |
+| Lockkeeper | Sluice Timer | Arts | 5.0 | 4 | Set: a line of 4 from you | Push every unit on it 2 along the line, 1 damage per hex moved; a non-Canal-born unit moved 2 or more is knocked down | **Brine**, [F] 2+: Salted (49 to 56%) | Kick 1 (Fuse 4) | area 2 + knockdown against 2.9 |
+| Notary | Postdated Clause | Arts | 4.0 | 4 | Clung: a monster, range 4 | Blot its live intent 60° the way chosen at play; the turned intent deals +1 damage to every monster it hits; lapses if it has no live intent | [F] 2+: 120° (if chosen at play) and Exposed (60 to 64%) | none | control |
 | Notary | Power of Attorney | Calls | 8.0 | 3 | Clung: an ally, range 4 | You and the ally swap places; each takes the other's place in every telegraph | [W]: both gain 2 Ward (69 to 77%) | Jam 2 (Fuse 3) | support |
-| Bellringer | Wake-Up Chime | Arts | 4.0 | 2.5 | Clung: an ally or you, range 4 | Hasten 1.0 s on each of their locked hand slots; on the beat (within 1.0 s after a Bell) 1.5 s, and also their Move and both dice groups | [E]: Milk heals 2, Gaslight gives a Star (35 to 43%) | none | support |
+| Bellringer | Wake-Up Chime | Arts | 4.0 | 2.5 | Clung: an ally or you, range 4 | Hasten 1.0 s on each of their locked hand slots; on the beat (within 1.0 s after a Bell) 1.5 s, and also their Move and both dice groups | **Milk**, [W]: they also heal 2 (69 to 77%) | none | support |
 | Bellringer | Cracked Bell | Calls | 8.0 | 3 | Carried: every unit within 2 of you, you included | 3 damage, allies included; monsters hit are Lulled | [W]: you gain 4 Ward as it rings (77 to 84%) | none (your own share counts as Recoil 3) | area 3 + Lull against 4.5 |
-| Stoker | Hot Coal in the Pocket | Arts | 6.0 | 3 | Carried: every unit within 1 of you, you included | 2 damage and +1 Pressure each; your share feeds the Boiler | [P] 4+: +2 damage (64 to 72%) | none (your own share counts as Recoil 2) | area 3.4 against 3.4 |
-| Affineur | Rind Wrap | Arts | 4.0 | 3 | Clung: an ally or you, range 3 | Rind 4, and the unit cannot be pushed or pulled until the next Bell | [E:Cheese]: Rind 6 (43 to 50%) | none | support |
-| Affineur | Washed-Rind Parcel | Arts | 5.0 | 4 | Clung: a unit, range 3 | 4 damage to it and 1 to every unit adjacent to it, allies included; all Curdled | [E:Brine]: Salted (20 to 23%) | Spoil 1 (Fuse 4) | 4 + splash against 4.7 |
-| Scrap Shepherd | Lamb in a Crate | Calls | 7.0 | 3 | Set: an empty hex, range 4 | A tin lamb (3 HP, 5 Bells) springs out; every adjacent monster takes 1. If the hex is taken, the lamb lands on the nearest free hex and the unit there takes 1 | [E:Rust]: the lamb's nibbles apply Corroded 2 (23 to 29%) | none | summon |
-| Scrap Shepherd | Overwound | Arts | 4.0 | 3 | Clung: one of your lambs, range 5; area: every unit adjacent to it | 2 damage, allies included; the lamb is destroyed and counts as killed (a Motion face drops) | [E:Rust]: Corroded 1 on all hit (23 to 29%) | none (spends a lamb) | area 2 + a lamb against 1.5 |
+| Stoker | Hot Coal in the Pocket | Arts | 6.0 | 3 | Carried: every unit within 1 of you, you included | 2 damage and +1 Pressure each; your share feeds the Boiler | [F] 2+: +2 damage (65 to 71%) | none (your own share counts as Recoil 2) | area 3.4 against 3.4 |
+| Affineur | Rind Wrap | Arts | 4.0 | 3 | Clung: an ally or you, range 3 | **Cheese.** Rind 4, and the unit cannot be pushed or pulled until the next Bell | [W]: Rind 6 (75 to 84%) | none | support |
+| Affineur | Washed-Rind Parcel | Arts | 5.0 | 4 | Clung: a unit, range 3 | 4 damage to it and 1 to every unit adjacent to it, allies included; all Curdled | **Brine**, [F] 2+: Salted (51 to 57%) | Spoil 1 (Fuse 4) | 4 + splash against 4.7 |
+| Scrap Shepherd | Lamb in a Crate | Calls | 7.0 | 3 | Set: an empty hex, range 4 | A tin lamb (3 HP, 5 Bells) springs out; every adjacent monster takes 1. If the hex is taken, the lamb lands on the nearest free hex and the unit there takes 1 | **Rust**, [F] 2+: the lamb's nibbles apply Corroded 2 (24 to 27%) | none | summon |
+| Scrap Shepherd | Overwound | Arts | 4.0 | 3 | Clung: one of your lambs, range 5; area: every unit adjacent to it | 2 damage, allies included; the lamb is destroyed and counts as killed (a Motion face drops) | **Rust**, [F] 2+: Corroded 1 on all hit (23 to 29%) | none (spends a lamb) | area 2 + a lamb against 1.5 |
 | Underwriter | Futures Contract | Arts | 4.0 | 5 | Clung: an ally, range 4 | They gain a Star | [Crack]: 2 Stars instead, and a monster within 4 of them takes 3 (87 to 91%) | none | support |
-| Underwriter | Margin Call | Arts | 5.0 | 4 | Clung: a monster, range 4 | 2 damage + 2 per Star in your Tray then (at most 3 Stars count) | none | Spoil 2 (Fuse 4) | about 4.4 against 4.7 |
+| Underwriter | Margin Call | Arts | 5.0 | 4 | Clung: a monster, range 4 | **Ink.** Blotted; 2 damage + 2 per Star in your Tray then (at most 3 Stars count) | none | Spoil 2 (Fuse 4) | about 4.4 against 4.7 |
 | Half-Drowned | Borrowed Breath | Arts | 4.0 | none | A unit, range 3 in a line | Pull it next to you; 3 damage | none | Backfire 2 | 3 + pull against 3.75 |
-| Half-Drowned | Hold Your Breath | Arts | 6.0 | 4 | Carried, Sealed: every unit adjacent to you | 3 damage and 1 Proving, allies included | **charge** [E:Ferment] (77 to 81%) | none | 2.4 expected against 2.6 |
+| Half-Drowned | Hold Your Breath | Arts | 6.0 | 4 | Carried, Sealed: every unit adjacent to you | **Ferment.** 3 damage and 1 Proving, allies included | **charge** [F] 2+ (73 to 74%) | none | 2.4 expected against 2.6 |

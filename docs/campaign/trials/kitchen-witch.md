@@ -16,20 +16,20 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 1: The Pantry (dice group)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Ladle Lob ×6. Tray empty. The first Pantry roll, at 1 s, is loaded: Milk, Cheese, Ferment.
+- **Hand and dice:** deck Ladle Lob ×6. Tray empty. The first Pantry roll, at 1 s, is loaded: Motion, Ward, `force x2`.
 - **Enemies:** Bell 0: 2 Spawnlings, 3 hexes north-east and east, on Gnaw (bite the adjacent hex, then the same hex again). Bell 3: 1 Spawnling, 3 hexes west.
 - **Opening card:** *The Pantry.* "Your Pantry rolls three ingredients every 5 seconds by itself. Each face spoils 8 seconds after it lands." Prompt: "Lob every ingredient before it spoils."
 - **Mid card** (a face has 2 s left, or Bell 2): *Spoiling.* "A face you hold too long is gone. Spend it now, or hold it for a reason."
-- **Success:** Milk, Cheese and Ferment have each landed on a monster, and every monster is down.
+- **Success:** a Milk Lob and a Cheese Lob have each landed on a monster, and every monster is down.
 - **Failure:** Downed, or Bell 16.
-- **Now or wait:** a Lob is ready now, but the next Spawnling surfaces at Bell 3; spending the Ferment face now beats watching it spoil.
+- **Now or wait:** a Lob is ready now, but the next Spawnling surfaces at Bell 3; spending the Motion face on a long Lob now beats watching it spoil.
 
 ## Beat 2: Supper Is Served (signature card)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Three-Course Supper, then Ladle Lob ×4. Tray starts with Milk, Cheese and Ferment (fresh, 8 s each). The Pantry rolls fair.
+- **Hand and dice:** deck Three-Course Supper, then Ladle Lob ×4. Tray starts with `force x1`, Motion and Ward (fresh, 8 s each). The Pantry rolls fair.
 - **Enemies:** Bell 0: 4 Spawnlings in a loose ring 4 hexes out, on Gnaw. At Bell 1 they move 2 towards the hero, into Supper's radius.
-- **Opening card:** *Three-Course Supper.* "All three ingredients: you heal 4 and every monster within 2 takes 4, Curdled and Proving." Prompt: "Wait for the crowd, then serve Supper."
+- **Opening card:** *Three-Course Supper.* "Force, Motion and Ward are the three ingredients: friends heal 4 and gain 3 Rind, and every monster within 2 takes 4, Curdled and Lulled." Prompt: "Wait for the crowd, then serve Supper."
 - **Mid card** (first aim of Supper): *Radius 2.* "The ring shows who eats. Wait until it holds three, before your ingredients spoil."
 - **Success:** one Supper hits 3 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 10 with no Supper on 3.
@@ -38,20 +38,20 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 3: The Larder (trait)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Three-Course Supper, Ladle Lob ×4. Tray starts with 5 faces: Milk, Cheese, Pips 1, 2 and 4. The Pantry's first roll, at 3 s, is loaded: Ferment, Pips 3, Pips 5.
+- **Hand and dice:** deck Three-Course Supper, Ladle Lob ×4. Tray starts with 5 faces: Motion, `force x1`, `force x1`, `force x2` and `force x1`, oldest first. The Pantry's first roll, at 3 s, is loaded: Ward, `force x2`, `force x3`.
 - **Enemies:** Bell 0: 2 Brinebloats (Proving 2) and 2 Spawnlings, 3 hexes out on the east side. Bell 5: 2 Spawnlings.
-- **Opening card:** *Larder.* "Your Tray holds 8 faces, not 6, so ingredients can wait for the next roll." Prompt: "Keep Milk and Cheese; wait for Ferment."
-- **Mid card** (the loaded roll lands): *Room to spare.* "Eight faces now. Anyone else would have lost the Milk and Cheese to that roll."
+- **Opening card:** *Larder.* "Your Tray holds 8 faces, not 6, so ingredients can wait for the next roll." Prompt: "Keep the Motion; wait for Ward."
+- **Mid card** (the loaded roll lands): *Room to spare.* "Eight faces now. Anyone else would have lost the Motion face to that roll."
 - **Success:** a Supper paid with faces from two different rolls hits 2 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 18.
-- **Now or wait:** every ready Lob auto-fills the Milk and Cheese. Throwing it now feels good and spends tonight's dinner.
+- **Now or wait:** every ready Lob auto-fills the Motion face. Throwing it now feels good and spends tonight's dinner.
 
 ## Beat 4: Two Ingredients, One Ladle (combo: dice modify cards)
 
 - **Board:** lane. The hero starts in the pocket.
-- **Hand and dice:** deck Ladle Lob ×8. Tray starts with Cheese, Milk, Cheese, Milk, oldest first. The Pantry rolls fair.
+- **Hand and dice:** deck Ladle Lob ×8. Tray starts with Motion, `force x1`, Motion, Ward, oldest first. The Pantry rolls fair.
 - **Enemies:** Bell 0: a Toll-Taker 4 hexes east down the lane, scripted Collect the Toll (Thrust, then Second Notice, line of 4 over the hero). Bell 4: a Drowned Citizen behind it. Bell 7: a second Toll-Taker.
-- **Opening card:** *Two ingredients.* "One Lob, two sockets: Cheese first Curdles, then Milk detonates Slumber, and its attack is cancelled." Prompt: "Lob Cheese, then Milk, at the Toll-Taker."
+- **Opening card:** *Two ingredients.* "Pick the element as you Lob: Cheese first Curdles, then a Milk Lob detonates Slumber, and its attack is cancelled. A Motion face stretches a Lob to 5 hexes." Prompt: "Lob Cheese, then Milk, at the Toll-Taker."
 - **Mid card** (the first fizzle, or the first Slumber): *Order.* "Primer first, detonator second. The other way round, nothing fires."
 - **Success:** 2 Slumbers, then every monster is down.
 - **Failure:** Downed, or Bell 20.
@@ -60,7 +60,7 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 5: Stew in the Line (Answer)
 
 - **Board:** the stacked lane ([README](README.md#5-the-stacked-lane)), twice: Bell 0 and Bell 5.
-- **Hand and dice:** deck Ladle Lob ×6. Tray starts with 2 Milk. The Pantry rolls fair.
+- **Hand and dice:** deck Ladle Lob ×6. Tray starts with 2 Motion faces. The Pantry rolls fair.
 - **Opening card:** *Answer.* "Hit inside a live telegraph for +1. Stop an attack on you, and the slot comes back twice as fast." Prompt: "Wait for the lines, then Lob the Spawnling."
 - **Mid card** (first +1 pop): *Glowing cards.* "A glowing card can reach a hex inside a telegraph. Hold it for that."
 - **Success:** 2 Answers (a Milk Lull on an attack aimed at you counts) and 1 +1 pop.

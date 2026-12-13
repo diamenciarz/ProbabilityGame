@@ -36,7 +36,7 @@ One sheet per class in [classes/overview.md](../classes/overview.md). Shared rul
 - **Palette:** apron cream `#D8CDB4`, mustard shawl `#B39A3A`, olive dress `#4C5427`, copper pot `#9A5E36`.
 - **Key props:** long iron ladle, small copper cauldron on a hip chain, bundles of herbs and a cheese rind in the hat band, a jar of bubbling starter.
 - **Idle / attack:** idle, stirring the hip cauldron and tasting from the ladle. Attack (Ladle Lob), a full overarm swing that flings stew in an arc.
-- **Signature VFX, Three-Course Supper:** three ingredient icons (droplet, wedge, bubble) orbit the witch, slam into a steaming bowl shape, then a ring of cream, yellow and olive rolls outwards over allies and monsters.
+- **Signature VFX, Three-Course Supper:** three ingredient icons (piston, arrow, shield) orbit the witch, slam into a steaming bowl shape, then a ring of cream and yellow rolls outwards over allies and monsters.
 - **Signature SFX:** three rising spoon-on-pot clinks, a big ladle splash and a warm, satisfied choir "mmm".
 - **AI prompt:** stout kindly witch cook with a tall bent pointed hat and bell skirt, cream apron, mustard shawl, olive dress, copper cauldron on a hip chain, flinging stew from a long iron ladle, herbs in hat band, cosy but battle-ready
 
@@ -132,7 +132,7 @@ One sheet per class in [classes/overview.md](../classes/overview.md). Shared rul
 - **Palette:** ink-black suit `#1D2140`, pinstripe grey `#5A5E6E`, paper white `#E4DCC8`, star gold `#D8C27A`.
 - **Key props:** an open ledger, a bent coin flipping over one knuckle, a monocle, a fountain pen.
 - **Idle / attack:** idle, flipping the coin and making notes. Attack (Adjust the Odds), a snap of the fingers at an ally's Tray, a face flipping over.
-- **Signature VFX, Double or Nothing:** a giant coin spins above the target hero; heads bursts into gold stars that double their pip numbers, tails cracks the numbers in half with ink drips.
+- **Signature VFX, Double or Nothing:** a giant coin spins above the target hero; heads bursts into gold stars and an extra brass piston springs onto each of their Force faces, tails cracks a piston off each with ink drips.
 - **Signature SFX:** a coin ring and spin, a held breath, then a cash-register ding for heads or a glass crack for tails.
 - **AI prompt:** sharp underwriter in an ink-black pinstripe tailcoat with padded shoulders and long coat tails, bowler hat and monocle, holding an open ledger flat at the chest, flipping a bent coin over one knuckle, faint gold stars around
 

@@ -4,6 +4,15 @@ Python model and Monte Carlo sim behind the "Dice bags" section of [docs/balance
 
 Needs Python 3 with numpy and matplotlib (`pip install numpy matplotlib`). Every script finds its own folder and the repo root, so it works from any directory. `data.json`, `face_prices.json` and the `*.pkl` files are generated and not committed.
 
+## Symbol dice
+
+```sh
+python3 tools/balance/dice/symbols.py     # exact odds: Force per roll per die, class group odds, Doubles/Jackpot, card fills, prices
+python3 tools/balance/dice/fuse_fill.py   # Fuse open-socket fill rates (docs/design/fuse.md section 5), about 1 min
+```
+
+`symbols.py` holds the shipped faces and symbol prices of [docs/rules/dice.md](../../../docs/rules/dice.md) and needs only the Python standard library. The scripts below still model numbered faces; their bag results (spending, reloads, bag count) are due a rerun on symbol dice.
+
 ## Run order
 
 ```sh

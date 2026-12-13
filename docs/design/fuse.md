@@ -54,31 +54,32 @@ Every case stays under 1.0 at the speeds the game already recommends. Counting o
 
 ## 5. Open sockets: fill rates
 
-A Python Monte Carlo of each class's dice as they are on main (auto-rolling groups, the starter Satchel of 2 Cog d4, 8 s faces, Tray of 6, or 8 for the Kitchen Witch, Cracks handled by each class's trait; seed 42, 3,000 plays per row). Other card plays spend faces at random, at 0.35 faces per second (light) or 0.8 (heavy). "At play" is the chance a matching face is in the Tray when the card is played; "by close" adds faces that land before the socket closes, 1 s before the Fuse resolves.
+A Python Monte Carlo of each class's dice as [dice](../rules/dice.md#2-die-types) gives them (`tools/balance/dice/fuse_fill.py`: auto-rolling groups, the starter Satchel of 2 Cog d4, 8 s faces, Tray of 6, or 8 for the Kitchen Witch, Cracks handled by each class's trait; seed 42, 3,000 plays per row). Other card plays spend faces at random, at 0.35 faces per second (light) or 0.8 (heavy). "At play" is the chance a matching face is in the Tray when the card is played; "by close" adds faces that land before the socket closes, 1 s before the Fuse resolves.
 
 | Card | Socket | Fuse | At play (light / heavy) | By close (light / heavy) |
 |---|---|---|---|---|
-| Packed Lunch | [E:Cheese] | 4 | 55% / 40% | 70% / 61% |
-| Boil-Over | [E] | 3 | 80% / 65% | 90% / 79% |
-| Long Wick | [E:Steam] | 3 | 25% / 20% | 32% / 28% |
-| Gas Main | **charge** [E] | 5 | 46% / 36% | 68% / 61% |
-| Floodgate Hook | [E:Rust] | 3 | 22% / 18% | 30% / 26% |
-| Sluice Timer | [E:Brine] | 4 | 20% / 16% | 31% / 29% |
-| Postdated Clause | [E:Ink] | 4 | 61% / 47% | 78% / 69% |
-| Power of Attorney | [W] | 3 | 65% / 51% | 77% / 69% |
-| Wake-Up Chime | [E] | 2.5 | 35% / 26% | 43% / 35% |
-| Cracked Bell | [W] | 3 | 72% / 61% | 83% / 77% |
-| Hot Coal in the Pocket | [P] 4+ | 3 | 60% / 47% | 72% / 64% |
-| Rind Wrap | [E:Cheese] | 3 | 39% / 30% | 50% / 43% |
-| Washed-Rind Parcel | [E:Brine] | 4 | 16% / 11% | 23% / 20% |
-| Lamb in a Crate, Overwound | [E:Rust] | 3 | 22% / 16% | 29% / 23% |
-| Futures Contract | [Crack] | 5 | 71% / 59% | 91% / 87% |
-| Hold Your Breath | **charge** [E:Ferment] | 4 | 64% / 53% | 81% / 77% |
+| Packed Lunch | [W] | 4 | 84% / 66% | 94% / 85% |
+| Boil-Over | [W] | 3 | 85% / 67% | 91% / 81% |
+| Long Wick | [F] 2+ | 3 | 46% / 33% | 57% / 48% |
+| Gas Main | **charge** [F] | 5 | 98% / 87% | 100% / 100% |
+| Floodgate Hook | [F] 2+ | 3 | 40% / 31% | 50% / 44% |
+| Sluice Timer | [F] 2+ | 4 | 40% / 30% | 56% / 49% |
+| Postdated Clause | [F] 2+ | 4 | 48% / 38% | 64% / 60% |
+| Power of Attorney | [W] | 3 | 76% / 62% | 85% / 78% |
+| Wake-Up Chime | [W] | 2.5 | 68% / 57% | 77% / 69% |
+| Cracked Bell | [W] | 3 | 71% / 56% | 80% / 72% |
+| Hot Coal in the Pocket | [F] 2+ | 3 | 58% / 48% | 71% / 65% |
+| Rind Wrap | [W] | 3 | 75% / 58% | 84% / 75% |
+| Washed-Rind Parcel | [F] 2+ | 4 | 41% / 31% | 57% / 51% |
+| Lamb in a Crate | [F] 2+ | 3 | 20% / 17% | 27% / 24% |
+| Overwound | [F] 2+ | 3 | 22% / 15% | 29% / 23% |
+| Futures Contract | [Crack] | 5 | 72% / 57% | 90% / 87% |
+| Hold Your Breath | **charge** [F] 2+ | 4 | 56% / 50% | 74% / 73% |
 
-- **An open socket is worth 8 to 22 points of fill** over the same socket at play, more for longer Fuses and for rarer faces. That is the "hope the right die lands in time" feeling, and why open sockets are valued at their by-close rate in the budget.
+- **An open socket is worth 6 to 30 points of fill** over the same socket at play, more for longer Fuses and for rarer faces. That is the "hope the right die lands in time" feeling, and why open sockets are valued at their by-close rate in the budget.
 - **Charge sockets** are kept to faces a class rolls often enough that a Fuse gutters at most about 2 times in 5 (the rule is 60%+ from the class's own dice). Both charge cards pass in the heavy case.
-- **Lantern Ghost gifts** add only 1 to 4 points to these rows with the starter Satchel, because Cog d4 faces are Pips, Motion and Ward, and the Ghost may give each ally 1 face per roll. A Ghost matters most for [W], [M] and [P] sockets when the ally's own Tray has been spent, and for any Essence socket once the Ghost's Satchel holds drafted dice. A charge never depends on a Ghost.
-- Main still has Blanks and old Cracks; the face audit in the timing model (Blank to Motion, Crack to Pips 1) raises [M] and [P] rates. Rerun this table when the dice data changes.
+- **Lantern Ghost gifts** add only 1 to 4 points to these rows with the starter Satchel, because Cog d4 faces are Force, Motion and Ward, and the Ghost may give each ally 1 face per roll. A Ghost matters most for [W], [M] and [F] sockets when the ally's own Tray has been spent, and for [F] 2+ sockets once the Ghost's Satchel holds drafted dice. A charge never depends on a Ghost.
+- Rare faces fit optional sockets, so they count towards [W] and [F] 2+ rows only through the common symbols they carry (the Fork face is also `force x1`). Rerun this table when the dice change.
 
 ## 6. Why Fuses help the anti-spam goal
 

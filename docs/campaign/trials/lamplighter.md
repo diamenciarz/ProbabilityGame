@@ -16,11 +16,11 @@ Six beats, about 6 min 33 s at the 4 s Bell (7 min 44 s at 5 s). Shared rules, a
 ## Beat 1: The Wick (dice group)
 
 - **Board:** yard, with one lamp already lit 4 hexes east of the hero (it lasts the whole beat).
-- **Hand and dice:** deck Arc the Wick ×6. Tray empty. The first Wick roll, at 1 s, is loaded: Pips 3, Gaslight, Pips 4 (the Copper die).
+- **Hand and dice:** deck Arc the Wick ×6. Tray empty. The first Wick roll, at 1 s, is loaded: `force x2`, `force x1`, `force x2` (the Fork die).
 - **Enemies:** Bell 0: 2 Spawnlings 2 hexes north of the hero–lamp line. At Bell 1 they step onto it. Bell 4: 2 more, the same way.
-- **Opening card:** *The Wick.* "Your Wick rolls three dice every 5 seconds by itself. Pips add damage; faces spoil after 8 seconds." Prompt: "Hold the 4 until they reach the line."
-- **Mid card** (first Arc with Pips): *Pips.* "Each Pips face adds its number. Big ones are worth waiting a few seconds for."
-- **Success:** 3 Spawnlings killed by Arcs carrying Pips (1 + 4 kills a Spawnling).
+- **Opening card:** *The Wick.* "Your Wick rolls three dice every 5 seconds by itself. Each Force adds 2 damage; faces spoil after 8 seconds." Prompt: "Hold the double piston until they reach the line."
+- **Mid card** (first Arc with Force): *Force.* "Each piston on the face adds 2. Faces with two are worth waiting a few seconds for."
+- **Success:** 3 Spawnlings killed by Arcs carrying Force (1 + 4 from a `force x2` face kills a Spawnling).
 - **Failure:** Downed, or Bell 16.
 - **Now or wait:** at 1 s the line is empty. The 4 lasts until 9 s, and the Spawnlings arrive at 4 s.
 
@@ -49,13 +49,13 @@ Six beats, about 6 min 33 s at the 4 s Bell (7 min 44 s at 5 s). Shared rules, a
 ## Beat 4: Limelight (combo: dice modify cards)
 
 - **Board:** yard, with two lamps lit 4 hexes apart, the hero beside one of them.
-- **Hand and dice:** keepsake Light a Lamp; deck Pilot Flame, then Arc the Wick ×5. The first Wick roll after Pilot Flame is played is loaded: Gaslight, Gaslight, Steam.
+- **Hand and dice:** keepsake Light a Lamp; deck Pilot Flame, then Arc the Wick ×5. The first Wick roll after Pilot Flame is played is loaded: `force x2`, `force x2`, Ward.
 - **Enemies:** Bell 0: 2 Spawnlings and 2 Brinebloats between the lamps.
-- **Opening card:** *Limelight.* "Pilot Flame adds Pressure by your lamps each Bell. A Gaslight Arc on Pressure vents them: Limelight." Prompt: "Light the Flame, wait a Bell, Arc Gaslight."
-- **Mid card** (first Pressure stack): *Primed.* "The hint icon under Pressure shows Gaslight. That face is your detonator."
+- **Opening card:** *Limelight.* "Pilot Flame is Steam: Pressure by your lamps each Bell, a Bell longer with two Force. Arc the Wick is Gaslight, and Gaslight on Pressure vents them: Limelight." Prompt: "Light the Flame, wait a Bell, then Arc."
+- **Mid card** (first Pressure stack): *Primed.* "The hint icon under Pressure shows Gaslight, and your Arc glows: it is the detonator."
 - **Success:** one Arc fires Limelight on 2 or more monsters.
 - **Failure:** Downed, or Bell 22.
-- **Now or wait:** an Arc before the Bell finds no Pressure and fires nothing; the Gaslight faces last 8 s, so the Arc goes just after the Bell.
+- **Now or wait:** an Arc before the Bell finds no Pressure and fires nothing; the faces last 8 s, so the Arc goes just after the Bell with the second `force x2`.
 
 ## Beat 5: Light in the Line (Answer)
 

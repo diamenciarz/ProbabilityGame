@@ -17,7 +17,7 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 1. **Co-op dopamine.** 1 to 6 players over host-IP multiplayer, and solo works as a full game. Every few seconds something satisfying happens: a jackpot roll, a combo word bursting on screen, a monster killed by another monster's attack.
 2. **Turns on a clock.** Monsters act on a shared Bell every 4 seconds. Heroes act whenever they like, on their own timers: every dice group has a cooldown, and every card locks its hand slot for its own cooldown. Acting early leaves you with locked slots when the next threat lands; waiting wastes reload time. This trade-off is the heart of the game.
 3. **Telegraphs you can exploit.** Monsters show their next attack a full Bell before it lands. Push, rotate, delay or kill them and their attacks hit each other. Each monster fights in a few short routines that players learn, so knowing what comes after the telegraph on screen is an edge. Misjudge it and your own spells hit your friends.
-4. **Dice and cards feed each other.** Dice produce faces (numbers, elements, movement, wards, wilds and cracks). Cards spend faces to grow stronger, and cards bend dice: reroll, flip, add, hasten. Every link is visible and easy to draw as a graph, yet the combinations stay deep.
+4. **Dice and cards feed each other.** Dice produce faces made only of symbols: Force, movement, wards, wilds, cracks, and a few rare symbols that each add one effect to a card. Cards scale in whole symbol steps, never in sums of numbers. Cards spend faces to grow stronger, and cards bend dice: reroll, flip, add, hasten. Every link is visible and easy to draw as a graph, yet the combinations stay deep.
 5. **Strange, specific heroes.** Ten classes at launch, each with a mechanic no other class has. No generic mage, warrior or rogue. Elements come from the city: Brine, Cheese, Milk, Steam, Ink, Rust, Gaslight, Ferment.
 6. **Scale to the table.** Difficulty grows with player count automatically, and the group (or a single player) can also choose a harder or gentler night, in the spirit of Gloomhaven's scenario levels.
 7. **Two ways to play.** A campaign of nights with short story intros, and an endless mode, the Long Night, built from dynamically generated waves. Both are fighting only.
@@ -74,7 +74,7 @@ Tone: Magicka's joyful chaos, Slay the Spire's legible card synergies, Blades in
 
 ### For balance
 
-- Use expected values. Every die and dice group has a published expected pip total and face chances (see `docs/rules/core-rules.md`). Card numbers are set against those.
+- Use expected values. Every die and dice group has a published expected Force per roll and face chances (see `docs/rules/dice.md` and `docs/balance.md`). Card numbers are set against those.
 - A full fight should leave a skilled hero's hand slots locked 85 to 93% of the time. Near 100% means spamming pays too well; under 80% means hoarding pays too well. Hand sizes follow card speed so every class lands near 0.8 to 0.9 plays per second.
 - Rare events stay rare: a Jackpot (triple) lands on under 1% of rolls and Doubles on under 20%.
 - Friendly fire must be possible on most area cards, and always previewed.

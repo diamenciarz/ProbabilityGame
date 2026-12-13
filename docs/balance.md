@@ -147,55 +147,91 @@ Banked Coals is the ally-guard rite: 1 less from each hit that is not the holder
 3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
 4. **Cards/s** is far below 0.7-0.9 for every class.
 
+## Dice symbols
+
+Exact enumeration: `tools/balance/dice/symbols.py` (no data reads; prints every table in this section). Faces and prices are in [dice](rules/dice.md). Dice carry no elements, so no table here has an element column: cards apply their own elements.
+
+### Force per roll, per die
+
+| Die | Avg Force | P(Force) | P(Force 2+ face) | P(Motion) | P(Ward) | P(Star) | P(Crack) | P(rare) | Price alone | Price in a bag of 2-3 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Plain d6 | 1.67 | 100% | 50% | 0% | 0% | 0% | 0% | 0% | 4.00 | 4.42 |
+| Cog d4 | 0.50 | 50% | 0% | 25% | 25% | 0% | 0% | 0% | 1.57 | 1.57 |
+| Brass d6 | 0.67 | 50% | 17% | 17% | 17% | 0% | 0% | 0% | 1.85 | 1.93 |
+| Copper d8 | 0.88 | 62% | 25% | 12% | 12% | 0% | 12% | 0% | 2.10 | 2.29 |
+| Witchbone d10 | 1.10 | 50% | 40% | 10% | 10% | 10% | 20% | 0% | 2.79 | 3.03 |
+| Moon d12 | 0.83 | 50% | 25% | 17% | 17% | 8% | 8% | 0% | 2.38 | 2.48 |
+| Bent Coin d2 | 0.00 | 0% | 0% | 0% | 0% | 50% | 50% | 0% | 0.75 | 0.75 |
+| Grapnel d6 | 0.67 | 67% | 0% | 17% | 17% | 0% | 0% | 17% | 2.18 | 2.27 |
+| Fork d8 | 0.88 | 62% | 25% | 12% | 12% | 0% | 12% | 12% | 2.35 | 2.58 |
+| Clockwork d6 | 0.50 | 50% | 0% | 17% | 17% | 0% | 0% | 17% | 1.70 | 1.78 |
+| Poppet d6 | 0.50 | 50% | 0% | 0% | 33% | 0% | 0% | 17% | 1.62 | 1.70 |
+| Lockpick d8 | 1.25 | 75% | 38% | 12% | 0% | 0% | 12% | 12% | 3.12 | 3.41 |
+
+### Chance to fill the common cards
+
+The Tray holds one roll of the class group and one roll of the starter Satchel (2 Cog d4); each socket takes the best face for it. "+2 per Force" is the bonus of a single [F] socket (Jab, Lunge, Heavy Swing, Shovel, Bowl, Quill Flick, Grasp of the Deep, Arc the Wick per unit). "[F] 2+" is the threshold socket (Toll, High Water, Amend the Clause, Hot Coal in the Pocket). "[F] + [M] + [W]" is the Three-Course Supper recipe. A Star fills any one socket.
+
+| Class group | [F] filled | Expected bonus, +2 per Force | [F] 2+ | [M] | [W] | [F] + [M] + [W] | P(Doubles) | P(Jackpot) |
+|---|---|---|---|---|---|---|---|---|
+| Kitchen Witch, Pantry | 98% | 3.58 | 58% | 76% | 76% | 54% | 8.9% | 0.52% |
+| Lamplighter, Wick | 98% | 2.91 | 48% | 66% | 66% | 38% | 9.0% | 0.69% |
+| Lockkeeper, Sluice | 99% | 2.85 | 44% | 64% | 64% | 37% | 6.2% | 0.00% |
+| Notary, Seal | 98% | 3.34 | 53% | 74% | 74% | 49% | 7.6% | 0.46% |
+| Bellringer, Carillon | 98% | 2.81 | 42% | 73% | 73% | 49% | 6.9% | 0.46% |
+| Stoker, Firebox | 98% | 3.96 | 64% | 73% | 73% | 48% | 8.0% | 0.00% |
+| Affineur, Cellar | 98% | 2.84 | 44% | 57% | 71% | 36% | 6.2% | 0.00% |
+| Scrap Shepherd, Flock | 99% | 2.48 | 25% | 79% | 79% | 60% | 0.0% | 0.00% |
+| Underwriter, Ledger | 97% | 2.61 | 25% | 89% | 89% | 71% | 0.0% | 0.00% |
+| Half-Drowned, Undertow | 98% | 3.96 | 64% | 82% | 82% | 60% | 8.0% | 0.00% |
+
+- A filled [F] socket is worth 2.5 to 4.0 damage. The Stoker and the Half-Drowned hit hardest through it, the Scrap Shepherd least.
+- "[F] 2+" lands on 42 to 64% of Trays for classes with Force 2 faces, and on 25% for the Scrap Shepherd and the Underwriter, who rely on the Satchel and Gifts for it.
+- Every class group stays under 10% Doubles and 1% Jackpot (vision: rare events stay rare). Only Force 2+ and rare faces match, so 3- and 4-dice groups do not flood the Tray with Stars.
+- The Three-Course Supper recipe ([F], [M] and [W]) lands on 54% of Kitchen Witch Trays, 20% from the Pantry alone.
+- These are best-face numbers from a fresh Tray. In a fight, other cards spend faces first; the fill rates for Fuse open sockets in [design/fuse.md](design/fuse.md#5-open-sockets-fill-rates) include that.
+
 ## Dice bags
 
 Model and sim: `tools/balance/dice/` (see its README). Charts: `docs/balance/bag_hoarding.png`, `docs/balance/bag_reload_sinks.png`.
 
 ### Price and budget
 
-Bag price = sum over its dice of the weighted mean face price, plus a Doubles/Jackpot term for each bag with more than one die. The real price is the sim's exact Doubles pricing (pair and triple odds), which the example dice table below uses. 7.2·Σ_{pips v≥3}(w_v/Σw)² is a quick estimate of that term, accurate to about ±0.2; e.g. the plain d6 comes out at 4.78 against 4.83. Weights are whole numbers per face.
+Face price = the sum of its symbols' prices × their counts. A die's price alone is its weighted mean face price; in a bag of 2 or 3 it adds 3.0 × Σ P(f)² over its bright faces (3.0 is the Star price, so the term is the Doubles and Jackpot Stars it brings). Bag price = the sum of its dice prices. Weights are whole numbers per face.
 
-| Face | Pips 1 | 2 | 3 | 4 | 5 | 6 | Essence | Motion | Ward | Star | Blank | Crack |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Price | 1.2 | 2.2 | 3.4 | 4.7 | 5.7 | 6.7 | 1.9 | 1.0 | 0.5 | 7.8 | 0 | −1.5 |
+| Symbol | `force` | `motion` | `ward` | `star` | `blank` | `crack` | `hook` | `fork` | `ratchet` | `poppet` | `key` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Price per count | 2.4 | 1.0 | 0.5 | 3.0 | 0 | −1.5 | 2.0 | 2.0 | 1.5 | 1.5 | 1.5 |
 
 - Per-bag budget: 6.0. A bag is legal when its price is at most 6.0.
-- 1-die bags get the same 6.0 budget, with no 4.83 cap, so a 1-die bag can hold a strong special die up to about 1.4 pips ahead of a plain d6. This is intended. "Tuned dice are never strictly better" compares dice at the same price, and it doesn't apply across bag sizes. A 1-die bag pays for its special die by not feeding sinks and by reloading at ×1.0.
-- Baseline die: plain d6 [1,2,3,4,5,6], price 4.83.
+- Force is priced linearly (2.4 per Force), so the Plain d6 costs 4.00 alone and 4.42 in a bag.
+- 1-die bags get the same 6.0 budget, so a 1-die bag can hold a special die up to 0.8 Force per roll ahead of a Plain d6 (`force x2`; `force x3` costs exactly 6.0). This is intended. "Tuned dice are never strictly better" compares dice at the same price, and it doesn't apply across bag sizes. A 1-die bag pays for its special die by not feeding sinks and by reloading at ×1.0.
+- Rare symbols are priced at about the damage they add on an average play: a Hook or Fork at 2.0, a Ratchet, Poppet or Skeleton Key at 1.5. They are first estimates; the sim does not model them yet.
 
 ### Rules
 
 - A Jackpot cooldown reset happens at most once per Bell per bag.
 - Each bag after the first makes card cooldowns 10% slower, additive.
 - Reload multipliers: 1.0, 0.93 and 0.85 for 1, 2 and 3 dice.
-- A sink card pays its base 3 plus 0.5× the summed face value. Target sink share: about 1 in 8 cards.
+- A sink card deals its base 3 plus 1 per Force on the faces it takes. Target sink share: about 1 in 8 cards.
 
 ### Example dice
 
-Prices are the real prices from the sim's exact Doubles pricing.
-
-| Die | Weights | Price | Status |
-|---|---|---|---|
-| [1,2,3,4,5,6] | [1,1,1,1,1,1] | 4.83 | baseline |
-| [1,2,3,4,5,6] | [2,1,1,1,1,1] | 4.22 | legal |
-| [1,2,3,4,5,6] | [2,2,1,1,1,1] | 3.90 | legal |
-| [1,1,2,4,5,6] | flat | 4.26 | legal |
-| [2,3,4,5,6,6] | flat | 6.35 | over budget |
-| [1,2,3,4,5,6] | [1,1,1,1,1,2] | 5.45 | over baseline, under budget |
-| [3,4] | [2,4] | 8.16 | illegal |
-| [1,6] | [1,1] | 5.75 | over baseline, under budget |
-| [3,5] | [3,1] | 8.29 | illegal |
-| [4,5,6] (1-die special) | [1,3,3] | 5.98 | legal |
-| [1,2,3,E] (plain, three to a bag) | [2,2,1,1] | 2.04 | plain |
-| [1,1,2,2,3,E] (plain, three to a bag) | flat | 2.04 | plain |
-
-"Over baseline" means the die costs more than the plain d6 (4.83); "over budget" means it costs more than 6.0.
+| Die | Weights | Avg Force | Alone | In a bag of 2-3 |
+|---|---|---|---|---|
+| Plain d6 | flat | 1.67 | 4.00 | 4.42 |
+| Plain d6 | [1,1,1,1,1,2] | 1.86 | 4.46 | 4.95 |
+| `force x1`; `force x3` | flat | 2.00 | 4.80 | 5.55 |
+| `force x2`; `force x3`; `star x1` | flat | 1.67 | 5.00 | 5.67 |
+| `force x2`; `force x2`; `force x3` | flat | 2.33 | 5.60 | 7.27 |
+| `force x2`; `force x3` | flat | 2.50 | 6.00 | 7.50 |
+| `force x3`; `force x1, hook x1` | flat | 2.00 | 5.80 | 7.30 |
+| `force x1`; `force x1`; `force x2`; `motion x1` | [2,2,1,1] | 1.00 | 2.57 | 2.65 |
 
 ### Current results
 
-- With Doubles priced, no die priced at or below 4.83 beats the plain d6 by more than 0.27 pips in any class.
 - At a 10% penalty per extra bag, 6 bags reach 0.96 and 8 bags 0.87 of the best DPS; the best is 4 bags.
 - A plain 3-dice bag matches a 1-die special only at about 0.8 dice/s spent, and is 4-10% behind at 0.1-0.4 dice/s.
 - With sinks at 1 in 8, a partly spent bag stays locked for a median of 1.5 s and a p90 of about 4.8 s.
 
-Model limits: Doubles are only priced, not simulated, and Answer refunds, combos and the Bell are not modelled.
+Model limits: these three results come from the bag sim (`sim.py` and the `exp_*` sweeps), which still rolls numbered faces; they depend mostly on spending and reload timing, and are due a rerun on symbol dice. Doubles are only priced, not simulated, and Answer refunds, combos, rare symbols and the Bell are not modelled.

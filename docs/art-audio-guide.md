@@ -190,7 +190,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 
 ## 9. Dice and cards
 
-- **Dice:** painted bodies with crisp SVG face icons, shown flat and top-down on the table HUD ([the table HUD](design/ui-table.md), section 21). Every body has the same dark enamel window in its centre, and the face icon sits in it, upright, so a face reads the same on any die. Faces: Pips (Bone pips in the usual die layouts), Essence (element icon in its signature colour on a faint halo of it), Motion (teal arrow), Ward (steel shield), Star (gold star), Crack (one pip split by a red crack line, since a Crack counts as Pips 1; [timing](design/timing.md) section 6) and Blank (a faint dashed ring; only the Brass d6 has one, and timing section 6 turns it into Motion). A roll tumbles for `tumble_seconds` (0.5 s in `data/ui/table_hud.tres`; the painted tumble is four frames at 8 fps). The face is readable the moment the tumble ends, with no settle wobble, and the rolled faces also go into the Tray.
+- **Dice:** painted bodies with crisp SVG face icons, shown flat and top-down on the table HUD ([the table HUD](design/ui-table.md), section 21). Every body has the same dark enamel window in its centre, and the face icon sits in it, upright, so a face reads the same on any die. A face shows symbols only, never a number ([dice](rules/dice.md#1-symbols-and-faces)): each symbol icon as many times as its count, so `force x3` is three pistons. Faces: Force (a brass piston), Motion (teal arrow), Ward (steel shield), Star (gold star), Crack (a red crack line across the window), Blank (a faint dashed ring) and the five rare symbols (section 9.1). A bright face (a rare symbol, or 2 or more Force) has a thin brass rim inside the window, so a player sees which faces can make Doubles. A roll tumbles for `tumble_seconds` (0.5 s in `data/ui/table_hud.tres`; the painted tumble is four frames at 8 fps). The face is readable the moment the tumble ends, with no settle wobble, and the rolled faces also go into the Tray.
 - **Die types:** each has its own material and outline so it reads at a glance:
 
 | Die | Material | Outline |
@@ -201,9 +201,27 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 | Witchbone d10 | Carved bone with scratched runes | Kite |
 | Moon d12 | Pale moonstone with a silver rim | Pentagon |
 | Bent Coin d2 | Dented old coin | Circle with a bent edge |
+| Grapnel d6 | Tarred iron wrapped in rope | Square with a hooked corner |
+| Fork d8 | Blued steel | Diamond with a forked tip |
+| Clockwork d6 | Open brass casing with gears behind glass | Square with a ratchet edge |
+| Poppet d6 | Stitched sackcloth over pale wood | Square with stitched seams |
+| Lockpick d8 | Dark bronze pierced with keyholes | Diamond with a key-bit notch |
 
 - **Cards:** each class has its own frame (section 23): brass and leather in the class colour with the class motif, a large art window, and slots for cost, name, cooldown, category and rules text. The placeholder category frames (**Arts** pointed, **Rites** rounded with a duration clock, **Calls** riveted) remain for a class without its own.
 - **Card art:** painterly raster illustrations with the same light direction and rim light as the units. Frames, banners, sockets and icons are crisp SVG so rules text and costs stay readable.
+
+### 9.1 Symbol icons
+
+Force (in brass) and the rare symbols (in Bone) are drawn as line icons with an Ink keyline, each with its own silhouette so it reads in greyscale at Tray size. Up to three copies of one icon fit in the window in a row; a face with two symbols puts the common one left and the rare one right.
+
+| Symbol | Icon |
+|---|---|
+| Force | Brass piston, rod up |
+| Hook | Iron grapnel with three tines |
+| Fork | Tuning fork with two short sound arcs |
+| Ratchet | Cog with a pawl caught in its teeth |
+| Poppet | Stitched doll with cross-stitched eyes |
+| Skeleton Key | Long key with a skull bow |
 
 ## 10. UI look
 
@@ -319,7 +337,7 @@ HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/ico
 | Drawing | `draw_pop_burst.svg`, `hand_slot_ready_outline.svg` | When the slot unlocks it draws at once: a burst behind the slot, the card pops from 0.85× to 1.08× and settles, a ready outline flashes and the ready click plays. |
 | Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
 | Table | `table_surface.svg` | Flat plank under the hand and the dice trays. A missing file is a drawn plank. See [the table HUD](design/ui-table.md). |
-| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg`, `dice/<category>/<face>.svg` | One tray per group beside the cards: name, dice seen from above, a timer bar, "READY" and the key (1, then 2). Face files are per die category (`d2`, `d4`, `d6`, `d8`, `d10`, `d12`) and face (`1`–`6`, `essence`, `motion`, `ward`, `star`, `blank`, `crack`). A missing face is a drawn shape with the value on it. |
+| Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg`, `dice/<category>/<face>.svg` | One tray per group beside the cards: name, dice seen from above, a timer bar, "READY" and the key (1, then 2). Face files are per die category (`d2`, `d4`, `d6`, `d8`, `d10`, `d12`) and face (`force_1` to `force_3`, `motion_1`, `ward_1`, `star_1`, `blank_1`, `crack_1` and rare faces, as in the landed-face row of section 21). A missing face is a drawn shape with its symbols written on it. |
 | Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
 | Bell bar | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. The ring is full when the Bell rings and drains until the next Bell. No count and no time ([fight HUD](ui/hud.md)). It sits apart from the player's own clocks. |
 | Gloam clapper | `gloam_clapper_icon.svg`, `gloam_clapper_icon_clapper.svg`, `sprites/enemies/old_gloam/clapper.png` | A 48 px icon beside the Bell bar, and a clapper layer on Old Gloam (pivot top centre, 0° straight down, rims at −35° and +35°). Same pendulum swing. The icon shows only while Old Gloam is alive and off the screen. A missing file is drawn as a shape. The art and its pivots are in section 16.2. |
@@ -473,15 +491,15 @@ The bottom of the fight HUD is a workbench seen from above: the hand lies on it 
 |---|---|---|
 | Table | `res://assets/ui/hud/table_surface.svg`, 1920 × 320 at 1× | Worn dark walnut planks with brass straps every 480 px, a riveted brass rail along the top edge where the board ends, and faint chalk circles, cup rings and wax drips. Quiet and dark so cards and dice read on it. Painted, then embedded as a JPEG in the SVG (Godot's importer reads it). Seamless left to right, so it can tile past 1920 px or stretch. |
 | Dice tray | `res://assets/ui/hud/dice_tray_<group id>.svg`, 240 × 240 at 1×; `dice_tray.svg` without a sigil | A dark green baize well in a riveted brass ring with a faint chalk circle, and a brass tag at the bottom engraved with the group's sigil (Firebox flame, Pantry jar, Cellar cheese wheel, Carillon bell, Wick candle, Ledger book, Seal wax seal, Sluice gate, Flock crook and lamb, Undertow spiral, Satchel bag). Holds up to four dice at 80 px. The group's name and key prompt are UI labels, not art. |
-| Landed face | `res://assets/ui/hud/dice/<category>/<face>.svg`, 160 × 160 | The die body with the face in its window, upright: flat vector, no filters, crisp at any HUD size. Category is the die's face count: `d2` Bent Coin, `d4` Cog, `d6` Brass, `d8` Copper, `d10` Witchbone, `d12` Moon. Face is the sim's label: `1` to `9`, `essence` (no element), `essence_<element>`, `motion`, `ward`, `star`, `crack`, `blank`. Every category has every face, so etched or rewritten faces still have art. |
+| Landed face | `res://assets/ui/hud/dice/<category>/<face>.svg`, 160 × 160 | The die body with the face in its window, upright: flat vector, no filters, crisp at any HUD size. Category is the die's body: `d2` Bent Coin, `d4` Cog, `d6` Brass, `d8` Copper, `d10` Witchbone, `d12` Moon, and the rare dice by id (`grapnel_d6`, `fork_d8`, `clockwork_d6`, `poppet_d6`, `lockpick_d8`). Face is the face's symbols joined by `+`, each as `<id>_<count>`: `force_1` to `force_3`, `motion_1`, `ward_1`, `star_1`, `crack_1`, `blank_1`, and rare faces such as `force_1+hook_1`. Every category has every single-symbol face, so etched or rewritten faces still have art. |
 | Tumble | `res://assets/ui/hud/dice/<category>/tumble_0.png` to `tumble_3.png`, `landed.png` and `frames.tres` (`tumble`: 4 frames, 8 fps, once; `landed`: 1 frame), 160 × 160 at 2× | The material and outline of the section 9 table, painted with the sprite paint filter. The die's centre is the canvas centre in every frame. Tumble frames turn and foreshorten the body, lift it off a smaller shadow and blur its window, so no face can be read mid-roll. `landed.png` is the painted body with an empty window. |
 | Face icon | `res://assets/ui/hud/dice/faces/<face>.svg`, 80 × 80 at 2× | The face alone, for Tray faces or on top of `landed.png`, centred on the die. |
 | Dice sounds | `res://assets/sfx/dice/<material>_tumble_<1-3>.wav` (0.6 s), `<material>_land_<1-3>.wav` (0.35 s); `res://assets/sfx/dice_tumble.wav` (generic) | Materials: `iron` (d4), `brass` (d6), `copper` (d8), `bone` (d10), `moonstone` (d12), `coin` (d2). The tumble is a run of bounces on wood that get quicker and softer over 0.5 s (the coin also spins down); the landing is one firm knock, a tiny rattle and the material ringing out, played as the face shows. Pick a variant at random per die; several dice landing together get a short stagger (about 30 ms) so they rattle rather than stack. |
 
-- **Faces:** Pips are Bone pips in the usual die layouts; Essence is the element icon in its signature colour on a faint halo of it; Motion a teal arrow; Ward a steel shield; Star a gold star; Crack one pip split by a red crack line (a Crack counts as Pips 1, [timing](design/timing.md) section 6); Blank a faint dashed ring. Each has an Ink keyline and a distinct shape, so it reads in greyscale and the instant the die lands.
+- **Faces:** Force is a brass piston, repeated for its count; Motion a teal arrow; Ward a steel shield; Star a gold star; Crack a red crack line; Blank a faint dashed ring; rare symbols as in section 9.1. Bright faces carry the thin brass rim. Each has an Ink keyline and a distinct shape, so it reads in greyscale and the instant the die lands.
 - **Scale:** tumble frames, `landed.png` and face icons are 2×: draw at `AssetLookup.DIE_ART_SCALE` (0.5). Landed-face SVGs, the table and trays are drawn at whatever size the layout gives them.
 - **A roll:** play `die_frames(category)` `tumble` (0.5 s) while the die hops across its tray, with the material's tumble sound; then show `<category>/<face>.svg`, play the landing sound and pop the face into the Tray.
-- **Lookups and fallbacks:** `table_surface()` and `dice_face(category, label)` give the table and landed faces; `dice_tray`, `die_frames`, `die_tumble`, `die_body`, `face_icon` and `dice_sound` the rest. `face_art_name(label)` turns `essence:steam` into `essence_steam`. A missing file gives null and the HUD draws its plain shapes and writes the face as text. A group without its own tray gets `dice_tray.svg`; an Essence of an element without an icon gets `essence`; a die category without a material, or a missing sound, plays `dice_tumble.wav` or `dice_land.wav`.
+- **Lookups and fallbacks:** `table_surface()` and `dice_face(category, label)` give the table and landed faces; `dice_tray`, `die_frames`, `die_tumble`, `die_body`, `face_icon` and `dice_sound` the rest. `face_art_name(label)` turns a face's symbol list into its file name (`force:1,hook:1` into `force_1+hook_1`). A missing file gives null and the HUD draws its plain shapes and writes the face as text. A group without its own tray gets `dice_tray.svg`; a die category without a material, or a missing sound, plays `dice_tumble.wav` or `dice_land.wav`.
 - **Sources:** `tools/art/gen_tabletop.py` (table, trays, dice, faces; `--finish` makes the table seamless and wraps it, `--tres` writes the SpriteFrames), `gen_tabletop_preview.py` (the preview) and `gen_dice_sfx.py` (sounds). `tests/unit/test_tabletop_art.gd` checks that the table loads, that every face of every die type has landed art, that every face label in the dice data has an icon, that every dice group has its own tray and every material its sounds, and that missing files fall back.
 
 ## 22. Hero Fuse telegraph
@@ -564,11 +582,11 @@ Repeat the check whenever a bag colour or a signal colour changes.
 
 ### 24.3 Dice of a bag
 
-- **Rim band:** each die carries its bag's colour as a band on its rim (Ink, Bone, then the dye, so it reads on iron, brass, copper, bone and moonstone). Faces, pips and numbers keep their own colours, so they stay readable.
+- **Rim band:** each die carries its bag's colour as a band on its rim (Ink, Bone, then the dye, so it reads on iron, brass, copper, bone and moonstone). Faces and symbols keep their own colours, so they stay readable.
 - **Corner glyph:** the bag's glyph, small, in the dye with a Bone and Ink keyline, sits between the face window and the rim, upper left where the shape allows (`DiceBagArt.glyph_rect()` per die category).
-- **No key number** on dice: the key belongs to the bag, and a die's face shows only its value.
-- **Re-faced dice** just show their real face values; there is no extra mark.
-- **Weighted dice** show a small brass weight plug (`assets/dice/marks/weight_plug.svg`, 12 px at 1×) in a corner of the heavy face, outside the numbers.
+- **No key number** on dice: the key belongs to the bag, and a die's face shows only its symbols.
+- **Re-faced dice** just show their real faces; there is no extra mark.
+- **Weighted dice** show a small brass weight plug (`assets/dice/marks/weight_plug.svg`, 12 px at 1×) in a corner of the heavy face, outside the symbols.
 
 ### 24.4 Key numbers
 
@@ -581,9 +599,9 @@ Bags and dice have three wear levels. Wear is an overlay drawn over the bag or d
 
 | Level | Bag | Die |
 |---|---|---|
-| New | No overlay | No overlay; pips at full opacity |
-| Used | Light scuffs on the outline, a few frayed threads on the ruffle, faint grime at the bottom | A few nicks on the rim; pips at 90% opacity |
-| Battered | More scuffs, a darned patch (stitches only, the pattern shows through), loose threads on the bottom seam, scratches on the tag rim, more grime | More nicks, a chipped corner at the lower right, grime along the rim; pips at 80% opacity |
+| New | No overlay | No overlay; symbols at full opacity |
+| Used | Light scuffs on the outline, a few frayed threads on the ruffle, faint grime at the bottom | A few nicks on the rim; symbols at 90% opacity |
+| Battered | More scuffs, a darned patch (stitches only, the pattern shows through), loose threads on the bottom seam, scratches on the tag rim, more grime | More nicks, a chipped corner at the lower right, grime along the rim; symbols at 80% opacity |
 
 ### 24.6 Files
 

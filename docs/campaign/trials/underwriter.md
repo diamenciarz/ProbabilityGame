@@ -16,9 +16,9 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 1: The Ledger (dice group)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Adjust the Odds ×6. Tray empty. The first Ledger roll, at 1 s, is loaded: Star, Star, Pips 3.
+- **Hand and dice:** deck Adjust the Odds ×6. Tray empty. The first Ledger roll, at 1 s, is loaded: Star, Star, `force x2`.
 - **Enemies:** Bell 0: 3 Spawnlings, 2 hexes out, on Gnaw. Bell 4: 2 more.
-- **Opening card:** *The Ledger.* "Your Ledger tosses two coins and an Ink die every 5 seconds. A Star is any face you like." Prompt: "Tap a Star for Ward before the bite."
+- **Opening card:** *The Ledger.* "Your Ledger tosses two coins and a Moon die every 5 seconds. A Star is any face you like." Prompt: "Tap a Star for Ward before the bite."
 - **Mid card** (first bite declared on the hero): *Ward.* "A Star tapped as Ward gives 2 Ward. It holds until the Bell, then it is gone."
 - **Success:** 2 bites blocked by Star Ward.
 - **Failure:** Downed, or Bell 14.
@@ -27,18 +27,18 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 2: Adjust the Odds (signature card)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Adjust the Odds ×6. Tray starts with 2 Cracks and Pips 3. The Ledger rolls fair.
+- **Hand and dice:** deck Adjust the Odds ×6. Tray starts with 2 Cracks and `force x1`. The Ledger rolls fair.
 - **Enemies:** Bell 0: 3 Spawnlings 3 hexes out. Bell 5: a Toll-Taker and a Spawnling.
 - **Opening card:** *Adjust the Odds.* "Flip, Reroll or Gift a face. Flipping a Crack into a Star collects 3 damage from a monster." Prompt: "Flip a Crack: collect 3 from a monster."
-- **Mid card** (first Adjust with a Pips 3 or more in its socket): *Two faces.* "With a Pips 3 in the socket you flip two Cracks: two collections, one card."
+- **Mid card** (first Adjust with a Force face in its socket): *Two faces.* "With Force in the socket you flip two Cracks: two collections, one card."
 - **Success:** 4 debts collected, then every monster is down.
 - **Failure:** Downed, or Bell 20.
-- **Now or wait:** a lone 3 leaves a Spawnling on 2 HP. Wait for the Pips 3 and collect twice on the same one.
+- **Now or wait:** one collection of 3 leaves a Spawnling on 2 HP. Wait until the Force face can go in the socket too, and collect twice on the same one.
 
 ## Beat 3: Bad Debt (trait)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Adjust the Odds ×6. The first Ledger roll, at 1 s, is loaded: Crack, Crack, Pips 2.
+- **Hand and dice:** deck Adjust the Odds ×6. The first Ledger roll, at 1 s, is loaded: Crack, Crack, `force x1`.
 - **Enemies:** Bell 0: 2 Spawnlings 5 hexes out, walking in. Bell 4: 2 Brinebloats. Bell 6: a Toll-Taker.
 - **Opening card:** *Bad Debt.* "Your Cracks stay in the Tray. Each one costs you 1 HP at every Bell until you flip it." Prompt: "Clear your debts before the Bell."
 - **Mid card** (first Bell with a Crack in the Tray): *Interest.* "That Bell cost 1 HP per Crack, and each Crack slows your Ledger by 1 s."
@@ -49,18 +49,18 @@ Six beats, about 6 min 29 s at the 4 s Bell (7 min 39 s at 5 s). Shared rules, a
 ## Beat 4: Double or Nothing (combo: cards modify dice)
 
 - **Board:** yard. The hero starts in the centre.
-- **Hand and dice:** deck Double or Nothing, then Adjust the Odds ×5. Tray starts with Pips 4, Pips 3 and a Star. The Ledger rolls fair.
+- **Hand and dice:** deck Double or Nothing, then Adjust the Odds ×5. Tray starts with `force x2`, `force x1` and a Star. The Ledger rolls fair.
 - **Enemies:** Bell 0: a Toll-Taker and a Drowned Citizen 3 hexes out. Bell 6: 2 Spawnlings.
-- **Opening card:** *Double or Nothing.* "Toss a coin. Heads doubles every Pips face and hits a monster for the gain; tails halves them." Prompt: "Pay a Star in: toss twice, keep one."
-- **Mid card** (first toss): *The bet.* "Heads: your Pips doubled and a monster paid. Tails: halved, and Recoil 2. That is the bet."
-- **Success:** a heads with 4 or more Pips gained, then every monster is down.
+- **Opening card:** *Double or Nothing.* "Toss a coin. Heads adds a Force to every Force face and hits a monster 2 for each; tails takes one off each." Prompt: "Pay a Star in: toss twice, keep one."
+- **Mid card** (first toss): *The bet.* "Heads: your Force grew and a monster paid. Tails: you lost Force, and Recoil 2. That is the bet."
+- **Success:** a heads with 2 or more Force gained, then every monster is down.
 - **Failure:** Downed, or Bell 22.
-- **Now or wait:** tossed now, 7 Pips double to a 7 damage win. Wait for the next roll's Pips and the same toss pays more, as long as the 4 and the 3 have not spoiled.
+- **Now or wait:** tossed now, two Force faces gain 2 Force for a 4 damage win. Wait for the next roll's Force faces and the same toss pays more, as long as the first two have not spoiled.
 
 ## Beat 5: Collect in the Line (Answer)
 
 - **Board:** the stacked lane, twice: Bell 0 and Bell 5.
-- **Hand and dice:** deck Adjust the Odds ×6. Tray starts with 2 Cracks and Pips 3. The Ledger rolls fair.
+- **Hand and dice:** deck Adjust the Odds ×6. Tray starts with 2 Cracks and `force x1`. The Ledger rolls fair.
 - **Opening card:** *Answer.* "Hit inside a live telegraph for +1. Stop an attack on you, and the slot comes back twice as fast." Prompt: "Wait for the thrust, then collect."
 - **Mid card** (first +1 pop): *Paid in full.* "Inside the thrust the first collection is 4. Two flips kill the Spawnling before it bites."
 - **Success:** 2 Answers and 2 +1 pops.

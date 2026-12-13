@@ -29,6 +29,15 @@ var last_bell_tick: int = 0
 var resume_countdown: int = 0
 ## step() calls made while paused, for reporting.
 var paused_steps: int = 0
+## Game speed in percent (docs/design/game-speed.md). The simulation never
+## reads it: it only tells the code feeding real time in how many ticks a
+## real second makes. Changes come from the host as SET_SPEED commands.
+var speed_percent: int = 100
+## A speed change waiting for the next Bell, or 0 for none.
+var pending_speed_percent: int = 0
+## Speed set by modifiers (the Steady Clock easing is 80), applied on top of
+## speed_percent for the whole fight.
+var modifier_speed_percent: int = 100
 
 ## Fight-wide numbers after Fathom and modifiers.
 var bell_ticks: int = 120
@@ -230,6 +239,10 @@ func _init(p_setup: BattleSetup) -> void:
 	rules = setup.rules
 	rng = SimRng.new(setup.rng_seed)
 	clock = SimClock.new(rules.tick_rate)
+	if GameSpeed.is_step(rules.game_speed_steps, setup.speed_percent):
+		speed_percent = setup.speed_percent
+	for m: ModifierData in setup.modifiers:
+		modifier_speed_percent = modifier_speed_percent * m.game_speed_percent / GameSpeed.FULL
 	for s: StatusData in _all_statuses():
 		if s.vent_at_stacks > 0:
 			_vent_status = s
@@ -260,6 +273,9 @@ func submit(cmd: BattleCommand) -> void:
 	if cmd.type == BattleCommand.Type.PAUSE or cmd.type == BattleCommand.Type.RESUME:
 		_handle_pause(cmd)
 		return
+	if cmd.type == BattleCommand.Type.SET_SPEED:
+		_handle_speed(cmd)
+		return
 	if clock.paused:
 		_reject(cmd, "paused")
 		return
@@ -286,6 +302,8 @@ func step() -> void:
 		return
 	var t: int = tick
 	_dice._advance_clocks(t)
+	if rules.auto_roll_dice:
+		_dice.auto_roll()
 	_resolve_commands(t)
 	_update_channels(t)
 	_fuses.resolve_due(t)
@@ -576,6 +594,38 @@ func _handle_pause(cmd: BattleCommand) -> void:
 		clock.resume()
 		_emit(T.RESUMED)
 
+## The speed real time runs at, in percent: the chosen step times any
+## modifier speed. Only code that feeds real time in reads it.
+func effective_speed_percent() -> float:
+	return float(speed_percent) * float(modifier_speed_percent) / float(GameSpeed.FULL)
+
+
+## Why a SET_SPEED command would be refused, or "". Allowed while paused,
+## so a solo player can change speed from the pause menu.
+func _speed_refusal(cmd: BattleCommand) -> String:
+	if cmd.player_id != setup.host_player_id:
+		return "not host"
+	if not GameSpeed.is_step(rules.game_speed_steps, cmd.speed_percent):
+		return "not a speed step"
+	if ended:
+		return "ended"
+	return ""
+
+
+func _handle_speed(cmd: BattleCommand) -> void:
+	var why: String = _speed_refusal(cmd)
+	if not why.is_empty():
+		_reject(cmd, why)
+		return
+	if cmd.immediate:
+		pending_speed_percent = 0
+		speed_percent = cmd.speed_percent
+		_emit(T.SPEED_CHANGED, -1, -1, speed_percent)
+		return
+	pending_speed_percent = cmd.speed_percent
+	_emit(T.SPEED_QUEUED, -1, -1, pending_speed_percent)
+
+
 func _resolve_commands(t: int) -> void:
 	if _pending.is_empty():
 		return
@@ -797,6 +847,10 @@ func _tick_crack_interest() -> void:
 
 
 func _ring_bell(t: int) -> void:
+	if pending_speed_percent > 0:
+		speed_percent = pending_speed_percent
+		pending_speed_percent = 0
+		_emit(T.SPEED_CHANGED, -1, -1, speed_percent)
 	bell_index += 1
 	last_bell_tick = t
 	next_bell_tick = t + bell_ticks

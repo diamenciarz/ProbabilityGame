@@ -3,7 +3,7 @@ extends RefCounted
 ## A player intent sent into a Battle. `tick` is when it should resolve;
 ## commands stamped in the past resolve on the current tick.
 
-enum Type { ROLL_DICE, PLAY_CARD, STEP, TAP_FACE, REVIVE, PAUSE, RESUME, MOVE }
+enum Type { ROLL_DICE, PLAY_CARD, STEP, TAP_FACE, REVIVE, PAUSE, RESUME, MOVE, SET_SPEED }
 
 var type: Type = Type.STEP
 var tick: int = 0
@@ -28,8 +28,12 @@ var face_uid: int = -1
 var star_as: Face.Kind = Face.Kind.WARD
 ## PLAY_CARD: index into the card's options.
 var option: int = 0
-## PAUSE and RESUME: player id of the sender (checked against the host).
+## PAUSE, RESUME and SET_SPEED: player id of the sender (checked against the host).
 var player_id: int = -1
+## SET_SPEED: the new game speed in percent, and whether it applies at once
+## (solo, from the pause menu) or at the next Bell (a passed multiplayer vote).
+var speed_percent: int = 100
+var immediate: bool = false
 
 
 static func roll(t: int, actor: int, group_id: StringName) -> BattleCommand:
@@ -98,4 +102,15 @@ static func pause_by(player: int, resume_instead: bool = false) -> BattleCommand
 	var c: BattleCommand = BattleCommand.new()
 	c.type = Type.RESUME if resume_instead else Type.PAUSE
 	c.player_id = player
+	return c
+
+
+## The host sets the game speed (docs/design/game-speed.md). `now` applies it
+## at once (solo); otherwise it applies at the next Bell.
+static func set_speed(player: int, percent: int, now: bool) -> BattleCommand:
+	var c: BattleCommand = BattleCommand.new()
+	c.type = Type.SET_SPEED
+	c.player_id = player
+	c.speed_percent = percent
+	c.immediate = now
 	return c

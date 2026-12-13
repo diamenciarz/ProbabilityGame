@@ -19,6 +19,8 @@ func check_command(cmd: BattleCommand) -> String:
 		if cmd.type == BattleCommand.Type.PAUSE:
 			return "already paused" if battle.clock.paused and battle.resume_countdown == 0 else ""
 		return "not paused" if not battle.clock.paused or battle.resume_countdown > 0 else ""
+	if cmd.type == BattleCommand.Type.SET_SPEED:
+		return battle._speed_refusal(cmd)
 	if battle.clock.paused:
 		return "paused"
 	if battle.ended:
@@ -53,6 +55,8 @@ func check_command(cmd: BattleCommand) -> String:
 
 func _check_roll(u: Unit, cmd: BattleCommand) -> String:
 	var h: HeroState = u.hero
+	if battle.rules.auto_roll_dice:
+		return "dice roll themselves"
 	if not h.dice_group_ids().has(cmd.group):
 		return "not a dice group"
 	if h.ghost and not h.is_bag(cmd.group):

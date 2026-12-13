@@ -32,7 +32,7 @@ A client `submit(cmd)` calls `submit_command` on the host (`@rpc`, any peer, rel
 
 On each sim tick the host sorts the queue by sender peer id, then by that peer's send sequence, stamps each command with the host's current tick, calls `Battle.submit()`, and `step()`s once. It broadcasts `apply_tick` (any peer, reliable, sender must be peer 1) with those commands packed by `BattleCommandWire`, and a state hash or an empty string.
 
-Clients do not step on a clock of their own. `apply_tick` submits the broadcast commands and steps once. Pause and resume still take effect inside `submit()`. `Battle` rejects a pause whose `player_id` is not `host_player_id`.
+Clients do not step on a clock of their own. `apply_tick` submits the broadcast commands and steps once. Pause and resume still take effect inside `submit()`. `Battle` rejects a pause, resume or game-speed change (`SET_SPEED`) whose `player_id` is not `host_player_id`. Game speed needs nothing else on the wire: the host decides how fast ticks are produced, and clients step when ticks arrive ([game speed](design/game-speed.md)).
 
 A dictionary `BattleCommandWire` cannot read is dropped and not broadcast. A well-formed command is submitted even when `Battle` will reject it, so both peers record the same rejection.
 
@@ -48,7 +48,7 @@ When `owners` is not empty, `_enqueue` refuses a command before it reaches the q
 
 ## Command wire
 
-`BattleCommandWire` (`net/battle_command_wire.gd`) packs and unpacks every `BattleCommand` field. Version 1 (`v`) carries `type`, `tick`, `actor_id`, `seq`, `group`, `card_id`, `slot`, `target_id`, `hx`, `hy`, `direction`, `face_uids`, `face_uid`, `star_as`, `option` and `player_id`.
+`BattleCommandWire` (`net/battle_command_wire.gd`) packs and unpacks every `BattleCommand` field. Version 1 (`v`) carries `type`, `tick`, `actor_id`, `seq`, `group`, `card_id`, `slot`, `target_id`, `hx`, `hy`, `direction`, `face_uids`, `face_uid`, `star_as`, `option`, `player_id`, `speed_percent` and `immediate` (0 or 1).
 
 `type` is the `BattleCommand.Type` ordinal. `star_as` is the `Face.Kind` ordinal. `StringName` fields are strings. `hx` and `hy` are the target hex. `face_uids` is an array of ints. `unpack` returns null when `v` is not 1, or when `type` or `star_as` is out of range. Any other missing field uses the default from `BattleCommand.new()`. Extra keys are ignored.
 

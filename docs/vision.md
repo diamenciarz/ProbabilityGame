@@ -43,7 +43,7 @@ The game is a **replayable story campaign**, not a roguelike.
 ## Target feel
 
 - **Rhythm:** a steady tick-tock towards each Bell. Planning happens in the first second after a Bell; execution in the next four.
-- **Pressure without panic:** 5 seconds is enough to read two or three telegraphs and act, not enough to read ten. Encounter design keeps the number of live threats near each hero readable.
+- **Pressure without panic:** every duration is set from how fast people read and decide ([timing model](design/timing.md)), so a practised player is busy but never behind. No hero faces more than 2 new telegraphs per Bell or 3 live at once, and game speed (down to 20%) gives anyone more time without changing a single decision ([game speed](design/game-speed.md)).
 - **Bursts of joy:** rolls, welds, Answers, Turnabouts and Jackpots each have a loud, distinct sound and on-screen word.
 - **Fights last 60 to 120 seconds** (15 to 30 Bells). A night is 4 to 6 fights.
 
@@ -83,6 +83,6 @@ The game is a **replayable story campaign**, not a roguelike.
 ### For balance
 
 - Use expected values. Every die and dice group has a published expected Force per roll and face chances (see `docs/rules/dice.md` and `docs/balance.md`). Card numbers are set against those.
-- A full fight should leave a skilled hero's hand slots locked 85 to 93% of the time. Near 100% means spamming pays too well; under 80% means hoarding pays too well. Hand sizes follow card speed so every class lands near 0.8 to 0.9 plays per second.
+- A full fight should leave a skilled hero's hand slots locked 85 to 93% of the time. Near 100% means spamming pays too well; under 80% means hoarding pays too well. Hand sizes follow card speed so that firing on ready gives 1.2 to 1.5 times what a practised person can play (about 0.35 cards per second): waiting is a choice, not forced (timing model section 4.4).
 - Rare events stay rare: a Jackpot (triple) lands on under 1% of rolls and Doubles on under 20%.
 - Friendly fire must be possible on most area cards, and always previewed.

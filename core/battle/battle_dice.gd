@@ -122,6 +122,9 @@ func _note_face_left(u: Unit, f: Face) -> void:
 
 func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	var h: HeroState = u.hero
+	if battle.rules.auto_roll_dice:
+		battle._reject(cmd, "dice roll themselves")
+		return
 	if not h.dice_group_ids().has(cmd.group):
 		battle._reject(cmd, "not a dice group")
 		return
@@ -137,6 +140,32 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 		battle._reject(cmd, "no dice")
 		return
 	battle._interrupt_channel(u)
+	_roll_group(u, cmd.group)
+
+
+## Auto-roll (dice.md section 4.1): every dice group that is ready rolls at
+## once (a bag is ready only after its last face has left and its reload
+## has run). Runs after the clocks and before player commands each tick, so
+## a card played on the same tick already sees the new faces. Rolling is
+## not an action: it never interrupts a revive channel and ignores Taken Hold.
+func auto_roll() -> void:
+	for u: Unit in battle.units:
+		if u.hero == null or not u.alive or u.hero.downed:
+			continue
+		var h: HeroState = u.hero
+		for gid: StringName in h.dice_group_ids():
+			if h.ghost and not h.is_bag(gid):
+				continue
+			var dg: DiceGroupData = h.dice_group_data(gid)
+			if dg == null or dg.dice.is_empty() or not h.group(gid).is_ready():
+				continue
+			_roll_group(u, gid)
+
+
+func _roll_group(u: Unit, gid: StringName) -> void:
+	var h: HeroState = u.hero
+	var g: GroupState = h.group(gid)
+	var dg: DiceGroupData = h.dice_group_data(gid)
 	var rolled: Array[Face] = []
 	for i: int in dg.dice.size():
 		var att: StringName = dg.attunement(i)
@@ -146,7 +175,7 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	g.extra_dice.clear()
 	g.extra_elements.clear()
 	g.load_next = false
-	var bag: bool = h.is_bag(cmd.group)
+	var bag: bool = h.is_bag(gid)
 	if not bag:
 		_start_cooldown(u, g, dg.cooldown_seconds)
 	h.rolls += 1
@@ -154,7 +183,7 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	var labels: PackedStringArray = PackedStringArray()
 	for f: Face in rolled:
 		labels.append(f.label())
-	battle._emit(battle.T.DICE_ROLLED, u.id, -1, rolled.size(), cmd.group, ",".join(labels))
+	battle._emit(battle.T.DICE_ROLLED, u.id, -1, rolled.size(), gid, ",".join(labels))
 	var counts: Dictionary[String, int] = {}
 	for f: Face in rolled:
 		var k: String = f.match_key(battle.rules.doubles_min_pips)
@@ -162,7 +191,7 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 			counts[k] = counts.get(k, 0) + 1
 	for f: Face in rolled:
 		if bag:
-			f.source_group = cmd.group
+			f.source_group = gid
 		if f.kind == Face.Kind.BLANK and h.blanks_are_cracks:
 			f.kind = Face.Kind.CRACK
 		match f.kind:
@@ -180,7 +209,7 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	for k: String in counts:
 		best = maxi(best, counts[k])
 	if best >= 3:
-		battle._emit(battle.T.JACKPOT, u.id, -1, battle.rules.jackpot_stars, cmd.group)
+		battle._emit(battle.T.JACKPOT, u.id, -1, battle.rules.jackpot_stars, gid)
 		_add_stars(u, battle.rules.jackpot_stars)
 		if bag:
 			if g.jackpot_bell != battle.bell_index:
@@ -188,14 +217,14 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 				g.jackpot_bell = battle.bell_index
 		else:
 			g.reset(battle.tick)
-			battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, cmd.group)
+			battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
 	elif best == 2:
-		battle._emit(battle.T.DOUBLES, u.id, -1, battle.rules.doubles_stars, cmd.group)
+		battle._emit(battle.T.DOUBLES, u.id, -1, battle.rules.doubles_stars, gid)
 		_add_stars(u, battle.rules.doubles_stars)
 	if bag:
 		var pending: int = 0
 		for f: Face in h.tray:
-			if f.source_group == cmd.group:
+			if f.source_group == gid:
 				pending += 1
 		g.pending_faces = pending
 		if pending == 0:

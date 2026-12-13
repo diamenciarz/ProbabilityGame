@@ -102,7 +102,9 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	gloam_icon.position = Vector2(176, 36)
 	add_child(gloam_icon)
 	# Controls help, top right, clear of the Bell bar.
-	var help: Label = UiKit.dim("Bags %s   Cards %s   %s class dice   Shift Move   click a face to tap it\nRight-click or Esc cancels   Esc or P pauses" % [dice_key_list(), card_key_list(), UiInput.short_key(UiInput.CLASS_DICE_ACTION)])
+	var dice_keys: String = "" if battle.rules.auto_roll_dice else "Bags %s   " % dice_key_list()
+	var class_keys: String = "" if battle.rules.auto_roll_dice else "   %s class dice" % UiInput.short_key(UiInput.CLASS_DICE_ACTION)
+	var help: Label = UiKit.dim("%sCards %s%s   Shift Move   click a face to tap it\nRight-click or Esc cancels   Esc or P pauses" % [dice_keys, card_key_list(), class_keys])
 	help.name = "HelpKeys"
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	help.offset_left = -420.0
@@ -308,7 +310,8 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 	var b: Battle = session.battle
 	var u: Unit = session.hero()
 	var h: HeroState = u.hero
-	var rate: float = float(b.rules.tick_rate)
+	# Countdowns show real seconds at the current game speed.
+	var rate: float = float(b.rules.tick_rate) * b.effective_speed_percent() / float(GameSpeed.FULL)
 	hero_hp.max_value = u.max_hp
 	hero_hp.value = maxi(u.hp, 0)
 	hero_hp_text.text = "HP %d / %d%s" % [maxi(u.hp, 0), u.max_hp, ("   Ward %d" % u.ward) if u.ward > 0 else ""]
@@ -328,12 +331,18 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		var g: GroupState = h.group(gid)
 		var dg: DiceGroupData = h.dice_group_data(gid)
 		var secs: float = float(g.remaining) / float(GroupState.SCALE) / rate
-		var state: String = "READY" if g.is_ready() else ("HOLD" if g.holding else "%.1f s" % secs)
-		var key: String = _tray_key(h, gid)
-		tray.button.text = "%s  %s  [%s]" % [dg.display_name, state, key]
-		tray.button.disabled = not g.is_ready()
+		if b.rules.auto_roll_dice:
+			# Dice roll themselves: the row is a readout, not a button.
+			var auto_state: String = "HOLD" if g.holding else "rolls in %.1f s" % secs
+			tray.button.text = "%s  %s" % [dg.display_name, auto_state]
+			tray.button.disabled = true
+		else:
+			var state: String = "READY" if g.is_ready() else ("HOLD" if g.holding else "%.1f s" % secs)
+			var key: String = _tray_key(h, gid)
+			tray.button.text = "%s  %s  [%s]" % [dg.display_name, state, key]
+			tray.button.disabled = not g.is_ready()
 		var total_secs: float = BagPrice.reload_seconds(b.rules, dg.dice.size()) if h.is_bag(gid) else dg.cooldown_seconds
-		var total: float = maxf(total_secs * rate * GroupState.SCALE, 1.0)
+		var total: float = maxf(total_secs * float(b.rules.tick_rate) * GroupState.SCALE, 1.0)
 		tray.bar.value = 0.0 if g.holding else 1.0 - clampf(float(g.remaining) / total, 0.0, 1.0)
 	# Move.
 	var mo: MoveOption = b.move_option(u)

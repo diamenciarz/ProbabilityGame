@@ -89,6 +89,10 @@ func test_keys_roll_bags_and_ignore_cooling_groups() -> void:
 	var cls: ClassData = load("res://data/classes/stoker.tres") as ClassData
 	var screen: FightScreen = app.push(&"fight", {"class_data": cls, "seed": 3}) as FightScreen
 	var hero: HeroState = screen.session.hero().hero
+	# The keys roll only when dice wait for commands (auto-roll off).
+	var manual: RulesData = screen.session.battle.rules.duplicate() as RulesData
+	manual.auto_roll_dice = false
+	screen.session.battle.rules = manual
 	assert_eq(hero.bag_ids()[0], &"satchel")
 	_press_key(screen, KEY_Q)
 	screen.run_ticks(1)

@@ -364,7 +364,10 @@ func _set_mode(m: Mode) -> void:
 	match m:
 		Mode.IDLE:
 			board.clear_highlights()
-			hud.say("Play a card (%s), roll dice (%s) or Move (Shift)." % [hud.card_key_list(), hud.dice_key_list()])
+			if session.battle.rules.auto_roll_dice:
+				hud.say("Play a card (%s) or Move (Shift)." % hud.card_key_list())
+			else:
+				hud.say("Play a card (%s), roll dice (%s) or Move (Shift)." % [hud.card_key_list(), hud.dice_key_list()])
 		Mode.CARD:
 			var card: CardData = session.hero().hero.hand.slots[selected_slot]
 			var t: CardTargeting = session.battle.card_targeting(session.hero(), selected_slot)
@@ -451,7 +454,10 @@ func _explain(reason: String, card: CardData = null) -> void:
 			kind = "a " + _socket_name(card.sockets[i])
 		elif card == null and u.hero.class_data.move != null and i < u.hero.class_data.move.sockets.size():
 			kind = "a " + _socket_name(u.hero.class_data.move.sockets[i])
-		text = "Needs %s face in the Tray. Roll your dice (%s)." % [kind, hud.dice_key_list()]
+		if session.battle.rules.auto_roll_dice:
+			text = "Needs %s face in the Tray. Your dice roll themselves when their cooldown ends." % kind
+		else:
+			text = "Needs %s face in the Tray. Roll your dice (%s)." % [kind, hud.dice_key_list()]
 	else:
 		match reason:
 			"empty slot":

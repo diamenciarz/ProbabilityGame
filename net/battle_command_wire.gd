@@ -31,6 +31,8 @@ static func pack(cmd: BattleCommand) -> Dictionary:
 		"star_as": int(cmd.star_as),
 		"option": cmd.option,
 		"player_id": cmd.player_id,
+		"speed_percent": cmd.speed_percent,
+		"immediate": 1 if cmd.immediate else 0,
 	}
 
 
@@ -61,6 +63,8 @@ static func unpack(data: Dictionary) -> BattleCommand:
 	cmd.star_as = star_i as Face.Kind
 	cmd.option = int(data.get("option", 0))
 	cmd.player_id = int(data.get("player_id", -1))
+	cmd.speed_percent = int(data.get("speed_percent", 100))
+	cmd.immediate = int(data.get("immediate", 0)) != 0
 	return cmd
 
 

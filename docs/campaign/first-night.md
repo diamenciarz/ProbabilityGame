@@ -145,13 +145,13 @@ Every monster intent, summon intent and boss attack must pass this list before i
 | 3 | **Colour** | Uses only its anchor's signal colour (Aimed orange, Marked violet, Signal teal). No new colour without rerunning the colour check (art guide section 4.4). |
 | 4 | **Damage and push** | The damage number sits on the hex nearest the monster; a push arrow shows direction and hexes. Overlapping intents show one summed badge ("5+4") on each shared hex. |
 | 5 | **Order** | An order-number badge, and, where intents chain (one pushes a unit into another's area), the badge of the later one shows a small link icon. |
-| 6 | **Countdown** | A ring on the badge fills towards resolution; Slow intents show a second outer ring, Snap intents a jagged ring. In the final 1 s the hexes pulse. The Bell dial shows the time to the next Bell. |
+| 6 | **Countdown** | A ring on the badge fills towards resolution; Slow intents show a second outer ring, Snap intents a jagged ring. In the final 1 real second (at any game speed) the hexes pulse. The Bell dial shows the real time to the next Bell. |
 | 7 | **Audio cue** | A declare sound positioned at the monster; the rising tick in the final 1 s; a heavy attack adds the low drum on declare and in the final 1 s. The final-1-s cue for an intent covering your hero plays louder and centred, so you can hear that it is yours. |
 | 8 | **Subtitle** | With subtitles on, an intent covering your hero shows a caption at the screen edge naming the monster and the time left ("Lamprey, 1 s"), and an off-screen arrow points to it (art guide section 7). |
 | 9 | **Friendly-fire warning** | While aiming, every ally in the card's area has the Hostile red double outline and the damage they would take; a card that hits an ally needs a second press or a hold (Settings, Controls, hold-to-confirm), and the cursor shows a red cross-hatch. Self-damage (Recoil, Backfire, a Bloat burst next to you) shows the same way on your own hero. |
 | 10 | **Enemy-on-enemy hint** | A monster standing in another monster's intent shows a small Brass curling arrow on its hex: "this will hit it". When a push, rotation or skid would move an intent onto a monster, the preview draws the new hexes and the arrow before the player commits. |
 | 11 | **Zoom** | All of the above read at 0.6× zoom: outlines stay 2 to 3 px on screen, icons keep their size. |
-| 12 | **Clutter** | With 6 heroes and the monster cap on the board, no hero is covered by more than 3 live intents at Fathom 0 (core rules section 11), and each of their hexes still shows a distinct outline. |
+| 12 | **Clutter** | With 6 heroes and the monster cap on the board, no hero is covered by more than 3 live intents at Fathom 0 to 2 (4 from Fathom 3) or by more than 2 new intents declared on one Bell (core rules section 11, [timing model](../design/timing.md#42-the-attention-cap-and-staggering)), and each of their hexes still shows a distinct outline. |
 | 13 | **No juice on top** | No pop, number or effect is drawn over a live telegraph hex at more than 60% opacity, and none hides a badge. |
 
 ### 1.9 Kills and the room-clear payoff

@@ -86,7 +86,7 @@ The die as a 2 × 3 grid of its six face pictures, then average Force per face l
 
 ### Omens and Easings
 
-One entry per Omen, Easing, Burden and Boon: its kind, how it unlocks and every rule it changes, and for Fathom and Omens how much they raise bag rarity odds. Burdens and Boons are always Known; an Omen or Easing is Known once the campaign has unlocked it, and Locked with its unlock hint ("Clear Night 2", "Fail a Night") until then.
+One entry per Omen, Easing, Burden and Boon: its kind, how it unlocks and every rule it changes, and for Fathom how much it raises bag rarity odds. Burdens and Boons are always Known; an Omen or Easing is Known once the campaign has unlocked it, and Locked with its unlock hint ("Clear Night 2", "Fail a Night") until then.
 
 ### Lore
 

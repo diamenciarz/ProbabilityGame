@@ -580,7 +580,7 @@ Chosen by the party before each Night, purely as the players' choice: the game m
 
 ### 12.2 Omens (party, harder)
 
-Optional challenges for replaying the campaign. Each Omen raises the rarity odds of the bags a Night awards (bag score centre +25 each, [dice 8.1](dice.md#81-score-and-drift)). The first Omen unlocks in a campaign when it clears Night 1, and one more with each later night cleared, in the order listed; once unlocked, the host may switch any of them on in the campaign lobby. Omens are not used in the Long Night.
+Optional challenges for replaying the campaign. Omens do not change rewards. The first Omen unlocks in a campaign when it clears Night 1, and one more with each later night cleared, in the order listed; once unlocked, the host may switch any of them on in the campaign lobby. Omens are not used in the Long Night.
 
 - **Quick Bells:** the Bell rings every 3.5 s (105 ticks); the half-Bell falls 53 ticks after it. This is the only timing that is not a multiple of 0.5 s.
 - **Spring Tide:** one extra Wellspring.
@@ -970,7 +970,6 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Fathom F (0–8) | threat × (1 + 0.10F), monster HP × (1 + 0.10F); bag score centre + 50F ([dice 8.1](dice.md#81-score-and-drift)) |
 | Fathom damage step | +1 damage on every monster intent at F = 2, 4, 6, 8 |
 | Leviathan Surge | Night 5 only, every 6 Bells: Slow heavy 7-hex flower on each hero, 8 damage (+ Fathom damage step); not in the finale |
-| Omen (each) | bag score centre +25 |
 | Omen: Quick Bells | Bell 3.5 s |
 | Omen: Spring Tide | +1 Wellspring |
 | Omen: Hungry Tide | undamaged monsters heal 2 per Bell |

@@ -219,7 +219,7 @@ Every bag a cleared Night awards is generated: a hidden **score** is rolled, the
 - The centre rises slowly as the game goes on:
   - Campaign: **1350 + 100 × (Night − 1)**, so 1350 on Night 1 and 1750 on Night 5.
   - The Long Night: **1750 + 12 × wave**, at most 2700.
-- **Difficulty** moves the curve up, so a party stuck on a Night can replay an easier one at a higher setting to get stronger: **+50 per Fathom level** and **+25 per Omen** switched on. Easings, Burdens and Boons do not move it.
+- **Difficulty** moves the curve up, so a party stuck on a Night can replay an easier one at a higher setting to get stronger: **+50 per Fathom level**. Omens, Easings, Burdens and Boons do not move it.
 - Bags written by hand (the starter bag, story bags) carry the score their value gives (section 8.2). Bags are won only by clearing Nights and are saved in the campaign's pool (section 8.7); a new campaign starts with an empty pool. Nothing else unlocks dice or bags. The starter bag scores **1310**, a little above the median Hedge drop, so an early drop is a pick and never a plain downgrade.
 
 ### 8.2 Score to value

@@ -138,7 +138,7 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 
 | Group | Fields (value) |
 | --- | --- |
-| Score curve | `score_sd` (300), `score_min` (1200, reflected), `score_max` (3400, clamped), `night_centre_base` (1350), `night_centre_per_night` (100), `long_night_centre_base` (1750), `long_night_centre_per_wave` (12), `long_night_centre_max` (2700), `fathom_centre_step` (50), `omen_centre_step` (25) |
+| Score curve | `score_sd` (300), `score_min` (1200, reflected), `score_max` (3400, clamped), `night_centre_base` (1350), `night_centre_per_night` (100), `long_night_centre_base` (1750), `long_night_centre_per_wave` (12), `long_night_centre_max` (2700), `fathom_centre_step` (50) |
 | Score to value | `score_per_point` (10), `value_per_point` (0.01), `starter_score` (1310), `starter_bag` (`BagData`, the anchor) |
 | Value model | `reference_seconds_per_face` (1.5), `blank_round_seconds` (1.0: tumble 0.5 + pick-up 0.5), `face_lifetime_seconds` (from `RulesData`, 8) |
 | Class shape | `blank_curve` (mean Blanks per die by score: 2.3 at 1200 to 0 at 2050, straight lines between points), `blank_jitter` (0.6, normal sd before rounding), `cooldown_curve` (median cooldown by score: 6.3 s at 1200, 4.0 s at 2050, 3.8 s at 2800), `cooldown_jitter` (0.22, lognormal sd), `cooldown_fit` (0.15, how far the final fit may move the drawn cooldown) |

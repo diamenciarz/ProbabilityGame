@@ -131,7 +131,7 @@ func test_unanswered_telegraph_chills_until_the_next_bell() -> void:
 
 func test_another_heros_answer_spares_everyone_in_the_telegraph() -> void:
 	var card: CardData = BF.strike(&"strike", 2, 3.0, 3)
-	var b: Battle = BF.make([BF.hero_class([card]), BF.hero_class()], 1, BF.arena(6))
+	var b: Battle = BF.make([BF.hero_class([card]), BF.hero_class()], 1, BF.arena(6), BF.legacy_rules())
 	var answerer: Unit = b.heroes()[0]
 	var bystander: Unit = b.heroes()[1]
 	b.board.place(bystander, Vector2i(0, 1))

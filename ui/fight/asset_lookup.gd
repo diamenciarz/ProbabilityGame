@@ -434,3 +434,181 @@ static func lobby_background() -> Texture2D:
 static func lobby_panel() -> Texture2D:
 	return find(LOBBY_PANEL) as Texture2D
 
+
+# ---- Class Trials (art guide, "Class Trials"): the intro card for each class,
+# the party progress strip (strip backdrop, one chip per player, beat pips, the
+# finished flourish), the spectator frame and banner, and the eight emotes with
+# their sounds. Every texture is 2x PNG; draw it at 0.5. Each is null when
+# missing, and the caller draws a plain brass panel or shape, or stays silent.
+
+const TRIAL_DIR: String = "res://assets/ui/trials/"
+## One card per class, 1920 x 1080 at 2x (960 x 540 on screen). Null for a class with no card.
+const TRIAL_INTRO_CARD: String = "res://assets/ui/trials/intro_card_%s.png"
+const TRIAL_INTRO_CARD_SIZE: Vector2 = Vector2(1920, 1080)
+## Beat pips: done (brass with a tick), current (lamp-lit ring, pulse it) and upcoming (hollow). 32 x 32 at 2x.
+const TRIAL_PIP: String = "res://assets/ui/trials/pip_%s.png"
+const TRIAL_PIP_STATES: Array[StringName] = [&"done", &"current", &"upcoming"]
+const TRIAL_PIP_SIZE: Vector2 = Vector2(32, 32)
+## The strip's backdrop bar: nine-patch, 256 x 112 at 2x, stretched sideways only.
+const TRIAL_STRIP_FRAME: String = "res://assets/ui/trials/strip_frame.png"
+const TRIAL_STRIP_SIZE: Vector2 = Vector2(256, 112)
+const TRIAL_STRIP_MARGIN_X: int = 64
+## One chip per player (slot 1 to 6): colour band, shape mark, class-icon window (a hole: draw the icon under it),
+## name plate, pip rail. 624 x 112 at 2x.
+const TRIAL_CHIP_FRAME: String = "res://assets/ui/trials/chip_frame_%d.png"
+const TRIAL_CHIP_SIZE: Vector2 = Vector2(624, 112)
+## Where things go on a chip, in 2x chip pixels: the class icon (under the frame), the name, the pip rail,
+## the state word and the watcher eye.
+const TRIAL_CHIP_RECTS: Dictionary[StringName, Rect2] = {
+	&"icon": Rect2(94, 22, 68, 68),
+	&"name": Rect2(176, 10, 364, 44),
+	&"pips": Rect2(180, 64, 222, 32),
+	&"state": Rect2(414, 62, 196, 38),
+	&"eye": Rect2(556, 12, 48, 32),
+}
+## The collapsed chip (an intent is live within 2 hexes): a ring in the player's colour with the shape mark,
+## 96 x 96 at 2x. Draw the class icon under it; the ring's centre is open.
+const TRIAL_CHIP_BADGE: String = "res://assets/ui/trials/chip_badge_%d.png"
+const TRIAL_CHIP_BADGE_SIZE: Vector2 = Vector2(96, 96)
+## Laurel and star for a chip whose trial is done, 256 x 128 at 2x.
+const TRIAL_FLOURISH: String = "res://assets/ui/trials/finished_flourish.png"
+## The eye on a trainee's chip, shown with the watcher count. 48 x 32 at 2x.
+const TRIAL_WATCH_EYE: String = "res://assets/ui/trials/watch_eye.png"
+## The border shown while spectating: nine-patch, 256 x 256 at 2x, with 96 px (2x) margins; the centre is open.
+const SPECTATOR_FRAME: String = "res://assets/ui/trials/spectator_frame.png"
+const SPECTATOR_FRAME_SIZE: Vector2 = Vector2(256, 256)
+const SPECTATOR_FRAME_MARGIN: int = 96
+## The "Watching <name>" plate: 560 x 96 at 2x; the name goes in SPECTATOR_BANNER_TEXT_RECT.
+const SPECTATOR_BANNER: String = "res://assets/ui/trials/spectator_banner.png"
+const SPECTATOR_BANNER_SIZE: Vector2 = Vector2(560, 96)
+const SPECTATOR_BANNER_TEXT_RECT: Rect2 = Rect2(120, 24, 404, 48)
+## Emotes (onboarding 2.2): four cheers and four heckles, 128 x 128 at 2x, in the order of the wheel.
+const EMOTE_IDS: Array[StringName] = [
+	&"bravo", &"lovely_answer", &"bells_on_your_side", &"clap",
+	&"butterfingers", &"yawn", &"rotten_tomato", &"wrong_way",
+]
+const EMOTE_CHEERS: Array[StringName] = [&"bravo", &"lovely_answer", &"bells_on_your_side", &"clap"]
+const EMOTE_LABELS: Dictionary[StringName, String] = {
+	&"bravo": "Bravo", &"lovely_answer": "Lovely Answer", &"bells_on_your_side": "Bell's on your side", &"clap": "Clap",
+	&"butterfingers": "Butterfingers", &"yawn": "Yawn", &"rotten_tomato": "Rotten Tomato", &"wrong_way": "Wrong Way",
+}
+const EMOTE_ICON: String = "res://assets/ui/trials/emote_%s.png"
+const EMOTE_SIZE: Vector2 = Vector2(128, 128)
+## A white ring to draw over the icon with its modulate set to the watcher's ring colour.
+const EMOTE_RING: String = "res://assets/ui/trials/emote_ring.png"
+## Sound names as sfx() takes them, one per emote.
+const EMOTE_BRAVO: String = "emote/emote_bravo"
+const EMOTE_LOVELY_ANSWER: String = "emote/emote_lovely_answer"
+const EMOTE_BELLS_ON_YOUR_SIDE: String = "emote/emote_bells_on_your_side"
+const EMOTE_CLAP: String = "emote/emote_clap"
+const EMOTE_BUTTERFINGERS: String = "emote/emote_butterfingers"
+const EMOTE_YAWN: String = "emote/emote_yawn"
+const EMOTE_ROTTEN_TOMATO: String = "emote/emote_rotten_tomato"
+const EMOTE_WRONG_WAY: String = "emote/emote_wrong_way"
+const EMOTE_SOUNDS: Dictionary[StringName, String] = {
+	&"bravo": EMOTE_BRAVO, &"lovely_answer": EMOTE_LOVELY_ANSWER, &"bells_on_your_side": EMOTE_BELLS_ON_YOUR_SIDE,
+	&"clap": EMOTE_CLAP, &"butterfingers": EMOTE_BUTTERFINGERS, &"yawn": EMOTE_YAWN,
+	&"rotten_tomato": EMOTE_ROTTEN_TOMATO, &"wrong_way": EMOTE_WRONG_WAY,
+}
+## The pop: scale 0.4 at 0 s, 1.25 at 0.16 s, 0.94 at 0.28 s, 1.0 at 0.4 s (smooth between keys). An emote then
+## stays up for EMOTE_SHOW_SECONDS in total and fades over its last EMOTE_FADE_SECONDS.
+const EMOTE_POP_SECONDS: float = 0.4
+const EMOTE_POP_KEYS: Array[Vector2] = [Vector2(0.0, 0.4), Vector2(0.16, 1.25), Vector2(0.28, 0.94), Vector2(0.4, 1.0)]
+const EMOTE_SHOW_SECONDS: float = 3.0
+const EMOTE_FADE_SECONDS: float = 0.3
+
+
+## The Class Trial intro card for a class (brass and parchment: portrait, name, tagline, the six beats),
+## or null when there is no card for it: draw a plain brass panel with the class name.
+static func trial_intro_card(class_id: StringName) -> Texture2D:
+	if not LOBBY_CLASSES.has(class_id):
+		return null
+	return find(TRIAL_INTRO_CARD % class_id) as Texture2D
+
+
+## One beat pip: &"done", &"current" or &"upcoming" (anything else gives the upcoming pip). Null when missing:
+## draw a filled, ringed or hollow circle.
+static func trial_progress_pip(state: StringName) -> Texture2D:
+	var key: StringName = state if TRIAL_PIP_STATES.has(state) else &"upcoming"
+	return find(TRIAL_PIP % key) as Texture2D
+
+
+## The strip's backdrop bar (nine-patch, TRIAL_STRIP_MARGIN_X each side), or null: draw a dark bar.
+static func trial_strip_frame() -> Texture2D:
+	return find(TRIAL_STRIP_FRAME) as Texture2D
+
+
+## A player's chip for slot 1 to 6 (colour band and shape mark, class-icon window), or null for any other
+## slot or a missing file: draw a brass rectangle with a band in the player colour.
+static func trial_chip_frame(player_slot: int) -> Texture2D:
+	if player_slot < 1 or player_slot > 6:
+		return null
+	return find(TRIAL_CHIP_FRAME % player_slot) as Texture2D
+
+
+## The collapsed chip ring for slot 1 to 6, or null (draw a ring in the player colour).
+static func trial_chip_badge(player_slot: int) -> Texture2D:
+	if player_slot < 1 or player_slot > 6:
+		return null
+	return find(TRIAL_CHIP_BADGE % player_slot) as Texture2D
+
+
+## The laurel and star that pops over a chip when its trial is done, or null (skip it).
+static func trial_finished_flourish() -> Texture2D:
+	return find(TRIAL_FLOURISH) as Texture2D
+
+
+## The eye for a trainee's chip, or null (draw the word "watching").
+static func trial_watch_eye() -> Texture2D:
+	return find(TRIAL_WATCH_EYE) as Texture2D
+
+
+## The spectator border (nine-patch, SPECTATOR_FRAME_MARGIN), or null: draw a thin teal outline.
+static func spectator_frame() -> Texture2D:
+	return find(SPECTATOR_FRAME) as Texture2D
+
+
+## The "Watching <name>" plate, or null: draw a dark plate.
+static func spectator_banner() -> Texture2D:
+	return find(SPECTATOR_BANNER) as Texture2D
+
+
+## The icon for an emote id (one of EMOTE_IDS), or null for an unknown id or a missing file: draw the label.
+static func emote(emote_id: StringName) -> Texture2D:
+	if not EMOTE_IDS.has(emote_id):
+		return null
+	return find(EMOTE_ICON % emote_id) as Texture2D
+
+
+## The white ring to tint with a watcher's ring colour, or null (draw a circle outline).
+static func emote_ring() -> Texture2D:
+	return find(EMOTE_RING) as Texture2D
+
+
+## True for the four cheers, false for the four heckles and for unknown ids.
+static func emote_is_cheer(emote_id: StringName) -> bool:
+	return EMOTE_CHEERS.has(emote_id)
+
+
+## The sound name for an emote, as sfx() takes it; empty for an unknown id.
+static func emote_sound(emote_id: StringName) -> String:
+	if EMOTE_SOUNDS.has(emote_id):
+		return EMOTE_SOUNDS[emote_id]
+	return ""
+
+
+## The scale of a popping emote t seconds after it appears (EMOTE_POP_KEYS, smooth between keys); 1.0 from
+## EMOTE_POP_SECONDS on.
+static func emote_pop_scale(t: float) -> float:
+	if t >= EMOTE_POP_SECONDS:
+		return 1.0
+	if t <= EMOTE_POP_KEYS[0].x:
+		return EMOTE_POP_KEYS[0].y
+	for i: int in range(EMOTE_POP_KEYS.size() - 1):
+		var a: Vector2 = EMOTE_POP_KEYS[i]
+		var b: Vector2 = EMOTE_POP_KEYS[i + 1]
+		if t <= b.x:
+			var u: float = (t - a.x) / (b.x - a.x)
+			u = u * u * (3.0 - 2.0 * u)
+			return a.y + (b.y - a.y) * u
+	return 1.0

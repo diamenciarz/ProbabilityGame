@@ -197,6 +197,16 @@ func test_ride_the_wheel() -> void:
 	assert_eq(u.hero.hand.clocks[0].remaining, 60 * GroupState.SCALE, "Jam 2")
 
 
+func test_ride_falls_back_when_the_wheel_cannot_roll() -> void:
+	var b: Battle = _hero("affineur")
+	var u: Unit = b.heroes()[0]
+	b.spawn_summon(u, _summon("cheese_wheel"), Vector2i(1, 0))
+	b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	_move(b, Vector2i(0, 1))
+	assert_eq(u.hex, Vector2i(0, 1), "a wheel that cannot roll is a 1-hex walk")
+	assert_eq(u.hero.hand.clocks[0].remaining, 60 * GroupState.SCALE, "Jam 2")
+
+
 func test_shepherds_crook() -> void:
 	var b: Battle = _hero("scrap_shepherd")
 	var u: Unit = b.heroes()[0]

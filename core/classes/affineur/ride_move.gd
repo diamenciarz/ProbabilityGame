@@ -31,7 +31,8 @@ func choices(host: BattleMovement, u: Unit, md: MoveData, bonus: int) -> Array[B
 		c.dest = pos - HexCoord.DIRECTIONS[d]
 		if c.travelled > 0:
 			out.append(c)
-	if out.is_empty() and host._own_summons(u, md.anchor_summon, 1).is_empty():
+	# A wheel you cannot roll (it would stop on the first hex) is not a ride.
+	if out.is_empty():
 		out = host._fallback_choices(u, md.fallback_range_hexes)
 	return out
 

@@ -41,6 +41,13 @@ extends Resource
 @export var rotates_declared_steps: int = 0
 ## Damage taken per hit is reduced by this much.
 @export var damage_taken_reduction: int = 0
+## Self-sourced hits (the holder hitting themselves, Recoil, Backlash) are
+## not reduced. Overheat is one of those hits.
+@export var reduction_skips_self: bool = false
+## Other living heroes within this many hexes take `damage_taken_reduction`
+## less from each hit that is not their own, and the holder takes that much
+## instead. 0 does not guard. Ward on the holder can absorb the redirected hit.
+@export var ally_guard_range: int = 0
 ## Extra gauge gained per hit taken.
 @export var gauge_per_hit_taken: int = 0
 ## Units that damage the holder gain this status.

@@ -24,10 +24,10 @@ extends Resource
 ## damage times brace_damage_percent (rounded down) and no Stagger.
 @export var brace_ward: int = 4
 @export var brace_damage_percent: int = 50
-## Grip (core rules 6.4): a hero who plays a strike (a card aimed at a unit,
-## a line or an area) while standing in a Dread intent's hexes is gripped by it: until it resolves or ends they cannot
-## make their Move, by its usual cost or by tapping a Motion face. Cards that
-## move the hero, pushes and pulls still work.
+## Grip (core rules 6.4): a hero who plays any card while standing in a Dread
+## intent's hexes is gripped by it until it resolves or ends. Their Move,
+## by its usual cost or by tapping a Motion face, must end inside that
+## intent. Cards that move the hero, pushes and pulls still work.
 @export var dread_grips: bool = true
 ## Leviathan Surge (core rules 12.1): from this Fathom, every surge_every_bells
 ## Bells the canal declares surge_intent centred on each hero not already
@@ -74,6 +74,10 @@ extends Resource
 @export var max_rites_running: int = 2
 ## An Answer locks the slot for this percent of the card's cooldown.
 @export var answer_cooldown_percent: int = 50
+## A card that hits, moves or shields a hex inside a live enemy telegraph
+## adds this much to its main number, once per play. Overlapping telegraphs
+## do not stack. 0 turns the bonus off. Hero Fuses are not enemy telegraphs.
+@export var answer_main_bonus: int = 1
 ## Volley: one hero's Arts or Calls cards resolving within this many seconds
 ## of the Volley's first card, all hitting a shared unit.
 @export var volley_window_seconds: float = 1.5

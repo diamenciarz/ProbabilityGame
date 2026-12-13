@@ -13,7 +13,45 @@ intents = Dictionary[StringName, Dictionary]({
 "resolve_sfx": "enemies/brinebloat_spit",
 "aim": "line"
 },
+&"brinebloat_belch_windup": {
+"hex_outline": "night1/brinebloat_bite_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/brinebloat_bite",
+"resolve_sfx": "enemies/brinebloat_spit",
+"aim": "line"
+},
+&"brinebloat_belch": {
+"hex_outline": "night1/brinebloat_bite_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/brinebloat_bite",
+"resolve_sfx": "enemies/brinebloat_spit",
+"aim": "centre"
+},
 &"toll_taker_line": {
+"hex_outline": "night1/toll_taker_line_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"declare_sfx": "enemies/toll_taker_coins",
+"resolve_vfx": "enemies/toll_taker_strike",
+"resolve_sfx": "enemies/toll_taker_strike",
+"aim": "line"
+},
+&"toll_taker_coin": {
+"hex_outline": "night1/toll_taker_line_hex_outline",
+"hex_fill": "marked_hex_fill",
+"declare_sfx": "enemies/toll_taker_coins",
+"resolve_vfx": "enemies/toll_taker_strike",
+"resolve_sfx": "enemies/toll_taker_strike",
+"aim": "centre"
+},
+&"toll_taker_lamp_windup": {
+"hex_outline": "night1/toll_taker_line_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"declare_sfx": "enemies/toll_taker_coins",
+"resolve_vfx": "enemies/toll_taker_strike",
+"resolve_sfx": "enemies/toll_taker_strike",
+"aim": "line"
+},
+&"toll_taker_lamp": {
 "hex_outline": "night1/toll_taker_line_hex_outline",
 "hex_fill": "aimed_hex_fill",
 "declare_sfx": "enemies/toll_taker_coins",
@@ -64,6 +102,48 @@ intents = Dictionary[StringName, Dictionary]({
 "resolve_vfx": "bosses/old_gloam_clapper",
 "resolve_sfx": "bosses/old_gloam_clapper_snap",
 "aim": "line"
+},
+&"gloam_backswing": {
+"hex_outline": "night1/gloam_clapper_swing_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_clapper",
+"resolve_sfx": "bosses/old_gloam_clapper_swing",
+"aim": "line"
+},
+&"gloam_hush": {
+"hex_outline": "night1/gloam_toll_ring_hex_outline",
+"hex_fill": "marked_hex_fill",
+"centre": "old_gloam/toll_ring_safe_centre",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_toll_ring",
+"resolve_sfx": "bosses/old_gloam_toll_ring",
+"aim": "centre"
+},
+&"gloam_hush_peal": {
+"hex_outline": "night1/gloam_toll_ring_peal_hex_outline",
+"hex_fill": "marked_hex_fill",
+"centre": "old_gloam/toll_ring_safe_centre",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_toll_ring_peal",
+"resolve_sfx": "bosses/old_gloam_toll_ring_peal",
+"aim": "centre"
+},
+&"gloam_backwash": {
+"hex_outline": "night1/gloam_undertoll_hex_outline",
+"hex_fill": "marked_hex_fill",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_toll_ring",
+"resolve_sfx": "bosses/old_gloam_toll_ring",
+"aim": "centre"
+},
+&"gloam_winded": {
+"hex_outline": "night1/gloam_toll_ring_hex_outline",
+"hex_fill": "marked_hex_fill",
+"declare_sfx": "bosses/old_gloam_creak",
+"resolve_vfx": "bosses/old_gloam_toll_ring",
+"resolve_sfx": "bosses/old_gloam_toll_ring",
+"aim": "centre"
 }
 })
 phases = Dictionary[StringName, Dictionary]({
@@ -72,7 +152,8 @@ phases = Dictionary[StringName, Dictionary]({
 "icon": "boss_phase_icon_1",
 "enter_vfx": "bosses/old_gloam_rise",
 "enter_sfx": "bosses/old_gloam_rise",
-"music": "boss"
+"music": "boss",
+"clapper_hinge": Vector2(256, 160)
 },
 &"cracked": {
 "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase2_frames.tres",
@@ -80,7 +161,8 @@ phases = Dictionary[StringName, Dictionary]({
 "enter_vfx": "bosses/old_gloam_phase2",
 "enter_sfx": "bosses/old_gloam_phase2",
 "sting": "res://assets/music/night1/sting_cracked.ogg",
-"music": "boss"
+"music": "boss",
+"clapper_hinge": Vector2(256, 148)
 },
 &"last_peal": {
 "frames": "res://assets/sprites/enemies/old_gloam/old_gloam_phase3_frames.tres",
@@ -88,7 +170,8 @@ phases = Dictionary[StringName, Dictionary]({
 "enter_vfx": "bosses/old_gloam_phase3",
 "enter_sfx": "bosses/old_gloam_phase3",
 "sting": "res://assets/music/night1/sting_last_peal.ogg",
-"music": "peal"
+"music": "peal",
+"clapper_hinge": Vector2(256, 100)
 }
 })
 enemies = Dictionary[StringName, Dictionary]({
@@ -110,7 +193,19 @@ enemies = Dictionary[StringName, Dictionary]({
 "death_vfx": "bosses/old_gloam_death",
 "death_sfx": "bosses/old_gloam_death",
 "death_sting": "res://assets/music/night1/sting_defeated.ogg",
-"footprint": "old_gloam/boss_footprint"
+"footprint": "old_gloam/boss_footprint",
+"clapper": "res://assets/sprites/enemies/old_gloam/clapper.png",
+"clapper_strike_l": "res://assets/sprites/enemies/old_gloam/clapper_strike_l.tres",
+"clapper_strike_r": "res://assets/sprites/enemies/old_gloam/clapper_strike_r.tres",
+"clapper_pivot": Vector2(112, 0),
+"clapper_rim_degrees": 35.0,
+"clapper_strike_sfx": "bosses/old_gloam_clapper_strike",
+"clapper_strike_sfx_l": "bosses/old_gloam_clapper_strike_l",
+"clapper_strike_sfx_r": "bosses/old_gloam_clapper_strike_r",
+"clapper_fallback_sfx": "bosses/old_gloam_clapper_snap",
+"gloam_icon": "gloam_clapper_icon",
+"gloam_icon_clapper": "gloam_clapper_icon_clapper",
+"gloam_icon_pivot": Vector2(24, 8)
 }
 })
 music = Dictionary[String, String]({

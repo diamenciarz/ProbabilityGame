@@ -4,6 +4,8 @@ extends RefCounted
 ## Battle owns the fight state. This reads and changes it through `battle`.
 
 var battle: Battle
+## Opening wave plus `EncounterData.next_waves`, in order. Empty for one wave.
+var _plans: Array[WaveData] = []
 
 
 func _init(p_battle: Battle) -> void:
@@ -127,12 +129,7 @@ func _build_encounter() -> void:
 				mix_budget -= enc.elite.threat
 	if enc.exact_mix:
 		# Authored counts, scaled for the party and Fathom. No filler.
-		var party_scale: float = mult * fathom_mult
-		for i: int in enc.enemies.size():
-			var written: int = enc.counts[i] if i < enc.counts.size() else 0
-			var count: int = maxi(0, floori(float(written) * party_scale + 1e-6))
-			for k: int in count:
-				roster.append(enc.enemies[i])
+		roster.append_array(battle._spawning._exact_roster(enc.enemies, enc.counts))
 	else:
 		var base: int = 0
 		var cheapest: EnemyData = null
@@ -176,6 +173,122 @@ func _build_encounter() -> void:
 		s.enemy = roster[idx + k]
 		s.bell = 1 + (k * battle.rules.surfacing_bells) / maxi(rest, 1)
 		battle._spawn_queue.append(s)
+	battle._spawning._arm_waves(enc)
+
+
+## 1-player counts scaled by the party threat multiplier and Fathom.
+func _exact_roster(enemies: Array[EnemyData], counts: PackedInt32Array) -> Array[EnemyData]:
+	var roster: Array[EnemyData] = []
+	var n: int = battle.setup.heroes.size()
+	var mult: float = battle.rules.threat_base + battle.rules.threat_per_player * float(n)
+	var fathom_mult: float = 1.0 + float(battle.setup.fathom * battle.rules.fathom_threat_percent) / 100.0
+	var party_scale: float = mult * fathom_mult
+	for i: int in enemies.size():
+		var written: int = counts[i] if i < counts.size() else 0
+		var count: int = maxi(0, floori(float(written) * party_scale + 1e-6))
+		for k: int in count:
+			roster.append(enemies[i])
+	return roster
+
+
+func _arm_waves(enc: EncounterData) -> void:
+	if enc.next_waves.is_empty():
+		return
+	_plans.clear()
+	var opening := WaveData.new()
+	opening.id = enc.id
+	opening.max_bells = enc.max_bells
+	opening.enemies = enc.enemies
+	opening.counts = enc.counts
+	_plans.append(opening)
+	for w: WaveData in enc.next_waves:
+		_plans.append(w)
+	for u: Unit in battle.monsters():
+		u.wave = 0
+	for s: Battle.Spawn in battle._spawn_queue:
+		s.wave = 0
+	battle.wave_roster = battle.monsters().size() + battle._spawn_queue.size()
+	battle.wave_index = 0
+	battle.wave_start_bell = 0
+
+
+## True while a later wave has not been queued yet.
+func waves_pending() -> bool:
+	return battle.wave_index < _plans.size() - 1
+
+
+## At the end of a Bell, before wellsprings bubble. The next wave is queued
+## ahead of leftovers, and its opening share is due on the following Bell,
+## so this Bell is the breather.
+func _maybe_advance_wave() -> void:
+	if not waves_pending():
+		return
+	var plan: WaveData = _plans[battle.wave_index]
+	var elapsed: int = battle.bell_index - battle.wave_start_bell
+	var left: int = battle._spawning._wave_left(battle.wave_index)
+	var by_count: bool = left <= 1 and left < battle.wave_roster
+	var by_bells: bool = plan.max_bells > 0 and elapsed >= plan.max_bells
+	if not by_count and not by_bells:
+		return
+	battle.wave_index += 1
+	var nxt: WaveData = _plans[battle.wave_index]
+	var surface_bell: int = battle.bell_index + 1
+	battle.wave_start_bell = surface_bell
+	battle._spawning._queue_wave(nxt, surface_bell)
+	battle._emit(battle.T.WAVE_ADVANCED, -1, -1, battle.wave_index, nxt.id)
+
+
+func _wave_left(index: int) -> int:
+	var n: int = 0
+	for u: Unit in battle.monsters():
+		if u.wave == index:
+			n += 1
+	for s: Battle.Spawn in battle._spawn_queue:
+		if s.wave == index:
+			n += 1
+	for s: Battle.Spawn in battle._bubbling:
+		if s.wave == index:
+			n += 1
+	return n
+
+
+func _queue_wave(plan: WaveData, surface_bell: int) -> void:
+	var roster: Array[EnemyData] = battle._spawning._exact_roster(plan.enemies, plan.counts)
+	for i: int in range(roster.size() - 1, 0, -1):
+		var j: int = battle.rng.range_int(0, i)
+		var tmp: EnemyData = roster[i]
+		roster[i] = roster[j]
+		roster[j] = tmp
+	var total: int = 0
+	for e: EnemyData in roster:
+		total += e.threat
+	var start_threat: int = ceili(float(total * battle.rules.start_threat_percent) / 100.0)
+	var idx: int = 0
+	var present: int = 0
+	while idx < roster.size() and present < start_threat:
+		present += roster[idx].threat
+		idx += 1
+	var rest: int = roster.size() - idx
+	# Ahead of leftovers, so this wave's opening share takes the wells on the breather.
+	var block: Array[Battle.Spawn] = []
+	for k: int in idx:
+		var s: Battle.Spawn = Battle.Spawn.new()
+		s.enemy = roster[k]
+		s.bell = surface_bell
+		s.wave = battle.wave_index
+		block.append(s)
+	for k: int in rest:
+		var s_rest: Battle.Spawn = Battle.Spawn.new()
+		s_rest.enemy = roster[idx + k]
+		s_rest.bell = surface_bell + 1 + (k * battle.rules.surfacing_bells) / maxi(rest, 1)
+		s_rest.wave = battle.wave_index
+		block.append(s_rest)
+	var tail: Array[Battle.Spawn] = []
+	tail.assign(battle._spawn_queue)
+	battle._spawn_queue.clear()
+	battle._spawn_queue.append_array(block)
+	battle._spawn_queue.append_array(tail)
+	battle.wave_roster = roster.size()
 
 
 func _new_unit(kind: Unit.Kind, team: Unit.Team, unit_name: StringName) -> Unit:
@@ -300,6 +413,7 @@ func _surface() -> void:
 		if occupant != null:
 			battle._deal_damage(null, occupant, battle.rules.surfacing_damage, -1, false, &"surfacing")
 		var m: Unit = battle._spawning._spawn_monster(s.enemy, s.hex)
+		m.wave = s.wave
 		var e: BattleEvent = battle._emit(battle.T.SURFACED, -1, m.id, m.hp, m.name)
 		e.hex = m.hex
 	battle._bubbling.clear()
@@ -541,6 +655,7 @@ func _check_boss_phase(m: Unit) -> void:
 
 
 func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
+	battle._intents.runner.break_routine(m, "phase")
 	for it: Intent in battle.live_intents_of(m):
 		battle.intents.erase(it)
 		battle._emit(battle.T.TELEGRAPH_CANCELLED, m.id, -1, it.uid, &"phase")
@@ -560,7 +675,11 @@ func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
 	if phase.seal_wellsprings:
 		battle._spawning._seal_wellsprings()
 	var detail: String = ""
-	if phase.opening_intent != null:
+	if not phase.routines.is_empty():
+		var opened: StringName = battle._intents.runner.begin_opening(m, phase)
+		detail = String(opened)
+		m.alternate_next = false
+	elif phase.opening_intent != null:
 		battle._spawning._declare_opening(m, phase.opening_intent)
 		detail = String(phase.opening_intent.id)
 		m.alternate_next = phase.opening_intent != phase.alternate_intent

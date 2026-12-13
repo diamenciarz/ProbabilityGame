@@ -96,6 +96,12 @@ func analyse(battle: Battle) -> void:
 					rite = ""
 			BattleEvent.Type.DAMAGE:
 				if e.target == hid:
+					for part0: Dictionary in e.prevented:
+						var pc0: String = String(part0.get("card", ""))
+						if pc0 != "":
+							row(pc0)["prevented"] = int(row(pc0)["prevented"]) + int(part0.get("amount", 0))
+							if String(e.key) in SELF_HARM:
+								row(pc0)["prevented_self"] = int(row(pc0).get("prevented_self", 0)) + int(part0.get("amount", 0))
 					if rite != "" and not SELF_HARM.has(key):
 						row(rite)["hero_hits_taken_in_rite"] = int(row(rite)["hero_hits_taken_in_rite"]) + 1
 						row(rite)["hero_damage_taken_in_rite"] = int(row(rite)["hero_damage_taken_in_rite"]) + e.amount

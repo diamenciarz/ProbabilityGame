@@ -465,18 +465,25 @@ func _split_by_stacks(amount: int, sources: Array[Array], credit: int, card: Str
 			out.append(Battle.Share.new(int(row[0]), StringName(row[1]), parts[i]))
 	return out
 
-func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext) -> void:
+## Whether apply would run `e` (the chosen option, and a required element).
+func _effect_applies(e: EffectData, ctx: Battle.PlayContext) -> bool:
 	if e.option >= 0 and (ctx == null or ctx.option != e.option):
-		return
+		return false
 	if not e.requires_elements.is_empty():
 		if ctx == null:
-			return
+			return false
 		var found: bool = false
 		for el: StringName in e.requires_elements:
 			if ctx.elements.has(el) or ctx.socket_elements.has(el):
 				found = true
 		if not found:
-			return
+			return false
+	return true
+
+
+func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext) -> void:
+	if not battle._effects._effect_applies(e, ctx):
+		return
 	EffectRegistry.apply(battle, e, source, target, ctx)
 
 func credit_of(u: Unit) -> int:

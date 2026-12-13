@@ -69,6 +69,7 @@ static func _counters(lines: PackedStringArray, battle: Battle) -> void:
 	lines.append("buildings_start %d" % battle.buildings_at_start)
 	lines.append("buildings_fallen %d" % battle.buildings_fallen)
 	lines.append("fled %d" % battle.monsters_fled)
+	lines.append("wave %d %d %d" % [battle.wave_index, battle.wave_start_bell, battle.wave_roster])
 	lines.append("sealed %s" % _yn(battle.wellsprings_sealed))
 	lines.append("combos %d %d" % [battle.combos_fired, battle.combos_fizzled])
 	lines.append("skids %d %d" % [battle.skids, battle.skid_collisions])
@@ -121,10 +122,14 @@ static func _units(lines: PackedStringArray, battle: Battle) -> void:
 			u.hp, u.max_hp, u.ward, u.rind, _yn(u.alive),
 			_yn(u.canal_born), _yn(u.canal_bound), _yn(u.push_immune), _yn(u.canal_walker),
 			u.move, _yn(u.damaged_since_bell), u.owner_id, u.link_id, u.bump_stacks,
-			u.enrage, u.last_snap_bell, u.phase_index, u.facing, u.shell,
+			u.enrage, u.last_snap_bell, u.phase_index, u.facing, u.shell, u.wave,
 			_rid(u.riposte), _rid(u.shell_guard),
 			_esc(String(u.summon_card)), _esc(String(u.summon_element)), u.bells_left,
 			_rid(u.enemy), _rid(u.summon), _yn(u.alternate_next), _yn(u.riposte_due),
+			_esc(String(u.routine.id) if u.routine != null else ""), u.routine_step, u.routine_waits,
+			u.routine_target_id, u.routine_facing, _hex(u.routine_centre), _yn(u.routine_has_centre),
+			u.routine_order, _esc(String(u.last_routine_id)), u.routine_intent_uid,
+			_yn(u.retreated_last_step),
 		]))
 		for key: String in _name_keys(u.statuses):
 			var inst: StatusInstance = _lookup(u.statuses, StringName(key)) as StatusInstance
@@ -184,12 +189,14 @@ static func _intents(lines: PackedStringArray, battle: Battle) -> void:
 			it.declared_bell, it.due_bell, _yn(it.snap), it.facing, ",".join(marked),
 			it.damage, it.push, _yn(it.lulled), it.redirected_by,
 			_esc(String(it.redirect_card)), it.bonus_vs_monsters, it.reward_stars, _yn(it.canal),
+			_esc(String(it.routine_id)), it.routine_step, it.routine_steps, _hex(it.leap_hex),
+			it.due_tick,
 		]))
 
 
 static func _spawns(lines: PackedStringArray, _battle: Battle, queue: Array[Battle.Spawn], label: String) -> void:
 	for s: Battle.Spawn in queue:
-		lines.append("%s %d %s %s" % [label, s.bell, _rid(s.enemy), _hex(s.hex)])
+		lines.append("%s %d %s %s %d" % [label, s.bell, _rid(s.enemy), _hex(s.hex), s.wave])
 
 
 static func _pending(lines: PackedStringArray, battle: Battle) -> void:

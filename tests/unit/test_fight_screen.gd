@@ -269,6 +269,18 @@ func test_kick_landing_is_previewed_on_the_board() -> void:
 	assert_true(screen.board.kick_path.is_empty(), "cleared on cancel")
 
 
+func test_skid_path_setting_reaches_the_board() -> void:
+	var screen: FightScreen = _fight("stoker")
+	screen.run_ticks(0)
+	assert_true(screen.board.show_skid_paths, "on by default")
+	assert_true(app.settings.set_value("gameplay", "skid_path_previews", false))
+	screen.run_ticks(0)
+	assert_false(screen.board.show_skid_paths, "the checkbox hides the overlay")
+	assert_true(app.settings.set_value("gameplay", "skid_path_previews", true))
+	screen.run_ticks(0)
+	assert_true(screen.board.show_skid_paths, "turning it back on shows the overlay")
+
+
 func board_hover(screen: FightScreen, h: Vector2i) -> void:
 	screen.board.set_hover(h, true)
 

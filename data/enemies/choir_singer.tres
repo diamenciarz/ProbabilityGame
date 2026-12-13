@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_0n2vm"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_fax66"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
 
 [sub_resource type="Resource" id="Resource_lnuyp"]
 script = ExtResource("1_0n2vm")
@@ -11,6 +13,106 @@ offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)])
 marked_range = 4
 damage = 4
 
+[sub_resource type="Resource" id="Resource_echo"]
+script = ExtResource("1_0n2vm")
+id = &"choir_echo"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)])
+marked_range = 4
+damage = 3
+
+[sub_resource type="Resource" id="Resource_lure"]
+script = ExtResource("1_0n2vm")
+id = &"choir_lure"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0)])
+marked_range = 4
+damage = 1
+centre_on_hero = true
+pull = 2
+
+[sub_resource type="Resource" id="Resource_chorus"]
+script = ExtResource("1_0n2vm")
+id = &"choir_chorus"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+marked_range = 4
+damage = 4
+
+[sub_resource type="Resource" id="Resource_hum"]
+script = ExtResource("1_0n2vm")
+id = &"choir_hum"
+offsets = Array[Vector2i]([])
+ward_allies = 2
+ward_radius = 2
+
+[sub_resource type="Resource" id="Resource_crescendo"]
+script = ExtResource("1_0n2vm")
+id = &"choir_crescendo"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)])
+marked_range = 4
+damage = 6
+
+[sub_resource type="Resource" id="Step_d1"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_lnuyp")
+
+[sub_resource type="Resource" id="Step_d2"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_echo")
+same_hexes = true
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_c1"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_lure")
+
+[sub_resource type="Resource" id="Step_c2"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_chorus")
+is_payoff = true
+
+[sub_resource type="Resource" id="Step_h1"]
+script = ExtResource("4_st")
+kind = 2
+intent = SubResource("Resource_hum")
+replay_tell = true
+
+[sub_resource type="Resource" id="Step_h2"]
+script = ExtResource("4_st")
+intent = SubResource("Resource_crescendo")
+is_payoff = true
+
+[sub_resource type="Resource" id="Routine_dirge"]
+script = ExtResource("3_rt")
+id = &"choir_dirge_echo"
+display_name = "Dirge and Echo"
+tell_caption = "Lifts its head; one long sung note"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("Step_d1"), SubResource("Step_d2")])
+
+[sub_resource type="Resource" id="Routine_call"]
+script = ExtResource("3_rt")
+id = &"choir_call"
+display_name = "Call of the Deep"
+tell_caption = "Opens its arms to the water; a rising two-note call"
+weight = 2
+heroes_within = 4
+heroes_at_least = 2
+steps = Array[ExtResource("4_st")]([SubResource("Step_c1"), SubResource("Step_c2")])
+
+[sub_resource type="Resource" id="Routine_harmony"]
+script = ExtResource("3_rt")
+id = &"choir_harmony"
+display_name = "Harmony"
+tell_caption = "Sways; a held hum"
+weight = 1
+no_repeat = true
+allies_within = 2
+allies_at_least = 1
+steps = Array[ExtResource("4_st")]([SubResource("Step_h1"), SubResource("Step_h2")])
+
 [resource]
 script = ExtResource("2_fax66")
 id = &"choir_singer"
@@ -19,3 +121,4 @@ max_hp = 10
 threat = 3
 canal_born = true
 intent = SubResource("Resource_lnuyp")
+routines = Array[ExtResource("3_rt")]([SubResource("Routine_dirge"), SubResource("Routine_call"), SubResource("Routine_harmony")])

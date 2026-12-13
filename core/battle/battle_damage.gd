@@ -330,6 +330,7 @@ func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 	for it: Intent in battle.live_intents_of(u):
 		battle.intents.erase(it)
 		battle._emit(battle.T.TELEGRAPH_CANCELLED, u.id, -1, it.uid, &"owner died")
+	battle._intents.runner.break_routine(u, "died")
 	for inst: StatusInstance in u.statuses.values():
 		if inst.data.burst_on_death and inst.stacks > 0:
 			battle._damage._burst(u, inst.stacks, inst.source_id if inst.source_id >= 0 else credit, inst.source_card, inst.stack_sources())

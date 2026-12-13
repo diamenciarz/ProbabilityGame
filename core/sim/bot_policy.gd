@@ -73,10 +73,10 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 		if u.hero.channel_target >= 0:
 			continue
 		_decide_hero(battle, u, danger, out)
-		# A bag does not reload until its faces leave the tray. Spend a
-		# leftover Motion or Ward the planned cards did not take, so a
-		# face the bot is not saving does not hold the bag until it expires.
-		_free_held_bags(battle, u, danger, out)
+		# A bag does not reload until its faces leave the tray. Tap a leftover
+		# Ward the planned cards did not take. Motion is left for a real
+		# step: walking just to free the bag pulls the hero out of a Volley.
+		_free_held_bags(battle, u, out)
 	return out
 
 
@@ -87,14 +87,13 @@ func _bag_holding(u: Unit) -> bool:
 	return false
 
 
-## Tap a Motion or Ward that is still holding a bag after this tick's
-## cards. A pip stays for a socket. Motion steps closer, or one hex aside
-## when the hero is already as close as it can be, so the face is spent.
-func _free_held_bags(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Array[BattleCommand]) -> void:
+## Tap a Ward that is still holding a bag after this tick's cards. A pip
+## stays for a socket. Motion stays for a real step: spending it only to
+## free the bag walks the hero out of a Volley.
+func _free_held_bags(b: Battle, u: Unit, out: Array[BattleCommand]) -> void:
 	if not _bag_holding(u):
 		return
 	var reserved: Dictionary[int, bool] = {}
-	var stepped: bool = false
 	for c: BattleCommand in out:
 		if c.actor_id != u.id:
 			continue
@@ -102,36 +101,17 @@ func _free_held_bags(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out:
 			reserved[c.face_uid] = true
 		for uid: int in c.face_uids:
 			reserved[uid] = true
-		if c.type == BattleCommand.Type.STEP or c.type == BattleCommand.Type.MOVE:
-			stepped = true
-		elif c.type == BattleCommand.Type.TAP_FACE and c.star_as == Face.Kind.MOTION:
-			stepped = true
 	for f: Face in u.hero.tray:
-		if reserved.has(f.uid) or f.source_group == &"" or not u.hero.is_bag(f.source_group):
+		if not _held_bag_face(u, f, reserved) or f.kind != Face.Kind.WARD:
 			continue
-		if not u.hero.group(f.source_group).holding:
-			continue
-		if f.kind == Face.Kind.WARD:
-			out.append(BattleCommand.tap(b.tick, u.id, f.uid))
-			reserved[f.uid] = true
-		elif f.kind == Face.Kind.MOTION and not stepped:
-			var dest: Vector2i = _burn_motion_hex(b, u, danger)
-			if dest != u.hex:
-				out.append(BattleCommand.tap(b.tick, u.id, f.uid, dest, Face.Kind.MOTION))
-				reserved[f.uid] = true
-				stepped = true
+		out.append(BattleCommand.tap(b.tick, u.id, f.uid))
+		reserved[f.uid] = true
 
 
-func _burn_motion_hex(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Vector2i:
-	var dest: Vector2i = _step_toward_monsters(b, u, danger)
-	if dest != u.hex:
-		return dest
-	for i: int in 6:
-		var n: Vector2i = u.hex + HexCoord.DIRECTIONS[i]
-		if danger.has(n) or not b.board.is_free(u, n):
-			continue
-		return n
-	return u.hex
+func _held_bag_face(u: Unit, f: Face, reserved: Dictionary[int, bool]) -> bool:
+	if reserved.has(f.uid) or f.source_group == &"" or not u.hero.is_bag(f.source_group):
+		return false
+	return u.hero.group(f.source_group).holding
 
 
 func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Array[BattleCommand]) -> void:

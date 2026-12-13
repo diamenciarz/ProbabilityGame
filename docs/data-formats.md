@@ -73,7 +73,7 @@ Helpers: `element(id)`, `status(id)` and `seconds_to_ticks(seconds)`.
 | `basic_amount` | `float` | Per count of the symbol: Charge +1 main number, Cover 2 Ward, Wind 1.0 s, Haul 1 hex, Spark 1 damage, Stand-in 3 Ward. 0 for Step and Pick. |
 | `basic_cap` | `int` | Most a basic use can bank: Charge 3. 0 means no cap. |
 | `basic_range` | `int` | Hexes from the hero: Haul 3, Spark 2, Stand-in 4, Pick 3. 0 for uses with no target. |
-| `card_amount` | `float` | Rare symbols in a card, per count: Hook 1 hex pulled, Fork 50 (percent of the first damage, rounded up), Poppet 3 Ward. 0 for Key and the commons (a card's own socket says what a common gives). |
+| `card_amount` | `float` | Rare symbols in a card, per count: Hook 1 hex pulled, Fork 50 (percent of the first damage, rounded up, and at least 2), Poppet 3 Ward. 0 for Key and the commons (a card's own socket says what a common gives). |
 | `card_range` | `int` | Rare symbols in a card: Fork 2 (hexes from the first unit hit to the echo target). 0 otherwise. |
 | `price` | `float` | Price per count ([dice section 3.1](rules/dice.md#31-value-model)): `force` 2.4, `motion` 1.0, `ward` 0.5, `spring` 1.0, `hook` 2.0, `fork` 2.0, `poppet` 1.5, `key` 1.5, `blank` 0. A symbol's worth in the value model is its price / Force's price. |
 | `icon` | `Texture2D` | The face icon (art guide section 9.1). |
@@ -196,6 +196,9 @@ Generation runs on the host with the run's `SimRng`, so every player sees the sa
 | `apply_element` | The card's element lands only when this socket is filled ("**Milk**, [W]: Lulled"). |
 | `charge` | An `open` socket the Fuse needs: empty when it closes, the Fuse gutters (no effects, no fused drawbacks) and the slot unlocks at `fuse_gutter_cooldown_percent` of the cooldown from the play. At most one per card. |
 | `damage_per_force` | Damage added per Force on the face (2 for "+2 per Force"). |
+| `ward_per_ward` | Ward gained per Ward on the face in a `WARD` or `ANY` socket; -1 uses the rules' `socket_ward`. |
+| `waives_drawbacks` | Filled, the card's drawbacks are not paid: the face pays the price. |
+| `grants_step` | Filled with a Motion face, the hero's next class Move this Bell is a Step (dice 1.2). |
 | `bonus_push`, `bonus_area`, `bonus_bells`, `bonus_summon_hp` | Bonuses when filled. |
 | `bonus_tosses` | Extra coin tosses, keeping the best (Double or Nothing's [S]). |
 | `bonus_bump_stacks` | Extra stacks of the placed object's Bump status (Rusted Lock Gate). |

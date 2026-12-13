@@ -148,6 +148,32 @@ Banked Coals is the ally-guard rite: 1 less from each hit that is not the holder
 3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
 4. **Cards/s** is far below 0.7-0.9 for every class.
 
+## Backlog
+
+Tuning ideas not applied. Each line is the value now, then the proposed value. Applying any of them reruns the anti-spam and Night 1 checks.
+
+- Rite cooldown rule: a Rite's cooldown is at least its duration plus one Bell; the Rite lines below apply it.
+- Banked Coals (Stoker, 3 Bells): cooldown 10.0 s, proposed 20.0 s.
+- Binding Contract (Notary, 2 Bells): cooldown 12.0 s, proposed 15.0 s.
+- Change-Ringing (Bellringer, 2 Bells): cooldown 12.0 s, proposed 15.0 s.
+- Flocking (Scrap Shepherd, 4 Bells): cooldown 11.0 s, proposed 25.0 s.
+- High Water (Lockkeeper, 3 Bells): cooldown 12.0 s, proposed 20.0 s.
+- Keen Eye (Stoker, 2 Bells): cooldown 10.0 s, proposed 15.0 s.
+- Let It In (Half-Drowned, 2 Bells): cooldown 6.0 s, proposed 15.0 s.
+- Pilot Flame (Lamplighter, 2 Bells): cooldown 8.0 s, proposed 15.0 s.
+- Policy (Underwriter, 3 Bells): cooldown 12.0 s, proposed 20.0 s.
+- Second Wind (shared, 2 Bells): cooldown 8.0 s, proposed 15.0 s.
+- Simmer (Kitchen Witch, 3 Bells): cooldown 11.5 s, proposed 20.0 s.
+- Hand size (`hand_size_max`): 4 to 6 slots, proposed 4 to 5; Bellringer and Underwriter go from 6 to 5 slots (`asap` throughput 0.92 and 0.62 plays per second).
+- Scrap Shepherd (0.77 plays per second, 5 slots): lengthen card cooldowns instead; its Wind a Lamb is a 4.0 s Call.
+- Notary, Lockkeeper and Half-Drowned sit below the 0.42 to 0.52 plays per second band: recheck them after the Rite change before touching their cards.
+- Tray face life (`face_lifetime_seconds`): 8.0 s, proposed 10.0 s (2 Bells).
+- Long Tray easing (modifier): 12.0 s, proposed 15.0 s (3 Bells).
+- Final-warning pulse (view): last 1.0 s, proposed last 1.0 real s.
+- Resume countdown (`resume_countdown_seconds`): 1.0 s, proposed 1.0 real s.
+- Bot aim time (`bot_aim_seconds`): 1.0 s, proposed 2.0 s (a practised dodge; sims only).
+- Bot drawback wait (`bot_drawback_wait_seconds`): 4.0 s, proposed 5.0 s (one Bell; sims only).
+
 ## Dice symbols
 
 Exact enumeration: `tools/balance/dice/symbols.py` (no data reads; prints every table in this section). Faces and prices are in [dice](rules/dice.md). Every die has six equally likely faces. Dice carry no elements: cards apply their own.
@@ -357,9 +383,10 @@ It writes `rule_g.json` (every row, counts and the five worst fails) and `rule_g
 - Charge counts on the same card: +1 of the card's main number per Force, up to +3, on every unit the card hits.
 - Step is the class Move with the face in its [M] socket, valued as hexes moved, path damage and status, the cost it skips, and the Move's extra from the rates file.
 - Cover is 2 Ward per Ward, Wind is 1 s per Spring, and the rares' basic uses are Haul, Spark, Stand-in and Pick.
+- A socket that gives a Step (dice 1.2) adds Step's full value to the card, so only its own rider counts in the margin. A socket that waives the card's drawbacks adds the Recoil it saves as HP not paid.
 - Fixed faces `x1`, `x2` and `x3` are compared one by one. A threshold such as "[F] 2+" is checked on `x2` and `x3` only. The socket's verdict uses its worst face.
-- Every card with sockets also gets one row per rare (Hook, Fork, Poppet, Key) for its rare slot.
-- The expected margin is the average over the faces of the class's dice group that fit the socket, with the share of faces that fit. When a class's dice resources do not hold symbol faces yet, the group is read from the rates file instead (`dice_source` in the JSON says which).
+- Every card with sockets also gets one row per rare (Hook, Fork, Poppet, Key) for its rare slot. Fork's rider is half the first damage, rounded up, and at least `fork_min_damage` (2). The rares in `rare_slot_basic_use` (Hook, Poppet, Key) add their basic use to their rider.
+- The expected margin is the average over the faces of the class's dice group that fit the socket, with the share of faces that fit. The group is read from the class's `DiceGroupData` and `DiceData`, each face counted once per its weight (`dice_source` is `data`). A pre-symbol face is read through `[legacy_faces]` in the rates file: a Pips value is that much Force by the rules' `pips_force` (1 to 3 are x1, 4 and 5 are x2, 6 is x3, as on the Plain die), Motion and Ward are x1, and Essence, Star and Crack fit no socket. Only a class with no dice group falls back to `[fallback_dice]` (`dice_source` is `fallback`).
 
 **Verdicts.**
 
@@ -371,4 +398,6 @@ It writes `rule_g.json` (every row, counts and the five worst fails) and `rule_g
 | borderline | The pass or fail flips when any one rate moves by 25% either way; `base_verdict` and `flips_on` name the result and the rates. |
 | manual | Part of the socket has no rate (more area, more Bells, an override status, an element) and the valued part does not pass on its own. A person judges it. |
 
-**Reading current data.** A Pips socket that adds the face's value to damage is read as +1 damage per Force, which ties Charge. Essence, Star and Crack sockets are left out of the counts and listed under `skipped`, so the tool runs unchanged on decks that no longer have them. Sockets in the symbol schema (`damage_per_force`, `min_force`, `ward_per_ward`, `spring_seconds`) are read directly.
+**Reading current data.** A Pips socket's `damage_per_force` is damage per Force, and one that adds the face's value to damage is read as +1 damage per Force, which ties Charge. A Pips threshold is the Force of that value: "[P] 4+" is "[F] 2+", checked on x2 and x3, and its bonus counts once while damage per Force still counts per Force. Its unvalued parts (more area, a wider rotation, a second face) are listed in the notes; the verdict comes from the valued part. The engine reads `damage_per_force` on a Pips face through the same `pips_force` table. Essence, Star and Crack sockets are left out of the counts and listed under `skipped`, so the tool runs unchanged on decks that no longer have them. Sockets in the symbol schema (`damage_per_force`, `min_force`, `ward_per_ward`, `spring_seconds`, `grants_step`, `waives_drawbacks`) are read directly.
+
+**Current results.** 308 sockets, all pass: 52 card sockets (27 Essence sockets skipped) and 256 rare-slot rows. The classes overview has the table.

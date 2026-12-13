@@ -51,6 +51,9 @@ extends Resource
 @export var star_pips: int = 4
 @export var ward_tap: int = 2
 @export var socket_ward: int = 2
+## Force a Pips face counts as, by its value (index 0 to 6), for sockets that
+## read Force (dice rules 2: the Plain die's 1-3, 4-5 and 6 are x1, x2 and x3).
+@export var pips_force: PackedInt32Array = PackedInt32Array([0, 1, 1, 1, 2, 2, 3])
 @export var backlash_damage: int = 1
 @export var backlash_cooldown_seconds: float = 1.0
 @export var doubles_min_pips: int = 3
@@ -254,3 +257,10 @@ func card_cooldown_percent(bag_count: int, hero_percent: int) -> int:
 ## Damage a sink card deals. Half values round away from zero.
 func sink_pay(face_sum: int) -> int:
 	return roundi(sink_base + sink_per_face_value * float(face_sum))
+
+
+## Force a face showing `pips` counts as (pips_force; values above the table read as its last entry).
+func force_of_pips(pips: int) -> int:
+	if pips <= 0 or pips_force.is_empty():
+		return 0
+	return pips_force[mini(pips, pips_force.size() - 1)]

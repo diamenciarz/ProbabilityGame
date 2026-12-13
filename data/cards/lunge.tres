@@ -15,14 +15,14 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_xjip8"]
 script = ExtResource("3_3cgue")
-add_pips_to_damage = true
+damage_per_force = 2
 
 [resource]
 script = ExtResource("2_85wsf")
 id = &"lunge"
 cooldown_seconds = 5.0
 display_name = "Lunge"
-description = "Step 1 hex, then 2 damage to an adjacent unit. [P]: + value."
+description = "Step 1 hex, then 2 damage to an adjacent unit. [P]: +2 damage, +4 at 4+, +6 at 6."
 range_hexes = 2
 effects = Array[ExtResource("1_catd2")]([SubResource("Resource_a8h0o"), SubResource("Resource_nxufl")])
 sockets = Array[ExtResource("3_3cgue")]([SubResource("Resource_xjip8")])

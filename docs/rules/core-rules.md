@@ -355,7 +355,7 @@ Spending a face on a card must always be **stronger than that face's basic use**
 - **[S]:** a Spring in the socket must give more than Wind's 1 s off one locked clock.
 - **Rare slot:** the rider must beat the rare's basic use (Haul, Spark, Stand-in, Pick).
 
-A socket that fails is rewritten, not left in. The classes overview lists the cards that fail it today.
+A socket that fails is rewritten, not left in. The rule G checker ([balance](../balance.md#rule-g-check)) checks every socket in the card data, and the classes overview gives its results.
 
 ## 6. Monsters and telegraphs
 

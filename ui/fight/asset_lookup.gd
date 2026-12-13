@@ -179,6 +179,87 @@ static func key_cap(key: String) -> Texture2D:
 	return find(KEY_CAP % name) as Texture2D
 
 
+# ---- Card sockets (art guide, "Card sockets"). Each is null when missing; the
+# caller draws plain circles, skips the effect or stays silent.
+
+## Socket art, 112 x 112 at 2x (draw at SOCKET_ART_SCALE): type then state.
+const SOCKET: String = "res://assets/ui/hud/sockets/%s_%s.svg"
+const SOCKET_RAIL: String = "res://assets/ui/hud/sockets/rail.svg"
+const SOCKET_NEEDS_BADGE: String = "res://assets/ui/hud/sockets/needs.svg"
+const SOCKET_FILL_VFX: String = "res://assets/vfx/sockets/socket_fill.tscn"
+const SOCKET_FILL_SFX: String = "res://assets/sfx/sockets/socket_fill.wav"
+const SOCKET_REJECT_SFX: String = "res://assets/sfx/sockets/socket_reject.wav"
+const SOCKET_ART_SCALE: float = 0.5
+## Socket types (core rules 5.5) and states, as the file names spell them.
+const SOCKET_TYPES: Array[String] = ["force", "motion", "ward", "spring", "any", "rare"]
+const SOCKET_STATES: Array[String] = ["empty", "valid", "invalid", "filled"]
+## Where the face icon (80 x 80 at 2x) sits on a filled socket, in socket pixels.
+const SOCKET_FACE_RECT: Rect2 = Rect2(16, 16, 80, 80)
+## The rail is a 1x 9-slice: stretch the middle, keep these margins left and right.
+const SOCKET_RAIL_MARGIN: int = 28
+## Other spellings of a socket type -> its file name. "pips" and "star" are the
+## SocketData.Kind names (lower case) the engine still uses; any rare symbol
+## names the rare slot.
+const SOCKET_TYPE_ALIASES: Dictionary[String, String] = {
+	"f": "force", "pips": "force", "m": "motion", "w": "ward", "s": "spring",
+	"rare_slot": "rare", "star": "rare", "hook": "rare", "fork": "rare", "poppet": "rare", "key": "rare",
+}
+## Other spellings of a socket state -> its file name.
+const SOCKET_STATE_ALIASES: Dictionary[String, String] = {
+	"hover": "valid", "lit": "valid", "target": "valid", "reject": "invalid", "full": "filled",
+}
+
+
+## The file name part for a socket type ("F", "[M]", "Any", "pips", "rare
+## slot"), or "" when there is none.
+static func socket_type_name(type: String) -> String:
+	var t: String = type.strip_edges().to_lower().trim_prefix("[").trim_suffix("]").replace(" ", "_")
+	t = SOCKET_TYPE_ALIASES.get(t, t)
+	return t if SOCKET_TYPES.has(t) else ""
+
+
+## The file name part for a socket state, or "" when there is none.
+static func socket_state_name(state: String) -> String:
+	var s: String = state.strip_edges().to_lower()
+	s = SOCKET_STATE_ALIASES.get(s, s)
+	return s if SOCKET_STATES.has(s) else ""
+
+
+## A socket's art for a type and a state (empty, valid, invalid, filled), or
+## null for an unknown type or state or a missing file.
+static func socket(type: String, state: String) -> Texture2D:
+	var t: String = socket_type_name(type)
+	var s: String = socket_state_name(state)
+	if t.is_empty() or s.is_empty():
+		return null
+	return find(SOCKET % [t, s]) as Texture2D
+
+
+## The bar the selected card's sockets sit on, or null.
+static func socket_rail() -> Texture2D:
+	return find(SOCKET_RAIL) as Texture2D
+
+
+## The badge on a socket the card needs, or null.
+static func socket_needs_badge() -> Texture2D:
+	return find(SOCKET_NEEDS_BADGE) as Texture2D
+
+
+## One-shot effect at a socket's centre when a face goes in (about 0.4 s), or null.
+static func socket_fill_vfx() -> PackedScene:
+	return find(SOCKET_FILL_VFX) as PackedScene
+
+
+## The click when a face goes into a socket, or null.
+static func socket_fill_sfx() -> AudioStream:
+	return find(SOCKET_FILL_SFX) as AudioStream
+
+
+## The knock when a face fits nothing, or the card has no free socket, or null.
+static func socket_reject_sfx() -> AudioStream:
+	return find(SOCKET_REJECT_SFX) as AudioStream
+
+
 static func vfx(file: String) -> PackedScene:
 	return find(VFX % file) as PackedScene
 
@@ -785,3 +866,70 @@ static func destroy_timer_ring(fill: bool) -> Texture2D:
 
 static func destroy_timer_plate() -> Texture2D:
 	return objective_art("destroy_timer_plate")
+
+
+# ---- Bag rarity (art guide, "Dice bags" 24.7): tag and drawstring per rarity
+# class, the reveal flash and the reveal sting. Each is null for an unknown
+# class or a missing file; the caller keeps the plain brass tag and leather
+# drawcord, skips the flash or stays silent.
+
+## Per-class art: res://assets/dice/rarity/<class>/<file>.svg.
+const RARITY_ART: String = "res://assets/dice/rarity/%s/%s.svg"
+## One-shot CPUParticles2D flash centred on the bag; free it after 1.5 s.
+const BAG_REVEAL_VFX: String = "res://assets/vfx/bags/reveal_%s.tscn"
+## Reveal sting, at most 1.2 s.
+const BAG_REVEAL_SFX: String = "res://assets/sfx/bags/reveal_%s.wav"
+## A rarity tag alone (tag.svg, tag_glyph_*, tag_glow): 72 x 120 at 2x. The tag
+## fills the top 72 x 102, the same box as the brass tag.svg, so tag_key_<n>.svg
+## lines up at the top left; the Eldritch bell hangs in the 18 px below.
+const RARITY_TAG_SIZE: Vector2 = Vector2(72, 120)
+## Classes whose glow layer pulses, and the pulse period in seconds. The pulse
+## stays at rest with reduced motion and under the HUD's flash reduction.
+const RARITY_GLOW_PERIOD: Dictionary[StringName, float] = {&"aetherbound": 4.0, &"eldritch": 6.0}
+
+
+static func _rarity_file(rarity: StringName, file: String) -> Texture2D:
+	if not BagData.RARITIES.has(rarity):
+		return null
+	return find(RARITY_ART % [rarity, file]) as Texture2D
+
+
+## The class's tag with its rivets and an empty key plate, but no glyph. With
+## `on_bag`, on the bag's 128 x 128 canvas, covering the brass tag of
+## bag_icon.svg and bag.png; otherwise alone (RARITY_TAG_SIZE).
+static func rarity_tag(rarity: StringName, on_bag: bool = false) -> Texture2D:
+	return _rarity_file(rarity, "bag_tag" if on_bag else "tag")
+
+
+## The bag's style glyph (DiceBagArt glyph id: key, rook, crescent, ...) struck
+## in the class's metal, drawn over rarity_tag on the same canvas.
+static func rarity_tag_glyph(rarity: StringName, glyph: StringName, on_bag: bool = false) -> Texture2D:
+	return _rarity_file(rarity, ("bag_glyph_%s" if on_bag else "tag_glyph_%s") % glyph)
+
+
+## The class's drawstring on the bag's 128 x 128 canvas, drawn over the bag and
+## under rarity_tag(rarity, true).
+static func rarity_drawstring(rarity: StringName) -> Texture2D:
+	return _rarity_file(rarity, "drawstring")
+
+
+## The pulsing glow (Aetherbound lens, Eldritch sigil) between the tag and its
+## glyph; null for the classes without one.
+static func rarity_glow(rarity: StringName, on_bag: bool = false) -> Texture2D:
+	if not RARITY_GLOW_PERIOD.has(rarity):
+		return null
+	return _rarity_file(rarity, "bag_glow" if on_bag else "tag_glow")
+
+
+## The reveal flash for a bag of this class, or null.
+static func bag_reveal_vfx(rarity: StringName) -> PackedScene:
+	if not BagData.RARITIES.has(rarity):
+		return null
+	return find(BAG_REVEAL_VFX % rarity) as PackedScene
+
+
+## The reveal sting for a bag of this class, or null.
+static func bag_reveal_sting(rarity: StringName) -> AudioStream:
+	if not BagData.RARITIES.has(rarity):
+		return null
+	return find(BAG_REVEAL_SFX % rarity) as AudioStream

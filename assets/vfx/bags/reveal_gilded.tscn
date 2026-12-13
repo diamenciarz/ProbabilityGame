@@ -1,0 +1,139 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/dot_soft.svg" id="tx_dot_soft"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/ring.svg" id="tx_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/spark.svg" id="tx_spark"]
+[ext_resource type="Texture2D" path="res://assets/vfx/textures/star4.svg" id="tx_star4"]
+
+[sub_resource type="Animation" id="anim_1"]
+resource_name = "reveal"
+length = 0.96
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flash:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.68),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.2, 0.2), Vector2(5.6, 5.6), Vector2(7, 7)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Flash:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.68),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(0.949, 0.8471, 0.549, 0), Color(0.949, 0.8471, 0.549, 0.65), Color(0.949, 0.8471, 0.549, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Ring:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.2, 0.2), Vector2(1.28, 1.28)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Ring:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.949, 0.8471, 0.549, 0.78), Color(0.949, 0.8471, 0.549, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_2"]
+_data = {
+&"reveal": SubResource("anim_1")
+}
+
+[sub_resource type="Gradient" id="grad_3"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.9412, 0.7529, 1, 0.851, 0.7059, 0.3529, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="grad_5"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.949, 0.8471, 0.549, 0)
+
+[sub_resource type="Curve" id="curve_6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="BagRevealGilded" type="Node2D"]
+
+[node name="Flash" type="Sprite2D" parent="."]
+texture = ExtResource("tx_dot_soft")
+modulate = Color(0.949, 0.8471, 0.549, 0)
+scale = Vector2(0.2, 0.2)
+z_index = -1
+
+[node name="Ring" type="Sprite2D" parent="."]
+texture = ExtResource("tx_ring")
+modulate = Color(0.949, 0.8471, 0.549, 0.9)
+scale = Vector2(0.2, 0.2)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib_2")
+}
+autoplay = &"reveal"
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 22
+lifetime = 0.55
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_spark")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 360)
+initial_velocity_min = 220
+initial_velocity_max = 380
+scale_amount_min = 0.3
+scale_amount_max = 0.5
+color_ramp = SubResource("grad_3")
+particle_flag_align_y = true
+scale_amount_curve = SubResource("curve_4")
+
+[node name="Glints" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 10
+lifetime = 0.7
+one_shot = true
+explosiveness = 1
+local_coords = true
+texture = ExtResource("tx_star4")
+direction = Vector2(0, -1)
+spread = 180
+gravity = Vector2(0, 0)
+initial_velocity_min = 40
+initial_velocity_max = 110
+scale_amount_min = 0.4
+scale_amount_max = 0.8
+color_ramp = SubResource("grad_5")
+emission_shape = 1
+emission_sphere_radius = 36
+angular_velocity_min = -180
+angular_velocity_max = 180
+scale_amount_curve = SubResource("curve_6")

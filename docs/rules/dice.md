@@ -16,10 +16,10 @@ There are four **common** symbols, one for each job a hero has in a fight, and f
 |---|---|---|---|---|---|
 | `force` | Force | common: power | brass piston | Fills [F] sockets. The card says what each Force gives (most often +2 damage per Force) or how much it needs ("[F] 2+": one face with 2 or more Force). | **Charge:** your next card's main number gains +1 per Force (core rules 5.3). Charge waits on the hero until a card is played, up to +3. |
 | `motion` | Motion | common: position | teal arrow | Fills [M] sockets. The card says what each Motion gives (most often +1 range, +1 push or +1 hex moved). | **Step:** make your class Move at once, ignoring its cooldown and its cost. The face also fills the Move's [M] socket. |
-| `ward` | Ward | common: protection | steel shield | Fills [W] sockets. The card says what each Ward gives (most often you gain 2 Ward per Ward, or a protective rider). | **Cover:** gain 2 Ward per Ward. |
+| `ward` | Ward | common: protection | steel shield | Fills [W] sockets. The card says what each Ward gives (most often you gain 3 Ward per Ward, or a protective rider). | **Cover:** gain 2 Ward per Ward. |
 | `spring` | Spring | common: tempo | coiled mainspring | Fills [S] sockets. The card says what each Spring gives (most often its hand slot locks 2 s less per Spring, never below half the cooldown, or a Rite lasts 1 more Bell). | **Wind:** 1 s off one of your clocks per Spring: a locked hand slot or your Move. Clicking the face winds the locked slot with the most time left; dragging it onto the Move winds that instead. |
 | `hook` | Hook | rare | iron grapnel | After the card resolves, its first unit hit is pulled 1 hex towards you per Hook. | **Haul:** the nearest monster within 3 is pulled 1 hex towards you per Hook. |
-| `fork` | Fork | rare | tuning fork | The card's first damage also hits the nearest other monster within 2 hexes of its first unit hit, for half that damage, rounded up. | **Spark:** 1 damage per Fork to the nearest monster within 2. |
+| `fork` | Fork | rare | tuning fork | The nearest other monster within 2 hexes of the card's first unit hit (of you, if the card hits no monster) takes half the card's first damage, rounded up, and at least 2. | **Spark:** 1 damage per Fork to the nearest monster within 2. |
 | `poppet` | Poppet | rare | stitched witch's doll | After the card resolves, the hero nearest its first target (you included) gains 3 Ward per Poppet. | **Stand-in:** the hero with the least HP within 4 (you included) gains 3 Ward per Poppet. |
 | `key` | Skeleton Key | rare | long brass key | The card ignores Riposte and breaks the Barnacle shell of every unit it hits ([core rules section 6.5](core-rules.md#65-guards-riposte-and-barnacle)). | **Pick:** the nearest guarded monster within 3 loses its Riposte and Barnacle shell until the next Bell. |
 | `blank` | Blank | none | faint dashed ring | Never enters the Tray (section 4.1). | None needed: it rerolls by itself once the rest of its roll is spent. |
@@ -34,8 +34,9 @@ The full input flow is in [core rules section 5.5](core-rules.md#55-sockets-dice
 
 - A face goes into **one socket** that reads one of its symbols, and that socket reads only its own symbol: Force in [F], Motion in [M], Ward in [W], Spring in [S]. A card with two [F] sockets adds both faces' Force.
 - An **[Any]** socket takes any face. The card says what each symbol gives in it, as in "[Any]: +2 damage per Force, +1 range per Motion, 2 Ward per Ward, 2 s less lock per Spring".
-- **Rare faces.** Every card has one **rare slot** that takes any face with a rare symbol. In the rare slot only the rare symbol counts. A rare face in a socket that reads its common symbol counts both. A card applies each rare symbol once, unless a welded face carries it twice.
+- **Rare faces.** Every card has one **rare slot** that takes any face with a rare symbol. In the rare slot only the rare symbol counts. A Hook, Poppet or Skeleton Key there gives the card its rider and also does its basic use (Haul, Stand-in or Pick) as the card resolves; a Fork gives its rider. A rare face in a socket that reads its common symbol counts both. A card applies each rare symbol once, unless a welded face carries it twice.
 - "[F] 2+" needs one face with 2 or more Force. Two `force x1` faces in two [F] sockets do not meet it.
+- **A Step on a card.** A card can say that a Motion face in its [M] socket also gives a **Step**: the hero's next class Move before the next Bell ignores its cooldown and its cost, and counts that face in its own [M] socket, exactly as Step does. An unused Step is lost at the Bell. This is how an [M] rider beats Step: the card gives Step and its own rider on top.
 
 ### 1.3 Bright faces
 

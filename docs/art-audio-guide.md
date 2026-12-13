@@ -224,6 +224,7 @@ Force (in brass), Spring (in brass) and the rare symbols (in Bone) are drawn as 
 | Hits and moments | Punchy transients, a low thud on heavy hits; each Turnabout, Doubles and Jackpot has its own sting |
 | Telegraphs and the Bell | A deep bell toll every Bell; a rising tick in the last 1 s of an intent; an impact sting when it resolves |
 | Eldritch | Wet gurgles, sub-bass rumbles, reversed whispers; Wellspring bubbling |
+| Bags | A reveal sting per rarity class, rising in chimes, layers and loudness (section 24.7) |
 
 Mix: telegraph ticks, the Bell and cooldown-ready cues always sit above combat noise. Voice caps limit overlapping hit sounds.
 
@@ -612,7 +613,27 @@ A bag's rarity class ([dice 8.5](rules/dice.md#85-rarity-classes)) is drawn on i
 - Rivets sit along the tag's top edge, evenly spaced, above the glyph and the key-number plate, and never cover either.
 - The Aetherbound glow and the Eldritch sigil are the only moving parts: a slow pulse (4 s, Eldritch 6 s) at low strength, off with reduced motion and under the HUD's flash reduction. They use no signal colour (a warm pale gold, as the lamp light, and a cold pale grey-green for the sigil), so the 24.2 check still holds.
 - The tag metal also sets the class's text style where the class name is printed (Satchel, bag pool, naming prompt): small caps in the tag's metal tone on Bone, with the rivet count drawn as dots before it.
-- Files: tag and drawstring sets per class in `assets/dice/rarity/` (SVG, generated with the other bag art by `tools/art/gen_dice_bags.py`), six reveal stings in the sound list. Not drawn yet. The bag reveal and the bag pool draw plain tags with dots for rivets and stay silent until the files exist; the game finds them through `rarity_tag(rarity)`, `rarity_drawstring(rarity)`, `bag_reveal_vfx(rarity)` and `bag_reveal_sting(rarity)` on the art registry, each returning null for a missing file ([architecture](architecture.md#ui-menus-and-codex)).
+- **Layers.** The class's drawstring covers the bag's leather drawcord and brass toggle, and its tag covers the brass tag. The bag's glyph is a separate overlay struck in the class's metal: stamped into card, tin and brass, scratched bright into iron, a dark silhouette on the Aetherbound lens and a lit sigil on the Eldritch glass. Draw, bottom to top: bag, drawstring, tag, glow (Aetherbound and Eldritch only), glyph, key number. On the dark tags (Hexed, Eldritch) the key plate is a pale inlay so the brass number reads.
+
+**Reveal.** When a bag is revealed (a reward, or the bag pool's 2 × 3 face grid opening), a short flash plays on the bag with the class's sting. Both rise with rarity, so the class is felt before it is read.
+
+| Class | Flash (one-shot particles on the bag) | Sting length |
+|---|---|---|
+| Hedge | Soft disc, a puff of dust and card flecks | 0.6 s |
+| Tinkered | Disc and ring, tin sparks and a few glints | 0.75 s |
+| Hexed | Disc and ring, iron sparks, dark smoke and a faint hex | 0.9 s |
+| Gilded | Larger disc and ring, gold sparks and glints | 1.0 s |
+| Aetherbound | Bright warm disc and ring, light rays, rising motes and glints | 1.15 s |
+| Eldritch | Brightest cold disc and ring, motes drawn in then thrown out, bubbles, glints over a dark murk | 1.2 s |
+
+- The stings follow the table above: each adds a chime and a layer to the class below, and each peaks 1 dB louder (Hedge at −6 dB, Eldritch at −1 dB). The chimes are on D minor pentatonic from D5, the key of the Night music; the Eldritch chimes go down the scale and bend flat as they ring.
+- Flash colours are the tag's metal tones, the lamp gold and the sigil grey-green, never a signal colour. With flash reduction the flash can be skipped and the sting kept.
+
+**Files.** All rarity art is generated with the other bag art by `tools/art/gen_dice_bags.py` (`--rarity-only` writes just these files) and listed in the [asset manifest](art/asset-manifest.md#dice-bags):
+
+- `assets/dice/rarity/<class>/`: `tag.svg` (the tag alone, 72 × 120 at 2×: the tag fills the top 72 × 102 like the brass `tag.svg`, so `tag_key_<n>.svg` lines up; the Eldritch bell hangs below), `bag_tag.svg` and `drawstring.svg` (on the bag's 128 × 128 canvas), `tag_glyph_<glyph>.svg` and `bag_glyph_<glyph>.svg` for each of the eight glyphs, and `tag_glow.svg` and `bag_glow.svg` for Aetherbound and Eldritch.
+- `assets/vfx/bags/reveal_<class>.tscn` (CPUParticles2D, no scripts; free after 1.5 s) and `assets/sfx/bags/reveal_<class>.wav` (at most 1.2 s).
+- Code finds them through `AssetLookup.rarity_tag(class, on_bag)`, `rarity_tag_glyph(class, glyph, on_bag)`, `rarity_drawstring(class)`, `rarity_glow(class, on_bag)`, `bag_reveal_vfx(class)` and `bag_reveal_sting(class)`, keyed by `BagData.rarity`; each gives null for a missing file, and the bag then keeps its brass tag and leather drawcord.
 
 ## 25. Answer feedback
 
@@ -737,3 +758,28 @@ Every card on the [Kitchen Witch](classes/kitchen-witch.md) and [Stoker](classes
 | Key cap | `res://assets/ui/hud/keys/<key>.svg` via `AssetLookup.key_cap(key)` | 72 px tall at 2× (draw at 0.5): a brass-rimmed dark cap on an iron skirt with the label outlined in Bone from Atkinson Hyperlegible Bold, no filters and no text. Letters and digits are square; Space, Shift, Enter, Tab, Esc and F1 are wider and arrows are drawn shapes. Keys: Space, Q, W, E, R, A, S, D, 1 to 9, Esc, Tab, F1, Enter, Shift and the four arrows. `key_cap` takes the key as written ("Space", "Q", "Esc") or a common alias ("Escape", "Return", "Arrow Up"). |
 
 **Fallbacks:** each accessor returns null when the file is missing; the caller then plays the shared `card_play_flash` effect and `card_play` sound, and writes the key name as a Label in place of the cap. A rebound key with no cap file falls back the same way.
+
+## 31. Card sockets
+
+A selected card shows its sockets as drawn slots ([core rules section 5.5](rules/core-rules.md#55-sockets-dice-modify-cards)). `tools/art/gen_sockets.py` makes every file below; the [asset manifest](art/asset-manifest.md#card-sockets) lists them, `tests/unit/test_socket_art.gd` checks that each one exists and loads, and `docs/art/mockups/card_sockets.png` shows them on the table HUD with a Kitchen Witch and a Stoker card.
+
+**Where they sit.** When a card is selected, a brass **rail** opens along its top edge, its hinges resting on the card's frame, and the card's sockets sit on it in a row, centred on the card: first the sockets the card needs, then the others in the order its rules text names them, then the **rare slot** last, after a small brass divider. Every card has a rare slot. The rail stretches past the card's sides when the row is wider than the card. A socket the card needs carries the **needs badge** on its top right. Nothing is drawn on an unselected card.
+
+| Need | Files | Rules |
+|---|---|---|
+| Socket | `res://assets/ui/hud/sockets/<type>_<state>.svg`, 112 × 112 at 2× (draw at `AssetLookup.SOCKET_ART_SCALE`, 0.5, so 56 px) | A round riveted brass setting around a dark velvet well, with a bezel ring in the symbol's colour: Force and Spring brass, Motion teal, Ward steel. [Any] has a quartered bezel, one quarter per common symbol, and a compass rose. The rare slot is a claw setting with four Bone set stones and a cut gem. The well shows the symbol engraved, so each type reads by its icon in greyscale. Crisp SVG, no filters and no text. |
+| Rail | `res://assets/ui/hud/sockets/rail.svg`, 200 × 72 at 1× | Dark iron bar with brass trim, a leather strip down the middle and a brass end cap at each side with a hinge hanging down to the card. A 9-slice: keep `SOCKET_RAIL_MARGIN` (28 px) on the left and right and stretch the middle. |
+| Needs badge | `res://assets/ui/hud/sockets/needs.svg`, 36 × 36 at 2× | A brass ring around plum wax with a Bone mark. Shown until the socket is filled; the card's Fire button stays grey while any needs badge shows. |
+| Fill effect | `res://assets/vfx/sockets/socket_fill.tscn` via `AssetLookup.socket_fill_vfx()` | A Lamp flash, brass sparks and a ring pop at the socket's centre, sized for the 56 px socket. One-shot `CPUParticles2D` with an autoplaying ring, no scripts; free it after 0.5 s. |
+| Sounds | `res://assets/sfx/sockets/socket_fill.wav` and `socket_reject.wav` via `socket_fill_sfx()` and `socket_reject_sfx()` | At most 0.3 s, 44.1 kHz 16-bit mono, -3 dBFS peak, synthesised from a fixed seed. Fill is a brass latch: a tight click, a small ping and a soft seat. Reject is two dull wooden knocks, the second lower. |
+
+**States.**
+
+- **Empty:** brass rim, the symbol engraved dark into the well.
+- **Valid:** a face that fits is hovered, or a dice key would add a face here. The rim brightens, a dashed Lamp halo rings it and the symbol shows bright in its colour with its Ink keyline. The dashes carry the state in greyscale.
+- **Invalid:** the hovered face fits nothing here. The rim turns to iron, the bezel dims and a bar crosses the well. No signal colour is used, so it never reads as a threat.
+- **Filled:** a Bone plate held by four brass claws covers the well, with a thin line in the socket's colour. The face icon (`res://assets/ui/hud/dice/faces/<face>.svg`, 80 × 80 at 2×) goes on top at `AssetLookup.SOCKET_FACE_RECT` (16, 16, 80, 80 in socket pixels). Clicking a filled socket takes the face back.
+
+**Events.** A face going into a socket plays the fill effect and `socket_fill`. A dice key or a click that adds nothing (the group has no fitting face, every socket is full, or the face fits no socket) plays `socket_reject` and flashes the matching sockets invalid for 0.3 s.
+
+**Lookups and fallbacks:** `AssetLookup.socket(type, state)` takes the type as the file names spell it or as the rules write it (`F`, `[M]`, `Any`, `rare slot`), the engine's `SocketData.Kind` names in lower case (`pips` is `force`, `star` is the rare slot) or a rare symbol's id (`hook`, `fork`, `poppet`, `key` all give the rare slot). `hover`, `lit` and `target` mean `valid`. An unknown type or state, or a missing file, gives null and the HUD draws a plain circle with the socket's letter; `socket_rail()`, `socket_needs_badge()`, `socket_fill_vfx()`, `socket_fill_sfx()` and `socket_reject_sfx()` give null when their file is missing, and the caller draws nothing or stays silent.

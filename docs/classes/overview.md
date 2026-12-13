@@ -83,8 +83,8 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Move, Lock Swim** (2.5 s; a street wade costs Recoil 1): swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. Every second swim that ends in the canal costs 1 HP. [M]: +2 canal hexes. [W]: no Recoil.
 - **Hand:** 5 slots. Why: terrain cards are slow to come back, so a few must wait ready for the right push.
 - **Keepsake:** none, fully drawn. Why: the canal gives what it gives; terrain cards come and go with the tide.
-- **Active, Open the Sluice** (Arts, 4.5 s): choose a direction; push every unit in the 4 hexes of that line 1 hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born and is pushed 2 or more hexes is knocked down: its live intent is cancelled. **Brine:** every pushed monster is Salted (its attacks deal 1 less). Each [M] adds 1 to the push. [W]: allies on the line are not pushed or damaged. Then you **Fall Back 1**: the gate's backwash carries you 1 hex away from the line, unless that hex is unsafe.
-- **Passive, High Water** (Rites, 12 s, lasts 3 Bells): up to 3 connected street hexes beside a canal flood and become canal. Units on them are treated as pushed into the canal (small monsters drown). [F] 2+: flood 5 hexes.
+- **Active, Open the Sluice** (Arts, 4.5 s): choose a direction; push every unit in the 4 hexes of that line 1 hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born and is pushed 2 or more hexes is knocked down: its live intent is cancelled. **Brine:** every pushed monster is Salted (its attacks deal 1 less). Each [M] adds 1 to the push and gives a Step (your next Lock Swim this Bell is free, with the face in its [M]). [W]: allies on the line are not pushed or damaged. Then you **Fall Back 1**: the gate's backwash carries you 1 hex away from the line, unless that hex is unsafe.
+- **Passive, High Water** (Rites, 12 s, lasts 3 Bells): up to 3 connected street hexes beside a canal flood and become canal. Units on them are treated as pushed into the canal (small monsters drown). [F] 2+: flood 5 hexes, and you gain 2 Ward.
 - **Summon, Rusted Lock Gate** (Calls, 12 s): a gate across 2 adjacent hexes (10 HP, lasts 4 Bells) that blocks movement and lines. Units bumped into it take 1 extra Bump damage. **Rust:** monsters bumped into it gain Corroded 1. [F] 2+: Corroded 2. [S]: lasts 2 more Bells.
 - **Fuse cards:**
   - **Floodgate Hook** (Fuse 3, Clung to any unit within 4; 3.5 s Arts): hook a gate chain to a unit; when it swings, the unit is pushed 2 hexes in the direction you chose. **Rust**, open [F] 2+: Corroded 1. On a monster it is a delayed shove into the canal; on an ally it drags them out of a telegraph that lands after it, which is a rescue if they hold still and a disaster if they step into the push.
@@ -104,8 +104,8 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Hand:** 4 slots. Why: a slim case, one clause always on top; the Notary wins with a few precise edits, not volume.
 - **Keepsake:** Amend the Clause (Arts). Why: redirecting an intent is the class; it must be there when the right telegraph appears.
 - **Active, Amend the Clause** (Arts, 5 s). **Ink:** Blot a monster within 4 hexes and choose the rotation (60° either way). The amended intent deals +2 damage to every monster it hits, and if it hits one the Notary gains a `force x2` face. When that aim has no other monster in it, the hit lands on the monster that made the intent for 50% of its damage, rounded down. Redirecting an aimed intent gives the Notary Ward 3 until the next Bell, and heals them 4 when that intent resolves. [F] 2+: up to 120°, and the target is Exposed. **Enrage** (the Blotted monster).
-- **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]: +1 to each shared hit per Force, +2 range per Motion, 2 Ward per Ward, or +1 Bell per Spring. Bind a monster within 4 hexes and the monster nearest it (also within 4): whenever one takes damage, the other takes the same (no chains). **Brine:** both are Salted. **Recoil 2**: the Notary signs in their own blood.
-- **Combo, Countersigned** (Calls, 10 s). Needs [F] and [M]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). **Recoil 2.**
+- **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). [Any]: the face pays the Recoil, and gives +1 to each shared hit per Force, a Step per Motion (your next Substitution this Bell is free, with the face in its [M]), 3 Ward per Ward, or +1 Bell per Spring. Bind a monster within 4 hexes and the monster nearest it (also within 4): whenever one takes damage, the other takes the same (no chains). **Brine:** both are Salted. **Recoil 2**: without a face, the Notary signs in their own blood.
+- **Combo, Countersigned** (Calls, 10 s). Needs [F] and [M]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). The [F] face Exposes the target; the [M] face also gives a Step. **Recoil 2.**
 - **Also in the deck:** Quill Flick (Arts, 3.5 s): **Ink**, 1 damage and Blotted at range 3; [F]: +2 damage per Force; [S]: its slot locks 2 s less.
 - **Fuse cards:**
   - **Postdated Clause** (Fuse 4, Clung to a monster within 4; 4 s Arts): an amendment that takes effect on its due date. When it resolves, the monster's live intent is Blotted 60° the way you chose, and deals +1 damage to every monster it hits. Open [F] 2+: 120° (if chosen) and Exposed. If the monster has no live intent by then, the clause lapses. Pairs with Fine Print: date it for the intent you can see coming.
@@ -122,7 +122,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Move, Carry on the Peal** (2.5 s; the Satchel group goes on cooldown without rolling): up to 3 hexes in the 1 s after a Bell, otherwise 1 hex. Moving on the beat is cheap for the Bellringer, because Resonance winds the Satchel back down at every Bell. [M]: +1 hex.
 - **Hand:** 6 slots. Why: six bells in the tower; long tempo cards need more slots to stay responsive.
 - **Keepsake:** none, fully drawn. Why: change-ringing is a sequence that never repeats; the deck cycles through peals.
-- **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes, and each gains **Knell** 1: +1 damage taken per stack, grows by 1 at every Bell (max 3), fades 1 Bell after the last Toll. **Milk**, [W]: they are all Lulled. [F] 2+: radius 3. [M]: centre it on a hex up to 1 away per Motion. Knell is the Bellringer's solo win condition: toll, keep the peal going, and every Bell makes the crowd softer.
+- **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes, and each gains **Knell** 1: +1 damage taken per stack, grows by 1 at every Bell (max 3), fades 1 Bell after the last Toll. **Milk**, [W]: they are all Lulled. [F] 2+: radius 3, +1 damage per Force and +1 Knell. [M]: centre it on a hex up to 1 away per Motion, and a Step. Knell is the Bellringer's solo win condition: toll, keep the peal going, and every Bell makes the crowd softer.
 - **Passive, Change-Ringing** (Rites, 12 s, lasts 2 Bells): allies within 3 hexes (and you) have every cooldown run 20% faster. **Gaslight**, [F] 2+: at the next Bell, every monster adjacent to an ally becomes Exposed. [S]: lasts 1 more Bell.
 - **Call, Early Bell** (Calls, 14 s): the next Bell rings 2 s sooner (at once if it is due within 2 s) and is a **Loud Bell**, with its own chime the whole party hears: every summon's attack at it deals +2 damage, and Proving, Knell and every other growing status grow twice. Bells then continue at the normal rhythm from that one. [S]: 1 s sooner per Spring.
 - **Fuse cards:**
@@ -172,7 +172,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
 - **Keepsakes:** Whistle (Arts) and Wind a Lamb (Calls). Why: the whistle hangs on a lanyard and the winding key never leaves the shepherd's pocket; the flock is the damage, so it must never stall.
 - **Summon, Wind a Lamb** (Calls, 4-second cooldown): a tin lamb (5 HP, lasts 6 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: **Rust**, 1 damage and Corroded 1. **Steam**, [F] 2+: it bursts on death for 2 damage to adjacent units, and adjacent monsters gain 1 Pressure. [W]: +3 HP per Ward. [S]: lasts 2 more Bells.
-- **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 2 damage. Whistling the flock into the crowd is the Shepherd's main burst.
+- **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex, gives you 2 Ward and a Step (your next Shepherd's Crook this Bell is free, with the face in its [M]). Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 2 damage. Whistling the flock into the crowd is the Shepherd's main burst.
 - **Passive, Flocking** (Rites, 11 s, lasts 4 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 3. **Rust**, [F] 2+: nibbles apply Corroded 2. Two lambs side by side are a flock.
 - **Fuse cards:**
   - **Lamb in a Crate** (Fuse 3, Set on an empty hex within 4; 7 s Calls): post a crate; it springs open and a tin lamb (3 HP, 5 Bells) stands there, and every adjacent monster takes 1. If the hex is taken by then, the lamb lands on the nearest free hex and whatever stood there takes 1. **Rust**, open [M]: the lamb's nibbles apply Corroded 2 for its whole life. Send a Motion face in once the crate has landed.
@@ -189,7 +189,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Move, Hedged Leap** (2.5 s; any 1 face): pick a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it, which may be inside a telegraph. Paying with a Motion face skips the toss. [M]: range 4.
 - **Hand:** 6 slots. Why: a full table of open bets; long support cards need room to wait for the right moment.
 - **Keepsake:** none, fully drawn. Why: a gambler's hand is never the same twice.
-- **Active, Adjust the Odds** (Arts, 3 s): Flip, Set or Gift one face in your Tray or in an ally's Tray within 4 hexes, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted. [F]: +2 damage per Force. [M]: range 6. [S]: a second face too.
+- **Active, Adjust the Odds** (Arts, 3 s): Flip, Set or Gift one face in your Tray or in an ally's Tray within 4 hexes, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted. [F]: +2 damage per Force. [M]: range 6, and a Step. [S]: a second face too, and the hero whose Tray you changed gains 2 Ward.
 - **Passive, Policy** (Rites, 12 s, lasts 3 Bells): insure an ally within 4. Once per Bell, when they take damage, they gain a `force x2` face and you gain a `ward x1` face. [W]: they gain 2 Ward per Ward now. [S]: lasts 1 more Bell.
 - **Combo, Double or Nothing** (Calls, 12 s): choose a hero within 4 and toss a coin. Heads (50%): every Force face in their Tray gains 1 Force (max 3), and a monster within 4 takes 2 damage per Force gained. Tails: every Force face with 2 or more Force loses 1. [S]: toss twice and keep the better (75% heads). Tails also **Recoil 2**.
 - **Fuse cards:**
@@ -219,7 +219,27 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 
 ## A die on a card beats the die alone
 
-Core rules 5.11: spending a face on a card must be stronger than that face's basic use (Charge counted on the same card, Step, Cover, Wind, and the rares' basic uses). The playtest classes check every socket of every card on their own pages: [Kitchen Witch](kitchen-witch.md#rule-g-check) and [Stoker](stoker.md#rule-g-check). On their cards a rare face in the rare slot gives its rider and also does its basic use. The other eight classes are checked when they are tuned.
+Core rules 5.11: spending a face on a card must be stronger than that face's basic use (Charge counted on the same card, Step, Cover, Wind, and the rares' basic uses). The playtest classes check every socket of every card on their own pages: [Kitchen Witch](kitchen-witch.md#rule-g-check) and [Stoker](stoker.md#rule-g-check). On their cards a rare face in the rare slot gives its rider and also does its basic use.
+
+The [rule G checker](../balance.md#rule-g-check) checks every socket of every card in each class's data deck and keepsakes, with the class's own dice group and Move. Every card socket passes. The margin is the card's value minus the basic use's, in damage-equivalent, for a face with 1, 2 or 3 of the symbol (a "[F] 2+" socket is checked on 2 and 3 only).
+
+| Card | Classes | Socket | What a face gives | Basic use it beats | Margin x1 / x2 / x3 |
+|---|---|---|---|---|---|
+| Jab, Lunge | all ten | [F] | +2 damage per Force | Charge: +1 per Force | +1 / +2 / +3 |
+| Heavy Swing | five | [F] | +2 damage per Force | Charge | +1 / +2 / +3 |
+| Bowl, Shovel, Quill Flick, Grasp of the Deep | one each | [F] | +2 damage per Force | Charge | +1 / +2 / +3 |
+| Arc the Wick | Lamplighter | [F] | +2 damage per Force to every unit on the line | Charge on every unit on the line | +1.5 / +3 / +4.5 |
+| Brace | all ten | [W] | 3 Ward per Ward | Cover: 2 Ward per Ward | +0.6 / +1.2 / +1.8 |
+| Toll | Bellringer | [F] 2+ | radius 3, +1 damage per Force and +1 Knell on every monster hit | Charge on every monster hit | – / +1.5 / +1.5 |
+| Open the Sluice | Lockkeeper | [M], both | +1 push on every unit on the line, and a Step | Step (Lock Swim) | +1.1 / +2.3 / +3.4 |
+| High Water | Lockkeeper | [F] 2+ | flood 5 hexes, and 2 Ward | Charge (High Water has no main number) | – / +1.2 / +1.2 |
+| Amend the Clause | Notary | [F] 2+ | up to 120°, and the target is Exposed | Charge (no main number) | – / +1 / +1 |
+| Binding Contract | Notary | [Any] | the face pays Recoil 2, and: +1 to each shared hit per Force, a Step per Motion, 3 Ward per Ward, +1 Bell per Spring | Charge (no main number), Step, Cover or Wind | Force +2 or more, Motion +2, Ward +2.6 / +3.2 / +3.8, Spring +0.5 or more (the Recoil alone; the Bell is on top) |
+| Countersigned | Notary | [F] | the target is Exposed | Charge (no main number) | +1 / +1 / +1 |
+| Whistle | Scrap Shepherd | [M] | +1 hex for every lamb, 2 Ward, and a Step | Step (Shepherd's Crook) | +2.0 / +2.7 / +3.5 |
+| Adjust the Odds | Underwriter | [F] | a second face, and that hero gains 2 Ward | Charge (no main number) | +1.2 / +1.2 / +1.2 |
+
+**Rare slot.** Every rare slot passes. The Fork's rider (at least 2 damage to a second monster) beats Spark on every card. A Hook, Poppet or Skeleton Key in the rare slot gives its rider and also does its basic use (Haul, Stand-in or Pick), so it beats the basic use alone by the rider: +0.75 for a Hook, +1.8 for a Poppet, +2 or more for a Key.
 
 ## Dice group figures
 

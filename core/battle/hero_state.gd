@@ -10,10 +10,17 @@ var groups: Dictionary[StringName, GroupState] = {}
 var hand: CardHand
 var tray: Array[Face] = []
 var tray_size: int = 6
+## Faces sitting in the selected card's sockets (one entry per socket, null
+## when open). They have left the Tray but are not spent until the card fires.
+## `socket_slot` is that card's hand slot, or -1.
+var socket_slot: int = -1
+var socketed: Array[Face] = []
 var gauge: int = 0
 ## Moves this fight that ended in a canal hex. Every second one pays
 ## ClassData.canal_swim_cost.
 var canal_swims: int = 0
+## Steps a card socket granted this Bell (SocketData.grants_step); cleared at the Bell.
+var steps_ready: int = 0
 ## Running Rites, oldest first.
 var rites: Array[RiteRecord] = []
 var cooldown_percent: int = 100
@@ -89,6 +96,14 @@ func bag_count() -> int:
 
 func is_bag(id: StringName) -> bool:
 	return class_data.is_bag(id)
+
+
+func socketed_count() -> int:
+	var n: int = 0
+	for f: Face in socketed:
+		if f != null:
+			n += 1
+	return n
 
 
 func find_face(uid: int) -> Face:

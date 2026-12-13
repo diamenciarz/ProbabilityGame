@@ -170,6 +170,12 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 			_rid(f.die), _esc(String(f.die_element)), f.added_tick, f.expires_tick,
 			_esc(String(f.source_group)),
 		])
+	if h.socket_slot >= 0:
+		lines.append("socket %d %d" % [u.id, h.socket_slot])
+		for k: int in h.socketed.size():
+			var s: Face = h.socketed[k]
+			if s != null:
+				lines.append("sface %d %d %d %d %d %d %d" % [u.id, k, s.uid, int(s.kind), s.pips, s.expires_tick, s.added_tick])
 	var hand: CardHand = h.hand
 	lines.append("hand %d %d" % [u.id, hand.draws])
 	for i: int in hand.slots.size():

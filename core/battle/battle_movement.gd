@@ -74,7 +74,8 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 	if md == null:
 		p.error = "no class Move"
 		return p
-	if paid_by == null and not h.group(&"move").is_ready():
+	p.step = paid_by == null and h.steps_ready > 0 and not h.group(&"move").is_ready()
+	if paid_by == null and not p.step and not h.group(&"move").is_ready():
 		p.error = "cooldown"
 		return p
 	if battle._intents._blocks_own_move(u):
@@ -89,6 +90,8 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		elif md.sockets[i].waives_move_cost:
 			p.waived = true
 	var bonus: int = battle._movement._move_bonus(md, p.fills)
+	if p.step:
+		bonus += _step_bonus(md, p.fills)
 	if md.verb == MoveData.Verb.GLIDE and Board.line_direction(u.hex, cmd.target_hex) < 0:
 		p.error = "not in a line"
 		return p
@@ -103,6 +106,8 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		return p
 	# Cost: the tapped face, a chosen face, the oldest fitting face, or the fallback.
 	p.cost = paid_by
+	if p.step:
+		return p
 	if p.cost == null and cmd.face_uid >= 0:
 		p.cost = h.find_face(cmd.face_uid)
 		if p.cost == null or p.fills.has(p.cost) or not battle._movement._pays_move(p.cost, md, true):
@@ -133,6 +138,13 @@ func _pays_move(f: Face, md: MoveData, chosen: bool) -> bool:
 	if f.kind == Face.Kind.ESSENCE:
 		return md.cost_elements.has(f.element)
 	return false
+
+## A Step's face counts in the Move's first empty [M] socket (dice 1.1).
+func _step_bonus(md: MoveData, fills: Array[Face]) -> int:
+	for i: int in md.sockets.size():
+		if md.sockets[i].kind == SocketData.Kind.MOTION and (i >= fills.size() or fills[i] == null):
+			return md.sockets[i].bonus_area
+	return 0
 
 ## Extra reach from filled sockets ([M]).
 func _move_bonus(md: MoveData, fills: Array[Face]) -> int:
@@ -210,7 +222,9 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 		if p.fills[i] != null:
 			battle._effects._apply_socket(u, md.sockets[i], p.fills[i], ctx)
 	var c: Battle.MoveChoice = p.choice
-	var pays_own_cost: bool = paid_by == null
+	var pays_own_cost: bool = paid_by == null and not p.step
+	if p.step:
+		h.steps_ready -= 1
 	var toss: bool = md.verb == MoveData.Verb.LEAP and (p.cost == null or p.cost.kind != Face.Kind.STAR)
 	# Commit.
 	for f: Face in p.fills:
@@ -219,7 +233,7 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 	battle._effects._gain_socket_ward(u, md.sockets, p.fills)
 	if p.cost != null:
 		battle._dice._spend_face(u, p.cost)
-	elif battle._movement._has_face_cost(md) or c.fallback:
+	elif not p.step and (battle._movement._has_face_cost(md) or c.fallback):
 		battle._movement._apply_drawbacks(u, md.fallback_drawbacks, -1)
 		battle._movement._apply_drawbacks_after(u, md.fallback_drawbacks, -1)
 	if pays_own_cost:

@@ -1179,6 +1179,44 @@ The bottom of the HUD is a table seen from above (art guide section 21). `AssetL
 | `res://assets/dice/keys/tag_key_6.svg` | SVG overlay | 72 × 102 | top left, over `tag.svg` | Bag in belt slot 6: key number 6 on the tag plate |
 | `res://assets/dice/marks/weight_plug.svg` | SVG | 24 × 24 | centre | Weighted die: small brass plug on the heavy face |
 | `res://docs/art/dice_bag_check.png` | PNG | - | - | Check sheet: every group as normal, grayscale and colour-blind simulations (`tools/art/check_dice_bags.py`) |
+| `res://assets/dice/rarity/hedge/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Hedge rarity tag alone (1 rivet, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/hedge/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Hedge rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/hedge/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Hedge drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/hedge/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Hedge metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/tinkered/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Tinkered rarity tag alone (2 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/tinkered/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Tinkered rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/tinkered/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Tinkered drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/tinkered/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Tinkered metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/hexed/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Hexed rarity tag alone (3 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/hexed/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Hexed rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/hexed/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Hexed drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/hexed/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Hexed metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/gilded/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Gilded rarity tag alone (4 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/gilded/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Gilded rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/gilded/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Gilded drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/gilded/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Gilded metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/aetherbound/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Aetherbound rarity tag alone (5 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/aetherbound/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Aetherbound rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/aetherbound/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Aetherbound drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/aetherbound/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Aetherbound metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/aetherbound/tag_glow.svg`, `bag_glow.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left, between the tag and its glyph | Aetherbound glow: pulse its alpha (4 s), at rest with reduced motion |
+| `res://assets/dice/rarity/eldritch/tag.svg` | SVG | 72 × 120 | top left, the tag fills the top 72 × 102 as `tag.svg` | Eldritch rarity tag alone (6 rivets, empty key plate): Satchel, bag pool, reveal; `tag_key_<n>.svg` and `tag_glyph_<glyph>.svg` go over it |
+| `res://assets/dice/rarity/eldritch/bag_tag.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png` | Eldritch rarity tag on the bag, covering the brass tag; `bag_glyph_<glyph>.svg` and `bag_key_<n>.svg` go over it |
+| `res://assets/dice/rarity/eldritch/drawstring.svg` | SVG overlay | 128 × 128 | top left, over `bag_icon.svg` or `bag.png`, under `bag_tag.svg` | Eldritch drawstring, covering the leather drawcord |
+| `res://assets/dice/rarity/eldritch/tag_glyph_<glyph>.svg`, `bag_glyph_<glyph>.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left | The bag style's glyph struck in the Eldritch metal, one per glyph (anchor, bell, crescent, crown, fish, key, rook, trefoil) |
+| `res://assets/dice/rarity/eldritch/tag_glow.svg`, `bag_glow.svg` | SVG overlay | as `tag.svg`, `bag_tag.svg` | top left, between the tag and its glyph | Eldritch glow: pulse its alpha (6 s), at rest with reduced motion |
+| `res://assets/vfx/bags/reveal_hedge.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Hedge bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_tinkered.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Tinkered bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_hexed.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Hexed bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_gilded.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Gilded bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_aetherbound.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Aetherbound bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/vfx/bags/reveal_eldritch.tscn` | Scene (CPUParticles2D) | about 1× hex | origin, on the bag | A Eldritch bag is revealed: one-shot flash, free it after 1.5 s |
+| `res://assets/sfx/bags/reveal_hedge.wav` | WAV, 0.60 s | - | - | A Hedge bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_tinkered.wav` | WAV, 0.75 s | - | - | A Tinkered bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_hexed.wav` | WAV, 0.90 s | - | - | A Hexed bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_gilded.wav` | WAV, 1.00 s | - | - | A Gilded bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_aetherbound.wav` | WAV, 1.15 s | - | - | A Aetherbound bag is revealed: reveal sting |
+| `res://assets/sfx/bags/reveal_eldritch.wav` | WAV, 1.20 s | - | - | A Eldritch bag is revealed: reveal sting |
 
 ## Answer feedback
 
@@ -1383,3 +1421,40 @@ Generated by `tools/art/gen_cards_decks.py`, with the deck card art above. `Asse
 | `res://assets/ui/hud/keys/tab.svg` | SVG | 104 × 72 | top left | Key cap: Next tab (Shift+Tab: previous) |
 | `res://assets/ui/hud/keys/up.svg` | SVG | 72 × 72 | top left | Key cap: Focus up |
 | `res://assets/ui/hud/keys/w.svg` | SVG | 72 × 72 | top left | Key cap: Add a face from bag 2 (menus: focus up) |
+
+
+## Card sockets
+
+Generated by `tools/art/gen_sockets.py`. When a card is selected, its sockets sit on the rail above it, the rare slot last. `AssetLookup.socket(type, state)` gives a socket (types `force`, `motion`, `ward`, `spring`, `any`, `rare`; states `empty`, `valid`, `invalid`, `filled`; 112 × 112 at 2×, draw at `SOCKET_ART_SCALE` 0.5), `socket_rail()` the rail, `socket_needs_badge()` the needs badge, `socket_fill_vfx()` the fill effect (a one-shot `CPUParticles2D` scene at the socket's centre, free it after 0.5 s), `socket_fill_sfx()` and `socket_reject_sfx()` the sounds (at most 0.3 s). Each gives null for a missing file: draw plain circles, skip the effect or stay silent. See the [art and audio guide](../art-audio-guide.md#31-card-sockets). `docs/art/mockups/card_sockets.png` shows them on the table HUD.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/ui/hud/sockets/force_empty.svg` | SVG | 112 × 112 | centre | [F] socket, filled by a face with Force: empty |
+| `res://assets/ui/hud/sockets/force_valid.svg` | SVG | 112 × 112 | centre | [F] socket, filled by a face with Force: a face that fits is hovered or lit (dashed Lamp halo) |
+| `res://assets/ui/hud/sockets/force_invalid.svg` | SVG | 112 × 112 | centre | [F] socket, filled by a face with Force: the hovered face fits nothing here (iron rim and a bar) |
+| `res://assets/ui/hud/sockets/force_filled.svg` | SVG | 112 × 112 | centre | [F] socket, filled by a face with Force: filled: the face icon goes on top at SOCKET_FACE_RECT (16, 16, 80, 80) |
+| `res://assets/ui/hud/sockets/motion_empty.svg` | SVG | 112 × 112 | centre | [M] socket, filled by a face with Motion: empty |
+| `res://assets/ui/hud/sockets/motion_valid.svg` | SVG | 112 × 112 | centre | [M] socket, filled by a face with Motion: a face that fits is hovered or lit (dashed Lamp halo) |
+| `res://assets/ui/hud/sockets/motion_invalid.svg` | SVG | 112 × 112 | centre | [M] socket, filled by a face with Motion: the hovered face fits nothing here (iron rim and a bar) |
+| `res://assets/ui/hud/sockets/motion_filled.svg` | SVG | 112 × 112 | centre | [M] socket, filled by a face with Motion: filled: the face icon goes on top at SOCKET_FACE_RECT (16, 16, 80, 80) |
+| `res://assets/ui/hud/sockets/ward_empty.svg` | SVG | 112 × 112 | centre | [W] socket, filled by a face with Ward: empty |
+| `res://assets/ui/hud/sockets/ward_valid.svg` | SVG | 112 × 112 | centre | [W] socket, filled by a face with Ward: a face that fits is hovered or lit (dashed Lamp halo) |
+| `res://assets/ui/hud/sockets/ward_invalid.svg` | SVG | 112 × 112 | centre | [W] socket, filled by a face with Ward: the hovered face fits nothing here (iron rim and a bar) |
+| `res://assets/ui/hud/sockets/ward_filled.svg` | SVG | 112 × 112 | centre | [W] socket, filled by a face with Ward: filled: the face icon goes on top at SOCKET_FACE_RECT (16, 16, 80, 80) |
+| `res://assets/ui/hud/sockets/spring_empty.svg` | SVG | 112 × 112 | centre | [S] socket, filled by a face with Spring: empty |
+| `res://assets/ui/hud/sockets/spring_valid.svg` | SVG | 112 × 112 | centre | [S] socket, filled by a face with Spring: a face that fits is hovered or lit (dashed Lamp halo) |
+| `res://assets/ui/hud/sockets/spring_invalid.svg` | SVG | 112 × 112 | centre | [S] socket, filled by a face with Spring: the hovered face fits nothing here (iron rim and a bar) |
+| `res://assets/ui/hud/sockets/spring_filled.svg` | SVG | 112 × 112 | centre | [S] socket, filled by a face with Spring: filled: the face icon goes on top at SOCKET_FACE_RECT (16, 16, 80, 80) |
+| `res://assets/ui/hud/sockets/any_empty.svg` | SVG | 112 × 112 | centre | [Any] socket, filled by any face: empty |
+| `res://assets/ui/hud/sockets/any_valid.svg` | SVG | 112 × 112 | centre | [Any] socket, filled by any face: a face that fits is hovered or lit (dashed Lamp halo) |
+| `res://assets/ui/hud/sockets/any_invalid.svg` | SVG | 112 × 112 | centre | [Any] socket, filled by any face: the hovered face fits nothing here (iron rim and a bar) |
+| `res://assets/ui/hud/sockets/any_filled.svg` | SVG | 112 × 112 | centre | [Any] socket, filled by any face: filled: the face icon goes on top at SOCKET_FACE_RECT (16, 16, 80, 80) |
+| `res://assets/ui/hud/sockets/rare_empty.svg` | SVG | 112 × 112 | centre | The card's rare slot, filled by a face with a rare symbol: empty |
+| `res://assets/ui/hud/sockets/rare_valid.svg` | SVG | 112 × 112 | centre | The card's rare slot, filled by a face with a rare symbol: a face that fits is hovered or lit (dashed Lamp halo) |
+| `res://assets/ui/hud/sockets/rare_invalid.svg` | SVG | 112 × 112 | centre | The card's rare slot, filled by a face with a rare symbol: the hovered face fits nothing here (iron rim and a bar) |
+| `res://assets/ui/hud/sockets/rare_filled.svg` | SVG | 112 × 112 | centre | The card's rare slot, filled by a face with a rare symbol: filled: the face icon goes on top at SOCKET_FACE_RECT (16, 16, 80, 80) |
+| `res://assets/ui/hud/sockets/rail.svg` | SVG | 200 × 72 | top left | 1× 9-slice the sockets sit on above the selected card; margins 28 left and right |
+| `res://assets/ui/hud/sockets/needs.svg` | SVG | 36 × 36 | centre, on the socket's top right | A socket the card needs to fire |
+| `res://assets/vfx/sockets/socket_fill.tscn` | Scene (CPUParticles2D) | about 1 socket | origin, at the socket's centre | A face goes into a socket |
+| `res://assets/sfx/sockets/socket_fill.wav` | WAV, 0.24 s | - | - | A face goes into a socket: brass latch click |
+| `res://assets/sfx/sockets/socket_reject.wav` | WAV, 0.26 s | - | - | A face fits no socket, or the card has no free socket: two dull knocks |

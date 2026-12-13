@@ -185,6 +185,10 @@ class ActPlan:
 
 class PlayContext:
 	var damage_bonus: int = 0
+	## A filled socket waives the card's drawbacks.
+	var waive_drawbacks: bool = false
+	## Steps granted by filled sockets (SocketData.grants_step).
+	var steps: int = 0
 	var push_bonus: int = 0
 	var area_bonus: int = 0
 	var bells_bonus: int = 0
@@ -436,6 +440,11 @@ func move_option(u: Unit, face_uid: int = -1) -> MoveOption:
 func move_command(u: Unit, hex: Vector2i, face_uid: int = -1) -> BattleCommand:
 	return _queries.move_command(u, hex, face_uid)
 
+## What a dice key would put in the open sockets of the card in `slot`: the
+## best-fitting face of `group` and its socket, or why nothing would go in.
+func socket_pick(u: Unit, slot: int, group: StringName) -> BattleCards.SocketPick:
+	return _cards.socket_pick(u, slot, group)
+
 ## How the card in hand slot `slot` is aimed, and whether it can be played.
 func card_targeting(u: Unit, slot: int) -> CardTargeting:
 	return _queries.card_targeting(u, slot)
@@ -664,6 +673,10 @@ func _execute(cmd: BattleCommand) -> void:
 			_dice._cmd_roll(u, cmd)
 		BattleCommand.Type.PLAY_CARD:
 			_cards._cmd_play(u, cmd)
+		BattleCommand.Type.SOCKET_FACE:
+			_cards._cmd_socket(u, cmd)
+		BattleCommand.Type.UNSOCKET:
+			_cards._cmd_unsocket(u, cmd)
 		BattleCommand.Type.STEP:
 			_movement._cmd_step(u, cmd)
 		BattleCommand.Type.MOVE:
@@ -694,6 +707,8 @@ class MoveChoice:
 ## Everything a class Move would do, worked out without changing any state.
 class MovePlan:
 	var error: String = ""
+	## The Move is a Step granted by a card socket: no cooldown, no cost.
+	var step: bool = false
 	var fills: Array[Face] = []
 	var choice: MoveChoice
 	var cost: Face
@@ -876,6 +891,8 @@ func _ring_bell(t: int) -> void:
 	# 4. Ward is removed.
 	for u: Unit in units:
 		u.ward = 0
+		if u.hero != null:
+			u.hero.steps_ready = 0
 	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
 	_effects._summons_tend()
 	_effects._tick_statuses()

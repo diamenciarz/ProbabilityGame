@@ -36,6 +36,12 @@ func test_round_trip_every_action() -> void:
 	var speed: BattleCommand = BattleCommand.set_speed(0, 61, true)
 	speed.seq = 5
 	samples.append(speed)
+	var socket: BattleCommand = BattleCommand.socket_face(5, 2, 3, &"satchel")
+	socket.seq = 9
+	samples.append(socket)
+	var unsocket: BattleCommand = BattleCommand.unsocket(6, 2)
+	unsocket.seq = 10
+	samples.append(unsocket)
 	assert_eq(samples.size(), BattleCommand.Type.size(), "one sample per action")
 	var seen: Dictionary = {}
 	for cmd: BattleCommand in samples:

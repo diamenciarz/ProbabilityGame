@@ -62,7 +62,7 @@ func test_every_bag_in_data_is_valid_and_legal() -> void:
 		assert_eq(bag.problems(), PackedStringArray(), "bag %s" % id)
 		assert_eq(bag.rarity, BagData.rarity_for_score(bag.score), "%s: rarity comes from the score" % id)
 		var g: DiceGroupData = bag.to_group()
-		assert_true(BagPrice.legal(rules, g.dice, g.attunements), "%s fits the bag budget" % id)
+		assert_true(BagPrice.legal(rules, g.dice), "%s fits the bag budget" % id)
 		assert_almost_eq(g.reload_seconds(rules), bag.cooldown_seconds, 0.0001, "%s reloads on its own cooldown" % id)
 	assert_eq(_catalog.starter().dice.size(), 2)
 	assert_almost_eq(_catalog.starter().cooldown_seconds, 3.7, 0.0001)

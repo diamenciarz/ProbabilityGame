@@ -174,7 +174,7 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 		for k: int in h.socketed.size():
 			var s: Face = h.socketed[k]
 			if s != null:
-				lines.append("sface %d %d %d %d %d %d %d" % [u.id, k, s.uid, int(s.kind), s.pips, s.expires_tick, s.added_tick])
+				lines.append("sface %d %d %d %s %d %d" % [u.id, k, s.uid, _esc(s.label()), s.expires_tick, s.added_tick])
 	var hand: CardHand = h.hand
 	lines.append("hand %d %d" % [u.id, hand.draws])
 	for i: int in hand.slots.size():

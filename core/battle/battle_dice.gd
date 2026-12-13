@@ -175,7 +175,7 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 		battle._reject(cmd, "no dice")
 		return
 	battle._interrupt_channel(u)
-	_roll_group(u, cmd.group)
+	roll_group(u, cmd.group)
 
 
 ## Auto-roll (dice.md section 4.1): every dice group that is ready rolls at
@@ -192,12 +192,12 @@ func auto_roll() -> void:
 			if h.ghost and not h.is_bag(gid):
 				continue
 			if h.group(gid).is_ready() and _rolls_now(h, gid):
-				_roll_group(u, gid)
+				roll_group(u, gid)
 
 
 ## Rolls a dice group now: every die lands, Blanks wait on their die, identical
 ## bright faces weld (Doubles, Jackpot) and the rest go to the Tray.
-func _roll_group(u: Unit, gid: StringName) -> void:
+func roll_group(u: Unit, gid: StringName) -> void:
 	var h: HeroState = u.hero
 	var g: GroupState = h.group(gid)
 	var dg: DiceGroupData = h.dice_group_data(gid)

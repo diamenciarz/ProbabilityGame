@@ -666,13 +666,15 @@ func _execute(cmd: BattleCommand) -> void:
 	if h.downed:
 		_reject(cmd, "downed")
 		return
-	if h.ghost:
+	if h.ghost and cmd.type != BattleCommand.Type.ROLL_DICE:
 		_reject(cmd, "ghost")
 		return
 	if h.held_by >= 0:
 		_reject(cmd, "taken hold")
 		return
 	match cmd.type:
+		BattleCommand.Type.ROLL_DICE:
+			_dice._cmd_roll(u, cmd)
 		BattleCommand.Type.PLAY_CARD:
 			_cards._cmd_play(u, cmd)
 		BattleCommand.Type.SOCKET_FACE:

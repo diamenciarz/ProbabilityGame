@@ -21,11 +21,11 @@ func _socket(kind: SocketData.Kind, required: bool = false) -> SocketData:
 	var s: SocketData = SocketData.new()
 	s.kind = kind
 	s.required = required
-	s.add_pips_to_damage = kind == SocketData.Kind.PIPS
+	s.damage_per_force = 1 if kind == SocketData.Kind.FORCE else 0
 	return s
 
 
-## One Strike with `sockets`, a class group of two "2" pips dice and one bag
+## One Strike with `sockets`, a class group of two Force-2 dice and one bag
 ## of a Motion die and a Ward die. Dice are rolled by hand.
 func _fight(sockets: Array[SocketData]) -> Array:
 	var card: CardData = BF.strike(&"strike", 3, 2.0, 3)
@@ -33,10 +33,18 @@ func _fight(sockets: Array[SocketData]) -> Array:
 	var hand: Array[CardData] = [card]
 	var empty: Array[CardData] = []
 	var c: ClassData = BF.hero_class(hand, empty, 1, _group(2))
+	c.satchel_dice = _bag_group()
 	var classes: Array[ClassData] = [c]
 	var b: Battle = BF.make(classes, 5)
 	_add_monster(b)
 	return [b, b.heroes()[0], b.monsters()[0]]
+
+
+func _bag_group() -> DiceGroupData:
+	var m: Array[String] = ["motion_1"]
+	var w: Array[String] = ["ward_1"]
+	var dice: Array[DiceData] = [BF.die(m), BF.die(w)]
+	return BF.dice_group(dice, 4.0)
 
 
 func _add_monster(b: Battle) -> void:
@@ -46,8 +54,11 @@ func _add_monster(b: Battle) -> void:
 
 func _group(dice_count: int) -> DiceGroupData:
 	var dice: Array[DiceData] = []
-	var faces: Array[String] = ["2"]
+	# Identical dice would weld into one face, so the second die differs.
 	for i: int in dice_count:
+		var faces: Array[String] = ["force_2"]
+		if i > 0:
+			faces = ["force_2+hook_1"]
 		dice.append(BF.die(faces))
 	return BF.dice_group(dice, 5.0)
 
@@ -70,14 +81,14 @@ func _key(b: Battle, u: Unit, group: StringName, slot: int = 0) -> String:
 
 
 func test_key_fills_the_next_open_socket_that_reads_the_face() -> void:
-	var f: Array = _fight([_socket(SocketData.Kind.MOTION), _socket(SocketData.Kind.PIPS)])
+	var f: Array = _fight([_socket(SocketData.Kind.MOTION), _socket(SocketData.Kind.FORCE)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	_roll_all(b, u)
 	assert_eq(u.hero.tray.size(), 4)
-	assert_eq(_key(b, u, ClassData.CLASS_DICE_GROUP), "", "a pips face fits the second socket")
-	assert_null(u.hero.socketed[0], "the Motion socket reads no pips")
-	assert_eq(u.hero.socketed[1].kind, Face.Kind.PIPS)
+	assert_eq(_key(b, u, ClassData.CLASS_DICE_GROUP), "", "a Force face fits the second socket")
+	assert_null(u.hero.socketed[0], "the Motion socket reads no Force")
+	assert_true(u.hero.socketed[1].has(Face.FORCE))
 	assert_eq(u.hero.socket_slot, 0)
 	assert_eq(u.hero.tray.size(), 3, "the face left the Tray")
 	var ev: BattleEvent = BF.last_of(b, BattleEvent.Type.FACE_SOCKETED)
@@ -86,7 +97,7 @@ func test_key_fills_the_next_open_socket_that_reads_the_face() -> void:
 
 
 func test_second_key_takes_the_next_socket_and_a_full_card_refuses() -> void:
-	var f: Array = _fight([_socket(SocketData.Kind.PIPS), _socket(SocketData.Kind.PIPS)])
+	var f: Array = _fight([_socket(SocketData.Kind.FORCE), _socket(SocketData.Kind.FORCE)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	_roll_all(b, u)
@@ -99,13 +110,13 @@ func test_second_key_takes_the_next_socket_and_a_full_card_refuses() -> void:
 
 
 func test_incompatible_face_is_refused_and_costs_nothing() -> void:
-	var f: Array = _fight([_socket(SocketData.Kind.PIPS)])
+	var f: Array = _fight([_socket(SocketData.Kind.FORCE)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	_roll_all(b, u)
 	var before: String = BattleStateHash.of(b)
 	var bag: StringName = _bag(u)
-	assert_eq(_key(b, u, bag), "no socket fits", "Motion and Ward faces read no pips socket")
+	assert_eq(_key(b, u, bag), "no socket fits", "Motion and Ward faces read no Force socket")
 	var cmd: BattleCommand = BattleCommand.socket_face(b.tick, u.id, 0, bag)
 	b.submit(cmd)
 	b.step()
@@ -119,7 +130,7 @@ func test_incompatible_face_is_refused_and_costs_nothing() -> void:
 
 
 func test_a_group_with_no_face_ignores_the_key() -> void:
-	var f: Array = _fight([_socket(SocketData.Kind.PIPS)])
+	var f: Array = _fight([_socket(SocketData.Kind.FORCE)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	assert_eq(_key(b, u, ClassData.CLASS_DICE_GROUP), "group cooling", "nothing rolled yet")
@@ -132,7 +143,7 @@ func test_a_group_with_no_face_ignores_the_key() -> void:
 
 
 func test_a_cooling_card_refuses_faces() -> void:
-	var f: Array = _fight([_socket(SocketData.Kind.PIPS)])
+	var f: Array = _fight([_socket(SocketData.Kind.FORCE)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	var m: Unit = f[2]
@@ -145,7 +156,7 @@ func test_a_cooling_card_refuses_faces() -> void:
 
 
 func test_firing_spends_only_the_socketed_faces_and_starts_the_group_cooldown() -> void:
-	var f: Array = _fight([_socket(SocketData.Kind.PIPS), _socket(SocketData.Kind.MOTION), _socket(SocketData.Kind.WARD)])
+	var f: Array = _fight([_socket(SocketData.Kind.FORCE), _socket(SocketData.Kind.MOTION), _socket(SocketData.Kind.WARD)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	var m: Unit = f[2]
@@ -155,11 +166,11 @@ func test_firing_spends_only_the_socketed_faces_and_starts_the_group_cooldown() 
 	var held: Face = u.hero.socketed[0]
 	assert_true(u.hero.group(bag).holding, "the bag has not been touched")
 	BF.act(b, BattleCommand.play(b.tick, u.id, &"strike", m.id))
-	assert_eq(m.hp, 30 - 3 - 2, "the socketed 2-pip face counted")
+	assert_eq(m.hp, 30 - 3 - 2, "the socketed Force-2 face counted")
 	assert_eq(u.hero.socketed_count(), 0)
 	assert_eq(u.hero.socket_slot, -1)
 	assert_eq(BF.events_of(b, BattleEvent.Type.FACE_SPENT).size(), 1, "nothing else was auto-filled")
-	assert_eq(u.hero.tray.size(), 3, "the Motion, Ward and second pips faces stay")
+	assert_eq(u.hero.tray.size(), 3, "the Motion, Ward and second Force face stay")
 	assert_false(u.hero.tray.has(held))
 	# The bag's reload starts on the tick its last face is spent.
 	assert_eq(_key(b, u, bag, 0), "no such card", "the slot is locked now")
@@ -187,7 +198,9 @@ func test_a_reloading_bag_ignores_the_key() -> void:
 	other.sockets = [_socket(SocketData.Kind.MOTION)]
 	var hand: Array[CardData] = [a, other]
 	var empty: Array[CardData] = []
-	var classes: Array[ClassData] = [BF.hero_class(hand, empty, 2, _group(1))]
+	var hc: ClassData = BF.hero_class(hand, empty, 2, _group(1))
+	hc.satchel_dice = _bag_group()
+	var classes: Array[ClassData] = [hc]
 	var b: Battle = BF.make(classes, 5)
 	_add_monster(b)
 	var u: Unit = b.heroes()[0]
@@ -234,7 +247,7 @@ func test_cancel_returns_the_faces_untouched() -> void:
 
 
 func test_a_socketed_face_still_drains_and_leaves_the_socket() -> void:
-	var f: Array = _fight([_socket(SocketData.Kind.PIPS)])
+	var f: Array = _fight([_socket(SocketData.Kind.FORCE)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	_roll_all(b, u)
@@ -246,9 +259,9 @@ func test_a_socketed_face_still_drains_and_leaves_the_socket() -> void:
 
 func test_selecting_another_card_sends_the_faces_back() -> void:
 	var a: CardData = BF.strike(&"a", 3, 2.0, 3)
-	a.sockets = [_socket(SocketData.Kind.PIPS)]
+	a.sockets = [_socket(SocketData.Kind.FORCE)]
 	var other: CardData = BF.strike(&"b", 3, 2.0, 3)
-	other.sockets = [_socket(SocketData.Kind.PIPS)]
+	other.sockets = [_socket(SocketData.Kind.FORCE)]
 	var hand: Array[CardData] = [a, other]
 	var empty: Array[CardData] = []
 	var c: ClassData = BF.hero_class(hand, empty, 2, _group(1))
@@ -266,7 +279,7 @@ func test_selecting_another_card_sends_the_faces_back() -> void:
 
 
 func test_socketed_faces_are_part_of_the_state_hash() -> void:
-	var f: Array = _fight([_socket(SocketData.Kind.PIPS)])
+	var f: Array = _fight([_socket(SocketData.Kind.FORCE)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	_roll_all(b, u)
@@ -288,8 +301,8 @@ func test_command_wire_carries_the_socket_commands() -> void:
 
 func test_client_and_host_socket_the_same_way_over_enet() -> void:
 	var port: int = _take_port()
-	var host_f: Array = _fight([_socket(SocketData.Kind.PIPS), _socket(SocketData.Kind.MOTION)])
-	var client_f: Array = _fight([_socket(SocketData.Kind.PIPS), _socket(SocketData.Kind.MOTION)])
+	var host_f: Array = _fight([_socket(SocketData.Kind.FORCE), _socket(SocketData.Kind.MOTION)])
+	var client_f: Array = _fight([_socket(SocketData.Kind.FORCE), _socket(SocketData.Kind.MOTION)])
 	var hb: Battle = host_f[0]
 	var cb: Battle = client_f[0]
 	var host: NetSession = _mount()
@@ -314,8 +327,8 @@ func test_client_and_host_socket_the_same_way_over_enet() -> void:
 	for b: Battle in [hb, cb]:
 		var h: HeroState = b.heroes()[0].hero
 		assert_eq(h.socket_slot, 0)
-		assert_eq(h.socketed[0].kind, Face.Kind.PIPS)
-		assert_eq(h.socketed[1].kind, Face.Kind.MOTION)
+		assert_true(h.socketed[0].has(Face.FORCE))
+		assert_true(h.socketed[1].has(Face.MOTION))
 		assert_eq(h.tray.size(), 2)
 	assert_eq(BattleStateHash.of(cb), BattleStateHash.of(hb))
 	# Esc from the client puts them back on both peers.

@@ -27,11 +27,11 @@ With a 5 s Bell, a Fuse lit at a random moment crosses a Bell with chance N / 5 
 
 ## 3. Fuses per fight and the limit of 2
 
-Fights last 70 to 95 s, 14 to 19 Bells. A practised player makes about 0.35 card plays per second (timing model), and Fuse cards are drafted, not in starter decks.
+Fights last 70 to 95 s, 14 to 19 Bells. A practised player makes about 0.35 card plays per second (timing model), and Fuse cards are part of each class's fixed deck: the Kitchen Witch's deck is half Fuse cards and the Stoker's a third (core rules 16.3), so the Fuse-heavy row is the one to read for them, and the Kitchen Witch sits above it and needs measuring.
 
 | Deck | Fuse share | Fuses lit per hero per fight | Fuses lit per Bell | Average live Fuses | 2 live at once | Would want a 3rd |
 |---|---|---|---|---|---|---|
-| A light draft: 2 Fuse cards in 12 | 17% | 4 to 5.5 | 0.29 | 0.20 | 1.8% | 0.1% |
+| Light: 2 Fuse cards in 12 | 17% | 4 to 5.5 | 0.29 | 0.20 | 1.8% | 0.1% |
 | Fuse-heavy: 5 Fuse cards in 14 | 36% | 9 to 12 | 0.62 | 0.44 | 7.2% | 1.0% |
 
 (Average Fuse 3.5 s, plays treated as a Poisson stream.) The limit of 2 live Fuses per hero almost never binds; it exists so that even a Fuse-built deck can never put more than two of its own countdowns on screen. A Fuse lit in the last few seconds of a fight is snuffed when the fight ends, which is under 1 play per fight.
@@ -46,9 +46,9 @@ The timing model's load formula, with the same step costs: noticing a thing 0.35
 
 | Party and deck | Extra seconds per 5 s Bell | Load, practised, 5 s Bell with cap | With Fuses |
 |---|---|---|---|
-| Solo, light draft | 0.29 × (0.35 + 0.3) = 0.19 | 0.90 | 0.94 |
+| Solo, light | 0.29 × (0.35 + 0.3) = 0.19 | 0.90 | 0.94 |
 | Solo, Fuse-heavy | 0.62 × (0.35 + 0.3) = 0.40 | 0.90 | 0.98 |
-| 6 players, light drafts | 0.19 own, plus 5 allies × 0.29 × 0.5 that can hurt × 0.15 that cover you × 1.05 s = 0.11 | 1.05 | 1.11 (0.94 at the 85% speed the lobby suggests for 5 and 6 players) |
+| 6 players, light | 0.19 own, plus 5 allies × 0.29 × 0.5 that can hurt × 0.15 that cover you × 1.05 s = 0.11 | 1.05 | 1.11 (0.94 at the 85% speed the lobby suggests for 5 and 6 players) |
 
 Every case stays under 1.0 at the speeds the game already recommends. Counting other heroes' harmful Fuses in the cap (2 new per Bell, 3 live) keeps the worst Bell for any hero the same as today; with about 1.3 new monster telegraphs per hero per Bell at 6 players and 0.11 harmful ally Fuses, a Fuse is refused for the cap on well under 1 in 20 attempts, and the preview says which ally is full. Own Fuses do not count against your own cap, so lighting them cannot steer monsters off you.
 
@@ -90,4 +90,4 @@ The goal is that firing every card the moment it is ready loses (core rules 14.3
 - Carried and Clung areas hit allies and the caster wherever they are when the Fuse ends; Backfire, fused Recoil and fused Fall Backs resolve where the board has moved to, which no preview at play can promise.
 - A planned Fuse is judged at resolution, so it can land as a detonator, beside an ally's hit or onto a monster that already carries the statuses it lacks, and a Clung Fuse on an ally can be an Answer that unlocks its slot early.
 
-These are expected effects, not measurements: the `asap` and `batch` win rates with Fuse cards in the pool should be measured when Fuse is implemented. The `batch` rule will need one addition: light a Set Fuse only on monsters pinned until it lands, and light Carried and ally-clung Fuses only when the aiming preview shows no ally in the final area if nothing moves.
+These are expected effects, not measurements: the `asap` and `batch` win rates with Fuse cards in the class decks should be measured when Fuse is implemented. The `batch` rule will need one addition: light a Set Fuse only on monsters pinned until it lands, and light Carried and ally-clung Fuses only when the aiming preview shows no ally in the final area if nothing moves.

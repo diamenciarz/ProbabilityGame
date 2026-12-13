@@ -4,7 +4,7 @@ The Codex is the in-game wiki of **Bell & Brine**. It explains every class, card
 
 ## Where it opens
 
-- Title screen, lobby, class select, deck view, reward pick, Workshop and pause menu: **Codex** button, F1 or Select.
+- Title screen, lobby, class select, deck view, bag pool and pause menu: **Codex** button, F1 or Select.
 - Any card, die, face, status or enemy: hover or focus it and press F1 or Select (or right-click) to open its entry directly.
 - Night summary: each new unlock links to its entry.
 - In a fight the Codex opens only while the game is paused. It never pauses the game by itself.
@@ -20,16 +20,16 @@ The Codex has no hand-written list of entries. At start-up it reads the content 
 
 ## Unlocks
 
-Entries are filtered by the player's **local** unlocks (each player's own Renown and discoveries, never the host's).
+Entries are filtered by the player's **local** unlocks (each player's own discoveries and campaign progress, never the host's).
 
 | State | Shown as | Unlocked by |
 |---|---|---|
-| **Known** | Full entry | Unlocked by Renown, or seen in play |
+| **Known** | Full entry | Unlocked by campaign progress, or seen in play |
 | **Seen** | Name, art and the fight text; lore stays hidden | An enemy met once, a status applied once by anyone in the party |
-| **Locked** | A dark silhouette, "???" as the name and an **unlock hint**, such as "Unlocked with Notary Renown" or "Trigger Salt Crust in a fight" | Nothing yet |
+| **Locked** | A dark silhouette, "???" as the name and an **unlock hint**, such as "Clear Night 3" or "Trigger Salt Crust in a fight" | Nothing yet |
 
-- Starter classes, their starter decks and keepsakes, the 6 base dice and the 8 elements are always Known.
-- Unlockable cards become Known when Renown unlocks them. They are sidegrades: an unlocked card is never stronger than the starter card it competes with ([core rules 5.10](../rules/core-rules.md#510-unlockable-cards)). Renown never unlocks dice or bags.
+- Open classes, their decks and keepsakes, the 6 base dice and the 8 elements are always Known. A class that unlocks later is Known with its deck once the campaign unlocks it.
+- Bags are not Codex entries; dice types are.
 - Enemies, telegraphs and statuses become Seen the first time they appear and Known after the player has fought or triggered them 3 times.
 - Lore entries unlock from campaign nights, Long Night wave milestones and enemy kills.
 - New entries carry a small **New** badge until opened. A counter on each category shows Known out of total (for example 5 / 8 statuses).
@@ -55,7 +55,7 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 
 ### Classes
 
-Portrait, role, elements, HP, hand size, keepsakes, dice groups with their face odds, trait, Move (with a short looping clip and its cost) and starter deck. A **How it plays** paragraph and the statuses the class layers best with.
+Portrait, role, elements, HP, hand size, keepsakes, dice groups with their face odds, trait, Move (with a short looping clip and its cost) and its class deck. A **How it plays** paragraph and the statuses the class layers best with.
 
 ### Cards
 
@@ -64,7 +64,7 @@ The card at full size, its category, cooldown, range and sockets, with each sock
 - **Statuses:** the status its element applies, with the stack limit, and what it adds to a monster that already carries others.
 - **Answers:** whether it can kill, cancel, delay, rotate or move an intent (section 5.3 of the [core rules](../rules/core-rules.md#53-answers)), so the player can see which cards refund half a cooldown.
 - **Drawback:** its keyword with the rule, and when it costs nothing (core rules section 5.8).
-- The class it belongs to, and its upgrade if the Workshop offers one.
+- The class it belongs to.
 
 ### Dice
 
@@ -86,11 +86,11 @@ The die as a 2 × 3 grid of its six face pictures, then average Force per face l
 
 ### Omens and Easings
 
-One entry per Omen, Easing, Burden and Boon: its kind, how it unlocks and every rule it changes. None changes rewards. Burdens and Boons are always Known; an Omen or Easing is Known once the profile has unlocked it, and Locked with its unlock hint ("Clear Night 2", "Lose a fight") until then.
+One entry per Omen, Easing, Burden and Boon: its kind, how it unlocks and every rule it changes, and for Fathom and Omens how much they raise bag rarity odds. Burdens and Boons are always Known; an Omen or Easing is Known once the campaign has unlocked it, and Locked with its unlock hint ("Clear Night 2", "Fail a Night") until then.
 
 ### Lore
 
-Short entries, at most about 150 words each, about Lockhaven, its districts, guilds and the things in the water. Each class has three lore entries unlocked by that class's Renown. Enemies have one each.
+Short entries, at most about 150 words each, about Lockhaven, its districts, guilds and the things in the water. Each class has three lore entries, unlocked by clearing Nights with that class in the party. Enemies have one each.
 
 ## Accessibility
 

@@ -134,7 +134,7 @@ A **point** is +1% of a bag's value at the reference playstyle. A lever costs th
 Every hero has:
 
 - **Class dice group:** 2 to 4 dice fixed by class, with the class cooldown ([core rules section 16.2](core-rules.md#162-dice)).
-- **Satchel:** the hero's **bags**. A bag holds 1 to 3 dice and is one dice group with **its own cooldown**, 2.5 to 9.0 s. Every hero starts with one bag of 2 Cog dice with a 3.7 s cooldown, which between them show every common symbol. More bags come from rewards between fights ([menus](../ui/menus.md)); each is generated with a hidden score and a visible rarity class (section 8).
+- **Satchel:** the hero's **bags**. A bag holds 1 to 3 dice and is one dice group with **its own cooldown**, 2.5 to 9.0 s. Every hero can always take the **starter bag**: 2 Cog dice with a 3.7 s cooldown, which between them show every common symbol; it never runs out. Every other bag comes from the campaign's **bag pool** (section 8.7), filled by clearing Nights; each is generated with a hidden score and a visible rarity class (section 8).
 
 A rule, card or trait that names "the Satchel group" acts on the hero's first bag (leftmost on the HUD).
 
@@ -152,8 +152,8 @@ A rule, card or trait that names "the Satchel group" acts on the hero's first ba
 
 ### 4.2 How many bags
 
-- **A hero carries at most 4 bags.** A hero who wins a 5th bag must drop one bag or trade one to an ally before the next fight; the reward screen asks at once.
-- **Bags can be traded between fights:** any hero may hand a bag to another, who then holds it under the same limit (section 8.6).
+- **Before each Night, each hero takes up to 4 bags** from the campaign's pool (or the starter bag); the lobby shows the pool split by rarity ([menus](../ui/menus.md)). A bag one hero takes is not in the pool for the others that Night.
+- **Bags can be traded between fights** of a Night: any hero may hand a bag to another, who then holds it under the same limit (section 8.6). At the end of the Night, won or lost, every bag goes back to the pool.
 - The number of bags held never affects rewards outside combat.
 - **In combat, each bag beyond the first makes all of that hero's card cooldowns 10% slower.** The slowdown is additive: three bags give +20%. It applies to hand slots only, not to dice groups or the Move ([core rules section 3](core-rules.md#3-hero-kit)).
 
@@ -164,7 +164,7 @@ Every bag has a **hidden score** and a **visible rarity class** (section 8). The
 ### 4.4 Names, wear and HUD
 
 - **Every bag has a name.** When a player adds a bag to their loadout they are asked to name it, with all its dice shown below the name field as 2 × 3 face grids ([menus](../ui/menus.md#naming-a-bag)). The field starts with a generated name, so pressing Enter keeps it. The bag's name is shown wherever the bag appears: in combat the bag is shown by its name alone, on its tag; between games it heads the bag's dice grids in the Satchel, reward and loadout screens. The player can rename a bag from the Satchel at any time between fights.
-- A bag shows wear over a run (scuffs, patches, a fraying cord). Wear is cosmetic.
+- A bag shows wear the more Nights it has been carried in (scuffs, patches, a fraying cord). Wear is cosmetic.
 - **Every bag has a look: a colour and a pattern** (stripes, dots, checks, waves and so on; 8 colours × 8 patterns). The bag and **every die in it** are drawn in that colour and pattern, so a die is tied to its bag at a glance, and its faces in the Tray carry the same edge. The look is set when the bag is named: the first look whose colour and pattern both differ from the hero's other groups is offered, and the player can change it. In a party, a group whose look another group already has is shown with a free pattern for that fight, so no two groups in a fight look alike. Class dice groups have looks too. The pattern alone tells groups apart, so the scheme is colour-blind safe ([art and audio guide](../art-audio-guide.md#24-dice-bags)).
 - **Rarity shows on the bag's tag and drawstring, never on its colour or pattern**, which stay free to tell groups apart. The tag's metal and its number of rivets (1 to 6) give the class (section 8.5), the drawstring matches the tag, and the class name is printed small under the bag's name wherever the name is shown between games. In combat the tag carries the bag's name on the class's metal.
 - A waiting Blank shows as a dashed ring on its die in the class group frame, or beside the bag's name for a bag, with a small ring that fills as the rest of the roll is spent.
@@ -210,7 +210,7 @@ Each symbol answers one design pillar ([vision](../vision.md)) and has one job n
 
 ## 8. Bag generation and rarity
 
-Every bag from a reward is generated: a hidden **score** is rolled, the score becomes a **value target**, and the generator builds a bag that lands on it. The score's class sets the bag's shape (how many Blanks, how long a cooldown); the rest of the value goes into its faces. The reference implementation is `tools/balance/dice/bag_gen.py`; `bag_rarity_sim.py` checks it ([balance](../balance.md#bag-rarity)). Every number below is in `BagGenData` ([data formats](../data-formats.md#baggendata)).
+Every bag a cleared Night awards is generated: a hidden **score** is rolled, the score becomes a **value target**, and the generator builds a bag that lands on it. The score's class sets the bag's shape (how many Blanks, how long a cooldown); the rest of the value goes into its faces. The reference implementation is `tools/balance/dice/bag_gen.py`; `bag_rarity_sim.py` checks it ([balance](../balance.md#bag-rarity)). Every number below is in `BagGenData` ([data formats](../data-formats.md#baggendata)).
 
 ### 8.1 Score and drift
 
@@ -219,8 +219,8 @@ Every bag from a reward is generated: a hidden **score** is rolled, the score be
 - The centre rises slowly as the game goes on:
   - Campaign: **1350 + 100 × (Night − 1)**, so 1350 on Night 1 and 1750 on Night 5.
   - The Long Night: **1750 + 12 × wave**, at most 2700.
-- **Route risk** moves the curve. On the district map, a harder branch (more threat, or an elite) gives bags from a centre **150 higher** (the **Rich bags** tag); an easier branch's bags use **sd 200** instead of 300, so fewer drops are weak and fewer are great (the **Safe bags** tag) ([Nights 2 to 5](../campaign/nights-2-5.md#13-what-a-night-looks-like)).
-- Bags written by hand (the starter bag, story bags) carry the score their value gives (section 8.2). Bags are won only from rewards during a run and none carries over between runs or campaigns; Renown never unlocks dice or bags. The starter bag scores **1310**, a little above the median Hedge drop, so an early drop is a pick and never a plain downgrade.
+- **Difficulty** moves the curve up, so a party stuck on a Night can replay an easier one at a higher setting to get stronger: **+50 per Fathom level** and **+25 per Omen** switched on. Easings, Burdens and Boons do not move it.
+- Bags written by hand (the starter bag, story bags) carry the score their value gives (section 8.2). Bags are won only by clearing Nights and are saved in the campaign's pool (section 8.7); a new campaign starts with an empty pool. Nothing else unlocks dice or bags. The starter bag scores **1310**, a little above the median Hedge drop, so an early drop is a pick and never a plain downgrade.
 
 ### 8.2 Score to value
 
@@ -305,4 +305,11 @@ Example bags:
 - A higher class is better for almost everyone, and how much better depends on the hero. For the same random playstyle, a random bag one class up beats a random bag one class down 83% to 95% of the time, two classes up 96% or more, three or more 99% to 100% ([balance](../balance.md#bag-rarity)).
 - No bag of a higher class is worse than a bag one class below for every playstyle (0 of 3,000 sampled pairs per class step), and each class's median bag beats the class below it for every playstyle tested.
 - At equal score no split dominates. Under random playstyles a split's value runs from about 0.78 to 1.20 of the average at its score (p10 to p90), and no split is the best for more than 39% of playstyles. Fast spenders favour 3-dice bags, slow spenders 1-die bags; 2-dice bags are the generalists, rarely the best and rarely far behind.
-- **Bags can be traded** between players between fights (the Satchel's Give, [menus](../ui/menus.md#deck-view)). The same bag is worth a median 1.30 times as much, against each player's own starter bag, to the party member it suits best as to the one it suits least, so a bag one player finds dull is often another's best.
+- **Bags can be traded** between players between fights (the Satchel's Give, [menus](../ui/menus.md#deck-view)), and the pool is shared, so before each Night every hero can take whichever bags suit them. The same bag is worth a median 1.30 times as much, against each player's own starter bag, to the party member it suits best as to the one it suits least, so a bag one player finds dull is often another's best.
+
+### 8.7 The bag pool
+
+- A campaign (one per save) keeps one **bag pool** shared by the whole team, saved with the campaign and split by rarity class.
+- **Clearing a Night awards bags into the pool**, on its first clear and on every replay: one bag per hero in the party, each generated at that Night's curve centre with the difficulty in force (section 8.1). A failed Night awards none.
+- **The Long Night** draws on the same pool: heroes take up to 4 bags from it before the run, and each boss wave cleared (every 5th wave) awards one bag per hero into the pool at the Long Night's centre for that wave.
+- Bags are the only progression. Nothing else a hero has grows between Nights, so any hero can join a campaign at any Night with any squad.

@@ -520,7 +520,7 @@ Slots, in frame pixels (`AssetLookup.CARD_SLOTS`, scaled with the frame); the HU
 | `text` | 26, 284, 248, 120 | Rules text and sockets, on a dark panel (Bone text, at least 18 px at 1080p) |
 
 - **Class colours** (body, accent) come from the class palettes in [art/class-visuals.md](art/class-visuals.md): Kitchen Witch olive and mustard, Lamplighter steel and amber, Lockkeeper sea-green and rust, Notary indigo and brine green, Bellringer night blue and bronze, Stoker boiler iron and rust, Affineur cellar green and rind gold, Scrap Shepherd rust brown and tin, Underwriter ink and star gold, Half-Drowned indigo and olive. Motifs are each class's signature prop.
-- **Night 1 cards:** Stoker: Shovel, Blow the Valve, Banked Coals, Keen Eye, Brass Hound. Kitchen Witch: Simmer, Ladle Lob, Three-Course Supper. Shared by both: Jab, Lunge, Brace, Heavy Swing, Construct, painted as objects and actions (fist, boot and blade, shield, wrench, clockwork construct) so they fit either class.
+- **Night 1 cards:** each class's own deck (core rules 16.3). Stoker: Shovel, Blow the Valve, Banked Coals, Hot Coal in the Pocket, Shovel a Clinker. Kitchen Witch: Simmer, Ladle Lob, Three-Course Supper, Packed Lunch, Boil-Over. No card is shared between classes, so every card is painted in its class's palette.
 - **Fallbacks:** `AssetLookup.card_frame(class_id)` and `card_art(card_id)` return null for a missing file; the HUD then uses `card_category_frame(group)` (the placeholder Arts, Rites or Calls frame, 150 × 210 with its own layout) and leaves the art window dark.
 - **Sources:** `tools/art/gen_cards.py` (frames and art), `gen_cards_preview.py` (the preview). `tests/unit/test_card_art.gd` checks that every class has a frame with an open art window, every Night 1 card has art, the slots match the generator, and missing files fall back.
 
@@ -612,7 +612,7 @@ A bag's rarity class ([dice 8.5](rules/dice.md#85-rarity-classes)) is drawn on i
 
 - Rivets sit along the tag's top edge, evenly spaced, above the glyph and the key-number plate, and never cover either.
 - The Aetherbound glow and the Eldritch sigil are the only moving parts: a slow pulse (4 s, Eldritch 6 s) at low strength, off with reduced motion and under the HUD's flash reduction. They use no signal colour (a warm pale gold, as the lamp light, and a cold pale grey-green for the sigil), so the 24.2 check still holds.
-- The tag metal also sets the class's text style where the class name is printed (Satchel, rewards, naming prompt): small caps in the tag's metal tone on Bone, with the rivet count drawn as dots before it.
+- The tag metal also sets the class's text style where the class name is printed (Satchel, bag pool, naming prompt): small caps in the tag's metal tone on Bone, with the rivet count drawn as dots before it.
 - Files: tag and drawstring sets per class in `assets/dice/rarity/` (SVG, generated with the other bag art by `tools/art/gen_dice_bags.py`), six reveal stings in the sound list. Not drawn yet.
 
 ## 25. Answer feedback

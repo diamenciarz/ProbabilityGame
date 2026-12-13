@@ -1,8 +1,8 @@
 # Classes
 
-Ten classes defend Lockhaven. Each one is a trade of the city turned into a way of fighting, and each has one rule that no other class has (its **trait**). Card names below are the class's signature cards; each is in the class's starter deck, and every class has a larger pool to draft from. Each class has one hand with a fixed number of slots, sized to the speed of its cards: classes built on short cards get small hands, classes built on long cards get large ones (see core rules sections 5.2 and 14.1). Some classes have **keepsakes**: cards with their own slot that never enter the deck and return to that slot after their cooldown. The others draw every card. Every class also has its own **Move** (core rules section 3.1): there is no generic step, and every Move costs something.
+Ten classes defend Lockhaven. Each one is a trade of the city turned into a way of fighting, and each has one rule that no other class has (its **trait**). The cards below are all of the class's cards; together they make its **dedicated deck** (core rules 16.3), which never changes. No card is shared between classes. **Playtest focus:** the Kitchen Witch and the Stoker; the other eight classes stay documented but are not tuned yet. Each class has one hand with a fixed number of slots, sized to the speed of its cards: classes built on short cards get small hands, classes built on long cards get large ones (see core rules sections 5.2 and 14.1). Some classes have **keepsakes**: cards with their own slot that never enter the deck and return to that slot after their cooldown. The others draw every card. Every class also has its own **Move** (core rules section 3.1): there is no generic step, and every Move costs something.
 
-Notation: [F] Force ("+2 per Force" adds 2 for each Force on the face; "[F] 2+" needs a face with 2 or more Force), [M] Motion, [W] Ward, [S] Spring, [Any] any face (the card says what each symbol gives). Every card also has a rare slot for a Hook, Fork, Poppet or Skeleton Key face ([dice](../rules/dice.md#11-symbols)). Every class's cards have sockets for all four common symbols, so any face is useful to any class. Dice carry no elements: a **bold element** at the start of a card's effect is the element whose status it applies to every monster it hits (never to heroes or summons); "**Milk**, [W]: Lulled" ties the status to a socket. "Needs" means the socket must be filled. **Bold keywords** after a card (Enrage, Recoil, Corruption, Backfire) are its drawback; see [core rules section 5.8](../rules/core-rules.md#58-drawbacks). **Fall Back N** is an escape, not a drawback: you are pushed N hexes away from the target, never into a live telegraph, wall or unsafe canal. **Fuse N** means the effect resolves N seconds after the play, on whatever is there then, the player and allies included; **Set**, **Carried** and **Clung** say what the Fuse follows, an **open** socket can still be filled during the countdown, and a **charge** socket must be or the Fuse gutters; see [core rules section 5.9](../rules/core-rules.md#59-fuse-delayed-effects). Each class has Fuse cards in its draft pool, written with the cooldown last, as in (Fuse 4, Clung; 4 s Arts); their full values are in core rules 16.10. The Fuse sim is in place; those draft cards are not in `data/cards` yet. Three classes also have a **projectile** card in their pool, written the same way, as in (Projectile; 4 s Arts): it launches a slow shot that hits the first unit in its way ([projectiles](../rules/projectiles.md)); those are not in `data/cards` yet either. About two thirds of each class's signature cards carry one, fitted to the class. See [core rules](../rules/core-rules.md) and [elements](../rules/elements.md).
+Notation: [F] Force ("+2 per Force" adds 2 for each Force on the face; "[F] 2+" needs a face with 2 or more Force), [M] Motion, [W] Ward, [S] Spring, [Any] any face (the card says what each symbol gives). Every card also has a rare slot for a Hook, Fork, Poppet or Skeleton Key face ([dice](../rules/dice.md#11-symbols)). Every class's cards have sockets for all four common symbols, so any face is useful to any class. Dice carry no elements: a **bold element** at the start of a card's effect is the element whose status it applies to every monster it hits (never to heroes or summons); "**Milk**, [W]: Lulled" ties the status to a socket. "Needs" means the socket must be filled. **Bold keywords** after a card (Enrage, Recoil, Corruption, Backfire) are its drawback; see [core rules section 5.8](../rules/core-rules.md#58-drawbacks). **Fall Back N** is an escape, not a drawback: you are pushed N hexes away from the target, never into a live telegraph, wall or unsafe canal. **Fuse N** means the effect resolves N seconds after the play, on whatever is there then, the player and allies included; **Set**, **Carried** and **Clung** say what the Fuse follows, an **open** socket can still be filled during the countdown, and a **charge** socket must be or the Fuse gutters; see [core rules section 5.9](../rules/core-rules.md#59-fuse-delayed-effects). Each class has Fuse cards in its deck, written with the cooldown last, as in (Fuse 4, Clung; 4 s Arts); their full values are in core rules 16.10. The Fuse sim is in place; those cards are not in `data/cards` yet. Three classes also have a **projectile** card in their deck, written the same way, as in (Projectile; 4 s Arts): it launches a slow shot that hits the first unit in its way ([projectiles](../rules/projectiles.md)); those are not in `data/cards` yet either. About two thirds of each class's signature cards carry one, fitted to the class. See [core rules](../rules/core-rules.md) and [elements](../rules/elements.md).
 
 ## At a glance
 
@@ -36,7 +36,7 @@ Each hero is one person of Lockhaven, so **no class appears twice in a party**, 
 | Night 3, the Chancery Cut | Notary of the Deep | The clerk who refused to countersign the Choir's ledger | Reads next-Bell intents and rewrites them: needs a player who already reads telegraphs |
 | Night 4, the Foundry Locks | The Half-Drowned | The hooded stranger, whose sister the Precentor took | Corruption that drains HP and can take control: the riskiest trait |
 
-A class unlocked by a night can be picked from the next night on. The host's profile decides which classes the party can pick, in the campaign and in the Long Night.
+A class unlocked by a night can be picked from the next night on. The campaign's progress decides which classes are open, in the campaign and in the Long Night; a player who drops in can pick any open class at any Night, with nothing to catch up on.
 
 ---
 
@@ -53,7 +53,7 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Active, Ladle Lob** (Arts, 3 s): throw stew at a unit up to 3 hexes away: **Milk or Cheese**, your pick as you aim: 2 damage (an ally is not damaged), and the target's hex is buttered. [M]: range 5. [F]: +2 damage per Force. Cheese on one Lob and Milk on the next leave a monster Curdled and Lulled at once.
 - **Passive, Simmer** (Rites, 11.5 s, lasts 3 Bells). Set a cauldron (6 HP object) on an adjacent hex. Each Bell, every ally adjacent to it heals 2 and gains a `ward x1` face. [S]: lasts 1 more Bell.
 - **Combo, Three-Course Supper** (Calls, 14 s). **Milk and Cheese.** Needs [F], [M] and [W], the three ingredients. All allies within 2 hexes heal 4; all monsters within 2 hexes take 4 damage, are Curdled and are Lulled. Chance of all three ingredients: 22% on one Pantry roll, 49% with the Satchel's roll beside it, and more when the Larder holds faces across two rolls.
-- **Fuse cards in the pool:**
+- **Fuse cards:**
   - **Packed Lunch** (Fuse 4, Clung; 4 s Arts): wrap a lunch for an ally or yourself within 3; when they open it, they heal 4. Open [W]: they also gain 3 Ward. It follows them anywhere, so send it to whoever will be in trouble in four seconds, not whoever is hurt now.
   - **Boil-Over** (Fuse 3, Clung to your cauldron within 4; 5 s Arts): the pot boils over: 2 damage to every unit adjacent to the cauldron, allies included, then those hexes are buttered. **Milk**, open [W]: monsters hit are Lulled. Herd monsters round the pot, and call your friends off it before it spits; anyone who slips back onto the fresh butter skids.
 - **Plays differently:** hoards specific faces against the 8 s expiry clock, plans meals two rolls ahead, and feeds the party faces as well as health.
@@ -71,10 +71,10 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Summon, Light a Lamp** (Calls, 10 s): place a lamp on an empty hex within 3. Placing it deals 1 damage to each adjacent monster. [F] 2+: the lamp has 8 HP. [M]: +2 range per Motion, to plant a lamp ahead of the crowd. [S]: the lamp lasts 2 more Bells.
 - **Active, Arc the Wick** (Arts, 4.5 s): flame runs along a straight line between you and a lamp, or between two lamps (up to 6 hexes). 1 damage to every unit on it, allies included. **Gaslight:** every monster on it is Exposed (its guards are off). [F]: +2 damage per Force. [W]: allies on the line take no damage.
 - **Passive, Pilot Flame** (Rites, 8 s, lasts 2 Bells): lamps affect monsters within 2 hexes instead of 1 and add 1 Pressure (**Steam**) at each Bell to every monster in range. [S]: lasts 1 more Bell. **Recoil 1.**
-- **Fuse cards in the pool:**
+- **Fuse cards:**
   - **Long Wick** (Fuse 3, Clung to one of your lamps within 6; 5 s Arts): light a slow wick on a lamp; it flares for 2 damage to every unit adjacent to that lamp, allies included, and melts butter there. **Steam**, open [F] 2+: monsters hit gain 2 Pressure. Cast it, then Wick Jump away from the lamp before it goes.
   - **Gas Main** (Fuse 5, Set on the line between two of your lamps; 8 s Calls): crack the main and let gas pool along the line. **Charge [F]:** the spark: 5 damage to every unit on the line, allies included; **Gaslight:** monsters on it are Exposed. Without a spark by the last second the gas drifts away and the card comes back early. The Satchel or a Ghost's Gift can be the spark you were waiting for.
-- **Projectile card in the pool:**
+- **Projectile card:**
   - **Will-o'-the-Wick** (Projectile; 4.5 s Arts): one of your lamps within 6 spits an ember from a hex beside it, along a line you choose. It is a projectile ([projectiles](../rules/projectiles.md): one hex every 2.5 s, range 6) that hits the first unit in its way for 2 damage. **Gaslight:** the monster it hits is Exposed. [F]: +2 damage per Force. [M]: the ember starts 1 hex further along its line per Motion, to time a shoot-down. It melts butter on every hex it crosses. Lamps become turrets: plant one ahead of a shooter's lane and spit embers back down it.
 - **Plays differently:** never aims at monsters directly. Builds a geometry of lamps, then waits for monsters to walk onto the lines, and must keep allies off them. Exposed strips the guards that stop the rest of the party.
 
@@ -91,10 +91,10 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Active, Open the Sluice** (Arts, 4.5 s): choose a direction; push every unit in the 4 hexes of that line 1 hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born and is pushed 2 or more hexes is knocked down: its live intent is cancelled. **Brine:** every pushed monster is Salted (its attacks deal 1 less). Each [M] adds 1 to the push. [W]: allies on the line are not pushed or damaged. Then you **Fall Back 1**: the gate's backwash carries you 1 hex away from the line, unless that hex is unsafe.
 - **Passive, High Water** (Rites, 12 s, lasts 3 Bells): up to 3 connected street hexes beside a canal flood and become canal. Units on them are treated as pushed into the canal (small monsters drown). [F] 2+: flood 5 hexes.
 - **Summon, Rusted Lock Gate** (Calls, 12 s): a gate across 2 adjacent hexes (10 HP, lasts 4 Bells) that blocks movement and lines. Units bumped into it take 1 extra Bump damage. **Rust:** monsters bumped into it gain Corroded 1. [F] 2+: Corroded 2. [S]: lasts 2 more Bells.
-- **Fuse cards in the pool:**
+- **Fuse cards:**
   - **Floodgate Hook** (Fuse 3, Clung to any unit within 4; 3.5 s Arts): hook a gate chain to a unit; when it swings, the unit is pushed 2 hexes in the direction you chose. **Rust**, open [F] 2+: Corroded 1. On a monster it is a delayed shove into the canal; on an ally it drags them out of a telegraph that lands after it, which is a rescue if they hold still and a disaster if they step into the push.
   - **Sluice Timer** (Fuse 4, Set on a line of 4 from you; 5.5 s Arts): set the lock to open; every unit on the line is pushed 2 along it, 1 damage per hex moved, and a non-Canal-born unit moved 2 or more is knocked down. **Brine**, open [F] 2+: Salted. **Fall Back 1 (Fuse 4)**: the rush of water carries you back 1 hex too, from wherever you stand when it opens: a planned exit after the hit.
-- **Projectile card in the pool:**
+- **Projectile card:**
   - **Drift Log** (Projectile; 5.5 s Arts): float a waterlogged log from a hex beside you along a line, on street or canal. It is a projectile ([projectiles](../rules/projectiles.md)) that hits the first unit in its way for 1 damage and pushes it 2 along the line; a unit that is not Canal-born pushed 2 or more is knocked down. **Brine:** the monster hit is Salted. [M]: +1 push per Motion. [W]: an ally it hits takes no damage and is not pushed. You push off the log and **Fall Back 1**. A slow battering ram: it shoves monsters into other shots, into the canal, or off the hex a friend needs.
 - **Plays differently:** deals almost no direct damage. Kills with drowning, collisions and terrain, and decides where everyone else fights.
 
@@ -111,8 +111,8 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Active, Amend the Clause** (Arts, 5 s). **Ink:** Blot a monster within 4 hexes and choose the rotation (60° either way). The amended intent deals +2 damage to every monster it hits, and if it hits one the Notary gains a `force x2` face. When that aim has no other monster in it, the hit lands on the monster that made the intent for 50% of its damage, rounded down. Redirecting an aimed intent gives the Notary Ward 3 until the next Bell, and heals them 4 when that intent resolves. [F] 2+: up to 120°, and the target is Exposed. **Enrage** (the Blotted monster).
 - **Passive, Binding Contract** (Rites, 12 s, lasts 2 Bells). Needs [Any]: +1 to each shared hit per Force, +2 range per Motion, 2 Ward per Ward, or +1 Bell per Spring. Bind a monster within 4 hexes and the monster nearest it (also within 4): whenever one takes damage, the other takes the same (no chains). **Brine:** both are Salted. **Recoil 2**: the Notary signs in their own blood.
 - **Combo, Countersigned** (Calls, 10 s). Needs [F] and [M]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). **Recoil 2.**
-- **Also in the pool:** Quill Flick (Arts, 3.5 s): **Ink**, 1 damage and Blotted at range 3; [F]: +2 damage per Force; [S]: its slot locks 2 s less.
-- **Fuse cards in the pool:**
+- **Also in the deck:** Quill Flick (Arts, 3.5 s): **Ink**, 1 damage and Blotted at range 3; [F]: +2 damage per Force; [S]: its slot locks 2 s less.
+- **Fuse cards:**
   - **Postdated Clause** (Fuse 4, Clung to a monster within 4; 4 s Arts): an amendment that takes effect on its due date. When it resolves, the monster's live intent is Blotted 60° the way you chose, and deals +1 damage to every monster it hits. Open [F] 2+: 120° (if chosen) and Exposed. If the monster has no live intent by then, the clause lapses. Pairs with Fine Print: date it for the intent you can see coming.
   - **Power of Attorney** (Fuse 3, Clung to an ally within 4; 9 s Calls): when the document comes into force, you and the ally swap places, each taking the other's place in every telegraph. Open [W]: both gain 2 Ward. Signed early, it is a rescue; if either of you moves into danger meanwhile, the deed still executes.
 - **Plays differently:** barely damages anything. Wins by editing telegraphs so the monsters fight each other, and is the party's Turnabout engine.
@@ -130,7 +130,7 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Active, Toll** (Arts, 3.5 s): 2 damage to every monster within 2 hexes, and each gains **Knell** 1: +1 damage taken per stack, grows by 1 at every Bell (max 3), fades 1 Bell after the last Toll. **Milk**, [W]: they are all Lulled. [F] 2+: radius 3. [M]: centre it on a hex up to 1 away per Motion. Knell is the Bellringer's solo win condition: toll, keep the peal going, and every Bell makes the crowd softer.
 - **Passive, Change-Ringing** (Rites, 12 s, lasts 2 Bells): allies within 3 hexes (and you) have every cooldown run 20% faster. **Gaslight**, [F] 2+: at the next Bell, every monster adjacent to an ally becomes Exposed. [S]: lasts 1 more Bell.
 - **Call, Early Bell** (Calls, 14 s): the next Bell rings 2 s sooner (at once if it is due within 2 s) and is a **Loud Bell**, with its own chime the whole party hears: every summon's attack at it deals +2 damage, and Proving, Knell and every other growing status grow twice. Bells then continue at the normal rhythm from that one. [S]: 1 s sooner per Spring.
-- **Fuse cards in the pool:**
+- **Fuse cards:**
   - **Wake-Up Chime** (Fuse 2.5, Clung to an ally or yourself within 4; 4-second Arts): a chime set to ring in their ear; every locked hand slot of theirs is Hastened 1 s. On the beat (it lands within 1 s after a Bell) it Hastens 1.5 s and also their Move and both dice groups. Open [W]: they also gain 2 Ward per Ward. Light it on the half-Bell and it lands on the beat.
   - **Cracked Bell** (Fuse 3, Carried; 8 s Calls): carry a cracked handbell as it builds to a peal: 3 damage to every unit within 2 of you, you and allies included, and every monster hit is Lulled. Open [W]: you gain 4 Ward as it rings. Walk it into the crowd and away from your friends.
 - **Plays differently:** the only hero who changes the shared clock. Early Bell cashes in redirected attacks before monsters can re-aim and doubles the party's growing statuses, but also lands attacks on allies who haven't moved yet. Needs voice or ping communication.
@@ -148,9 +148,9 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Active, Shovel** (Arts, 5 s): 2 damage and push 1 to an adjacent unit; **Steam:** a monster gains 1 Pressure. [F]: +2 damage per Force. [M]: +1 push per Motion. **Enrage.**
 - **Passive, Banked Coals** (Rites, 10 s, lasts 3 Bells): you take 1 less from each hit that is not your own (Overheat and Recoil are not reduced). Another hero within 1 hex takes 1 less from each such hit, and you take that 1 instead. Ward on you can absorb it, and your own reduction does not apply to it. Every hit you take adds 1 extra to the Boiler, and each HP that hit costs you adds 1 more. **Rust:** each monster that damages you gains Corroded 1. [W]: you and each hero within 1 gain 2 Ward per Ward. [S]: lasts 1 more Bell. The nearest living hero who has Banked Coals guards; the lowest id wins a tie. A downed hero does not guard. Summons are not guarded.
 - **Combo, Blow the Valve** (Calls, 8 s). Needs Boiler 4+. Deal damage equal to the Boiler to every adjacent unit and push them 1; Boiler to 0. **Steam:** every monster hit gains 2 Pressure. [F]: +1 Pressure per Force. **Recoil 1** (it feeds the next Boiler).
-- **Fuse card in the pool:**
+- **Fuse card:**
   - **Hot Coal in the Pocket** (Fuse 3, Carried; 6 s Arts): drop a live coal in your coat; in 3 s it bursts: 2 damage to every unit within 1 of you, you included (your share feeds the Boiler); **Steam:** monsters gain 1 Pressure. Open [F] 2+: +2 damage. Light it, Steam Dash into the pack, and hope nothing shoves you out before it goes.
-- **Projectile card in the pool:**
+- **Projectile card:**
   - **Shovel a Clinker** (Projectile; 4.5 s Arts): shovel a white-hot clinker onto a hex beside you; it rolls away along that line as a projectile ([projectiles](../rules/projectiles.md)) and hits the first unit in its way for 3 damage. **Steam:** a monster hit gains 1 Pressure. [F]: +2 damage per Force. [M]: the unit hit is pushed 1 along the line per Motion. It melts butter on every hex it crosses. **Enrage.** Roll it down the lane a monster is walking up, or stand in front of a shot meant for a friend and roll one back at it.
 - **Plays differently:** walks into telegraphs on purpose. A walking bomb the party must give space to, and the only class that wants to be hit.
 
@@ -167,7 +167,7 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Summon, Roll Out a Wheel** (Calls, 8 s): place a cheese wheel object (8 HP, max 2, stays until destroyed) on an adjacent hex; it lands for 2 damage to adjacent monsters, then blocks movement and lines. [F] 2+: 12 HP.
 - **Active, Bowl** (Arts, 5.5 s): push an adjacent wheel away from you; it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage, and **Cheese:** a struck monster is Curdled; the wheel stops beside it. [F]: +2 damage per Force. [M]: rolls 1 more hex per Motion. Allies in the path get bowled too.
 - **Passive, Aged Rind** (Rites, 12 s, lasts 4 Bells): an ally within 3 (or you) gains Rind 3, and +1 Rind each Bell (max 8). [W]: +2 Rind per Ward. [S]: lasts 1 more Bell.
-- **Fuse cards in the pool:**
+- **Fuse cards:**
   - **Rind Wrap** (Fuse 3, Clung to an ally or yourself within 3; 4-second Arts): wrap them in cloth and wax; when it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell. Open [W]: Rind 6. Time it for the push that would throw them in the canal.
   - **Washed-Rind Parcel** (Fuse 4, Clung to a unit within 3; 5.5 s Arts): a parcel of over-ripe cheese stuck to a monster; when it bursts, 4 damage to that unit and 1 to every unit adjacent to it, allies included; **Cheese:** the monsters hit are Curdled. **Brine**, open [F] 2+: Salted.
 - **Plays differently:** moves cover around the board and does more damage the further the wheel travels, so positioning is the damage stat.
@@ -185,7 +185,7 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Summon, Wind a Lamb** (Calls, 4-second cooldown): a tin lamb (5 HP, lasts 6 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: **Rust**, 1 damage and Corroded 1. **Steam**, [F] 2+: it bursts on death for 2 damage to adjacent units, and adjacent monsters gain 1 Pressure. [W]: +3 HP per Ward. [S]: lasts 2 more Bells.
 - **Active, Whistle** (Arts, 3 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex. Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 2 damage. Whistling the flock into the crowd is the Shepherd's main burst.
 - **Passive, Flocking** (Rites, 11 s, lasts 4 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 3. **Rust**, [F] 2+: nibbles apply Corroded 2. Two lambs side by side are a flock.
-- **Fuse cards in the pool:**
+- **Fuse cards:**
   - **Lamb in a Crate** (Fuse 3, Set on an empty hex within 4; 7 s Calls): post a crate; it springs open and a tin lamb (3 HP, 5 Bells) stands there, and every adjacent monster takes 1. If the hex is taken by then, the lamb lands on the nearest free hex and whatever stood there takes 1. **Rust**, open [M]: the lamb's nibbles apply Corroded 2 for its whole life. Send a Motion face in once the crate has landed.
   - **Overwound** (Fuse 3, Clung to one of your lambs within 5; 4 s Arts): wind a lamb past its limit; its spring snaps for 2 damage to every unit adjacent to it, allies included, and the lamb is destroyed (it counts as killed, so a Motion face drops). **Rust**, open [M]: Corroded 1 on every monster hit. Whistle it into the pack before it goes.
 - **Plays differently:** controls five bodies at once, body-blocks telegraphs with lambs, and stacks Corroded so the rest of the party hits harder.
@@ -203,7 +203,7 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Active, Adjust the Odds** (Arts, 3 s): Flip, Set or Gift one face in your Tray or in an ally's Tray within 4 hexes, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted. [F]: +2 damage per Force. [M]: range 6. [S]: a second face too.
 - **Passive, Policy** (Rites, 12 s, lasts 3 Bells): insure an ally within 4. Once per Bell, when they take damage, they gain a `force x2` face and you gain a `ward x1` face. [W]: they gain 2 Ward per Ward now. [S]: lasts 1 more Bell.
 - **Combo, Double or Nothing** (Calls, 12 s): choose a hero within 4 and toss a coin. Heads (50%): every Force face in their Tray gains 1 Force (max 3), and a monster within 4 takes 2 damage per Force gained. Tails: every Force face with 2 or more Force loses 1. [S]: toss twice and keep the better (75% heads). Tails also **Recoil 2**.
-- **Fuse cards in the pool:**
+- **Fuse cards:**
   - **Futures Contract** (Fuse 5, Clung to an ally within 4; 4 s Arts): a bet that matures on them; when it does, they gain a `force x2` face. Open [S]: a second one, and a monster within 4 of them takes 3. Pay the Spring in late, when you know it will be spare.
   - **Margin Call** (Fuse 4, Clung to a monster within 4; 5.5 s Arts): when the call comes, **Ink:** the monster is Blotted and takes 2 damage plus 2 for every bright face in your Tray at that moment (at most 3 count). Hold your big faces until it lands.
 - **Plays differently:** hardly touches the board. Plays everyone else's dice, turns slow dice into big faces, and makes the whole party's probability visible and exciting.
@@ -221,12 +221,36 @@ A class unlocked by a night can be picked from the next night on. The host's pro
 - **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 2 damage. **Ink:** a monster is Blotted. [F]: +2 damage per Force. [M]: +1 range per Motion. **Corruption +1.**
 - **Passive, Let It In** (Rites, 6 s, lasts 2 Bells): gain 2 Corruption now and let the brine in. **Ferment:** your hits give monsters 1 Proving. [W]: gain 2 Ward per Ward. [S]: lasts 1 more Bell.
 - **Call, Spore Bloom** (Calls, 10 s): **Ferment:** every monster within 2 hexes gains Proving 2 and starts **Blooming** (a card effect, not a status). At the next Bell, after Proving grows, each Blooming monster bursts: it and every unit beside it take damage equal to its Proving, which is removed. [F] 2+: +1 Proving. **Corruption +2.**
-- **Fuse cards in the pool:**
+- **Fuse cards:**
   - **Borrowed Breath** (4 s Arts): pull a unit up to 3 hexes away in a line to the hex next to you; 3 damage. **Backfire 2**: 3 s later the deep wants the breath back, from you and everyone beside you. Pull a monster in, then step away from your friends.
   - **Hold Your Breath** (Fuse 4, Carried, Sealed; 6 s Arts): the canal breathes out through you: 3 damage to every unit adjacent to you, allies included; **Ferment:** monsters gain 1 Proving. **Charge [F] 2+**: without it you only cough, and the card comes back early. Sealed: it stays lit when you Drag Under.
 - **Plays differently:** manages a meter that rises with every strong card she plays. Hits harder the closer it gets to losing control, and its bursts hurt anyone standing too close. The serious heart of the cast.
 
 ---
+
+## A die on a card beats the die alone
+
+Core rules 5.11: spending a face on a card must be stronger than that face's basic use (Charge counted on the same card, Step, Cover, Wind, and the rares' basic uses). Checked for the playtest classes:
+
+| Class | Card | Socket | Card gives | Basic use gives | Result |
+|---|---|---|---|---|---|
+| Kitchen Witch | Ladle Lob | [F] | +2 damage per Force | Charge +1 per Force | passes |
+| Kitchen Witch | Ladle Lob | [M] | range 3 to 5 | Step: a free Butter Glide | **fails**: 2 more range is worth less than a free Move |
+| Kitchen Witch | Simmer | [S] | +1 Bell of healing 2 and a `ward x1` face per adjacent ally | Wind: 1 s off one slot | passes |
+| Kitchen Witch | Three-Course Supper | needs [F], [M], [W] | the card itself: heal 4 to allies, 4 damage, Curdled and Lulled in radius 2 | Charge +1, Step, Cover 2 | passes |
+| Kitchen Witch | Packed Lunch | open [W] | 3 Ward on the target | Cover: 2 Ward on you | passes |
+| Kitchen Witch | Boil-Over | open [W] | monsters hit are Lulled (each live intent 1 Bell later) | Cover: 2 Ward | passes |
+| Stoker | Shovel | [F] | +2 damage per Force | Charge +1 per Force | passes |
+| Stoker | Shovel | [M] | +1 push per Motion | Step: a free Steam Dash (2 damage to each unit passed, Pressure 1) | **fails** |
+| Stoker | Banked Coals | [W] | 2 Ward per Ward to you and each hero within 1 | Cover: 2 Ward per Ward to you | **fails** when no hero is within 1 (equal), passes with one |
+| Stoker | Banked Coals | [S] | +1 Bell of the guard | Wind: 1 s off one slot | passes |
+| Stoker | Blow the Valve | [F] | +1 Pressure per Force on each monster hit (Pressure caps at 4; the card already gives 2) | Charge: +1 damage per Force to every unit hit | **fails**: about equal, and worth nothing on a monster already at Pressure 3 or more |
+| Stoker | Hot Coal in the Pocket | open [F] 2+ | +2 damage | Charge with the same `force x2` face: +2 damage; a `force x3` face: +3 | **fails** (equal, or worse with `force x3`) |
+| Stoker | Shovel a Clinker | [F] | +2 damage per Force | Charge +1 per Force | passes |
+| Stoker | Shovel a Clinker | [M] | the unit hit is pushed 1 per Motion | Step: a free Steam Dash | **fails** |
+| Both | every card | rare slot | Hook pull 1, Fork half damage to a second monster, Poppet 3 Ward, Key ignores guards | Haul pull 1, Spark 1 damage, Stand-in 3 Ward, Pick strips guards | **fails** on most cards: each rider is about equal to its basic use |
+
+Cards that fail need their socket rewritten before the playtest; none is changed here.
 
 ## Dice group figures
 

@@ -14,9 +14,9 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/symbols/` | `SymbolData` | The 9 face symbols, one file each, with their socket, basic use, card rule numbers and price. |
 | `data/dice/` | `DiceData` | Die types, every one a d6, including `plain`, the balance baseline. |
 | `data/dice_groups/` | `DiceGroupData` | Class dice groups and the starter Satchel. |
-| `data/bags/` | `BagData` | Bags: the starter bag and bags given by rewards or story. |
+| `data/bags/` | `BagData` | Bags: the starter bag and bags written for the story. Bags a Night awards are generated (`BagGenData`) and saved in the campaign's pool. |
 | `data/cards/` | `CardData` | Cards. |
-| `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its section 16.3 starter deck. |
+| `data/classes/` | `ClassData` | The 10 classes from the class overview, each with its fixed class deck (core rules 16.3). |
 | `data/elements/` | `ElementData` | The 8 elements. |
 | `data/statuses/` | `StatusData` | Element statuses, other statuses and terrain. |
 | `data/moves/` | `MoveData` | Class Moves (core rules 3.1). |
@@ -26,10 +26,10 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/projectiles/` | `ProjectileData` | Projectiles fired by Shoot intents and launched by cards ([projectiles](rules/projectiles.md)). |
 | `data/encounters/` | `EncounterData` | Monster pools for a fight. |
 | `data/arenas/` | `ArenaData` | Hex maps. |
-| `data/campaign/` | `NightData` and the resources it points at | A campaign night: district map, tide list, reward pool, story sequences. |
+| `data/campaign/` | `NightData` and the resources it points at | A campaign night: its fight sequence, tide list and story sequences. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
-| `data/progression/` | `StarterUnlocks`, `UnlockData` | `starter_unlocks.tres`: starter classes and base dice every player has from the start; one `UnlockData` per Renown unlock. |
+| `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
 | `data/ui/` | `TableUiConfig` | `table_hud.tres`: presentation numbers for the table HUD. The simulation does not read them. |
 
 ## TableUiConfig
@@ -43,7 +43,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 - **Time**: `tick_rate` (30), `bell_seconds` (5.0), `half_bell_seconds`, intent delays in Bells (`standard_delay_bells`, `slow_delay_bells`, `snap_every_bells`), `step_cooldown_seconds` and `step_distance` (the step of a class with no Move of its own), `bot_aim_seconds`.
 - **Dice and Tray**: `tray_size`, `face_lifetime_seconds`, `socket_ward`, `blank_reroll_seconds` (0.5, the tumble of a waiting Blank), `jackpot_resets_per_bell` (1), `bright_count_min` (2, the count of one common symbol that makes a face bright) and `symbols` (the `SymbolData` list; every per-symbol number lives there, below).
 - **Cards**: `max_rites_running`; `answer_cooldown_percent` (50), the share of a card's cooldown its slot is locked for when the card answers a live enemy intent. An Answer emits `ANSWER_TRIGGERED` once, with the hero, the card and one hex of the answered intent; `answer_eligible(hero, card)` is the read-only query the hand uses to glow a card that would be an Answer while a telegraph is showing. The fight emits `TELEGRAPH_ANSWERED` once, the first time a telegraph becomes answered (the answering hero and that telegraph). Neither event is in the state hash. The sim bot's play policies: `bot_batch_cards` and `bot_batch_telegraph_seconds` (batch), `bot_keep_ready` and `bot_keep_extra_from_hand` (keep1); `max_bags` (4), the most bags a hero carries.
-- **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`, `deck_min`/`deck_max`, draft choice counts, `workshop_after_fights`, `workshop_every_waves`, and upgrade amounts (`upgrade_damage`, `upgrade_cooldown_seconds`, `upgrade_bells`, `upgrade_range`).
+- **Decks**: `max_keepsakes`, `hand_size_min`/`hand_size_max`, `starting_deck`.
 - **Fuse** (core rules 5.9, 16.10): `fuse_min_seconds` (1.5), `fuse_min_seconds_ally_risk` (2.5), `fuse_max_seconds` (6.0), `fuse_max_live_per_hero` (2), `fuse_socket_close_seconds` (1.0), `fuse_gutter_cooldown_percent` (50), `backfire_seconds` (3.0), `beat_seconds` (1.0), and `fuse_counts_for_attention_cap` (true: another hero's Fuse that would damage, push, pull or swap a hero counts as a telegraph on them).
 - **Pause**: `resume_countdown_seconds` (1.0).
 - **Combat**: Rind cap, Bump damage, canal and Surfacing damage, Turnabout numbers, `building_hp` (12, the HP of each building hex in a Defend or Hold fight).
@@ -138,7 +138,7 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 
 | Group | Fields (value) |
 | --- | --- |
-| Score curve | `score_sd` (300), `score_min` (1200, reflected), `score_max` (3400, clamped), `night_centre_base` (1350), `night_centre_per_night` (100), `long_night_centre_base` (1750), `long_night_centre_per_wave` (12), `long_night_centre_max` (2700) |
+| Score curve | `score_sd` (300), `score_min` (1200, reflected), `score_max` (3400, clamped), `night_centre_base` (1350), `night_centre_per_night` (100), `long_night_centre_base` (1750), `long_night_centre_per_wave` (12), `long_night_centre_max` (2700), `fathom_centre_step` (50), `omen_centre_step` (25) |
 | Score to value | `score_per_point` (10), `value_per_point` (0.01), `starter_score` (1310), `starter_bag` (`BagData`, the anchor) |
 | Value model | `reference_seconds_per_face` (1.5), `blank_round_seconds` (1.0: tumble 0.5 + pick-up 0.5), `face_lifetime_seconds` (from `RulesData`, 8) |
 | Class shape | `blank_curve` (mean Blanks per die by score: 2.3 at 1200 to 0 at 2050, straight lines between points), `blank_jitter` (0.6, normal sd before rounding), `cooldown_curve` (median cooldown by score: 6.3 s at 1200, 4.0 s at 2050, 3.8 s at 2800), `cooldown_jitter` (0.22, lognormal sd), `cooldown_fit` (0.15, how far the final fit may move the drawn cooldown) |
@@ -146,7 +146,7 @@ Dice (ids): `plain`, `cog`, `brass`, `copper`, `witchbone`, `moon`, `bent_coin`,
 | Generator | `dice_weights` ([0.3, 0.4, 0.3]), `theme_weights` (Force 0.4, Motion, Ward, Spring 0.2), `mono_theme` (0.6), `die_focus_alpha` (1.2), `lever_weights` (upgrade 3, extra common 1), `rare_weight_low` (0.25 at 1300), `rare_weight_high` (1.5 at 2300), `tolerance` (0.004) |
 | Classes | `rarity_classes: Array[BagRarityData]`, lowest first |
 
-**BagRarityData** (embedded): `id`, `display_name`, `min_score` (0, 1400, 1650, 1850, 2050, 2400), `rivets` (1 to 6), `tag` (art id of the tag and drawstring set), `reveal_sound` (the reward reveal sting). A bag's class is the last entry whose `min_score` its score reaches.
+**BagRarityData** (embedded): `id`, `display_name`, `min_score` (0, 1400, 1650, 1850, 2050, 2400), `rivets` (1 to 6), `tag` (art id of the tag and drawstring set), `reveal_sound` (the bag reveal sting). A bag's class is the last entry whose `min_score` its score reaches.
 
 Generation runs on the host with the run's RNG, so every player sees the same offers.
 
@@ -177,7 +177,6 @@ Generation runs on the host with the run's RNG, so every player sees the same of
 | `fuse_clung_summon` | `StringName` | `CLUNG` cards that must cling to one of the player's own summons or objects (a cauldron, lamp or lamb): its summon id. Empty means any unit the target allows. |
 | `fuse_area_radius` | `int` | `CLUNG` cards with an area: radius around the clung unit (1 for "every unit adjacent to it"). 0 means the effect is the unit alone. |
 | `fuse_sealed` | `bool` | A `CARRIED` Fuse that is not snuffed when the player enters the canal. |
-| `upgrade` | `CardData` | Optional hand-made upgraded version used by the Workshop. |
 | `icon` | `Texture2D` | Optional icon. |
 
 ### SocketData
@@ -331,7 +330,7 @@ A live projectile in the battle state holds: its `ProjectileData`, owner (a mons
 
 ## Between-fight decks
 
-`core/progression/run_deck.gd` (`RunDeck`) is the run's copy of a class's keepsakes, deck and Satchel. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size, keepsake count and deck size against `RulesData`. Drafts, Workshop removal and upgrades, new bags and bag trades go through it; it refuses a 5th bag until one is dropped or traded.
+`core/progression/run_deck.gd` (`RunDeck`) is a hero's copy of its class's keepsakes, deck and bags for one Night. It is built with `RunDeck.from_class()` and turned back into a `ClassData` for a fight with `to_class()`. `validate(rules)` checks hand size and keepsake count against `RulesData`. Bag trades between fights go through it; it refuses a 5th bag.
 
 ## Campaign nights
 
@@ -339,34 +338,17 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 
 | Resource | Script | Role |
 | --- | --- | --- |
-| `DistrictMapData` | `district_map_data.gd` | The district. `nodes` play in order. |
-| `MapNodeData` | `map_node_data.gd` | A stop: `kind` (`FIGHT`, `WORKSHOP`, `BOSS`), `objective` (core rules 10.1), `building`, `threat_percent`, `arena`, `tide_ids`, `reward_tag` (`RICH_BAGS`, `SAFE_BAGS`, `MEND`, `CARDS_PLUS`, `DICE_PLUS` or none), `blurb`. |
+| `DistrictMapData` | `district_map_data.gd` | The Night's chart. `nodes` play in order; there are no branches. |
+| `MapNodeData` | `map_node_data.gd` | One fight of the Night: `kind` (`FIGHT`, `BOSS`), `objective` (core rules 10.1), `building`, `threat_percent`, `arena`, `tide_ids`, `blurb`. |
 | `TideListData` | `tide_list_data.gd` | The night's tides, plus `fallback_from` / `fallback_to` enemy ids. |
 | `TideData` | `tide_data.gd` | One wave of a node, at 1 player: `enemy_ids`, `counts`, `threat`, `max_bells`, `lesson`. `max_bells` is bells from the Bell that wave surfaces before the next wave is due; 0 means no cap. The node's tides become one fight: the first tide is the opening mix, and each later tide is a `WaveData` on `EncounterData.next_waves`. |
-| `RewardPoolData` | `reward_pool_data.gd` | `bands`. |
-| `RewardBandData` | `reward_band_data.gd` | After which fight (`after_fight`) cards and new bags are offered, and how many of each. New bags are generated from the night's score curve (`BagGenData`). |
 | `StorySequenceData` | `story_sequence_data.gd` | Intro, approach or outro. `panels` are `StoryPanelData` (`picture`, `caption`). |
 
-`tallow_reach.tres` is the Night 1 map. `night1_tides.tres` is the tide list. `night1_rewards.tres` is the reward pool. `night1.tres` ties them to `night1_intro.tres`, `night1_approach.tres` and `night1_outro.tres`.
+`tallow_reach.tres` is the Night 1 chart. `night1_tides.tres` is the tide list. `night1.tres` ties them to `night1_intro.tres`, `night1_approach.tres` and `night1_outro.tres`. The bags a cleared Night awards follow [dice 8.7](rules/dice.md#87-the-bag-pool).
 
 ## Tests
 
-`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid starter deck, and finishes a sim fight. `tests/unit/test_buildings.gd` checks building HP, intent damage, an aimed line stopping on a building and passing a wall, the marked tie-break, a loss felling standing buildings, and a win saving the ones still up. `tests/unit/test_night1_waves.gd` checks the one-Bell breather, a `max_bells` start while monsters are still up, and that the fight ends only after the last wave. `tests/unit/test_night1_arenas.gd` checks each Night 1 building, the Tallow Lock lane, and the dry basin.
-
-## UnlockData
-
-`core/data/unlock_data.gd`, stored in `data/progression/unlocks/`. One permanent Renown unlock. Unlocks are sidegrades: they never change a hero's starting power or the difficulty ([vision](vision.md#progression)). Not in code yet.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `id` | `StringName` | Id. |
-| `kind` | `Kind` | `CARD` (joins a class's draft pool) or `LORE` (a Codex entry). There is no dice or bag unlock. |
-| `content` | `Resource` | The `CardData` or `LoreData` unlocked. |
-| `class_id` | `StringName` | The class whose Renown pays for it; empty for party-wide Renown. |
-| `renown_cost` | `int` | Renown needed. |
-| `competes_with` | `CardData` | `CARD` only: the starter card of the same category and role. The unlocked card's value per second of cooldown must be at most this card's ([core rules 5.10](rules/core-rules.md#510-unlockable-cards)). |
-
-Nothing reads Renown or unlocks when setting Fathom, starting HP, the starter deck or the starter bag.
+`tests/unit/test_data_resources.gd` loads every `.tres` under `data/`, so a broken content file fails CI, and checks the samples against core rules: dice faces, the section 16 numbers in `core_rules.tres`, the Stoker's hand and deck, enemy tiers and the standard encounter. Sample cards outside the Stoker's deck (`amend_the_clause`, `open_the_sluice`, `adjust_the_odds`) are tested in `tests/unit/test_cards.gd`. `tests/unit/test_classes.gd` reads the class table in `docs/classes/overview.md` and checks that every class exists with the listed HP, hand size and keepsakes, has a valid deck, and finishes a sim fight. `tests/unit/test_buildings.gd` checks building HP, intent damage, an aimed line stopping on a building and passing a wall, the marked tie-break, a loss felling standing buildings, and a win saving the ones still up. `tests/unit/test_night1_waves.gd` checks the one-Bell breather, a `max_bells` start while monsters are still up, and that the fight ends only after the last wave. `tests/unit/test_night1_arenas.gd` checks each Night 1 building, the Tallow Lock lane, and the dry basin.
 
 ## LoreData
 

@@ -219,7 +219,7 @@ An enemy telegraph that lands unanswered has no effect beyond its own damage, pu
 - **A badly planned hold still loses.** Held cards earn nothing while they wait, and a hold that ignores the telegraphs eats full monster damage.
 - The expected-value checks in section 14 compare firing everything the moment it is ready with planned play; the per-card simulation measures the gap with the `asap` and `batch` bots (section 16.3).
 
-**Deck changes happen only between fights** (section 16.3): drafting 1 of 3 new cards or a new bag after each fight, and removing or upgrading a card at Workshops.
+**Decks never change.** Each class has its own dedicated deck (section 16.3): there is no drafting, upgrading or removing of cards, and no card is shared between classes. What a hero brings to a Night besides the deck is up to 4 bags from the campaign's pool ([dice 4.2](dice.md#42-how-many-bags)).
 
 ### 5.5 Sockets: dice modify cards
 
@@ -343,12 +343,19 @@ An open socket can change numbers, statuses and whether the Fuse goes off; it ne
 
 ### 5.10 Unlockable cards
 
-Renown unlocks cards into a class's pool permanently ([vision](../vision.md#progression)). They are **sidegrades**:
+New cards will be unlocked per class later; how they unlock and how they enter a class's deck is not designed yet.
 
-- An unlockable card adds a new mechanic, move or play pattern. It **must not beat the starter card it competes with on value per cooldown**: its damage, healing, Ward or control per second of cooldown, counted with expected Force (section 16.4), is at most that of the starter card of the same category and role in its class.
-- Drawbacks, Fuses and sockets are priced the same way for starter and unlocked cards, so an unlocked card can trade power for reach or timing, never gain it.
-- Unlocks never change a hero's starting power: every run starts from the starter deck and starter bag.
-- Renown unlocks only cards and Codex lore, never dice or bags. Bags are won only during a run ([dice 8](dice.md#8-bag-generation-and-rarity)) and none carries over between runs or campaigns.
+### 5.11 A die on a card beats the die alone
+
+Spending a face on a card must always be **stronger than that face's basic use** (dice section 1.1). Check each socket against the best basic use of the faces that fit it, and count Charge as landing on that same card:
+
+- **[F]:** a Force in the socket must give more than Charge's +1 main number per Force. "+2 per Force" passes; a flat bonus for "[F] 2+" must beat what Charge gives a `force x2` or `force x3` face (+2 or +3).
+- **[M]:** a Motion in the socket must be worth more than Step, which is a free class Move at once (with its [M] filled).
+- **[W]:** a Ward in the socket must give more than Cover's 2 Ward per Ward to the hero.
+- **[S]:** a Spring in the socket must give more than Wind's 1 s off one locked clock.
+- **Rare slot:** the rider must beat the rare's basic use (Haul, Spark, Stand-in, Pick).
+
+A socket that fails is rewritten, not left in. The classes overview lists the cards that fail it today.
 
 ## 6. Monsters and telegraphs
 
@@ -524,17 +531,17 @@ Used for tuning card numbers. The intent listed is each monster's basic attack; 
 - **Long Night:** each wave is its own fight, so a Ghost returns at 30% of max HP when that wave's fight ends. A Rest restores it to full HP.
 - Aim: no player is out of play for more than about 30 s.
 - **Solo only, Last Breath:** once per fight, at 0 HP the hero instead rises at 8 HP, every dice group, hand slot and the Move are ready at once, and adjacent units are pushed 1.
-- The fight is lost when every hero is Downed or a Ghost at the same time, or when its objective fails (section 10.1). The party may retry a lost fight.
+- The fight is lost when every hero is Downed or a Ghost at the same time, or when its objective fails (section 10.1). A lost fight fails the Night, which restarts from its first fight; Nights already cleared stay cleared ([vision](../vision.md#progression)).
 
 ### 10.1 Fight objectives
 
-Every fight has one objective, set by its scenario (the encounter or campaign node). Fights on one night can have different objectives, and the district map shows each node's objective before the party chooses it.
+Every fight has one objective, set by its scenario (the encounter or the Night's story). The fights of one Night can have different objectives, and the fight's intro names its objective.
 
 | Objective | Won when | Lost when (besides every hero down) | Rules |
 |---|---|---|---|
 | **Clear** | every monster is down and none is left to surface | never otherwise | The default when a scenario names none. Buildings are solid terrain with no HP. |
 | **Defend** | as Clear | never otherwise | The scenario names building hexes, each with HP (section 16.5) and the rules of section 6.2. Buildings still standing when the fight is won are saved; a loss fells every one still standing; a timeout leaves them standing and saves none. |
-| **Hold** | as Clear | never otherwise | A Defend fight that names one building that monsters with `prefers_buildings` walk to. If at least half of its hexes stand at the end, the reward pick gains a bonus ([Nights 2 to 5](../campaign/nights-2-5.md#13-what-a-night-looks-like)). |
+| **Hold** | as Clear | the named building falls below half its hexes | A Defend fight that names one building that monsters with `prefers_buildings` walk to. If fewer than half of its hexes stand at the end, the fight is lost. |
 | **Protect citizens** | as Clear, with at least one citizen alive | every citizen has fallen | The scenario places 2 to 4 citizens: units with HP (6 at Fathom 0) and no Ward that never act, walk 1 hex towards the arena's exit at each Bell, and leave the board safe on reaching it. Monsters target citizens as they target heroes, and citizens count towards the attention cap like heroes. Each citizen brought home is shown on the result screen. |
 | **Destroy** | the target is destroyed | the timer runs out | The scenario names one target (an object or a monster that cannot move) with its HP and a timer in Bells, shown on the HUD. Monsters keep surfacing until the target falls; the fight ends at once when it does. |
 
@@ -560,11 +567,11 @@ Per-hero threat stays at 1.0 at every party size. Parties still gain layered sta
 
 ## 12. Player-chosen difficulty
 
-Fathom, Omens, Easings, Burdens and Boons are all optional settings. **None of them is tied to rewards:** cards, bags, Patch Up and Renown are the same at every setting.
+Fathom, Omens, Easings, Burdens and Boons are all optional settings, and enemy stats change only with them, never with progress through the campaign: the same Night at the same settings is the same fight. A cleared Night can be replayed at any settings without losing progress. The one reward they touch is bag rarity: a higher Fathom gives better rarity odds ([dice 8.1](dice.md#81-score-and-drift)). The default, Fathom 0 with nothing else on, is meant to feel right for a new party; players tune the rest.
 
 ### 12.1 Fathom (party level, 0 to 8)
 
-Chosen by the party before each fight, purely as the players' choice: the game makes no suggestion, and nothing about it depends on Renown or unlocks (see [vision](../vision.md#progression)).
+Chosen by the party before each Night, purely as the players' choice: the game makes no suggestion, and nothing about it depends on unlocks (see [vision](../vision.md#progression)).
 
 | Per Fathom | Effect |
 |---|---|
@@ -573,7 +580,7 @@ Chosen by the party before each fight, purely as the players' choice: the game m
 
 ### 12.2 Omens (party, harder)
 
-Optional challenges for replaying the campaign. The first Omen unlocks on a profile when it clears Night 1, and one more with each later night cleared, in the order listed; once unlocked, the host may switch any of them on in the campaign lobby. Omens are not used in the Long Night.
+Optional challenges for replaying the campaign. Each Omen raises the rarity odds of the bags a Night awards (bag score centre +25 each, [dice 8.1](dice.md#81-score-and-drift)). The first Omen unlocks in a campaign when it clears Night 1, and one more with each later night cleared, in the order listed; once unlocked, the host may switch any of them on in the campaign lobby. Omens are not used in the Long Night.
 
 - **Quick Bells:** the Bell rings every 3.5 s (105 ticks); the half-Bell falls 53 ticks after it. This is the only timing that is not a multiple of 0.5 s.
 - **Spring Tide:** one extra Wellspring.
@@ -583,7 +590,7 @@ Optional challenges for replaying the campaign. The first Omen unlocks on a prof
 
 ### 12.3 Easings (party, gentler)
 
-A dynamic difficulty: Easings unlock when a party loses a campaign fight. The retry screen then offers them, and from then on the host may switch them on in the lobby.
+A dynamic difficulty: Easings unlock when a party fails a Night. The retry screen then offers them, and from then on the host may switch them on in the lobby.
 
 - **Gentle Fire:** hero cards deal half damage to allies and apply no harmful status to them.
 - **Steady Clock:** the whole game runs at 80% speed.
@@ -663,7 +670,7 @@ The model's figures include a multiplier for batches on a shared target that the
 
 ### 14.2 Expected-value check: clear time and damage taken
 
-Each class's damage rate is estimated as 0.93 × (the keepsakes' damage per second of cooldown + the other slots × the starter deck's damage per second of cooldown), counting expected Force, summon lifetime damage and Rites at their damage value. Fight DPS is that capacity × 0.75 for travel, dodging and idle time. The solo standard encounter is 106 HP.
+Each class's damage rate is estimated as 0.93 × (the keepsakes' damage per second of cooldown + the other slots × the class deck's damage per second of cooldown), counting expected Force, summon lifetime damage and Rites at their damage value. Fight DPS is that capacity × 0.75 for travel, dodging and idle time. The solo standard encounter is 106 HP.
 
 | Class | Hand | Capacity DPS | Fight DPS | Solo clear |
 |---|---|---|---|---|
@@ -829,22 +836,17 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Unlock | the slot draws the top card of the deck at once |
 | Fight start | shuffle the deck; every non-keepsake slot draws |
 | Reshuffle | discard becomes the new deck when a draw is needed and the deck is empty |
-| Starting deck | 10 cards (keepsakes not counted) |
-| Deck size limits | min 8, max 20 (keepsakes not counted) |
-| In-fight deck choices | none |
+| Class deck | the class's own cards only, fixed (no shared or neutral cards): two copies of each non-keepsake card in the class overview, three when the class has fewer than four (8 to 10 cards, keepsakes not counted) |
+| Deck choices | none, in or out of a fight |
 | Target plays per second (keep-1 play) | 0.8 to 0.9 |
-| Draft after each fight | choose 1 of 3 cards from the hero's unlocked pool, or 1 of 2 new generated bags (each with its hidden score and rarity class, [dice 8](dice.md#8-bag-generation-and-rarity)), or Patch Up, or skip; Night 1 opens these kinds one fight at a time ([the First Night](../campaign/first-night.md#36-rewards-between-fights)) |
-| Draft offer | 3 cards of random categories, never a duplicate of a keepsake |
-| Workshop | after fights 2 and 4 of each night (the 3rd wave of each Watch in endless): remove 1 card **or** upgrade 1 card |
-| Bag trades | between fights, heroes may hand bags to each other freely; no hero holds more than 4 |
-| Upgrade | the card's listed upgrade, else one of: +1 base damage, −0.5 s cooldown, +1 Bell duration, +1 range |
+| Bags | before each Night, each hero takes up to 4 from the campaign's pool; between fights, heroes may hand bags to each other freely, no hero holding more than 4 ([dice 4.2](dice.md#42-how-many-bags)) |
+| Bag awards | clearing a Night (first clear or replay): 1 bag per hero into the pool, rarity from the Night and the difficulty ([dice 8.7](dice.md#87-the-bag-pool)) |
 | HP between fights | HP carries from fight to fight within a night. After each won fight every hero heals 30% of max HP, rounded up and capped at max; a Ghost (0 HP) returns at that same 30% (`fight_heal_percent`) |
-| Patch Up | in the reward pick, instead of a card or bag: heal 40% of max HP, rounded up and capped (`patch_up_heal_percent`) |
-| New night | decks reset to the class starter deck and every hero returns to full HP; permanent unlocks stay. In endless, every hero heals to full at each Rest (after every 5th wave) |
+| New night | every hero starts at full HP; a failed Night restarts from its first fight at full HP. In endless, every hero heals to full at each Rest (after every 5th wave) |
 | Bot `asap` | Every tick: roll every ready dice group; play every ready card at once in slot order, each at the nearest legal target (attacks: the monster in range with the lowest HP; support: self, then the nearest ally), with sockets filled by the bot priority (section 16.2); use Ward faces for Cover at once; make the Move only to leave a telegraph. It ignores guards, drawback previews and ally outlines. Movement and dodging otherwise follow the batch bot, so the bots differ only in what they play and when. |
 | Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or batch that breaks it, or to chip it when no unguarded monster is within 3. 1. Heavy attacks first: answer one aimed at the hero with a card, else a Move or Motion face if one is ready, else shield with Ward faces; while a heavy attack targets the hero, keep Ward and Motion faces out of optional sockets. If no monster has lost HP for 4 Bells, close in through telegraphs, past the range it usually holds. When no legal Move gets closer, it still takes one, so a ride that rolls the wrong way does not leave the hero standing until the fight times out. 2. Play any card that would be an Answer to a live intent on the hero. 3. Play into openings: an Exposed target or a detonator onto a primed target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together on one shared target. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption, no ally beside a Backfire); after four seconds of waiting, play it anyway if the hero is above half HP. A held drawback card still joins a batch fired under step 4. A Ward or Rind card that shields a hero standing inside a telegraph the bot has seen is played at once, its drawback included. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
 
-**Starter decks for simulation:** 2 copies of each non-keepsake signature card, then placeholders added in this order until the deck has 10 cards: Jab, Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound, Second Wind, Flash Powder.
+**Class decks:** Kitchen Witch: Ladle Lob, Three-Course Supper, Packed Lunch, Boil-Over, two each (keepsake Simmer). Stoker: Banked Coals, Hot Coal in the Pocket, Shovel a Clinker, three each (keepsakes Shovel and Blow the Valve). Other classes follow the rule above from their overview entries.
 
 **Damage budget for new cards:** a single-target Arts card deals about **0.75 total expected damage per second of cooldown, counting Force**. A drawback raises that budget: **+15%** for Recoil 1 and Corruption +1; **+30%** for Enrage, Recoil 2 or more and Corruption +2. A Fall Back is an extra effect and lowers it: **−10%** for Fall Back 1. A card's two drawbacks add. An [F] socket at +2 damage per Force adds **+1.7 expected damage** (it is filled about 60% of the time, by a face with about 1.4 Force), so a 5 s card with an [F] socket has a base of about 2. A rare symbol on the filling face is a bonus on top and is not budgeted. An area card deals about half that per unit hit. A summon counts its expected damage over its lifetime. A class's whole deck should average 0.45 to 0.65 damage per second of cooldown, utility cards counting as 0, so that hand size × deck rate lands near the class's DPS goal (section 14.2).
 
@@ -900,20 +902,6 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells.
 | Scrap Shepherd | Lamb cap 5; a killed lamb gives 1 Motion face. Running out of Bells does not. A downed or ghost shepherd gains none. |
 | Underwriter | Interest: a Blank of yours that rerolls lands its face with 1 more of its first symbol (`force x1` lands as `force x2`) |
 | Half-Drowned | Corruption 0–10, from cards and Drag Under; +1 Arts damage per 2 Corruption; at 4 or more, lose 1 HP at every Bell; at 10: aimed intent next Bell at the nearest enemy, 3 hexes, 6 damage to enemies only, then reset |
-
-**Simulation placeholder cards.** Until each class has a full card pool, starter decks (section 16.3) are filled with these. Each has its own cooldown:
-
-| Placeholder | Category | Kind | Cooldown | Effect |
-|---|---|---|---|---|
-| Jab | Arts | basic | 3.5 | 1 damage, range 2; [F]: +2 per Force |
-| Brace | Arts | basic | 5.0 | Gain 4 Ward; [W]: +2 more |
-| Construct | Calls | basic | 10.0 | Summon, 6 HP, 3 Bells; each Bell 2 damage to 1 adj monster |
-| Lunge | Arts | advanced | 5.0 | Move 1 hex (not your class Move), then 2 damage to an adj unit; [F]: +2 per Force |
-| Heavy Swing | Arts | advanced | 6.0 | 3 damage to 1 adj unit, push 1; [F]: +2 per Force |
-| Second Wind | Rites | advanced | 8.0 | 2 Bells: heal 1 at each Bell, −1 damage per hit taken |
-| Keen Eye | Rites | advanced | 10.0 | 2 Bells: your hits deal +1 damage |
-| Brass Hound | Calls | advanced | 10.0 | Summon, 8 HP, 3 Bells; each Bell move 2 and 2 damage to 1 adj monster |
-| Flash Powder | Calls | advanced | 8.0 | Every unit within 2 hexes, allies included: 1 damage and Exposed |
 
 ### 16.5 Statuses and combat values
 
@@ -979,9 +967,10 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Wellsprings | 2 (1–2 players), 3 (3–4), 4 (5–6) |
 | Solo hero HP | × 1.25 |
 | Solo, Fathom 0 only | hero HP × `solo_f0_hp_percent` / 100 instead of × 1.25 (default −1 keeps × 1.25); Last Breath only while `solo_f0_last_breath` is true (default true) |
-| Fathom F (0–8) | threat × (1 + 0.10F), monster HP × (1 + 0.10F); rewards unchanged |
+| Fathom F (0–8) | threat × (1 + 0.10F), monster HP × (1 + 0.10F); bag score centre + 50F ([dice 8.1](dice.md#81-score-and-drift)) |
 | Fathom damage step | +1 damage on every monster intent at F = 2, 4, 6, 8 |
 | Leviathan Surge | Night 5 only, every 6 Bells: Slow heavy 7-hex flower on each hero, 8 damage (+ Fathom damage step); not in the finale |
+| Omen (each) | bag score centre +25 |
 | Omen: Quick Bells | Bell 3.5 s |
 | Omen: Spring Tide | +1 Wellspring |
 | Omen: Hungry Tide | undamaged monsters heal 2 per Bell |
@@ -1084,7 +1073,7 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 - **Open sockets** are valued at their fill rate by the time the socket closes, not at play (the timing check in the [Fuse design notes](../design/fuse.md)).
 - **Charge sockets:** expected damage is the charged damage × the fill rate, measured against the card's effective cooldown, C × (fill rate + (1 − fill rate) / 2), because a guttered Fuse unlocks its slot early.
 
-**Fuse cards in the class pools.** Not in any starter deck; they are drafted (class overview). Range is in hexes. "Fill" is the chance the open socket is filled by the time it closes, from the class's own dice and Satchel, with other plays spending faces (design notes, light to heavy spending).
+**Fuse cards in the class decks.** Each is in its class's dedicated deck (section 16.3). Range is in hexes. "Fill" is the chance the open socket is filled by the time it closes, from the class's own dice and Satchel, with other plays spending faces (design notes, light to heavy spending).
 
 | Class | Card | Category | Cooldown | Fuse | Anchor and target | Effect when it resolves | Open sockets (fill) | Drawback | Budget check |
 |---|---|---|---|---|---|---|---|---|---|

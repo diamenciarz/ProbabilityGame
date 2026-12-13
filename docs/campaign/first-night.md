@@ -4,7 +4,7 @@ Night 1 of the campaign, and the first 20 minutes a new player spends in Bell & 
 
 1. **[Game feel](#1-game-feel)**: how every hit, card, roll and kill looks and sounds. It applies to every fight, not only Night 1, and builds on the VFX and audio rules in the [art and audio guide](../art-audio-guide.md) (sections 8 and 11).
 2. **[Onboarding in Night 1](#2-onboarding)**: how the Night 1 fights practise the game by play, one idea per tide, with short edge hints that can be skipped. The Road at Dusk, each hero's walk from work to the meeting spot that teaches their hero before the night, walked by the whole party in parallel, is in [onboarding](onboarding.md).
-3. **[The Night 1 arc](#3-the-night-1-arc)**: the story intro, the canal district map, three fights and a boss, the reward pick between fights, and the hook for Night 2.
+3. **[The Night 1 arc](#3-the-night-1-arc)**: the story intro, the Night's chart, three fights and a boss in a fixed order, the bags awarded at the end, and the hook for Night 2.
 
 Rules and numbers referenced here are in [core rules](../rules/core-rules.md), [elements](../rules/elements.md) and the [class overview](../classes/overview.md). The new enemies and the boss are listed with the reference monsters in core rules sections 9.1 and 16.6; their full behaviour is in section 3.5 below. Every table is laid out so that it maps onto a data resource, one row per entry.
 
@@ -230,7 +230,7 @@ The caps below are per screen, so each of six players always sees a readable fig
 
 Night 1 is the second onboarding layer, after the Road at Dusk ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the roads). A player who has walked their hero's road plays Night 1 with few hints: Out the Door already taught reading a telegraph, the Bell, Answers and friendly fire.
 
-- **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix, on that node's arena, makes one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
+- **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix, on that fight's arena, makes one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
 - **Reward the right play, rather than punish the wrong one.** Players learn timing because Answers and Turnabouts look and feel great (section 1), not because spamming loses. Night 1 runs at Fathom 0, and its fights are smaller than the standard encounter, so a player who fires every card the moment it is ready still wins most fights. Some classes can do so all night (the Kitchen Witch's Butter Glide escapes most heavy attacks); the lessons hold for them because they are about earning more, not surviving.
 - **Short hints that retire.** A hint is at most 8 words, sits at the edge of the screen with a pointer to what it means, and never covers a telegraph. Each hint retires for good once the player has done the thing it teaches, so a quick learner sees almost none.
 - **Skippable at every level.** Settings, Gameplay has **Hints: All, New only (default), Off**. Holding the Codex key (F1, or Select) on a hint opens its Codex entry; tapping it dismisses it. A profile that has cleared Night 1 is offered **Skip lessons** in the lobby, which plays Night 1 with the standard tide mixes and no lesson hints.
@@ -304,7 +304,7 @@ A class with no lesson written plays tide 3b as a normal tide.
 
 ### 3.1 Story intro
 
-The intro plays after the lobby and before the map: five painted panels with captions, about 45 s, turned by the party's vote ([story pages](../ui/menus.md#story-pages)), with subtitles always on. Panels pan slowly; the Bell tolls on a 5 s rhythm under the music throughout.
+The intro plays after the lobby and before the Night's chart: five painted panels with captions, about 45 s, turned by the party's vote ([story pages](../ui/menus.md#story-pages)), with subtitles always on. Panels pan slowly; the Bell tolls on a 5 s rhythm under the music throughout.
 
 | Panel | Picture | Caption |
 |---|---|---|
@@ -316,31 +316,29 @@ The intro plays after the lobby and before the map: five painted panels with cap
 
 Panel 5 is assembled from the party's chosen classes (each class supplies one painted pose), so every party sees itself. When anyone in the party has a road to walk, panels 1 to 4 play before the roads and panel 5 plays when the whole party has arrived on the bridge, the First Night's meeting spot ([onboarding](onboarding.md#3-together-on-the-road)).
 
-### 3.2 The Tallow Reach: the map
+### 3.2 The Tallow Reach: the fights
 
-Night 1 takes place in the **Tallow Reach**, the old candle-makers' canal district. The campaign map shows it as a hand-drawn chart with the canal in Deep teal, four nodes joined by a lamplit route, and the Sunken Steps at the end, where a dark ring in the water marks the wrong Bell.
+Night 1 takes place in the **Tallow Reach**, the old candle-makers' canal district. Between fights the Night's chart shows it as a hand-drawn map with the canal in Deep teal, three fights joined by a lamplit route, and the Sunken Steps at the end, where a dark ring in the water marks the wrong Bell. The route is the story's order; there is nothing to choose.
 
 ```mermaid
 flowchart LR
   Q[1. Lamp Quay] --> B[2. Brewer's Steps]
-  B --> W[Workshop: the Chandlery]
-  W --> T[3. Tallow Lock]
+  B --> T[3. Tallow Lock]
   T --> S[Boss: the Sunken Steps]
 ```
 
-| Node | Arena | Building defended | Threat (% of standard) | Tides | Target length, solo | Target length, 4 players |
+| Fight | Arena | Building defended | Threat (% of standard) | Tides | Target length, solo | Target length, 4 players |
 |---|---|---|---|---|---|---|
 | 1. Lamp Quay | `tallow_quay` (small, 1 canal edge, 1 Wellspring) | the Lamp-house | 50% | 1a, 1b | 40 to 55 s | 50 to 65 s |
 | 2. Brewer's Steps | `brewers_steps` (small, a canal across the middle with one bridge, 2 Wellsprings) | the Brewhouse | 75% | 2a, 2b | 55 to 70 s | 65 to 80 s |
-| Workshop: the Chandlery | none | none | none | none | about 60 s | about 60 s |
 | 3. Tallow Lock | `tallow_lock` (medium, lock gates as walls, a dry lock basin, a 1-hex lane by the lock-house) | the Lock-house | 100% | 3a, 3b | 60 to 75 s | 70 to 90 s |
 | Boss: the Sunken Steps | `sunken_steps` (medium, a round canal basin in the middle with the boss's Wellspring and steps around it; every basin hex is next to a street step) | the Chapel of the Bell | boss plus 50% adds | 3 phases | 100 to 130 s | 110 to 140 s |
 
-- The route is fixed in Night 1, so every player meets the lessons in order. Later nights branch.
-- **Threat** on a node is the share of the standard budget (core rules section 11) that the tide table is written against. The fight uses each tide's authored counts, scaled by the party threat multiplier and Fathom, and does not fill them up to that budget.
+- Every Night is a fixed sequence, so every player meets the lessons in order.
+- **Threat** on a fight is the share of the standard budget (core rules section 11) that the tide table is written against. The fight uses each tide's authored counts, scaled by the party threat multiplier and Fathom, and does not fill them up to that budget.
 - Every Night 1 fight has the Defend objective (core rules 10.1): its building is 3 hexes on the north rim, behind the hero spawns. Lamp Quay and Brewer's Steps: (0, −4), (1, −4), (2, −4). Tallow Lock: (0, −5), (1, −5), (2, −5). The Sunken Steps: (0, −6), (1, −6), (2, −6).
 - The Tallow Lock gate is a wall along r = 0 from q = −5 to q = 5 except the street hex (0, 0). That hex is the 1-hex lane. South of the gate the dry basin is street: one street hex there has at least three adjacent monster spawns that are also street. Toll-Takers cannot stand on water, so the cut they cross is that street graph.
-- A lost fight can be retried at once (core rules section 10); a loss unlocks the Easings (core rules 12.3), and the retry screen offers Steady Clock or Gentle Fire for the retry.
+- A lost fight fails the Night, which restarts from Lamp Quay at full HP (core rules section 10); the first failure unlocks the Easings (core rules 12.3), and the retry screen offers Steady Clock or Gentle Fire for the retry.
 
 **Timeline of a first Night 1** (a new player, solo or in a small party). A first road adds about 9 minutes between the story intro's fourth and fifth panels ([onboarding](onboarding.md)); the timeline leaves it out:
 
@@ -348,21 +346,20 @@ flowchart LR
 |---|---|
 | 0:00 to 1:30 | Title, Play, Campaign, slot, lobby and class select |
 | 1:30 to 2:15 | Story intro |
-| 2:15 to 2:45 | Map, Deck view |
-| 2:45 to 4:15 | Fight 1, room clear, reward (cards only) |
-| 4:15 to 6:15 | Fight 2, room clear, reward (cards or dice) |
-| 6:15 to 7:30 | Workshop at the Chandlery |
-| 7:30 to 9:45 | Fight 3, room clear, reward (cards or dice) |
-| 9:45 to 10:15 | Boss approach: one painted panel and the wrong Bell's toll |
-| 10:15 to 13:00 | Boss fight |
-| 13:00 to 14:30 | Outro and the Night 2 hook |
-| 14:30 to 15:30 | Night summary, Renown, unlocks |
+| 2:15 to 2:45 | The Night's chart, Deck view |
+| 2:45 to 4:15 | Fight 1, room clear |
+| 4:15 to 6:15 | Fight 2, room clear |
+| 6:15 to 8:30 | Fight 3, room clear |
+| 8:30 to 9:00 | Boss approach: one painted panel and the wrong Bell's toll |
+| 9:00 to 11:45 | Boss fight |
+| 11:45 to 13:15 | Outro and the Night 2 hook |
+| 13:15 to 14:15 | Night summary: bags awarded, unlocks |
 
 That is about 15 minutes with no losses. A new player who loses one fight and retries, reads a few Codex entries and plays at Steady Clock lands near 20 minutes.
 
 ### 3.3 Fights and tides
 
-Each tide is one data row: its monsters at 1 player and Fathom 0, how that wave starts, and what it is there to teach. Counts scale by the party threat multiplier and Fathom. A map node's tides are waves of one fight, in table order. A wave starts when the previous wave has at most 1 of its own monsters left (on the board, queued, or bubbling) and that count is already below the wave's roster, or after `max_bells` from the Bell that wave surfaced, whichever comes first. `max_bells` of 0 is no bell cap. The check runs at the end of a Bell, after monsters act and before wellsprings bubble. The next wave is shuffled with the fight RNG and queued ahead of leftovers. Its opening share, the same 35% as Bell 0, is due on the following Bell, so this Bell is the **breather** and those wellsprings bubble. One monster bubbles per active well; a monster that does not fit waits. Leftovers stay and keep fighting. The fight ends when every wave is defeated, the heroes fall, or the battle times out. Clearing the node saves its building. The boss is one wave.
+Each tide is one data row: its monsters at 1 player and Fathom 0, how that wave starts, and what it is there to teach. Counts scale by the party threat multiplier and Fathom. A fight's tides are waves of one fight, in table order. A wave starts when the previous wave has at most 1 of its own monsters left (on the board, queued, or bubbling) and that count is already below the wave's roster, or after `max_bells` from the Bell that wave surfaced, whichever comes first. `max_bells` of 0 is no bell cap. The check runs at the end of a Bell, after monsters act and before wellsprings bubble. The next wave is shuffled with the fight RNG and queued ahead of leftovers. Its opening share, the same 35% as Bell 0, is due on the following Bell, so this Bell is the **breather** and those wellsprings bubble. One monster bubbles per active well; a monster that does not fit waits. Leftovers stay and keep fighting. The fight ends when every wave is defeated, the heroes fall, or the battle times out. Clearing the node saves its building. The boss is one wave.
 
 | Fight | Tide | Monsters at 1 player | Threat | Start | max_bells | New on the board | Lesson |
 |---|---|---|---|---|---|---|---|
@@ -441,7 +438,7 @@ A **Toll Ring** is that many concentric rings around a safe centre, placed withi
 - **Readability:** one live intent at a time (core rules section 6.1); the Toll Ring's safe centre hex is drawn with a Bone ring and no hatch, so the safe spot reads as clearly as the danger.
 - **Unease, not surprise:** the Gloam Bell makes the monsters' rhythm feel wrong, but every intent's ring still fills to the turn it lands on, the heart's swing shows each toll coming, and the pattern repeats every 32 s, so a party that watches the swing can plan around the extra turns.
 - **Enemy-on-enemy:** Clapper Swing's push 2 and lines of 3 cross the adds that surface around the basin, so a party that stands with a Toll-Taker or a Bloat between them and the bell gets Turnabouts. A Bloat pushed into the bell bursts on it.
-- **Kill:** when Old Gloam falls, every add flees at once (Canal-born and not, counted as fled, no Renown). Adds that have not surfaced are dropped, so the room clears. A fleeing Brinebloat does not burst. The bell sinks with a final, in-tune toll that the city's Bell answers, and the room-clear sequence (section 1.9) plays at its full length with a 1.0 s slow-motion step instead of 0.6 s.
+- **Kill:** when Old Gloam falls, every add flees at once (Canal-born and not, counted as fled). Adds that have not surfaced are dropped, so the room clears. A fleeing Brinebloat does not burst. The bell sinks with a final, in-tune toll that the city's Bell answers, and the room-clear sequence (section 1.9) plays at its full length with a 1.0 s slow-motion step instead of 0.6 s.
 
 **Data shape.** Bosses carry `EnemyData.phases`, an array of `BossPhaseData` with `hp_below_percent`, `intent`, `alternate_intent`, `snap_intent`, `guards`, `opening_intent`, `routines` (played in order, the first at the break), `adds` and `seal_wellsprings`. Old Gloam's `EnemyData.extra_bell` is an `ExtraBellData` with id `gloam_bell`, `period_bells` 8/3, `offset_bells` 0.5, `min_gap_seconds` 0.5 and `min_warning_bells` 0.5; it lives on the boss, not on a phase, so the period is the same in every phase. The data file does not carry it yet. `adds` is a `BossAddsData`: the enemy types, `threat_percent` of the 1-player add budget, and either a Bell schedule (`every_bells`, `first_bell`, `batch`) or `surface_bells`. The 1-player list is repeated once per player. `EncounterData` has `boss` and `add_threat_percent` (50). Old Gloam's `threat` is 0; the encounter spends the add share on adds and spawns the boss on top. The fight is `data/encounters/old_gloam.tres` on `data/arenas/sunken_steps.tres`, and `sim_runner` selects it with `--encounter old_gloam`.
 
@@ -449,21 +446,11 @@ A **Toll Ring** is that many concentric rings around a safe centre, placed withi
 
 The Sunken Steps arena is one medium map at every party size: a 12-hex canal ring, so every basin hex, wellsprings included, is next to a street step. Old Gloam's own movement stays on those canal hexes. A push or pull stops at the canal edge and deals no Bump; it does not move Old Gloam onto the street.
 
-### 3.6 Rewards between fights
+### 3.6 Between fights and the Night's bags
 
-After every won fight each hero makes **one** pick on their own screen (menus, Reward pick). New kinds of reward open up over Night 1, so the first pick is simple:
-
-| After | Offered | Kinds |
-|---|---|---|
-| Fight 1 | 1 of 3 cards, or skip | cards |
-| Fight 2 | 1 of 3 cards, or 1 of 2 dice rewards, or skip | cards, dice |
-| Fight 3 | 1 of 3 cards, or 1 of 2 dice rewards, or skip | cards, dice |
-| From Night 2 | both kinds after every fight | cards, dice |
-
-- **Cards:** as core rules section 16.3 (1 of 3 from the unlocked pool, with the New status tag).
-- **Bags:** each is a new bag generated on the Night 1 score curve ([dice section 8](../rules/dice.md#8-bag-generation-and-rarity)). A hero holds at most 4 bags ([dice 4.2](../rules/dice.md#42-how-many-bags)).
-
-The **Workshop at the Chandlery** follows fight 2 (core rules section 16.3: remove or upgrade one card). Night 1 has no second Workshop: the night ends with the boss.
+- **Between fights** there is no pick and no shop: every hero heals 30% of max HP (core rules 16.3), heroes may hand bags to each other (at most 4 each), and the Night's chart shows the next fight and its objective.
+- **Bags.** Before the Night each hero took up to 4 bags from the campaign's pool, or the starter bag ([dice 4.2](../rules/dice.md#42-how-many-bags)). Clearing the Night, first time or replay, awards one new bag per hero into the pool, generated on the Night 1 score curve at the difficulty played ([dice 8.7](../rules/dice.md#87-the-bag-pool)). The night summary reveals each bag's rarity in turn.
+- A first campaign's pool is empty, so a first Night 1 is played on starter bags.
 
 ### 3.7 Outro and the Night 2 hook
 
@@ -478,13 +465,13 @@ After the boss's room clear, four panels, about 40 s, turned by the party's vote
 
 - **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster. Its story and boss idea are in [Nights 2 to 5](nights-2-5.md); the endless mode is [the Long Night](long-night.md).
 - The hooded figure is the Half-Drowned, seen before they are playable; the Codex gains a Seen entry for them (menus, Codex: Known, Seen, Locked).
-- The night summary shows citizens brought home, the best moment of each fight, and Renown earned; winning Night 1 unlocks the Scrap Shepherd, who is playable from Night 2 ([class overview](../classes/overview.md#campaign-roster)); their road plays before Night 2 the first time a player picks them ([onboarding](onboarding.md#2-who-walks-what)).
+- The night summary shows citizens brought home, the best moment of each fight, and the bags awarded; winning Night 1 unlocks the Scrap Shepherd, who is playable from Night 2 ([class overview](../classes/overview.md#campaign-roster)); their road plays before Night 2 the first time a player picks them ([onboarding](onboarding.md#2-who-walks-what)).
 
 ### 3.8 Pillar check
 
 | Pillar | How the arc serves it | Risk | Guard |
 |---|---|---|---|
-| High dopamine | A new monster every tide, a new reward kind after each of the first two fights, a rarity reveal on every bag, a 3-phase boss with two big breaks, citizens brought home | Too much new for a first night | One new monster per tide; reward kinds open one at a time |
+| High dopamine | A new monster every tide, a rarity reveal on every bag awarded at the end, a 3-phase boss with two big breaks, citizens brought home | Too much new for a first night | One new monster per tide; no choices between fights |
 | Skill over spamming | Bloats, Toll-Takers and the boss's Toll Ring and Undertoll all pay for reading and waiting; Answers and Turnabouts pay more than raw rate | Night 1 is easy enough that spam wins | Intended for a first night; checked by telemetry (section 3.9) |
 | Readable telegraphs | Each boss phase has 2 intents at most, plus 1 Snap in the last; the safe centre of the Toll Ring is drawn; phase notches on the HP bar | Phase break surprises | Breaks happen at visible notches, and their opening intents are Slow or Standard |
 | Co-op 1 to 6 | Tides and boss scale by the standard threat and HP rules; the intro shows the party's own heroes | Boss melts at 6 players | Boss HP scales × (0.5 + 0.5p), with p the players alive at fight start. Toll Ring rings, Clapper Swing targets, adds per toll and add attention scale with p. At most 4 + 4p adds are alive, and adds other than the boss take the add HP percents in section 3.5 |

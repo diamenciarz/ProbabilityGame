@@ -50,7 +50,7 @@ Every teaching beat has a **now or wait** line: the timing choice it is built ar
 - **Edge hint.** At most one more line per beat, on the trigger the script names. It shows at the edge, without pausing, for 4 s.
 - **Codex note.** The rule behind the beat, in one sentence of at most 20 words, goes into the hero's Codex page when the beat starts. The pause menu shows the current beat's note.
 - **Scripted dice and decks.** Teaching beats use a fixed deck order and may load one roll. The final fight shuffles the road's deck and rolls fair.
-- **Road decks hold only cards the road teaches.** Placeholder cards (Jab, Lunge, Brace, Construct, Heavy Swing, Keen Eye, Brass Hound) never appear. A keepsake the road does not teach leaves its slot empty, and a deck smaller than the hand leaves slots empty.
+- **Road decks hold only cards the road teaches,** all from the class's own deck. A keepsake the road does not teach leaves its slot empty, and a deck smaller than the hand leaves slots empty.
 - **Clock.** Times are counted in Bells. Monsters arrive on the Bells the script names, at Fathom 0, at 1-player strength.
 - **Success.** When a beat's success condition is met, any monsters left sink back into the canal and the hero walks on to the next corner (about 4 s, the camera following). There is no stamp or score on screen.
 - **Failure, never a game over.** A beat fails when the hero is Downed (after Last Breath) or the beat reaches its Bell limit. The screen dims for 1 s with the line "The tide pulls back." and the hero is back at that street corner, in the beat's start state. On the second retry of the same beat, its edge hint shows from the start. Earlier beats stay done.

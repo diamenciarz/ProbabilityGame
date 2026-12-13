@@ -1,6 +1,6 @@
 # The Long Night
 
-The endless mode: the party keeps the Constant ringing against wave after wave until the night beats them. It is built from the campaign's districts, monsters, bosses and rewards ([the First Night](first-night.md), [Nights 2 to 5](nights-2-5.md)) and adds only the rules for generating waves, pacing them and scoring them. Like the campaign it is fighting only.
+The endless mode: the party keeps the Constant ringing against wave after wave until the night beats them. It is built from the campaign's districts, monsters, bosses and bag pool ([the First Night](first-night.md), [Nights 2 to 5](nights-2-5.md)) and adds only the rules for generating waves, pacing them and scoring them. Like the campaign it is fighting only.
 
 Timing and dice follow the same basis as Nights 2 to 5: a 5 s Bell, the attention cap (2 new and 3 live telegraphs per hero, 4 live from Fathom 3), and symbol dice that roll themselves ([dice](../rules/dice.md)). Rules and numbers not stated here are in [core rules](../rules/core-rules.md).
 
@@ -10,14 +10,14 @@ Timing and dice follow the same basis as Nights 2 to 5: a 5 s Bell, the attentio
 
 - **Players:** 1 to 6. **Fathom:** chosen once in the lobby, 0 to 8, fixed for the run, purely as the party's choice; the game makes no suggestion.
 - **Waves** are fights. Five waves make a **Watch**: three standard waves, an elite wave, then a **Bell wave** with a boss.
-- **Between waves:** every hero makes one reward pick (cards, dice, Patch Up or skip, as in the campaign) and the next wave's district and threat are shown.
+- **Between waves:** no pick and no Workshop; the next wave's district and threat are shown (section 5.1).
 - **Between Watches:** a **Rest** (section 5.4).
-- **Decks** start from the class starter deck and grow through the run; they do not reset, but the deck limits (core rules 16.3) still apply. A **Workshop** follows every 3rd wave (core rules 16.3).
+- **Decks** are each class's fixed deck (core rules 16.3). **Bags:** before the run each hero takes up to 4 bags from the campaign's pool, and each Bell wave cleared awards bags into it (section 5.2).
 - **The run ends** when the party loses a wave (section 6). The score is banked wave by wave.
 
 ```mermaid
 flowchart LR
-  W1[Wave] --> P1[Pick] --> W2[Wave] --> P2[Pick] --> W3[Wave] --> WS[Pick + Workshop] --> W4[Elite wave] --> P4[Pick] --> B[Bell wave: boss] --> R[Rest] --> W1
+  W1[Wave] --> W2[Wave] --> W3[Wave] --> W4[Elite wave] --> B[Bell wave: boss] --> R[Rest] --> W1
 ```
 
 | Beat | Length (practised party) |
@@ -25,8 +25,7 @@ flowchart LR
 | Standard wave | 50 to 90 s |
 | Elite wave | 70 to 100 s |
 | Bell wave | 90 to 130 s |
-| Reward pick | about 20 s (the host's Continue moves everyone on) |
-| Workshop | about 40 s |
+| Between waves | about 10 s (the host's Continue moves everyone on) |
 | Rest | about 30 s |
 | One Watch | about 9 to 10 minutes |
 
@@ -153,42 +152,42 @@ The Long Night scales by the same rules as every encounter, so there is no separ
 | Boss HP multiplier (0.5 + 0.5N) | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 | 3.5 |
 | Solo extras | HP × 1.25, Last Breath once per wave | | | | | |
 
-- **Joining and leaving.** A player may leave between waves; the next wave is generated for the new count. Nobody joins mid-run (a fresh run is a new lobby).
-- **Fathom** is fixed for the run. Omens are not used in the Long Night. Easings the profile has unlocked may be chosen in the lobby; they do not change the score.
+- **Joining and leaving.** A player may join or leave between waves; the next wave is generated for the new count. A joining hero starts at full HP with up to 4 bags from the campaign's pool, so there is nothing to catch up on.
+- **Fathom** is fixed for the run. Omens are not used in the Long Night. Easings the campaign has unlocked may be chosen in the lobby; they do not change the score.
 - **Burdens and Boons** (core rules 12.4) work as in the campaign and do not change the score.
 
 ---
 
-## 5. Pacing: rest and reward beats
+## 5. Pacing: rests and bags
 
 ### 5.1 After every wave
 
-Every hero makes one reward pick, as in the campaign: 1 of 3 cards, 1 of 2 dice rewards, Patch Up (heal 40% of max HP), or skip. The pools are the union of every unlocked night's pools.
+There is no reward pick and no Workshop: decks are fixed (core rules 16.3). The screen shows the next wave's district and threat, and heroes may hand bags to each other.
 
-### 5.2 Workshops
+### 5.2 Bags
 
-After waves 3, 8, 13 and so on (the 3rd wave of each Watch) the party visits a Workshop: remove or upgrade one card, as in core rules 16.3.
+Before the run each hero takes up to 4 bags from the campaign's pool, as before a Night. Each Bell wave cleared awards one bag per hero into the pool at the Long Night's curve centre for that wave and the Fathom played ([dice 8.7](../rules/dice.md#87-the-bag-pool)); the bags are in the pool for the next Rest and for the campaign.
 
 ### 5.3 HP between waves
 
-HP carries from wave to wave as it does from fight to fight in a campaign night: each hero heals 30% of max HP after every won wave, and Patch Up in the reward pick heals 40% more. A careless wave costs something later, and the Rest is worth reaching.
+HP carries from wave to wave as it does from fight to fight in a campaign night: each hero heals 30% of max HP after every won wave. A careless wave costs something later, and the Rest is worth reaching.
 
 ### 5.4 The Rest (after every Bell wave)
 
 After each Watch's boss, the party rests at a lamplit stop in the district:
 
 - every hero heals to full HP, and Lantern Ghosts return at full HP;
-- heroes may trade bags with each other (a hero still holds at most 4, [dice 4.2](../rules/dice.md#42-how-many-bags));
+- heroes may trade bags with each other and swap bags with the campaign's pool, including the ones just awarded (a hero still holds at most 4, [dice 4.2](../rules/dice.md#42-how-many-bags));
 - the next Watch's district is shown, with its home roster and the Deepening count.
 
-The Rest has no pick of its own: rewards come from the pick after every wave and the Workshops.
+There is no card pick: the Rest's reward is the healing and the new bags.
 
 ---
 
 ## 6. Defeat
 
 - A wave is lost when every hero is Down or a Ghost, or when its objective fails (core rules 10.1).
-- A loss ends the run. Pressing **End the night** at any reward screen also ends it and banks the score.
+- A loss ends the run. Pressing **End the night** between waves also ends it and banks the score.
 - A run can be **saved and left** between waves by the host and resumed later with the same party size.
 
 ---
@@ -197,17 +196,16 @@ The Rest has no pick of its own: rewards come from the pick after every wave and
 
 | Campaign content | Long Night use |
 |---|---|
-| Classes | The classes the host's profile has unlocked in the campaign; no class appears twice in a party |
-| Districts (nights) | Unlocked for the Long Night when the host's profile clears that night. Night 1 alone opens the mode with the Tallow Reach only. |
+| Classes | The classes the campaign has unlocked; no class appears twice in a party |
+| Districts (nights) | Unlocked for the Long Night when the campaign clears that night. Night 1 alone opens the mode with the Tallow Reach only. |
 | Fight arenas | The arena pool of each district; boss arenas only for Bell waves |
 | Monsters | The home rosters (section 2.2), with roles in their data |
 | Bosses | Bell-wave rotation (section 2.5) |
-| Card and dice reward pools | The union of every unlocked night's pools |
-| Objectives | Each arena keeps its objective (core rules 10.1); a Hold objective gives its reward-pick bonus |
+| Bags | Taken from and awarded into the campaign's pool ([dice 8.7](../rules/dice.md#87-the-bag-pool)) |
+| Objectives | Each arena keeps its objective (core rules 10.1); a Hold wave is lost if its building falls below half |
 | Hints | Off in the Long Night except the one-time hint for a monster the profile has never met |
 | Story | One painted panel at the start ("Keep the Bell ringing until dawn") and one at the end, which names the wave reached and the district where the night ended |
 
-Renown earned in the Long Night counts towards permanent unlocks at 50% of the campaign rate, so the campaign stays the faster path to new cards.
 
 ---
 
@@ -234,11 +232,11 @@ Feats reward the plays the game is built around, not speed or raw damage:
 
 ### 8.2 Expected run length
 
-Target: a practised party at Fathom 1 reaches a median of about wave 20 (four Watches, about 40 minutes); one Fathom lower plays about an hour, one higher about 25 minutes. Run length comes from the per-wave loss rate, which rises with the wave curve, the Fathom threat and HP increases, and the damage steps (Fathom and Deepening), and falls with deck and Satchel growth. The simulation measures it on whole runs; there is no current estimate.
+Target: a practised party at Fathom 1 reaches a median of about wave 20 (four Watches, about 40 minutes); one Fathom lower plays about an hour, one higher about 25 minutes. Run length comes from the per-wave loss rate, which rises with the wave curve, the Fathom threat and HP increases, and the damage steps (Fathom and Deepening), and falls with the bags the party brings and wins. The simulation measures it on whole runs; there is no current estimate.
 
 ### 8.3 HP lost per wave
 
-Using the HP model of [Nights 2 to 5](nights-2-5.md#7-night-5-scaling-estimates), a solo hero at Fathom 0 loses about 11 HP in wave 1 (a short wave) and about 12 to 14 from wave 10, as the deck keeps pace with the curve; each Deepening step then adds about 3. Waves start under the 15 to 25 HP target so a run warms up, reach it after the first or second Deepening (waves 11 to 16), and pass it after that: Deepening, not wave size, is what ends a run.
+Using the HP model of [Nights 2 to 5](nights-2-5.md#7-night-5-scaling-estimates), a solo hero at Fathom 0 loses about 11 HP in wave 1 (a short wave) and about 12 to 14 from wave 10, as the bags keep pace with the curve (this estimate assumed a growing deck as well; decks are now fixed, so it needs a rerun); each Deepening step then adds about 3. Waves start under the 15 to 25 HP target so a run warms up, reach it after the first or second Deepening (waves 11 to 16), and pass it after that: Deepening, not wave size, is what ends a run.
 
 ---
 
@@ -248,7 +246,7 @@ The Long Night needs no new effect kinds beyond those of [Nights 2 to 5](nights-
 
 | Resource | Contents |
 |---|---|
-| `LongNightData` (`data/long_night/long_night.tres`) | The wave curve g(w), Watch length (5), elite-wave index (4), Workshop index (3), Deepening start and step (11, 5), surfacing Bells (8 and 12), the mixing limits of section 2.4, the boss rotation and the Deeper increments, and the score values of section 8 |
+| `LongNightData` (`data/long_night/long_night.tres`) | The wave curve g(w), Watch length (5), elite-wave index (4), Deepening start and step (11, 5), surfacing Bells (8 and 12), the mixing limits of section 2.4, the boss rotation and the Deeper increments, and the score values of section 8 |
 | `EnemyData.keywords` | One role per monster: `fodder`, `line`, `mover`, `artillery`, `heavy`, `support`, `raider` |
 | `DistrictData` | A night's Long Night entry: its arenas, home roster and boss; built from its `NightData` |
 | `EliteAffixData` (`data/long_night/affixes/`) | The five affixes, each a guard, a `snap_intent`, `start_statuses` or the `ink_aim` flag |
@@ -262,9 +260,9 @@ New hooks: the generator itself, the `ink_aim` declare rule, and Riposte's new `
 
 | Pillar | How the Long Night serves it | Risk | Guard |
 |---|---|---|---|
-| High dopamine | A pick after every wave, a boss and a Rest every 5, a score that rises on Turnabouts and Answers | Waves blur together | Each Watch moves to a new district with its own arenas and monsters, and ends on a boss |
+| High dopamine | A new district every Watch, a boss, a Rest and new bags every 5 waves, a score that rises on Turnabouts and Answers | Waves blur together | Each Watch moves to a new district with its own arenas and monsters, and ends on a boss |
 | Readable telegraphs | Waves use only campaign monsters, at most 5 types and 2 the player barely knows; role limits cap Movers and Artillery; the attention cap holds at runtime | Generated mixes that stack threats on one hero | The 60% Line, Artillery and Heavy reroll |
 | Timing choice matters | Score has no speed term, and feats come from Answers and Turnabouts | Endless modes reward farming | Threat cleared is fixed per wave, so there is nothing to farm |
 | Deep but easy to graph | Every rule is a multiplier on the standard budget or a role count; no Long Night monster or effect is new | Hidden escalation | The next wave's district, threat and the Deepening count are shown before it starts |
 | Co-op 1 to 6 | Standard scaling, HP carried between waves, bag trades at Rests, Burdens and Boons for mixed skill | Six-player chaos at high waves | The curve caps at 1.40 standard; escalation is damage, which does not add bodies |
-| Fighting only | Every beat is a fight or a pick | none | none |
+| Fighting only | Every beat is a fight or a short Rest | none | none |

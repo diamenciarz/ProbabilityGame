@@ -86,18 +86,22 @@ func test_night1_data_is_resources() -> void:
 	assert_eq(night.approach.panels.size(), 1)
 
 
-func test_tides_advance_inside_a_node() -> void:
+func test_a_node_is_one_fight_of_waves() -> void:
 	var run := _run()
 	run.finish_intro()
 	assert_eq(run.phase, CampaignRun.Phase.MAP)
 	run.begin_from_map()
 	assert_eq(run.phase, CampaignRun.Phase.TIDE)
 	assert_eq(run.current_tide().id, &"1a")
+	var enc := run.current_encounter()
+	assert_eq(enc.max_bells, 6)
+	assert_eq(enc.next_waves.size(), 1)
+	assert_eq(enc.next_waves[0].id, &"1b")
+	assert_eq(enc.next_waves[0].max_bells, 8)
+	assert_eq(enc.next_waves[0].enemies[0].id, &"drowned_citizen")
+	assert_eq(enc.enemies[0].id, &"spawnling")
 	run.on_tide_cleared()
-	assert_eq(run.phase, CampaignRun.Phase.TIDE)
-	assert_eq(run.current_tide().id, &"1b")
-	run.on_tide_cleared()
-	assert_eq(run.phase, CampaignRun.Phase.REWARD)
+	assert_eq(run.phase, CampaignRun.Phase.REWARD, "both tides are one fight")
 	assert_eq(run.fights_cleared, 1)
 	assert_eq(run.buildings_saved, 1)
 
@@ -227,6 +231,7 @@ func test_boss_tide_uses_old_gloam_phases() -> void:
 	assert_false(enc.exact_mix)
 	assert_eq(enc.enemies.size(), 0, "phase adds replace the stand-in mix")
 	assert_eq(enc.arenas[0].id, &"sunken_steps")
+	assert_eq(enc.next_waves.size(), 0, "the boss is one wave")
 	var battle := _battle(enc, 1)
 	var gloam := battle.monsters()[0]
 	assert_eq(gloam.enemy.id, &"old_gloam")

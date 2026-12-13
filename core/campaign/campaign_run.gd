@@ -49,12 +49,23 @@ func current_node() -> MapNodeData:
 
 
 func current_tide() -> TideData:
+	var tides: Array[TideData] = node_tides()
+	if tide_index < 0 or tide_index >= tides.size():
+		return null
+	return tides[tide_index]
+
+
+## Every tide of the current node, in map order.
+func node_tides() -> Array[TideData]:
+	var out: Array[TideData] = []
 	var node := current_node()
-	if node == null or content.night.tides == null:
-		return null
-	if tide_index < 0 or tide_index >= node.tide_ids.size():
-		return null
-	return content.night.tides.tide(StringName(node.tide_ids[tide_index]))
+	if node == null or content == null or content.night == null or content.night.tides == null:
+		return out
+	for tide_id: String in node.tide_ids:
+		var tide: TideData = content.night.tides.tide(StringName(tide_id))
+		if tide != null:
+			out.append(tide)
+	return out
 
 
 func sequence_named(which: String) -> StorySequenceData:
@@ -93,14 +104,11 @@ func begin_from_map() -> Phase:
 	return phase
 
 
-## The tide's fight is won. Advances within the node, or to the reward, or the outro.
+## The node's fight is won. Every tide of the node was a wave of that fight.
 func on_tide_cleared() -> Phase:
 	if phase != Phase.TIDE:
 		return phase
 	var node := current_node()
-	if node != null and tide_index + 1 < node.tide_ids.size():
-		tide_index += 1
-		return phase
 	fights_cleared += 1
 	if node != null and node.building != "":
 		buildings_saved += 1
@@ -211,7 +219,35 @@ func current_encounter() -> EncounterData:
 	enc.exact_mix = true
 	enc.enemies = roster
 	enc.counts = counts
+	enc.max_bells = tide.max_bells if tide != null else 0
+	enc.next_waves = _later_waves()
 	return enc
+
+
+## Tides after the opening one, as waves of this same fight.
+func _later_waves() -> Array[WaveData]:
+	var out: Array[WaveData] = []
+	var tides: Array[TideData] = node_tides()
+	for i: int in range(1, tides.size()):
+		out.append(_wave_from(tides[i]))
+	return out
+
+
+func _wave_from(tide: TideData) -> WaveData:
+	var wave := WaveData.new()
+	wave.id = tide.id
+	wave.max_bells = tide.max_bells
+	var roster: Array[EnemyData] = []
+	var counts := PackedInt32Array()
+	for i: int in tide.enemy_ids.size():
+		var resolved: EnemyData = content.resolve_enemy(StringName(tide.enemy_ids[i]))
+		if resolved == null or resolved.boss:
+			continue
+		roster.append(resolved)
+		counts.append(tide.counts[i] if i < tide.counts.size() else 1)
+	wave.enemies = roster
+	wave.counts = counts
+	return wave
 
 
 ## Add share authored on `data/encounters/<id>.tres`, or 50 when that file

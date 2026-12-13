@@ -51,6 +51,11 @@ var monsters_killed: int = 0
 ## Building hexes at the start, and how many have fallen.
 var buildings_at_start: int = 0
 var buildings_fallen: int = 0
+## Which wave is active, the Bell it surfaced, and how many monsters it
+## queued. A single-wave fight leaves these at 0.
+var wave_index: int = 0
+var wave_start_bell: int = 0
+var wave_roster: int = 0
 ## Canal-born adds that sank when a boss died. Not counted as killed.
 var monsters_fled: int = 0
 ## Phase 3 of a boss: wellsprings no longer surface adds.
@@ -125,6 +130,8 @@ class Spawn:
 	var bell: int = 0
 	var enemy: EnemyData
 	var hex: Vector2i = Vector2i.ZERO
+	## Wave that queued this monster. -1 when the fight is a single wave.
+	var wave: int = -1
 
 ## A live monster intent that would hit a hero, as it was before a card resolved.
 class ThreatSnapshot:
@@ -745,6 +752,8 @@ func _ring_bell(t: int) -> void:
 			_intents._summon_act(v)
 	_intents._leviathan_surge()
 	_damage._declare_holds()
+	# A cleared wave starts its breather on this Bell, before the bubble.
+	_spawning._maybe_advance_wave()
 	# 8. Wellsprings for the next Bell start bubbling.
 	_spawning._bubble()
 
@@ -809,7 +818,7 @@ func _check_end(t: int) -> void:
 			any_hero = true
 	if not any_hero:
 		_finish("loss")
-	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty():
+	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty() and not _spawning.waves_pending():
 		_finish("win")
 	elif t >= max_ticks:
 		_finish("timeout")

@@ -235,7 +235,7 @@ The caps below are per screen, so each of six players always sees a readable fig
 
 Night 1 is the third onboarding layer, after the optional Drills and Class Trials ([onboarding](onboarding.md)). Fights here are real time and never pause to explain, so the help is edge hints of a few words, and only for ideas the profile has not already shown it knows (`lessons_done`, shared with the Drills and Trials). A player who did the Drills plays Night 1 with almost no hints.
 
-- **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix and arena make one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
+- **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix, on that node's arena, makes one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
 - **Reward the right play, rather than punish the wrong one.** Players learn timing because Answers, Volleys and Turnabouts look and feel great (section 1), not because spamming loses. Night 1 runs at Fathom 0 with no Leviathan Surge, and its fights are smaller than the standard encounter, so a player who fires every card the moment it is ready still wins most fights. Some classes can do so all night (the Kitchen Witch's Butter Glide escapes every Dread area); the lessons hold for them because they are about earning more, not surviving.
 - **Short hints that retire.** A hint is at most 8 words, sits at the edge of the screen with a pointer to what it means, and never covers a telegraph. Each hint retires for good once the player has done the thing it teaches, so a quick learner sees almost none.
 - **Skippable at every level.** Settings, Gameplay has **Hints: All, New only (default), Off**. Holding the Codex key (F1, or Select) on a hint opens its Codex entry; tapping it dismisses it. A profile that has cleared Night 1 is offered **Skip lessons** in the lobby, which plays Night 1 with the standard tide mixes and no lesson hints.
@@ -345,7 +345,9 @@ flowchart LR
 | Boss: the Sunken Steps | `sunken_steps` (medium, a round canal basin in the middle with the boss's Wellspring and steps around it; every basin hex is next to a street step) | the Chapel of the Bell | boss plus 50% adds | 3 phases | 100 to 130 s | 110 to 140 s |
 
 - The route is fixed in Night 1, so every player meets the lessons in order. Later nights branch.
-- **Threat** is the share of the standard budget (core rules section 11), so every fight scales with party size and Fathom by the same rules as the standard encounter. Arena sizes follow player count as usual.
+- **Threat** on a node is the share of the standard budget (core rules section 11) that the tide table is written against. The fight uses each tide's authored counts, scaled by the party threat multiplier and Fathom, and does not fill them up to that budget.
+- Each fight arena defends its building as 3 hexes on the north rim, behind the hero spawns. Lamp Quay and Brewer's Steps: (0, −4), (1, −4), (2, −4). Tallow Lock: (0, −5), (1, −5), (2, −5). The Sunken Steps: (0, −6), (1, −6), (2, −6).
+- The Tallow Lock gate is a wall along r = 0 from q = −5 to q = 5 except the street hex (0, 0). That hex is the 1-hex lane. South of the gate the dry basin is street: one street hex there has at least three adjacent monster spawns that are also street. Toll-Takers cannot stand on water, so the cut they cross is that street graph.
 - A lost fight can be retried at once (core rules section 10); after a loss the lobby offers Steady Clock or Gentle Fire for the retry, with their reward change shown.
 
 **Timeline of a first Night 1** (a new player, solo or in a small party):
@@ -368,16 +370,16 @@ That is about 15 minutes with no losses. A new player who loses one fight and re
 
 ### 3.3 Fights and tides
 
-Each tide is one data row: its monsters (at 1 player, Fathom 0; scaled by the threat budget like any encounter), how it starts, and what it is there to teach. A tide starts when the previous tide has at most 1 monster left or after `max_bells`, whichever comes first, with a 1-Bell **breather** in which the next tide's Wellsprings bubble (so the next wave is itself telegraphed). Tide a's monsters present at Bell 0 follow the standard 35% rule; the rest surface over the tide.
+Each tide is one data row: its monsters at 1 player and Fathom 0, how that wave starts, and what it is there to teach. Counts scale by the party threat multiplier and Fathom. A map node's tides are waves of one fight, in table order. A wave starts when the previous wave has at most 1 of its own monsters left (on the board, queued, or bubbling) and that count is already below the wave's roster, or after `max_bells` from the Bell that wave surfaced, whichever comes first. `max_bells` of 0 is no bell cap. The check runs at the end of a Bell, after monsters act and before wellsprings bubble. The next wave is shuffled with the fight RNG and queued ahead of leftovers. Its opening share, the same 35% as Bell 0, is due on the following Bell, so this Bell is the **breather** and those wellsprings bubble. One monster bubbles per active well; a monster that does not fit waits. Leftovers stay and keep fighting. The fight ends when every wave is defeated, the heroes fall, or the battle times out. Clearing the node saves its building. The boss is one wave.
 
 | Fight | Tide | Monsters at 1 player | Threat | Start | max_bells | New on the board | Lesson |
 |---|---|---|---|---|---|---|---|
-| 1 | 1a | 4 Spawnlings | 4 | Bell 0: 2 present; 1 surfaces at Bells 2 and 3 | 6 | Spawnling | Read the telegraph |
-| 1 | 1b | 2 Drowned Citizens, 3 Spawnlings | 7 | Citizens walk in from the street edge, Spawnlings surface | 8 | Drowned Citizen | Answers |
-| 2 | 2a | 3 Brinebloats, 5 Spawnlings | 8 | Bloats surface by the bridge, Spawnlings across the canal | 8 | Brinebloat | Act now or wait |
-| 2 | 2b | 1 Lamprey, 1 Choir Singer, 1 Drowned Citizen | 8 | Lamprey and Singer surface; the Citizen walks over the bridge | 8 | Lamprey, Choir Singer | Moves cost something |
-| 3 | 3a | 3 Toll-Takers, 5 Spawnlings | 11 | Toll-Takers walk in from three street edges; Spawnlings fill the basin | 8 | Toll-Taker | Everything hits everything |
-| 3 | 3b | 2 Toll-Takers, 1 Lamprey, 1 Drowned Citizen, 3 Spawnlings | 12 | Toll-Takers at the lane; the rest surface by the basin | 10 | none | Class trick |
+| 1 | 1a | 4 Spawnlings | 4 | Bell 0: 2 present. One surfaces at Bell 1 and one at Bell 7 | 6 | Spawnling | Read the telegraph |
+| 1 | 1b | 2 Drowned Citizens, 3 Spawnlings | 7 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Drowned Citizen | Answers |
+| 2 | 2a | 3 Brinebloats, 5 Spawnlings | 8 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Brinebloat | Act now or wait |
+| 2 | 2b | 1 Lamprey, 1 Choir Singer, 1 Drowned Citizen | 8 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Lamprey, Choir Singer | Moves cost something |
+| 3 | 3a | 3 Toll-Takers, 5 Spawnlings | 11 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Toll-Taker | Everything hits everything |
+| 3 | 3b | 2 Toll-Takers, 1 Lamprey, 1 Drowned Citizen, 3 Spawnlings | 12 | Opening share bubbles on the breather; the rest queue from the next Bell | 10 | none | Class trick |
 | Boss | 1 to 3 | Old Gloam plus adds (section 3.5) | boss + 50% | see 3.5 | none | Old Gloam | Dread, phases |
 
 - At 2 or more players the tides scale by the threat multiplier (core rules section 11) and keep their proportions. Night 1 adds no elites outside the boss fight, whatever the party size, so each new monster is met on its own.

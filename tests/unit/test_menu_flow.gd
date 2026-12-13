@@ -59,19 +59,93 @@ func test_play_options_reach_their_screens() -> void:
 	app.back()
 	_press("Host")
 	assert_eq(app.top().name, "host")
-	assert_string_contains((app.top().find_child("Address", true, false) as Label).text, ":")
-	_press("HostEndless")
-	assert_eq(app.top().name, "endless")
+	assert_eq(app.net.role, NetSession.Role.HOST)
+	var address: Label = app.top().find_child("Address", true, false) as Label
+	assert_string_contains(address.text, ":")
+	assert_string_contains(address.text, str(app.settings.get_int("network", "default_port")))
+	_press("OpenLobby")
+	assert_eq(app.top().name, "net_lobby")
 	app.to_title()
+	assert_eq(app.net.role, NetSession.Role.OFFLINE)
 	_press("PlayButton")
 	_press("JoinbyIP")
 	assert_eq(app.top().name, "join")
 	var join: Node = app.top()
-	(join.get(&"ip_field") as LineEdit).text = "192.168.1.20"
+	(join.get(&"ip_field") as LineEdit).text = ""
 	_press("Join")
-	assert_string_contains((join.get(&"error_label") as Label).text, "not built yet")
-	assert_eq(app.top().name, "join", "a failed join stays on the screen")
-	assert_eq(Array(app.settings.recent_addresses())[0], "192.168.1.20:%d" % app.settings.get_int("network", "default_port"))
+	assert_string_contains((join.get(&"error_label") as Label).text, "IP")
+	assert_eq(app.top().name, "join", "a blank address stays on the form")
+
+
+func test_solo_play_does_not_open_a_server() -> void:
+	_press("PlayButton")
+	_press("Standardfight")
+	assert_eq(app.top().name, "class_select")
+	assert_eq(app.net.role, NetSession.Role.OFFLINE)
+	app.to_title()
+	_press("PlayButton")
+	_press("Campaign")
+	assert_eq(app.net.role, NetSession.Role.OFFLINE)
+	app.to_title()
+	_press("PlayButton")
+	_press("Endless")
+	assert_eq(app.net.role, NetSession.Role.OFFLINE)
+
+
+func test_host_lobby_starts_a_local_fight_when_everyone_is_ready() -> void:
+	_press("PlayButton")
+	_press("Host")
+	assert_eq(app.net.role, NetSession.Role.HOST)
+	_press("OpenLobby")
+	var lobby: Node = app.top()
+	assert_eq(lobby.name, "net_lobby")
+	var pick: OptionButton = lobby.get(&"class_pick") as OptionButton
+	assert_eq(pick.item_count, 10)
+	assert_eq(pick.item_count, FightRunner.class_registry().size())
+	var start: Button = lobby.get(&"start_button") as Button
+	assert_true(start.disabled, "Start stays locked until everyone is ready")
+	(lobby.get(&"ready_toggle") as CheckButton).button_pressed = true
+	assert_false(start.disabled)
+	_press("Start")
+	assert_eq(app.top().name, "fight")
+	var fight: FightScreen = app.top() as FightScreen
+	assert_not_null(fight.session)
+	assert_not_null(fight.session.battle)
+	assert_false(app.net.running, "Start does not run the net sim")
+	assert_null(app.net.battle, "Start does not hand the battle to NetSession")
+	assert_true(app.session.quick_fight)
+	var expected: StringName = FightRunner.class_registry()[0].id
+	assert_eq(fight.session.hero().hero.class_data.id, expected)
+	app.to_title()
+	assert_eq(app.net.role, NetSession.Role.OFFLINE)
+	_press("PlayButton")
+	_press("Host")
+	assert_eq(app.net.role, NetSession.Role.HOST, "the port is free for another host")
+	app.to_title()
+
+
+func test_join_timeout_returns_to_play() -> void:
+	_press("PlayButton")
+	_press("JoinbyIP")
+	var join: Node = app.top()
+	(join.get(&"ip_field") as LineEdit).text = "127.0.0.1"
+	(join.get(&"port_field") as SpinBox).value = 40123
+	join.set(&"timeout_seconds", 0.4)
+	_press("Join")
+	assert_true(await _until(func() -> bool: return app.top().name == "play", 2.0), "failed join returns to Play")
+	var notice: Label = app.top().find_child("NetNotice", true, false) as Label
+	assert_string_contains(notice.text, "Could not join")
+	assert_eq(Array(app.settings.recent_addresses())[0], "127.0.0.1:40123")
+	assert_eq(app.net.role, NetSession.Role.OFFLINE)
+
+
+func _until(pred: Callable, seconds: float) -> bool:
+	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < deadline:
+		if bool(pred.call()):
+			return true
+		await get_tree().process_frame
+	return bool(pred.call())
 
 
 func test_campaign_reaches_lobby_through_map_and_intro() -> void:

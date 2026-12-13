@@ -1,7 +1,8 @@
 extends MenuScreen
-## Lobby (menus.md, Lobby): players, Ready, the host's difficulty settings,
-## the scaling preview, each player's Burden or Boon, chat and the pause
-## request toggle. Only the local player exists until networking is built.
+## Local campaign lobby (menus.md, Lobby): players, Ready, the host's
+## difficulty settings, the scaling preview, each player's Burden or Boon,
+## chat and the pause request toggle. Solo Campaign and Endless use this
+## screen. Host and Join by IP use the network lobby.
 
 var start_button: Button
 var ready_toggle: CheckButton
@@ -28,7 +29,7 @@ func build() -> void:
 	cols.add_child(UiKit.scroll(right))
 
 	if s.hosting and s.host_ip != "":
-		left.add_child(UiKit.dim("Hosting at %s:%d (STUB: nobody can join until networking is built)" % [s.host_ip, s.host_port]))
+		left.add_child(UiKit.dim("Hosting at %s:%d" % [s.host_ip, s.host_port]))
 	left.add_child(UiKit.header("Players"))
 	_players = UiKit.vbox(6)
 	left.add_child(_players)

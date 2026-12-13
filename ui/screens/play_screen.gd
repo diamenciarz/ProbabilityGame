@@ -3,8 +3,15 @@ extends MenuScreen
 ## host with no clients.
 
 
+var notice: Label
+
+
 func build() -> void:
 	var c: VBoxContainer = layout("Play")
+	notice = UiKit.label("")
+	notice.name = "NetNotice"
+	notice.visible = false
+	c.add_child(notice)
 	c.add_child(_option("Standard fight", "One fight against the standard encounter, then back to the menu.", func() -> void:
 		app.session.start_lobby(app.settings.get_string("network", "player_name"))
 		app.session.hosting = true
@@ -22,6 +29,14 @@ func build() -> void:
 		app.push(&"host")))
 	c.add_child(_option("Join by IP", "Join a friend's lobby with their IP address and port.", func() -> void:
 		app.push(&"join")))
+
+
+func on_shown() -> void:
+	if notice != null:
+		notice.text = app.net_notice
+		notice.visible = app.net_notice != ""
+		app.net_notice = ""
+	super.on_shown()
 
 
 func _option(text: String, hint: String, action: Callable) -> Control:

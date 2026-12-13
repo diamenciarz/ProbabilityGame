@@ -1,51 +1,52 @@
 extends MenuScreen
 ## Network lobby. The host's LobbyRoom is the roster every peer shows.
-## Each row is a name, a class and ready. Start is enabled only for the
-## host, and only when every player is ready. Start sends the setup to every
-## peer, and each peer loads a fight for its own hero.
-## Art comes from AssetLookup. Each accessor may return null, and the plain
-## rows, background and panel are used then.
+## Six plaques (art guide section 26): a seated player uses slot 1 to 6 in
+## peer-id order, and an empty seat uses the empty plaque. Start is enabled
+## only for the host, and only when every player is ready. Start sends the
+## class list and seed, then loads a local fight for the host's class.
 
 var start_button: Button
 var class_pick: OptionButton
 var ready_toggle: CheckButton
-var _players: VBoxContainer
+var _slots: VBoxContainer
+var _voice: AudioStreamPlayer
 var _classes: Array[ClassData] = []
 var _class_ids: Array[StringName] = []
 var _syncing: bool = false
 var _sent_default: bool = false
 var _left: bool = false
-var _sfx: AudioStreamPlayer
-## Sound files this screen played, for tests.
-var sounds_played: PackedStringArray = PackedStringArray()
-## True when the plaque art built the rows on the last refresh.
-var art_rows: bool = false
-
-const SLOT_SCALE: float = 0.5
+## Peer id to the ready flag last drawn, so Ready plays only when it turns on.
+var _was_ready: Dictionary[int, bool] = {}
+var _heard_ready: bool = false
 
 
 func build() -> void:
 	var c: VBoxContainer = layout("Lobby")
+	_install_background()
+	_voice = AudioStreamPlayer.new()
+	_voice.name = "LobbySfx"
+	_voice.bus = &"UI"
+	add_child(_voice)
 	if app.net.role == NetSession.Role.HOST and app.session.host_ip != "":
 		c.add_child(UiKit.dim("Share %s:%d" % [app.session.host_ip, app.session.host_port]))
 	elif app.net.role == NetSession.Role.CLIENT:
 		c.add_child(UiKit.dim("Joined %s:%d" % [app.session.host_ip, app.session.host_port]))
+	c.add_child(UiKit.dim("Start sends the class list and seed. This machine still loads its own fight."))
 	c.add_child(UiKit.header("Players"))
-	_players = UiKit.vbox(6)
-	_players.name = "Players"
-	_add_players_panel(c)
-	_add_background()
-	_sfx = AudioStreamPlayer.new()
-	_sfx.name = "Sfx"
-	add_child(_sfx)
+	_slots = UiKit.vbox(8)
+	_slots.name = "Slots"
+	var scroll: ScrollContainer = UiKit.scroll(_slots)
+	scroll.name = "SlotScroll"
+	c.add_child(scroll)
+	var form: Container = _form_panel(c)
 	_classes = FightRunner.class_registry()
 	var names: PackedStringArray = PackedStringArray()
 	for class_data: ClassData in _classes:
 		_class_ids.append(class_data.id)
 		names.append(class_data.display_name)
-	class_pick = UiKit.option_row(c, "Class", names, 0, _on_class)
+	class_pick = UiKit.option_row(form, "Class", names, 0, _on_class)
 	class_pick.name = "ClassPick"
-	ready_toggle = UiKit.check_row(c, "Ready", false, _on_ready)
+	ready_toggle = UiKit.check_row(form, "Ready", false, _on_ready)
 	ready_toggle.name = "Ready"
 	start_button = UiKit.button("Start", _start_fight)
 	start_button.name = "Start"
@@ -54,8 +55,6 @@ func build() -> void:
 		app.lobby.roster_changed.connect(_refresh)
 	if not app.lobby.kicked.is_connected(_on_kicked):
 		app.lobby.kicked.connect(_on_kicked)
-	if not app.net.setup_received.is_connected(_on_setup):
-		app.net.setup_received.connect(_on_setup)
 	_refresh()
 
 
@@ -77,34 +76,68 @@ func _exit_tree() -> void:
 			app.lobby.roster_changed.disconnect(_refresh)
 		if app.lobby.kicked.is_connected(_on_kicked):
 			app.lobby.kicked.disconnect(_on_kicked)
-	if app != null and is_instance_valid(app) and app.net != null and is_instance_valid(app.net):
-		if app.net.setup_received.is_connected(_on_setup):
-			app.net.setup_received.disconnect(_on_setup)
 	# The host screen still holds the server. A client leaving this screen drops it.
 	if app != null and is_instance_valid(app) and app.net != null and is_instance_valid(app.net) and app.net.role == NetSession.Role.CLIENT:
 		app.close_net()
 
 
+func _install_background() -> void:
+	var tex: Texture2D = AssetLookup.lobby_background()
+	if tex == null:
+		return
+	var bg := TextureRect.new()
+	bg.name = "LobbyBackground"
+	bg.texture = tex
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	move_child(bg, 0)
+	var plain: Panel = get_child(1) as Panel
+	if plain != null:
+		plain.visible = false
+
+
+## The class picker and Ready sit on the brass panel. With no texture they sit in the column.
+func _form_panel(column: VBoxContainer) -> Container:
+	var tex: Texture2D = AssetLookup.lobby_panel()
+	if tex == null:
+		return column
+	var panel := PanelContainer.new()
+	panel.name = "LobbyPanel"
+	var style := StyleBoxTexture.new()
+	style.texture = tex
+	var margin: int = AssetLookup.LOBBY_PANEL_MARGIN
+	style.texture_margin_left = margin
+	style.texture_margin_top = margin
+	style.texture_margin_right = margin
+	style.texture_margin_bottom = margin
+	style.content_margin_left = float(margin)
+	style.content_margin_top = float(margin)
+	style.content_margin_right = float(margin)
+	style.content_margin_bottom = float(margin)
+	panel.add_theme_stylebox_override(&"panel", style)
+	column.add_child(panel)
+	return panel
+
+
 func _refresh() -> void:
-	if _syncing or not is_inside_tree() or _players == null:
+	if _syncing or not is_inside_tree() or _slots == null:
 		return
 	_syncing = true
-	UiKit.clear(_players)
-	var mine: LobbyState.Player = app.lobby.local_player()
-	art_rows = false
-	var rows: Array[LobbyState.Player] = app.lobby.state.players
-	for i: int in rows.size():
-		var line: Control = _art_row(i + 1, rows[i])
-		if line == null:
-			line = UiKit.label(_row_text(rows[i]))
+	UiKit.clear(_slots)
+	var players: Array[LobbyState.Player] = app.lobby.state.players
+	for i: int in LobbyState.MAX_PLAYERS:
+		var view := LobbySlotView.new()
+		view.name = "Slot%d" % (i + 1)
+		if i < players.size():
+			var row: LobbyState.Player = players[i]
+			view.present(i + 1, row.display_name, row.class_id, _class_label(row.class_id), row.ready, row.peer_id == 1, true)
 		else:
-			art_rows = true
-		_players.add_child(line)
-	if art_rows:
-		for i: int in range(rows.size(), LobbyState.MAX_PLAYERS):
-			var empty: Control = _art_row(i + 1, null)
-			if empty != null:
-				_players.add_child(empty)
+			view.present(0, "", &"", "", false, false, false)
+		_slots.add_child(view)
+	var mine: LobbyState.Player = app.lobby.local_player()
 	var picked: int = 0
 	if mine != null:
 		for i: int in _class_ids.size():
@@ -129,112 +162,31 @@ func _refresh() -> void:
 	else:
 		start_button.tooltip_text = ""
 	_syncing = false
+	_play_new_ready(players)
 	if need_default:
 		_sent_default = true
 		app.lobby.set_local_class(_class_ids[0])
 
 
-func _row_text(row: LobbyState.Player) -> String:
-	var text: String = "%s · %s · %s" % [row.display_name, _class_label(row.class_id), "Ready" if row.ready else "Not ready"]
-	if row.peer_id == 1 and AssetLookup.host_mark() == null:
-		text += " · Host"
-	return text
-
-
-## One plaque: portrait under the frame, then name, lamp and host mark on it.
-## Null when the plaque art is missing. `row` null is an empty slot.
-func _art_row(slot: int, row: LobbyState.Player) -> Control:
-	var frame: Texture2D = AssetLookup.lobby_slot_frame(slot if row != null else 0)
-	if frame == null:
-		return null
-	var box: Control = Control.new()
-	box.custom_minimum_size = AssetLookup.LOBBY_SLOT_SIZE * SLOT_SCALE
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if row != null:
-		_add_texture(box, AssetLookup.class_portrait(row.class_id), &"portrait")
-	_add_texture(box, frame, &"")
-	var name_label: Label = Label.new()
-	name_label.name = "SlotName"
-	name_label.text = "Waiting for a player…" if row == null else _row_text(row)
-	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_label.clip_text = true
-	var name_rect: Rect2 = _scaled(&"name")
-	name_label.position = name_rect.position
-	name_label.size = name_rect.size
-	box.add_child(name_label)
-	if row != null:
-		_add_texture(box, AssetLookup.ready_lamp(row.ready), &"lamp")
-		if row.peer_id == 1:
-			_add_texture(box, AssetLookup.host_mark(), &"host")
-	return box
-
-
-func _scaled(part: StringName) -> Rect2:
-	var r: Rect2 = AssetLookup.LOBBY_SLOT_RECTS[part]
-	return Rect2(r.position * SLOT_SCALE, r.size * SLOT_SCALE)
-
-
-## Adds `tex` at a plaque rectangle (the whole plaque when `part` is empty).
-## A null texture adds nothing.
-func _add_texture(box: Control, tex: Texture2D, part: StringName) -> void:
-	if tex == null:
-		return
-	var rect: Rect2 = Rect2(Vector2.ZERO, box.custom_minimum_size) if part == &"" else _scaled(part)
-	var view: TextureRect = TextureRect.new()
-	view.texture = tex
-	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	view.position = rect.position
-	view.size = rect.size
-	box.add_child(view)
-
-
-## The players list sits in the brass panel when its art exists.
-func _add_players_panel(c: VBoxContainer) -> void:
-	var tex: Texture2D = AssetLookup.lobby_panel()
-	if tex == null:
-		c.add_child(_players)
-		return
-	# The panel is 2x art: halve it so its 64 px margins draw at 32 px.
-	var img: Image = tex.get_image()
-	img.resize(img.get_width() / 2, img.get_height() / 2, Image.INTERPOLATE_LANCZOS)
-	var style: StyleBoxTexture = StyleBoxTexture.new()
-	style.texture = ImageTexture.create_from_image(img)
-	var margin: float = AssetLookup.LOBBY_PANEL_MARGIN * SLOT_SCALE
-	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		style.set_texture_margin(side, margin)
-		style.set_content_margin(side, margin)
-	var panel: PanelContainer = PanelContainer.new()
-	panel.name = "PlayersPanel"
-	panel.add_theme_stylebox_override("panel", style)
-	panel.add_child(_players)
-	c.add_child(panel)
-
-
-func _add_background() -> void:
-	var tex: Texture2D = AssetLookup.lobby_background()
-	if tex == null:
-		return
-	var view: TextureRect = TextureRect.new()
-	view.name = "LobbyBackground"
-	view.texture = tex
-	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(view)
-	# Above the plain panel layout() adds first, below the columns.
-	move_child(view, 1)
+func _play_new_ready(players: Array[LobbyState.Player]) -> void:
+	for row: LobbyState.Player in players:
+		var was: bool = false
+		if _was_ready.has(row.peer_id):
+			was = _was_ready[row.peer_id]
+		if _heard_ready and row.ready and not was:
+			_play(AssetLookup.LOBBY_READY)
+		_was_ready[row.peer_id] = row.ready
+	_heard_ready = true
 
 
 func _play(file: String) -> void:
-	sounds_played.append(file)
-	var stream: AudioStream = AssetLookup.sfx(file)
-	if stream == null or _sfx == null:
+	if _voice == null:
 		return
-	_sfx.stream = stream
-	_sfx.play()
+	var stream: AudioStream = AssetLookup.sfx(file)
+	if stream == null:
+		return
+	_voice.stream = stream
+	_voice.play()
 
 
 func _class_label(class_id: StringName) -> String:
@@ -255,8 +207,6 @@ func _on_class(index: int) -> void:
 func _on_ready(on: bool) -> void:
 	if _syncing:
 		return
-	if on:
-		_play(AssetLookup.LOBBY_READY)
 	app.lobby.set_local_ready(on)
 
 
@@ -269,36 +219,19 @@ func _on_kicked(reason: String) -> void:
 	app.return_to(&"play")
 
 
-## Host: sends the setup (class ids in roster order, and the seed) to every
-## peer, then loads this machine's fight. Peer i in the roster owns hero i.
+## Sends the setup, then loads a fight on this machine from the host's class.
 func _start_fight() -> void:
 	if app.net.role != NetSession.Role.HOST or not app.lobby.state.can_start():
 		return
-	var peer_ids: Array[int] = []
-	var class_ids: Array[StringName] = []
-	for row: LobbyState.Player in app.lobby.state.players:
-		peer_ids.append(row.peer_id)
-		class_ids.append(row.class_id)
 	var rng_seed: int = randi()
-	app.net.send_setup(peer_ids, class_ids, rng_seed)
-	_play(AssetLookup.LOBBY_START)
-	_open_fight(maxi(app.net.my_player_id, 0), class_ids, rng_seed)
-
-
-## Client: the host's setup arrived. Load the fight for the hero this peer owns.
-func _on_setup(player_id: int, rng_seed: int) -> void:
-	if _left:
+	if not app.lobby.begin_fight(rng_seed):
 		return
-	var class_ids: Array[StringName] = []
-	for row: LobbyState.Player in app.lobby.state.players:
-		class_ids.append(row.class_id)
 	_play(AssetLookup.LOBBY_START)
-	_open_fight(player_id, class_ids, rng_seed)
-
-
-## The fight screen still runs this machine's hero in a local FightSession.
-func _open_fight(player_id: int, class_ids: Array[StringName], rng_seed: int) -> void:
-	var class_data: ClassData = _class_data(class_ids[player_id] if player_id < class_ids.size() else &"")
+	var class_id: StringName = &""
+	var mine: LobbyState.Player = app.lobby.local_player()
+	if mine != null:
+		class_id = mine.class_id
+	var class_data: ClassData = _class_data(class_id)
 	app.session.quick_fight = true
 	app.session.chosen_class = class_data
 	app.session.fight_seed = rng_seed

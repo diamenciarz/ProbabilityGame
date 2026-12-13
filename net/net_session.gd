@@ -5,7 +5,9 @@ extends Node
 ## Clients send BattleCommands. The host submits them on its sim tick, in
 ## sender order, and broadcasts those commands plus a periodic state hash.
 ## Each peer runs a Battle from the same setup. Clients step only when the
-## host's broadcast arrives. The node path must match on every peer.
+## host's broadcast arrives. Once heroes are bound, a command for a hero the
+## sender does not own is dropped and not broadcast. Pause and resume are
+## not hero commands. The node path must match on every peer.
 
 signal peer_joined(id: int)
 signal peer_left(id: int)
@@ -13,9 +15,6 @@ signal connected
 signal connect_failed
 signal host_lost
 signal desynced(tick_stamp: int, local_hash: String, host_hash: String)
-## A client got the host's fight setup and built its Battle. `player_id` is
-## the hero this peer owns.
-signal setup_received(player_id: int, rng_seed: int)
 
 ## Host plus clients.
 const MAX_PEERS: int = 6
@@ -50,13 +49,12 @@ var hash_ok_count: int = 0
 var ticks_stepped: int = 0
 var dropped_wires: int = 0
 var clients_connected: int = 0
-## Commands the host refused because the sender does not own the hero.
-var rejected_commands: int = 0
-## Hero (player id) each peer owns. Empty until a setup is sent or received,
-## and then the host does not check ownership (solo, and tests that skip it).
-var owners: Dictionary[int, int] = {}
-## The hero this peer owns, or -1 before a setup.
-var my_player_id: int = -1
+## Peer id to the hero unit id that peer may command. Empty until a setup is bound.
+var hero_by_peer: Dictionary[int, int] = {}
+## True after bind_heroes. An empty map still rejects hero commands.
+var heroes_bound: bool = false
+## Hero commands dropped because the sender does not own that hero.
+var rejected_foreign: int = 0
 
 var _peer_ids: Array[int] = []
 var _seqs: Array[int] = []
@@ -70,28 +68,6 @@ var _peer: ENetMultiplayerPeer
 
 func set_battle(next: Battle) -> void:
 	battle = next
-
-
-## Host: builds the Battle from the roster and sends the setup to every
-## client. Peer i in `peer_ids` owns hero i. The host's peer id is 1.
-func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: int) -> void:
-	if role != Role.HOST or peer_ids.size() != class_ids.size():
-		return
-	var next: Battle = NetFightSetup.build(class_ids, rng_seed)
-	if next == null:
-		return
-	_bind_owners(peer_ids)
-	my_player_id = owners.get(1, -1)
-	battle = next
-	if not is_inside_tree() or multiplayer.get_peers().is_empty():
-		return
-	var ids: Array = []
-	for id: int in peer_ids:
-		ids.append(id)
-	var classes: Array = []
-	for class_id: StringName in class_ids:
-		classes.append(String(class_id))
-	apply_setup.rpc(ids, classes, rng_seed)
 
 
 ## Starts the host's real-time sim loop. Tests call pump_tick() instead.
@@ -143,8 +119,7 @@ func leave() -> void:
 	running = false
 	role = Role.OFFLINE
 	joined = false
-	owners.clear()
-	my_player_id = -1
+	clear_hero_bindings()
 	var peer: ENetMultiplayerPeer = _peer
 	_peer = null
 	if is_inside_tree() and multiplayer.multiplayer_peer != null:
@@ -157,10 +132,35 @@ func _exit_tree() -> void:
 	leave()
 
 
+## Records which hero each peer may command. Call this when the setup arrives.
+func bind_heroes(mapping: Dictionary[int, int]) -> void:
+	var next: Dictionary[int, int] = {}
+	for peer_id: int in mapping:
+		next[peer_id] = mapping[peer_id]
+	hero_by_peer = next
+	heroes_bound = true
+
+
+func clear_hero_bindings() -> void:
+	hero_by_peer.clear()
+	heroes_bound = false
+	rejected_foreign = 0
+
+
+## Hero unit id for that peer, or -1 when it has none.
+func hero_for_peer(peer_id: int) -> int:
+	if not hero_by_peer.has(peer_id):
+		return -1
+	return hero_by_peer[peer_id]
+
+
 ## Host queues locally. A client sends the command to the host.
+## A hero command is dropped when this peer does not own that hero.
 func submit(cmd: BattleCommand) -> void:
 	var packed: Dictionary = BattleCommandWire.pack(cmd)
 	if role == Role.HOST:
+		if not _sender_owns(1, packed):
+			return
 		_enqueue(1, packed, -1)
 		return
 	if role != Role.CLIENT:
@@ -239,31 +239,9 @@ func submit_command(seq: int, packed: Dictionary) -> void:
 	var sender: int = multiplayer.get_remote_sender_id()
 	if sender <= 0:
 		return
+	if not _sender_owns(sender, packed):
+		return
 	_enqueue(sender, packed, seq)
-
-
-@rpc("any_peer", "call_remote", "reliable")
-func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int) -> void:
-	if multiplayer.get_remote_sender_id() != 1 or role != Role.CLIENT:
-		return
-	if peer_ids.size() != class_ids.size():
-		return
-	var ids: Array[int] = []
-	for id: Variant in peer_ids:
-		ids.append(int(id))
-	var classes: Array[StringName] = []
-	for class_id: Variant in class_ids:
-		classes.append(StringName(str(class_id)))
-	var mine: int = ids.find(multiplayer.get_unique_id())
-	if mine < 0:
-		return
-	var next: Battle = NetFightSetup.build(classes, rng_seed)
-	if next == null:
-		return
-	_bind_owners(ids)
-	my_player_id = mine
-	battle = next
-	setup_received.emit(mine, rng_seed)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -293,37 +271,23 @@ func apply_tick(stamp: int, wires: Array, state_hash: String) -> void:
 		desynced.emit(stamp, local_hash, state_hash)
 
 
-func _bind_owners(peer_ids: Array[int]) -> void:
-	owners.clear()
-	for i: int in peer_ids.size():
-		owners[peer_ids[i]] = i
-
-
-## True when `peer_id` may send `packed`: it owns the hero the command acts
-## for, or it is the player the pause or resume names. Always true while no
-## setup has bound the peers. A wire the host cannot read passes here and is
-## dropped when the tick runs.
-func _owns(peer_id: int, packed: Dictionary) -> bool:
-	if owners.is_empty():
+## Pause and resume are not hero commands. Until a setup is bound, every
+## hero command is still accepted, so a fight with no lobby keeps working.
+func _sender_owns(sender: int, packed: Dictionary) -> bool:
+	if not heroes_bound:
 		return true
-	if not owners.has(peer_id):
-		return false
 	var cmd: BattleCommand = BattleCommandWire.unpack(packed)
 	if cmd == null:
 		return true
-	var player: int = owners[peer_id]
 	if cmd.type == BattleCommand.Type.PAUSE or cmd.type == BattleCommand.Type.RESUME:
-		return cmd.player_id == player
-	if battle == null:
-		return false
-	var hero: Unit = battle.unit(cmd.actor_id)
-	return hero != null and hero.hero != null and hero.hero.player_id == player
+		return true
+	if hero_by_peer.has(sender) and hero_by_peer[sender] == cmd.actor_id:
+		return true
+	rejected_foreign += 1
+	return false
 
 
 func _enqueue(peer_id: int, packed: Dictionary, seq: int) -> void:
-	if not _owns(peer_id, packed):
-		rejected_commands += 1
-		return
 	var n: int = seq
 	if n < 0:
 		_send_seq += 1

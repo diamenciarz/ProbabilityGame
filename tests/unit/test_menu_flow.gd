@@ -112,8 +112,7 @@ func test_host_lobby_starts_a_local_fight_when_everyone_is_ready() -> void:
 	assert_not_null(fight.session)
 	assert_not_null(fight.session.battle)
 	assert_false(app.net.running, "Start does not run the net sim")
-	assert_not_null(app.net.battle, "Start gives NetSession the battle built from the setup")
-	assert_eq(app.net.my_player_id, 0)
+	assert_null(app.net.battle, "Start does not hand the battle to NetSession")
 	assert_true(app.session.quick_fight)
 	var expected: StringName = FightRunner.class_registry()[0].id
 	assert_eq(fight.session.hero().hero.class_data.id, expected)

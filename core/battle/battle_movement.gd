@@ -122,7 +122,23 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 	if battle._intents._blocks_own_move(u):
 		p.error = "cannot move"
 		return p
-	p.fills = battle._cards._fill_socket_list(u, md.sockets, cmd.face_uids, paid_by, false)
+	# Cost first, so a face that pays is not taken by a socket: the tapped
+	# face, a chosen face, the oldest fitting face, or the fallback.
+	p.cost = paid_by
+	if p.cost == null and cmd.face_uid >= 0:
+		p.cost = h.find_face(cmd.face_uid)
+		if p.cost == null or not battle._movement._pays_move(p.cost, md, true):
+			p.error = "face cannot pay"
+			return p
+	if p.cost == null and battle._movement._has_face_cost(md):
+		for f: Face in h.tray:
+			if battle._movement._pays_move(f, md, false):
+				p.cost = f
+				break
+		if p.cost == null and md.fallback_drawbacks.is_empty():
+			p.error = "no face to pay"
+			return p
+	p.fills = battle._cards._fill_socket_list(u, md.sockets, cmd.face_uids, p.cost, false)
 	# Step: the Motion face that makes the Move also fills its first empty [M] socket.
 	if paid_by != null and paid_by.has(Face.MOTION):
 		for i: int in md.sockets.size():
@@ -153,20 +169,6 @@ func _plan_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> Battle.MovePlan:
 		if md.verb == MoveData.Verb.GLIDE and battle._movement._move_line(u, md, Board.line_direction(u.hex, cmd.target_hex), bonus).has(cmd.target_hex):
 			p.error = "blocked"
 		return p
-	# Cost: the tapped face, a chosen face, the oldest fitting face, or the fallback.
-	p.cost = paid_by
-	if p.cost == null and cmd.face_uid >= 0:
-		p.cost = h.find_face(cmd.face_uid)
-		if p.cost == null or p.fills.has(p.cost) or not battle._movement._pays_move(p.cost, md, true):
-			p.error = "face cannot pay"
-			return p
-	if p.cost == null and battle._movement._has_face_cost(md):
-		for f: Face in h.tray:
-			if not p.fills.has(f) and battle._movement._pays_move(f, md, false):
-				p.cost = f
-				break
-		if p.cost == null and md.fallback_drawbacks.is_empty():
-			p.error = "no face to pay"
 	return p
 
 func _has_face_cost(md: MoveData) -> bool:

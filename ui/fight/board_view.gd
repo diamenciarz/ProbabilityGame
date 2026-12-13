@@ -2,12 +2,8 @@ class_name BoardView
 extends Node2D
 ## The hex board of one fight: tiles from the arena, butter and terrain,
 ## highlights, enemy telegraphs, units, damage numbers and VFX, and the
-## camera that fits the arena. It reads the Battle and never changes it.
+## camera (zoom, edge pan, arena clamp). It reads the Battle and never changes it.
 
-## Screen space kept clear of the HUD when fitting the camera.
-const HUD_MARGIN_TOP: float = 120.0
-const HUD_MARGIN_BOTTOM: float = 260.0
-const HUD_MARGIN_SIDE: float = 40.0
 const IMPACT_SECONDS: float = 0.3
 ## Dread art (docs/art/asset-manifest.md), under res://assets/ui/telegraphs/.
 const DREAD_OUTLINE: String = "dread/dread_hex_outline"
@@ -27,6 +23,10 @@ const PATH_GAP: float = 8.0
 var battle: Battle
 var hero_id: int = -1
 var camera: Camera2D
+## Zoom and pan state. `user_zoom` is what the player framed; a punch
+## multiplies it and then puts it back.
+var camera_rig: BoardCamera = BoardCamera.new()
+var user_zoom: Vector2 = Vector2.ONE
 ## Pointer hex (null-free: `has_hover` says if there is one).
 var hover: Vector2i = Vector2i.ZERO
 var has_hover: bool = false
@@ -110,19 +110,45 @@ func unit_count() -> int:
 
 # --- Camera -------------------------------------------------------------------
 
-## Zooms and centres the camera so the whole arena fits between the HUD
-## bands of a `view_size` screen.
+## Frames the arena in the free band, a little zoomed out from the fit
+## (`BoardCamera.START_ZOOM_SCALE`). A later call, such as a resize, refits.
 func fit_camera(view_size: Vector2) -> void:
 	if battle == null or view_size.x <= 0.0 or view_size.y <= 0.0:
 		return
-	var r: Rect2 = arena_rect()
-	var free: Vector2 = view_size - Vector2(HUD_MARGIN_SIDE * 2.0, HUD_MARGIN_TOP + HUD_MARGIN_BOTTOM)
-	free = free.max(Vector2(64, 64))
-	var z: float = minf(free.x / r.size.x, free.y / r.size.y)
-	camera.zoom = Vector2(z, z)
-	# Shift so the arena sits in the free band, not the screen centre.
-	var shift: Vector2 = Vector2(0.0, (HUD_MARGIN_BOTTOM - HUD_MARGIN_TOP) / 2.0) / z
-	camera.position = r.get_center() + shift
+	camera_rig.fit(arena_rect(), view_size)
+	if camera_rig.fitted:
+		_apply_rig()
+
+
+## Wheel zoom toward `screen_pos`, clamped to the rig's min and max.
+func zoom_at(screen_pos: Vector2, view_size: Vector2, notches: float) -> void:
+	if battle == null or view_size.x <= 0.0:
+		return
+	if not camera_rig.fitted:
+		fit_camera(view_size)
+	camera_rig.zoom_at(screen_pos, view_size, notches, arena_rect())
+	_apply_rig()
+
+
+## Edge pan. Does not write zoom, so a punch or the room-clear tween keeps it.
+func edge_pan(cursor: Vector2, view_size: Vector2, delta: float, focused: bool, over_hud: bool) -> void:
+	if battle == null or not camera_rig.fitted:
+		return
+	if camera_rig.pan_edge(cursor, view_size, delta, focused, over_hud, arena_rect()):
+		if camera != null:
+			camera.position = camera_rig.position
+
+
+func set_edge_pan_enabled(on: bool) -> void:
+	camera_rig.edge_pan_enabled = on
+
+
+func _apply_rig() -> void:
+	user_zoom = Vector2(camera_rig.zoom, camera_rig.zoom)
+	if camera == null:
+		return
+	camera.zoom = user_zoom
+	camera.position = camera_rig.position
 
 
 ## Pixel bounds of every arena hex.

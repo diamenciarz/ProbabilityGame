@@ -58,6 +58,9 @@ var _watch_tick: int = -1
 var _watch_events: int = -1
 var _watch_ms: int = 0
 var _fitted_size: Vector2 = Vector2.ZERO
+## False until the pointer moves inside the window, so a fight does not
+## edge-pan from a stale (0, 0) mouse position.
+var _pointer_inside: bool = false
 
 
 func build() -> void:
@@ -103,6 +106,7 @@ func build() -> void:
 	hud.build(session.battle, session.hero(), app.codex)
 	hud.slot_pressed.connect(press_slot)
 	hud.roll_pressed.connect(press_roll)
+	hud.presentation_sfx.connect(play_sfx)
 	hud.move_pressed.connect(func() -> void: press_move())
 	hud.face_pressed.connect(press_face)
 	for i: int in SFX_VOICES:
@@ -144,6 +148,7 @@ func _process(delta: float) -> void:
 	if session == null:
 		return
 	_fit()
+	_drive_camera(delta)
 	var b: Battle = session.battle
 	if autoplay != null:
 		for i: int in autoplay_ticks_per_frame:
@@ -187,15 +192,25 @@ func run_ticks(ticks: int) -> void:
 
 # --- Input --------------------------------------------------------------------
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_pointer_inside = true
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not _accepts_input():
 		return
 	var mm: InputEventMouseMotion = event as InputEventMouseMotion
 	if mm != null:
+		_pointer_inside = true
 		board.set_hover(board.hex_at_screen(mm.position), true)
 		return
 	var mb: InputEventMouseButton = event as InputEventMouseButton
 	if mb != null and mb.pressed:
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_wheel(mb)
+			return
+		_pointer_inside = true
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			click_hex(board.hex_at_screen(mb.position))
 			accept_event()
@@ -204,19 +219,52 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+func _zoom_wheel(mb: InputEventMouseButton) -> void:
+	if BoardCamera.blocks_pointer(hud, mb.position):
+		return
+	var notches: float = absf(mb.factor)
+	if is_zero_approx(notches):
+		notches = 1.0
+	if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		notches = -notches
+	board.zoom_at(mb.position, size, notches)
+	accept_event()
+
+
+func _drive_camera(delta: float) -> void:
+	if board == null:
+		return
+	var enabled: bool = true
+	if app != null and app.settings != null:
+		enabled = app.settings.get_bool("controls", "edge_pan")
+	board.set_edge_pan_enabled(enabled)
+	if autoplay != null or not _accepts_input() or not _pointer_inside or not _window_focused():
+		return
+	var cursor: Vector2 = get_local_mouse_position()
+	board.edge_pan(cursor, size, delta, true, BoardCamera.blocks_pointer(hud, cursor))
+
+
+func _window_focused() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	return DisplayServer.window_is_focused()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _accepts_input() or not event.is_pressed() or event.is_echo():
 		return
+	var groups: Array[StringName] = session.hero().hero.dice_group_ids()
+	for i: int in mini(groups.size(), UiInput.DICE_HOTKEY_COUNT):
+		if event.is_action_pressed(UiInput.dice_action(i)):
+			press_roll(groups[i])
+			get_viewport().set_input_as_handled()
+			return
 	for i: int in hud.slots.size():
-		if event.is_action_pressed(StringName("hand_slot_%d" % (i + 1))):
+		if event.is_action_pressed(UiInput.hand_action(i)):
 			press_slot(i)
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed(&"roll_class_dice"):
-		press_roll(&"class_dice")
-	elif event.is_action_pressed(&"roll_satchel"):
-		press_roll(&"satchel")
-	elif event.is_action_pressed(&"step"):
+	if event.is_action_pressed(&"step"):
 		press_move()
 	else:
 		return
@@ -308,7 +356,7 @@ func _set_mode(m: Mode) -> void:
 	match m:
 		Mode.IDLE:
 			board.clear_highlights()
-			hud.say("Play a card (1-%d), roll dice (Q, E) or Move (Shift)." % hud.slots.size())
+			hud.say("Play a card (%s), roll dice (%s) or Move (Shift)." % [hud.card_key_list(), hud.dice_key_list()])
 		Mode.CARD:
 			var card: CardData = session.hero().hero.hand.slots[selected_slot]
 			var t: CardTargeting = session.battle.card_targeting(session.hero(), selected_slot)
@@ -395,7 +443,7 @@ func _explain(reason: String, card: CardData = null) -> void:
 			kind = "a " + _socket_name(card.sockets[i])
 		elif card == null and u.hero.class_data.move != null and i < u.hero.class_data.move.sockets.size():
 			kind = "a " + _socket_name(u.hero.class_data.move.sockets[i])
-		text = "Needs %s face in the Tray. Roll your dice (Q, E)." % kind
+		text = "Needs %s face in the Tray. Roll your dice (%s)." % [kind, hud.dice_key_list()]
 	else:
 		match reason:
 			"empty slot":
@@ -526,9 +574,12 @@ func _on_event(e: BattleEvent) -> void:
 			board.volley_badge(e.target, e.detail.to_int(), e.amount)
 			play_sfx("volley_x3" if e.detail.to_int() >= 3 else "volley_x2")
 		T.DICE_ROLLED:
-			play_sfx("dice_roll")
-		T.FACE_ADDED:
 			if e.actor == hero:
+				hud.start_roll(e.key, e.detail.split(","))
+			else:
+				play_sfx("dice_tumble")
+		T.FACE_ADDED:
+			if e.actor != hero:
 				play_sfx("dice_land")
 		T.MOVED:
 			board.vfx("step_dust", FightPalette.hex_center(e.hex))

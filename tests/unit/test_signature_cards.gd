@@ -62,7 +62,7 @@ func test_whistle_moves_every_lamb_and_bumps() -> void:
 	assert_eq(wall.hp, 27, "Bump 1 and Whistle's 2 for the lamb Bump")
 	assert_eq(u.hero.card_stat(&"whistle")[1], 3, "both credited to Whistle")
 	var hp: int = u.hp
-	b.give_face(u, Face.Kind.MOTION)
+	BF.face(b, u, "motion_1")
 	_play(b, &"whistle", -1, Vector2i.ZERO, 3)
 	assert_eq(lambs[1].hex, Vector2i(-2, 1), "[M]: 3 hexes west")
 	assert_eq(lambs[0].hex, Vector2i(1, 0), "stopped by the Shepherd")
@@ -93,9 +93,9 @@ func test_flocking_lambs_nibble_harder_and_ignore_bumps() -> void:
 	var b: Battle = _battle([_card("wind_a_lamb"), _card("flocking")])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"rust")
+	BF.face(b, u, "force_1")
 	_play(b, &"flocking")
-	assert_true(u.has_status(&"flocking_rust"), "[E:Rust] picks the Corroded 2 version")
+	assert_true(u.has_status(&"flocking_rust"), "a face in the Rust socket picks the Corroded 2 version")
 	assert_false(u.hero.hand.clocks[0].is_ready(), "Jam 1 locks the next slot (wrapping to the first)")
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
 	_play(b, &"wind_a_lamb", -1, Vector2i(0, 1))
@@ -117,7 +117,7 @@ func test_flocking_lambs_nibble_harder_and_ignore_bumps() -> void:
 func test_killed_lamb_drops_one_motion_face() -> void:
 	var data: SummonData = load("res://data/summons/tin_lamb.tres") as SummonData
 	assert_eq(data.on_death_faces, 1)
-	assert_eq(data.on_death_face, Face.Kind.MOTION)
+	assert_eq(data.on_death_symbol, Face.MOTION)
 	assert_eq(data.cap, 5)
 	var b: Battle = _battle([_card("wind_a_lamb")])
 	var u: Unit = b.heroes()[0]
@@ -129,14 +129,14 @@ func test_killed_lamb_drops_one_motion_face() -> void:
 	assert_false(lamb.alive)
 	assert_eq(u.hero.tray.size(), 1, "the owner gains the face, whoever struck the lamb")
 	var f: Face = u.hero.tray[0]
-	assert_eq(f.kind, Face.Kind.MOTION)
+	assert_eq(f.label(), "motion_1")
 	assert_null(f.die, "a dropped Motion face has no die")
 	assert_eq(f.expires_tick, b.tick + b.face_life_ticks, "it lasts as long as any Tray face")
-	assert_eq(BF.last_of(b, BattleEvent.Type.FACE_ADDED).key, &"motion")
+	assert_eq(BF.last_of(b, BattleEvent.Type.FACE_ADDED).key, &"motion_1")
 	var lamb2: Unit = b.spawn_summon(u, data, Vector2i(0, 1))
 	b._deal_damage(m, lamb2, lamb2.hp, m.id, false, &"bite")
 	assert_eq(u.hero.tray.size(), 2)
-	assert_eq(u.hero.tray[1].kind, Face.Kind.MOTION)
+	assert_eq(u.hero.tray[1].label(), "motion_1")
 
 
 func test_full_tray_discards_the_oldest_face_for_a_lamb() -> void:
@@ -144,13 +144,13 @@ func test_full_tray_discards_the_oldest_face_for_a_lamb() -> void:
 	var u: Unit = b.heroes()[0]
 	_play(b, &"wind_a_lamb", -1, Vector2i(1, 0))
 	var lamb: Unit = b.board.unit_at(Vector2i(1, 0))
-	var oldest: Face = b.give_face(u, Face.Kind.WARD)
+	var oldest: Face = BF.face(b, u, "ward_1")
 	while u.hero.tray.size() < u.hero.tray_size:
-		b.give_face(u, Face.Kind.PIPS, 1)
+		BF.face(b, u, "force_1")
 	b._deal_damage(u, lamb, lamb.hp, u.id, false, &"test")
 	assert_null(u.hero.find_face(oldest.uid), "a full Tray discards the oldest face")
 	assert_eq(u.hero.tray.size(), u.hero.tray_size)
-	assert_eq(u.hero.tray[u.hero.tray.size() - 1].kind, Face.Kind.MOTION)
+	assert_eq(u.hero.tray[u.hero.tray.size() - 1].label(), "motion_1")
 
 
 func test_lamb_timeout_and_other_summons_drop_no_face() -> void:
@@ -189,7 +189,7 @@ func test_spanning_summon_drops_its_death_face_once() -> void:
 	var loaded: SummonData = load("res://data/summons/cheese_wheel.tres") as SummonData
 	var data: SummonData = loaded.duplicate() as SummonData
 	data.on_death_faces = 1
-	data.on_death_face = Face.Kind.WARD
+	data.on_death_symbol = Face.WARD
 	assert_eq(loaded.on_death_faces, 0, "the shipped wheel is unchanged")
 	var a: Unit = b.spawn_summon(u, data, Vector2i(1, 0))
 	var c: Unit = b.spawn_summon(u, data, Vector2i(2, 0))
@@ -199,7 +199,7 @@ func test_spanning_summon_drops_its_death_face_once() -> void:
 	assert_false(a.alive)
 	assert_false(c.alive)
 	assert_eq(u.hero.tray.size(), 1, "a 2-hex object grants the face once")
-	assert_eq(u.hero.tray[0].kind, Face.Kind.WARD, "the face kind comes from the summon")
+	assert_eq(u.hero.tray[0].label(), "ward_1", "the symbol comes from the summon")
 
 
 # --- Bellringer --------------------------------------------------------------
@@ -258,29 +258,26 @@ func test_amend_the_clause_enrages_the_blotted_monster() -> void:
 
 # --- Underwriter -------------------------------------------------------------
 
-func test_adjust_the_odds_flip_reroll_or_gift() -> void:
+func test_adjust_the_odds_flip_set_or_gift() -> void:
 	var adjust: CardData = _card("adjust_the_odds")
-	assert_eq(adjust.options, PackedStringArray(["flip", "reroll", "gift"]))
+	assert_eq(adjust.options, PackedStringArray(["flip", "set", "gift"]))
 	var b: Battle = BF.make([BF.hero_class([adjust]), BF.hero_class()], 1, BF.arena(6))
 	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
 	BF.advance_to(b, 1)
 	var u: Unit = b.heroes()[0]
 	var ally: Unit = b.heroes()[1]
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	var crack: Face = b.give_face(u, Face.Kind.CRACK)
+	var ward: Face = BF.face(b, u, "ward_1")
 	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 0)
-	assert_eq(crack.kind, Face.Kind.STAR, "Flip: a Crack becomes a Star")
-	assert_eq(m.hp, 27, "and collects the debt")
+	assert_eq(ward.label(), "spring_1", "Flip: Ward becomes Spring")
 	u.hero.tray.clear()
-	var gift: Face = b.give_face(u, Face.Kind.PIPS, 2)
+	var gift: Face = BF.face(b, u, "force_1")
 	_play(b, &"adjust_the_odds", ally.id, Vector2i.ZERO, 0, 2)
 	assert_not_null(ally.hero.find_face(gift.uid), "Gift: the face moves to the ally")
 	u.hero.tray.clear()
-	var die: DiceData = BF.die(["6"])
-	var low: Face = b.give_face(u, Face.Kind.PIPS, 1)
-	low.die = die
+	var low: Face = BF.face(b, u, "force_1")
+	low.die = BF.die(["force_1", "blank", "force_3", "motion_1"])
 	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 1)
-	assert_eq(low.pips, 6, "Reroll: rolled again on its die")
+	assert_eq(low.label(), "force_3", "Set: the best other face of its die, never a Blank")
 	_play(b, &"adjust_the_odds", u.id, Vector2i.ZERO, 0, 3)
 	assert_eq(_rejected(b), "no such option")
 
@@ -294,20 +291,21 @@ func test_double_or_nothing_heads_and_tails() -> void:
 		BF.advance_to(b, 1)
 		var u: Unit = b.heroes()[0]
 		var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-		var three: Face = b.give_face(u, Face.Kind.PIPS, 3)
-		var one: Face = b.give_face(u, Face.Kind.PIPS, 1)
-		var four: Face = b.give_face(u, Face.Kind.PIPS, 4)
+		var two: Face = BF.face(b, u, "force_2")
+		var one: Face = BF.face(b, u, "force_1")
+		var three: Face = BF.face(b, u, "force_3")
+		var ward: Face = BF.face(b, u, "ward_1")
 		_play(b, &"double_or_nothing", u.id)
 		var heads: bool = BF.last_of(b, BattleEvent.Type.COIN_TOSSED).amount == 1
+		assert_eq(ward.label(), "ward_1", "faces without Force are untouched")
 		if heads:
 			seen_heads = true
-			assert_eq([three.pips, one.pips, four.pips], [6, 2, 6], "doubled, max 6")
-			assert_eq(m.hp, 30 - (3 + 1 + 2), "a monster takes the Pips gained")
+			assert_eq([two.force(), one.force(), three.force()], [3, 2, 3], "+1 Force, max 3")
+			assert_eq(m.hp, 30 - 2 * 2, "a monster takes 2 per Force gained")
 			assert_eq(u.hp, u.max_hp)
 		else:
 			seen_tails = true
-			assert_eq([three.pips, four.pips], [1, 2], "halved")
-			assert_null(u.hero.find_face(one.uid), "0 is discarded")
+			assert_eq([two.force(), one.force(), three.force()], [1, 1, 2], "faces with 2+ Force lose 1")
 			assert_eq(u.hp, u.max_hp - 2, "tails: Recoil 2")
 			assert_eq(m.hp, 30)
 		if seen_heads and seen_tails:
@@ -338,17 +336,17 @@ func test_high_water_floods_and_drowns() -> void:
 	assert_false(small.alive, "a small monster drowns")
 	assert_eq(big.hp, 27, "canal damage")
 	assert_eq(b.board.cell(big.hex), Board.Cell.STREET, "climbs out")
-	assert_true(u.hero.group(&"class_dice").exhausted.has(&"brine"), "Exhaust (Brine die)")
+	assert_true(u.hero.group(&"class_dice").exhausted.has(0), "Exhaust (the first class die)")
 	BF.advance_to(b, 241)
 	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.CANAL)
 	BF.advance_to(b, 361)
 	assert_eq(b.board.cell(Vector2i(0, 2)), Board.Cell.STREET, "dry after 3 Bells")
 
 
-func test_high_water_pips_floods_five() -> void:
+func test_high_water_force_floods_five() -> void:
 	var b: Battle = _battle([_card("high_water")], _canal_arena())
 	var u: Unit = b.heroes()[0]
-	b.give_face(u, Face.Kind.PIPS, 4)
+	BF.face(b, u, "force_2")
 	_play(b, &"high_water", -1, Vector2i(0, 2))
 	assert_eq(b.board.flood.size(), 5)
 
@@ -461,9 +459,9 @@ func test_spore_bloom_seeds_and_bursts_at_the_bell() -> void:
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var beside: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
-	b.give_face(u, Face.Kind.ESSENCE, 0, &"ferment")
+	BF.face(b, u, "ward_1")
 	_play(b, &"spore_bloom")
-	assert_eq(m.stacks(&"proving"), 3, "Proving 2, +1 for [E:Ferment]")
+	assert_eq(m.stacks(&"proving"), 3, "Proving 2, +1 for a face in the Ferment socket")
 	assert_true(m.has_status(&"blooming"))
 	assert_false(beside.has_status(&"proving"), "only monsters within 2")
 	assert_eq(u.hero.gauge, 2, "Corruption +2")

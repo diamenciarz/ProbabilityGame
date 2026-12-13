@@ -82,4 +82,7 @@ func steps(f: Face) -> int:
 		return 0
 	if kind == Kind.ANY or kind == Kind.RARE:
 		return 1
+	# A Force threshold ([F] 2+) is met or not: its bonus counts once.
+	if kind == Kind.FORCE and min_force > 0:
+		return 1
 	return f.count(symbol())

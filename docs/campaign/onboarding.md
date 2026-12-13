@@ -32,7 +32,7 @@ The profile stores `out_the_door_done` and one `road_done` per hero.
 
 - "Walked" means the road's last beat is done on this profile. A road left part-way starts again at the first beat not yet done.
 - Six heroes are open when a campaign starts; the Scrap Shepherd, the Underwriter, the Notary of the Deep and the Half-Drowned unlock after Nights 1 to 4 in turn. A hero's road plays the first time a player picks that hero in a campaign, so a later hero's road plays before the night the player first brings them.
-- A campaign never has two of the same hero, so each road is walked by one player.
+- No mode ever has two of the same hero, so each road is walked by one player.
 - **Replay.** Play, Roads lists every unlocked hero's road, Out the Door included, with its lamps for Gold. Any beat can be replayed on its own. Replays change no flag.
 - Outside a campaign (Standard fight, Endless), picking a hero whose road is not walked offers it once on class select: "Walk the [hero]'s road first? About 4 minutes." with **Walk** and **Not now**.
 

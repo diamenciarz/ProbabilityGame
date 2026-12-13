@@ -74,7 +74,7 @@ Standard fight, Campaign and Endless stay offline. Campaign still opens the loca
 
 - Ten class tiles. Locked classes show a silhouette and their unlock hint.
 - Selected class panel: name, one-line fantasy, role, elements, HP, hand size, keepsakes, dice groups with their faces, trait, signature cards.
-- In a campaign each class can be picked by one player only. Outside a campaign two players may pick the same class; the tile shows a count.
+- Each class can be picked by one player only, in every mode (Campaign, Standard fight and Endless): a class another player has confirmed is greyed out with their name on it.
 - Each tile shows a lit lamp when this profile has walked that hero's road.
 - Outside a campaign, the first time a profile picks a hero whose road it has not walked, a banner offers it with **Walk** and **Not now**. In a campaign the road is walked before the night instead.
 - **Confirm** locks the class for this night.

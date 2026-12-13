@@ -512,7 +512,7 @@ After the boss's room clear, three panels, about 30 s, skippable:
 
 - **Night 2** is the **Brewery Wharves**: the Dredger and the Bell-Jar Abbess join the roster, and the Leviathan Surge begins when the party plays at Fathom 1 or higher.
 - The hooded figure is the Half-Drowned, seen before they are playable; the Codex gains a Seen entry for them (menus, Codex: Known, Seen, Locked).
-- The night summary shows citizens brought home, the best moment of each fight, and Renown earned; unlocks follow the data-driven unlock rules (no class is unlocked by Night 1 alone).
+- The night summary shows citizens brought home, the best moment of each fight, and Renown earned; clearing Night 1 unlocks the Scrap Shepherd, whose road plays before Night 2 the first time a player picks them ([onboarding](onboarding.md#2-who-walks-what)); further unlocks follow the data-driven unlock rules.
 
 ### 3.8 Pillar check
 

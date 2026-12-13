@@ -2,7 +2,7 @@
 
 *"The canal took my sister. It took half of me. I'm here for the rest."*
 
-**At dusk** the The Half-Drowned is at a houseboat at the Drowned Moorings, mending her sister's nets one more time. After [Out the Door](out-the-door.md) on the Drowned Moorings, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the The Half-Drowned, before Night 5. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Grasp of the Deep and Spore Bloom. Corruption starts at 0 in every beat unless the beat says otherwise.
+**At dusk** the Half-Drowned is at a houseboat at the Drowned Moorings, mending her sister's nets one more time. After [Out the Door](out-the-door.md) on the Drowned Moorings, this is the rest of the road: five beats across town to the meeting spot, played the first time a player picks the Half-Drowned, before Night 5. About 4 min 02 s at the 4 s Bell (4 min 56 s at 5 s). Shared rules and arenas are in the [README](README.md). The deck holds only Grasp of the Deep and Spore Bloom. Corruption starts at 0 in every beat unless the beat says otherwise.
 
 | # | Street | Teaches | Bells | Time |
 |---|---|---|---|---|

@@ -28,7 +28,7 @@ Out the Door is played in the hero's own workplace and street, with the hero's o
 | Notary of the Deep | chambers on Quill Court, sealing a drowned man's will | Quill Court | [notary-of-the-deep.md](notary-of-the-deep.md) | before Night 4 |
 | The Half-Drowned | a houseboat at the Drowned Moorings, mending her sister's nets | the Drowned Moorings | [the-half-drowned.md](the-half-drowned.md) | before Night 5 |
 
-Six heroes are open when a campaign starts. The other four unlock one per night, after Nights 1 to 4. A road plays the first time a player picks that hero, so the road of a hero unlocked later is walked before the night the player first brings them, and ends at that night's meeting spot. A campaign never has two of the same hero, so each road is walked by one player.
+Six heroes are open when a campaign starts. The other four unlock one per night, after Nights 1 to 4. A road plays the first time a player picks that hero, so the road of a hero unlocked later is walked before the night the player first brings them, and ends at that night's meeting spot. No mode ever has two of the same hero, so each road is walked by one player.
 
 ## 2. Beats
 

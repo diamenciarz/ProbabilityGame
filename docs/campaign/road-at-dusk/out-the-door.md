@@ -97,11 +97,11 @@ The mouse does all of this too: click a card, click faces into it, click its Fir
 - **Board:** the stacked lane ([README](README.md#5-the-stacked-lane)), dressed as a canal-side lane; the wave repeats at Bell 5.
 - **Start:** the kit's hand. Tray starts with two faces the kit's socket reads.
 - **Street line:** "Wait for the lines. Then hit the biter."
-- **Codex note** (*Answers*): "A fired card locks its slot. Stopping an attack on you unlocks it twice as fast; inside a telegraph it gets +1."
-- **Edge hint** (first +1 pop): "Plus one, and the slot's back in half the time."
-- **Success:** 2 Answers and 1 +1 pop.
+- **Codex note** (*Answers*): "A fired card locks its slot. Stopping an attack on you unlocks it twice as fast."
+- **Edge hint** (first Answer stamp): "Stopped it, and the slot's back in half the time."
+- **Success:** 2 Answers.
 - **Failure:** Downed, or Bell 20.
-- **Now or wait:** this beat is the choice itself. Fire before Bell 1 and the slot is locked when the bite appears; fire after, and the card stops the biter, earns the +1 and comes back in half the time.
+- **Now or wait:** this beat is the choice itself. Fire before Bell 1 and the slot is locked when the bite appears; fire after, and the card stops the biter and comes back in half the time.
 
 ## Beat 6: Mind the Neighbour (friendly fire)
 

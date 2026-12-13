@@ -4,7 +4,7 @@ How the Fuse numbers in [core rules 5.9 and 16.10](../rules/core-rules.md#59-fus
 
 ## 1. What a Fuse is for
 
-A Fuse sets any effect (damage, healing, Ward, Rind, a push, pull or swap, a status, a summon) to go off N seconds after the play, on whatever is there then. It turns the clock that already drives the game (pillar 2) into something the player aims. The same delay is a reward when the player reads the board ahead (a heal clung to the ally who will be hit next, a blast landing in the same second as two Arts for a Volley of three) and a risk when the board moves first (pushed out of your own blast, an ally hooked by a delayed push walks into it, a Backfire next to a friend). The Fuse never asks the player again: it goes off whether they still want it or not.
+A Fuse sets any effect (damage, healing, Ward, Rind, a push, pull or swap, a status, a summon) to go off N seconds after the play, on whatever is there then. It turns the clock that already drives the game (pillar 2) into something the player aims. The same delay is a reward when the player reads the board ahead (a heal clung to the ally who will be hit next, a blast landing in the same second as a detonator onto a primed monster) and a risk when the board moves first (pushed out of your own blast, an ally hooked by a delayed push walks into it, a Backfire next to a friend). The Fuse never asks the player again: it goes off whether they still want it or not.
 
 ## 2. Fuse length against the Bell
 
@@ -87,7 +87,7 @@ A Python Monte Carlo of each class's dice as [dice](../rules/dice.md#2-die-types
 The goal is that firing every card the moment it is ready loses (core rules 14.3). Fuses add to the price of firing blind and to the reward for planning:
 
 - A Set Fuse fired at the nearest monster without reading the Bell lands after that monster has moved about half the time at 2.5 to 3 s, and always at 5 s unless the monster is pinned by a Slow intent.
-- Carried and Clung areas hit allies and the caster wherever they are when the Fuse ends; Backfire and fused Kicks are paid where the board has moved to, which no preview at play can promise.
-- A planned Fuse is judged at resolution, so it can land as the third card of a Volley, inside a Duet window or onto a monster that already carries the statuses it lacks, and a Clung Fuse on an ally can be an Answer that unlocks its slot early.
+- Carried and Clung areas hit allies and the caster wherever they are when the Fuse ends; Backfire, fused Recoil and fused Fall Backs resolve where the board has moved to, which no preview at play can promise.
+- A planned Fuse is judged at resolution, so it can land as a detonator, beside an ally's hit or onto a monster that already carries the statuses it lacks, and a Clung Fuse on an ally can be an Answer that unlocks its slot early.
 
 These are expected effects, not measurements: the `asap` and `batch` win rates with Fuse cards in the pool should be measured when Fuse is implemented. The `batch` rule will need one addition: light a Set Fuse only on monsters pinned until it lands, and light Carried and ally-clung Fuses only when the aiming preview shows no ally in the final area if nothing moves.

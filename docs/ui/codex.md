@@ -47,7 +47,7 @@ Entries are filtered by the player's **local** unlocks (each player's own Renown
 - **Filters** depend on the category:
   - Cards: class, category (Arts, Rites, Calls), element, socket type, drawback, keepsake, Known only.
   - Dice: die type, face type, group.
-  - Enemies: tier (minion, standard, elite, boss), Canal-born, intent speed (Standard, Slow, Snap), anchor (Aimed, Marked), Dread, guard.
+  - Enemies: tier (minion, standard, elite, boss), Canal-born, intent speed (Standard, Slow, Snap), anchor (Aimed, Marked), heavy attack, guard.
   - Lore: place, night.
 - Sort by name, cooldown, class or newest unlock.
 
@@ -63,7 +63,6 @@ The card at full size, its category, cooldown, range and sockets, with each sock
 
 - **Statuses:** the status its element applies, with the stack limit, and what it adds to a monster that already carries others.
 - **Answers:** whether it can kill, cancel, delay, rotate or move an intent (section 5.3 of the [core rules](../rules/core-rules.md#53-answers)), so the player can see which cards refund half a cooldown.
-- **Volley:** whether it is an Art or Call that can join a Volley.
 - **Drawback:** its keyword with the rule, and when it costs nothing (core rules section 5.8).
 - The class it belongs to, and its upgrade if the Workshop offers one.
 
@@ -81,13 +80,13 @@ The die as a 2 × 3 grid of its six face pictures, then average Force per face l
 - Enemy entry: art, tier, HP, Canal-born or not, movement, and each intent it can declare.
 - **Routines:** each routine the player has seen at least once, as a strip of small hex diagrams, one per step, with its tell pose, a button that plays its tell sound, and the payoff step marked. A routine not yet seen shows as a locked strip with its number of steps, so players know there is more to learn. The fight text names what the payoff punishes and how to beat it.
 - Each intent is drawn on a small hex diagram exactly as the fight shows it: Aimed orange with a tether or Marked violet sigils, the hatch fill or rune sigils, speed (Standard, Slow, Snap), damage, push and order badge.
-- **How to answer it:** which verbs work (push, rotate, Lull, kill, brace for Dread) and how it can hit other monsters.
+- **How to answer it:** which verbs work (push, rotate, Lull, kill, step out, Ward up) and how it can hit other monsters.
 - **Guards:** Riposte and Barnacle, with their icons and how to break or avoid them.
-- A **Telegraphs** page explains the colours, patterns, order numbers, the Dread skull and double outline, the warning ring and the colour-blind presets, linking to Settings.
+- A **Telegraphs** page explains the colours, patterns, order numbers, the warning ring and the colour-blind presets, linking to Settings.
 
 ### Omens and Easings
 
-One entry per Omen, Easing, Burden and Boon: its kind, reward change and every rule it changes. Always Known, since the lobby offers them all.
+One entry per Omen, Easing, Burden and Boon: its kind, how it unlocks and every rule it changes. None changes rewards. Burdens and Boons are always Known; an Omen or Easing is Known once the profile has unlocked it, and Locked with its unlock hint ("Clear Night 2", "Lose a fight") until then.
 
 ### Lore
 

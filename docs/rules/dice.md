@@ -143,7 +143,7 @@ A rule, card or trait that names "the Satchel group" acts on the hero's first ba
 - A dice group **rolls itself** when its cooldown ends and puts all its faces in the Tray (section 5).
 - **Blanks wait on the die.** A die that lands a Blank stays in its group's frame showing the dashed ring; the Blank never enters the Tray and never expires.
 - **Blanks reroll by themselves.** Once every other face of that roll has been spent, every waiting Blank of the group rerolls at once, with no player action (a 0.5 s tumble), and the faces it lands join the Tray. A Blank that lands again waits again and rerolls once the faces from that reroll are spent. A roll that lands only Blanks rerolls them at once.
-- A **bag reloads only after all its dice are spent**: every face it put in the Tray has left the Tray, and no Blank of it is waiting. A face is spent when it leaves the Tray for any reason: added to a card that fires, used for its basic use, Gifted, Spoiled, expired or pushed out by overflow. The bag's cooldown starts on the tick its last face is spent.
+- A **bag reloads only after all its dice are spent**: every face it put in the Tray has left the Tray, and no Blank of it is waiting. A face is spent when it leaves the Tray for any reason: added to a card that fires, used for its basic use, Gifted, expired or pushed out by overflow. The bag's cooldown starts on the tick its last face is spent.
 - The class group rolls on its own cooldown. If that cooldown ends while a Blank of it is still waiting, the new roll replaces it.
 - So holding faces back is **greed**: it keeps options in the Tray but delays that bag's Blanks and its next roll.
 - There is no reroll button. A face leaves the Tray only by being used or lost, and only a card verb (core rules 5.7: Flip, Set, Gift) changes or moves one.
@@ -152,7 +152,8 @@ A rule, card or trait that names "the Satchel group" acts on the hero's first ba
 
 ### 4.2 How many bags
 
-- There is no belt limit: a hero may hold any number of bags.
+- **A hero carries at most 4 bags.** A hero who wins a 5th bag must drop one bag or trade one to an ally before the next fight; the reward screen asks at once.
+- **Bags can be traded between fights:** any hero may hand a bag to another, who then holds it under the same limit (section 8.6).
 - The number of bags held never affects rewards outside combat.
 - **In combat, each bag beyond the first makes all of that hero's card cooldowns 10% slower.** The slowdown is additive: three bags give +20%. It applies to hand slots only, not to dice groups or the Move ([core rules section 3](core-rules.md#3-hero-kit)).
 
@@ -202,7 +203,7 @@ Each symbol answers one design pillar ([vision](../vision.md)) and has one job n
 |---|---|---|
 | Force | Dice modify cards | The one scaling resource. Every class's damage, HP and size numbers grow with it in whole steps, and Charge lets it feed any card. |
 | Motion | Telegraphs and friendly fire | Getting out of a line, or pushing a monster into one, is half of every fight. Step turns any Motion into a free Move. |
-| Ward | Telegraphs | The answer when moving is wrong: brace for a Dread hit, cover a friend with a card's rider. Cover never needs a target. |
+| Ward | Telegraphs | The answer when moving is wrong: soak a heavy hit, cover a friend with a card's rider. Cover never needs a target. |
 | Spring | Cooldown timing | The clock is the game's core tension; Spring is the only face that buys time back, so holding or spending it is a timing choice. |
 | Hook, Fork, Poppet, Key | Co-op, telegraphs, guards | Each rare adds one effect any card can carry, gives its die a clear identity, and has a basic use that needs no card. |
 | Blank | Cooldown timing | The only cost a die can have: waiting. It never harms and always comes back as a real face. |
@@ -218,6 +219,7 @@ Every bag from a reward is generated: a hidden **score** is rolled, the score be
 - The centre rises slowly as the game goes on:
   - Campaign: **1350 + 100 × (Night − 1)**, so 1350 on Night 1 and 1750 on Night 5.
   - The Long Night: **1750 + 12 × wave**, at most 2700.
+- **Route risk** moves the curve. On the district map, a harder branch (more threat, or an elite) gives bags from a centre **150 higher** (the **Rich bags** tag); an easier branch's bags use **sd 200** instead of 300, so fewer drops are weak and fewer are great (the **Safe bags** tag) ([Nights 2 to 5](../campaign/nights-2-5.md#13-what-a-night-looks-like)).
 - Bags written by hand (the starter bag, story bags) carry the score their value gives (section 8.2). Bags are won only from rewards during a run and none carries over between runs or campaigns; Renown never unlocks dice or bags. The starter bag scores **1310**, a little above the median Hedge drop, so an early drop is a pick and never a plain downgrade.
 
 ### 8.2 Score to value

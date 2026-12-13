@@ -143,7 +143,7 @@ flowchart LR
 ```
 
 - The nights practise the road's ideas in real campaign fights, with edge hints only for ideas the profile has not done ([the First Night, section 2](first-night.md#2-onboarding)).
-- Dread is taught as something to read and answer (brace with Ward, an Answer, or leaving its 2-hex area), never as a trap: its first appearance is the Night 1 boss's phase break, with a Slow warning.
+- Heavy attacks are taught as something to read and answer however the player chooses (an Answer, stepping out, or Ward), never as a trap: the first one is the Night 1 boss's phase break, with a Slow warning.
 
 ## 10. Pillar check
 

@@ -31,7 +31,7 @@
 - **Enemies:** Bell 0: a Toll-Taker 7 hexes east, in line with the wheel, walking in to thrust range, and 2 Spawnlings walking in from the north. Bell 5: a Toll-Taker 6 hexes west.
 - **Street line:** "Bowl while the lane is long."
 - **Codex note** (*Bowl*): "Push a wheel beside you; it rolls until it strikes, for 4 plus every hex it travelled."
-- **Edge hint** (first Bowl aimed with faces in the Tray): "Bowl throws away your oldest face. Bowl when that face was about to spoil."
+- **Edge hint** (first Bowl aimed down a short lane): "Bowl hits harder the further the wheel rolls. Find the long lane."
 - **Success:** a Bowl of 5 or more hexes, then every monster is down.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** here waiting loses. Every Bell the Toll-Taker walks closer, the lane shortens and the Bowl shrinks. Some cards are worth most right now.
@@ -66,7 +66,7 @@
 - **Deck (shuffled):** keepsake Roll Out a Wheel; Bowl ×4.
 - **Enemies:** Bell 0: 2 Spawnlings and a Toll-Taker. Bell 3: a Drowned Citizen. Bell 6: a Lamprey surfaces. Bell 9: a Toll-Taker and a Spawnling. 11 threat.
 - **Street line:** "Line it up. Let it roll."
-- **Success:** every monster down. **Gold:** a Bowl of 6 hexes, and no Spoil that cost a face.
+- **Success:** every monster down. **Gold:** a Bowl of 6 hexes.
 - **Failure:** Downed, or Bell 32.
 
 ## Heckles

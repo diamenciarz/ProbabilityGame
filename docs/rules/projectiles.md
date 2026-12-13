@@ -53,7 +53,7 @@ A projectile hits **the first unit in its way**, and only that unit:
 
 What a hit does:
 
-- **Damage** like any hit: Ward absorbs first, then Rind, then HP. Corroded, Exposed, Knell and Barnacle apply as usual. A projectile is never Dread, so Brace does nothing special against it, though its Ward still absorbs.
+- **Damage** like any hit: Ward absorbs first, then Rind, then HP. Corroded, Exposed, Knell and Barnacle apply as usual.
 - A **push**, if the projectile has one, moves the unit along the projectile's facing, with the usual Bump and canal rules (core rules section 8). A push that moves a unit that is not Canal-born at least `knockdown_min_hexes` knocks it down (its live intent is cancelled).
 - **Heroes, monsters and summons alike.** Friendly fire is full (core rules section 7): a hero's shot hurts an ally, a monster's shot hurts another monster. A monster's projectile that damages another monster is a **Turnabout** (core rules 6.3). Objects (lamps, wheels, gates, the cauldron) are units and take the hit.
 - **Downed heroes and Lantern Ghosts** are not hit; projectiles pass over their hexes.
@@ -102,7 +102,7 @@ Some hero cards **launch** a projectile instead of hitting at once ([class overv
 
 - **Aiming:** the card picks the launch hex (a hex beside the hero, or one of their objects) and one of the six directions. The preview draws the path in the player's colour, the first unit it would hit with what it would take, every ally it would hit outlined in Hostile red, and a **clash star** where it would meet a monster's projectile if nothing else changed.
 - **What it carries:** damage, push and element are fixed when the card is played, with its sockets. The card's element lands on the monster it hits. Rare symbols act at the hit: Hook pulls the unit hit towards the hero, Fork echoes onto the nearest other monster within 2 of it, Poppet wards the hero nearest it, and Skeleton Key ignores Riposte and breaks the shell.
-- **Judged at the hit:** Answers, Volleys, Duets, the Answer +1 and combos are judged when the projectile hits or clashes, as for a Fuse (core rules 5.9). If that makes the card an Answer, its slot unlocks at half its cooldown counted from the play (at once if that time has passed).
+- **Judged at the hit:** Answers and combos are judged when the projectile hits or clashes, as for a Fuse (core rules 5.9). If that makes the card an Answer, its slot unlocks at half its cooldown counted from the play (at once if that time has passed).
 - **Guards:** a monster in Riposte parries a hero's projectile, and the hero who launched it takes the parry damage wherever they are.
 - **Limits:** a hero has at most **2** live projectiles of their own (`hero_projectiles_max`). A third card that launches cannot be played until one is gone. A hero shot whose path's first unit is an ally counts as a telegraph on that ally for the attention cap, as a Fuse does.
 - **Heat:** Will-o'-the-Wick and Shovel a Clinker melt butter on every hex they pass and on the hex they hit (core rules 8.1).
@@ -131,7 +131,6 @@ The board shows every path in full, every step lands on the same grid, and no pr
 | Thing | With projectiles |
 |---|---|
 | Ward, Rind | Absorb projectile damage like any damage. A Ward face's Cover is a cheap answer to a shot you cannot dodge. |
-| Brace | No special effect: projectiles are never Dread. |
 | Motion (pushes, Step) | Pushes move units into and out of paths. A Step (Motion face) gets a hero out of a path at once, ignoring the Move's cooldown and cost. |
 | Hook (pulls) | Pulls a monster into a path, or a hero out of one. |
 | Butter | Skidding units are hit when they pass through a projectile's hex or stop in a front hex. Heat shots melt butter. |
@@ -142,7 +141,7 @@ The board shows every path in full, every step lands on the same grid, and no pr
 | Corroded, Exposed, Knell | Add to the damage a unit takes when it is hit. |
 | Statuses of the shot | Element statuses come only from hero shots, on monsters (elements). Monster shots apply no statuses unless their intent says so. |
 | Turnabout | A monster shot that damages a monster gives the Turnabout faces. |
-| Answers and Chilled | A monster projectile in flight is a live enemy telegraph whose hexes are its path up to and including the first unit. Moving out of that path, blocking it, pushing a monster into it in front of a hero, or shooting it down is an Answer; a shot that hits a hero unanswered Chills them (core rules 5.3). |
+| Answers | A monster projectile in flight is a live enemy telegraph whose hexes are its path up to and including the first unit. Moving out of that path, blocking it, pushing a monster into it in front of a hero, or shooting it down is an Answer (core rules 5.3). |
 | Pause, game speed | Freeze and scale steps like every other clock. |
 
 ## 8. Measuring it

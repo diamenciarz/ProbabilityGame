@@ -42,10 +42,10 @@ Each hero is one person of Lockhaven, so **no class appears twice in a party**, 
 From Night 2 the district map **branches**: every route is 3 fights and the boss, with a Workshop after the second fight. Nights 2 to 4 may add an optional, harder **Detour** before the boss.
 
 - **Story pages.** Every night opens with a story intro and ends with an outro, painted pages the party turns by vote: Next, Back or Skip, each acting once every player has voted for it, with a 5 s countdown when all but one have voted Next ([story pages](../ui/menus.md#story-pages)).
-- **Choosing a branch.** The map shows each node's arena, the building it defends, the enemy types met there (new ones starred), its threat and its reward tag. Any player can ping a node; the host confirms.
-- **The reward pick.** After every won fight each hero picks one: 1 of 3 cards, 1 of 2 dice rewards, **Patch Up** (heal 40% of max HP), or skip (core rules 16.3). HP carries from fight to fight within a night, with 30% healed after each win.
-- **Reward tags** add one thing on top: **Cards+** (choose 1 of 4 cards), **Dice+** (choose 1 of 3 dice rewards), **Mend** (Patch Up heals 60%) or **Renown+** (+50% Renown for the fight).
-- **Objectives.** Every fight defends buildings (core rules 6.2). A **Hold** node names one building that monsters with `prefers_buildings` walk to; if at least half of it stands at the end, the reward pick gains Mend, or Cards+ if the node already has Mend.
+- **Choosing a branch.** The map shows each node's arena, its objective, the enemy types met there (new ones starred), its threat and its reward tag. Any player can ping a node; the host confirms.
+- **The reward pick.** After every won fight each hero picks one: 1 of 3 cards, 1 of 2 bags, **Patch Up** (heal 40% of max HP), or skip (core rules 16.3). HP carries from fight to fight within a night, with 30% healed after each win.
+- **Branches differ** in three ways: by **objective** (Defend, Hold, Protect citizens or Destroy before a timer; core rules 10.1), by **monster family and arena**, and by **risk**. A harder branch (more threat, or an elite) is tagged **Rich bags**: its bag rewards come from a higher rarity curve ([dice 8.1](../rules/dice.md#81-score-and-drift)). An easier branch is tagged **Safe bags** (bags from a narrower curve, with fewer weak drops) or **Mend** (Patch Up heals 60%). Two more tags add choice rather than risk: **Cards+** (choose 1 of 4 cards) and **Dice+** (choose 1 of 3 bags).
+- **Objectives.** Each fight's objective comes from its node (core rules 10.1); only Defend and Hold fights have buildings with HP. A **Hold** node names one building that monsters with `prefers_buildings` walk to; if at least half of it stands at the end, the reward pick gains Mend, or Cards+ if the node already has Mend.
 
 ---
 
@@ -120,7 +120,7 @@ A tall grey figure in a frock coat on the trading floor. **Mechanic: Indemnity.*
 - **Repossessor** (corrupted citizen): a bailiff who walks to the node's building and forecloses on it, hitting whoever stands in his way instead; the night's "protect the building" teacher and the reason Hold nodes exist.
 - **Galley Press** (object): an immovable printing press that rolls out a long, slow line of wet type every other Bell; the best attack of the night to turn onto a row of monsters.
 
-The Dredger and the Bell-Jar Abbess appear here too, as the night's Dread sources, and order numbers start to matter: one push on the Chancery Cut can change three attacks.
+The Dredger and the Bell-Jar Abbess appear here too, as the night's heavy hitters, and order numbers start to matter: one push on the Chancery Cut can change three attacks.
 
 ### 3.4 Outro and the Night 4 hook
 
@@ -230,15 +230,15 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | 1. Tower Steps | `tower_steps` (medium, broad stairs, canal on both sides) | the Lower Belfry | 105% (24) | Defend | none | 2 Hush Acolytes★, 2 Choir Singers, 2 Drowned Citizens, 2 Lampreys, 4 Spawnlings |
 | 2a. Ringers' Gallery | `ringers_gallery` (medium, a ring gallery around an open drop to the moat) | the Rope Room | 115% (26) | Defend | Mend | 2 Leviathan Tendrils★, 2 Hush Acolytes, 2 Toll-Takers, 1 Dredger, 4 Spawnlings |
-| 2b. Choir Loft | `choir_loft` (medium, pews as low walls) | the Organ | 115% (26) | Defend | Cards+ | Abbess, 3 Hush Acolytes, 2 Choir Singers, 2 Brinebloats, 4 Spawnlings |
+| 2b. Choir Loft | `choir_loft` (medium, pews as low walls) | none | 115% (26) | Protect citizens: 3 choristers who never joined the Choir walk out past the pews | Rich bags | Abbess, 3 Hush Acolytes, 2 Choir Singers, 2 Brinebloats, 4 Spawnlings |
 | Workshop | none | none | none | none | none | Remove or upgrade one card |
-| 3a. Moat Bridge | `moat_bridge` (medium, a bridge with houses along it over the moat) | the Bridge Houses (4 hexes) | 125% (29) | Hold | Renown+ | 2 Leviathan Tendrils, 1 Dredger, 1 Hush Acolyte, 2 Drowned Citizens, 7 Spawnlings |
-| 3b. Keepers' Walk | `keepers_walk` (medium, the tower's outer walk) | the Keeper's Lodge | 125% (29) | Defend | Dice+ | Abbess, 2 Hush Acolytes, 2 Toll-Takers, 2 Lampreys, 1 Leviathan Tendril, 4 Spawnlings |
+| 3a. Moat Bridge | `moat_bridge` (medium, a bridge with houses along it over the moat) | the Bridge Houses (4 hexes) | 125% (29) | Hold | Safe bags | 2 Leviathan Tendrils, 1 Dredger, 1 Hush Acolyte, 2 Drowned Citizens, 7 Spawnlings |
+| 3b. Keepers' Walk | `keepers_walk` (medium, the tower's outer walk) | none | 125% (29) | Destroy: the Choir's Tuning Fork (object, 30 HP, scaled like an elite) within 12 Bells | Rich bags | Abbess, 2 Hush Acolytes, 2 Toll-Takers, 2 Lampreys, 1 Leviathan Tendril, 4 Spawnlings |
 | Finale: the Tower Square | `tower_square` (large at every party size: the tower's foot, a moat ring, 3 Wellsprings, the two Weights on opposite sides; every moat hex is next to the square) | the Keeper's Stair | boss + 60% adds | Defend | none | The Precentor and adds (section 5.6) |
 
 The mixes use Night 1's monsters and Night 5's own, so the night needs nothing from Nights 2 to 4.
 
-**The Leviathan stirs.** In Night 5's fights before the finale, every Bell that rings badly out brings a **Mooring Throw** from the moat (section 5.6) at the hero with the most HP. It is the cost of a Bell left out of tune, shown before the finale raises the stakes.
+**The Leviathan stirs.** In Night 5's fights before the finale, every Bell that rings badly out brings a **Mooring Throw** from the moat (section 5.6) at the hero with the most HP. It is the cost of a Bell left out of tune, shown before the finale raises the stakes. In the same fights the **Leviathan Surge** rises every 6 Bells (Bells 6, 12, 18 and so on): a Slow heavy marked 7-hex flower centred on each hero, 8 damage, telegraphed and answered like any intent (core rules 6.4). Nobody in Lockhaven knows of the Leviathan before this night, so the Surge appears on Night 5 only.
 
 ### 5.4 Learning the rhythm: the Tower Steps
 
@@ -284,7 +284,7 @@ The Choir has the Constant ringing out of tune, and its erratic beat is waking t
 | Attack | Shape | Effect |
 |---|---|---|
 | **Mooring Throw** | A mooring post thrown from the moat's edge as a slow projectile, aimed at the hero with the most HP | 6 damage to the first unit it meets, push 1; Ward blocks it, as any shot |
-| **Palm Slam** | Slow, marked 7-hex flower on the hex covering the most units of any side | 7 damage, push 1 outward. Not Dread |
+| **Palm Slam** | Slow, marked 7-hex flower on the hex covering the most units of any side | 7 damage, push 1 outward |
 | **Tidal Drag** | Standard, a marked row 2 hexes wide across the arena from the moat | 4 damage, pull 2 towards the moat |
 
 All three can hit the Weights, and do: a Palm Slam on a Weight is a free correction, or a free mistake.
@@ -292,7 +292,7 @@ All three can hit the Weights, and do: a Palm Slam on a Weight is a free correct
 | Phase | HP | Routines (fixed order) | Snap | Guard | Adds (1-player list) |
 |---|---|---|---|---|---|
 | 1, Overture | 100% to 65% | **Downbeat** then **Hush**; **Detune** then **Baton Jab** | none | none | 1 Choir Singer, 1 Hush Acolyte, on Bells 2 and 4 |
-| 2, Counter-Peal | 65% to 30% | **Off-Beat Toll** (Slow Dread flower within 4, 10 damage); **Detune** sung under Riposte; **Downbeat** | none | Riposte while he sings | 1 Leviathan Tendril, 1 Hush Acolyte, 2 Spawnlings, over 4 Bells |
+| 2, Counter-Peal | 65% to 30% | **Off-Beat Toll** (Slow heavy flower within 4, 10 damage); **Detune** sung under Riposte; **Downbeat** | none | Riposte while he sings | 1 Leviathan Tendril, 1 Hush Acolyte, 2 Spawnlings, over 4 Bells |
 | 3, Last Verse | 30% to 0% | **Double Detune** (two notes at once); **Off-Beat Toll**; **Baton Jab** | **Baton Jab**: aimed adjacent hex, 6 damage, at most once every 3 Bells | none | none; Wellsprings close |
 
 - **Downbeat** picks the monster whose live intent covers the most heroes; at the next Bell that intent deals double damage and resolves first. Turn it and the doubled attack lands on monsters. **Hush** is a marked 7-hex flower on a hero within 4, 4 damage. **Baton Jab** is an aimed adjacent hex, 6 damage.
@@ -359,6 +359,8 @@ Everything above is data on the existing resources plus the items below. Night 5
 | `RhythmGoalData` | On `EncounterData`: song table, clean opening Bells, meter size and start, closing and opening rules, and the win condition "boss beaten and meter full" | The finale |
 | `SPAWN_ENEMY` | For each hex of the resolved area: if free, place `enemy` there (respecting the monster cap); if occupied, the occupant takes the surfacing damage | Hush Acolyte |
 | `EMPOWER_INTENT` | The target monster's live intent deals ×`amount` damage and resolves first | Downbeat |
+| Fight objectives | `EncounterData.objective` (core rules 10.1): Clear, Defend, Hold, Protect citizens (citizen units that walk to an exit) or Destroy (a target object and a timer in Bells, shown on the HUD) | Choir Loft, Keepers' Walk, every Defend and Hold node |
+| Leviathan Surge | An ownerless canal intent every 6 Bells on Night 5's fights before the finale (core rules 6.4) | Night 5 |
 
 Fields: `IntentData.effects` (the list of effects an intent applies, using the kinds above and existing ones), `IntentData.support` and `interruptible`, `IntentData.push_turn`, `EnemyData.immovable`, `EnemyData.off_board`, `ArenaData.tuning_objects`. The HUD stave and the Slumber eye belong to [the HUD](../ui/hud.md).
 
@@ -381,7 +383,7 @@ New enemies `hush_acolyte`, `leviathan_tendril`; boss `precentor`; off-board act
 
 ## 7. Night 5 scaling estimates
 
-Expected-value estimates from the model of core rules sections 14.2 and 16.8, extended to the campaign. Assumptions: the batch bot's fight DPS (1.82 solo, about 1.89 per hero in a party); each drafted card raises a hero's damage by about 3%, and each cleared night's Renown unlocks by about 5%; boss fights convert 70% of DPS into boss and add damage. The simulation must confirm them.
+Expected-value estimates from the model of core rules sections 14.2 and 16.8, extended to the campaign. Assumptions: the batch bot's fight DPS (1.82 solo, about 1.89 per hero in a party); each drafted card raises a hero's damage by about 3%; boss fights convert 70% of DPS into boss and add damage. The simulation must confirm them.
 
 Threat = 23 × (1.5N − 0.5) × (1 + 0.1F) × the node's share.
 
@@ -395,7 +397,7 @@ Threat = 23 × (1.5N − 0.5) × (1 + 0.1F) × the node's share.
 | 0 | 65 s, 14 HP | 76 s, 15 HP | 78 s, 15 HP | 126 s, 21 HP | 90 s, 18 HP | 86 s, 17 HP |
 | 2 | 82 s, 21 HP | 109 s, 24 HP | 113 s, 24 HP | 160 s, 31 HP | 116 s, 26 HP | 111 s, 26 HP |
 
-HP lost is per hero, from the core rules 14.3 figures scaled by the square root of the fight's length, a mechanics factor of 1.2, 1.1 for boss intents, and down by the square root of deck growth. The finale's total length is set by the Slumber meter (section 5.7), not by the Precentor's HP: about 3 minutes solo and under 2.5 minutes in a party. The Leviathan's damage on top of the Precentor's is the cost of a slow meter; a solo hero at Fathom 2 leans on Patch Up and Last Breath here, so the lobby suggests a Fathom one lower for a solo finale.
+HP lost is per hero, from the core rules 14.3 figures scaled by the square root of the fight's length, a mechanics factor of 1.2, 1.1 for boss intents, and down by the square root of deck growth. The finale's total length is set by the Slumber meter (section 5.7), not by the Precentor's HP: about 3 minutes solo and under 2.5 minutes in a party. The Leviathan's damage on top of the Precentor's is the cost of a slow meter; a solo hero at Fathom 2 leans on Patch Up and Last Breath here.
 
 ---
 

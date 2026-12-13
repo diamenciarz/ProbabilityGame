@@ -55,7 +55,7 @@
 - **Enemies:** Bell 0: 2 Drowned Citizens and a Toll-Taker 3 hexes north. Bell 6: 2 Spawnlings and a Brinebloat.
 - **Street line:** "Flock with two Force, then Whistle them in."
 - **Codex note** (*Flocking with Rust*): "Paired lambs nibble for 3. Flocking is Rust: with two Force, each nibble is Corroded 2, +2 to every hit."
-- **Edge hint** (first aim of Flocking with a ready slot to its right): "Flocking jams the next slot for 1 s. Costs nothing if it is already locked."
+- **Edge hint** (first aim of Flocking with fewer than 2 pairs): "Only lambs beside another lamb flock. Pair them up first."
 - **Success:** one Whistle kills 2 Corroded monsters, then every monster is down.
 - **Failure:** Downed, or Bell 22.
 - **Now or wait:** Flocking now, then wait a Bell for the nibbles to Corrode them. The Whistle after that Bell hits for 2 more on every Bump.

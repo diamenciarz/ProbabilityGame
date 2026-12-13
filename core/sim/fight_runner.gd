@@ -186,6 +186,7 @@ static func run_one(setup: BattleSetup, bot_mode: String = "batch") -> Dictionar
 
 
 ## Rings, swing coverage and adds that came up on this step.
+## A clump Spawnling is not a toll batch, so it stays out of `toll_spawns`.
 static func _note_party_scale(battle: Battle, scale: PartyScaleData, mark: int, rings: Array[int], swings: Array[int], spawns: Array[int], attention: int) -> int:
 	var boss_id: StringName = &""
 	if battle.setup.encounter != null and battle.setup.encounter.boss != null:
@@ -193,7 +194,7 @@ static func _note_party_scale(battle: Battle, scale: PartyScaleData, mark: int, 
 	var surfaced: int = 0
 	for i: int in range(mark, battle.events.size()):
 		var e: BattleEvent = battle.events[i]
-		if e.type == BattleEvent.Type.SURFACED and e.key != boss_id:
+		if e.type == BattleEvent.Type.SURFACED and e.key != boss_id and e.detail != "clump":
 			surfaced += 1
 		elif e.type == BattleEvent.Type.TELEGRAPH_STARTED and scale.is_ring(e.key):
 			rings.append(_ring_count(e.hexes.size()))

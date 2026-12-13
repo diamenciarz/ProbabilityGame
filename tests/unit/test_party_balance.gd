@@ -9,6 +9,8 @@ const HITS: Array[int] = [1, 1, 2, 2, 3, 3]
 const SPAWNS: Array[int] = [1, 2, 2, 3, 3, 4]
 const SOONER: Array[int] = [0, 0, 1, 1, 2, 2]
 const RING: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
+const CLUMP_WELLS: Array[Vector2i] = [Vector2i(4, -1), Vector2i(3, 2), Vector2i(-3, -1)]
+const CLUMP_RING_CENTRE: Vector2i = Vector2i(0, 2)
 
 
 func test_party_tables(players: int = use_parameters([1, 2, 3, 4, 5, 6])) -> void:
@@ -19,6 +21,9 @@ func test_party_tables(players: int = use_parameters([1, 2, 3, 4, 5, 6])) -> voi
 	assert_eq(scale.at(scale.toll_spawns, players), SPAWNS[index], "spawns at %d" % players)
 	assert_eq(scale.at(scale.attention_bells_sooner, players), SOONER[index], "sooner at %d" % players)
 	assert_eq(scale.add_cap_base + scale.add_cap_per_player * players, 4 + 2 * players)
+	assert_eq(scale.clump_heroes, 2)
+	assert_eq(scale.clump_adds, 1)
+	assert_eq(scale.clump_add.id, &"spawnling")
 	var rings_n: int = RINGS[index]
 	assert_eq(HexCoord.rings(Vector2i.ZERO, rings_n).size(), 3 * rings_n * (rings_n + 1))
 	if players == 1:
@@ -196,6 +201,136 @@ func test_adjust_the_odds_backlash_is_capped_at_2_hp_per_bell() -> void:
 	assert_eq(pips_hp - u.hp, per, "the next Bell allows Backlash again")
 
 
+## One Toll Ring or Clapper Swing. 1 hero: no add. 2 heroes: one Spawnling
+## on the first free wellspring, then the next wellspring on the next hit.
+## A full add cap spawns nothing. The Last Peal ring uses the same rule.
+func test_clump_one_hero_spawns_no_add(which: String = use_parameters(["swing", "ring", "peal"])) -> void:
+	var hit: ClumpHit = _clump_resolve(which, 1)
+	assert_eq(hit.adds, 0, "%s, 1 hero" % which)
+	assert_eq(hit.spawnlings, 0, "%s, 1 hero" % which)
+
+
+func test_clump_two_heroes_spawn_one_add(which: String = use_parameters(["swing", "ring", "peal"])) -> void:
+	var hit: ClumpHit = _clump_resolve(which, 2)
+	assert_eq(hit.spawnlings, 1, "%s, one add for the hit" % which)
+	assert_eq(hit.hexes[0], CLUMP_WELLS[0], "%s lands on the first wellspring" % which)
+	var again: ClumpHit = _clump_resolve(which, 2, true)
+	assert_eq(again.spawnlings, 2, "%s, the next hit spawns one more" % which)
+	assert_eq(again.hexes[0], CLUMP_WELLS[0], "%s first wellspring" % which)
+	assert_eq(again.hexes[1], CLUMP_WELLS[1], "%s second wellspring" % which)
+
+
+func test_clump_full_cap_spawns_no_add(which: String = use_parameters(["swing", "ring"])) -> void:
+	var hit: ClumpHit = _clump_resolve(which, 2, false, true)
+	assert_eq(hit.spawnlings, 0, "%s, a full cap spawns nothing" % which)
+	assert_eq(hit.adds, hit.cap, "%s stays at the cap" % which)
+
+
+func test_backswing_does_not_spawn_a_clump_add() -> void:
+	var hit: ClumpHit = _clump_resolve("back", 2)
+	assert_eq(hit.spawnlings, 0, "Backswing is not a Clapper Swing")
+
+
+class ClumpHit:
+	extends RefCounted
+	var spawnlings: int = 0
+	var adds: int = 0
+	var cap: int = 0
+	var hexes: Array[Vector2i] = []
+
+
+func _clump_resolve(which: String, heroes_caught: int, second: bool = false, fill_cap: bool = false) -> ClumpHit:
+	var party: Array[ClassData] = []
+	for _i: int in heroes_caught:
+		party.append(BF.hero_class([], [], 0, null, 400))
+	var b: Battle = BF.make(party, 1, _clump_arena())
+	var boss: Unit = b.spawn_monster(load("res://data/enemies/old_gloam.tres") as EnemyData, Vector2i(0, 0))
+	boss.move = 0
+	assert_eq(boss.hex, Vector2i.ZERO, "the bell stays on its canal hex")
+	var data: IntentData = _gloam_intent(_clump_id(which))
+	var stand: Array[Vector2i] = _clump_hexes(data, heroes_caught)
+	for i: int in heroes_caught:
+		b.board.place(b.heroes()[i], stand[i])
+	if fill_cap:
+		var filler: EnemyData = BF.enemy(40)
+		filler.id = &"cap_filler"
+		var used: Dictionary[Vector2i, bool] = {boss.hex: true}
+		for h: Vector2i in stand:
+			used[h] = true
+		var probe: Unit = Unit.new()
+		var parked: int = 0
+		for h: Vector2i in b.board.hexes():
+			if parked >= b.add_alive_cap():
+				break
+			if used.has(h) or not b.board.is_free(probe, h):
+				continue
+			b.spawn_monster(filler, h)
+			parked += 1
+		assert_eq(parked, b.add_alive_cap(), "the board holds the cap")
+	_declare_and_resolve(b, boss, data)
+	if second:
+		for i: int in heroes_caught:
+			b.board.place(b.heroes()[i], stand[i])
+		_declare_and_resolve(b, boss, data)
+	var hit: ClumpHit = ClumpHit.new()
+	hit.adds = _adds(b)
+	hit.cap = b.add_alive_cap()
+	for e: BattleEvent in BF.events_of(b, T.SURFACED):
+		if e.detail != "clump":
+			continue
+		hit.spawnlings += 1
+		hit.hexes.append(e.hex)
+	return hit
+
+
+func _declare_and_resolve(b: Battle, boss: Unit, data: IntentData) -> void:
+	var marked: Array[Vector2i] = []
+	if data.anchor == IntentData.Anchor.MARKED:
+		for o: Vector2i in data.offsets:
+			marked.append(CLUMP_RING_CENTRE + o)
+	b._declare(boss, data, 0, marked, false)
+	b._intents._resolve_intent(b.intents[b.intents.size() - 1])
+
+
+func _clump_id(which: String) -> StringName:
+	match which:
+		"swing":
+			return &"gloam_clapper_swing"
+		"peal":
+			return &"gloam_toll_ring_peal"
+		"back":
+			return &"gloam_backswing"
+		_:
+			return &"gloam_toll_ring"
+
+
+func _clump_hexes(data: IntentData, n: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var origin: Vector2i = Vector2i.ZERO if data.anchor == IntentData.Anchor.AIMED else CLUMP_RING_CENTRE
+	for i: int in n:
+		out.append(origin + data.offsets[i])
+	return out
+
+
+func _gloam_intent(id: StringName) -> IntentData:
+	var gloam: EnemyData = load("res://data/enemies/old_gloam.tres") as EnemyData
+	for data: IntentData in gloam.listed_intents():
+		if data.id == id:
+			return data
+	return null
+
+
+func _clump_arena() -> ArenaData:
+	var a: ArenaData = BF.arena(5)
+	a.canal = [Vector2i(0, 0)]
+	a.hero_spawns = [Vector2i(0, 4), Vector2i(0, -4), Vector2i(4, 2), Vector2i(-4, 2), Vector2i(-4, -2), Vector2i(4, -3)]
+	var wells: Array[Vector2i] = []
+	for h: Vector2i in CLUMP_WELLS:
+		wells.append(h)
+	a.wellsprings = wells
+	return a
+
+
 ## FightRunner is the path tools/sim_runner.gd uses. party_at_start comes from
 ## the heroes alive when the battle is built, not from a test assigning it.
 func test_sim_runner_reports_old_gloam_party_scale(players: int = use_parameters([4, 6])) -> void:
@@ -258,7 +393,7 @@ func _started(b: Battle, key: StringName) -> BattleEvent:
 func _surfaced(b: Battle, key: StringName) -> int:
 	var n: int = 0
 	for e: BattleEvent in BF.events_of(b, T.SURFACED):
-		if e.key == key:
+		if e.key == key and e.detail != "clump":
 			n += 1
 	return n
 

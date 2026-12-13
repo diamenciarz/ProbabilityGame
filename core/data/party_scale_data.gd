@@ -18,6 +18,13 @@ extends Resource
 @export var ring_intent_ids: PackedStringArray = PackedStringArray()
 ## Intent ids that strike this many heroes from one stand hex.
 @export var swing_intent_ids: PackedStringArray = PackedStringArray()
+## Heroes one ring or swing must catch before that hit spawns extra adds.
+## 0 turns the rule off. The count is heroes in that one resolving intent.
+@export var clump_heroes: int = 0
+## Adds that one such hit spawns. One hit spawns this many, not one per hero.
+@export var clump_adds: int = 1
+## The add spawned by a clump hit. Null leaves the rule off.
+@export var clump_add: EnemyData
 
 
 func at(table: PackedInt32Array, players: int) -> int:

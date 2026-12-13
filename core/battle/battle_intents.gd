@@ -419,6 +419,8 @@ func _resolve_intent(it: Intent) -> void:
 		for h: Vector2i in hexes:
 			if battle.board.is_building(h):
 				battle._spawning._damage_building(h, it.damage + enrage, actor, it.data.id)
+	if owner != null and owner.alive and owner.on_board():
+		battle._spawning.clump_on_hit(owner, it, victims)
 	if it.snap and owner != null and owner.alive and owner.enemy != null:
 		var g: GuardData = battle._spawning._active_guard(owner, GuardData.Kind.RIPOSTE)
 		if g != null and g.when == GuardData.When.AFTER_SNAP:

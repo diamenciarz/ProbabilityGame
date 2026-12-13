@@ -75,7 +75,7 @@ func test_dice_key_with_a_card_selected_sockets_a_face_and_esc_returns_it() -> v
 	assert_eq(u.hero.socket_slot, slot, "the face went into the selected card")
 	assert_eq(u.hero.socketed_count(), 1)
 	assert_eq(u.hero.tray.size(), tray_before - 1)
-	assert_string_contains(screen.hud.hint.text, "goes in")
+	assert_true(screen.hud.sockets_drawn(), "the drawn socket shows the fill, not a hint line")
 	var ev: InputEventAction = InputEventAction.new()
 	ev.action = &"ui_cancel"
 	ev.pressed = true

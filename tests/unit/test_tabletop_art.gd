@@ -23,6 +23,15 @@ func _load_all(dir_path: String) -> Array[Resource]:
 	return out
 
 
+## The dice the table HUD draws today: pip dice. Symbol dice (data/symbols) have no HUD art yet.
+func _pip_dice(all: Array[Resource]) -> Array[Resource]:
+	var out: Array[Resource] = []
+	for res: Resource in all:
+		if not (res as DiceData).is_symbol_die():
+			out.append(res)
+	return out
+
+
 ## The die's category folder: its face count, as the table HUD names it.
 func _category(die: DiceData) -> String:
 	return "d%d" % die.face_count()
@@ -40,7 +49,7 @@ func test_table_surface_resolves_at_hud_size() -> void:
 
 
 func test_every_face_of_every_die_has_landed_art() -> void:
-	var dice: Array[Resource] = _load_all(DICE_DIR)
+	var dice: Array[Resource] = _pip_dice(_load_all(DICE_DIR))
 	# Several die types can share a category (the plain d6 and the Brass d6 are both d6).
 	var cats: Dictionary[String, bool] = {}
 	for res: Resource in dice:

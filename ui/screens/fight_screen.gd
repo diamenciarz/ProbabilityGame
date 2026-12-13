@@ -340,7 +340,8 @@ func press_dice_key(group: StringName) -> void:
 	_socket_sent = true
 	var pick: BattleCards.SocketPick = session.battle.socket_pick(session.hero(), selected_slot, group)
 	var card: CardData = h.hand.slots[selected_slot]
-	hud.say("%s: %s goes in %s." % [card.display_name, pick.face.label(), _socket_name(card.sockets[pick.index])], 2.0)
+	if not hud.sockets_drawn():
+		hud.say("%s: %s goes in %s." % [card.display_name, pick.face.label(), _socket_name(card.sockets[pick.index])], 2.0)
 
 
 ## Sends the selected card's socketed faces back to the Tray.
@@ -352,6 +353,7 @@ func _return_faces() -> void:
 
 
 func _explain_socket(reason: String, group_name: String, card: CardData) -> void:
+	hud.socket_rejected()
 	var text: String = reason.capitalize()
 	match reason:
 		"group cooling":
@@ -699,6 +701,9 @@ func _on_event(e: BattleEvent) -> void:
 				hud.say("You are downed!", 3.0)
 		T.BELL:
 			play_sfx("bell_toll")
+		T.FACE_SOCKETED:
+			if e.actor == hero:
+				hud.socket_filled(e.target)
 		T.COMMAND_REJECTED:
 			if e.actor == hero:
 				_explain(e.detail)

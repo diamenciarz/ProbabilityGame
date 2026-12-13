@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="DiceGroupData" format=3]
 
 [ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_woih3"]
-[ext_resource type="Resource" path="res://data/dice/cog_d4.tres" id="2_qnhqr"]
-[ext_resource type="Resource" path="res://data/dice/copper_d8.tres" id="3_sbp6d"]
 [ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_swrps"]
+[ext_resource type="Resource" path="res://data/dice/cog.tres" id="sym_cog"]
+[ext_resource type="Resource" path="res://data/dice/copper.tres" id="sym_copper"]
 
 [resource]
 script = ExtResource("4_swrps")
 id = &"flock"
 display_name = "Flock"
-dice = Array[ExtResource("1_woih3")]([ExtResource("2_qnhqr"), ExtResource("2_qnhqr"), ExtResource("2_qnhqr"), ExtResource("3_sbp6d")])
-attunements = Array[StringName]([&"", &"", &"", &"rust"])
+dice = Array[ExtResource("1_woih3")]([ExtResource("sym_cog"), ExtResource("sym_cog"), ExtResource("sym_cog"), ExtResource("sym_copper")])
 cooldown_seconds = 7.0

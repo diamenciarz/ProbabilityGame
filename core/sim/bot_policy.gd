@@ -68,8 +68,9 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 			continue
 		_decide_hero(battle, u, danger, out)
 		# A bag does not reload until its faces leave the tray. Tap a leftover
-		# Ward the planned cards did not take. Motion is left for a real
-		# step: walking just to free the bag pulls the hero out of position.
+		# Ward, Spring or rare face the planned cards did not take. Force is
+		# left for sockets, and Motion for a real step: walking just to free
+		# the bag pulls the hero out of position.
 		_free_held_bags(battle, u, out)
 	return out
 
@@ -81,9 +82,9 @@ func _bag_holding(u: Unit) -> bool:
 	return false
 
 
-## Tap a Ward that is still holding a bag after this tick's cards. A pip
-## stays for a socket. Motion stays for a real step: spending it only to
-## free the bag walks the hero out of position.
+## Tap a face that is still holding a bag after this tick's cards for its
+## basic use, unless it carries Force (kept for a socket) or Motion (kept for
+## a real step: spending it only to free the bag walks the hero out of position).
 func _free_held_bags(b: Battle, u: Unit, out: Array[BattleCommand]) -> void:
 	if not _bag_holding(u):
 		return
@@ -96,7 +97,7 @@ func _free_held_bags(b: Battle, u: Unit, out: Array[BattleCommand]) -> void:
 		for uid: int in c.face_uids:
 			reserved[uid] = true
 	for f: Face in u.hero.tray:
-		if not _held_bag_face(u, f, reserved) or f.kind != Face.Kind.WARD:
+		if not _held_bag_face(u, f, reserved) or f.has(Face.FORCE) or f.has(Face.MOTION):
 			continue
 		out.append(BattleCommand.tap(b.tick, u.id, f.uid))
 		reserved[f.uid] = true
@@ -114,12 +115,12 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	var moved: bool = false
 	var own_move: MoveData = h.class_data.move
 	if danger.has(u.hex) and own_move != null:
-		var motion_face: Face = _face_of(h, Face.Kind.MOTION)
+		var motion_face: Face = _face_of(h, Face.MOTION)
 		if motion_face != null or h.group(&"move").is_ready():
 			var dest: Vector2i = _move_dest(b, u, danger, true, motion_face.uid if motion_face != null else -1)
 			if dest != u.hex:
 				if motion_face != null:
-					out.append(BattleCommand.tap(t, u.id, motion_face.uid, dest, Face.Kind.MOTION))
+					out.append(BattleCommand.tap(t, u.id, motion_face.uid, dest))
 				else:
 					out.append(BattleCommand.move(t, u.id, dest))
 				moved = true
@@ -128,9 +129,9 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	elif danger.has(u.hex):
 		var safe: Vector2i = _safe_neighbor(b, u, danger)
 		if safe != u.hex:
-			var motion: Face = _face_of(h, Face.Kind.MOTION)
+			var motion: Face = _face_of(h, Face.MOTION)
 			if motion != null:
-				out.append(BattleCommand.tap(t, u.id, motion.uid, safe, Face.Kind.MOTION))
+				out.append(BattleCommand.tap(t, u.id, motion.uid, safe))
 				moved = true
 			elif h.group(&"move").is_ready():
 				out.append(BattleCommand.step_to(t, u.id, safe))
@@ -189,7 +190,7 @@ func _brace(b: Battle, u: Unit, out: Array[BattleCommand]) -> bool:
 		return false
 	if u.ward >= 1:
 		return false
-	var ward_face: Face = _face_of(h, Face.Kind.WARD)
+	var ward_face: Face = _face_of(h, Face.WARD)
 	if ward_face != null:
 		out.append(BattleCommand.tap(b.tick, u.id, ward_face.uid))
 	return false
@@ -317,14 +318,17 @@ func _nearest_distance(h: Vector2i, foes: Array[Unit]) -> int:
 	return best
 
 
-func _face_of(h: HeroState, kind: Face.Kind) -> Face:
+## The first Tray face carrying `symbol`, preferring one with nothing else on it.
+func _face_of(h: HeroState, symbol: StringName) -> Face:
+	var any: Face = null
 	for f: Face in h.tray:
-		if f.kind == kind:
+		if not f.has(symbol):
+			continue
+		if f.symbols.size() == 1:
 			return f
-	for f: Face in h.tray:
-		if f.kind == Face.Kind.STAR:
-			return f
-	return null
+		if any == null:
+			any = f
+	return any
 
 
 func _any_in_reach(b: Battle, u: Unit, reach: int = 2) -> bool:
@@ -1037,41 +1041,36 @@ func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
 				return [5, BattleCommand.play(t, u.id, card.id, u.id), none] if live else []
 			EffectData.Kind.DOUBLE_OR_NOTHING:
 				var best: Unit = null
-				var best_pips: int = 5
+				var best_faces: int = 2
 				for v: Unit in b.heroes():
 					if not v.active() or HexCoord.distance_v(u.hex, v.hex) > card.range_hexes:
 						continue
-					var pips: int = 0
+					var n: int = 0
 					for f: Face in v.hero.tray:
-						if f.kind == Face.Kind.PIPS:
-							pips += f.pips
-					if pips > best_pips:
-						best_pips = pips
+						if f.force() > 0 and f.force() < 3:
+							n += 1
+					if n > best_faces:
+						best_faces = n
 						best = v
-				return [best_pips, BattleCommand.play(t, u.id, card.id, best.id), none] if best != null else []
+				return [best_faces * 2, BattleCommand.play(t, u.id, card.id, best.id), none] if best != null else []
 	return []
 
 
-## Adjust the Odds: flip a Crack into a Star (collecting the debt), else gift
-## the best face to an ally in range, else reroll a low face.
+## Adjust the Odds: gift the best face to an ally in range, else set a low
+## face to its die's best face, else flip a `force x1` up.
 func _adjust_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	var t: int = b.tick
 	var none: Array[Unit] = []
 	var cmd: BattleCommand = null
-	for f: Face in u.hero.tray:
-		if f.kind == Face.Kind.CRACK:
-			cmd = BattleCommand.play(t, u.id, card.id, u.id)
-			cmd.option = card.options.find("flip")
-			return [8, cmd, none]
 	for v: Unit in b.heroes():
 		if v != u and v.active() and HexCoord.distance_v(u.hex, v.hex) <= card.range_hexes and not u.hero.tray.is_empty():
 			cmd = BattleCommand.play(t, u.id, card.id, v.id)
 			cmd.option = card.options.find("gift")
 			return [4, cmd, none]
 	for f: Face in u.hero.tray:
-		if f.die != null and (f.kind == Face.Kind.BLANK or (f.kind == Face.Kind.PIPS and f.pips <= 2)):
+		if f.die != null and f.force() <= 1 and not f.is_bright(b.rules.bright_count_min):
 			cmd = BattleCommand.play(t, u.id, card.id, u.id)
-			cmd.option = card.options.find("reroll")
+			cmd.option = maxi(card.options.find("set"), 0)
 			return [2, cmd, none]
 	return []
 

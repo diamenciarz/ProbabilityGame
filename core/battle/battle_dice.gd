@@ -22,6 +22,10 @@ func _advance_clocks(t: int) -> void:
 			if g.advance(speed, t):
 				battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
 			refund += battle._dice._speed_extra(before, g.remaining)
+		for gid: StringName in h.dice_group_ids():
+			var dg_state: GroupState = h.group(gid)
+			if dg_state.reroll_tick >= 0 and dg_state.reroll_tick <= t:
+				_reroll_blanks(u, gid)
 		for i: int in h.hand.clocks.size():
 			var clock: GroupState = h.hand.clocks[i]
 			var before_clock: int = clock.remaining
@@ -117,16 +121,39 @@ func _begin_bag_reload(u: Unit, g: GroupState) -> void:
 		g.ready_since = -1
 
 
-## A face that came from a bag has left the Tray. The reload starts at zero pending.
+## A face from a dice group's roll has left the Tray. Once the roll is spent,
+## its waiting Blanks reroll; once none wait, a bag starts its reload.
 func _note_face_left(u: Unit, f: Face) -> void:
-	if u.hero == null or f.source_group == &"" or not u.hero.is_bag(f.source_group):
+	if u.hero == null or f.source_group == &"" or not u.hero.groups.has(f.source_group):
 		return
 	var g: GroupState = u.hero.group(f.source_group)
-	if g == null or not g.holding or g.pending_faces <= 0:
+	if g == null or g.pending_faces <= 0:
 		return
 	g.pending_faces -= 1
-	if g.pending_faces == 0:
+	if g.pending_faces > 0:
+		return
+	_roll_spent(u, f.source_group)
+
+
+## Every face of the group's latest roll is spent: tumble the waiting Blanks,
+## or start a bag's reload.
+func _roll_spent(u: Unit, gid: StringName) -> void:
+	var g: GroupState = u.hero.group(gid)
+	if not g.waiting.is_empty():
+		if g.reroll_tick < 0:
+			g.reroll_tick = battle.tick + maxi(battle.rules.seconds_to_ticks(battle.rules.blank_reroll_seconds), 1)
+		return
+	if u.hero.is_bag(gid) and g.holding:
 		_begin_bag_reload(u, g)
+
+## Whether a ready dice group rolls by itself now (dice rules 4.1). A Ghost's
+## class group does not roll; a bag holding faces or Blanks is not ready.
+func _rolls_now(h: HeroState, gid: StringName) -> bool:
+	if h.ghost and not h.is_bag(gid):
+		return false
+	var dg: DiceGroupData = h.dice_group_data(gid)
+	return dg != null and not dg.dice.is_empty()
+
 
 func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 	var h: HeroState = u.hero
@@ -148,7 +175,7 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 		battle._reject(cmd, "no dice")
 		return
 	battle._interrupt_channel(u)
-	_roll_group(u, cmd.group)
+	roll_group(u, cmd.group)
 
 
 ## Auto-roll (dice.md section 4.1): every dice group that is ready rolls at
@@ -164,129 +191,165 @@ func auto_roll() -> void:
 		for gid: StringName in h.dice_group_ids():
 			if h.ghost and not h.is_bag(gid):
 				continue
-			var dg: DiceGroupData = h.dice_group_data(gid)
-			if dg == null or dg.dice.is_empty() or not h.group(gid).is_ready():
-				continue
-			_roll_group(u, gid)
+			if h.group(gid).is_ready() and _rolls_now(h, gid):
+				roll_group(u, gid)
 
 
-func _roll_group(u: Unit, gid: StringName) -> void:
+## Rolls a dice group now: every die lands, Blanks wait on their die, identical
+## bright faces weld (Doubles, Jackpot) and the rest go to the Tray.
+func roll_group(u: Unit, gid: StringName) -> void:
 	var h: HeroState = u.hero
 	var g: GroupState = h.group(gid)
 	var dg: DiceGroupData = h.dice_group_data(gid)
-	var rolled: Array[Face] = []
-	for i: int in dg.dice.size():
-		var att: StringName = dg.attunement(i)
-		rolled.append(_roll_die(dg.dice[i], att, g.load_next and i == 0))
-	for i: int in g.extra_dice.size():
-		rolled.append(_roll_die(g.extra_dice[i], g.extra_elements[i], false))
+	var dice: Array[DiceData] = dg.dice.duplicate()
+	dice.append_array(g.extra_dice)
 	g.extra_dice.clear()
-	g.extra_elements.clear()
+	var loaded: bool = g.load_next
 	g.load_next = false
+	# A class group's new roll replaces Blanks still waiting from the last one.
+	g.waiting.clear()
+	g.reroll_tick = -1
 	var bag: bool = h.is_bag(gid)
 	if not bag:
 		_start_cooldown(u, g, dg.cooldown_seconds)
+	var rolled: Array[Face] = []
+	for i: int in dice.size():
+		rolled.append(_roll_die(u, dice[i], loaded and i == 0))
 	h.rolls += 1
 	h.faces_rolled += rolled.size()
+	_emit_roll(u, gid, rolled)
+	var landed: Array[Face] = []
+	for f: Face in rolled:
+		if f.is_blank():
+			landed.append(f)
+	var best: int = _weld(rolled)
+	for f: Face in rolled:
+		if not landed.has(f):
+			landed.append(f)
+	_land(u, gid, landed)
+	if best >= 3:
+		battle._emit(battle.T.JACKPOT, u.id, -1, best, gid)
+		# Once per Bell: a bag skips its next reload, a class group resets. The
+		# class group rolls by itself when ready, so without the cap a group of
+		# identical dice would roll again every tick.
+		if g.jackpot_bell != battle.bell_index:
+			g.jackpot_bell = battle.bell_index
+			if bag:
+				g.skip_reload = true
+			else:
+				g.reset(battle.tick)
+				battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
+	elif best == 2:
+		battle._emit(battle.T.DOUBLES, u.id, -1, best, gid)
+	if bag:
+		g.begin_hold(battle.tick)
+	if g.pending_faces == 0:
+		_roll_spent(u, gid)
+
+
+## Welds identical bright faces of one roll (dice rules 4.5). Welded faces
+## leave `rolled`; the survivor carries every symbol. Returns the most faces
+## welded into one (0 or 1 when none).
+func _weld(rolled: Array[Face]) -> int:
+	var groups: Dictionary[String, Array] = {}
+	var order: Array[String] = []
+	for f: Face in rolled:
+		var k: String = f.match_key(battle.rules.bright_count_min)
+		if k.is_empty():
+			continue
+		if not groups.has(k):
+			groups[k] = []
+			order.append(k)
+		groups[k].append(f)
+	var best: int = 0
+	for k: String in order:
+		var same: Array = groups[k]
+		best = maxi(best, same.size())
+		if same.size() < 2:
+			continue
+		var keep: Face = same[0]
+		for j: int in range(1, same.size()):
+			var other: Face = same[j]
+			keep.weld(other)
+			rolled.erase(other)
+	return best
+
+
+## Rolled faces go in: Blanks wait on their die, the rest join the Tray as
+## this roll's pending faces.
+func _land(u: Unit, gid: StringName, faces: Array[Face]) -> void:
+	var g: GroupState = u.hero.group(gid)
+	g.pending_faces = 0
+	for f: Face in faces:
+		if f.is_blank():
+			g.waiting.append(f.die)
+			battle._emit(battle.T.FACE_DISCARDED, u.id, -1, 0, &"blank")
+			continue
+		f.source_group = gid
+		_add_face(u, f)
+	var pending: int = 0
+	for f: Face in u.hero.tray:
+		if f.source_group == gid:
+			pending += 1
+	g.pending_faces = pending
+
+
+## The group's waiting Blanks have tumbled: each die rolls again. Blanks that
+## land again wait for this reroll to be spent (Interest: a face that lands
+## gains 1 of its first symbol).
+func _reroll_blanks(u: Unit, gid: StringName) -> void:
+	var g: GroupState = u.hero.group(gid)
+	g.reroll_tick = -1
+	var dice: Array[DiceData] = g.waiting.duplicate()
+	g.waiting.clear()
+	if dice.is_empty():
+		return
+	var rolled: Array[Face] = []
+	for d: DiceData in dice:
+		var f: Face = _roll_die(u, d, false)
+		if not f.is_blank() and u.hero.class_data.blank_interest:
+			_add_interest(f)
+		rolled.append(f)
+	_emit_roll(u, gid, rolled)
+	_land(u, gid, rolled)
+	if g.pending_faces == 0:
+		_roll_spent(u, gid)
+
+
+## Interest (the Underwriter): +1 of the face's first symbol.
+func _add_interest(f: Face) -> void:
+	for k: StringName in Face.ALL:
+		if f.has(k):
+			f.symbols[k] += 1
+			return
+
+
+func _emit_roll(u: Unit, gid: StringName, rolled: Array[Face]) -> void:
 	var labels: PackedStringArray = PackedStringArray()
 	for f: Face in rolled:
 		labels.append(f.label())
 	battle._emit(battle.T.DICE_ROLLED, u.id, -1, rolled.size(), gid, ",".join(labels))
-	var counts: Dictionary[String, int] = {}
-	for f: Face in rolled:
-		var k: String = f.match_key(battle.rules.doubles_min_pips)
-		if not k.is_empty():
-			counts[k] = counts.get(k, 0) + 1
-	for f: Face in rolled:
-		f.source_group = gid
-		if f.kind == Face.Kind.BLANK and h.blanks_are_cracks:
-			f.kind = Face.Kind.CRACK
-		match f.kind:
-			Face.Kind.BLANK:
-				battle._emit(battle.T.FACE_DISCARDED, u.id, -1, 0, &"blank")
-			Face.Kind.CRACK:
-				_crack(u, g, f)
-			_:
-				_add_face(u, f)
-	var best: int = 0
-	for k: String in counts:
-		best = maxi(best, counts[k])
-	if best >= 3:
-		battle._emit(battle.T.JACKPOT, u.id, -1, battle.rules.jackpot_stars, gid)
-		_add_stars(u, battle.rules.jackpot_stars)
-		if bag:
-			if g.jackpot_bell != battle.bell_index:
-				g.skip_reload = true
-				g.jackpot_bell = battle.bell_index
-		else:
-			g.reset(battle.tick)
-			battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
-	elif best == 2:
-		battle._emit(battle.T.DOUBLES, u.id, -1, battle.rules.doubles_stars, gid)
-		_add_stars(u, battle.rules.doubles_stars)
-	if bag:
-		var pending: int = 0
-		for f: Face in h.tray:
-			if f.source_group == gid:
-				pending += 1
-		g.pending_faces = pending
-		if pending == 0:
-			_begin_bag_reload(u, g)
-		else:
-			g.begin_hold(battle.tick)
 
-func _roll_die(die: DiceData, element: StringName, loaded: bool) -> Face:
-	var f: Face = Face.from_token(die.faces[die.roll_index(battle.rng)], element)
+
+## One die lands. Load rolls it twice and keeps the face with more symbols.
+## Bad Luck turns the die's last face into a Blank.
+func _roll_die(u: Unit, die: DiceData, loaded: bool) -> Face:
+	var f: Face = _land_face(u, die)
 	if loaded:
-		var second: Face = Face.from_token(die.faces[die.roll_index(battle.rng)], element)
-		if second.worth() > f.worth():
+		var second: Face = _land_face(u, die)
+		if second.total() > f.total():
 			f = second
-	f.die = die
-	f.die_element = element
 	return f
 
-## Backlash from a card effect, capped per hero per Bell when `cap` is positive.
-func apply_capped_backlash(u: Unit, amount: int, cap: int) -> void:
-	if u.hero == null or amount <= 0:
-		return
-	var h: HeroState = u.hero
-	if h.backlash_bell != battle.bell_index:
-		h.backlash_bell = battle.bell_index
-		h.backlash_hp = 0
-	var room: int = amount
-	if cap > 0:
-		room = mini(amount, maxi(0, cap - h.backlash_hp))
-	if room <= 0:
-		return
-	h.backlash_hp += room
-	battle._emit(battle.T.BACKLASH, u.id, u.id, room, &"flip")
-	battle._deal_damage(u, u, room, -1, false, &"backlash")
 
+func _land_face(u: Unit, die: DiceData) -> Face:
+	var i: int = die.roll_index(battle.rng)
+	if u.hero.last_face_blank and i == die.faces.size() - 1:
+		var b: Face = Face.new()
+		b.die = die
+		return b
+	return die.make_face(i)
 
-func _crack(u: Unit, g: GroupState, f: Face) -> void:
-	var gauge: GaugeData = u.hero.class_data.gauge
-	if gauge != null and gauge.per_crack > 0:
-		battle._gain_gauge(u, gauge.per_crack)
-	var data: ClassData = u.hero.class_data
-	if data.crack_debt:
-		if data.crack_debt_time:
-			var penalty: int = battle.rules.seconds_to_ticks(battle.rules.backlash_cooldown_seconds)
-			g.add_ticks(penalty, battle.tick)
-		if data.crack_debt_hp:
-			battle._emit(battle.T.BACKLASH, u.id, u.id, battle.backlash_damage, g.id)
-			battle._deal_damage(u, u, battle.backlash_damage, -1, false, &"backlash")
-		_add_face(u, f)
-		return
-	if gauge != null and gauge.cracks_skip_backlash:
-		if gauge.cracks_stay_in_tray:
-			_add_face(u, f)
-		else:
-			battle._emit(battle.T.FACE_DISCARDED, u.id, -1, 0, &"crack")
-		return
-	var extra: int = battle.rules.seconds_to_ticks(battle.rules.backlash_cooldown_seconds)
-	g.add_ticks(extra, battle.tick)
-	battle._emit(battle.T.BACKLASH, u.id, u.id, battle.backlash_damage, g.id)
-	battle._deal_damage(u, u, battle.backlash_damage, -1, false, &"backlash")
 
 func _add_face(u: Unit, f: Face) -> void:
 	var h: HeroState = u.hero
@@ -302,38 +365,123 @@ func _add_face(u: Unit, f: Face) -> void:
 	h.tray.append(f)
 	battle._emit(battle.T.FACE_ADDED, u.id, -1, f.uid, StringName(f.label()))
 
-func _add_stars(u: Unit, count: int) -> void:
+
+## Puts `count` new faces carrying `force` Force in the hero's Tray (Turnabout).
+func add_force_faces(u: Unit, count: int, force: int) -> void:
 	if u.hero == null or u.hero.downed or u.hero.ghost:
 		return
 	for i: int in count:
-		var f: Face = Face.new()
-		f.kind = Face.Kind.STAR
-		_add_face(u, f)
+		_add_face(u, Face.of(Face.FORCE, force))
+
 
 func _spend_face(u: Unit, f: Face) -> void:
 	u.hero.tray.erase(f)
 	_note_face_left(u, f)
 	battle._emit(battle.T.FACE_SPENT, u.id, -1, f.uid, StringName(f.label()))
 
+
+# --- Basic uses (dice rules 1.1) ---------------------------------------------
+
+## A face clicked with no card selected: every symbol on it takes its basic
+## use. A Motion face makes the class Move (Step); `cmd.group` "move" points a
+## Spring face at the Move instead of the locked hand slot with most time left.
 func _cmd_tap(u: Unit, cmd: BattleCommand) -> void:
 	var f: Face = u.hero.find_face(cmd.face_uid)
 	if f == null:
 		battle._reject(cmd, "no such face")
 		return
-	var as_kind: Face.Kind = f.kind
-	if f.kind == Face.Kind.STAR:
-		as_kind = cmd.star_as
-	if as_kind == Face.Kind.MOTION and u.hero.class_data.move != null:
-		battle._movement._cmd_move(u, cmd, f)
-	elif as_kind == Face.Kind.MOTION:
+	if f.has(Face.MOTION):
+		if u.hero.class_data.move != null:
+			# The Move spends the face, then the face's other symbols act.
+			var before: int = u.hero.tray.size()
+			battle._movement._cmd_move(u, cmd, f)
+			if u.hero.tray.size() < before:
+				_other_basic_uses(u, f, cmd, Face.MOTION)
+			return
 		if not battle._movement._can_step_to(u, cmd.target_hex):
 			battle._reject(cmd, "blocked")
 			return
 		_spend_face(u, f)
 		battle._interrupt_channel(u)
 		battle._movement._move(u, cmd.target_hex)
-	elif as_kind == Face.Kind.WARD:
-		_spend_face(u, f)
-		battle._damage._gain_ward(u, battle.rules.ward_tap)
-	else:
-		battle._reject(cmd, "face cannot be tapped")
+		_other_basic_uses(u, f, cmd, Face.MOTION)
+		return
+	_spend_face(u, f)
+	_other_basic_uses(u, f, cmd, &"")
+
+
+func _other_basic_uses(u: Unit, f: Face, cmd: BattleCommand, skip: StringName) -> void:
+	for k: StringName in Face.ALL:
+		if k != skip and f.has(k):
+			_basic_use(u, k, f.count(k), cmd)
+
+
+func _basic_use(u: Unit, symbol_id: StringName, n: int, cmd: BattleCommand) -> void:
+	var sd: SymbolData = battle.rules.symbol(symbol_id)
+	if sd == null:
+		return
+	var amount: int = roundi(sd.basic_amount * float(n))
+	match sd.basic_use:
+		SymbolData.BasicUse.CHARGE:
+			var cap: int = sd.basic_cap if sd.basic_cap > 0 else 1000000
+			u.hero.charge = mini(u.hero.charge + amount, cap)
+			battle._emit(battle.T.CHARGE, u.id, -1, u.hero.charge)
+		SymbolData.BasicUse.COVER:
+			battle._damage._gain_ward(u, amount)
+		SymbolData.BasicUse.WIND:
+			_wind(u, sd.basic_amount * float(n), cmd.group == &"move")
+		SymbolData.BasicUse.HAUL:
+			var m: Unit = _nearest_monster(u, sd.basic_range, false)
+			if m != null:
+				battle._movement._pull(m, u, amount)
+		SymbolData.BasicUse.SPARK:
+			var m: Unit = _nearest_monster(u, sd.basic_range, false)
+			if m != null:
+				battle._deal_damage(u, m, amount, u.id, false, &"spark")
+		SymbolData.BasicUse.STAND_IN:
+			var best: Unit = null
+			for a: Unit in battle.heroes():
+				if a.on_board() and HexCoord.distance_v(u.hex, a.hex) <= sd.basic_range and (best == null or a.hp < best.hp):
+					best = a
+			if best != null:
+				battle._damage._gain_ward(best, amount)
+		SymbolData.BasicUse.PICK:
+			var m: Unit = _nearest_monster(u, sd.basic_range, true)
+			if m != null:
+				battle._damage.pick_guards(m)
+
+
+## Wind: `seconds` off the Move, or off the locked hand slot with the most time left.
+func _wind(u: Unit, seconds: float, on_move: bool) -> void:
+	var ticks: int = battle.rules.seconds_to_ticks(seconds)
+	var h: HeroState = u.hero
+	if on_move:
+		if h.groups.has(&"move") and h.group(&"move").cut_ticks(ticks, battle.tick):
+			battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, &"move")
+		return
+	var best: int = -1
+	for i: int in h.hand.clocks.size():
+		var c: GroupState = h.hand.clocks[i]
+		if c.remaining > 0 and (best < 0 or c.remaining > h.hand.clocks[best].remaining):
+			best = i
+	if best >= 0 and h.hand.clocks[best].cut_ticks(ticks, battle.tick):
+		battle._emit(battle.T.COOLDOWN_READY, u.id, -1, best, h.hand.clocks[best].id)
+		battle._cards._fill_slot(u, best)
+
+
+## Nearest monster within `reach` (lowest id on a tie); `guarded` wants one in Riposte or with a Barnacle shell.
+func _nearest_monster(u: Unit, reach: int, guarded: bool) -> Unit:
+	var best: Unit = null
+	var best_d: int = 0
+	for m: Unit in battle.monsters():
+		if not m.on_board():
+			continue
+		if guarded and not battle._damage.is_guarded(m):
+			continue
+		var d: int = HexCoord.distance_v(u.hex, m.hex)
+		if d > reach:
+			continue
+		if best == null or d < best_d or (d == best_d and m.id < best.id):
+			best = m
+			best_d = d
+	return best

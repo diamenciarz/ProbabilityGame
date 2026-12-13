@@ -7,14 +7,14 @@
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
-kind = 2
+kind = 1
 bonus_area = 1
 
 [resource]
 script = ExtResource("3_x")
 id = &"hedged_leap"
 display_name = "Hedged Leap"
-description = "Pick a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it. Costs any 1 face, Cracks included; paying with a Star skips the toss. [M]: range 4."
+description = "Pick a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it. Costs any 1 face. [M]: range 4."
 verb = 8
 range_hexes = 3
 cooldown_seconds = 2.5

@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="DiceGroupData" format=3]
 
 [ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_1yko2"]
-[ext_resource type="Resource" path="res://data/dice/bent_coin_d2.tres" id="2_l6t37"]
-[ext_resource type="Resource" path="res://data/dice/moon_d12.tres" id="3_fxgyt"]
 [ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_jjei1"]
+[ext_resource type="Resource" path="res://data/dice/bent_coin.tres" id="sym_bent_coin"]
+[ext_resource type="Resource" path="res://data/dice/moon.tres" id="sym_moon"]
 
 [resource]
 script = ExtResource("4_jjei1")
 id = &"ledger"
 display_name = "Ledger"
-dice = Array[ExtResource("1_1yko2")]([ExtResource("2_l6t37"), ExtResource("2_l6t37"), ExtResource("3_fxgyt")])
-attunements = Array[StringName]([&"", &"", &"ink"])
+dice = Array[ExtResource("1_1yko2")]([ExtResource("sym_bent_coin"), ExtResource("sym_bent_coin"), ExtResource("sym_moon")])
 cooldown_seconds = 5.0

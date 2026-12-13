@@ -152,6 +152,7 @@ func test_solo_notary_vs_lone_boss_redirect_lands_on_the_attacker() -> void:
 	assert_eq(b.monsters().size(), 1)
 	assert_true(boss.enemy.boss)
 	BF.advance_to(b, 1)
+	hero.hero.tray.clear()
 	assert_false(b.live_intents_of(boss).is_empty(), "the boss has telegraphed")
 	_play(b, hero, &"amend_the_clause", boss.id)
 	assert_null(BF.last_of(b, T.COMMAND_REJECTED), "Amend resolves")
@@ -169,38 +170,6 @@ func test_solo_notary_vs_lone_boss_redirect_lands_on_the_attacker() -> void:
 	assert_eq(boss.max_hp - boss.hp, brace, "Brace rounding, not half-up")
 	assert_eq(hero.hp, hero.max_hp, "the Notary is not hit")
 	assert_eq(boss.enrage, 0)
-
-
-func test_adjust_the_odds_backlash_is_capped_at_2_hp_per_bell() -> void:
-	var card: CardData = load("res://data/cards/adjust_the_odds.tres") as CardData
-	var per: int = 0
-	var cap: int = 0
-	for e: EffectData in card.effects:
-		if e.kind == EffectData.Kind.FLIP_FACE:
-			per = e.backlash
-			cap = e.backlash_cap_per_bell
-	assert_eq(per, 1, "one Backlash HP per Crack flipped")
-	assert_eq(cap, 2, "at most 2 HP per Bell")
-	var b: Battle = BF.make([BF.hero_class([card])], 1, BF.arena(6))
-	var m: Unit = b.spawn_monster(BF.enemy(40), Vector2i(2, 0))
-	BF.advance_to(b, 1)
-	var u: Unit = b.heroes()[0]
-	var before: int = u.hp
-	for _n: int in 3:
-		b.give_face(u, Face.Kind.CRACK)
-		_play(b, u, &"adjust_the_odds", u.id, 0)
-	assert_eq(before - u.hp, cap, "the third Crack deals no further Backlash this Bell")
-	assert_eq(m.hp, 40 - 9, "each flip still collects the debt of 3")
-	u.hero.tray.clear()
-	var pips_hp: int = u.hp
-	b.give_face(u, Face.Kind.PIPS, 2)
-	_play(b, u, &"adjust_the_odds", u.id, 0)
-	assert_eq(u.hp, pips_hp, "a flip that is not a Crack deals no Backlash")
-	BF.advance_to(b, b.bell_ticks + 1)
-	u.hero.tray.clear()
-	b.give_face(u, Face.Kind.CRACK)
-	_play(b, u, &"adjust_the_odds", u.id, 0)
-	assert_eq(pips_hp - u.hp, per, "the next Bell allows Backlash again")
 
 
 ## One Toll Ring or Clapper Swing. 1 hero: no add. 2 heroes: one Spawnling

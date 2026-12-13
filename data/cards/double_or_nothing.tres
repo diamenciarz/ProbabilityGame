@@ -6,20 +6,21 @@
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
-kind = 31
+kind = 28
 radius = 4
 value = 2
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("2_x")
-kind = 5
+kind = 3
+spring_seconds = 0.0
 bonus_tosses = 1
 
 [resource]
 script = ExtResource("3_x")
 id = &"double_or_nothing"
 display_name = "Double or Nothing"
-description = "Choose a hero within 4 and toss a coin. Heads: every Pips face in their Tray doubles (max 6) and a monster within 4 takes damage equal to the Pips gained. Tails: every Pips face halves, rounding down (0 is discarded), and Recoil 2. [Star]: toss twice and keep the better."
+description = "Choose a hero within 4 and toss a coin. Heads: every Force face in their Tray gains 1 Force (max 3) and a monster within 4 takes 2 damage per Force gained. Tails: every Force face loses 1 Force (a Force 1 face is left as it is) and Recoil 2. [S]: toss twice and keep the better."
 group = 2
 cooldown_seconds = 14.0
 target = 2

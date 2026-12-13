@@ -1,7 +1,7 @@
 class_name BagCatalog
 extends RefCounted
-## Every `BagData` under `data/bags/`, by id. A new .tres is found with no
-## code change.
+## Every `BagData` under `data/bags/`, by id: the starter bag. Every other bag
+## is generated and lives in the campaign save (`BagGenerator`, `CampaignSave`).
 
 const DEFAULT_DIR: String = "res://data/bags"
 
@@ -33,22 +33,3 @@ func has(id: StringName) -> bool:
 
 func starter() -> BagData:
 	return bags.get(BagData.STARTER_ID)
-
-
-## Bags that come from the pool (everything but the starter), in id order.
-func pool_bags() -> Array[BagData]:
-	var out: Array[BagData] = []
-	var ids: Array[StringName] = bags.keys()
-	ids.sort()
-	for id: StringName in ids:
-		if id != BagData.STARTER_ID:
-			out.append(bags[id])
-	return out
-
-
-func of_rarity(rarity: StringName) -> Array[BagData]:
-	var out: Array[BagData] = []
-	for b: BagData in pool_bags():
-		if b.rarity == rarity:
-			out.append(b)
-	return out

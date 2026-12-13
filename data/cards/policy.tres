@@ -6,7 +6,9 @@
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
-kind = 1
+kind = 4
+ward_per_ward = 0
+spring_seconds = 0.0
 element = &"ink"
 bonus_bells = 1
 
@@ -14,7 +16,7 @@ bonus_bells = 1
 script = ExtResource("2_x")
 id = &"policy"
 display_name = "Policy"
-description = "3 Bells: insure an ally within 4. Once per Bell when they take damage, they gain a Star and you gain an Ink face. [E:Ink]: 1 more Bell."
+description = "3 Bells: insure an ally within 4. Once per Bell when they take damage, they gain a Force 2 face and you gain a Ward 1 face. [Any] Ink: 1 more Bell."
 group = 1
 cooldown_seconds = 14.0
 target = 0

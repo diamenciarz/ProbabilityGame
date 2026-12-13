@@ -106,7 +106,6 @@ func build() -> void:
 	add_child(hud)
 	hud.build(session.battle, session.hero(), app.codex)
 	hud.slot_pressed.connect(press_slot)
-	hud.roll_pressed.connect(press_roll)
 	hud.presentation_sfx.connect(play_sfx)
 	hud.move_pressed.connect(func() -> void: press_move())
 	hud.face_pressed.connect(press_face)
@@ -341,7 +340,8 @@ func press_dice_key(group: StringName) -> void:
 	_socket_sent = true
 	var pick: BattleCards.SocketPick = session.battle.socket_pick(session.hero(), selected_slot, group)
 	var card: CardData = h.hand.slots[selected_slot]
-	hud.say("%s: %s goes in %s." % [card.display_name, pick.face.label(), _socket_name(card.sockets[pick.index])], 2.0)
+	if not hud.sockets_drawn():
+		hud.say("%s: %s goes in %s." % [card.display_name, pick.face.label(), _socket_name(card.sockets[pick.index])], 2.0)
 
 
 ## Sends the selected card's socketed faces back to the Tray.
@@ -353,6 +353,7 @@ func _return_faces() -> void:
 
 
 func _explain_socket(reason: String, group_name: String, card: CardData) -> void:
+	hud.socket_rejected()
 	var text: String = reason.capitalize()
 	match reason:
 		"group cooling":
@@ -368,16 +369,16 @@ func _explain_socket(reason: String, group_name: String, card: CardData) -> void
 	hud.say(text, 2.5)
 
 
-## A click on a Tray face: Motion moves, Ward and Star tap for Ward;
-## `alt` (right-click) on a Star moves with it instead.
+## A click on a Tray face takes its basic use (dice rules 1.1): a Motion face
+## starts aiming a Step; `alt` (right-click) winds the Move with a Spring face.
 func press_face(uid: int, alt: bool) -> void:
 	var f: Face = session.hero().hero.find_face(uid)
 	if f == null:
 		return
-	if f.kind == Face.Kind.MOTION or (f.kind == Face.Kind.STAR and alt):
+	if f.has(Face.MOTION):
 		press_move(uid)
 		return
-	_send(BattleCommand.tap(session.battle.tick, session.hero_id, uid, Vector2i.ZERO, Face.Kind.WARD))
+	_send(BattleCommand.tap(session.battle.tick, session.hero_id, uid, Vector2i.ZERO, alt and f.has(Face.SPRING)))
 
 
 ## A click on the board while aiming.
@@ -553,18 +554,18 @@ func _explain(reason: String, card: CardData = null) -> void:
 
 func _socket_name(s: SocketData) -> String:
 	match s.kind:
-		SocketData.Kind.PIPS:
-			return "Pips" + (" %d+" % s.min_pips if s.min_pips > 0 else "")
-		SocketData.Kind.ESSENCE:
-			return (String(s.element).capitalize() + " Essence") if s.element != &"" else "Essence"
+		SocketData.Kind.FORCE:
+			return "Force" + (" %d+" % s.min_force if s.min_force > 0 else "")
 		SocketData.Kind.MOTION:
 			return "Motion"
 		SocketData.Kind.WARD:
 			return "Ward"
-		SocketData.Kind.STAR:
-			return "Star"
-		SocketData.Kind.CRACK:
-			return "Crack"
+		SocketData.Kind.SPRING:
+			return "Spring"
+		SocketData.Kind.ANY:
+			return "any"
+		SocketData.Kind.RARE:
+			return "rare"
 	return "matching"
 
 
@@ -700,6 +701,9 @@ func _on_event(e: BattleEvent) -> void:
 				hud.say("You are downed!", 3.0)
 		T.BELL:
 			play_sfx("bell_toll")
+		T.FACE_SOCKETED:
+			if e.actor == hero:
+				hud.socket_filled(e.target)
 		T.COMMAND_REJECTED:
 			if e.actor == hero:
 				_explain(e.detail)

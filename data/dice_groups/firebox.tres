@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="DiceGroupData" format=3]
 
 [ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_8g8gu"]
-[ext_resource type="Resource" path="res://data/dice/witchbone_d10.tres" id="2_n7jpv"]
-[ext_resource type="Resource" path="res://data/dice/cog_d4.tres" id="3_6okro"]
 [ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="4_dtgi1"]
+[ext_resource type="Resource" path="res://data/dice/witchbone.tres" id="sym_witchbone"]
+[ext_resource type="Resource" path="res://data/dice/cog.tres" id="sym_cog"]
 
 [resource]
 script = ExtResource("4_dtgi1")
 id = &"firebox"
 display_name = "Firebox"
-dice = Array[ExtResource("1_8g8gu")]([ExtResource("2_n7jpv"), ExtResource("2_n7jpv"), ExtResource("3_6okro")])
-attunements = Array[StringName]([&"steam", &"steam", &""])
+dice = Array[ExtResource("1_8g8gu")]([ExtResource("sym_witchbone"), ExtResource("sym_witchbone"), ExtResource("sym_cog")])
 cooldown_seconds = 3.5

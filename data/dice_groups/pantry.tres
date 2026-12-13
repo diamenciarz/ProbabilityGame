@@ -1,13 +1,12 @@
 [gd_resource type="Resource" script_class="DiceGroupData" format=3]
 
 [ext_resource type="Script" path="res://core/data/dice_data.gd" id="1_7257n"]
-[ext_resource type="Resource" path="res://data/dice/moon_d12.tres" id="2_2q42v"]
 [ext_resource type="Script" path="res://core/data/dice_group_data.gd" id="3_2e43c"]
+[ext_resource type="Resource" path="res://data/dice/moon.tres" id="sym_moon"]
 
 [resource]
 script = ExtResource("3_2e43c")
 id = &"pantry"
 display_name = "Pantry"
-dice = Array[ExtResource("1_7257n")]([ExtResource("2_2q42v"), ExtResource("2_2q42v"), ExtResource("2_2q42v")])
-attunements = Array[StringName]([&"milk", &"cheese", &"ferment"])
+dice = Array[ExtResource("1_7257n")]([ExtResource("sym_moon"), ExtResource("sym_moon"), ExtResource("sym_moon")])
 cooldown_seconds = 4.5

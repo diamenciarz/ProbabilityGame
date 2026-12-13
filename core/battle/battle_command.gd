@@ -12,6 +12,7 @@ var actor_id: int = -1
 ## Submission order, set by Battle.
 var seq: int = 0
 ## ROLL_DICE: class_dice or satchel. SOCKET_FACE: the group whose face goes in.
+## TAP_FACE: "move" points a Spring face's Wind at the Move.
 var group: StringName = &""
 ## PLAY_CARD: card id (the first unlocked slot holding it), and/or a slot index.
 ## SOCKET_FACE: the slot of the selected card.
@@ -21,12 +22,12 @@ var target_id: int = -1
 var target_hex: Vector2i = Vector2i.ZERO
 ## LINE cards: direction 0..5.
 var direction: int = 0
-## PLAY_CARD: explicit face per socket (-1 = leave empty). Empty array = auto-fill.
+## PLAY_CARD: explicit face per socket, then one for the rare slot (-1 = leave
+## empty). Empty array = auto-fill.
 var face_uids: PackedInt32Array = PackedInt32Array()
-## TAP_FACE: the face, and for a Star which face it becomes.
+## TAP_FACE: the face whose basic use to take (dice rules 1.1).
 ## MOVE: the face paying the Move's cost (-1 = pick one, else the fallback).
 var face_uid: int = -1
-var star_as: Face.Kind = Face.Kind.WARD
 ## PLAY_CARD: index into the card's options.
 var option: int = 0
 ## PAUSE, RESUME and SET_SPEED: player id of the sender (checked against the host).
@@ -100,14 +101,16 @@ static func move(t: int, actor: int, hex: Vector2i, cost_face: int = -1) -> Batt
 	return c
 
 
-static func tap(t: int, actor: int, uid: int, hex: Vector2i = Vector2i.ZERO, as_kind: Face.Kind = Face.Kind.WARD) -> BattleCommand:
+## A face's basic use. `hex` is where a Motion face's Step goes; `wind_move`
+## points a Spring face at the Move.
+static func tap(t: int, actor: int, uid: int, hex: Vector2i = Vector2i.ZERO, wind_move: bool = false) -> BattleCommand:
 	var c: BattleCommand = BattleCommand.new()
 	c.type = Type.TAP_FACE
 	c.tick = t
 	c.actor_id = actor
 	c.face_uid = uid
 	c.target_hex = hex
-	c.star_as = as_kind
+	c.group = &"move" if wind_move else &""
 	return c
 
 

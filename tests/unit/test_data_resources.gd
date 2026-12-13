@@ -2,7 +2,7 @@ extends GutTest
 ## Criterion 4: sample content loads and matches the docs.
 
 const DATA_DIRS: Array[String] = [
-	"res://data/dice", "res://data/dice_groups", "res://data/cards", "res://data/classes",
+	"res://data/dice", "res://data/symbols", "res://data/dice_groups", "res://data/cards", "res://data/classes",
 	"res://data/enemies", "res://data/encounters", "res://data/elements", "res://data/statuses",
 	"res://data/combos", "res://data/summons", "res://data/modifiers", "res://data/arenas", "res://data/rules",
 	"res://data/campaign", "res://data/party",
@@ -21,13 +21,13 @@ func test_every_data_file_loads() -> void:
 
 
 func test_dice_match_core_rules() -> void:
-	var d8: DiceData = load("res://data/dice/copper_d8.tres") as DiceData
-	assert_eq(Array(d8.faces), ["1", "2", "3", "4", "X", "X", "motion", "crack"])
-	assert_eq(d8.pip_range(), Vector2i(1, 4))
+	var copper: DiceData = load("res://data/dice/copper.tres") as DiceData
+	assert_eq(copper.faces.size(), DiceData.FACE_COUNT)
+	assert_eq(copper.faces[0], {"force": 1})
+	assert_eq(copper.force_range(), Vector2i(1, 2))
 	var firebox: DiceGroupData = load("res://data/dice_groups/firebox.tres") as DiceGroupData
 	assert_eq(firebox.cooldown_seconds, 5.0)
 	assert_eq(firebox.dice.size(), 3)
-	assert_eq(firebox.attunement(0), &"steam")
 
 
 func test_rules_hold_section_16_numbers() -> void:

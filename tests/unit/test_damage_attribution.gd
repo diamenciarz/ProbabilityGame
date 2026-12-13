@@ -200,7 +200,7 @@ func test_binding_contract_passes_damage_to_the_partner() -> void:
 	var u: Unit = b.heroes()[0]
 	var a: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var c: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
-	b.give_face(u, Face.Kind.PIPS, 3)
+	BF.face(b, u, "force_2")
 	_play(b, &"binding_contract", a.id)
 	assert_true(a.has_status(&"binding_contract"))
 	assert_eq(a.statuses[&"binding_contract"].partner_id, c.id)
@@ -219,7 +219,7 @@ func test_binding_contract_needs_two_monsters() -> void:
 	var b: Battle = _battle([_card("binding_contract")])
 	var u: Unit = b.heroes()[0]
 	var a: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	b.give_face(u, Face.Kind.PIPS, 3)
+	BF.face(b, u, "force_2")
 	_play(b, &"binding_contract", a.id)
 	assert_eq(BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED).detail, "needs a second monster")
 

@@ -148,6 +148,32 @@ Banked Coals is the ally-guard rite: 1 less from each hit that is not the holder
 3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
 4. **Cards/s** is far below 0.7-0.9 for every class.
 
+## Backlog
+
+Tuning ideas not applied. Each line is the value now, then the proposed value. Applying any of them reruns the anti-spam and Night 1 checks.
+
+- Rite cooldown rule: a Rite's cooldown is at least its duration plus one Bell; the Rite lines below apply it.
+- Banked Coals (Stoker, 3 Bells): cooldown 10.0 s, proposed 20.0 s.
+- Binding Contract (Notary, 2 Bells): cooldown 12.0 s, proposed 15.0 s.
+- Change-Ringing (Bellringer, 2 Bells): cooldown 12.0 s, proposed 15.0 s.
+- Flocking (Scrap Shepherd, 4 Bells): cooldown 11.0 s, proposed 25.0 s.
+- High Water (Lockkeeper, 3 Bells): cooldown 12.0 s, proposed 20.0 s.
+- Keen Eye (Stoker, 2 Bells): cooldown 10.0 s, proposed 15.0 s.
+- Let It In (Half-Drowned, 2 Bells): cooldown 6.0 s, proposed 15.0 s.
+- Pilot Flame (Lamplighter, 2 Bells): cooldown 8.0 s, proposed 15.0 s.
+- Policy (Underwriter, 3 Bells): cooldown 12.0 s, proposed 20.0 s.
+- Second Wind (shared, 2 Bells): cooldown 8.0 s, proposed 15.0 s.
+- Simmer (Kitchen Witch, 3 Bells): cooldown 11.5 s, proposed 20.0 s.
+- Hand size (`hand_size_max`): 4 to 6 slots, proposed 4 to 5; Bellringer and Underwriter go from 6 to 5 slots (`asap` throughput 0.92 and 0.62 plays per second).
+- Scrap Shepherd (0.77 plays per second, 5 slots): lengthen card cooldowns instead; its Wind a Lamb is a 4.0 s Call.
+- Notary, Lockkeeper and Half-Drowned sit below the 0.42 to 0.52 plays per second band: recheck them after the Rite change before touching their cards.
+- Tray face life (`face_lifetime_seconds`): 8.0 s, proposed 10.0 s (2 Bells).
+- Long Tray easing (modifier): 12.0 s, proposed 15.0 s (3 Bells).
+- Final-warning pulse (view): last 1.0 s, proposed last 1.0 real s.
+- Resume countdown (`resume_countdown_seconds`): 1.0 s, proposed 1.0 real s.
+- Bot aim time (`bot_aim_seconds`): 1.0 s, proposed 2.0 s (a practised dodge; sims only).
+- Bot drawback wait (`bot_drawback_wait_seconds`): 4.0 s, proposed 5.0 s (one Bell; sims only).
+
 ## Dice symbols
 
 Exact enumeration: `tools/balance/dice/symbols.py` (no data reads; prints every table in this section). Faces and prices are in [dice](rules/dice.md). Every die has six equally likely faces. Dice carry no elements: cards apply their own.

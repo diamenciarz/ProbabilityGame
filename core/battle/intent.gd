@@ -11,6 +11,8 @@ var declared_tick: int = 0
 var declared_bell: int = 0
 ## Resolves on this Bell (Standard, Slow) or on the half-Bell after it (Snap).
 var due_bell: int = 0
+## When set, the intent resolves on this tick instead of the Bell. -1 keeps the Bell.
+var due_tick: int = -1
 var snap: bool = false
 ## AIMED: facing direction 0..5. MARKED: unused.
 var facing: int = 0

@@ -19,5 +19,8 @@ enum Kind { ATTACK, GUARD, QUIET }
 @export var same_hexes: bool = false
 ## The routine's payoff. Never step 1. Telemetry and the Codex read this.
 @export var is_payoff: bool = false
+## Old Gloam's toll big hit. The telegraph is `gloam_toll_warning_percent`
+## of the normal warning, in ticks, and it resolves on that tick.
+@export var toll_big_hit: bool = false
 ## A wind-up: play the routine's tell again when this step is declared.
 @export var replay_tell: bool = false

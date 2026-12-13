@@ -21,6 +21,8 @@ extends Resource
 ## At least `heroes_at_least` heroes within this many hexes. -1 = unset.
 @export var heroes_within: int = -1
 @export var heroes_at_least: int = 2
+## At least one hero within this many hexes is free of Dread. -1 = unset.
+@export var dread_free_within: int = -1
 ## HP strictly below this percent of max HP (`hp * 100 < percent * max_hp`). 0 = unset.
 @export var hp_below_percent: int = 0
 ## HP at least this percent of max HP. 0 = unset.

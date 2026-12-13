@@ -22,8 +22,7 @@ extends Resource
 ## phase has its own snap.
 @export var snap_intent: IntentData
 ## Optional second intent: the monster alternates `intent` and this one,
-## starting with `intent` (Dredger: Rake, then Undertow). Unused while
-## `routines` is set.
+## starting with `intent`. Unused while `routines` is set.
 @export var alternate_intent: IntentData
 ## Fixed multi-Bell sequences (core rules 6.6). Empty: the monster still
 ## declares `intent`, alternating with `alternate_intent` when it has one.

@@ -80,7 +80,8 @@ func test_sample_enemies_match_tiers() -> void:
 	assert_true(abbess.elite)
 	assert_eq(abbess.intent.speed, IntentData.Speed.SLOW)
 	assert_eq(abbess.snap_intent.speed, IntentData.Speed.SNAP)
-	assert_eq(abbess.routines.size(), 0, "the Abbess still alternates her intents")
+	assert_eq(abbess.routines.size(), 3)
+	assert_eq(abbess.routines[0].id, &"abbess_vespers")
 	var enc: EncounterData = load("res://data/encounters/standard.tres") as EncounterData
 	var hp: int = 0
 	for i: int in enc.enemies.size():

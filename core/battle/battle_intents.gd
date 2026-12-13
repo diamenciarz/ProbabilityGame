@@ -38,6 +38,8 @@ func dread_on(u: Unit) -> Array[Intent]:
 
 ## Tick an intent will resolve on, assuming no Early Bell.
 func intent_due_tick(it: Intent) -> int:
+	if it.due_tick >= 0:
+		return it.due_tick
 	var bell_tick: int = battle.next_bell_tick + (it.due_bell - battle.bell_index - 1) * battle.bell_ticks
 	if it.snap:
 		return bell_tick - battle.bell_ticks + battle.half_ticks
@@ -206,6 +208,19 @@ func _best_redirect(owner: Unit, it: Intent, max_steps: int = 0) -> int:
 
 # --- The Bell ---------------------------------------------------------------
 
+## Intents whose warning was shortened resolve on `due_tick`, between Bells.
+func _resolve_scheduled(t: int) -> void:
+	var due: Array[Intent] = []
+	for it: Intent in battle.intents:
+		if it.due_tick >= 0 and it.due_tick <= t:
+			due.append(it)
+	due.sort_custom(func(a: Intent, b: Intent) -> bool:
+		return a.order < b.order if a.declared_tick == b.declared_tick else a.declared_tick < b.declared_tick)
+	for it: Intent in due:
+		if battle.intents.has(it):
+			battle._intents._resolve_intent(it)
+
+
 func _resolve_due(team: Unit.Team, half: bool) -> void:
 	var due: Array[Intent] = []
 	for it: Intent in battle.intents:
@@ -341,6 +356,8 @@ func _preview_plan(m: Unit) -> Battle.ActPlan:
 ## monster action (after that Bell resolves what is due, and after the
 ## half-Bell in between resolves a Snap).
 func _still_live_at_next_act(it: Intent) -> bool:
+	if it.due_tick >= 0:
+		return it.due_tick > battle.next_bell_tick
 	var next_bell: int = battle.bell_index + 1
 	if it.snap:
 		return it.due_bell >= next_bell

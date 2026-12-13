@@ -136,6 +136,8 @@ Canal-born, canal-bound, 90 HP at 1 player (elite and boss scaling), move 1 alon
 - **Undertoll:** Slow **Dread** marked 7-hex flower centred on a hero within 4, 9. **Backwash:** ring of 12 around the Undertoll's centre, 3, push 1 outward.
 - **Clapper Snap:** Snap, adjacent hex, 6.
 
+A **Gloam toll's big hit** warns for 70% of its normal telegraph and resolves on that tick. The big hits are the Muffled Toll's Hush, the Undertoll, the Last Peal's Hush, and both hits of the Knell that deal 5 (the Clapper Swing and the Toll Ring). Other steps keep a full warning. A phase break between Bells still adds a Bell before that percent is applied, so the warning is not pulled onto an earlier Bell.
+
 Each phase plays its routines in the order listed, starting with the first at the phase break (or at Bell 0), then repeating.
 
 | Phase | Routine (id) | Tell | Steps | Outplay |

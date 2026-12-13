@@ -415,7 +415,7 @@ Old Gloam is a barnacled bronze bell the size of a cottage, hanging from a knot 
 | Brinebloats | 2 | 4 | 6 | 8 | 10 | 12 |
 | Adds alive at once | 6 | 8 | 10 | 12 | 14 | 16 |
 
-**Routines.** Each phase plays two routines in a fixed order, opening with the same one at every phase break, and the boss bar names each routine as it starts: Clapper Drill and Muffled Toll, then Undertoll and Verdigris Swing, then Last Peal and Knell. Their steps, tells and the safe-centre Hush are in the [monster roster](../rules/monsters.md#old-gloam-the-sunken-bell-night-1).
+**Routines.** Each phase plays two routines in a fixed order, opening with the same one at every phase break, and the boss bar names each routine as it starts: Clapper Drill and Muffled Toll, then Undertoll and Verdigris Swing, then Last Peal and Knell. Their steps, tells and the safe-centre Hush are in the [monster roster](../rules/monsters.md#old-gloam-the-sunken-bell-night-1). The big hit of each Gloam toll (the Muffled Hush, the Undertoll, the Last Peal Hush, and the Knell's two hits of 5) warns for 70% of its normal telegraph and resolves on that tick.
 
 **Phases.** Phase thresholds are notches on the boss HP bar, each with the next phase's icon, so the party sees where the fight will change before it does. Crossing a notch is a **phase break**: Old Gloam's live intent is cancelled, it plays its break, and it declares the phase's opening intent at once. Damage past a notch is kept (no damage is lost), but every phase break plays in order, even when one Volley crosses two notches.
 

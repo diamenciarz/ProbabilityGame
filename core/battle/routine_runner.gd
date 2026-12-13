@@ -94,6 +94,8 @@ func _execute(m: Unit, act: Battle.ActPlan) -> void:
 	var it: Intent = battle.intents[battle.intents.size() - 1]
 	if act.routine_opening and (battle.bell_index < 0 or battle.tick != battle.last_bell_tick):
 		it.due_bell += 1
+	if m.routine != null and act.routine_index >= 0 and act.routine_index < m.routine.steps.size():
+		_apply_toll_warning(it, m.routine.steps[act.routine_index])
 	_tag(m, it, act)
 	_on_declare(m, it, act)
 
@@ -459,6 +461,8 @@ func _matches(m: Unit, routine: RoutineData, act_bell: int, targets: Array[Unit]
 		return false
 	if routine.heroes_within >= 0 and _count_within(m.hex, targets, routine.heroes_within) < routine.heroes_at_least:
 		return false
+	if routine.dread_free_within >= 0 and _dread_free_within(m.hex, targets, routine.dread_free_within) < 1:
+		return false
 	if routine.hp_below_percent > 0 and m.hp * 100 >= routine.hp_below_percent * m.max_hp:
 		return false
 	if routine.hp_at_least_percent > 0 and m.hp * 100 < routine.hp_at_least_percent * m.max_hp:
@@ -811,10 +815,31 @@ func _nearest_dist(from: Vector2i, targets: Array[Unit]) -> int:
 	return HexCoord.distance_v(from, intents._nearest(from, targets).hex)
 
 
+## A toll big hit keeps `gloam_toll_warning_percent` of its normal warning.
+func _apply_toll_warning(it: Intent, step: RoutineStepData) -> void:
+	if step == null or not step.toll_big_hit or it.data != step.intent:
+		return
+	var percent: int = battle.rules.gloam_toll_warning_percent
+	if percent <= 0 or percent >= 100:
+		return
+	var full: int = battle.intent_due_tick(it) - it.declared_tick
+	if full <= 0:
+		return
+	it.due_tick = it.declared_tick + maxi(1, (full * percent) / 100)
+
+
 func _count_within(from: Vector2i, targets: Array[Unit], dist: int) -> int:
 	var n: int = 0
 	for u: Unit in targets:
 		if HexCoord.distance_v(from, u.hex) <= dist:
+			n += 1
+	return n
+
+
+func _dread_free_within(from: Vector2i, targets: Array[Unit], dist: int) -> int:
+	var n: int = 0
+	for u: Unit in targets:
+		if HexCoord.distance_v(from, u.hex) <= dist and battle.dread_on(u).is_empty():
 			n += 1
 	return n
 

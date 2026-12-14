@@ -869,33 +869,60 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/frame_stoker.svg` | SVG | 300 × 420 | top left | Card frame for the stoker; art window open, slots in `AssetLookup.CARD_SLOTS` |
 | `res://assets/ui/hud/cards/frame_the_half_drowned.svg` | SVG | 300 × 420 | top left | Card frame for the the half drowned; art window open, slots in `AssetLookup.CARD_SLOTS` |
 | `res://assets/ui/hud/cards/frame_underwriter.svg` | SVG | 300 × 420 | top left | Card frame for the underwriter; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/art/adjust_the_odds.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `adjust_the_odds` |
+| `res://assets/ui/hud/cards/art/aged_rind.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `aged_rind` |
+| `res://assets/ui/hud/cards/art/amend_the_clause.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `amend_the_clause` |
+| `res://assets/ui/hud/cards/art/arc_the_wick.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `arc_the_wick` |
 | `res://assets/ui/hud/cards/art/banked_coals.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `banked_coals` |
 | `res://assets/ui/hud/cards/art/bedtime_milk.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bedtime_milk` |
+| `res://assets/ui/hud/cards/art/binding_contract.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `binding_contract` |
 | `res://assets/ui/hud/cards/art/bleed_the_line.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bleed_the_line` |
 | `res://assets/ui/hud/cards/art/blow_the_valve.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `blow_the_valve` |
 | `res://assets/ui/hud/cards/art/boil_over.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `boil_over` |
+| `res://assets/ui/hud/cards/art/bowl.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bowl` |
 | `res://assets/ui/hud/cards/art/brace.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brace` |
 | `res://assets/ui/hud/cards/art/brass_hound.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brass_hound` |
 | `res://assets/ui/hud/cards/art/butter_churn.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `butter_churn` |
+| `res://assets/ui/hud/cards/art/change_ringing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `change_ringing` |
 | `res://assets/ui/hud/cards/art/coal_hook.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `coal_hook` |
 | `res://assets/ui/hud/cards/art/construct.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `construct` |
+| `res://assets/ui/hud/cards/art/countersigned.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `countersigned` |
+| `res://assets/ui/hud/cards/art/double_or_nothing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `double_or_nothing` |
+| `res://assets/ui/hud/cards/art/early_bell.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `early_bell` |
+| `res://assets/ui/hud/cards/art/flash_powder.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `flash_powder` |
+| `res://assets/ui/hud/cards/art/flocking.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `flocking` |
+| `res://assets/ui/hud/cards/art/grasp_of_the_deep.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `grasp_of_the_deep` |
 | `res://assets/ui/hud/cards/art/heavy_swing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `heavy_swing` |
+| `res://assets/ui/hud/cards/art/high_water.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `high_water` |
 | `res://assets/ui/hud/cards/art/hot_coal_in_the_pocket.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `hot_coal_in_the_pocket` |
 | `res://assets/ui/hud/cards/art/jab.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `jab` |
 | `res://assets/ui/hud/cards/art/keen_eye.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `keen_eye` |
 | `res://assets/ui/hud/cards/art/ladle_lob.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `ladle_lob` |
+| `res://assets/ui/hud/cards/art/let_it_in.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `let_it_in` |
+| `res://assets/ui/hud/cards/art/light_a_lamp.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `light_a_lamp` |
 | `res://assets/ui/hud/cards/art/lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `lunge` |
+| `res://assets/ui/hud/cards/art/open_the_sluice.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `open_the_sluice` |
 | `res://assets/ui/hud/cards/art/packed_lunch.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `packed_lunch` |
+| `res://assets/ui/hud/cards/art/pilot_flame.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `pilot_flame` |
+| `res://assets/ui/hud/cards/art/policy.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `policy` |
+| `res://assets/ui/hud/cards/art/quill_flick.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `quill_flick` |
 | `res://assets/ui/hud/cards/art/rennet.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `rennet` |
 | `res://assets/ui/hud/cards/art/riddle_the_grate.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `riddle_the_grate` |
+| `res://assets/ui/hud/cards/art/roll_out_a_wheel.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `roll_out_a_wheel` |
+| `res://assets/ui/hud/cards/art/rusted_lock_gate.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `rusted_lock_gate` |
 | `res://assets/ui/hud/cards/art/second_helping.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `second_helping` |
+| `res://assets/ui/hud/cards/art/second_wind.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `second_wind` |
 | `res://assets/ui/hud/cards/art/shift_whistle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shift_whistle` |
 | `res://assets/ui/hud/cards/art/shovel.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shovel` |
 | `res://assets/ui/hud/cards/art/shovel_a_clinker.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shovel_a_clinker` |
 | `res://assets/ui/hud/cards/art/simmer.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `simmer` |
 | `res://assets/ui/hud/cards/art/souffle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `souffle` |
+| `res://assets/ui/hud/cards/art/spore_bloom.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `spore_bloom` |
 | `res://assets/ui/hud/cards/art/tap_the_slag.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `tap_the_slag` |
 | `res://assets/ui/hud/cards/art/three_course_supper.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `three_course_supper` |
+| `res://assets/ui/hud/cards/art/toll.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `toll` |
+| `res://assets/ui/hud/cards/art/whistle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `whistle` |
+| `res://assets/ui/hud/cards/art/wind_a_lamb.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `wind_a_lamb` |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
@@ -1132,6 +1159,8 @@ The bottom of the HUD is a table seen from above (art guide section 21). `AssetL
 ## Card frames and card art
 
 `AssetLookup.card_frame(class_id)` gives a class's frame (300 × 420) and `card_art(card_id)` a card's painting (512 × 360). Draw the art in the frame's `art` slot first, then the frame over it, then the labels in the other `CARD_SLOTS` (frame pixels, scaled with the frame). A class without a frame falls back to `card_category_frame(group)`, the 150 × 210 placeholder; a card without art leaves the window dark.
+
+The art for the Lamplighter, Affineur, Lockkeeper, Bellringer, Scrap Shepherd, Underwriter, Notary of the Deep and Half-Drowned cards, Flash Powder and Second Wind comes from `tools/art/gen_cards_classes.py`; `docs/art/mockups/card_art_classes.png` shows those cards in their class frames.
 
 ## Dice bags
 

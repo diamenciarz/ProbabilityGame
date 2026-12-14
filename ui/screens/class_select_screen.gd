@@ -1,7 +1,10 @@
 extends MenuScreen
 ## Class select (menus.md, Class select): one tile per ClassData in data/
-## (locked ones as silhouettes with their unlock hint), the selected class's
-## panel, and Confirm, which locks the class for this night.
+## (classes the campaign has not opened as silhouettes with their unlock hint;
+## a class the story has shown keeps its name), the selected class's panel,
+## and Confirm, which locks the class for this night. Six classes are open
+## from the start; the rest open as the campaign wins Nights
+## (`CodexIndex.class_open`).
 
 var selected: ClassData
 var confirm_button: Button
@@ -10,6 +13,7 @@ var _panel: VBoxContainer
 
 
 func build() -> void:
+	app.refresh_codex_campaigns()
 	layout("Choose your class")
 	var cols: HBoxContainer = UiKit.hbox(32)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -34,7 +38,7 @@ func build() -> void:
 
 func _tile(c: ClassData) -> Button:
 	var key: String = "class/" + c.id
-	var locked: bool = app.codex.is_locked(key)
+	var locked: bool = not app.codex.class_open(c.id)
 	var e: CodexEntry = app.codex.get_entry(key)
 	var b: Button = Button.new()
 	b.name = String(c.id)
@@ -44,7 +48,10 @@ func _tile(c: ClassData) -> Button:
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	var picks: int = app.session.class_pick_count(c.id)
-	b.text = "???" if locked else c.display_name + (" ×%d" % picks if picks > 0 else "")
+	if locked:
+		b.text = "???" if app.codex.is_locked(key) else c.display_name
+	else:
+		b.text = c.display_name + (" ×%d" % picks if picks > 0 else "")
 	if locked:
 		b.add_theme_color_override(&"icon_normal_color", UiKit.SILHOUETTE)
 		b.add_theme_color_override(&"icon_focus_color", UiKit.SILHOUETTE)
@@ -64,8 +71,8 @@ func _show(c: ClassData) -> void:
 		return
 	var key: String = "class/" + c.id
 	var e: CodexEntry = app.codex.get_entry(key)
-	if app.codex.is_locked(key):
-		_panel.add_child(UiKit.header("???"))
+	if not app.codex.class_open(c.id):
+		_panel.add_child(UiKit.header("???" if app.codex.is_locked(key) else c.display_name))
 		_panel.add_child(UiKit.label(e.unlock_hint))
 		confirm_button.disabled = true
 		return
@@ -81,7 +88,7 @@ func _show(c: ClassData) -> void:
 
 
 func confirm() -> void:
-	if selected == null or app.codex.is_locked("class/" + selected.id):
+	if selected == null or not app.codex.class_open(selected.id):
 		return
 	var s: MenuSession = app.session
 	s.chosen_class = selected

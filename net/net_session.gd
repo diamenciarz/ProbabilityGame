@@ -86,11 +86,11 @@ func set_battle(next: Battle) -> void:
 ## `node` and `start_hp` pick a Night's fight node and carry HP into it
 ## (`NetFightSetup.build`); every client reads them from this same call.
 ## `night` picks the Night the node is on (0 or less: the campaign's current
-## one) and `fathom` the difficulty.
-func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: int, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0) -> void:
+## one), `fathom` the difficulty and `modifier_ids` the fight's modifiers.
+func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: int, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0, modifier_ids: Array = []) -> void:
 	if role != Role.HOST or peer_ids.size() != class_ids.size():
 		return
-	var next: Battle = NetFightSetup.build(class_ids, rng_seed, campaign, node, start_hp, night, fathom)
+	var next: Battle = NetFightSetup.build(class_ids, rng_seed, campaign, node, start_hp, night, fathom, modifier_ids)
 	if next == null:
 		return
 	_bind_owners(peer_ids)
@@ -108,7 +108,10 @@ func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: in
 	var classes: Array = []
 	for class_id: StringName in class_ids:
 		classes.append(String(class_id))
-	apply_setup.rpc(ids, classes, rng_seed, node, start_hp, night, fathom)
+	var mods: Array = []
+	for id: Variant in modifier_ids:
+		mods.append(str(id))
+	apply_setup.rpc(ids, classes, rng_seed, node, start_hp, night, fathom, mods)
 
 
 func host(port: int = DEFAULT_PORT) -> Error:
@@ -237,7 +240,7 @@ func submit_command(seq: int, packed: Dictionary) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0) -> void:
+func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0, modifier_ids: Array = []) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or role != Role.CLIENT:
 		return
 	if peer_ids.size() != class_ids.size():
@@ -251,7 +254,7 @@ func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int, node: int = -
 	var mine: int = ids.find(multiplayer.get_unique_id())
 	if mine < 0:
 		return
-	var next: Battle = NetFightSetup.build(classes, rng_seed, campaign, node, start_hp, night, fathom)
+	var next: Battle = NetFightSetup.build(classes, rng_seed, campaign, node, start_hp, night, fathom, modifier_ids)
 	if next == null:
 		return
 	_bind_owners(ids)

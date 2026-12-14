@@ -14,8 +14,10 @@ extends RefCounted
 ## `start_hp` (one entry per hero, -1 for full HP) carries HP between a Night's
 ## fights. A Night with no content falls back to the standard encounter.
 ## `night` picks which Night `node` is on (0 or less: the save's current Night),
-## so a replayed Night builds its own fights. `fathom` is the difficulty.
-static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0) -> Battle:
+## so a replayed Night builds its own fights. `fathom` is the difficulty and
+## `modifier_ids` the fight's modifiers (the host's Easings), by id from
+## `data/modifiers/`; an unknown id is skipped.
+static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0, modifier_ids: Array = []) -> Battle:
 	if class_ids.is_empty() or class_ids.size() > NetSession.MAX_PEERS:
 		return null
 	var registry: Array[ClassData] = FightRunner.class_registry()
@@ -26,6 +28,10 @@ static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSav
 	setup.encounter = _encounter(save, node, rng_seed, night)
 	setup.rng_seed = rng_seed
 	setup.fathom = fathom
+	for id: Variant in modifier_ids:
+		var m: ModifierData = modifier(StringName(str(id)))
+		if m != null:
+			setup.modifiers.append(m)
 	setup.host_player_id = 0
 	for class_id: StringName in class_ids:
 		var kit: ClassData = _find(registry, class_id)
@@ -35,6 +41,24 @@ static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSav
 		if hero.player_id < start_hp.size():
 			hero.start_hp = int(start_hp[hero.player_id])
 	return Battle.new(setup)
+
+
+const MODIFIER_DIR: String = "res://data/modifiers"
+
+
+## The modifier with `id` in `data/modifiers/`, or null.
+static func modifier(id: StringName) -> ModifierData:
+	var dir: DirAccess = DirAccess.open(MODIFIER_DIR)
+	if dir == null:
+		return null
+	for file: String in dir.get_files():
+		var path: String = MODIFIER_DIR.path_join(file.trim_suffix(".remap"))
+		if not path.ends_with(".tres"):
+			continue
+		var m: ModifierData = load(path) as ModifierData
+		if m != null and m.id == id:
+			return m
+	return null
 
 
 static func _encounter(save: CampaignSave, node: int, rng_seed: int, night: int = -1) -> EncounterData:

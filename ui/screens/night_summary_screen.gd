@@ -1,6 +1,8 @@
 extends MenuScreen
-## Night summary (menus.md): fights won, buildings saved, the bags a cleared
-## Night put into the pool, unlocks gained with Codex links, and party stats.
+## Night summary (menus.md, docs/campaign/first-night.md 3.7): fights won,
+## buildings saved, citizens brought home, the best moment of each won fight,
+## the bags a cleared Night put into the pool, unlocks gained with Codex links
+## (a class the Night opens, a Codex entry it makes Seen), and party stats.
 ## Each awarded bag arrives closed and is revealed one after another (`BagReveal`);
 ## any key or click skips to the end. Continue returns to the lobby. A win is
 ## recorded in the campaign save here: the clear, the awarded bags, and every
@@ -19,6 +21,17 @@ func build() -> void:
 	var c: VBoxContainer = layout(title, false)
 	c.add_child(UiKit.label("Fights won: %d" % s.fights_won))
 	c.add_child(UiKit.label("Buildings saved: %d" % s.buildings_saved))
+	if s.mode == MenuSession.Mode.CAMPAIGN:
+		var home: Label = UiKit.label("Citizens brought home: %d" % s.citizens_home)
+		home.name = "CitizensHome"
+		c.add_child(home)
+		if not s.fight_moments.is_empty():
+			c.add_child(UiKit.header("Best moments"))
+			var moments: VBoxContainer = UiKit.vbox(4)
+			moments.name = "Moments"
+			c.add_child(moments)
+			for row: Dictionary in s.fight_moments:
+				moments.add_child(UiKit.para("%s: %s" % [row.get("fight", ""), row.get("moment", "")]))
 	if (won or s.mode == MenuSession.Mode.ENDLESS) and s.save != null:
 		c.add_child(UiKit.header("Bags for the pool"))
 		if s.bags_awarded.is_empty():
@@ -32,7 +45,7 @@ func build() -> void:
 	if s.unlocks_gained.is_empty():
 		c.add_child(UiKit.dim("None this night."))
 	for k: String in s.unlocks_gained:
-		c.add_child(UiKit.codex_link(app.codex.title_of(k), k, app))
+		c.add_child(UiKit.codex_link(unlock_text(k), k, app))
 	c.add_child(UiKit.header("Party"))
 	for stat: String in s.stats:
 		c.add_child(UiKit.label("%s: %d" % [stat, int(s.stats[stat])]))
@@ -112,7 +125,15 @@ func _save_progress(won: bool) -> void:
 				app.lobby.publish_campaign()
 	elif s.save != null and s.campaign_slot >= 0:
 		s.bags_awarded.clear()
+		var classes_before: PackedStringArray = s.save.classes_unlocked.duplicate()
+		var seen_before: PackedStringArray = s.save.codex_seen.duplicate()
 		if won and s.save.record_clear(s.night, s.fathom):
+			for id: String in s.save.classes_unlocked:
+				if not classes_before.has(id):
+					_gain("class/" + id)
+			for key: String in s.save.codex_seen:
+				if not seen_before.has(key):
+					_gain(key)
 			var party: int = maxi(s.players.size(), 1)
 			s.bags_awarded = BagAwards.put_in_pool(s.save, BagAwards.for_night(BagGenData.load_default(), s.night, party, s.fathom, s.rng))
 		s.save.return_bags()
@@ -120,6 +141,24 @@ func _save_progress(won: bool) -> void:
 		if app.lobby.campaign != null:
 			app.lobby.publish_campaign()
 	app.save_unlocks()
+	app.refresh_codex_campaigns()
+
+
+## "Scrap Shepherd joins the defence" for a class the campaign opened, "Seen in
+## the Codex: The Half-Drowned" for an entry the story showed, else the title.
+func unlock_text(key: String) -> String:
+	var title: String = app.codex.title_of(key)
+	var s: CampaignSave = app.session.save
+	if key.begins_with("class/") and s != null and s.is_class_unlocked(StringName(key.trim_prefix("class/"))):
+		return "%s joins the defence" % title
+	if s != null and s.codex_seen.has(key) and app.codex.state_of(key) == UnlockState.State.SEEN:
+		return "Seen in the Codex: %s" % title
+	return title
+
+
+func _gain(key: String) -> void:
+	if not app.session.unlocks_gained.has(key):
+		app.session.unlocks_gained.append(key)
 
 
 func _continue(_won: bool) -> void:

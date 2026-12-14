@@ -19,7 +19,8 @@ flowchart LR
   C -->|Standard fight| F
   F --> FR[Fight result]
   FR -->|won, more fights| D
-  FR -->|Night cleared or lost| N[Night summary]
+  FR -->|lost: Retry| D
+  FR -->|Night cleared, or lost and Continue| N[Night summary]
   FR -->|Standard fight| T
   N --> L
   F --> PM[Pause menu]
@@ -46,7 +47,7 @@ flowchart LR
 | Option | What it does |
 |---|---|
 | **Standard fight** | One solo fight against the standard encounter: class select, then the fight, then the result screen and back to the title. |
-| **Campaign** | Pick a save slot (3, one campaign each), then any unlocked night on the city map, to play it for the first time or replay it; a replay never loses progress. Night 1 (the Tallow Reach) goes to the lobby and class select, then the story intro ([story pages](#story-pages)), with the Road at Dusk walked in parallel before its last panel by anyone who has not walked their hero's road, then the Night's chart. The Night's fights come in their story order, each one fight of its tides. The deck view names the fight and its objective and lists every tide's lesson unless hints are Off. There is no pick between fights. The outro follows the boss, then the night summary awards the Night's bags. A lost fight sends the party to the night summary and the Night restarts from its first fight. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
+| **Campaign** | Pick a save slot (3, one campaign each), then any unlocked night on the city map, to play it for the first time or replay it; a replay never loses progress. Night 1 (the Tallow Reach) goes to the lobby and class select, then the story intro ([story pages](#story-pages)), with the Road at Dusk walked in parallel before its last panel by anyone who has not walked their hero's road, then the Night's chart. The Night's fights come in their story order, each one fight of its tides. The deck view names the fight and its objective and lists every tide's lesson unless hints are Off. There is no pick between fights. The outro follows the boss, then the night summary awards the Night's bags. A lost fight opens the retry screen, where Retry starts the Night again from its first fight and Continue ends it at the night summary. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
 | **Roads** | The Road at Dusk for every unlocked hero, Out the Door included, with a lamp for each Gold; any beat can be replayed ([onboarding](../campaign/onboarding.md#2-who-walks-what)). |
 | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. The party plays from one campaign's bag pool: pick the save slot (a slot opens the mode once it has cleared Night 1), take bags on the bag pool screen before the run, and the run's Bell-wave bags go into that pool. |
 | **Host** | Opens a lobby on this machine and shows its IP and port. The lobby lists players, class and ready on plaques with the lobby art. Start sends the setup to every player. |
@@ -71,7 +72,7 @@ Standard fight, Campaign and Endless stay offline. Campaign still opens the loca
 
 ## Class select
 
-- Ten class tiles. Locked classes show a silhouette and the night that unlocks them ([campaign roster](../classes/overview.md#campaign-roster)).
+- Ten class tiles. Six are open from the start; each other class shows a silhouette and the night that unlocks it ([campaign roster](../classes/overview.md#campaign-roster)). A class the story has shown (Codex: Seen) keeps its name but cannot be confirmed.
 - Selected class panel: name, one-line fantasy, role, elements, HP, hand size, keepsakes, dice groups with their faces, trait, signature cards.
 - Each class can be picked by one player only, in every mode (Campaign, Standard fight and the Long Night): a taken tile is greyed and shows that player's name.
 - Each tile shows a lit lamp when this profile has walked that hero's road.
@@ -118,8 +119,8 @@ Opened when a Night's new bags arrive in the pool (the host, or each player for 
 
 ## Night summary
 
-- Fights won, objectives met (buildings saved, citizens brought home), and on a cleared Night the bags awarded into the pool, each shown with the bag reveal (see Bag pool), then the next Night and any class it unlocks.
-- A failed Night shows how far the party got and offers **Retry**, with the Easings once unlocked.
+- Fights won, objectives met (buildings saved, citizens brought home), the best moment of each won fight ([the First Night, 1.9](../campaign/first-night.md#19-kills-and-the-room-clear-payoff)), and on a cleared Night the bags awarded into the pool, each shown with the bag reveal (see Bag pool), then the next Night and the unlocks gained: a class the Night opens ("Scrap Shepherd joins the defence") and a Codex entry it makes Seen.
+- **Retry screen.** A lost campaign fight fails the Night. The result screen shows how many of the Night's fights the party won and offers **Retry**, which starts the Night again from its first fight at full HP, and Continue, which ends it at the night summary. The first failure unlocks the Easings, and from then on the screen offers Steady Clock and Gentle Fire as toggles for the retry (host only); the lobby lists every Easing from then on.
 - Party stats: damage, Answers, Turnabouts, Jackpots.
 
 ## Pause menu

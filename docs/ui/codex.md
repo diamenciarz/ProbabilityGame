@@ -20,7 +20,7 @@ The Codex has no hand-written list of entries. At start-up it reads the content 
 
 ## Unlocks
 
-Entries are filtered by the player's **local** unlocks (each player's own discoveries and campaign progress, never the host's).
+Entries are filtered by the player's **local** unlocks (each player's own sightings and opened entries) and by campaign progress, which lives in the campaign save: the campaign being played (a client reads the host's copy), or every saved slot when the Codex is opened from the title screen.
 
 | State | Shown as | Unlocked by |
 |---|---|---|
@@ -28,7 +28,8 @@ Entries are filtered by the player's **local** unlocks (each player's own discov
 | **Seen** | Name, art and the fight text; lore stays hidden | An enemy met once, a status applied once by anyone in the party |
 | **Locked** | A dark silhouette, "???" as the name and an **unlock hint**, such as "Clear Night 3" or "Trigger Salt Crust in a fight" | Nothing yet |
 
-- Open classes, their decks and keepsakes, the 6 base dice and the 8 elements are always Known. A class that unlocks later is Known with its deck once the campaign unlocks it.
+- The six classes open from the start, their decks and keepsakes, the 6 base dice and the 8 elements are always Known. A class that unlocks later is Known with its deck once the campaign wins its Night; until then its hint reads "Joins when Night 1, The Tallow Reach, is won".
+- A Night's story can show a hero before they are playable: winning it makes their entry Seen, with name and rules but not playable (Night 1 makes the Half-Drowned Seen; Night 4 makes them Known).
 - Bags are not Codex entries; dice types are.
 - Enemies, telegraphs and statuses become Seen the first time they appear and Known after the player has fought or triggered them 3 times.
 - Lore entries unlock from campaign nights, Long Night wave milestones and enemy kills.

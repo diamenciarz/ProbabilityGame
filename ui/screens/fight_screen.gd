@@ -85,13 +85,13 @@ func build() -> void:
 	if class_data == null:
 		class_data = load(FightRunner.CLASS_DIR.path_join("stoker.tres")) as ClassData
 	var rng_seed: int = int(args.get("seed", app.session.fight_seed if app.session.fight_seed >= 0 else randi()))
-	var mods: Array[ModifierData] = []
+	var mods: Array[ModifierData] = _easings()
 	var encounter: EncounterData = null
 	var rules: RulesData = null
 	var run: CampaignRun = app.session.campaign
 	if run != null and run.phase == CampaignRun.Phase.TIDE:
 		encounter = run.current_encounter()
-	session = _shared_session(rng_seed)
+	session = _shared_session(rng_seed, mods)
 	if session == null:
 		session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, app.session.run_hp.start_hp(0))
 	FightPalette.apply_settings(app.settings)
@@ -166,7 +166,7 @@ func on_shown() -> void:
 ## A network game: the host sends the setup for every hero in the roster
 ## (each hero's carried HP, the Night's fight node) and both sides play the
 ## NetSession's Battle. Null for solo play, or a client with no fight yet.
-func _shared_session(rng_seed: int) -> FightSession:
+func _shared_session(rng_seed: int, mods: Array[ModifierData]) -> FightSession:
 	var net: NetSession = app.net
 	if net == null or not app.net_flow.in_game():
 		return null
@@ -184,7 +184,10 @@ func _shared_session(rng_seed: int) -> FightSession:
 		var save: CampaignSave = app.lobby.campaign
 		var net_seed: int = save.fight_seed() if save != null and save.rng_seed != 0 else rng_seed
 		app.lobby.begin_fight()
-		net.send_setup(ids, classes, net_seed, node, start_hp, app.session.night if run != null else -1, app.session.fathom)
+		var mod_ids: Array = []
+		for m: ModifierData in mods:
+			mod_ids.append(m.id)
+		net.send_setup(ids, classes, net_seed, node, start_hp, app.session.night if run != null else -1, app.session.fathom, mod_ids)
 	return FightSession.over_net(net)
 
 
@@ -883,6 +886,19 @@ func handle_back() -> bool:
 	return true
 
 
+## The Easings the host switched on (the lobby, or the retry screen after a
+## failed Night), as the fight's modifiers (core rules 12.3).
+func _easings() -> Array[ModifierData]:
+	var out: Array[ModifierData] = []
+	if app == null or app.codex == null:
+		return out
+	for id: StringName in app.session.easings:
+		for m: ModifierData in app.codex.modifiers:
+			if m.id == id and m.kind == ModifierData.Kind.EASING:
+				out.append(m)
+	return out
+
+
 # --- End ----------------------------------------------------------------------
 
 ## Opens the win or lose screen with the fight's stats.
@@ -892,6 +908,10 @@ func finish() -> void:
 	finished = true
 	var stats: Dictionary = session.stats()
 	var won: bool = stats["outcome"] == "win"
+	# The night summary's citizens brought home and best moment.
+	var moments: FightMoments = FightMoments.of(session.battle, session.hero_id)
+	stats["citizens"] = moments.citizens
+	stats["moment"] = moments.moment
 	_record_sightings(won)
 	var result_args: Dictionary = {"stats": stats, "quick": app.session.quick_fight, "class_name": session.hero().hero.class_data.display_name}
 	app.pop()

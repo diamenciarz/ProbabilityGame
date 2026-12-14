@@ -46,6 +46,8 @@ const SCREENS: Dictionary = {
 ## adding the app to the tree.
 var settings_path: String = GameSettings.DEFAULT_PATH
 var unlocks_path: String = UnlockState.DEFAULT_PATH
+## Folder of the campaign slots the title menu's Codex reads. Empty reads none.
+var campaign_slots_root: String = "user://"
 ## False in tests: skip the title screen on _ready.
 var auto_start: bool = true
 
@@ -84,6 +86,7 @@ func _ready() -> void:
 	settings.apply(get_tree())
 	unlocks = UnlockState.load_or_new(unlocks_path)
 	codex = CodexIndex.build(unlocks)
+	refresh_codex_campaigns()
 	for w: String in codex.warnings:
 		print_verbose(w)
 	rules = codex.rules if codex.rules != null else load(RULES_PATH) as RulesData
@@ -119,6 +122,7 @@ func _ready() -> void:
 	add_child(net_flow)
 	net.host_lost.connect(_on_host_lost)
 	lobby.peer_admitted.connect(net_flow.send_current)
+	lobby.campaign_changed.connect(refresh_codex_campaigns)
 	_update_prompts()
 	if auto_start and not FightLauncher.start_from_cmdline(self):
 		push(&"title")
@@ -199,6 +203,7 @@ func to_title() -> void:
 	while _stack.size() > 1:
 		pop()
 	session = MenuSession.new()
+	refresh_codex_campaigns()
 
 
 ## Drops the ENet peer and clears the roster.
@@ -263,6 +268,28 @@ func open_codex(key: String = "") -> void:
 func save_settings() -> void:
 	settings.set_value("controls", "bindings", UiInput.current_bindings())
 	settings.save(settings_path)
+
+
+## Points the Codex at the campaign progress that opens classes and Seen
+## entries: the lobby's campaign (a client's copy of the host's), else the
+## campaign this machine plays, else every saved slot (the title menu's Codex
+## shows what any campaign has opened).
+func refresh_codex_campaigns() -> void:
+	if codex == null:
+		return
+	var out: Array[CampaignSave] = []
+	if lobby != null and lobby.campaign != null:
+		out.append(lobby.campaign)
+	elif session != null and session.save != null:
+		out.append(session.save)
+	elif campaign_slots_root != "":
+		for i: int in CampaignSave.SLOTS:
+			var path: String = campaign_slots_root.path_join("campaign_slot_%d.json" % (i + 1))
+			if FileAccess.file_exists(path):
+				var save: CampaignSave = CampaignSave.load_or_new(path)
+				if save.status == CampaignSave.Status.LOADED:
+					out.append(save)
+	codex.campaigns = out
 
 
 func save_unlocks() -> void:

@@ -4,9 +4,20 @@ extends MenuScreen
 ## menu; a fight in a night carries on to the next fight (win) or the night
 ## summary (loss), with the same bookkeeping as the rest of the night.
 ##
+## A lost campaign fight fails the Night, and this is the retry screen
+## (core rules 12.3, docs/campaign/first-night.md 3.2): the failure unlocks
+## the Easings in the campaign save, the host may switch on Steady Clock or
+## Gentle Fire, and Retry starts the Night again from its first fight at full
+## HP. Continue ends the Night at the night summary.
+##
 ## Args: stats (FightSession.stats()), quick (bool), class_name (String).
 
+## The Easings the retry screen offers, in order.
+const RETRY_EASINGS: Array[StringName] = [&"steady_clock", &"gentle_fire"]
+
 var won: bool = false
+## Retry screen toggles by Easing id (empty when this is not a retry screen).
+var easing_toggles: Dictionary[StringName, CheckButton] = {}
 
 
 func build() -> void:
@@ -64,8 +75,10 @@ func build() -> void:
 		footer.add_child(again)
 	else:
 		if app.session.campaign != null and not won:
+			_retry_offer(c)
 			var retry: Button = UiKit.button("Retry", _retry)
 			retry.name = "Retry"
+			retry.disabled = not app.session.hosting
 			footer.add_child(retry)
 		var cont: Button = UiKit.button("Continue", _continue)
 		cont.name = "Continue"
@@ -82,6 +95,11 @@ func _bookkeeping(stats: Dictionary) -> void:
 		s.run_hp.after_fight(rows, app.rules)
 	if not rows.is_empty():
 		s.stats["Answers"] = int(s.stats.get("Answers", 0)) + int((rows[0] as Dictionary).get("answers", 0))
+	if won:
+		s.citizens_home += int(stats.get("citizens", 0))
+		var node: MapNodeData = s.campaign.current_node() if s.campaign != null else null
+		var fight_name: String = node.display_name if node != null else "Fight %d" % (s.fight_number + 1)
+		s.fight_moments.append({"fight": fight_name, "moment": str(stats.get("moment", ""))})
 	# A campaign night counts a cleared fight node, not each tide. The run
 	# updates those totals when the tide that ends the node is won.
 	if s.campaign != null:
@@ -114,13 +132,87 @@ func _continue() -> void:
 		app.push(&"night_summary", {"won": false})
 
 
-func _retry() -> void:
-	var run: CampaignRun = app.session.campaign
-	if run == null or not app.session.hosting:
+## The Night failed: it is recorded (the first failure unlocks the Easings),
+## and the screen offers Steady Clock and Gentle Fire for the retry.
+func _retry_offer(c: VBoxContainer) -> void:
+	var s: MenuSession = app.session
+	var run: CampaignRun = s.campaign
+	run.on_tide_lost()
+	var first: bool = false
+	if s.save != null and s.hosting:
+		first = not s.save.easings_unlocked
+		s.save.record_failure()
+		app.autosave_campaign()
+	var total: int = 0
+	if run.content != null and run.content.night != null and run.content.night.map != null:
+		total = run.content.night.map.nodes.size()
+	c.add_child(UiKit.header("Night failed"))
+	c.add_child(UiKit.para("The party won %d of %d fights. Retry starts the Night again from its first fight, at full HP." % [run.fights_cleared, total]))
+	if s.save != null and not s.save.easings_unlocked:
 		return
-	run.retry()
-	app.pop()
-	app.push(&"fight")
+	if first:
+		var note: Label = UiKit.dim("The Easings are now unlocked. The host can also switch them on in the lobby.")
+		note.name = "EasingsUnlocked"
+		c.add_child(note)
+	c.add_child(UiKit.header("Easings for the retry"))
+	for id: StringName in RETRY_EASINGS:
+		var m: ModifierData = _modifier(id)
+		if m == null:
+			continue
+		var line: String = "%s: %s" % [m.display_name, easing_text(m)]
+		var cb: CheckButton = UiKit.check_row(c, line, s.easings.has(id), _set_easing.bind(id))
+		cb.name = "Easing_" + String(id)
+		cb.disabled = not s.hosting
+		UiKit.tag_codex(cb, "modifier/" + id, app)
+		easing_toggles[id] = cb
+
+
+## One plain line from the Easing's own numbers (core rules 12.3).
+static func easing_text(m: ModifierData) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	if m.game_speed_percent != 100:
+		parts.append("the whole game runs at %d%% speed" % m.game_speed_percent)
+	if m.friendly_damage_percent != 100:
+		var dmg: String = "half" if m.friendly_damage_percent == 50 else "%d%%" % m.friendly_damage_percent
+		parts.append("hero cards deal %s damage to allies" % dmg)
+	if m.no_harmful_ally_status:
+		parts.append("and apply no harmful status to them" if m.friendly_damage_percent != 100 else "hero cards apply no harmful status to allies")
+	return " ".join(parts) if not parts.is_empty() else "gentler"
+
+
+func _modifier(id: StringName) -> ModifierData:
+	for m: ModifierData in app.codex.modifiers:
+		if m.id == id:
+			return m
+	return null
+
+
+func _set_easing(on: bool, id: StringName) -> void:
+	var list: Array[StringName] = app.session.easings
+	if on and not list.has(id):
+		list.append(id)
+	elif not on:
+		list.erase(id)
+
+
+## Starts the Night again from its first fight at full HP, with the Easings
+## chosen here. The campaign save stands at the first fight.
+func _retry() -> void:
+	var s: MenuSession = app.session
+	var run: CampaignRun = s.campaign
+	if run == null or not s.hosting:
+		return
+	run.restart_night()
+	s.reset_night_totals()
+	if s.save != null:
+		s.save.set_position(s.night, run.node_index, run.fights_cleared)
+		s.save.set_difficulty(s.fathom, s.omens, s.easings)
+		app.autosave_campaign()
+	if app.stack_ids().has("tallow_map"):
+		app.return_to(&"tallow_map")
+	else:
+		app.pop()
+		app.push(&"tallow_map")
 
 
 func _sync_campaign(run: CampaignRun) -> void:

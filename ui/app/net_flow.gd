@@ -5,8 +5,9 @@ extends Node
 ## The host's net lobby Start begins the game. From then on, whenever the
 ## host's top screen is one of `SCREENS`, the host sends that screen, its args
 ## and the run's state (`run_state`): the Night, the campaign run's phase and
-## node, every hero's carried HP and the night totals. A client copies the state
-## into its own MenuSession and opens the same screen over its net lobby. Only
+## node, every hero's carried HP and the night totals with each fight's moment.
+## A client copies the state into its own MenuSession and opens the same
+## screen over its net lobby. Only
 ## the host decides: on a client the map, deck, result, story and summary
 ## screens wait for the host. A client's fight screen is closed by the host's
 ## result screen, and shows its own hero's numbers. Returning to the net lobby
@@ -134,6 +135,8 @@ static func run_state(s: MenuSession) -> Dictionary:
 		"fight_number": s.fight_number,
 		"fights_won": s.fights_won,
 		"buildings_saved": s.buildings_saved,
+		"citizens_home": s.citizens_home,
+		"moments": s.fight_moments.duplicate(true),
 	}
 	var run: CampaignRun = s.campaign
 	if run != null:
@@ -163,6 +166,13 @@ static func apply_run_state(s: MenuSession, state: Dictionary, p_app: MenuApp = 
 	s.fight_number = int(state.get("fight_number", s.fight_number))
 	s.fights_won = int(state.get("fights_won", s.fights_won))
 	s.buildings_saved = int(state.get("buildings_saved", s.buildings_saved))
+	s.citizens_home = int(state.get("citizens_home", s.citizens_home))
+	var moments: Variant = state.get("moments", [])
+	if moments is Array:
+		s.fight_moments.clear()
+		for m: Variant in moments:
+			if m is Dictionary:
+				s.fight_moments.append((m as Dictionary).duplicate())
 	var r: Variant = state.get("run", null)
 	if not r is Dictionary:
 		s.campaign = null

@@ -18,6 +18,7 @@ static func make_app() -> MenuApp:
 	var app: MenuApp = MenuApp.new()
 	app.settings_path = SETTINGS_PATH
 	app.unlocks_path = UNLOCKS_PATH
+	app.campaign_slots_root = ""
 	app.auto_start = false
 	app.size = Vector2(1920, 1080)
 	return app

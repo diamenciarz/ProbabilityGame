@@ -14,6 +14,11 @@ class Entry extends RefCounted:
 	var boss: String = ""
 	## Path of the Night's NightData, or "" when it has none yet.
 	var resource_path: String = ""
+	## Class ids that winning this Night opens (class overview, Campaign roster).
+	var unlock_classes: PackedStringArray = PackedStringArray()
+	## Codex keys this Night's story shows before they are playable; winning
+	## the Night makes each at least Seen.
+	var codex_seen: PackedStringArray = PackedStringArray()
 
 	func has_content() -> bool:
 		return resource_path != "" and ResourceLoader.exists(resource_path)
@@ -46,6 +51,8 @@ static func load_from(path: String) -> NightList:
 		e.display_name = str(d.get("name", ""))
 		e.boss = str(d.get("boss", ""))
 		e.resource_path = str(d.get("resource", ""))
+		e.unlock_classes = _strings(d.get("unlock_classes", []))
+		e.codex_seen = _strings(d.get("codex_seen", []))
 		if e.number > 0:
 			list.nights.append(e)
 	list.nights.sort_custom(func(a: Entry, b: Entry) -> bool: return a.number < b.number)
@@ -61,3 +68,12 @@ func entry(number: int) -> Entry:
 		if e.number == number:
 			return e
 	return null
+
+
+static func _strings(v: Variant) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	if v is Array:
+		for item: Variant in v as Array:
+			if item is String and (item as String) != "":
+				out.append(item as String)
+	return out

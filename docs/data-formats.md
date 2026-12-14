@@ -29,7 +29,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/campaign/` | `NightData` and the resources it points at, and `nights.json` | A campaign night: its fight sequence, tide list and story sequences. `nights.json` lists the campaign's Nights. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
-| `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: starter classes and base dice every player has from the start. |
+| `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: the six classes open from the start (Kitchen Witch, Stoker, Lockkeeper, Affineur, Lamplighter, Bellringer) and the base dice every player has. |
 | `data/ui/` | `TableUiConfig` | `table_hud.tres`: presentation numbers for the table HUD. The simulation does not read them. |
 
 ## TableUiConfig
@@ -368,7 +368,7 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 
 ### Night list
 
-`data/campaign/nights.json`, read by `NightList` (`core/campaign/night_list.gd`), lists the campaign's Nights in order (the five Nights of [nights 2 to 5](campaign/nights-2-5.md)). Each entry has `number`, `name`, `boss`, `resource` (the path of the Night's `NightData`, or `""` for a Night that has none yet; such a Night opens a short story intro and the lobby) The class mix of a clear's bags is not stored here: it comes from the Night's number through the score curve of [BagGenData](#baggendata) ([dice 8.5](rules/dice.md#85-rarity-classes)). Night 1 is always open; Night N opens when Night N-1 is cleared.
+`data/campaign/nights.json`, read by `NightList` (`core/campaign/night_list.gd`), lists the campaign's Nights in order (the five Nights of [nights 2 to 5](campaign/nights-2-5.md)). Each entry has `number`, `name`, `boss`, `resource` (the path of the Night's `NightData`, or `""` for a Night that has none yet; such a Night opens a short story intro and the lobby), and optionally `unlock_classes` (class ids that winning the Night opens: the Scrap Shepherd on Night 1, the Underwriter on 2, the Notary of the Deep on 3, the Half-Drowned on 4) and `codex_seen` (Codex keys its story shows before they are playable, which become Seen when it is won: `class/the_half_drowned` on Night 1). The class mix of a clear's bags is not stored here: it comes from the Night's number through the score curve of [BagGenData](#baggendata) ([dice 8.5](rules/dice.md#85-rarity-classes)). Night 1 is always open; Night N opens when Night N-1 is cleared.
 
 ### Campaign save
 
@@ -383,6 +383,7 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 | `bags` | `{bag id: bag}` | Every generated bag the pool holds, in `BagData.to_dict()` form (`id`, `name`, `cooldown`, `score`, `rarity`, `colour`, `pattern`, `wear`, `dice`: per die six faces as `{symbol: count}`). Optional; a bag that is not valid, or not in the pool, is dropped on load. |
 | `pool` | `{bag id: count}` | The bags the party owns, never the starter bag. Each id is a bag in `bags`. |
 | `loadouts` | `{class id: [bag id]}` | Each hero's bags in belt order, at most 4, on keys Q, W, E and R. |
+| `unlocks` | `{classes, codex_seen, easings, nights_failed}` | What the campaign has opened: class ids won from Nights (`unlock_classes` in `nights.json`), Codex keys its story made Seen, whether the Easings are unlocked (true after a failed Night) and how many Nights failed. Optional: a format 2 file without it loads with none, then every cleared Night grants its unlocks again, so an older save loses nothing. |
 
 Loading never fails. A missing file is a new campaign, and a file that is not JSON, not a dictionary, has no supported `format_version` or has the wrong types is also a new campaign (`status` is `RECOVERED`, and the file is untouched until the next save). Inside a readable file, entries that name an unknown Night or bag are dropped, and the loadouts are cut to 4 bags and to what the pool holds, so a loaded campaign is always valid. A saved valid campaign loads back with the same `to_dict()`.
 

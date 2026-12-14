@@ -178,7 +178,7 @@ Every monster intent, summon intent and boss attack must pass this list before i
 | 3 | 1.2 to 2.4 | Saved citizens step out of their doorways; the canal settles flat and the fog thins. Each hero plays their class's victory idle (Stoker leans on the shovel; Kitchen Witch tastes from the ladle). |
 | 4 | 2.4 to 4.0 | Stat chips fly in from each hero's HUD panel: time, Answers, Turnabouts, statuses layered, and one **best moment** ("Answered the Lamprey with 2 s to spare", "Turned the Lamprey into two Spawnlings"). Any player can press Continue from 1.2 s on; the host's Continue moves everyone on. |
 
-The best moment is chosen from the fight's events by a fixed priority: the longest chain (section 1.5), then the biggest Turnabout, then the most statuses on one monster, then the most HP saved by one Answer.
+The best moment is chosen from the fight's events by a fixed priority: the longest chain (section 1.5), then the biggest Turnabout, then the most statuses on one monster, then the most HP saved by one Answer. Each player's best moment is their own hero's: their chain of at least two pops; the monster intent whose hits on other monsters cost them the most HP ("Turned the Toll-Taker onto 2 monsters for 8 damage"); at least two different statuses held by one monster right after the player applied one ("Layered 3 statuses on the Lamprey"); or the answered telegraph with the most damage, with the time it still had to land ("Answered the Drowned Citizen with 2 s to spare"). A fight with none of these shows its length ("Held for 0:52"). The night summary lists one best moment per won fight and the citizens brought home over the Night (`FightMoments`, `core/campaign/fight_moments.gd`).
 
 ### 1.10 Sound layering and priority
 
@@ -357,7 +357,7 @@ flowchart LR
 | 2:45 to 4:15 | Fight 1, room clear |
 | 4:15 to 6:15 | Fight 2, room clear |
 | 6:15 to 8:30 | Fight 3, room clear |
-| 8:30 to 9:00 | Boss approach: one painted panel and the wrong Bell's toll |
+| 8:30 to 9:00 | Boss approach: one painted panel and the wrong Bell's toll (a 25 s cue: the Constant's toll cracked, late and under the water, over the Leviathan's drone, rising onto the beat into the boss music) |
 | 9:00 to 11:45 | Boss fight |
 | 11:45 to 13:15 | Outro and the Night 2 hook |
 | 13:15 to 14:15 | Night summary: bags awarded, unlocks |
@@ -461,7 +461,7 @@ The Sunken Steps arena is one medium map at every party size: a 12-hex canal rin
 
 ### 3.7 Outro and the Night 2 hook
 
-After the boss's room clear, four panels, about 40 s, turned by the party's vote as the intro is:
+After the boss's room clear, four panels, 10 s each (40 s), each turning by itself as the intro's do; the party's vote turns them early:
 
 | Panel | Picture | Caption |
 |---|---|---|

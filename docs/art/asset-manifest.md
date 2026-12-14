@@ -1912,3 +1912,14 @@ The intro (`data/campaign/night1_intro.tres`) is eight timed panels, about 60 s:
 | `res://assets/story/night1/intro_precentor.png` | PNG, 256 colours | 1920 × 1080 | top left | Intro panel: Glimpsed, not named: on a cathedral ledge against a huge moon, a hooded figure raises a conductor's baton over a street full of upturned Choir faces. The figure is seen from behind; no face shows. |
 | `res://assets/music/night1/intro.ogg` | OGG Vorbis stereo, 60.0 s | - | - | Intro cue under the eight panels: the Constant's toll on every 5 s Bell, the Leviathan's drone, the Choir's wrong-tuned bells from 24 s; ends on A on the Night 1 Bell grid (`tools/art/gen_intro_music.py`) |
 | `docs/art/mockups/night1_intro.png` | PNG | - | - | Contact sheet: every intro panel with its narration, time and camera move |
+
+
+## Night 1 outro panel 4 and boss-approach cue
+
+The outro (`data/campaign/night1_outro.tres`) is `panel_07` to `panel_10`, 10 s each; `panel_10` is painted by `tools/art/gen_story_outro.py`. The boss approach (`night1_approach`, `panel_06`) plays its cue through `AssetLookup.story_music(&"night1_approach")`, which returns null for a missing file. See the [art and audio guide](../art-audio-guide.md#19-story-panels-and-class-poses).
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/story/night1/panel_10.png` | PNG, 256 colours | 1920 × 1080 | top left | Outro panel 4: On Lamp Quay at dawn, a woman in a patched apron behind a gate of scrap, her clockwork lambs bleating round the party's feet. |
+| `res://assets/music/night1/approach.ogg` | OGG Vorbis stereo, 25.0 s | - | - | Boss-approach cue: the Constant's toll cracked, detuned and late under the water, the Leviathan's drone; the last Bell rises onto the beat and ends on A on the Bell grid, into `boss.ogg` (`tools/art/gen_approach_music.py`) |
+| `docs/art/mockups/night1_outro.png` | PNG | - | - | Contact sheet: the four outro panels with their narration and times |

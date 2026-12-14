@@ -17,6 +17,7 @@ The host owns the campaign and is the only machine that writes it. A campaign is
 | `clears`, `best_fathom` | Times each Night was cleared, and the highest Fathom of a clear. |
 | `bags`, `pool` | Every generated bag the party owns, and how many copies of each. The pool is shared. |
 | `loadouts` | Class id to the bag ids in belt order (at most 4). A seat's loadout is `loadouts[slot.class_id]`. |
+| `unlocks` | `classes` (class ids the campaign opened by winning Nights), `codex_seen` (Codex keys its story made Seen), `easings` (true once a Night has failed) and `nights_failed`. A format 2 file without this block still loads: it starts empty and `sync_unlocks()` grants what every cleared Night earns. |
 
 `fight_seed()` is the seed of the next fight: a fixed hash of `rng_seed`, `night_index` and `fights_cleared`. A campaign reloaded at the same place rolls the same fight.
 
@@ -30,6 +31,7 @@ The host writes the slot:
 
 - after every fight (`MenuApp.record_fight`, which also sets `progress` from the run and `difficulty` from the session),
 - when a Night ends (the Night summary),
+- when a fight is lost (the failure unlocks the Easings) and when the party retries the Night,
 - when a player is admitted, leaves or changes loadout in a lobby with a save path,
 - when the window is asked to close (`MenuApp.autosave_campaign`).
 

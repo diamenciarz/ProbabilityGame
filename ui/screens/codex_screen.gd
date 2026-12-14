@@ -24,6 +24,7 @@ var _sort: int = 0
 
 
 func build() -> void:
+	app.refresh_codex_campaigns()
 	layout("Codex")
 	var cols: HBoxContainer = UiKit.hbox(24)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -263,6 +264,10 @@ func _show(key: String) -> void:
 		app.unlocks.mark_opened(key)
 		app.save_unlocks()
 	entry_box.add_child(UiKit.dim(e.summary + ("  · Seen" if state == UnlockState.State.SEEN else "")))
+	if e.kind == &"class" and not app.codex.class_open(e.id):
+		var joins: Label = UiKit.para(e.unlock_hint)
+		joins.name = "UnlockHint"
+		entry_box.add_child(joins)
 	for line: String in e.rules:
 		entry_box.add_child(UiKit.para(line))
 	if e.resource is EnemyData:

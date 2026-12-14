@@ -30,6 +30,9 @@ enum Kind { FORCE, MOTION, WARD, SPRING, ANY, RARE }
 ## Filled with a Motion face: the hero's next class Move this Bell is a Step
 ## (dice 1.2): no cooldown, no cost, with that face counted in its [M] socket.
 @export var grants_step: bool = false
+## With grants_step on a projectile card: the shot waits and launches from
+## where the hero lands after that Step (or where they stand at the next Bell).
+@export var launch_after_step: bool = false
 ## Bonuses below are per count of the symbol the socket reads (ANY and RARE: once).
 @export var bonus_push: int = 0
 @export var bonus_area: int = 0

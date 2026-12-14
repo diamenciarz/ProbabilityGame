@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SummonData" format=3]
+
+[ext_resource type="Script" path="res://core/data/summon_data.gd" id="1_x"]
+
+[resource]
+script = ExtResource("1_x")
+id = &"butter_churn"
+display_name = "Butter Churn"
+max_hp = 6
+duration_bells = 3
+move = 0
+cap = 1
+bell_butter_adjacent = true
+bell_thump_from_force = true

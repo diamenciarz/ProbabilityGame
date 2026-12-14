@@ -326,6 +326,17 @@ func _add_bonuses(s: Object, sp: Dictionary) -> void:
 		flat["ally_spared"] = float(model.get("allies_in_area", 1))
 	if prop(s, "rite_status_override", null) != null:
 		flat["rite_upgrade"] = 1.0
+	# A summon that bursts when killed: damage to each adjacent unit, a status on each
+	# adjacent monster (rated on the area's units hit).
+	var burst: int = int(prop(s, "summon_death_burst", 0))
+	if burst > 0:
+		flat["damage"] = float(flat.get("damage", 0.0)) + burst
+		if String(prop(s, "summon_death_status", &"")) != "":
+			flat["status"] = float(flat.get("status", 0.0)) + 1.0
+	# A summon whose nibble applies more stacks: the extra stacks on each nibble it makes.
+	var nibble: int = int(prop(s, "summon_nibble_stacks", 0))
+	if nibble > 1:
+		flat["status"] = float(flat.get("status", 0.0)) + (nibble - 1) * float(model.get("summon_nibbles", 4))
 	var manual: Array = sp["manual"]
 	if bool(prop(s, "waives_move_cost", false)):
 		manual.append("waives_move_cost")
@@ -365,11 +376,23 @@ func _effects_spec(s: Object) -> Dictionary:
 				key = "gauge"
 			"RIND":
 				key = "rind"
+			"HERO_WARD_AREA":
+				# Ward on every hero in an area, the caster included: solo, Ward on the caster.
+				key = "ward"
+			"GAIN_HP":
+				key = "summon_hp"
+			"TEND_SUMMONS":
+				# HP on every summon in the area: rated on the area's units hit.
+				key = "summon_hp"
+				flat[key] = float(flat.get(key, 0.0)) + amount * float(model.get("area_units_hit", 1.5))
+				if not key in self_keys:
+					self_keys.append(key)
+				continue
 		if key == "" or amount == 0:
 			manual.append("effect %s" % (k if k != "" else "unknown"))
 			continue
 		flat[key] = float(flat.get(key, 0.0)) + amount
-		if bool(prop(e, "on_self", false)) or key in ["heal", "ward", "gauge", "rind"]:
+		if bool(prop(e, "on_self", false)) or key in ["heal", "ward", "gauge", "rind", "summon_hp"]:
 			if not key in self_keys:
 				self_keys.append(key)
 	return {"flat": flat, "self_keys": self_keys, "manual": manual}

@@ -11,7 +11,10 @@ extends Node
 ##   that never ends, or a screen with no enabled way forward;
 ## - cards: per card of the class, whether it was drawn, playable, played and
 ##   did anything (dead cards are judged over several runs by the caller);
-## - unlocks: which classes the Codex has locked before and after the Night.
+## - unlocks: which classes the Codex has locked before and after the Night;
+## - the night summary: whether it was reached and its citizens line;
+## - the retry path: which Easings the retry screen offered, and the
+##   modifiers and speed each later fight was built with.
 ##
 ## Settings, unlocks and the campaign slot it uses are its own files; the
 ## player's slot 1 file is moved aside while a run needs slot 1 and put back.
@@ -64,6 +67,8 @@ var _current_tick: int = -1
 ## "hero id:group" -> card that loaded that group's next roll (LOAD_DIE has
 ## no event of its own; it shows on the next roll).
 var _loaded_by: Dictionary = {}
+## A class added to the starter list for one run (see run_night).
+var _forced: StringName = &""
 
 
 func _ready() -> void:
@@ -78,6 +83,7 @@ func _exit_tree() -> void:
 
 ## One solo Night 1 for `class_id`. With `lose_first`, the first fight is
 ## lost on purpose, retried once, and the Night carried on (the retry path).
+## On that retry the harness switches on every Easing the retry screen offers.
 ## With `give_up_first`, the first fight is lost and the Night abandoned (the
 ## loss path: the summary must unlock nothing).
 func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_up_first: bool = false) -> Dictionary:
@@ -85,7 +91,8 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 		"class": String(class_id), "seed": seed, "result": "", "fights_won": 0, "fights_lost": 0,
 		"retries": 0, "errors": 0, "first_error": "", "softlocks": [], "screens": [],
 		"cards": {}, "locked_before": [], "locked_after": [], "unlocked_by_run": [],
-		"summary_won": null, "seconds": 0.0,
+		"summary_won": null, "seconds": 0.0, "citizens_shown": "", "easings_offered": [],
+		"fight_modifiers": [],
 	}
 	var errors_before: int = watch.errors
 	var first_before: String = watch.first
@@ -94,8 +101,11 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 	_open_app()
 	_report["locked_before"] = _locked_classes()
 	var forced: bool = false
-	if app.codex.is_locked("class/" + class_id):
-		app.unlocks.unlock("class/" + class_id)
+	if not app.codex.class_open(class_id):
+		# Opened for this run only: taken back out before the unlocks after
+		# the Night are read (and by _close_app if the run stops early).
+		app.codex.starters.starter_classes.append(class_id)
+		_forced = class_id
 		forced = true
 	_report["class_forced_open"] = forced
 	if _press("PlayButton") and _press("Campaign") and _press("Slot1") and _press("PlayNight"):
@@ -106,10 +116,13 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 				toggle.button_pressed = true
 			if _press("Start") and _press(String(class_id)) and _press("Confirm"):
 				_drive(lose_first, give_up_first)
+	if _forced != &"":
+		app.codex.starters.starter_classes.erase(_forced)
+		_forced = &""
 	_report["locked_after"] = _locked_classes()
 	var gained: Array = []
 	for k: String in _report["locked_before"]:
-		if not (_report["locked_after"] as Array).has(k) and not (forced and k == String(class_id)):
+		if not (_report["locked_after"] as Array).has(k):
 			gained.append(k)
 	_report["unlocked_by_run"] = gained
 	_close_app()
@@ -123,28 +136,6 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 	if String(_report["result"]).is_empty():
 		_report["result"] = "stuck"
 	return _report
-
-
-## Classes locked on a fresh save, then the classes locked after slot 1 has
-## Nights 1 to `cleared` recorded as cleared (the save is the only place a
-## Night clear is kept, so a trigger that unlocks by clear must read it).
-func fresh_save_locks(cleared: int) -> Dictionary:
-	var out: Dictionary = {}
-	_begin_files()
-	_open_app()
-	out["fresh"] = _locked_classes()
-	_close_app()
-	var save: CampaignSave = CampaignSave.new()
-	for n: int in range(1, cleared + 1):
-		save.record_clear(n, 0)
-	save.save_to(CampaignSave.slot_path(SLOT))
-	_open_app()
-	var reached: bool = _press("PlayButton") and _press("Campaign") and _press("Slot1")
-	out["reached_slot"] = reached
-	out["after_clears"] = _locked_classes()
-	_close_app()
-	_end_files()
-	return out
 
 
 # --- Screens ------------------------------------------------------------------
@@ -194,10 +185,15 @@ func _drive(lose_first: bool, give_up_first: bool) -> void:
 							return
 					else:
 						_report["retries"] = int(_report["retries"]) + 1
+						if lose_first and purpose:
+							_switch_on_easings()
 						if not _press("Retry"):
 							return
 			"night_summary":
 				_report["summary_won"] = bool(app.top().args.get("won", false))
+				_report["fights_won"] = app.session.fights_won
+				var home: Label = app.top().find_child("CitizensHome", true, false) as Label
+				_report["citizens_shown"] = home.text if home != null else ""
 				_report["result"] = "cleared" if bool(_report["summary_won"]) else "lost"
 				if not _press("Continue"):
 					return
@@ -238,6 +234,16 @@ func _softlock(what: String) -> void:
 		_report["result"] = "softlock"
 
 
+## Every Easing toggle on the retry screen, switched on.
+func _switch_on_easings() -> void:
+	var offered: Array = _report["easings_offered"]
+	for n: Node in app.top().find_children("Easing_*", "CheckButton", true, false):
+		var cb: CheckButton = n as CheckButton
+		offered.append(String(cb.name).trim_prefix("Easing_"))
+		if not cb.disabled:
+			cb.button_pressed = true
+
+
 # --- Fights -------------------------------------------------------------------
 
 func _play_fight(lose_on_purpose: bool) -> String:
@@ -250,6 +256,10 @@ func _play_fight(lose_on_purpose: bool) -> String:
 	_current_tick = -1
 	_loaded_by.clear()
 	_note_deck(b)
+	var mods: Array = []
+	for m: ModifierData in b.setup.modifiers:
+		mods.append(String(m.id))
+	(_report["fight_modifiers"] as Array).append({"encounter": String(b.setup.encounter.id), "modifiers": mods, "speed_percent": b.modifier_speed_percent, "friendly_percent": b.friendly_percent, "no_harmful_ally_status": b.no_harmful_ally_status})
 	var rate: int = b.rules.tick_rate
 	var quiet: int = 0
 	var flagged: bool = false
@@ -380,6 +390,7 @@ func _open_app() -> void:
 	app = MenuApp.new()
 	app.settings_path = SETTINGS_PATH
 	app.unlocks_path = UNLOCKS_PATH
+	app.campaign_slots_root = ""
 	app.auto_start = false
 	app.size = Vector2(1920, 1080)
 	add_child(app)
@@ -387,15 +398,19 @@ func _open_app() -> void:
 
 
 func _close_app() -> void:
+	if _forced != &"" and app != null:
+		app.codex.starters.starter_classes.erase(_forced)
+		_forced = &""
 	if app != null:
 		app.free()
 		app = null
 
 
+## Classes class select will not let a player pick (CodexIndex.class_open).
 func _locked_classes() -> Array:
 	var out: Array = []
 	for id: StringName in CLASS_IDS:
-		if app.codex.is_locked("class/" + id):
+		if not app.codex.class_open(id):
 			out.append(String(id))
 	return out
 

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_e"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_c"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_e")
+kind = 5
+amount = 2
+per_hex_damage = 1
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1_e")
+kind = 5
+amount = 2
+allies_only = true
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("1_e")
+kind = 0
+amount = 0
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("1_e")
+kind = 7
+element = &"rust"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("2_s")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("2_s")
+kind = 1
+bonus_push = 1
+grants_step = true
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("2_s")
+kind = 3
+
+[resource]
+script = ExtResource("3_c")
+id = &"quant_pole"
+display_name = "Quant Pole"
+description = "A unit beside you or 2 away in a straight line is pushed 2 hexes directly away from you, 1 damage per hex moved; a monster pushed is Corroded 1 (Rust). An ally is pushed but takes no damage. [F]: +2 damage per Force to a monster. [M]: +1 push per Motion, and a Step. [S]: the slot locks 2 s less per Spring (never below 1.5 s)."
+group = 0
+cooldown_seconds = 3.0
+target = 1
+range_hexes = 2
+area = 0
+straight_line = true
+effects = Array[ExtResource("1_e")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
+sockets = Array[ExtResource("2_s")]([SubResource("Resource_5"), SubResource("Resource_6"), SubResource("Resource_7")])

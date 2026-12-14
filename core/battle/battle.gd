@@ -218,6 +218,10 @@ class PlayContext:
 	var sink_pay: int = -1
 	var extra: Array[EffectData] = []
 	var self_extra: Array[EffectData] = []
+	## The player's object the play works through (CardData.anchor_summon), or -1.
+	var anchor_id: int = -1
+	## Hexes a projectile starts further along its line (SocketData.bonus_muzzle).
+	var muzzle_bonus: int = 0
 	## Faces in the card's sockets, by socket (null = empty), then the rare slot.
 	var fills: Array[Face] = []
 	var rite_status: StatusData
@@ -899,8 +903,10 @@ func _ring_bell(t: int) -> void:
 	_projectiles.release_all()
 	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
 	_effects._summons_tend()
+	var bell_rites: Array[Array] = CardAnchors.bell_rites(self)
 	_effects._tick_statuses()
 	_effects._lamps_tend()
+	CardAnchors.bell(self, bell_rites)
 	_spawning._tick_summons()
 	_effects._tick_rites()
 	_tick_downed()

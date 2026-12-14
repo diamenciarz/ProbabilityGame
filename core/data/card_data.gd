@@ -16,6 +16,7 @@ enum Target {
 	EMPTY_HEX,     ## An empty walkable hex within range (summons).
 	HEX,           ## Any hex within range, occupied or not (terrain).
 	TRIANGLE,      ## Three touching hexes: one within range and the two beside it towards the chosen direction (Rennet).
+	SUMMON_LINE,   ## The hexes between two of the player's `anchor_summon` objects, or (with `line_from_player`) the player and one (lamp lines).
 }
 
 @export var id: StringName = &""
@@ -68,6 +69,27 @@ enum Target {
 @export var fuse_area_radius: int = 0
 ## CLUNG area: the hexes around the unit without the unit's own hex (Boil-Over).
 @export var fuse_area_ring: bool = false
+## The player's own object the card works through (a lamp): a UNIT card must
+## target one, a SUMMON_LINE card draws its lines between them, and any other
+## card needs one within `anchor_range` (Carry the Flame lifts it, a projectile
+## card launches beside it). Empty = none.
+@export var anchor_summon: StringName = &""
+## Hexes from the player the anchor must be within (non-UNIT cards). 0 = anywhere.
+@export var anchor_range: int = 0
+## At least this many of the player's `anchor_summon` objects must be on the board (Gas Curfew). 0 = no check.
+@export var anchor_count: int = 0
+## SUMMON_LINE: lines may also run from the player to one of the objects (Arc the Wick).
+@export var line_from_player: bool = false
+## UNIT cards: hit every hero and monster within this many hexes of the target instead of the target (Mantle Glare). 0 = the target.
+@export var area_around_target: int = 0
+## UNIT cards: the direction picked at play is kept, so a push goes that way (Floodgate Hook).
+@export var keeps_direction: bool = false
+## The player must stand in a canal hex to play it (Bow Wave).
+@export var needs_canal: bool = false
+## Fall Back when the card's Fuse ends instead of when it is lit (Sluice Timer).
+@export var fall_back_at_fuse: bool = false
+## Heat (core rules 8.1): the card melts the butter on every hex it hits or crosses.
+@export var heat: bool = false
 ## CARRIED: stay lit when the caster enters the canal.
 @export var fuse_sealed: bool = false
 @export var icon: Texture2D

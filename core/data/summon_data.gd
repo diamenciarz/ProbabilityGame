@@ -10,6 +10,8 @@ extends Resource
 @export var move: int = 0
 ## Max alive per hero.
 @export var cap: int = 1
+## Placing one more than `cap` puts out the owner's oldest instead of being refused (lamps).
+@export var cap_replaces_oldest: bool = false
 ## Declared every Bell. Null for objects that do not attack.
 @export var intent: IntentData
 ## Each Bell, every ally adjacent to it heals this much (Simmer's cauldron).

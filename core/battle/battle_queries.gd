@@ -256,6 +256,8 @@ func card_targeting(u: Unit, slot: int) -> CardTargeting:
 					continue
 				if card.target == CardData.Target.ALLY_OR_SELF and v.team != u.team:
 					continue
+				if card.anchor_summon != &"" and not CardAnchors.own(battle, u, card.anchor_summon).has(v):
+					continue
 				t.valid_hexes.append(v.hex)
 			t.area = [t.valid_hexes.duplicate()]
 		CardData.Target.LINE:
@@ -274,6 +276,15 @@ func card_targeting(u: Unit, slot: int) -> CardTargeting:
 				if HexCoord.distance_v(u.hex, c) <= card.range_hexes and battle.board.cell(c) == Board.Cell.STREET and battle.board.unit_at(c) == null:
 					t.valid_hexes.append(c)
 			t.area = [t.valid_hexes.duplicate()]
+		CardData.Target.SUMMON_LINE:
+			t.pick = CardTargeting.Pick.HEX
+			for ln: CardAnchors.Line in CardAnchors.card_lines(battle, u, card, bonus):
+				for h: Vector2i in ln.hexes:
+					if not t.valid_hexes.has(h):
+						t.valid_hexes.append(h)
+			t.area = [t.valid_hexes.duplicate()]
+			if t.valid_hexes.is_empty() and t.reason.is_empty():
+				t.reason = "no lamp line"
 		CardData.Target.HEX, CardData.Target.TRIANGLE:
 			# A HEX card is aimed here only when it marks an area (a Set Fuse
 			# patch: Soufflé, Spore Bloom); other HEX cards stay unlisted.
@@ -303,7 +314,7 @@ func play_command(u: Unit, slot: int, hex: Vector2i) -> BattleCommand:
 			c.target_id = v.id if v != null and v.on_board() else -1
 		CardData.Target.LINE:
 			c.direction = HexCoord.direction_between(u.hex, hex)
-		CardData.Target.EMPTY_HEX, CardData.Target.HEX, CardData.Target.TRIANGLE:
+		CardData.Target.EMPTY_HEX, CardData.Target.HEX, CardData.Target.TRIANGLE, CardData.Target.SUMMON_LINE:
 			c.target_hex = hex
 	return c
 
@@ -340,6 +351,10 @@ func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
 			p.aimed = t.valid_hexes.has(hex)
 			if p.aimed and card.target == CardData.Target.TRIANGLE:
 				p.hit_hexes.assign(battle._cards.triangle_at(u, card, hex))
+			elif p.aimed and card.target == CardData.Target.SUMMON_LINE:
+				var ln: CardAnchors.Line = CardAnchors.pick_line(CardAnchors.card_lines(battle, u, card), hex)
+				if ln != null:
+					p.hit_hexes.assign(ln.hexes)
 			elif p.aimed:
 				p.hit_hexes.append(hex)
 				if card.target == CardData.Target.HEX:

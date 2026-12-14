@@ -163,7 +163,7 @@ func test_bowl_needs_an_adjacent_wheel() -> void:
 	BF.act(b, BattleCommand.play(0, u.id, &"bowl"))
 	var rej: BattleEvent = BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED)
 	assert_not_null(rej)
-	assert_string_contains(String(rej.detail), "needs")
+	assert_string_contains(String(rej.detail), "cheese_wheel")
 
 
 func test_bowl_rolls_the_wheel_away_and_hits_for_4_plus_hexes() -> void:

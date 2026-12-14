@@ -36,13 +36,13 @@ The Lockkeeper runs the gates, paddles and sluices that hold Lockhaven's canals 
 | Open the Sluice | Arts | 2 s | none | Brine | yes | Washes a line of 4 down the street |
 | High Water | Rites | 12 s | street hexes beside a canal | none | yes | Floods the street for 3 Bells |
 | Rusted Lock Gate | Calls | 4 s | 2 empty adjacent hexes | Rust | yes | A gate that blocks and corrodes what hits it |
-| Floodgate Hook | Arts | 3.5 s | none | Rust | no | A gate chain that yanks a unit 3 s later |
-| Sluice Timer | Arts | 5.5 s | none | Brine | no | A sluice set to open on a line 4 s later |
-| Drift Log | Arts | 5.5 s | none | Brine | no | A slow log that rams the first unit it meets |
-| Quant Pole | Arts | 3 s | none | Rust | no | Poles a unit 2 hexes away from her |
-| Tow Rope | Arts | 4 s | none | Brine | no | Hauls a unit 3 hexes in; a rescue line for allies |
-| Bow Wave | Arts | 4.5 s | she stands in canal | Brine | no | Surges out of the canal and shoves everyone beside her |
-| Oilskins | Rites | 9 s | none | none | no | She takes less by the water and Wards up in it |
+| Floodgate Hook | Arts | 3.5 s | none | Rust | yes | A gate chain that yanks a unit 3 s later |
+| Sluice Timer | Arts | 5.5 s | none | Brine | yes | A sluice set to open on a line 4 s later |
+| Drift Log | Arts | 5.5 s | none | Brine | yes | A slow log that rams the first unit it meets |
+| Quant Pole | Arts | 3 s | none | Rust | yes | Poles a unit 2 hexes away from her |
+| Tow Rope | Arts | 4 s | none | Brine | yes | Hauls a unit 3 hexes in; a rescue line for allies |
+| Bow Wave | Arts | 4.5 s | she stands in canal | Brine | yes | Surges out of the canal and shoves everyone beside her |
+| Oilskins | Rites | 9 s | none | none | yes | She takes less by the water and Wards up in it |
 
 ### Open the Sluice
 
@@ -91,8 +91,8 @@ The Lockkeeper runs the gates, paddles and sluices that hold Lockhaven's canals 
 
 - **Arts, 5.5 s. Projectile.** Cost: none. Target: a line from a hex beside her, on street or canal.
 - **Brine.** Float a waterlogged log along the line. It is a projectile (one hex every 2.5 s, range 6) that hits the first unit in its way for 1 damage and pushes it 2 along the line; a unit that is not Canal-born pushed 2 or more is knocked down. A monster hit is Salted. She pushes off the log and **Falls Back 1**.
-- [M]: +1 push per Motion.
-- [W]: an ally it hits takes no damage and is not pushed.
+- [M]: +1 push per Motion, and a Step.
+- [W]: an ally it hits takes no damage and is not pushed, and she gains 3 Ward per Ward.
 - Friendly fire: hits the first unit in its way, ally or monster, unless a Ward face is in the [W] socket.
 - *Art and sound:* a black, dripping log bobbing on a wake that isn't there; a slosh at each step and a heavy thud on impact.
 
@@ -147,8 +147,8 @@ The Lockkeeper runs the gates, paddles and sluices that hold Lockhaven's canals 
 | Rusted Lock Gate | [S] | +2 Bells per Spring | Wind: 1 s | passes |
 | Floodgate Hook | open [F] 2+ | Corroded 1 on the monster | Charge (no main number) | passes |
 | Sluice Timer | open [F] 2+ | Salted on every monster pushed | Charge: +1 per Force to each unit | passes at 2 monsters or more; rated on 1.5 |
-| Drift Log | [M] | +1 push per Motion on the unit hit | Step | passes when the extra hex lands it in the canal, a Bump or a knock-down; rated +0.4 |
-| Drift Log | [W] | an ally hit is spared the damage and the push | Cover: 2 Ward | passes when the lane has an ally |
+| Drift Log | [M] | +1 push per Motion on the unit hit, and a Step | Step | passes: Step plus a push |
+| Drift Log | [W] | an ally hit is spared the damage and the push, and 3 Ward per Ward on her | Cover: 2 Ward per Ward | passes |
 | Quant Pole | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Quant Pole | [M] | +1 push per Motion, and a Step | Step | passes |
 | Quant Pole | [S] | up to 1.5 s less lock | Wind: 1 s | passes |
@@ -160,7 +160,7 @@ The Lockkeeper runs the gates, paddles and sluices that hold Lockhaven's canals 
 | Oilskins | [S] | +1 Bell per Spring: another Bell of reduction and Ward | Wind: 1 s | passes |
 | Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
-Drift Log's [M] and [W] and Open the Sluice's [W] pass only when the push matters or an ally is in the way; the checker rates them on the expected board.
+Open the Sluice's [W] passes only when an ally is in the way; the checker rates it on the expected board.
 
 ## Deck numbers
 

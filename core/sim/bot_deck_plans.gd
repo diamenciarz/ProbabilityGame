@@ -1,197 +1,197 @@
 class_name BotDeckPlans
 extends RefCounted
-## Batch-bot plans for cards whose play needs a summon or a moment picked:
-## wheels to roll or shave, lambs to wind up, belled or fold, heroes in
-## telegraphs. Each plan is [score, command, units hit], or [] for no play.
+## Batch-bot aims for cards that work through the hero's own objects or the
+## board (CardAnchors): lamp lines, lamp-anchored cards, a chosen push
+## direction, and the canal. BotPolicy hands these cards here from its
+## special-card path. Each plan is [score, command, units hit], or [] when the
+## card has no good play now. Reads the battle only.
 
-## Whether BotPolicy should ask `plan` for this card instead of its generic plan.
+
+## True for the cards this file aims.
 static func handles(card: CardData) -> bool:
-	if card.anchor_summon != &"" or card.fuse_clung_summon != &"":
+	if card.target == CardData.Target.SUMMON_LINE or card.needs_canal or card.keeps_direction:
 		return true
-	for e: EffectData in card.effects:
-		if e.kind == EffectData.Kind.HERO_WARD_AREA and e.in_telegraph_only:
-			return true
-	return false
+	return card.anchor_summon != &"" and card.fuse_clung_summon == &""
 
 
-## Extra checks for a generic UNIT target: a straight line when the card
-## needs one, and no hero beside a monster that an area Fuse would splash.
-static func unit_ok(b: Battle, u: Unit, card: CardData, f: Unit) -> bool:
-	if card.straight_line and Board.line_direction(u.hex, f.hex) < 0:
-		return false
-	if card.fuse_area_radius > 0 and card.fuse_clung_summon == &"":
-		for h: Unit in b.heroes():
-			if h.on_board() and HexCoord.distance_v(h.hex, f.hex) <= card.fuse_area_radius:
-				return false
-	return true
-
-
-static func plan(b: Battle, u: Unit, card: CardData) -> Array:
-	var none: Array[Unit] = []
-	var foes: Array[Unit] = b.monsters()
-	if foes.is_empty() or not b._cards.anchor_ok(u, card):
+static func plan(bot: BotPolicy, b: Battle, u: Unit, card: CardData) -> Array:
+	if b.monsters().is_empty():
 		return []
-	for e: EffectData in card.effects:
-		match e.kind:
-			EffectData.Kind.HERO_WARD_AREA:
-				return _alarm(b, u, card, e)
-			EffectData.Kind.ROLL_WHEELS:
-				return _roll(b, u, card, e)
-			EffectData.Kind.TEND_SUMMONS:
-				return _tend(b, u, card, e)
-			EffectData.Kind.RECALL_SUMMONS:
-				return _recall(b, u, card, e)
-	if card.beside_summons > 0:
-		var hits: Array[Unit] = b._cards._beside_summons(u, card)
-		return [maxi(card.base_damage(), 1) * 10 * hits.size(), BattleCommand.play(b.tick, u.id, card.id, u.id), hits] if not hits.is_empty() else []
-	if card.anchor_area:
-		return _shave(b, u, card)
-	if card.fuse_clung_summon != &"":
-		return _overwind(b, u, card)
-	if card.group == CardData.Group.RITES and card.target == CardData.Target.UNIT:
-		# Bellwether: the lamb with the most monsters beside it, else nearest to one.
-		var best: Unit = null
-		var best_key: int = -1000000
-		for v: Unit in b._movement._own_summons(u, card.anchor_summon, card.anchor_range):
-			var key: int = _adjacent_monsters(b, v) * 100 - _nearest(v.hex, foes)
-			if key > best_key:
-				best_key = key
-				best = v
-		return [3, BattleCommand.play(b.tick, u.id, card.id, best.id, best.hex), none] if best != null else []
+	if card.anchor_count > 0:
+		return _rite_plan(b, u, card)
+	if card.target == CardData.Target.SUMMON_LINE:
+		return _line_plan(bot, b, u, card)
+	if card.keeps_direction:
+		return _hook_plan(bot, b, u, card)
+	if card.needs_canal:
+		return _canal_plan(bot, b, u, card)
+	if card.projectile_range > 0:
+		return _lamp_shot_plan(bot, b, u, card)
+	if card.target == CardData.Target.UNIT:
+		return _glare_plan(bot, b, u, card)
+	if card.target == CardData.Target.EMPTY_HEX:
+		return _carry_plan(bot, b, u, card)
 	return []
 
 
-static func _alarm(b: Battle, u: Unit, card: CardData, e: EffectData) -> Array:
-	var covered: Dictionary[Vector2i, bool] = {}
-	for it: Intent in b.intents:
-		if b.hostile(it):
-			for h: Vector2i in b.intent_hexes(it):
-				covered[h] = true
-	var n: int = 0
-	for h: Unit in b.heroes():
-		if h.active() and covered.has(h.hex) and HexCoord.distance_v(h.hex, u.hex) <= e.radius:
-			n += 1
-	var none: Array[Unit] = []
-	return [10 * n, BattleCommand.play(b.tick, u.id, card.id, u.id), none] if n > 0 else []
-
-
-## Bowl and Turn the Wheels: the wheel and direction whose rolls strike the
-## most monsters and no ally.
-static func _roll(b: Battle, u: Unit, card: CardData, e: EffectData) -> Array:
-	var best_cmd: BattleCommand = null
-	var best_hits: Array[Unit] = []
-	var best_score: int = 0
-	var wheels: Array[Unit] = b._movement._own_summons(u, e.summon_id, e.radius if e.radius > 0 else card.anchor_range)
-	if e.radius <= 0:
-		for w: Unit in wheels:
-			var dir: int = HexCoord.direction_between(u.hex, w.hex)
-			var p: Array = RollWheelsEffect.plan(b, w, dir, e.amount)
-			var s: Unit = p[2]
-			if s == null or s.team == u.team:
-				continue
-			var score: int = e.value + e.per_hex_damage * int(p[1])
-			if score > best_score:
-				best_score = score
-				best_hits = [s]
-				best_cmd = BattleCommand.play(b.tick, u.id, card.id, w.id, w.hex)
-	else:
-		for d: int in 6:
-			var hits: Array[Unit] = []
-			var ally: bool = false
-			for w: Unit in wheels:
-				var p: Array = RollWheelsEffect.plan(b, w, d, e.amount)
-				var s: Unit = p[2]
-				if s == null:
-					continue
-				if s.team == u.team:
-					ally = true
-				elif not hits.has(s):
-					hits.append(s)
-			if not ally and hits.size() * e.value > best_score:
-				best_score = hits.size() * e.value
-				best_hits = hits
-				best_cmd = BattleCommand.play(b.tick, u.id, card.id, u.id, Vector2i.ZERO, d)
-	if best_cmd == null:
+## Gas Curfew: once enough lamps stand, and a line already holds a monster.
+static func _rite_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	if CardAnchors.own(b, u, card.anchor_summon).size() < card.anchor_count:
 		return []
-	return [best_score * 10, best_cmd, best_hits]
-
-
-## Grater: the wheel in reach with the most monsters beside it and no hero.
-static func _shave(b: Battle, u: Unit, card: CardData) -> Array:
-	var best: Unit = null
-	var best_hits: Array[Unit] = []
-	for w: Unit in b._movement._own_summons(u, card.anchor_summon, card.anchor_range):
-		var hits: Array[Unit] = []
-		var ally: bool = false
-		for v: Unit in b.units:
-			if v == w or not v.on_board() or HexCoord.distance_v(v.hex, w.hex) > card.area:
-				continue
-			if v.team == u.team:
-				ally = true
-			else:
+	var hits: Array[Unit] = []
+	for ln: CardAnchors.Line in CardAnchors.lines(b, u, card.anchor_summon, false, 0):
+		for v: Unit in CardAnchors.line_units(b, u, card, ln):
+			if v.team != u.team and not hits.has(v):
 				hits.append(v)
-		if not ally and hits.size() > best_hits.size():
-			best = w
-			best_hits = hits
-	if best == null:
+	if hits.is_empty():
 		return []
-	return [maxi(card.base_damage(), 1) * 10 * best_hits.size(), BattleCommand.play(b.tick, u.id, card.id, best.id, best.hex), best_hits]
+	return [10 * hits.size(), BattleCommand.play(b.tick, u.id, card.id, u.id), hits]
 
 
-## Overwound: the lamb in range with the most monsters beside it and no hero.
-static func _overwind(b: Battle, u: Unit, card: CardData) -> Array:
-	var best: Unit = null
-	var best_hits: Array[Unit] = []
-	for v: Unit in b._movement._own_summons(u, card.fuse_clung_summon, card.range_hexes):
+## Arc the Wick and Gas Main: the lamp line with the most monsters and no ally
+## (an ally is fine when a Ward face can spare them). A charge card waits for
+## a Force face for its spark.
+static func _line_plan(bot: BotPolicy, b: Battle, u: Unit, card: CardData) -> Array:
+	for s: SocketData in card.sockets:
+		if s.charge and bot._face_of(u.hero, Face.FORCE) == null:
+			return []
+	var spare: bool = bot._can_spare(u, card)
+	var best: Array = []
+	for ln: CardAnchors.Line in CardAnchors.card_lines(b, u, card):
 		var hits: Array[Unit] = []
 		var ally: bool = false
-		for w: Unit in b.units:
-			if w == v or not w.on_board() or HexCoord.distance_v(w.hex, v.hex) > 1:
-				continue
-			if w.is_hero():
-				ally = true
-			elif w.team != u.team:
-				hits.append(w)
-		if not ally and hits.size() > best_hits.size():
-			best = v
-			best_hits = hits
-	if best == null:
-		return []
-	return [maxi(card.base_damage(), 1) * 10 * best_hits.size(), BattleCommand.play(b.tick, u.id, card.id, best.id, best.hex), best_hits]
-
-
-## Spare Parts: when a lamb in reach is hurt or has 2 Bells or fewer left.
-static func _tend(b: Battle, u: Unit, card: CardData, e: EffectData) -> Array:
-	var none: Array[Unit] = []
-	for v: Unit in b._movement._own_summons(u, e.summon_id, e.radius):
-		if v.hp < v.max_hp or (v.bells_left > 0 and v.bells_left <= 2):
-			return [4, BattleCommand.play(b.tick, u.id, card.id, u.id), none]
-	return []
-
-
-## Fold the Flock: when a monster is close and lambs in reach stand 2 or more away.
-static func _recall(b: Battle, u: Unit, card: CardData, e: EffectData) -> Array:
-	var none: Array[Unit] = []
-	if _nearest(u.hex, b.monsters()) > 2:
-		return []
-	var far: int = 0
-	for v: Unit in b._movement._own_summons(u, e.summon_id, e.amount):
-		if HexCoord.distance_v(v.hex, u.hex) >= 2:
-			far += 1
-	return [3 * far, BattleCommand.play(b.tick, u.id, card.id, u.id), none] if far >= 2 else []
-
-
-static func _adjacent_monsters(b: Battle, v: Unit) -> int:
-	var n: int = 0
-	for i: int in 6:
-		var m: Unit = b.board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
-		if m != null and m.team == Unit.Team.MONSTERS and m.on_board():
-			n += 1
-	return n
-
-
-static func _nearest(h: Vector2i, foes: Array[Unit]) -> int:
-	var best: int = 1000000
-	for f: Unit in foes:
-		best = mini(best, HexCoord.distance_v(h, f.hex))
+		for v: Unit in CardAnchors.line_units(b, u, card, ln):
+			if v.team == u.team:
+				ally = ally or not spare
+			elif bot._guard_ok(u, card, v, b):
+				hits.append(v)
+		if ally or hits.is_empty():
+			continue
+		var score: int = maxi(card.base_damage(), 1) * 10 * hits.size()
+		if best.is_empty() or score > int(best[0]):
+			var cmd: BattleCommand = BattleCommand.play(b.tick, u.id, card.id, -1, ln.hexes[ln.hexes.size() / 2])
+			best = [score, cmd, hits]
 	return best
+
+
+## Will-o'-the-Wick: a lamp in reach and a direction whose first unit from the
+## hex beside the lamp is a monster; never a lane whose first unit is an ally.
+static func _lamp_shot_plan(bot: BotPolicy, b: Battle, u: Unit, card: CardData) -> Array:
+	var best: Array = []
+	var best_d: int = 1000000
+	for lamp: Unit in CardAnchors.own(b, u, card.anchor_summon):
+		if card.anchor_range > 0 and HexCoord.distance_v(u.hex, lamp.hex) > card.anchor_range:
+			continue
+		for d: int in 6:
+			var at: Vector2i = lamp.hex
+			for k: int in card.projectile_range:
+				at += HexCoord.DIRECTIONS[d]
+				if b.board.cell(at) == Board.Cell.NONE or b.board.is_solid(at):
+					break
+				var v: Unit = b.board.unit_at(at)
+				if v == null or not v.on_board():
+					continue
+				if v.team != u.team and bot._guard_ok(u, card, v, b) and k < best_d:
+					best_d = k
+					best = [card.base_damage() * 10, BattleCommand.play(b.tick, u.id, card.id, lamp.id, Vector2i.ZERO, d), [v] as Array[Unit]]
+				break
+	return best
+
+
+## Mantle Glare: the lamp in range with the most monsters within the glare.
+static func _glare_plan(bot: BotPolicy, b: Battle, u: Unit, card: CardData) -> Array:
+	var best: Array = []
+	for lamp: Unit in CardAnchors.own(b, u, card.anchor_summon):
+		if HexCoord.distance_v(u.hex, lamp.hex) > card.range_hexes:
+			continue
+		var hits: Array[Unit] = []
+		for v: Unit in CardAnchors.around(b, card, lamp):
+			if v.team != u.team and bot._guard_ok(u, card, v, b):
+				hits.append(v)
+		if hits.is_empty() or (not best.is_empty() and hits.size() * 10 <= int(best[0])):
+			continue
+		best = [hits.size() * 10 * maxi(card.base_damage(), 1), BattleCommand.play(b.tick, u.id, card.id, lamp.id, lamp.hex), hits]
+	return best
+
+
+## Carry the Flame: the lamp in reach moves to the free street hex within range
+## beside the most monsters.
+static func _carry_plan(bot: BotPolicy, b: Battle, u: Unit, card: CardData) -> Array:
+	var lamp: Unit = CardAnchors.anchor_near(b, u, card, -1)
+	if lamp == null:
+		return []
+	var best_hex: Vector2i = lamp.hex
+	var best_hits: Array[Unit] = []
+	for h: Vector2i in b.board.hexes():
+		if HexCoord.distance_v(u.hex, h) > card.range_hexes or b.board.cell(h) != Board.Cell.STREET or b.board.unit_at(h) != null:
+			continue
+		var hits: Array[Unit] = []
+		for i: int in 6:
+			var v: Unit = b.board.unit_at(h + HexCoord.DIRECTIONS[i])
+			if v != null and v.team != u.team and v.on_board() and bot._guard_ok(u, card, v, b):
+				hits.append(v)
+		if hits.size() > best_hits.size():
+			best_hits = hits
+			best_hex = h
+	if best_hits.is_empty():
+		return []
+	return [10 * best_hits.size(), BattleCommand.play(b.tick, u.id, card.id, lamp.id, best_hex), best_hits]
+
+
+## Floodgate Hook: the weakest monster in range, pushed the way that drowns it,
+## Bumps it, or takes it furthest from the heroes.
+static func _hook_plan(bot: BotPolicy, b: Battle, u: Unit, card: CardData) -> Array:
+	var target: Unit = null
+	for f: Unit in b.monsters():
+		if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and bot._guard_ok(u, card, f, b) and (target == null or f.hp < target.hp):
+			target = f
+	if target == null:
+		return []
+	var push: int = 0
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.PUSH:
+			push = maxi(push, e.amount)
+	var best_dir: int = 0
+	var best_score: int = -1000000
+	for d: int in 6:
+		var f: PathForecast = b.predict_push(target, d, push)
+		var end: Vector2i = f.final_hex if f != null and not f.path.is_empty() else target.hex
+		var score: int = bot._nearest_distance(end, _active_heroes(b)) * 10
+		if f != null and f.drown:
+			score += 100
+		if f != null and f.has_bump:
+			score += 30
+		if score > best_score:
+			best_score = score
+			best_dir = d
+	return [5, BattleCommand.play(b.tick, u.id, card.id, target.id, target.hex, best_dir), [target] as Array[Unit]]
+
+
+## Bow Wave: in the canal with a monster beside her and no ally (unless a Ward
+## face spares them).
+static func _canal_plan(bot: BotPolicy, b: Battle, u: Unit, card: CardData) -> Array:
+	if not b.board.is_water(u.hex):
+		return []
+	var spare: bool = bot._can_spare(u, card)
+	var hits: Array[Unit] = []
+	for i: int in 6:
+		var v: Unit = b.board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
+		if v == null or not v.on_board():
+			continue
+		if v.team == u.team:
+			if v.is_hero() and not spare:
+				return []
+			continue
+		if bot._guard_ok(u, card, v, b):
+			hits.append(v)
+	if hits.is_empty():
+		return []
+	return [10 * hits.size(), BattleCommand.play(b.tick, u.id, card.id), hits]
+
+
+static func _active_heroes(b: Battle) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for v: Unit in b.heroes():
+		if v.active():
+			out.append(v)
+	return out

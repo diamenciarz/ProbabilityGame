@@ -21,6 +21,10 @@ var key_text: String = ""
 var answer_glow: bool = false
 ## False (reduced motion) holds the glow at a steady alpha.
 var glow_pulse: bool = true
+## Blanks the card would reroll now (Battle.blanks_to_reroll), or -1 for a
+## card that rerolls nothing. A reroll card shows "Reroll N Blanks" in lamp
+## colour, or a dim "No Blanks" when nothing is waiting.
+var blanks_waiting: int = -1
 var _glow_t: float = 0.0
 
 const GLOW_PERIOD_S: float = 1.2
@@ -43,6 +47,22 @@ func set_answer_glow(on: bool) -> void:
 	_glow_t = 0.0
 	set_process(on and glow_pulse)
 	queue_redraw()
+
+
+func set_blanks_waiting(n: int) -> void:
+	if n == blanks_waiting:
+		return
+	blanks_waiting = n
+	queue_redraw()
+
+
+## The reroll cue line, or "" for a card that rerolls nothing.
+func blanks_cue() -> String:
+	if card == null or blanks_waiting < 0:
+		return ""
+	if blanks_waiting == 0:
+		return "No Blanks"
+	return "Reroll %d Blank%s" % [blanks_waiting, "" if blanks_waiting == 1 else "s"]
 
 
 func set_glow_pulse(on: bool) -> void:
@@ -120,6 +140,9 @@ func _draw() -> void:
 	if card != null:
 		draw_string(font, Vector2(8, size.y - 58), card.display_name, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 17, FightPalette.BONE)
 		draw_string(font, Vector2(8, size.y - 34), "%s s" % str(card.cooldown_seconds), HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 15, FightPalette.DIM)
+		var cue: String = blanks_cue()
+		if cue != "":
+			draw_string(font, Vector2(8, size.y - 82), cue, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 15, FightPalette.LAMP if blanks_waiting > 0 else FightPalette.DIM)
 	if keepsake:
 		draw_circle(Vector2(size.x - 18, 18), 10.0, FightPalette.HOSTILE.darkened(0.3))
 	if card != null and not card.drawbacks.is_empty():

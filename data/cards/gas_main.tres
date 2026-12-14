@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_e"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_c"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_e")
+kind = 0
+amount = 5
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1_e")
+kind = 7
+element = &"gaslight"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("2_s")
+kind = 0
+open = true
+charge = true
+
+[resource]
+script = ExtResource("3_c")
+id = &"gas_main"
+display_name = "Gas Main"
+description = "Fuse 5, Set on the lamp line between two of your lamps. Charge [F]: the spark. When it ends with the spark in, 5 damage to every unit on the line, allies included, and Exposed monsters (Gaslight). With no spark when the socket closes, the Fuse gutters and the slot unlocks at half its cooldown."
+group = 2
+cooldown_seconds = 8.0
+target = 9
+range_hexes = 0
+area = 6
+anchor_summon = &"lamp"
+fuse_seconds = 5.0
+heat = true
+effects = Array[ExtResource("1_e")]([SubResource("Resource_1"), SubResource("Resource_2")])
+sockets = Array[ExtResource("2_s")]([SubResource("Resource_3")])

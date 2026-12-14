@@ -372,6 +372,8 @@ func summon_capped(u: Unit, s: SummonData) -> bool:
 
 func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 	var s: SummonData = card.summon
+	if s.cap_replaces_oldest:
+		_put_out_oldest(u, s)
 	var v: Unit = battle._spawning._new_unit(Unit.Kind.SUMMON, u.team, s.id)
 	v.summon = s
 	v.owner_id = u.id
@@ -419,14 +421,32 @@ func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 		var e2: BattleEvent = battle._emit(battle.T.SUMMONED, u.id, w.id, w.max_hp, s.id)
 		e2.hex = ctx.hexes[1]
 	if s.land_damage_adjacent_monsters > 0:
-		for i: int in 6:
-			var m: Unit = battle.board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
-			if m != null and m.team != u.team:
+		# A Rite that widens the owner's lamps (Pilot Flame) widens the landing too.
+		var reach: int = 1 + (u.status_sum(&"summon_radius_bonus") if s.bell_status_monsters != &"" else 0)
+		for m: Unit in battle.monsters():
+			if m.team != u.team and HexCoord.distance_v(m.hex, v.hex) <= reach:
 				battle._deal_damage(v, m, s.land_damage_adjacent_monsters, u.id, false, s.id)
 	if s.bell_butter_adjacent:
 		battle._effects._churn_butter(v, u)
 	battle._intents._summon_declare(v)
 	return v
+
+
+## A placement past the cap puts out the owner's oldest one (lamps).
+func _put_out_oldest(u: Unit, s: SummonData) -> void:
+	var mine: Array[Unit] = []
+	for v: Unit in battle.units:
+		if v.alive and v.owner_id == u.id and v.summon == s:
+			mine.append(v)
+	if mine.size() < s.cap:
+		return
+	var oldest: Unit = mine[0]
+	for v: Unit in mine:
+		if v.id < oldest.id:
+			oldest = v
+	oldest.alive = false
+	battle.board.remove(oldest)
+	battle._emit(battle.T.SUMMON_EXPIRED, u.id, oldest.id, 0, oldest.name)
 
 
 # --- Guards (core rules 6.5) -------------------------------------------------

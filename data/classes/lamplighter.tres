@@ -4,15 +4,17 @@
 [ext_resource type="Script" path="res://core/data/class_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/wick.tres" id="3_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="4_x"]
-[ext_resource type="Resource" path="res://data/cards/light_a_lamp.tres" id="5_x"]
-[ext_resource type="Resource" path="res://data/cards/arc_the_wick.tres" id="6_x"]
-[ext_resource type="Resource" path="res://data/cards/pilot_flame.tres" id="7_x"]
-[ext_resource type="Resource" path="res://data/cards/jab.tres" id="8_x"]
-[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="9_x"]
-[ext_resource type="Resource" path="res://data/cards/brace.tres" id="10_x"]
-[ext_resource type="Resource" path="res://data/cards/construct.tres" id="11_x"]
-[ext_resource type="Resource" path="res://data/cards/heavy_swing.tres" id="12_x"]
 [ext_resource type="Resource" path="res://data/moves/wick_jump.tres" id="90_move"]
+[ext_resource type="Resource" path="res://data/cards/light_a_lamp.tres" id="c0"]
+[ext_resource type="Resource" path="res://data/cards/arc_the_wick.tres" id="c1"]
+[ext_resource type="Resource" path="res://data/cards/pilot_flame.tres" id="c2"]
+[ext_resource type="Resource" path="res://data/cards/long_wick.tres" id="c3"]
+[ext_resource type="Resource" path="res://data/cards/gas_main.tres" id="c4"]
+[ext_resource type="Resource" path="res://data/cards/will_o_the_wick.tres" id="c5"]
+[ext_resource type="Resource" path="res://data/cards/carry_the_flame.tres" id="c6"]
+[ext_resource type="Resource" path="res://data/cards/mantle_glare.tres" id="c7"]
+[ext_resource type="Resource" path="res://data/cards/gas_curfew.tres" id="c8"]
+[ext_resource type="Resource" path="res://data/cards/glass_chimney.tres" id="c9"]
 
 [resource]
 script = ExtResource("2_x")
@@ -22,6 +24,6 @@ max_hp = 18
 class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
 hand_size = 4
-keepsakes = Array[ExtResource("1_x")]([ExtResource("5_x")])
-deck = Array[ExtResource("1_x")]([ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("11_x"), ExtResource("12_x")])
+keepsakes = Array[ExtResource("1_x")]([ExtResource("c0")])
+deck = Array[ExtResource("1_x")]([ExtResource("c1"), ExtResource("c1"), ExtResource("c2"), ExtResource("c2"), ExtResource("c3"), ExtResource("c3"), ExtResource("c4"), ExtResource("c4"), ExtResource("c5"), ExtResource("c5"), ExtResource("c6"), ExtResource("c6"), ExtResource("c7"), ExtResource("c7"), ExtResource("c8"), ExtResource("c8"), ExtResource("c9"), ExtResource("c9")])
 move = ExtResource("90_move")

@@ -117,8 +117,10 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		battle._movement._move(u, ctx.lunge_to)
 	if card.fuse_seconds > 0.0:
 		battle._fuses.light(u, card, slot, ctx, targets, fills, false)
-		# A Fuse card's Fall Back is the caster backing away as it is lit.
-		_fall_back(u, card, ctx)
+		# A Fuse card's Fall Back is the caster backing away as it is lit,
+		# unless it waits for the Fuse (CardData.fall_back_at_fuse).
+		if not card.fall_back_at_fuse:
+			_fall_back(u, card, ctx)
 		battle._card_in_play = &""
 		battle._card_hero = null
 		return
@@ -127,6 +129,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 			battle._projectiles.hold(u, card, slot, ctx)
 		else:
 			battle._projectiles.launch(u, card, slot, ctx)
+		_fall_back(u, card, ctx)
 		battle._card_in_play = &""
 		battle._card_hero = null
 		return
@@ -154,6 +157,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	_pay_anchor(u, card, ctx)
 	if not ctx.waive_drawbacks:
 		battle._movement._apply_drawbacks_after(u, card.drawbacks)
+	CardAnchors.melt(battle, card, ctx.hexes)
 	_fall_back(u, card, ctx)
 	if battle._fuses.delays(card):
 		battle._fuses.light(u, card, slot, ctx, targets, fills, true)
@@ -432,7 +436,9 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 	var out: Array[Unit] = []
 	var area: int = card.area + ctx.area_bonus
 	var anchor: Unit = null
-	if card.anchor_summon != &"":
+	# Cards whose units hit depend on the anchor find it here; other anchored
+	# cards are checked by CardAnchors.check once their targets are known.
+	if card.anchor_summon != &"" and (card.anchor_area or card.beside_summons > 0):
 		anchor = _anchor_for(u, card, cmd, ctx)
 		if anchor == null:
 			ctx.error = "needs %s" % card.anchor_summon
@@ -495,6 +501,10 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 					return out
 			ctx.hex = t.hex
 			out.append(t)
+			if card.keeps_direction:
+				ctx.direction = posmod(cmd.direction, 6)
+			if card.area_around_target > 0:
+				out = CardAnchors.around(battle, card, t)
 			if card.second_monster:
 				var second: Unit = second_monster(u, card, t, ctx.range_bonus)
 				if second == null and not card.second_optional:
@@ -541,6 +551,10 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 				var tv: Unit = battle.board.unit_at(h)
 				if tv != null and tv.on_board() and not out.has(tv):
 					out.append(tv)
+		CardData.Target.SUMMON_LINE:
+			out = CardAnchors.line_play(battle, u, card, cmd.target_hex, ctx)
+			if not ctx.error.is_empty():
+				return out
 		CardData.Target.HEX:
 			var hx: Vector2i = cmd.target_hex
 			if HexCoord.distance_v(u.hex, hx) > card.range_hexes + ctx.range_bonus or battle.board.cell(hx) == Board.Cell.NONE:
@@ -556,7 +570,9 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 			if fl != null and battle.board.flood_hexes(hx, 1).is_empty():
 				ctx.error = "not beside the canal"
 				return out
-	if card.summon != null:
+	if ctx.error.is_empty():
+		ctx.error = CardAnchors.check(battle, u, card, cmd, ctx, out)
+	if card.summon != null and not card.summon.cap_replaces_oldest:
 		var alive: int = 0
 		for v: Unit in battle.units:
 			if v.alive and v.owner_id == u.id and v.summon == card.summon:
@@ -569,7 +585,7 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 ## cards the target, which must be one; otherwise the command's target if it
 ## is one, else the nearest (lowest id on a tie). Null when there is none in range.
 func _anchor_for(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.PlayContext) -> Unit:
-	var reach: int = card.anchor_range + ctx.range_bonus
+	var reach: int = _anchor_reach(card) + ctx.range_bonus
 	var picked: Unit = battle.unit(cmd.target_id) if cmd != null else null
 	if _is_anchor(u, card, picked, reach):
 		return picked
@@ -592,7 +608,14 @@ func _is_anchor(u: Unit, card: CardData, v: Unit, reach: int) -> bool:
 
 ## Whether a card's anchor cost can be paid now. Cards with no anchor: true.
 func anchor_ok(u: Unit, card: CardData) -> bool:
-	return card.anchor_summon == &"" or nearest_anchor(u, card, card.anchor_range) != null
+	if card.anchor_summon == &"" or card.target == CardData.Target.SUMMON_LINE or card.anchor_count > 0:
+		return true
+	return nearest_anchor(u, card, _anchor_reach(card)) != null
+
+
+## `anchor_range`, where 0 means anywhere on the board.
+static func _anchor_reach(card: CardData) -> int:
+	return card.anchor_range if card.anchor_range > 0 else 1 << 20
 
 
 ## The anchor loses `anchor_hp_cost` HP (Grater); at 0 it is destroyed.

@@ -286,13 +286,17 @@ func card_targeting(u: Unit, slot: int) -> CardTargeting:
 			if t.valid_hexes.is_empty() and t.reason.is_empty():
 				t.reason = "no lamp line"
 		CardData.Target.HEX, CardData.Target.TRIANGLE:
-			# A HEX card is aimed here only when it marks an area (a Set Fuse
-			# patch: Soufflé, Spore Bloom); other HEX cards stay unlisted.
-			if card.target == CardData.Target.HEX and card.fuse_area_radius <= 0:
+			# A HEX card is aimed here when it marks an area (a Set Fuse
+			# patch: Soufflé, Spore Bloom) or floods the street (High Water,
+			# from a hex beside the canal); other HEX cards stay unlisted.
+			var floods: bool = battle._effects._effect_of(card, EffectData.Kind.FLOOD) != null
+			if card.target == CardData.Target.HEX and card.fuse_area_radius <= 0 and not floods:
 				return t
 			t.pick = CardTargeting.Pick.HEX
 			for c: Vector2i in battle.board.hexes():
 				if HexCoord.distance_v(u.hex, c) > card.range_hexes or battle.board.cell(c) == Board.Cell.NONE:
+					continue
+				if floods and battle.board.flood_hexes(c, 1).is_empty():
 					continue
 				if card.target == CardData.Target.TRIANGLE and battle._cards.triangle_at(u, card, c).is_empty():
 					continue
@@ -355,6 +359,13 @@ func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
 				var ln: CardAnchors.Line = CardAnchors.pick_line(CardAnchors.card_lines(battle, u, card), hex)
 				if ln != null:
 					p.hit_hexes.assign(ln.hexes)
+			elif p.aimed and battle._effects._effect_of(card, EffectData.Kind.FLOOD) != null:
+				var fl: EffectData = battle._effects._effect_of(card, EffectData.Kind.FLOOD)
+				var fill_bonus: int = 0
+				for i: int in card.sockets.size():
+					if t.fills[i] != null:
+						fill_bonus += card.sockets[i].bonus_area
+				p.hit_hexes.assign(battle.board.flood_hexes(hex, fl.amount + fill_bonus))
 			elif p.aimed:
 				p.hit_hexes.append(hex)
 				if card.target == CardData.Target.HEX:

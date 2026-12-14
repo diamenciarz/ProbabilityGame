@@ -18,6 +18,15 @@ func execute(host: BattleMovement, u: Unit, md: MoveData, c: Battle.MoveChoice, 
 			elif md.path_damage > 0 or md.path_status != &"":
 				host._move_hit(u, md, v, md.path_damage, ctx)
 	var land: Vector2i = c.dest
+	var held: Unit = host.battle.board.unit_at(land)
+	if held != null and held != u and held.on_board():
+		# A unit shouldered aside on the way can end up on the landing hex
+		# (Lock Swim past a Canal-born unit): stop at the last free hex of
+		# the path instead of sharing a hex with it.
+		land = from
+		for hx: Vector2i in c.path:
+			if hx != c.dest and host.battle.board.is_free(u, hx):
+				land = hx
 	if toss:
 		var heads: bool = host.battle.rng.range_int(0, 1) == 1
 		host.battle._emit(host.battle.T.COIN_TOSSED, u.id, u.id, 1 if heads else 0, md.id)

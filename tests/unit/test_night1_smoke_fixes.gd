@@ -2,7 +2,8 @@ extends GutTest
 ## Night 1 smoke follow-ups: a Seen class is not an unlock, the smoke
 ## harness opens locked classes through the campaign save, the bot cycles a
 ## hand of only utility cards, and a retry deals new dice and draws against
-## the same monsters.
+## the same monsters. Also: High Water can be aimed, Carry the Flame is clicked
+## on its hex, and Lock Swim never lands on a unit it shouldered.
 
 const BF: GDScript = preload("res://tests/helpers/battle_fixture.gd")
 const Fixture: GDScript = preload("res://tests/helpers/menu_fixture.gd")
@@ -201,3 +202,99 @@ func test_witness_loads_a_die() -> void:
 	for fx: EffectData in witness.effects:
 		loads = loads or fx.kind == EffectData.Kind.LOAD_DIE
 	assert_true(loads, "the cue is keyed on LOAD_DIE")
+
+
+# --- Item 6: the Lockkeeper never shares a hex after a swim ------------------------
+
+## Hero in the canal at (0, 0); the canal bends from (1, 0) to (2, -1), so the
+## Canal-born unit at (1, 0) is shouldered 1 aside, onto the swim's end hex.
+func test_lock_swim_never_lands_on_a_unit_it_shouldered() -> void:
+	var c: ClassData = load("res://data/classes/lockkeeper.tres") as ClassData
+	var b: Battle = BF.make([c] as Array[ClassData], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	u.hero.tray.clear()
+	for h: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, -1)]:
+		b.board.set_cell(h, Board.Cell.CANAL)
+	var eel: Unit = b.spawn_monster(BF.enemy(30, null, 0, true), Vector2i(1, 0))
+	# A unit beyond the end hex stops the second shoulder, as in the
+	# Old Gloam fight that soft-locked.
+	b.spawn_monster(BF.enemy(30), Vector2i(3, -2))
+	BF.act(b, BattleCommand.move(0, u.id, Vector2i(2, -1)))
+	assert_eq(eel.hex, Vector2i(2, -1), "the eel was shouldered onto the end hex")
+	assert_ne(u.hex, eel.hex, "the hero does not share its hex")
+	assert_eq(u.hex, Vector2i(1, 0), "she stops at the last free hex of the swim")
+	assert_eq(b.board.unit_at(u.hex), u)
+	assert_eq(b.board.unit_at(eel.hex), eel)
+
+
+# --- Items 6 and 7: High Water and Carry the Flame reach the core -----------------
+
+func _deck_card(id: String) -> CardData:
+	return load("res://data/cards/%s.tres" % id) as CardData
+
+
+## One test hero at (0, 0) holding `card` in slot 0, a canal column at q = 2.
+func _hand_battle(card: CardData) -> Battle:
+	var a: ArenaData = BF.arena(6)
+	var canal: Array[Vector2i] = []
+	for r: int in range(-4, 5):
+		canal.append(Vector2i(2, r))
+	a.canal = canal
+	var held: Array[CardData] = [card]
+	var classes: Array[ClassData] = [BF.hero_class(held)]
+	var b: Battle = BF.make(classes, 1, a)
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 6))
+	BF.advance_to(b, 1)
+	return b
+
+
+func test_high_water_is_aimed_at_a_hex_beside_the_canal() -> void:
+	var b: Battle = _hand_battle(_deck_card("high_water"))
+	var u: Unit = b.heroes()[0]
+	var slot: int = u.hero.hand.find_slot(&"high_water")
+	var t: CardTargeting = b.card_targeting(u, slot)
+	assert_eq(t.pick, CardTargeting.Pick.HEX, "a hex to click, not a play on her own hex")
+	assert_false(t.valid_hexes.is_empty())
+	for h: Vector2i in t.valid_hexes:
+		assert_false(b.board.flood_hexes(h, 1).is_empty(), "%s is beside the canal" % h)
+	assert_false(t.valid_hexes.has(Vector2i(0, 0)), "her own street hex is not beside the canal")
+	var p: AimPreview = b.aim_preview(u, slot, Vector2i(1, 0))
+	assert_true(p.aimed)
+	assert_eq(p.reason, "")
+	assert_eq(p.hit_hexes.size(), 3, "the preview shows the 3 hexes that flood")
+	BF.act(b, b.play_command(u, slot, Vector2i(1, 0)))
+	assert_true(b.board.is_water(Vector2i(1, 0)), "the clicked hex floods")
+
+
+func test_bot_floods_a_monster_and_the_screen_can_enter_it() -> void:
+	var b: Battle = _hand_battle(_deck_card("high_water"))
+	var u: Unit = b.heroes()[0]
+	b.spawn_monster(BF.enemy(20), Vector2i(1, 1))
+	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
+	var plan: Array = bot._plan(b, u, _deck_card("high_water"))
+	assert_false(plan.is_empty(), "High Water has a plan with a monster beside the canal")
+	var cmd: BattleCommand = plan[1]
+	var hex: Vector2i = FightAutoplay._pick_hex(b, u, cmd)
+	var slot: int = u.hero.hand.find_slot(&"high_water")
+	assert_true(b.card_targeting(u, slot).valid_hexes.has(hex), "the bot's hex is one a player can click")
+	assert_eq(b.check_command(b.play_command(u, slot, hex)), "")
+
+
+func test_bot_carries_the_flame_and_clicks_the_hex_not_the_lamp() -> void:
+	var card: CardData = _deck_card("carry_the_flame")
+	var b: Battle = _hand_battle(card)
+	var u: Unit = b.heroes()[0]
+	var lamp: Unit = b.spawn_summon(u, load("res://data/summons/lamp.tres") as SummonData, Vector2i(-1, 0))
+	b.spawn_monster(BF.enemy(20), Vector2i(-3, 1))
+	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
+	var plan: Array = bot._plan(b, u, card)
+	assert_false(plan.is_empty(), "Carry the Flame has a plan with a monster in reach")
+	var cmd: BattleCommand = plan[1]
+	assert_eq(cmd.target_id, lamp.id, "the plan names the lamp it lifts")
+	var hex: Vector2i = FightAutoplay._pick_hex(b, u, cmd)
+	assert_eq(hex, cmd.target_hex, "the screen clicks the landing hex, not the lamp")
+	var slot: int = u.hero.hand.find_slot(&"carry_the_flame")
+	BF.act(b, b.play_command(u, slot, hex))
+	assert_eq(lamp.hex, cmd.target_hex, "the lamp is planted where the bot aimed")

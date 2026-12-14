@@ -67,15 +67,19 @@ func _enter(c: BattleCommand, used_slots: Array[int]) -> void:
 ## The hex a player would click to aim `c`: the target unit's hex, the
 ## target hex, or the neighbour in the chosen direction.
 static func _pick_hex(b: Battle, u: Unit, c: BattleCommand) -> Vector2i:
-	if c.target_id >= 0:
-		var t: Unit = b.unit(c.target_id)
-		if t != null:
-			return t.hex
 	var card: CardData = null
 	for s: CardData in u.hero.hand.slots:
 		if s != null and s.id == c.card_id:
 			card = s
 			break
+	# A hex card names the object it works through as its target unit
+	# (Carry the Flame's lamp); the player clicks the hex, not the object.
+	if card != null and card.target in [CardData.Target.EMPTY_HEX, CardData.Target.HEX, CardData.Target.TRIANGLE, CardData.Target.SUMMON_LINE]:
+		return c.target_hex
+	if c.target_id >= 0:
+		var t: Unit = b.unit(c.target_id)
+		if t != null:
+			return t.hex
 	if card != null and card.target == CardData.Target.LINE:
 		return u.hex + HexCoord.DIRECTIONS[posmod(c.direction, 6)]
 	return c.target_hex

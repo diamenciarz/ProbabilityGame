@@ -13,7 +13,7 @@ The Lockkeeper runs the gates, paddles and sluices that hold Lockhaven's canals 
 | HP | 21 |
 | Dice | Sluice, Copper × 2 + Grapnel, 3 s: the fastest group in the game, never a Blank, a Hook on one roll in six |
 | Trait | **Waterborn:** she can move into and stand in canal hexes, and being pushed into the canal deals her no damage |
-| Move | **Lock Swim** (2.5 s; a street wade costs Recoil 1): up to 4 hexes through connected canal, or 2 on the street |
+| Move | **Lock Swim** (2.5 s; a street wade costs Recoil 1): up to 4 hexes through connected canal, or 2 on the street. A Canal-born unit in the way is shouldered 1 aside; if it ends on her landing hex, she stops at the last free hex of the swim |
 | Hand | 5 slots |
 | Keepsake | none: fully drawn |
 | Deck | 10 drawn cards, two copies each: 20 cards ([core rules 16.3](../rules/core-rules.md#163-cards-hand-and-deck)) |

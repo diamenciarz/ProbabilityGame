@@ -275,6 +275,10 @@ func card_targeting(u: Unit, slot: int) -> CardTargeting:
 					t.valid_hexes.append(c)
 			t.area = [t.valid_hexes.duplicate()]
 		CardData.Target.HEX, CardData.Target.TRIANGLE:
+			# A HEX card is aimed here only when it marks an area (a Set Fuse
+			# patch: Soufflé, Spore Bloom); other HEX cards stay unlisted.
+			if card.target == CardData.Target.HEX and card.fuse_area_radius <= 0:
+				return t
 			t.pick = CardTargeting.Pick.HEX
 			for c: Vector2i in battle.board.hexes():
 				if HexCoord.distance_v(u.hex, c) > card.range_hexes or battle.board.cell(c) == Board.Cell.NONE:

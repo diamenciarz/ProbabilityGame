@@ -1,0 +1,58 @@
+extends GutTest
+## Night 1 smoke in CI (docs/architecture.md, Night 1 smoke): the Kitchen Witch
+## plays a solo Night 1 through the real menus with the batch bot. The full
+## class and seed matrix is tools/night1_smoke.gd.
+
+var harness: Night1SmokeHarness
+
+
+func before_each() -> void:
+	harness = Night1SmokeHarness.new()
+	add_child_autofree(harness)
+
+
+func test_kitchen_witch_clears_night1_through_the_menus() -> void:
+	var r: Dictionary = harness.run_night(&"kitchen_witch", 1)
+	assert_eq(r["errors"], 0, "no script or engine errors: %s" % r["first_error"])
+	assert_eq(r["softlocks"], [], "no soft-lock")
+	assert_eq(r["result"], "cleared")
+	assert_eq(r["fights_won"], 4)
+	assert_true((r["screens"] as Array).has("tallow_map"), "the map")
+	assert_true((r["screens"] as Array).has("night_summary"), "the summary")
+	var cards: Dictionary = r["cards"]
+	assert_false(cards.is_empty(), "the deck was read")
+	for id: String in cards:
+		assert_true(bool(cards[id]["effect"]), "%s did something" % id)
+
+
+func test_a_lost_fight_can_be_retried_and_the_night_cleared() -> void:
+	var r: Dictionary = harness.run_night(&"kitchen_witch", 1, true)
+	assert_eq(r["softlocks"], [], "no soft-lock")
+	assert_eq(r["fights_lost"], 1)
+	assert_eq(r["retries"], 1)
+	assert_eq(r["result"], "cleared")
+
+
+func test_a_lost_night_unlocks_nothing() -> void:
+	var r: Dictionary = harness.run_night(&"kitchen_witch", 1, false, true)
+	assert_eq(r["softlocks"], [], "no soft-lock")
+	assert_eq(r["result"], "lost")
+	assert_eq(r["unlocked_by_run"], [])
+
+
+func test_the_smoke_report_flags_dead_cards_and_stalls() -> void:
+	var run: Dictionary = {
+		"class": "stoker", "seed": 1, "result": "softlock", "fights_won": 1, "errors": 0, "first_error": "",
+		"softlocks": ["1a: no fight progress for 30 s"], "unlocked_by_run": [],
+		"cards": {"shovel": {"drawn": true, "playable": true, "played": 3, "effect": true}, "banked_coals": {"drawn": true, "playable": false, "played": 0, "effect": false}},
+	}
+	var ok_path: Dictionary = {"class": "stoker", "seed": 1, "result": "cleared", "retries": 1, "fights_lost": 1, "fights_won": 4, "softlocks": [], "errors": 0, "first_error": "", "unlocked_by_run": [], "summary_won": true}
+	var lost: Dictionary = ok_path.duplicate()
+	lost["result"] = "lost"
+	var report: Dictionary = Night1SmokeReport.build([run], ok_path, lost, {"fresh": [], "after_clears": []})
+	var problems: String = "\n".join(PackedStringArray(report["problems"]))
+	assert_string_contains(problems, "dead card: stoker banked_coals: never playable")
+	assert_false(problems.contains("shovel"))
+	assert_string_contains(problems, "soft-lock: stoker seed 1")
+	assert_string_contains(problems, "scrap_shepherd locked on a fresh save fails")
+	assert_string_contains(Night1SmokeReport.markdown(report), "| stoker |")

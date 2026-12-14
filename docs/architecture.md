@@ -225,6 +225,27 @@ godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json \
 
 It calls `NightRunner.run_batch()` in `core/sim/night_runner.gd`, which forks one seed per Night and plays Night 1's fights in order (Lamp Quay, Brewer's Steps, Tallow Lock, then Old Gloam) with encounters from `CampaignRun.current_encounter()`. Hero HP carries through `RunHp`: a cleared fight heals `fight_heal_percent`. Decks are the class decks. A fight that times out with a hero standing counts as cleared, with HP as it stood. A loss ends the Night. Exit codes match `sim_runner`. The JSON has the settings, a summary (Night win rate, mean fights won, losses by node id, timeouts) and per Night: `win`, `fights_won`, `lost_at` (node id of the lost fight, empty on a win), `timeouts` and per fight the node id, outcome, `cleared`, seconds, `start_hp`, `end_hp` and `max_hp` (one entry per hero).
 
+## Night 1 smoke
+
+`tools/night1_smoke.gd` plays a solo Night 1 through the real menus, with no window, for every class and seed:
+
+```sh
+godot --headless --path . -s tools/night1_smoke.gd -- [--classes kitchen_witch,stoker] [--seeds 1,2,3] [--out path.json]
+```
+
+`Night1SmokeHarness` (`tools/smoke/night1_smoke_harness.gd`) builds a `MenuApp` and presses the same buttons a player does: Play, Campaign, slot 1, Play Night, the lobby's Start, the class tile, Confirm, the bag pool's Ready, Skip on each story sequence, Begin on the Tallow Reach map, Start Fight on the deck view, and Continue or Retry on each fight result, until the night summary. The `batch` bot plays each fight through `FightAutoplay`. A class the Codex has locked is unlocked for that run only, so every class can be played. Settings and unlocks go to `user://smoke_*` files, and the player's own slot 1 file is moved aside during a run and put back after it.
+
+Each run records:
+
+- **Errors**: anything `ErrorWatch` logged (a `push_error`, `SCRIPT ERROR` or engine error).
+- **Soft-locks**: a fight with no progress (damage, healing, deaths, surfacing, waves, phases, summons, downs, revives) for 30 s of game time, a fight still going after 900 s, or a screen whose next button is missing or disabled. A stall line names who is left, their HP and hexes.
+- **Cards**: for every card the hero can draw, whether it was drawn, playable (in a ready slot with `Battle.can_play`), played, and did something (an effect event after the play, a later event credited to the card, or the next roll of a group it loaded).
+- **Unlocks**: which classes the Codex has locked before and after the Night.
+
+A lost fight is retried twice, then the Night is given up. After the class runs it plays one Night that loses the first fight on purpose and retries it, one that loses it and gives up, and checks the class locks on a fresh save and on a save with Nights 1 to 4 cleared. `Night1SmokeReport` (`tools/smoke/night1_smoke_report.gd`) merges a class's seeds: a card is dead when no seed drew it, made it playable, played it or saw it do something. The roster it checks against is in [onboarding](campaign/onboarding.md). It prints a Markdown table and problem list, writes JSON and Markdown next to `--out`, and exits 0 when the list is empty and 1 when it is not.
+
+`tests/unit/test_night1_smoke.gd` runs the harness on the Kitchen Witch in GUT, so CI catches a crash or a stuck screen in the Night 1 flow; the full matrix is the command above.
+
 ## Code conventions
 
 - Typed GDScript everywhere. `project.godot` makes untyped declarations an error, and CI runs `tools/check_scripts.sh` to fail on any script that does not parse cleanly.

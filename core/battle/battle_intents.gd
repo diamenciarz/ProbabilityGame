@@ -480,7 +480,7 @@ func _to_planned(m: Unit, act: Battle.ActPlan) -> PlannedIntent:
 	p.data = act.data
 	p.facing = posmod(act.facing + m.status_sum(&"rotates_declared_steps"), 6)
 	p.stand_hex = act.move_to
-	p.damage = act.data.damage + battle.intent_damage_bonus
+	p.damage = battle.monster_intent_damage(act.data.damage, m)
 	p.push = act.data.push
 	p.snap = act.snap
 	for h: Vector2i in act.marked:
@@ -796,7 +796,7 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 			if foe.active() and foe.on_board() and foe != owner:
 				pool.append(foe)
 		it.strike_facings = _extra_swings(owner.hex, data, it.facing, pool)
-	it.damage = data.damage + (battle.intent_damage_bonus if owner == null or owner.team == Unit.Team.MONSTERS else 0)
+	it.damage = battle.monster_intent_damage(data.damage, owner)
 	it.push = data.push
 	battle.intents.append(it)
 	var detail: String = it.speed_name()

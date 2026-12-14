@@ -175,6 +175,13 @@ extends Resource
 @export var elite_hp_per_player: float = 0.5
 ## Wellsprings by player count; index 0 is 1 player.
 @export var wellsprings_by_players: PackedInt32Array = PackedInt32Array([2, 2, 3, 3, 4, 4])
+## Monster max HP percent by player count; index 0 is 1 player. Bosses keep
+## their own HP (party scale and phases), their adds take this.
+@export var monster_hp_percent_by_players: PackedInt32Array = PackedInt32Array([100, 100, 100, 100, 100, 100])
+## Monster intent damage percent by player count; index 0 is 1 player.
+## Applied after the Fathom bonus, rounded, at least 1. Boss intents keep
+## their authored damage; adds and canal intents take this.
+@export var monster_damage_percent_by_players: PackedInt32Array = PackedInt32Array([100, 100, 100, 100, 100, 100])
 @export var solo_hp_percent: int = 125
 @export var solo_last_breath: bool = true
 ## Solo at Fathom 0 only: hero HP percent used instead of solo_hp_percent.
@@ -191,6 +198,16 @@ extends Resource
 @export var fathom_reward_percent: int = 15
 ## Every this many Fathom levels, monster intents deal +1 damage.
 @export var fathom_damage_step: int = 2
+
+@export_group("Rising tide")
+## Rising tide (core rules 11.3): from this Bell on (by player count, index 0
+## is 1 player), at every Bell each standing hero takes `rising_tide_damage`,
+## +1 more every `rising_tide_step_bells` Bells. 0 switches it off for that
+## party size. Fights that set their own pace (a boss, waves or a Bell
+## limit) skip it.
+@export var rising_tide_start_bell_by_players: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0])
+@export var rising_tide_damage: int = 1
+@export var rising_tide_step_bells: int = 2
 
 @export_group("Routines")
 ## How long a routine's tell is held when the routine starts, and again on a

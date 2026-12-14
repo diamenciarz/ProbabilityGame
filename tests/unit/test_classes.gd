@@ -35,7 +35,7 @@ func test_every_class_matches_the_overview() -> void:
 		assert_eq(c.max_hp, int(row[1]), "%s HP" % row[0])
 		assert_eq(c.hand_size, int(row[2]), "%s hand" % row[0])
 		assert_eq(c.keepsakes.size(), int(row[3]), "%s keepsakes" % row[0])
-		assert_eq(c.deck.size(), rules.starting_deck, "%s starter deck" % row[0])
+		_assert_deck_size(c, rules)
 		assert_not_null(c.class_dice, "%s dice" % row[0])
 		var errors: PackedStringArray = RunDeck.from_class(c, rules).validate()
 		assert_eq(errors.size(), 0, "%s deck: %s" % [row[0], ", ".join(errors)])
@@ -48,3 +48,18 @@ func test_every_class_finishes_a_fight() -> void:
 		assert_true(["win", "loss", "timeout"].has(fight["outcome"]), String(row[0]))
 		assert_eq(String(fight["heroes"][0]["class"]), String(row[0]))
 		assert_gt(int(fight["heroes"][0]["cards_played"]), 0, "%s played cards" % row[0])
+
+
+## Core rules 16.3: a class with its full page deck holds two copies of each
+## drawn card (16 to 20 cards); a class not yet moved to its page deck keeps the
+## old starter size.
+func _assert_deck_size(c: ClassData, rules: RulesData) -> void:
+	var copies: Dictionary = {}
+	for card: CardData in c.deck:
+		copies[card.id] = int(copies.get(card.id, 0)) + 1
+	var paged: bool = c.deck.size() >= 16 and copies.values().all(func(n: int) -> bool: return n == 2)
+	if paged:
+		assert_between(c.deck.size(), 16, 20, "%s page deck" % c.id)
+		assert_eq(copies.size() + c.keepsakes.size(), 10, "%s has 10 cards, keepsakes included" % c.id)
+	else:
+		assert_eq(c.deck.size(), rules.starting_deck, "%s starter deck" % c.id)

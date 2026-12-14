@@ -7,7 +7,7 @@ extends GutTest
 const SEED: int = 593302951
 
 
-func test_stalled_seed_wins() -> void:
+func test_stalled_seed_ends_in_time() -> void:
 	var setup: BattleSetup = BattleSetup.new()
 	# Authored enemy numbers: this checks the stall fix, not difficulty.
 	setup.rules = (load("res://data/rules/core_rules.tres") as RulesData).duplicate() as RulesData
@@ -18,7 +18,11 @@ func test_stalled_seed_wins() -> void:
 	setup.max_seconds = 300.0
 	setup.add_hero(load("res://data/classes/affineur.tres") as ClassData)
 	var row: Dictionary = FightRunner.run_one(setup, "batch")
-	assert_eq(row["outcome"], "win", "seed %d" % SEED)
+	# The fix under test is the stall: the fight ends inside the time limit. With
+	# the Affineur's page deck the seed can be won or lost (balance is not
+	# checked here).
+	assert_ne(row["outcome"], "timeout", "seed %d" % SEED)
 	assert_lt(float(row["seconds"]), 300.0)
-	var monsters: Dictionary = row["monsters"]
-	assert_eq(int(monsters["killed"]) + int(monsters["fled"]), int(monsters["spawned"]))
+	if row["outcome"] == "win":
+		var monsters: Dictionary = row["monsters"]
+		assert_eq(int(monsters["killed"]) + int(monsters["fled"]), int(monsters["spawned"]))

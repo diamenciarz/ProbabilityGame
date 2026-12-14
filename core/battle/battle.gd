@@ -12,6 +12,9 @@ const T := BattleEvent.Type
 var rules: RulesData
 var setup: BattleSetup
 var rng: SimRng
+## Dice rolls and card draws. The same object as `rng` unless the setup gives
+## a `hero_rng_seed`.
+var hero_rng: SimRng
 ## The master clock. Pausing it freezes every timer in the fight.
 var clock: SimClock
 var board: Board
@@ -248,6 +251,7 @@ func _init(p_setup: BattleSetup) -> void:
 	setup = p_setup
 	rules = setup.rules
 	rng = SimRng.new(setup.rng_seed)
+	hero_rng = rng if setup.hero_rng_seed < 0 else SimRng.new(setup.hero_rng_seed)
 	clock = SimClock.new(rules.tick_rate)
 	if GameSpeed.is_step(rules.game_speed_steps, setup.speed_percent):
 		speed_percent = setup.speed_percent

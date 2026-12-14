@@ -755,6 +755,25 @@ func _anchor_bottom(node: Control, left: float, right: float, top: float, bottom
 	node.offset_bottom = bottom
 
 
+## A loaded die (LOAD_DIE, such as Witness): the group's button flashes Lamp
+## and pops, and the HUD line says the next roll is loaded. Returns true when
+## the hero has that group.
+func mark_loaded(group: StringName, group_name: String) -> bool:
+	say("Loaded: your next %s roll keeps the better of two." % group_name, 2.0)
+	var b: Button = group_buttons.get(group, null)
+	if b == null:
+		return false
+	b.set_meta(&"loaded", true)
+	if b.is_inside_tree():
+		b.pivot_offset = b.size / 2.0
+		b.scale = Vector2(1.15, 1.15)
+		b.modulate = FightPalette.LAMP
+		var tw: Tween = b.create_tween().set_parallel(true)
+		tw.tween_property(b, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK)
+		tw.tween_property(b, "modulate", Color.WHITE, 0.6)
+	return true
+
+
 ## The draw pop on slot `i`.
 func pop_slot(i: int) -> void:
 	if i >= 0 and i < slots.size():

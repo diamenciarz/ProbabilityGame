@@ -343,7 +343,7 @@ func _roll_die(u: Unit, die: DiceData, loaded: bool) -> Face:
 
 
 func _land_face(u: Unit, die: DiceData) -> Face:
-	var i: int = die.roll_index(battle.rng)
+	var i: int = die.roll_index(battle.hero_rng)
 	if u.hero.last_face_blank and i == die.faces.size() - 1:
 		var b: Face = Face.new()
 		b.die = die

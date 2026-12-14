@@ -18,7 +18,7 @@ func _refill_hands(u: Unit) -> void:
 		_fill_slot(u, i)
 
 func _fill_slot(u: Unit, i: int) -> void:
-	var c: CardData = u.hero.hand.fill(i, battle.rng)
+	var c: CardData = u.hero.hand.fill(i, battle.hero_rng)
 	if c != null:
 		battle._emit(battle.T.CARD_DRAWN, u.id, -1, i, c.id, battle.category_name(c))
 

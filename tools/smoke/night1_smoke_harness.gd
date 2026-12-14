@@ -93,12 +93,12 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 	_begin_files()
 	_open_app()
 	_report["locked_before"] = _locked_classes()
-	var forced: bool = false
-	if app.codex.is_locked("class/" + class_id):
-		app.unlocks.unlock("class/" + class_id)
-		forced = true
+	var forced: bool = not app.codex.class_open(class_id)
 	_report["class_forced_open"] = forced
-	if _press("PlayButton") and _press("Campaign") and _press("Slot1") and _press("PlayNight"):
+	if _press("PlayButton") and _press("Campaign") and _press("Slot1"):
+		if forced:
+			force_class_open(app, class_id)
+	if app.session.save != null and _press("PlayNight"):
 		if _expect("lobby"):
 			app.session.fight_seed = seed
 			var toggle: CheckButton = app.top().get(&"ready_toggle") as CheckButton
@@ -392,12 +392,26 @@ func _close_app() -> void:
 		app = null
 
 
+## Classes a player cannot pick (`CodexIndex.class_open`). A class the story
+## has only shown (Codex: Seen) is still locked.
 func _locked_classes() -> Array:
 	var out: Array = []
 	for id: StringName in CLASS_IDS:
-		if app.codex.is_locked("class/" + id):
+		if not app.codex.class_open(id):
 			out.append(String(id))
 	return out
+
+
+## Test-only override: opens `class_id` in the smoke run's own campaign save,
+## the same unlock path a won Night uses (`CampaignSave.classes_unlocked`), so
+## class select lets it be confirmed. Real players never reach this.
+static func force_class_open(menu: MenuApp, class_id: StringName) -> void:
+	var save: CampaignSave = menu.session.save
+	if save == null or save.is_class_unlocked(class_id):
+		return
+	save.classes_unlocked.append(String(class_id))
+	menu.autosave_campaign()
+	menu.refresh_codex_campaigns()
 
 
 func _begin_files() -> void:

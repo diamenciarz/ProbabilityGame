@@ -113,7 +113,7 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 	h.tray_size = c.tray_size if c.tray_size > 0 else battle.rules.tray_size
 	for gid: StringName in h.group_ids():
 		h.groups[gid] = GroupState.new(gid)
-	h.hand = CardHand.new(c, battle.rng)
+	h.hand = CardHand.new(c, battle.hero_rng)
 	var spawns: Array[Vector2i] = battle.board.arena.hero_spawns
 	var want: Vector2i = spawns[index] if index < spawns.size() else Vector2i.ZERO
 	battle._spawning._place_new(u, want)

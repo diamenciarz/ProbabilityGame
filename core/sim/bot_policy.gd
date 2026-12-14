@@ -403,6 +403,94 @@ func _any_in_reach(b: Battle, u: Unit, reach: int = 2) -> bool:
 ## reach it follow after). Rites are played as soon as they are drawn unless
 ## the same Rite is already running.
 func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
+	var cmds: Array[BattleCommand] = _chosen_cards(b, u)
+	if cmds.is_empty() and not _hand_has_damage(u) and b.tick - _progress_tick > stall_ticks:
+		# A hand of only utility cards that have no good target would never
+		# be played, so their slots would never draw again and the hero
+		# would stand for the rest of the fight. Once the fight has stalled
+		# (no monster has fallen for stall_ticks), play one so the deck cycles.
+		return _cycle_play(b, u)
+	return cmds
+
+
+## True when any card in the hand can deal damage, ready or not (a Boiler
+## card counts even while the gauge is empty).
+func _hand_has_damage(u: Unit) -> bool:
+	for card: CardData in u.hero.hand.slots:
+		if card == null:
+			continue
+		if card.base_damage() > 0:
+			return true
+		for e: EffectData in card.effects:
+			if e.kind == EffectData.Kind.DAMAGE or e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
+				return true
+	return false
+
+
+## One play of a ready utility card, so its slot draws again: its own plan
+## when it has one, otherwise the first legal target that hits no ally.
+## Cards without drawbacks and with the shortest cooldown go first; Rites
+## already running are skipped.
+func _cycle_play(b: Battle, u: Unit) -> Array[BattleCommand]:
+	var ready: Array[CardData] = []
+	for card: CardData in u.hero.hand.playable():
+		if b.can_play(u, card) and not _rite_running(u, card):
+			ready.append(card)
+	ready.sort_custom(func(x: CardData, y: CardData) -> bool:
+		if x.drawbacks.is_empty() != y.drawbacks.is_empty():
+			return x.drawbacks.is_empty()
+		return x.cooldown_seconds < y.cooldown_seconds)
+	for card: CardData in ready:
+		var plan: Array = _plan(b, u, card)
+		if not plan.is_empty() and b.check_command(plan[1]) == "":
+			return [plan[1]]
+		for cmd: BattleCommand in _cycle_targets(b, u, card):
+			if b.check_command(cmd) == "":
+				return [cmd]
+	return []
+
+
+## Candidate plays of `card` that hit no ally: on self, on the nearest
+## monster, along a clear line, or on a nearby hex.
+func _cycle_targets(b: Battle, u: Unit, card: CardData) -> Array[BattleCommand]:
+	var t: int = b.tick
+	var out: Array[BattleCommand] = []
+	match card.target:
+		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
+			out.append(BattleCommand.play(t, u.id, card.id, u.id, u.hex))
+		CardData.Target.UNIT:
+			var foes: Array[Unit] = b.monsters()
+			foes.sort_custom(func(x: Unit, y: Unit) -> bool: return HexCoord.distance_v(u.hex, x.hex) < HexCoord.distance_v(u.hex, y.hex))
+			for f: Unit in foes:
+				out.append(BattleCommand.play(t, u.id, card.id, f.id, f.hex))
+		CardData.Target.LINE:
+			for d: int in 6:
+				var clear: bool = true
+				for hx: Vector2i in b.board.line(u.hex, d, maxi(card.area, 1)):
+					var v: Unit = b.board.unit_at(hx)
+					if v != null and v.team == u.team:
+						clear = false
+				if clear:
+					out.append(BattleCommand.play(t, u.id, card.id, -1, Vector2i.ZERO, d))
+		CardData.Target.RADIUS, CardData.Target.ADJACENT:
+			var rad: int = 1 if card.target == CardData.Target.ADJACENT else card.area
+			for v: Unit in b.units:
+				if v != u and v.on_board() and v.team == u.team and HexCoord.distance_v(u.hex, v.hex) <= rad:
+					return out
+			out.append(BattleCommand.play(t, u.id, card.id))
+		CardData.Target.EMPTY_HEX, CardData.Target.HEX:
+			# A summon goes close; terrain or a Fuse goes as far as it reaches.
+			var radii: Array = range(1, maxi(card.range_hexes, 1) + 1)
+			if card.target == CardData.Target.HEX:
+				radii.reverse()
+			for r: int in radii:
+				for hx: Vector2i in HexCoord.ring(u.hex, r):
+					if b.board.unit_at(hx) == null:
+						out.append(BattleCommand.play(t, u.id, card.id, -1, hx))
+	return out
+
+
+func _chosen_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var cmds: Array[BattleCommand] = _pick_cards(b, u)
 	if mode != "batch":
 		return cmds

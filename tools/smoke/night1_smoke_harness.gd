@@ -68,6 +68,10 @@ var _current_tick: int = -1
 ## "hero id:group" -> card that loaded that group's next roll (LOAD_DIE has
 ## no event of its own; it shows on the next roll).
 var _loaded_by: Dictionary = {}
+## Cards with a Hasten effect, by id.
+var _hastes: Dictionary = {}
+## The type of the event read before the current one (see _scan_events).
+var _last_type: BattleEvent.Type = BattleEvent.Type.BELL
 ## A class added to the starter list for one run (see run_night).
 var _forced: StringName = &""
 
@@ -326,6 +330,8 @@ func _scan_events(b: Battle) -> bool:
 		if e.tick != _current_tick:
 			_current_card = &""
 			_current_tick = e.tick
+		var after_cooldown: bool = _last_type == BattleEvent.Type.COOLDOWN_STARTED
+		_last_type = e.type
 		if e.type == BattleEvent.Type.CARD_PLAYED:
 			var row: Dictionary = _card(e.key)
 			row["played"] = int(row["played"]) + 1
@@ -335,10 +341,20 @@ func _scan_events(b: Battle) -> bool:
 			var played: CardData = _card_data(b, e.actor, e.key)
 			if played != null:
 				for fx: EffectData in played.effects:
+					if fx.kind == EffectData.Kind.HASTEN:
+						_hastes[e.key] = true
 					if fx.kind == EffectData.Kind.LOAD_DIE:
 						_loaded_by["%d:%s" % [e.target if e.target >= 0 else e.actor, fx.group]] = e.key
 			continue
+		if e.type == BattleEvent.Type.COOLDOWN_READY and _current_card != &"" and _hastes.has(_current_card):
+			# A card that cuts a cooldown to zero (Hasten) shows only this.
+			_card(_current_card)["effect"] = true
+			continue
 		if e.type == BattleEvent.Type.DICE_ROLLED:
+			# A roll a card set off (Riddle the Grate's reroll) has no cooldown
+			# start before it; a hero's own roll always does.
+			if _current_card != &"" and not after_cooldown:
+				_card(_current_card)["effect"] = true
 			var k: String = "%d:%s" % [e.actor, e.key]
 			if _loaded_by.has(k):
 				_card(_loaded_by[k])["effect"] = true

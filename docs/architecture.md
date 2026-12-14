@@ -240,7 +240,7 @@ Each run records:
 
 - **Errors**: anything `ErrorWatch` logged (a `push_error`, `SCRIPT ERROR` or engine error).
 - **Soft-locks**: a fight with no progress (damage, healing, deaths, surfacing, waves, phases, summons, downs, revives) for 30 s of game time, a fight still going after 900 s, or a screen whose next button is missing or disabled. A stall line names who is left, their HP and hexes.
-- **Cards**: for every card the hero can draw, whether it was drawn, playable (in a ready slot with `Battle.can_play`), played, and did something (an effect event after the play, a later event credited to the card, or the next roll of a group it loaded).
+- **Cards**: for every card the hero can draw, whether it was drawn, playable (in a ready slot with `Battle.can_play`), played, and did something (an effect event after the play, a cooldown it made ready, a reroll it set off, a later event credited to the card, or the next roll of a group it loaded).
 - **Unlocks**: which classes class select would not let a player pick, before and after the Night.
 - **Night summary**: whether it was reached, and its citizens-brought-home line.
 - **Easings**: on the retry run, the Easings the retry screen offered, and the modifiers, speed and friendly-fire percent each later fight was built with.

@@ -5,12 +5,23 @@ extends RefCounted
 const RULES_PATH: String = "res://data/rules/core_rules.tres"
 
 
-## The live rules, except that dice wait for ROLL_DICE commands: most tests
-## place exact faces and roll by hand. Use auto_rules() for the live game.
+## The live rules, except that dice wait for ROLL_DICE commands (most tests
+## place exact faces and roll by hand) and monsters keep their authored HP
+## and damage with no rising tide (the difficulty levers are neutral). Use
+## auto_rules() for the live game.
 static func rules() -> RulesData:
 	var r: RulesData = auto_rules()
 	r.auto_roll_dice = false
+	neutral_difficulty(r)
 	return r
+
+
+## Sets the default-difficulty levers (monster HP and damage by players, the
+## rising tide) to no change, so a test reads authored enemy numbers.
+static func neutral_difficulty(r: RulesData) -> void:
+	r.monster_hp_percent_by_players = PackedInt32Array([100, 100, 100, 100, 100, 100])
+	r.monster_damage_percent_by_players = PackedInt32Array([100, 100, 100, 100, 100, 100])
+	r.rising_tide_start_bell_by_players = PackedInt32Array([0, 0, 0, 0, 0, 0])
 
 
 ## The live rules unchanged (dice roll themselves).

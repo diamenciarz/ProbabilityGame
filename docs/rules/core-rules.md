@@ -369,6 +369,8 @@ At step 7 of every Bell, each monster declares an **intent**: the hexes it will 
 | Slow | Two Bells later (10 s warning) | Heavy attacks; the monster declares nothing else meanwhile |
 | Snap | Next half-Bell (2.5 s warning) | Elites and bosses only, at most once every 3 Bells each |
 
+**Monster warning.** A non-boss monster's Standard and Slow intents warn for `monster_warning_percent` of the time in the table, 50%, and resolve on that tick, between Bells: 2.5 s for a Standard intent and 5.0 s for a Slow one, never under the 2.5 s minimum warning that a practised player needs to read a telegraph. Snaps and boss intents keep the table's timing. The telegraph, its hexes and the order of play do not change; only the moment it lands does ([section 11](#11-player-count-scaling)).
+
 | Anchor | Shown as | Behaviour |
 |---|---|---|
 | **Aimed** | Orange hexes joined to the monster by a line | Shape is relative to the monster's hex and facing. If the monster is pushed or rotated, the attack moves with it. |
@@ -452,7 +454,7 @@ The order badge carries **step pips**: one pip per step of the routine, the curr
 
 **What routines are for**
 
-- **Knowledge is an edge, never a requirement.** Every step keeps its full telegraph and its normal warning, except a Gloam toll's big hit, which warns for 70% of that warning and resolves on that tick. A player who has never seen a routine is no worse off than against a monster that picks intents one at a time; a player who knows it can act a Bell early.
+- **Knowledge is an edge, never a requirement.** Every step keeps its full telegraph and the warning of an ordinary intent of its speed (section 6.1, including the monster warning), except a Gloam toll's big hit, which warns for 70% of its warning and resolves on that tick. A player who has never seen a routine is no worse off than against a monster that picks intents one at a time; a player who knows it can act a Bell early.
 - **Dodge timing.** Payoffs are built to punish the obvious dodge: a ring around the hexes a heavy flower sends you to (Backwash), a hit on the safe centre that a ring left open (Hush), a lunge along the line a leap came in on. The right answer is to dodge differently, or to dodge at the last moment.
 - **Friendly fire.** Leaps land among the party and pulls drag heroes together, so area cards aimed at the monster catch allies, and throws and pushes send heroes into each other (Bumps). Knowing the next step tells the party when to spread out.
 - **Turnabouts.** Same-facing and same-hexes steps stay put while monsters move, so a party that knows the next step can push other monsters into it.
@@ -560,6 +562,10 @@ Each fight has a **Threat budget** spent on monsters (reference threat values in
 | Active Wellsprings | 2 | 2 | 3 | 3 | 4 | 4 |
 | Arena (walkable hexes) | 70 | 70 | 95 | 95 | 120 | 120 |
 | Solo extras | HP × 1.25, Last Breath | | | | | |
+| Monster HP %, `monster_hp_percent_by_players` | 75 | 75 | 70 | 60 | 55 | 50 |
+| Monster intent damage %, `monster_damage_percent_by_players` | 450 | 500 | 550 | 700 | 800 | 900 |
+
+**Default difficulty.** Every monster but a boss has its max HP scaled by the HP row (after Fathom and elite scaling), and every monster intent but a boss's deals the damage row's percent of its authored damage plus the Fathom damage step, rounded, at least 1 (a 0-damage intent stays 0). Canal intents take the damage row; boss adds take both rows. Together with the monster warning (section 6.1) these set the standard fight's length and danger: authored enemy numbers in [monsters](monsters.md) are the base they multiply.
 
 Solo at Fathom 0 has two levers of its own, both off: `solo_f0_hp_percent` replaces the × 1.25 hero HP when set (−1 keeps × 1.25), and `solo_f0_last_breath` set to false takes Last Breath away. Neither applies at Fathom 1 or above, or to a party.
 
@@ -961,7 +967,9 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Monsters on the board at once | max 8 + 3 × N; the rest wait to surface |
 | Elites in the standard encounter | 0 (1–2 players), 1 (3–4), 2 (5–6) |
 | Elite and boss HP multiplier | 0.5 + 0.5 × N |
-| Regular monster HP | not scaled by player count |
+| Regular monster HP | × `monster_hp_percent_by_players` / 100: 75, 75, 70, 60, 55, 50% at 1 to 6 players (not bosses) |
+| Monster intent damage | × `monster_damage_percent_by_players` / 100: 450, 500, 550, 700, 800, 900% at 1 to 6 players, after the Fathom step, rounded, at least 1 (not bosses) |
+| Monster warning | Standard and Slow intents of non-boss monsters warn for `monster_warning_percent` (50%) of their Bell delay: 2.5 s and 5.0 s |
 | Wellsprings | 2 (1–2 players), 3 (3–4), 4 (5–6) |
 | Solo hero HP | × 1.25 |
 | Solo, Fathom 0 only | hero HP × `solo_f0_hp_percent` / 100 instead of × 1.25 (default −1 keeps × 1.25); Last Breath only while `solo_f0_last_breath` is true (default true) |

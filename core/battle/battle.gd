@@ -51,6 +51,9 @@ var revive_hp: int = 6
 var undamaged_heal: int = 0
 var wellspring_count: int = 2
 var intent_damage_bonus: int = 0
+## Monster HP and intent damage percent for this party size (rules).
+var monster_hp_percent: int = 100
+var monster_damage_percent: int = 100
 var max_ticks: int = 9000
 var threat_budget: int = 0
 ## Heroes not downed when the battle was constructed. Party scale reads this, not the live count.
@@ -870,6 +873,7 @@ func _ring_bell(t: int) -> void:
 	# 1. Hero actions on this tick already resolved. 2-3. Due intents.
 	_intents._resolve_due(Unit.Team.HEROES, false)
 	_intents._resolve_due(Unit.Team.MONSTERS, false)
+	_rising_tide()
 	if undamaged_heal > 0:
 		for m: Unit in monsters():
 			if not m.damaged_since_bell:
@@ -946,6 +950,39 @@ func _tick_terrain() -> void:
 		if board.terrain_bells[h] <= 0:
 			board.terrain_bells.erase(h)
 			board.terrain.erase(h)
+
+## Damage a monster-side intent deals: authored damage plus the Fathom bonus,
+## scaled by the party-size damage percent. Bosses keep
+## their authored damage. `owner` null is the canal.
+func monster_intent_damage(base: int, owner: Unit) -> int:
+	if owner != null and owner.team != Unit.Team.MONSTERS:
+		return base
+	if owner != null and owner.enemy != null and owner.enemy.boss:
+		return base + intent_damage_bonus
+	var dmg: int = base + intent_damage_bonus
+	if dmg <= 0 or monster_damage_percent == 100:
+		return dmg
+	return maxi(1, roundi(float(dmg * monster_damage_percent) / 100.0))
+
+
+## Rising tide damage at the current Bell (core rules 11.3); 0 when off,
+## before its start Bell, or in a boss fight.
+func rising_tide_damage() -> int:
+	var by: PackedInt32Array = rules.rising_tide_start_bell_by_players
+	var start: int = by[clampi(setup.heroes.size() - 1, 0, by.size() - 1)] if not by.is_empty() else 0
+	if start <= 0 or bell_index < start or (setup.encounter != null and setup.encounter.boss != null):
+		return 0
+	return rules.rising_tide_damage + (bell_index - start) / maxi(1, rules.rising_tide_step_bells)
+
+
+func _rising_tide() -> void:
+	var dmg: int = rising_tide_damage()
+	if dmg <= 0:
+		return
+	for u: Unit in heroes():
+		if u.active() and u.on_board():
+			_deal_damage(null, u, dmg, -1, false, &"rising_tide")
+
 
 ## Most monsters on the board at once (core rules 11).
 func monster_cap() -> int:

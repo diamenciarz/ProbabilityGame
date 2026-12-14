@@ -1,6 +1,6 @@
 # Monster roster and routines
 
-Every monster in the game, with its numbers and its **routines**: the fixed sequences of intents it fights with (core rules [section 6.6](core-rules.md#66-routines)). Base numbers are at 1 player and Fathom 0; scaling is in core rules sections 11 and 12. The data lives in `data/enemies/`, and the fields for routines are in [data formats](../data-formats.md#enemies-summons-and-encounters).
+Every monster in the game, with its numbers and its **routines**: the fixed sequences of intents it fights with (core rules [section 6.6](core-rules.md#66-routines)). Numbers are the authored base, at 1 player and Fathom 0 with no default-difficulty scaling. In a fight, a non-boss monster's HP and intent damage are multiplied by the party-size percents in core rules [section 11](core-rules.md#11-player-count-scaling) (at 1 player: HP × 0.75, damage × 4.5), its Standard and Slow intents land after 50% of their warning (2.5 s and 5.0 s, [section 6.1](core-rules.md#61-intents)), and Fathom adds its own scaling (section 12). The data lives in `data/enemies/`, and the fields for routines are in [data formats](../data-formats.md#enemies-summons-and-encounters).
 
 ## 1. How to read the tables
 
@@ -20,7 +20,7 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
 
 ## 2. Fairness and learning
 
-**Time.** The Bell is `bell_seconds` on CoreRules, 5 s. A standard fight of 70 to 95 s at 4 players is 14 to 19 Bells, and a solo fight of 55 to 65 s is 11 to 13. A routine of 2 to 4 Standard steps lasts 10 to 20 s; a Slow step adds one Bell.
+**Time.** The Bell is `bell_seconds` on CoreRules, 5 s. A standard fight of 55 to 65 s is 11 to 13 Bells at every party size. A routine of 2 to 4 Standard steps lasts 10 to 20 s; a Slow step adds one Bell. Each step still lands 2.5 s after it is declared (a Slow one 5.0 s), so the rest of the Bell is the gap before the next step.
 
 **Lengths follow how long a monster lives.** A monster that dies before its routine ends teaches nothing, so routine length is set from the typical number of Bells a monster is on the board (estimated from the party's damage per Bell in core rules section 16.8 and each monster's HP; the simulation measures it, section 6):
 
@@ -38,7 +38,7 @@ Every monster in the game, with its numbers and its **routines**: the fixed sequ
 
 Bosses are met once per attempt, so they do not rely on chance: each phase plays its routines in a fixed order, opens with the same routine every time, and names the routine on the boss bar as it starts. A party that loses to Old Gloam meets the same opening routines on the retry.
 
-**Knowledge is an edge, never a requirement.** No step is declared early, no warning is shortened, and the tell never replaces a telegraph. A player who has never met a routine faces exactly the warning of a monster that picks intents one at a time. What knowledge buys is a Bell of planning: keeping a Move or an Answer for the payoff, spreading out before a leap, standing where a throw sends you into a monster, or holding cards for a Winded step.
+**Knowledge is an edge, never a requirement.** No step is declared early, no step warns for less than an ordinary intent of its speed (2.5 s Standard, 5.0 s Slow), and the tell never replaces a telegraph. A player who has never met a routine faces exactly the warning of a monster that picks intents one at a time. What knowledge buys is a Bell of planning: keeping a Move or an Answer for the payoff, spreading out before a leap, standing where a throw sends you into a monster, or holding cards for a Winded step.
 
 **Attention.** A routine is still one live intent per monster, so the attention cap (2 new and 3 live intents per hero) counts it exactly as before. A step that would break the cap waits (core rules section 6.6); a quiet step covers no hexes and adds nothing to read.
 

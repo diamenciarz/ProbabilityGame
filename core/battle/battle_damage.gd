@@ -376,6 +376,7 @@ func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
 			battle._damage._kill(partner, credit, true)
 	if not from_link:
 		battle._damage._summon_death_face(u)
+		battle._damage._summon_death_burst(u)
 	battle._damage._heal_on_death(u)
 	if u.kind == Unit.Kind.MONSTER:
 		battle.monsters_killed += 1
@@ -404,6 +405,28 @@ func _summon_death_face(dead: Unit) -> void:
 	while left > 0:
 		battle.give_face(owner, {s.on_death_symbol: 1})
 		left -= 1
+
+
+## A summon with a death burst (Wind a Lamb's [F] 2+) hits every adjacent
+## unit, allies included, and puts its status on adjacent monsters.
+func _summon_death_burst(dead: Unit) -> void:
+	if dead.death_burst <= 0:
+		return
+	var owner: Unit = battle.unit(dead.owner_id)
+	var credit: int = dead.owner_id
+	var card: StringName = dead.summon_card
+	var near: Array[Unit] = []
+	for i: int in 6:
+		var v: Unit = battle.board.unit_at(dead.hex + HexCoord.DIRECTIONS[i])
+		if v != null and v.on_board():
+			near.append(v)
+	battle._emit(battle.T.BURST, credit, dead.id, dead.death_burst, card)
+	for v: Unit in near:
+		if not v.on_board():
+			continue
+		battle._deal_damage(null, v, dead.death_burst, credit, false, &"burst", true, card)
+		if dead.death_status != &"" and v.on_board() and v.team == Unit.Team.MONSTERS:
+			battle._apply_status(v, battle.rules.status(dead.death_status), 1, owner, -1, card)
 
 
 ## Let It In: heroes with a heal_on_death_of status heal when a unit carrying

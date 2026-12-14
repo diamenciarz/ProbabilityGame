@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 0
+amount = 2
+ring_only = true
+
+[sub_resource type="Resource" id="Resource_e2"]
+script = ExtResource("1_x")
+kind = 63
+centre_only = true
+
+[sub_resource type="Resource" id="Resource_e3"]
+script = ExtResource("1_x")
+kind = 7
+element = &"rust"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_s4"]
+script = ExtResource("2_x")
+kind = 1
+open = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e3")])
+
+[resource]
+script = ExtResource("3_x")
+id = &"overwound"
+display_name = "Overwound"
+description = "Fuse 3, clung to one of your lambs within 5. When it ends the lamb's spring snaps: 2 damage to every unit adjacent to it, allies included, and the lamb is destroyed (it counts as killed). Open [M]: Corroded 1 (Rust) on every monster hit."
+group = 0
+cooldown_seconds = 4.0
+target = 1
+range_hexes = 5
+fuse_seconds = 3.0
+fuse_clung_summon = &"tin_lamb"
+fuse_area_radius = 1
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1"), SubResource("Resource_e2")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s4")])

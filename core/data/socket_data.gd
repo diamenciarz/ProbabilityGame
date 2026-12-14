@@ -52,6 +52,12 @@ enum Kind { FORCE, MOTION, WARD, SPRING, ANY, RARE }
 @export var rite_status_override: StatusData
 ## Allies the card would hit take no damage from it (Arc the Wick's [W]).
 @export var spare_allies: bool = false
+## Summons placed by the card: their nibbles apply at least this many stacks (Lamb in a Crate's [M]).
+@export var summon_nibble_stacks: int = 0
+## Summons placed by the card burst when killed: this damage to every
+## adjacent unit, and `summon_death_status` on adjacent monsters (Wind a Lamb's [F] 2+).
+@export var summon_death_burst: int = 0
+@export var summon_death_status: StringName = &""
 ## Extra effects applied to each unit hit (or self if on_self).
 @export var effects: Array[EffectData] = []
 ## Apply `effects` once per count of the symbol the socket reads instead of once.

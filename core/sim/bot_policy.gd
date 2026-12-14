@@ -857,7 +857,7 @@ func _plans_by_target(b: Battle, u: Unit, card: CardData) -> Array:
 	var t: int = b.tick
 	if card.target == CardData.Target.UNIT:
 		for f: Unit in b.monsters():
-			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f, b):
+			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f, b) and BotDeckPlans.unit_ok(b, u, card, f) and not BotDeckPlans.handles(card):
 				by_target[f.id] = BattleCommand.play(t, u.id, card.id, f.id, f.hex)
 	var plan: Array = _plan(b, u, card)
 	if plan.is_empty():
@@ -919,7 +919,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 			var reach: int = card.range_hexes
 			var target: Unit = null
 			for f: Unit in foes:
-				if HexCoord.distance_v(u.hex, f.hex) <= reach and _guard_ok(u, card, f, b) and (target == null or f.hp < target.hp):
+				if HexCoord.distance_v(u.hex, f.hex) <= reach and _guard_ok(u, card, f, b) and BotDeckPlans.unit_ok(b, u, card, f) and (target == null or f.hp < target.hp):
 					target = f
 			if target != null and card.second_monster:
 				var second: Unit = b.second_monster(u, card, target)
@@ -985,7 +985,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 ## Cards whose play needs more than a target: a direction for the flock, a
 ## canal hex, lamps on the board, an option, or a safe moment.
 func _special(card: CardData) -> bool:
-	if not card.options.is_empty():
+	if not card.options.is_empty() or BotDeckPlans.handles(card):
 		return true
 	if card.summon != null and card.summon.bell_status_monsters != &"":
 		return true
@@ -1043,6 +1043,8 @@ func _own_summons(b: Battle, u: Unit, lamps: bool) -> Array[Unit]:
 
 
 func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	if BotDeckPlans.handles(card):
+		return BotDeckPlans.plan(b, u, card)
 	var t: int = b.tick
 	var foes: Array[Unit] = b.monsters()
 	if foes.is_empty():

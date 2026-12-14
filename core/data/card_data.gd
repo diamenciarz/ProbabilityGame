@@ -57,6 +57,42 @@ enum Target {
 @export var fuse_sealed: bool = false
 @export var icon: Texture2D
 
+@export_group("Anchors and sequences")
+## The card needs one of the player's own summons with this id within
+## `anchor_range` (a wheel, a lamb). UNIT and ALLY_OR_SELF cards must target
+## it; other cards use the summon picked by the command's target_id, else
+## the nearest one.
+@export var anchor_summon: StringName = &""
+@export var anchor_range: int = 0
+## RADIUS and ADJACENT cards: the area centres on the anchor, which is not
+## hit; the player is hit like any other unit (Grater).
+@export var anchor_area: bool = false
+## HP the anchor loses when the card is played (Grater shaves the wheel).
+@export var anchor_hp_cost: int = 0
+## UNIT cards: hits up to this many different monsters in order, the first
+## taking the first number, and so on (Plain Hunt). Only the last hit gets
+## socket damage, Charge and the Answer bonus, and only it gets the card's
+## other effects. Command target_ids picks them; missing picks are the
+## nearest other monsters in range, ahead of the picked ones.
+@export var sequence_damage: PackedInt32Array = PackedInt32Array()
+## UNIT cards: only a monster may be chosen.
+@export var target_monsters_only: bool = false
+## UNIT cards: the target must lie on a straight line from the player.
+@export var straight_line: bool = false
+## ALLY_OR_SELF cards: a summon may be chosen only if it is the player's own
+## summon with this id (Brine Wash: a wheel). Empty allows any ally.
+@export var ally_summon: StringName = &""
+## SELF cards with an anchor: the units hit are up to this many monsters
+## adjacent to any of the player's anchor summons, nearest the player first
+## (Steam Bleat).
+@export var beside_summons: int = 0
+## CALLS summons: HP and Bells instead of the summon's own (0 keeps them).
+@export var summon_hp: int = 0
+@export var summon_bells: int = 0
+## CALLS summons: damage to every adjacent monster when it lands, and to
+## whatever stands on the chosen hex if it is taken by then (Lamb in a Crate).
+@export var land_damage: int = 0
+
 
 func base_damage() -> int:
 	var total: int = 0

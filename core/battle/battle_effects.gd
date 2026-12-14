@@ -6,6 +6,8 @@ extends RefCounted
 const AUTO_CARD: StringName = Battle.AUTO_CARD
 
 var battle: Battle
+## Heroes whose taunt (StatusData.taunt_radius) holds this Bell: id -> radius.
+var taunts: Dictionary[int, int] = {}
 
 func _init(p_battle: Battle) -> void:
 	battle = p_battle
@@ -40,6 +42,10 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 	ctx.rotation_up_to = maxi(ctx.rotation_up_to, s.rotation_up_to)
 	if s.rite_status_override != null:
 		ctx.rite_status = s.rite_status_override
+	ctx.nibble_stacks = maxi(ctx.nibble_stacks, s.summon_nibble_stacks)
+	if s.summon_death_burst > 0:
+		ctx.death_burst = maxi(ctx.death_burst, s.summon_death_burst)
+		ctx.death_status = s.summon_death_status
 	for _n: int in (maxi(steps, 1) if s.effects_per_count else 1):
 		for e: EffectData in s.effects:
 			if e.on_self:
@@ -76,8 +82,12 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 			continue
 		if e.on_beat_only and not on_beat():
 			continue
+		if not _effect_reaches_unit(e, target, ctx):
+			continue
 		if e.kind == EffectData.Kind.DAMAGE:
 			var base: int = ctx.sink_pay if ctx != null and ctx.sink_pay >= 0 else e.amount
+			if not card.sequence_damage.is_empty() and ctx != null and ctx.seq_index >= 0:
+				base = card.sequence_damage[mini(ctx.seq_index, card.sequence_damage.size() - 1)]
 			dmg += base + _bright_bonus(u, e)
 			has_damage = true
 		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
@@ -87,6 +97,9 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 		return -1
 	if ctx.spare_allies and target.team == u.team and target != u:
 		return -1
+	if not ctx.seq_last:
+		# A sequenced card's earlier hits take its listed number only.
+		return dmg
 	dmg += ctx.main_bonus(EffectData.Kind.DAMAGE) + ctx.main_bonus(EffectData.Kind.DAMAGE_FROM_GAUGE)
 	dmg += ctx.damage_bonus + u.status_sum(&"damage_dealt_bonus")
 	var gd: GaugeData = u.hero.class_data.gauge
@@ -124,7 +137,7 @@ func _apply_card_to(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Un
 			for inst: StatusInstance in u.statuses.values():
 				if inst.data.hits_apply_status != &"":
 					battle._apply_status(target, battle.rules.status(inst.data.hits_apply_status), inst.data.hits_apply_stacks, u, -1, inst.source_card)
-	if not target.on_board():
+	if not target.on_board() or not ctx.seq_last:
 		return
 	for e: EffectData in ctx.extra:
 		if target.on_board() and not (e.monsters_only and target.team == u.team) and not (e.allies_only and target.team != u.team):
@@ -414,7 +427,26 @@ func _effect_applies(e: EffectData, ctx: Battle.PlayContext) -> bool:
 func _apply_effect(e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext) -> void:
 	if not battle._effects._effect_applies(e, ctx):
 		return
+	if not _effect_reaches_unit(e, target, ctx):
+		return
 	EffectRegistry.apply(battle, e, source, target, ctx)
+
+## Unit-kind and Fuse-centre gates (EffectData heroes_only, summons_only,
+## centre_only, ring_only).
+func _effect_reaches_unit(e: EffectData, target: Unit, ctx: Battle.PlayContext) -> bool:
+	if target == null:
+		return true
+	if e.heroes_only and not target.is_hero():
+		return false
+	if e.summons_only and target.kind != Unit.Kind.SUMMON:
+		return false
+	var centre: int = ctx.centre_id if ctx != null else -1
+	if e.centre_only and target.id != centre:
+		return false
+	if e.ring_only and target.id == centre:
+		return false
+	return true
+
 
 func credit_of(u: Unit) -> int:
 	return u.id if u != null else -1
@@ -433,6 +465,7 @@ func _collect_debt(source: Unit, amount: int, reach: int) -> void:
 ## Raises Riposte on `m` in place of an intent; it lasts until the next Bell.
 
 func _tick_statuses() -> void:
+	taunts.clear()
 	for u: Unit in battle.units:
 		if not u.on_board():
 			continue
@@ -444,6 +477,8 @@ func _tick_statuses() -> void:
 				heal += heal_inst.data.canal_heal_bonus
 			if heal > 0:
 				battle._damage._heal(u, heal, u, heal_inst.source_card)
+		for bell_inst: StatusInstance in u.statuses.values().duplicate():
+			_status_bell(u, bell_inst)
 		for id: StringName in u.statuses.keys():
 			if not u.statuses.has(id):
 				continue
@@ -475,6 +510,55 @@ func _tick_statuses() -> void:
 		if battle.board.terrain.has(u.hex):
 			battle._movement._terrain_enter(u)
 	battle._intents.loud_bell = false
+
+
+## What a status does at each Bell it runs, its last Bell included
+## (Pungent Rind, Count the Changes, Bellwether).
+func _status_bell(u: Unit, inst: StatusInstance) -> void:
+	var d: StatusData = inst.data
+	if d.taunt_radius > 0 and u.active():
+		taunts[u.id] = d.taunt_radius
+	if d.bell_hasten_tenths > 0 and u.active():
+		for h: Unit in battle.heroes():
+			if h.active() and HexCoord.distance_v(h.hex, u.hex) <= d.bell_hasten_radius:
+				_hasten_longest(h, d.bell_hasten_tenths)
+	if d.bell_status_adjacent_monsters != &"":
+		var st: StatusData = battle.rules.status(d.bell_status_adjacent_monsters)
+		var owner: Unit = battle.unit(inst.source_id)
+		for i: int in 6:
+			var m: Unit = battle.board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
+			if m != null and m.team == Unit.Team.MONSTERS and m.on_board():
+				battle._apply_status(m, st, 1, owner, -1, inst.source_card)
+
+
+## Hastens the locked hand slot of `h` with the most time left.
+func _hasten_longest(h: Unit, tenths: int) -> void:
+	var clocks: Array[GroupState] = h.hero.hand.clocks
+	var best: int = -1
+	for i: int in clocks.size():
+		if clocks[i].is_ready():
+			continue
+		if best < 0 or clocks[i].remaining > clocks[best].remaining:
+			best = i
+	if best < 0:
+		return
+	var cut: int = roundi(float(tenths * battle.rules.tick_rate) / 10.0)
+	if clocks[best].cut_ticks(cut, battle.tick):
+		battle._emit(battle.T.COOLDOWN_READY, h.id, -1, best, clocks[best].id)
+		battle._cards._fill_slot(h, best)
+
+
+## The hero whose Pungent Rind pulls `m`'s aimed and single-target intents
+## this Bell, or null. Nearest first, then lowest id.
+func taunter_for(m: Unit) -> Unit:
+	var best: Unit = null
+	for id: int in taunts:
+		var h: Unit = battle.unit(id)
+		if h == null or not h.active() or HexCoord.distance_v(h.hex, m.hex) > taunts[id]:
+			continue
+		if best == null or HexCoord.distance_v(h.hex, m.hex) < HexCoord.distance_v(best.hex, m.hex) or (HexCoord.distance_v(h.hex, m.hex) == HexCoord.distance_v(best.hex, m.hex) and h.id < best.id):
+			best = h
+	return best
 
 
 ## True if `u` stands in or beside a canal hex.

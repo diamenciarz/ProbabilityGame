@@ -38,6 +38,12 @@ var bells_left: int = 0
 var link_id: int = -1
 ## Bump status stacks set when placed (Rusted Lock Gate).
 var bump_stacks: int = 0
+## Summons: nibbles apply at least this many stacks (Lamb in a Crate's [M]).
+var nibble_stacks: int = 0
+## Summons: burst when killed for this damage to every adjacent unit, and
+## `death_status` on adjacent monsters (Wind a Lamb's [F] 2+).
+var death_burst: int = 0
+var death_status: StringName = &""
 ## Enrage: extra damage on this monster's next intent to resolve.
 var enrage: int = 0
 var last_snap_bell: int = -1000
@@ -87,6 +93,16 @@ func on_board() -> bool:
 ## Can act and be targeted by monster AI.
 func active() -> bool:
 	return alive and (hero == null or (not hero.downed and not hero.ghost))
+
+
+## Heavy, or held in place by a status (Rind Wrap): pushes and pulls do nothing.
+func immovable() -> bool:
+	if push_immune:
+		return true
+	for inst: StatusInstance in statuses.values():
+		if inst.data.immovable:
+			return true
+	return false
 
 
 func has_status(status_id: StringName) -> bool:

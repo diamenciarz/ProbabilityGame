@@ -403,6 +403,8 @@ func _resolve_intent(it: Intent) -> void:
 			battle._damage._turnabout()
 		if it.data.status != &"" and v.on_board():
 			var st: int = flock.flock_status_stacks if flock != null and flock.flock_status_stacks > 0 else it.data.status_stacks
+			if owner != null:
+				st = maxi(st, owner.nibble_stacks)
 			battle._apply_status(v, battle.rules.status(it.data.status), st, battle.unit(credit) if credit >= 0 else owner)
 		if it.push > 0 and v.on_board() and owner != null and v != owner:
 			var dir: int = battle._intents._strike_dir(it, owner, v) if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
@@ -527,8 +529,34 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 			targets.append(u)
 	if targets.is_empty():
 		return null
+	# Pungent Rind: a taunting hero nearby takes the aimed or single-target
+	# intent when the monster can reach them; otherwise it declares as normal.
+	var taunter: Unit = battle._effects.taunter_for(m)
+	if taunter != null and targets.has(taunter):
+		var only: Array[Unit] = [taunter]
+		if battle._intents.runner.has_routines(m):
+			return battle._intents.runner.plan(m, act_bell, only, riposte_due)
+		var pulled: Battle.ActPlan = _plan_act_for(m, act_bell, riposte_due, only)
+		if pulled != null and _plan_covers(m, pulled, taunter):
+			return pulled
 	if battle._intents.runner.has_routines(m):
 		return battle._intents.runner.plan(m, act_bell, targets, riposte_due)
+	return _plan_act_for(m, act_bell, riposte_due, targets)
+
+
+## Whether `act` declares an aimed or single-target intent that covers `h`.
+func _plan_covers(m: Unit, act: Battle.ActPlan, h: Unit) -> bool:
+	if not act.declare or act.data == null:
+		return false
+	if act.data.anchor == IntentData.Anchor.AIMED:
+		var raw: Array[Vector2i] = []
+		for o: Vector2i in act.data.offsets:
+			raw.append(act.move_to + HexCoord.rotate_v(o, act.facing))
+		return battle._intents._aimed_hexes(act.move_to, raw).has(h.hex)
+	return act.data.centre_on_hero and act.marked.has(h.hex)
+
+
+func _plan_act_for(m: Unit, act_bell: int, riposte_due: bool, targets: Array[Unit]) -> Battle.ActPlan:
 	var act: Battle.ActPlan = Battle.ActPlan.new()
 	act.move_to = m.hex
 	if riposte_due:
@@ -830,8 +858,23 @@ func _summon_act(v: Unit) -> void:
 	if foes.is_empty():
 		return
 	if v.move > 0 and battle.live_intents_of(v).is_empty() and not battle._intents._blocks_own_move(v):
-		battle._intents._monster_move(v, battle._intents._toward(battle.board.reachable(v, v.move), foes))
+		var lead: Array[Unit] = _flock_leader(v)
+		battle._intents._monster_move(v, battle._intents._toward(battle.board.reachable(v, v.move), foes if lead.is_empty() else lead))
 	battle._intents._summon_declare(v)
+
+
+## Bellwether: another summon of the same owner and kind carrying a status
+## that leads the flock, as a one-unit list; empty when there is none.
+func _flock_leader(v: Unit) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for w: Unit in battle.units:
+		if w == v or not w.alive or w.kind != Unit.Kind.SUMMON or w.owner_id != v.owner_id or w.summon != v.summon:
+			continue
+		for inst: StatusInstance in w.statuses.values():
+			if inst.data.leads_flock:
+				out.append(w)
+				return out
+	return out
 
 
 func _summon_declare(v: Unit) -> void:

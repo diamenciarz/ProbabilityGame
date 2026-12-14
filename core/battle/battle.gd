@@ -231,6 +231,17 @@ class PlayContext:
 	## Every hex inside a live enemy telegraph that this play hits, moves or shields.
 	var answer_hexes: Array[Vector2i] = []
 	var error: String = ""
+	## Card anchor (CardData.anchor_summon): the summon used, or -1.
+	var anchor_id: int = -1
+	## Clung Fuses with an area: the unit the Fuse clung to.
+	var centre_id: int = -1
+	## Sequenced cards (CardData.sequence_damage): which hit this is, and whether it is the last.
+	var seq_index: int = -1
+	var seq_last: bool = true
+	## Summons placed by the card (SocketData.summon_nibble_stacks, summon_death_burst).
+	var nibble_stacks: int = 0
+	var death_burst: int = 0
+	var death_status: StringName = &""
 
 	func main_bonus(kind: int) -> int:
 		return (answer_bonus if answer_kind == kind else 0) + (charge if charge_kind == kind else 0)
@@ -387,6 +398,8 @@ func can_play(u: Unit, card: CardData) -> bool:
 	if u.hero.hand.find_slot(card.id) < 0:
 		return false
 	if card.gauge_min > 0 and u.hero.gauge < card.gauge_min:
+		return false
+	if not _cards.anchor_ok(u, card):
 		return false
 	var fills: Array[Face] = _cards._fill_sockets(u, card, PackedInt32Array())
 	for i: int in card.sockets.size():

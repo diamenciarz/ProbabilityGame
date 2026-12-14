@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 65
+amount = 5
+summon_id = &"tin_lamb"
+on_self = true
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("2_x")
+kind = 1
+bonus_range = 2
+grants_step = true
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("2_x")
+kind = 2
+ward_per_ward = 3
+
+[resource]
+script = ExtResource("3_x")
+id = &"fold_the_flock"
+display_name = "Fold the Flock"
+description = "Needs one of your lambs within 5. Every lamb within 5 moves to the nearest free hex adjacent to you, nearest lamb first; a lamb with no free hex left stays. [M]: +2 range per Motion, and a Step. [W]: you gain 3 Ward per Ward."
+group = 0
+cooldown_seconds = 4.5
+target = 0
+range_hexes = 0
+anchor_summon = &"tin_lamb"
+anchor_range = 5
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s2"), SubResource("Resource_s3")])

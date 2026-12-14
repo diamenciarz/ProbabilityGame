@@ -90,3 +90,18 @@ extends Resource
 ## Binds two units (Binding Contract): damage dealt to one is dealt to the
 ## other too, credited to the binding card (no chains).
 @export var shares_damage: bool = false
+
+@export_group("Bellringer, Affineur, Scrap Shepherd")
+## The unit cannot be pushed or pulled while it has this status (Rind Wrap).
+@export var immovable: bool = false
+## Pungent Rind: monsters within this many hexes of the hero at a Bell declare
+## aimed and single-target intents at the hero when they can reach them.
+@export var taunt_radius: int = 0
+## Count the Changes: at each Bell, every hero within `bell_hasten_radius`
+## has the locked hand slot with the most time left Hastened this many tenths of a second.
+@export var bell_hasten_tenths: int = 0
+@export var bell_hasten_radius: int = 0
+## Bellwether: the owner's other summons move towards this summon instead of the nearest monster.
+@export var leads_flock: bool = false
+## At each Bell, every monster adjacent to the unit gains this status (1 stack).
+@export var bell_status_adjacent_monsters: StringName = &""

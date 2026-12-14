@@ -38,6 +38,15 @@ enum Kind {
 	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
 	SWAP_WITH_PLAYER,  ## The caster and the target trade hexes (and so their places in telegraphs).
 	ADD_WARD_FACE,     ## Add `amount` Ward faces to the target hero's Tray.
+	# Bellringer, Affineur and Scrap Shepherd decks. Fixed numbers so kinds
+	# added elsewhere never shift them.
+	HERO_WARD_AREA = 60, ## Every hero within `radius` of the target, target included, gains `amount` Ward (`in_telegraph_only`: only heroes in a live monster telegraph).
+	ROLL_WHEELS = 61,    ## Roll the actor's `summon_id` summons `amount` hexes: every one within `radius` in the chosen direction, or (radius 0) the card's anchor away from the actor. What one strikes takes `value` + `per_hex_damage` per hex rolled, and `status`.
+	LAMBS_NIBBLE = 62,   ## Each of the actor's `summon_id` summons adjacent to the target nibbles it now, as at a Bell.
+	DESTROY_SUMMON = 63, ## The target summon is destroyed; it counts as killed.
+	TEND_SUMMONS = 64,   ## Each of the actor's `summon_id` summons within `radius` heals `amount` and gains `value` Bells.
+	RECALL_SUMMONS = 65, ## Each of the actor's `summon_id` summons within `amount` moves to the nearest free hex adjacent to the actor, nearest first.
+	GAIN_HP = 66,        ## The target's max HP and HP rise by `amount`.
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -81,6 +90,16 @@ enum Kind {
 ## APPLY_STATUS and ADJACENT_MONSTERS_STATUS: 1 extra stack per this many
 ## points in the caster's gauge when the effect resolves. 0 adds nothing.
 @export var stacks_per_gauge: int = 0
+## Skip this effect on units that are not heroes / not summons.
+@export var heroes_only: bool = false
+@export var summons_only: bool = false
+## Summon id for the summon effects (ROLL_WHEELS, LAMBS_NIBBLE, TEND_SUMMONS, RECALL_SUMMONS).
+@export var summon_id: StringName = &""
+## Clung Fuses with an area: only the unit the Fuse clung to / only the others.
+@export var centre_only: bool = false
+@export var ring_only: bool = false
+## HERO_WARD_AREA: only heroes standing in a live monster telegraph.
+@export var in_telegraph_only: bool = false
 
 
 ## Stacks this effect gives when `caster` plays it: `amount` (at least 1)

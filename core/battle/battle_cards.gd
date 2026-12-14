@@ -120,13 +120,20 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if card.target == CardData.Target.LINE and battle._effects._effect_of(card, EffectData.Kind.PUSH) != null:
 		# Push the far end of the line first so near units are not blocked by it.
 		targets.reverse()
-	for target: Unit in targets:
-		battle._effects._apply_card_to(u, card, ctx, target)
+	var sequenced: bool = not card.sequence_damage.is_empty()
+	for i: int in targets.size():
+		if sequenced:
+			ctx.seq_index = i
+			ctx.seq_last = i == targets.size() - 1
+		battle._effects._apply_card_to(u, card, ctx, targets[i])
+	ctx.seq_index = -1
+	ctx.seq_last = true
 	for e: EffectData in card.effects:
 		if e.on_self:
 			battle._effects._apply_effect(e, u, u, ctx)
 	for e: EffectData in ctx.self_extra:
 		battle._effects._apply_effect(e, u, u, ctx)
+	_pay_anchor(u, card, ctx)
 	if not ctx.waive_drawbacks:
 		battle._movement._apply_drawbacks_after(u, card.drawbacks)
 	if battle._fuses.delays(card):
@@ -392,6 +399,25 @@ func rares_of(fills: Array[Face]) -> Dictionary[StringName, int]:
 func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.PlayContext, blot: StatusInstance) -> Array[Unit]:
 	var out: Array[Unit] = []
 	var area: int = card.area + ctx.area_bonus
+	var anchor: Unit = null
+	if card.anchor_summon != &"":
+		anchor = _anchor_for(u, card, cmd, ctx)
+		if anchor == null:
+			ctx.error = "needs %s" % card.anchor_summon
+			return out
+		ctx.anchor_id = anchor.id
+	if not card.sequence_damage.is_empty() and card.target == CardData.Target.UNIT:
+		return _sequence_targets(u, card, cmd, ctx)
+	if anchor != null and card.anchor_area and (card.target == CardData.Target.RADIUS or card.target == CardData.Target.ADJACENT):
+		var rad_a: int = 1 if card.target == CardData.Target.ADJACENT else area
+		for v: Unit in battle.units:
+			if v != anchor and v.on_board() and HexCoord.distance_v(anchor.hex, v.hex) <= rad_a:
+				out.append(v)
+		ctx.hex = anchor.hex
+		return out
+	if anchor != null and card.beside_summons > 0:
+		ctx.direction = posmod(cmd.direction, 6)
+		return _beside_summons(u, card)
 	match card.target:
 		CardData.Target.SELF:
 			ctx.direction = posmod(cmd.direction, 6)
@@ -406,6 +432,15 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 				return out
 			if card.target == CardData.Target.ALLY_OR_SELF and t.team != u.team:
 				ctx.error = "not an ally"
+				return out
+			if card.target_monsters_only and t.team == u.team:
+				ctx.error = "monsters only"
+				return out
+			if card.ally_summon != &"" and t.kind == Unit.Kind.SUMMON and (t.owner_id != u.id or t.summon == null or t.summon.id != card.ally_summon):
+				ctx.error = "not your %s" % card.ally_summon
+				return out
+			if card.straight_line and Board.line_direction(u.hex, t.hex) < 0:
+				ctx.error = "not in a line"
 				return out
 			if HexCoord.distance_v(u.hex, t.hex) > card.range_hexes + ctx.range_bonus:
 				ctx.error = "out of range"
@@ -484,6 +519,104 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 		if alive >= card.summon.cap:
 			ctx.error = "summon cap"
 	return out
+
+## The summon a card with `anchor_summon` uses: for UNIT and ALLY_OR_SELF
+## cards the target, which must be one; otherwise the command's target if it
+## is one, else the nearest (lowest id on a tie). Null when there is none in range.
+func _anchor_for(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.PlayContext) -> Unit:
+	var reach: int = card.anchor_range + ctx.range_bonus
+	var picked: Unit = battle.unit(cmd.target_id) if cmd != null else null
+	if _is_anchor(u, card, picked, reach):
+		return picked
+	if card.target == CardData.Target.UNIT or card.target == CardData.Target.ALLY_OR_SELF:
+		return null
+	return nearest_anchor(u, card, reach)
+
+
+func nearest_anchor(u: Unit, card: CardData, reach: int) -> Unit:
+	var best: Unit = null
+	for v: Unit in battle._movement._own_summons(u, card.anchor_summon, reach):
+		if best == null or HexCoord.distance_v(u.hex, v.hex) < HexCoord.distance_v(u.hex, best.hex):
+			best = v
+	return best
+
+
+func _is_anchor(u: Unit, card: CardData, v: Unit, reach: int) -> bool:
+	return v != null and v.alive and v.kind == Unit.Kind.SUMMON and v.owner_id == u.id and v.summon != null and v.summon.id == card.anchor_summon and HexCoord.distance_v(u.hex, v.hex) <= reach
+
+
+## Whether a card's anchor cost can be paid now. Cards with no anchor: true.
+func anchor_ok(u: Unit, card: CardData) -> bool:
+	return card.anchor_summon == &"" or nearest_anchor(u, card, card.anchor_range) != null
+
+
+## The anchor loses `anchor_hp_cost` HP (Grater); at 0 it is destroyed.
+func _pay_anchor(u: Unit, card: CardData, ctx: Battle.PlayContext) -> void:
+	if card.anchor_hp_cost <= 0 or ctx.anchor_id < 0:
+		return
+	var a: Unit = battle.unit(ctx.anchor_id)
+	if a == null or not a.alive:
+		return
+	var lost: int = mini(card.anchor_hp_cost, a.hp)
+	a.hp -= lost
+	battle._emit(battle.T.DAMAGE, u.id, a.id, lost, &"shaved")
+	if a.hp <= 0:
+		battle._damage._kill(a, u.id)
+
+
+## Plain Hunt: the picked monsters in order, distinct and in range. With
+## fewer picks than numbers, the nearest other monsters in range go ahead of
+## the picks (so one pick takes the biggest hit).
+func _sequence_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.PlayContext) -> Array[Unit]:
+	var reach: int = card.range_hexes + ctx.range_bonus
+	var n: int = card.sequence_damage.size()
+	var picks: Array[Unit] = []
+	var ids: PackedInt32Array = cmd.target_ids.duplicate()
+	if ids.is_empty() and cmd.target_id >= 0:
+		ids.append(cmd.target_id)
+	for id: int in ids:
+		var t: Unit = battle.unit(id)
+		if t == null or not t.on_board() or t.team == u.team or picks.has(t):
+			ctx.error = "no target"
+			return []
+		if HexCoord.distance_v(u.hex, t.hex) > reach:
+			ctx.error = "out of range"
+			return []
+		picks.append(t)
+	if picks.is_empty() or picks.size() > n:
+		ctx.error = "no target"
+		return []
+	var others: Array[Unit] = []
+	for m: Unit in battle.monsters():
+		if not picks.has(m) and m.on_board() and HexCoord.distance_v(u.hex, m.hex) <= reach:
+			others.append(m)
+	others.sort_custom(func(a: Unit, b: Unit) -> bool:
+		var da: int = HexCoord.distance_v(u.hex, a.hex)
+		var db: int = HexCoord.distance_v(u.hex, b.hex)
+		return a.id < b.id if da == db else da < db)
+	var out: Array[Unit] = []
+	for m: Unit in others.slice(0, n - picks.size()):
+		out.append(m)
+	out.append_array(picks)
+	ctx.hex = picks[picks.size() - 1].hex
+	return out
+
+
+## Steam Bleat: up to `beside_summons` monsters adjacent to the player's
+## anchor summons, nearest the player first (lowest id on a tie).
+func _beside_summons(u: Unit, card: CardData) -> Array[Unit]:
+	var found: Array[Unit] = []
+	for v: Unit in battle._movement._own_summons(u, card.anchor_summon, 1 << 20):
+		for i: int in 6:
+			var m: Unit = battle.board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
+			if m != null and m.team != u.team and m.on_board() and not found.has(m):
+				found.append(m)
+	found.sort_custom(func(a: Unit, b: Unit) -> bool:
+		var da: int = HexCoord.distance_v(u.hex, a.hex)
+		var db: int = HexCoord.distance_v(u.hex, b.hex)
+		return a.id < b.id if da == db else da < db)
+	return found.slice(0, card.beside_summons)
+
 
 ## Binding Contract's second target: the monster nearest `first` within
 ## the card's range of the player (lowest id on a tie), or null.

@@ -650,7 +650,7 @@ func _reel_in(u: Unit) -> void:
 
 func _plan_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathForecast.Shift = null) -> Battle.PushPlan:
 	var p: Battle.PushPlan = Battle.PushPlan.new()
-	if n <= 0 or not target.on_board() or target.push_immune:
+	if n <= 0 or not target.on_board() or target.immovable():
 		return p
 	var at: Vector2i = from
 	for k: int in n:
@@ -713,7 +713,7 @@ func standing(u: Unit, shift: PathForecast.Shift) -> Vector2i:
 ## `use_aim` pulls toward `aim` (a lunge that has not been placed yet).
 func _plan_pull(target: Unit, toward: Unit, n: int, shift: PathForecast.Shift = null, aim: Vector2i = Vector2i.ZERO, use_aim: bool = false) -> PullPlan:
 	var p: PullPlan = PullPlan.new()
-	if n <= 0 or target == null or toward == null or not target.on_board() or target.push_immune:
+	if n <= 0 or target == null or toward == null or not target.on_board() or target.immovable():
 		return p
 	var at: Vector2i = battle._movement.standing(target, shift)
 	var toward_hex: Vector2i = aim if use_aim else battle._movement.standing(toward, shift)

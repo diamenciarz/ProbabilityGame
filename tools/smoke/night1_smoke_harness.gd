@@ -33,7 +33,8 @@ const SOFTLOCK_SECONDS: float = 30.0
 const FIGHT_CAP_SECONDS: float = 900.0
 ## Ticks per step of the fight loop.
 const CHUNK: int = 15
-## Retries of a lost fight before the harness gives the Night up.
+## Retries (each restarts the Night from its first fight) before the harness
+## gives the Night up.
 const MAX_RETRIES: int = 2
 const MAX_SCREENS: int = 120
 
@@ -141,7 +142,6 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 # --- Screens ------------------------------------------------------------------
 
 func _drive(lose_first: bool, give_up_first: bool) -> void:
-	var losses_in_a_row: int = 0
 	var lost_on_purpose: bool = false
 	var steps: int = 0
 	while steps < MAX_SCREENS:
@@ -172,14 +172,13 @@ func _drive(lose_first: bool, give_up_first: bool) -> void:
 				if not _expect("fight_result"):
 					return
 				if outcome == "win":
-					losses_in_a_row = 0
 					_report["fights_won"] = int(_report["fights_won"]) + 1
 					if not _press("Continue"):
 						return
 				else:
-					losses_in_a_row += 1
 					_report["fights_lost"] = int(_report["fights_lost"]) + 1
-					var give_up: bool = (give_up_first and purpose) or losses_in_a_row > MAX_RETRIES
+					# Retry restarts the whole Night, so the cap counts every retry.
+					var give_up: bool = (give_up_first and purpose) or int(_report["retries"]) >= MAX_RETRIES
 					if give_up:
 						if not _press("Continue"):
 							return

@@ -10,4 +10,4 @@ script = ExtResource("4_swrps")
 id = &"flock"
 display_name = "Flock"
 dice = Array[ExtResource("1_woih3")]([ExtResource("sym_cog"), ExtResource("sym_cog"), ExtResource("sym_cog"), ExtResource("sym_copper")])
-cooldown_seconds = 6.0
+cooldown_seconds = 7.0

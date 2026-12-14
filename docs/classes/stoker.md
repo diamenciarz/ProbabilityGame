@@ -11,7 +11,7 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 | Role | Tank and burst |
 | Elements | **Steam** (Pressure: 1 damage at each Bell per stack) and **Rust** (Corroded: +1 damage from every hit) |
 | HP | 32 |
-| Dice | Firebox, Witchbone × 2 + Cog, 5 s: the most Force of any group, and a Blank on 63% of rolls |
+| Dice | Firebox, Witchbone × 2 + Cog, 3.5 s: the most Force of any group, and a Blank on 63% of rolls |
 | Trait | **Boiler:** a gauge from 0 to 10, +1 per HP he loses. At 10 he **Overheats**: 6 damage to every adjacent unit, 3 to himself, Boiler to 0 |
 | Move | **Steam Dash** (4 s; 2 Boiler, or 2 HP below Boiler 2): dash up to 3 hexes through units, 2 damage and 1 Pressure to each, allies included |
 | Hand | 4 slots, two of them keepsakes |
@@ -33,8 +33,8 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 
 | Card | Category | Cooldown | Cost | Element | In one line |
 |---|---|---|---|---|---|
-| Shovel (keepsake) | Arts | 5 s | none | Steam | His shovel: a hit and a shove |
-| Blow the Valve (keepsake) | Calls | 8 s | Boiler 4+ | Steam | Vents the whole Boiler as damage on everyone beside him |
+| Shovel (keepsake) | Arts | 3 s | none | Steam | His shovel: a hit and a shove |
+| Blow the Valve (keepsake) | Calls | 4 s | Boiler 4+ | Steam | Vents the whole Boiler as damage on everyone beside him |
 | Banked Coals | Rites | 10 s | none | Rust | He takes part of the hits meant for the hero beside him |
 | Hot Coal in the Pocket | Arts | 6 s | none | Steam | A coal in his coat that bursts 3 s later, on him and everyone near |
 | Shovel a Clinker | Arts | 4.5 s | none | Steam | A slow white-hot projectile; Enrage |
@@ -159,8 +159,8 @@ Expected damage per play counts an [F] socket at +2 per Force as +1.7 ([core rul
 
 | Card | Expected damage per play | Per second of cooldown |
 |---|---|---|
-| Shovel | 3.7 | 0.74 |
-| Blow the Valve | 9.0 | 1.13 |
+| Shovel | 3.7 | 1.23 |
+| Blow the Valve | 9.0 | 2.25 |
 | Banked Coals | 0 (a guard) | 0 |
 | Hot Coal in the Pocket | 5.6 | 0.93 |
 | Shovel a Clinker | 4.7 | 1.04 |
@@ -170,7 +170,7 @@ Expected damage per play counts an [F] socket at +2 per Force as +1.7 ([core rul
 | Coal Hook | 2.7 | 0.68 |
 | Riddle the Grate | 0 (dice) | 0 |
 
-The deck averages 0.55 damage per second of cooldown, in the middle of the 0.45 to 0.65 range; his Boiler, Overheat and Pressure ticks carry him up to his higher damage goal. Mean drawn cooldown is 5.1 s, so with 2 drawn slots, Shovel and a Boiler-gated Valve he makes about 0.72 plays per second before Answer refunds; the refunds lift him towards the 0.8 to 0.9 target.
+The deck averages 0.71 damage per second of cooldown, above the 0.45 to 0.65 range because his two keepsakes come back fast; his Boiler, Overheat and Pressure ticks add to that. Mean drawn cooldown is 5.1 s, so with 2 drawn slots, Shovel and a Boiler-gated Valve he makes about 0.9 plays per second before Answer refunds.
 
 ## Play pattern
 

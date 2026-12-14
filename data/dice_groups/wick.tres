@@ -10,4 +10,4 @@ script = ExtResource("4_vfcbm")
 id = &"wick"
 display_name = "Wick"
 dice = Array[ExtResource("1_4mf26")]([ExtResource("sym_brass"), ExtResource("sym_brass"), ExtResource("sym_fork")])
-cooldown_seconds = 5.0
+cooldown_seconds = 4.5

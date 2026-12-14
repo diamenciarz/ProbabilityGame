@@ -10,4 +10,4 @@ script = ExtResource("4_t07es")
 id = &"carillon"
 display_name = "Carillon"
 dice = Array[ExtResource("1_xq6la")]([ExtResource("sym_brass"), ExtResource("sym_brass"), ExtResource("sym_brass"), ExtResource("sym_clockwork")])
-cooldown_seconds = 6.0
+cooldown_seconds = 9.0

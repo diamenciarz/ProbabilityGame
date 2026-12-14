@@ -11,6 +11,6 @@ id = &"brass_hound"
 display_name = "Brass Hound"
 description = "Summon, 8 HP, 3 Bells; each Bell move 2 and 2 damage to 1 adjacent monster."
 group = 2
-cooldown_seconds = 10.0
+cooldown_seconds = 3.5
 target = 6
 summon = ExtResource("4_jvrqc")

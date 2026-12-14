@@ -135,6 +135,8 @@ func _damage_amounts(card: CardData) -> Array[int]:
 	for effect: EffectData in card.effects:
 		if effect.kind == EffectData.Kind.DAMAGE:
 			out.append(effect.amount)
+		elif effect.kind == EffectData.Kind.ROLL_WHEELS:
+			out.append(effect.value)  # a rolled wheel's strike: value + hexes travelled
 	return out
 
 

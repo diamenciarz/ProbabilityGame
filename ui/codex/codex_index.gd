@@ -846,6 +846,13 @@ func effect_text(fx: EffectData) -> String:
 		EffectData.Kind.LOAD_DIE: t = "Load the next %s roll" % fx.group
 		EffectData.Kind.REROLL_BLANKS: t = "Reroll every Blank waiting on %s now" % fx.group
 		EffectData.Kind.STEP_TO_TARGET: t = "Step up to %d hexes next to the target" % fx.amount
+		EffectData.Kind.HERO_WARD_AREA: t = "Every hero within %d%s gains %d Ward" % [fx.radius, " standing in a monster telegraph" if fx.in_telegraph_only else "", fx.amount]
+		EffectData.Kind.ROLL_WHEELS: t = "Roll %s %d hex%s; what it strikes takes %d%s" % ["every wheel within %d" % fx.radius if fx.radius > 0 else "the wheel", fx.amount, "" if fx.amount == 1 else "es", fx.value, " + %d per hex" % fx.per_hex_damage if fx.per_hex_damage > 0 else ""]
+		EffectData.Kind.LAMBS_NIBBLE: t = "Your lambs beside the target nibble it now"
+		EffectData.Kind.DESTROY_SUMMON: t = "Destroy the summon"
+		EffectData.Kind.TEND_SUMMONS: t = "Your summons within %d heal %d and gain %d Bell%s" % [fx.radius, fx.amount, fx.value, "" if fx.value == 1 else "s"]
+		EffectData.Kind.RECALL_SUMMONS: t = "Your summons within %d come back beside you" % fx.amount
+		EffectData.Kind.GAIN_HP: t = "+%d max HP" % fx.amount
 		EffectData.Kind.COLLECT: t = "The nearest monster within %d of the target takes %d damage" % [fx.radius, fx.amount]
 		EffectData.Kind.ADD_FORCE_FACE: t = "Add %d `force x%d` face%s" % [fx.amount, fx.value, "" if fx.amount == 1 else "s"]
 		EffectData.Kind.COLLATERAL: t = "Hold %d face%s until the next Bell; %s back 1 symbol bigger" % [fx.amount, "" if fx.amount == 1 else "s", "it comes" if fx.amount == 1 else "they come"]

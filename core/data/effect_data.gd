@@ -44,6 +44,15 @@ enum Kind {
 	REROLL_BLANKS,     ## The target's Blanks waiting on `group` reroll now (Riddle the Grate).
 	CARRY_SUMMON,      ## The play's anchor object moves to the target hex; `amount` damage and `element` to each adjacent monster; it heals the play's summon HP bonus, up to `value` HP (Carry the Flame).
 	TOW,               ## Pull the target up to `amount` hexes towards the actor; a monster takes `per_hex_damage` per hex moved; an ally stops short of a canal hex (Tow Rope).
+	# Bellringer, Affineur and Scrap Shepherd decks. Fixed numbers so kinds
+	# added elsewhere never shift them.
+	HERO_WARD_AREA = 60, ## Every hero within `radius` of the target, target included, gains `amount` Ward (`in_telegraph_only`: only heroes in a live monster telegraph).
+	ROLL_WHEELS = 61,    ## Roll the actor's `summon_id` summons `amount` hexes: every one within `radius` in the chosen direction, or (radius 0) the card's anchor away from the actor. What one strikes takes `value` + `per_hex_damage` per hex rolled, and `status`.
+	LAMBS_NIBBLE = 62,   ## Each of the actor's `summon_id` summons adjacent to the target nibbles it now, as at a Bell.
+	DESTROY_SUMMON = 63, ## The target summon is destroyed; it counts as killed.
+	TEND_SUMMONS = 64,   ## Each of the actor's `summon_id` summons within `radius` heals `amount` and gains `value` Bells.
+	RECALL_SUMMONS = 65, ## Each of the actor's `summon_id` summons within `amount` moves to the nearest free hex adjacent to the actor, nearest first.
+	GAIN_HP = 66,        ## The target's max HP and HP rise by `amount`.
 	# Underwriter, Half-Drowned and Notary kinds keep fixed values from 300, so
 	# kinds other decks append above cannot shift the numbers saved in .tres files.
 	COLLECT = 300,         ## The monster nearest the target, within `radius` of it, takes `amount` damage (+ Force sockets) and `element`.
@@ -102,6 +111,16 @@ enum Kind {
 ## APPLY_STATUS and ADJACENT_MONSTERS_STATUS: 1 extra stack per this many
 ## points in the caster's gauge when the effect resolves. 0 adds nothing.
 @export var stacks_per_gauge: int = 0
+## Skip this effect on units that are not heroes / not summons.
+@export var heroes_only: bool = false
+@export var summons_only: bool = false
+## Summon id for the summon effects (ROLL_WHEELS, LAMBS_NIBBLE, TEND_SUMMONS, RECALL_SUMMONS).
+@export var summon_id: StringName = &""
+## Clung Fuses with an area: only the unit the Fuse clung to / only the others.
+@export var centre_only: bool = false
+@export var ring_only: bool = false
+## HERO_WARD_AREA: only heroes standing in a live monster telegraph.
+@export var in_telegraph_only: bool = false
 ## DAMAGE: extra damage while one of the caster's class dice waits on a Blank (Write Off).
 @export var bonus_if_blank_waiting: int = 0
 ## DAMAGE: extra damage on heads of a coin toss made as the card hits (Call the Coin).

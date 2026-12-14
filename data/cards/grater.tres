@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 0
+amount = 2
+
+[sub_resource type="Resource" id="Resource_e2"]
+script = ExtResource("1_x")
+kind = 7
+element = &"cheese"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("2_x")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_e4"]
+script = ExtResource("1_x")
+kind = 3
+amount = 3
+allies_only = true
+
+[sub_resource type="Resource" id="Resource_s5"]
+script = ExtResource("2_x")
+kind = 2
+ward_per_ward = 0
+spare_allies = true
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e4")])
+
+[resource]
+script = ExtResource("3_x")
+id = &"grater"
+display_name = "Grater"
+description = "Needs one of your wheels within 3. Shave it: the wheel loses 2 HP, and every unit adjacent to it takes 2 damage; every monster hit is Curdled (Cheese). [F]: +2 damage per Force to each unit hit. [W]: allies beside the wheel take no damage and gain 3 Ward per Ward."
+group = 0
+cooldown_seconds = 5.0
+target = 4
+range_hexes = 0
+area = 1
+anchor_summon = &"cheese_wheel"
+anchor_range = 3
+anchor_area = true
+anchor_hp_cost = 2
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1"), SubResource("Resource_e2")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s3"), SubResource("Resource_s5")])

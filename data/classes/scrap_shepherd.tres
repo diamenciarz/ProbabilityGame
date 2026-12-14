@@ -4,14 +4,16 @@
 [ext_resource type="Script" path="res://core/data/class_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/flock.tres" id="3_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="4_x"]
-[ext_resource type="Resource" path="res://data/cards/whistle.tres" id="5_x"]
-[ext_resource type="Resource" path="res://data/cards/wind_a_lamb.tres" id="6_x"]
-[ext_resource type="Resource" path="res://data/cards/flocking.tres" id="7_x"]
-[ext_resource type="Resource" path="res://data/cards/jab.tres" id="8_x"]
-[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="9_x"]
-[ext_resource type="Resource" path="res://data/cards/brace.tres" id="10_x"]
-[ext_resource type="Resource" path="res://data/cards/construct.tres" id="11_x"]
-[ext_resource type="Resource" path="res://data/cards/heavy_swing.tres" id="12_x"]
+[ext_resource type="Resource" path="res://data/cards/whistle.tres" id="20_c"]
+[ext_resource type="Resource" path="res://data/cards/wind_a_lamb.tres" id="21_c"]
+[ext_resource type="Resource" path="res://data/cards/flocking.tres" id="22_c"]
+[ext_resource type="Resource" path="res://data/cards/lamb_in_a_crate.tres" id="23_c"]
+[ext_resource type="Resource" path="res://data/cards/overwound.tres" id="24_c"]
+[ext_resource type="Resource" path="res://data/cards/shear.tres" id="25_c"]
+[ext_resource type="Resource" path="res://data/cards/bellwether.tres" id="26_c"]
+[ext_resource type="Resource" path="res://data/cards/spare_parts.tres" id="27_c"]
+[ext_resource type="Resource" path="res://data/cards/fold_the_flock.tres" id="28_c"]
+[ext_resource type="Resource" path="res://data/cards/steam_bleat.tres" id="29_c"]
 [ext_resource type="Resource" path="res://data/moves/shepherds_crook.tres" id="90_move"]
 
 [resource]
@@ -22,6 +24,6 @@ max_hp = 22
 class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
 hand_size = 5
-keepsakes = Array[ExtResource("1_x")]([ExtResource("5_x"), ExtResource("6_x")])
-deck = Array[ExtResource("1_x")]([ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("11_x"), ExtResource("11_x"), ExtResource("12_x")])
+keepsakes = Array[ExtResource("1_x")]([ExtResource("20_c"), ExtResource("21_c")])
+deck = Array[ExtResource("1_x")]([ExtResource("22_c"), ExtResource("22_c"), ExtResource("23_c"), ExtResource("23_c"), ExtResource("24_c"), ExtResource("24_c"), ExtResource("25_c"), ExtResource("25_c"), ExtResource("26_c"), ExtResource("26_c"), ExtResource("27_c"), ExtResource("27_c"), ExtResource("28_c"), ExtResource("28_c"), ExtResource("29_c"), ExtResource("29_c")])
 move = ExtResource("90_move")

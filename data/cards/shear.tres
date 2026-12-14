@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 0
+amount = 2
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_e2"]
+script = ExtResource("1_x")
+kind = 7
+element = &"rust"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_e3"]
+script = ExtResource("1_x")
+kind = 62
+summon_id = &"tin_lamb"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_s4"]
+script = ExtResource("2_x")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_s5"]
+script = ExtResource("2_x")
+kind = 3
+
+[resource]
+script = ExtResource("3_x")
+id = &"shear"
+display_name = "Shear"
+description = "An adjacent monster: 2 damage and Corroded 1 (Rust). Then each of your lambs adjacent to it nibbles it at once. [F]: +2 damage per Force. [S]: the slot locks 2 s less per Spring."
+group = 0
+cooldown_seconds = 4.0
+target = 1
+range_hexes = 1
+target_monsters_only = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1"), SubResource("Resource_e2"), SubResource("Resource_e3")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s4"), SubResource("Resource_s5")])

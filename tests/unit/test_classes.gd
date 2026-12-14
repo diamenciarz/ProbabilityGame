@@ -46,7 +46,7 @@ func test_every_class_matches_the_overview() -> void:
 
 ## Classes whose deck is their class page's deck (core rules 16.3): two
 ## copies of each non-keepsake card, three when there are fewer than four.
-const DEDICATED_DECKS: Array[String] = ["kitchen_witch", "stoker", "lamplighter", "lockkeeper", "underwriter", "the_half_drowned", "notary_of_the_deep"]
+const DEDICATED_DECKS: Array[String] = ["kitchen_witch", "stoker", "lamplighter", "lockkeeper", "underwriter", "the_half_drowned", "notary_of_the_deep", "bellringer", "affineur", "scrap_shepherd"]
 
 
 func _assert_two_copies_each(c: ClassData) -> void:
@@ -67,3 +67,4 @@ func test_every_class_finishes_a_fight() -> void:
 		assert_true(["win", "loss", "timeout"].has(fight["outcome"]), String(row[0]))
 		assert_eq(String(fight["heroes"][0]["class"]), String(row[0]))
 		assert_gt(int(fight["heroes"][0]["cards_played"]), 0, "%s played cards" % row[0])
+

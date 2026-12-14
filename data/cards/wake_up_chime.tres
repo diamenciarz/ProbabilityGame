@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 19
+amount = 10
+group = &"hand_locked"
+
+[sub_resource type="Resource" id="Resource_e2"]
+script = ExtResource("1_x")
+kind = 19
+amount = 5
+group = &"hand_locked"
+on_beat_only = true
+
+[sub_resource type="Resource" id="Resource_e3"]
+script = ExtResource("1_x")
+kind = 19
+amount = 15
+group = &"move"
+on_beat_only = true
+
+[sub_resource type="Resource" id="Resource_e4"]
+script = ExtResource("1_x")
+kind = 19
+amount = 15
+group = &"class_dice"
+on_beat_only = true
+
+[sub_resource type="Resource" id="Resource_e5"]
+script = ExtResource("1_x")
+kind = 19
+amount = 15
+group = &"satchel"
+on_beat_only = true
+
+[sub_resource type="Resource" id="Resource_e6"]
+script = ExtResource("1_x")
+kind = 3
+amount = 3
+
+[sub_resource type="Resource" id="Resource_s7"]
+script = ExtResource("2_x")
+kind = 2
+open = true
+ward_per_ward = 0
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e6")])
+
+[resource]
+script = ExtResource("3_x")
+id = &"wake_up_chime"
+display_name = "Wake-Up Chime"
+description = "Fuse 2.5, clung to an ally or you within 4. When it rings, every locked hand slot of theirs is Hastened 1 s; on the beat (within 1 s after a Bell) 1.5 s, and their Move and both dice groups too. Open [W]: they gain 3 Ward per Ward."
+group = 0
+cooldown_seconds = 4.0
+target = 2
+range_hexes = 4
+fuse_seconds = 2.5
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1"), SubResource("Resource_e2"), SubResource("Resource_e3"), SubResource("Resource_e4"), SubResource("Resource_e5")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s7")])

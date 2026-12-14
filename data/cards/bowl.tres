@@ -4,29 +4,37 @@
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
 
-[sub_resource type="Resource" id="Resource_1"]
+[sub_resource type="Resource" id="Resource_e1"]
 script = ExtResource("1_x")
-kind = 0
-amount = 4
-
-[sub_resource type="Resource" id="Resource_2"]
-script = ExtResource("1_x")
-kind = 8
-amount = 1
+kind = 61
+amount = 6
+value = 4
+per_hex_damage = 1
+summon_id = &"cheese_wheel"
 status = &"curdled"
+on_self = true
 
-[sub_resource type="Resource" id="Resource_3"]
+[sub_resource type="Resource" id="Resource_s2"]
 script = ExtResource("2_x")
+kind = 0
 damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("2_x")
+kind = 1
+bonus_push = 1
+grants_step = true
 
 [resource]
 script = ExtResource("3_x")
 id = &"bowl"
 display_name = "Bowl"
-description = "Roll an adjacent wheel up to 6 hexes into a unit: 4 + hexes travelled damage, Curdled. [F]: +2 damage per Force."
+description = "Needs one of your wheels adjacent to you. Push it away from you: it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage; a struck monster is Curdled (Cheese). [F]: +2 damage per Force. [M]: it rolls 1 more hex per Motion, and a Step."
 group = 0
 cooldown_seconds = 4.5
-target = 1
-range_hexes = 6
-effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2")])
-sockets = Array[ExtResource("2_x")]([SubResource("Resource_3")])
+target = 0
+range_hexes = 0
+anchor_summon = &"cheese_wheel"
+anchor_range = 1
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s2"), SubResource("Resource_s3")])

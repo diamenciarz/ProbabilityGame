@@ -19,6 +19,8 @@ var group: StringName = &""
 var card_id: StringName = &""
 var slot: int = -1
 var target_id: int = -1
+## PLAY_CARD, sequenced cards (Plain Hunt): the monsters picked, in order.
+var target_ids: PackedInt32Array = PackedInt32Array()
 var target_hex: Vector2i = Vector2i.ZERO
 ## LINE cards: direction 0..5.
 var direction: int = 0

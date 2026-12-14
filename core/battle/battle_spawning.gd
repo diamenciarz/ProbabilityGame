@@ -361,6 +361,15 @@ func _count_monsters_spawned() -> int:
 ## Fills every empty, unlocked hand slot (fight start, or after a play
 ## when a slot found nothing to draw).
 
+## True when `u` already has as many `s` alive as its cap allows.
+func summon_capped(u: Unit, s: SummonData) -> bool:
+	var alive: int = 0
+	for v: Unit in battle.units:
+		if v.alive and v.owner_id == u.id and v.summon == s:
+			alive += 1
+	return alive >= s.cap
+
+
 func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 	var s: SummonData = card.summon
 	if s.cap_replaces_oldest:
@@ -369,19 +378,34 @@ func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 	v.summon = s
 	v.owner_id = u.id
 	v.summon_card = card.id
-	v.max_hp = s.max_hp + ctx.summon_hp_bonus
+	v.max_hp = (card.summon_hp if card.summon_hp > 0 else s.max_hp) + ctx.summon_hp_bonus
 	v.hp = v.max_hp
 	v.move = s.move
-	v.bells_left = s.duration_bells
+	v.bells_left = card.summon_bells if card.summon_bells > 0 else s.duration_bells
 	if card.group != CardData.Group.RITES and card.duration_bells > 0:
 		# A Calls card that says how long its object lasts (Butter Churn): [S] adds Bells.
 		v.bells_left = card.duration_bells + ctx.bells_bonus
 	v.bump_stacks = s.bump_status_stacks + ctx.bump_stacks
 	if s.bell_thump_from_force:
 		v.bell_damage = ctx.damage_bonus
-	battle.board.place(v, ctx.hex)
+	v.nibble_stacks = ctx.nibble_stacks
+	v.death_burst = ctx.death_burst
+	v.death_status = ctx.death_status
+	var at: Vector2i = ctx.hex
+	var squatter: Unit = battle.board.unit_at(at)
+	if squatter != null or not battle.board.can_stand(v, at):
+		# The posted hex was taken while the Fuse burned (Lamb in a Crate).
+		at = battle.board.nearest_free(v, ctx.hex, true)
+	battle.board.place(v, at)
 	var e: BattleEvent = battle._emit(battle.T.SUMMONED, u.id, v.id, v.max_hp, s.id)
-	e.hex = ctx.hex
+	e.hex = at
+	if card.land_damage > 0:
+		if squatter != null and squatter.on_board():
+			battle._deal_damage(v, squatter, card.land_damage, u.id, false, s.id)
+		for i: int in 6:
+			var lm: Unit = battle.board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
+			if lm != null and lm != squatter and lm.team != u.team and lm.on_board():
+				battle._deal_damage(v, lm, card.land_damage, u.id, false, s.id)
 	if s.span >= 2 and ctx.hexes.size() >= 2:
 		var w: Unit = battle._spawning._new_unit(Unit.Kind.SUMMON, u.team, s.id)
 		w.summon = s

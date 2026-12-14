@@ -4,12 +4,16 @@
 [ext_resource type="Script" path="res://core/data/class_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/carillon.tres" id="3_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="4_x"]
-[ext_resource type="Resource" path="res://data/cards/toll.tres" id="5_x"]
-[ext_resource type="Resource" path="res://data/cards/change_ringing.tres" id="6_x"]
-[ext_resource type="Resource" path="res://data/cards/early_bell.tres" id="7_x"]
-[ext_resource type="Resource" path="res://data/cards/jab.tres" id="8_x"]
-[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="9_x"]
-[ext_resource type="Resource" path="res://data/cards/brace.tres" id="10_x"]
+[ext_resource type="Resource" path="res://data/cards/toll.tres" id="20_c"]
+[ext_resource type="Resource" path="res://data/cards/change_ringing.tres" id="21_c"]
+[ext_resource type="Resource" path="res://data/cards/early_bell.tres" id="22_c"]
+[ext_resource type="Resource" path="res://data/cards/wake_up_chime.tres" id="23_c"]
+[ext_resource type="Resource" path="res://data/cards/cracked_bell.tres" id="24_c"]
+[ext_resource type="Resource" path="res://data/cards/clapper_swing.tres" id="25_c"]
+[ext_resource type="Resource" path="res://data/cards/plain_hunt.tres" id="26_c"]
+[ext_resource type="Resource" path="res://data/cards/passing_bell.tres" id="27_c"]
+[ext_resource type="Resource" path="res://data/cards/count_the_changes.tres" id="28_c"]
+[ext_resource type="Resource" path="res://data/cards/alarm_peal.tres" id="29_c"]
 [ext_resource type="Resource" path="res://data/moves/carry_on_the_peal.tres" id="90_move"]
 
 [resource]
@@ -22,5 +26,5 @@ satchel_dice = ExtResource("4_x")
 resonance_seconds = 1.0
 hand_size = 6
 keepsakes = Array[ExtResource("1_x")]([])
-deck = Array[ExtResource("1_x")]([ExtResource("5_x"), ExtResource("5_x"), ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("10_x")])
+deck = Array[ExtResource("1_x")]([ExtResource("20_c"), ExtResource("20_c"), ExtResource("21_c"), ExtResource("21_c"), ExtResource("22_c"), ExtResource("22_c"), ExtResource("23_c"), ExtResource("23_c"), ExtResource("24_c"), ExtResource("24_c"), ExtResource("25_c"), ExtResource("25_c"), ExtResource("26_c"), ExtResource("26_c"), ExtResource("27_c"), ExtResource("27_c"), ExtResource("28_c"), ExtResource("28_c"), ExtResource("29_c"), ExtResource("29_c")])
 move = ExtResource("90_move")

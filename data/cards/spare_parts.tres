@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 64
+amount = 2
+value = 1
+radius = 3
+summon_id = &"tin_lamb"
+on_self = true
+
+[sub_resource type="Resource" id="Resource_e2"]
+script = ExtResource("1_x")
+kind = 64
+amount = 3
+radius = 3
+summon_id = &"tin_lamb"
+on_self = true
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("2_x")
+kind = 2
+ward_per_ward = 0
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e2")])
+
+[sub_resource type="Resource" id="Resource_s4"]
+script = ExtResource("2_x")
+kind = 3
+
+[resource]
+script = ExtResource("3_x")
+id = &"spare_parts"
+display_name = "Spare Parts"
+description = "Needs one of your lambs within 3. Each of your lambs within 3 heals 2 HP and gains 1 Bell. [W]: each heals 3 more HP per Ward. [S]: the slot locks 2 s less per Spring."
+group = 0
+cooldown_seconds = 4.0
+target = 0
+range_hexes = 0
+anchor_summon = &"tin_lamb"
+anchor_range = 3
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s3"), SubResource("Resource_s4")])

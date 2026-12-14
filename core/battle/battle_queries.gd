@@ -227,6 +227,8 @@ func card_targeting(u: Unit, slot: int) -> CardTargeting:
 		t.reason = "cooldown"
 	elif card.gauge_min > 0 and u.hero.gauge < card.gauge_min:
 		t.reason = "gauge"
+	elif not battle._cards.anchor_ok(u, card):
+		t.reason = "needs %s" % card.anchor_summon
 	t.fills = battle._cards._fill_sockets(u, card, PackedInt32Array())
 	var bonus: int = 0
 	for i: int in card.sockets.size():

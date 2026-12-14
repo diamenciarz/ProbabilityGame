@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 0
+amount = 3
+
+[sub_resource type="Resource" id="Resource_e2"]
+script = ExtResource("1_x")
+kind = 7
+element = &"milk"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_e3"]
+script = ExtResource("1_x")
+kind = 3
+amount = 4
+on_self = true
+
+[sub_resource type="Resource" id="Resource_s4"]
+script = ExtResource("2_x")
+kind = 2
+open = true
+ward_per_ward = 0
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e3")])
+
+[resource]
+script = ExtResource("3_x")
+id = &"cracked_bell"
+display_name = "Cracked Bell"
+description = "Fuse 3, carried. When it peals, every unit within 2 of you takes 3 damage, you and allies included; monsters hit are Lulled (Milk). Open [W]: you gain 4 Ward per Ward as it rings."
+group = 2
+cooldown_seconds = 8.0
+target = 4
+range_hexes = 0
+area = 2
+fuse_seconds = 3.0
+fuse_anchor = 1
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1"), SubResource("Resource_e2")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s4")])

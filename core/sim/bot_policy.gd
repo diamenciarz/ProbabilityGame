@@ -233,7 +233,8 @@ func _unguarded_near(b: Battle, u: Unit) -> bool:
 	return false
 
 
-## Hexes about to be hit by monster intents the bot has had time to read, with damage.
+## Hexes about to be hit by monster intents the bot has had time to read,
+## and by heroes' Fuses that hurt heroes, with damage.
 func _danger(b: Battle) -> Dictionary[Vector2i, int]:
 	var out: Dictionary[Vector2i, int] = {}
 	for it: Intent in b.intents:
@@ -243,6 +244,13 @@ func _danger(b: Battle) -> Dictionary[Vector2i, int]:
 			continue
 		for h: Vector2i in b.intent_hexes(it):
 			out[h] = out.get(h, 0) + it.damage
+	# A hero's Set Fuse that harms heroes (Spore Bloom's patch) lands on
+	# whoever stands in it: its marked hexes are read like a telegraph.
+	for f: Fuse in b._fuses.live:
+		if f.effects_done or f.card == null or not b._fuses._harms_heroes(f.card):
+			continue
+		for h: Vector2i in b._fuses.area_hexes(f):
+			out[h] = out.get(h, 0) + maxi(f.card.base_damage(), 2)
 	return out
 
 
@@ -275,8 +283,11 @@ func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: b
 	var want: int = prefer if prefer >= 0 else _want_distance(u.hero)
 	var best: Vector2i = u.hex
 	var best_score: int = 1000000 if escape else absi(_nearest_distance(u.hex, foes) - want)
+	var md: MoveData = u.hero.class_data.move
 	for h: Vector2i in opt.destinations:
 		if danger.has(h):
+			continue
+		if md != null and md.verb == MoveData.Verb.DASH and md.path_damage > 0 and _path_hits_ally(b, u, opt.paths.get(h, [])):
 			continue
 		var score: int = absi(_nearest_distance(h, foes) - want)
 		if score < best_score:
@@ -285,11 +296,21 @@ func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: b
 	return best
 
 
+## True when a Move path passes over another hero (a dash that scalds
+## everyone it passes, like Steam Dash).
+func _path_hits_ally(b: Battle, u: Unit, path: Array) -> bool:
+	for hx: Variant in path:
+		var v: Unit = b.board.unit_at(hx)
+		if v != null and v != u and v.team == u.team:
+			return true
+	return false
+
+
 ## How close the hero wants to stand to monsters: 1 when a keepsake is a
 ## melee attack (the Stoker's Shovel), otherwise 2.
 func _want_distance(h: HeroState) -> int:
 	for c: CardData in h.class_data.keepsakes:
-		if c.target == CardData.Target.UNIT and c.range_hexes <= 1 and c.group == CardData.Group.ARTS:
+		if c.target == CardData.Target.UNIT and c.group == CardData.Group.ARTS and c.range_hexes <= 1:
 			return 1
 	return 2
 
@@ -831,6 +852,8 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 	if card.effects.size() > 0 and card.effects[0].kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 		dmg = u.hero.gauge
 	var foes: Array[Unit] = b.monsters()
+	if card.target == CardData.Target.HEX and card.fuse_seconds > 0.0:
+		return _patch_plan(b, u, card)
 	match card.target:
 		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
 			if _nearest_distance(u.hex, foes) <= 3:
@@ -854,7 +877,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 			for v: Unit in b.units:
 				if v == u or not v.on_board() or HexCoord.distance_v(u.hex, v.hex) > rad:
 					continue
-				if v.team == u.team and not _monsters_only(card):
+				if v.team == u.team and not _monsters_only(card) and not _can_spare(u, card):
 					return []
 				if v.team != u.team:
 					if not _guard_ok(u, card, v, b):
@@ -1075,8 +1098,49 @@ func _adjust_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	return []
 
 
+## True when a Ward face in the Tray would fill a socket that spares allies
+## (Blow the Valve's [W]), so allies beside the hero are safe to include.
+func _can_spare(u: Unit, card: CardData) -> bool:
+	for sk: SocketData in card.sockets:
+		if sk.spare_allies and sk.kind == SocketData.Kind.WARD and _face_of(u.hero, Face.WARD) != null:
+			return true
+	return false
+
+
 func _monsters_only(card: CardData) -> bool:
 	for e: EffectData in card.effects:
 		if not e.monsters_only and not e.on_self and not e.allies_only:
 			return false
 	return true
+
+
+## Plan for a Set Fuse aimed at a hex (Spore Bloom's patch): the hex in
+## range whose patch holds the most monsters and no hero. Heroes then treat
+## the patch as danger until it bursts (_danger).
+func _patch_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	var best_hex: Vector2i = u.hex
+	var best_n: int = 0
+	var best_hits: Array[Unit] = []
+	var rad: int = card.fuse_area_radius
+	for hx: Vector2i in b.board.hexes():
+		if HexCoord.distance_v(u.hex, hx) > card.range_hexes or b.board.cell(hx) == Board.Cell.NONE:
+			continue
+		var hits: Array[Unit] = []
+		var ally: bool = false
+		for v: Unit in b.units:
+			if not v.on_board() or HexCoord.distance_v(v.hex, hx) > rad:
+				continue
+			if v.team == u.team:
+				ally = true
+				break
+			if not _guard_ok(u, card, v, b):
+				continue
+			hits.append(v)
+		if ally or hits.size() <= best_n:
+			continue
+		best_n = hits.size()
+		best_hex = hx
+		best_hits = hits
+	if best_n == 0:
+		return []
+	return [maxi(card.base_damage(), 2) * 10 * best_n, BattleCommand.play(b.tick, u.id, card.id, -1, best_hex), best_hits]

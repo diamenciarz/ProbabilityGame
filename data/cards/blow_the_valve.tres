@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_rawg0"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="2_0kxt0"]
-[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_sock"]
 
 [sub_resource type="Resource" id="Resource_bncf5"]
 script = ExtResource("1_rawg0")
@@ -18,10 +18,6 @@ script = ExtResource("1_rawg0")
 kind = 11
 on_self = true
 
-[sub_resource type="Resource" id="Resource_drawback"]
-script = ExtResource("db_x")
-kind = 1
-
 [sub_resource type="Resource" id="Resource_n1"]
 script = ExtResource("1_rawg0")
 kind = 7
@@ -29,14 +25,20 @@ amount = 2
 element = &"steam"
 monsters_only = true
 
+[sub_resource type="Resource" id="Resource_ward"]
+script = ExtResource("3_sock")
+kind = 2
+ward_per_ward = 3
+spare_allies = true
+
 [resource]
 script = ExtResource("2_0kxt0")
 id = &"blow_the_valve"
 display_name = "Blow the Valve"
-description = "Needs Boiler 4+. Damage equal to the Boiler to every adjacent unit, push 1, Boiler to 0, and Pressure +2 (Steam) to all hit. Recoil 1."
+description = "Needs Boiler 4+. Damage equal to the Boiler to every adjacent unit, push 1, Boiler to 0, and Pressure +2 (Steam) to all hit. [W]: adjacent allies are neither damaged nor pushed, and you gain 3 Ward per Ward."
 group = 2
 cooldown_seconds = 4.0
 target = 5
 gauge_min = 4
 effects = Array[ExtResource("1_rawg0")]([SubResource("Resource_bncf5"), SubResource("Resource_7t0n2"), SubResource("Resource_hixgi"), SubResource("Resource_n1")])
-drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])
+sockets = Array[ExtResource("3_sock")]([SubResource("Resource_ward")])

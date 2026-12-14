@@ -78,3 +78,15 @@ enum Kind {
 @export var max_bright: int = 0
 ## PUSH: keep the board direction from the play, including after the caster moves.
 @export var direction_from_play: bool = false
+## APPLY_STATUS and ADJACENT_MONSTERS_STATUS: 1 extra stack per this many
+## points in the caster's gauge when the effect resolves. 0 adds nothing.
+@export var stacks_per_gauge: int = 0
+
+
+## Stacks this effect gives when `caster` plays it: `amount` (at least 1)
+## plus 1 per `stacks_per_gauge` points of the caster's gauge.
+func stacks_for(caster: Unit) -> int:
+	var n: int = maxi(amount, 1)
+	if stacks_per_gauge > 0 and caster != null and caster.hero != null:
+		n += floori(float(caster.hero.gauge) / float(stacks_per_gauge))
+	return n

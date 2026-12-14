@@ -3,7 +3,12 @@
 [ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
-[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="4_x"]
+
+[sub_resource type="Resource" id="Resource_n1"]
+script = ExtResource("1_x")
+kind = 7
+element = &"ferment"
+monsters_only = true
 
 [sub_resource type="Resource" id="Resource_seed"]
 script = ExtResource("1_x")
@@ -11,24 +16,18 @@ kind = 8
 amount = 2
 status = &"proving"
 monsters_only = true
+stacks_per_gauge = 2
 
-[sub_resource type="Resource" id="Resource_bloom"]
+[sub_resource type="Resource" id="Resource_burst"]
 script = ExtResource("1_x")
-kind = 8
-amount = 1
-status = &"blooming"
-monsters_only = true
-
-[sub_resource type="Resource" id="Resource_4"]
-script = ExtResource("4_x")
-kind = 2
+kind = 15
 amount = 2
+status = &"proving"
 
-[sub_resource type="Resource" id="Resource_n1"]
+[sub_resource type="Resource" id="Resource_spend"]
 script = ExtResource("1_x")
-kind = 7
-element = &"ferment"
-monsters_only = true
+kind = 11
+on_self = true
 
 [sub_resource type="Resource" id="Resource_n3"]
 script = ExtResource("1_x")
@@ -47,12 +46,12 @@ effects = Array[ExtResource("1_x")]([SubResource("Resource_n3")])
 script = ExtResource("3_x")
 id = &"spore_bloom"
 display_name = "Spore Bloom"
-description = "Every monster within 2 gains Proving 2 (Ferment) and starts Blooming. At the next Bell, after Proving grows, each Blooming monster bursts: it and every unit beside it take damage equal to its Proving, which is removed. [F] 2+: +1 Proving. Corruption +2."
+description = "Fuse 3, Set: mark a hex within 3 and the hexes around it. When it bursts, spend your Corruption: each monster there gains Proving 3 (Ferment), +1 per 2 Corruption spent, then every unit there takes damage equal to its Proving (at least 2), you and allies included, and the Proving is removed. [F] 2+: +1 Proving."
 group = 2
 cooldown_seconds = 10.0
-target = 4
-range_hexes = 0
-area = 2
-effects = Array[ExtResource("1_x")]([SubResource("Resource_seed"), SubResource("Resource_bloom"), SubResource("Resource_n1")])
-drawbacks = Array[ExtResource("4_x")]([SubResource("Resource_4")])
+target = 7
+range_hexes = 3
+fuse_seconds = 3.0
+fuse_area_radius = 1
+effects = Array[ExtResource("1_x")]([SubResource("Resource_n1"), SubResource("Resource_seed"), SubResource("Resource_burst"), SubResource("Resource_spend")])
 sockets = Array[ExtResource("2_x")]([SubResource("Resource_s2")])

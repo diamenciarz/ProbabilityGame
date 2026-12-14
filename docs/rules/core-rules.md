@@ -46,7 +46,7 @@ On every Bell, in this order:
 2. **Summon intents** that are due resolve, oldest first, then by order number.
 3. **Monster intents** that are due resolve, oldest first, then by order number.
 4. Ward is removed from every unit.
-5. Statuses tick: durations count down, Proving and Knell grow, Pressure and Corroded decay (see elements). Blooming monsters burst (Spore Bloom).
+5. Statuses tick: durations count down, Proving and Knell grow, Pressure and Corroded decay (see elements).
 6. **Surfacing:** a monster emerges from each bubbling Wellspring. If the hex is occupied, the occupant takes 2 damage and the monster emerges on the nearest free canal or street hex.
 7. **Monsters move**, then **declare** their next intents. Summons declare too.
 8. Wellsprings chosen for the next Bell start bubbling.
@@ -154,7 +154,7 @@ There is no generic step. Every class moves in its own way, and **every move cos
 | Affineur | Ride the Wheel | Ride a cheese wheel until it strikes something; if none can roll, walk 1 hex | The wheel loses 3 HP; if none can roll, Recoil 1 |
 | Scrap Shepherd | Shepherd's Crook | Swap places with one of her lambs, or vault 1 hex | That lamb loses 1 Bell; the vault costs any 1 face |
 | Underwriter | Hedged Leap | Leap to a hex within 3; a coin toss may land her beside it | Any 1 face |
-| Half-Drowned | Drag Under | Sink and surface by the canal or a Proving unit | Corruption +1 |
+| Half-Drowned | Drag Under | Sink and surface by the canal or beside a monster | Corruption +1 |
 
 Full values are in section 16.9 and each class's entry in the [class overview](../classes/overview.md).
 
@@ -691,7 +691,7 @@ Each class's damage rate is estimated as 0.93 × (the keepsakes' damage per seco
 | Lockkeeper | 5 | 2.33 | 1.75 | 61 s |
 | Notary of the Deep | 4 | 2.04 | 1.53 | 69 s |
 | Bellringer | 6 | 1.98 | 1.48 | 71 s |
-| Stoker | 4 | 2.34 | 1.75 | 60 s |
+| Stoker | 5 | 3.00 | 2.25 | 47 s |
 | Affineur | 5 | 2.10 | 1.58 | 67 s |
 | Scrap Shepherd | 5 | 2.32 | 1.74 | 61 s |
 | Underwriter | 6 | 1.97 | 1.48 | 72 s |
@@ -856,7 +856,7 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | HP between fights | HP carries from fight to fight within a night. After each won fight every hero heals 30% of max HP, rounded up and capped at max; a Ghost (0 HP) returns at that same 30% (`fight_heal_percent`) |
 | New night | every hero starts at full HP; a failed Night restarts from its first fight at full HP. In endless, every hero heals to full at each Rest (after every 5th wave) |
 | Bot `asap` | Every tick: play every ready card at once in slot order, each at the nearest legal target (attacks: the monster in range with the lowest HP; support: self, then the nearest ally), with sockets filled by the bot priority (section 16.2); use Ward faces for Cover at once; make the Move only to leave a telegraph. It ignores guards, drawback previews and ally outlines. Movement and dodging otherwise follow the batch bot, so the bots differ only in what they play and when. |
-| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or batch that breaks it, or to chip it when no unguarded monster is within 3. 1. Heavy attacks first: answer one aimed at the hero with a card, else a Move or Motion face if one is ready, else shield with Ward faces; while a heavy attack targets the hero, keep Ward and Motion faces out of optional sockets. If no monster has lost HP for 4 Bells, close in through telegraphs, past the range it usually holds. When no legal Move gets closer, it still takes one, so a ride that rolls the wrong way does not leave the hero standing until the fight times out. 2. Play any card that would be an Answer to a live intent on the hero. 3. Play into openings: an Exposed or Winded target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together on one shared target. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption, no ally beside a Backfire); after four seconds of waiting, play it anyway if the hero is above half HP. A held drawback card still joins a batch fired under step 4. A Ward or Rind card that shields a hero standing inside a telegraph the bot has seen is played at once, its drawback included. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. |
+| Bot `batch` (the play rule) | 0. Never hit a monster in Riposte with a card; hit a Barnacle shell only with a hit or batch that breaks it, or to chip it when no unguarded monster is within 3. 1. Heavy attacks first: answer one aimed at the hero with a card, else a Move or Motion face if one is ready, else shield with Ward faces; while a heavy attack targets the hero, keep Ward and Motion faces out of optional sockets. If no monster has lost HP for 4 Bells, close in through telegraphs, past the range it usually holds. When no legal Move gets closer, it still takes one, so a ride that rolls the wrong way does not leave the hero standing until the fight times out. 2. Play any card that would be an Answer to a live intent on the hero. 3. Play into openings: an Exposed or Winded target. 4. Otherwise hold until 3 Arts or Calls are ready or a telegraph on the hero is 1.5 s from landing, then fire them together on one shared target. 5. Play a drawback card only when it costs nothing, as the aiming preview reports it (section 5.8: Enraged target dies to this card or to the ready Arts and Calls together, Recoil covered by Ward, gauge with room for Corruption, no ally beside a Backfire); after four seconds of waiting, play it anyway if the hero is above half HP. A held drawback card still joins a batch fired under step 4. A Ward or Rind card that shields a hero standing inside a telegraph the bot has seen is played at once, its drawback included. 6. Rites as soon as drawn unless the same Rite is running. 7. Roll dice groups when ready unless the roll would push out faces a ready card needs. 8. Friendly fire: read a hero's marked Fuse patch that would hurt heroes like a telegraph and stay out of it; aim a Set Fuse patch (Spore Bloom) where no hero stands; never make a Move that damages units in its path (Steam Dash) through an ally; play an area card that would hit an ally only when a face fills a socket that spares allies (Blow the Valve's [W]). |
 
 **Class decks:** Kitchen Witch: the nine drawn cards on [her page](../classes/kitchen-witch.md), two each (keepsake Simmer). Stoker: the eight drawn cards on [his page](../classes/stoker.md), two each (keepsakes Shovel and Blow the Valve). Other classes follow the rule above from their overview entries.
 
@@ -894,9 +894,9 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells. The Kitchen Wit
 | Underwriter | Adjust the Odds | Arts | 7.0 | Own or ally Tray, range 4 | Flip, Set or Gift 1 face, then collect: **Ink**, the monster nearest that Tray's owner, within 4 of them, takes 2 damage and is Blotted | [F]: +2 per Force; [M]: range 6; [S]: also a second face | none |
 | Underwriter | Policy | Rites | 14.0 | 1 ally, range 4, 3 Bells | Once per Bell when hit: ally gains a `force x2` face, you gain a `ward x1` face | [S]: +1 Bell | none |
 | Underwriter | Double or Nothing | Calls | 16.0 | 1 hero, range 4 | 50%: every Force face in their Tray gains 1 Force (max 3) and a monster within 4 takes 2 damage per Force gained; 50%: every Force face loses 1 Force (a `force x1` face is left as it is) | [S]: toss twice, keep better (75%) | tails: Recoil 2 |
-| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | **Ink.** Pull to adj hex, 2 damage, Blotted | [F]: +2 per Force; [M]: +1 range and a Step per Motion | Corruption +1 |
+| Half-Drowned | Grasp of the Deep | Arts | 5.0 | 1 unit in line, range 3 | **Ink.** Pull to adj hex, 2 damage, Blotted | [F]: +2 per Force; [M]: +1 range and a Step per Motion | none |
 | Half-Drowned | Let It In | Rites | 6.0 | Self, 2 Bells | +2 Corruption; **Ferment:** your hits give monsters Proving 1 | [W]: 2 Ward per Ward; [S]: +1 Bell | none |
-| Half-Drowned | Spore Bloom | Calls | 10.0 | Radius 2 | **Ferment.** Every monster gains Proving 2 and Blooms: at the next Bell, after Proving grows, it and every unit beside it take its Proving, which is removed | [F] 2+: +1 Proving | Corruption +2 |
+| Half-Drowned | Spore Bloom | Calls | 10.0 | Fuse 3, Set: a hex within 3 and the 6 hexes around it | **Ferment.** When it bursts, spend all Corruption: every monster in it gains Proving 3, +1 per 2 Corruption spent; then every unit in it takes damage equal to its Proving (at least 2), allies and you included, and the Proving is removed | [F] 2+: +1 Proving | none |
 
 **Class trait values:**
 
@@ -907,11 +907,11 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells. The Kitchen Wit
 | Lockkeeper | Canal push damage 0 to self; may stand in canal. Every second Lock Swim that ends in the canal costs 1 HP |
 | Notary | Sees planned intents within 3 hexes. Redirecting an aimed intent grants Ward 3 until the next Bell and heals 4 when it resolves |
 | Bellringer | Satchel cooldown −1.0 s at every Bell |
-| Stoker | Boiler 0–10: +1 per damage taken. At 10: 6 damage to all adj, 3 to self, reset |
+| Stoker | Boiler 0–10: +1 per damage taken, except Overheat damage (his own or another Stoker's). At 10: 6 damage to all adj, 3 to self, reset |
 | Affineur | Immune to push and pull |
 | Scrap Shepherd | Lamb cap 5; a killed lamb gives 1 Motion face. Running out of Bells does not. A downed or ghost shepherd gains none. |
 | Underwriter | Interest: a Blank of yours that rerolls lands its face with 1 more of its first symbol (`force x1` lands as `force x2`) |
-| Half-Drowned | Corruption 0–10, from cards and Drag Under; +1 Arts damage per 2 Corruption; at 4 or more, lose 1 HP at every Bell; at 10: aimed intent next Bell at the nearest enemy, 3 hexes, 6 damage to enemies only, then reset |
+| Half-Drowned | Corruption 0–10, from Let It In and Drag Under, spent by Spore Bloom; +1 Arts damage per 2 Corruption; at 4 or more, lose 1 HP at every Bell; at 10: aimed intent next Bell at the nearest enemy, 3 hexes, 6 damage to enemies only, then reset |
 
 ### 16.5 Statuses and combat values
 
@@ -1047,7 +1047,7 @@ Each class has one Move. A Move is data: one resource per class, so new Moves ne
 | Affineur | Ride the Wheel | Step onto an adjacent wheel and ride it in a line until it strikes something, up to 6 hexes | 4.0 | The wheel loses 3 HP; when no adjacent wheel can roll at least 1 hex: 1 hex and Recoil 1 | The struck unit takes (4 + hexes rolled) halved, rounded down, and is Curdled; the wheel stops beside it and you end on the hex behind the wheel | [M]: +2 hexes |
 | Scrap Shepherd | Shepherd's Crook | Swap places with one of your lambs within 5, or vault 1 hex | 3.0 | That lamb loses 1 Bell of duration; the vault costs any 1 face | The lamb takes your place in every telegraph | [M]: range 7 |
 | Underwriter | Hedged Leap | Choose a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it | 2.5 | Any 1 face | A Motion face as the cost skips the toss | [M]: range 4 |
-| Half-Drowned | Drag Under | Sink and surface on a free hex within 4 that is canal, beside the canal, or beside a Proving unit | 3.0 | Corruption +1 | Surfacing beside a Proving unit gives it +1 Proving | [M]: range 6 |
+| Half-Drowned | Drag Under | Sink and surface on a free hex within 4 that is canal, beside the canal, or beside a monster | 3.0 | Corruption +1 | Each Proving unit beside the landing hex gains +1 Proving | [M]: range 6 |
 
 | Butter parameter | Value |
 |---|---|

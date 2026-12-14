@@ -6,7 +6,7 @@ extends Resource
 enum Kind {
 	DAMAGE,            ## `amount` damage to each unit hit.
 	DAMAGE_FROM_GAUGE, ## Damage equal to the actor's gauge value.
-	HEAL,              ## Heal `amount`.
+	HEAL,              ## Heal `amount`, +`value` when the target has `status` (Payout).
 	WARD,              ## Gain `amount` Ward.
 	RIND,              ## Gain `amount` Rind (capped).
 	PUSH,              ## Push `amount` hexes away from the source.
@@ -44,6 +44,13 @@ enum Kind {
 	REROLL_BLANKS,     ## The target's Blanks waiting on `group` reroll now (Riddle the Grate).
 	CARRY_SUMMON,      ## The play's anchor object moves to the target hex; `amount` damage and `element` to each adjacent monster; it heals the play's summon HP bonus, up to `value` HP (Carry the Flame).
 	TOW,               ## Pull the target up to `amount` hexes towards the actor; a monster takes `per_hex_damage` per hex moved; an ally stops short of a canal hex (Tow Rope).
+	# Underwriter, Half-Drowned and Notary kinds keep fixed values from 300, so
+	# kinds other decks append above cannot shift the numbers saved in .tres files.
+	COLLECT = 300,         ## The monster nearest the target, within `radius` of it, takes `amount` damage (+ Force sockets) and `element`.
+	ADD_FORCE_FACE = 301,  ## Add `amount` faces of `value` Force to the target hero's Tray.
+	COLLATERAL = 302,      ## Hold the target hero's oldest `amount` faces until the next Bell; they return 1 symbol bigger.
+	WARD_TO_COVERED = 303, ## Every hero the target's aimed intents cover gains `amount` Ward.
+	GAUGE_SPEND_HEAL = 304, ## The target loses up to `amount` gauge and heals `value` per point lost.
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -95,6 +102,10 @@ enum Kind {
 ## APPLY_STATUS and ADJACENT_MONSTERS_STATUS: 1 extra stack per this many
 ## points in the caster's gauge when the effect resolves. 0 adds nothing.
 @export var stacks_per_gauge: int = 0
+## DAMAGE: extra damage while one of the caster's class dice waits on a Blank (Write Off).
+@export var bonus_if_blank_waiting: int = 0
+## DAMAGE: extra damage on heads of a coin toss made as the card hits (Call the Coin).
+@export var heads_bonus: int = 0
 
 
 ## Stacks this effect gives when `caster` plays it: `amount` (at least 1)

@@ -183,9 +183,9 @@ func test_flip_and_gift_from_data_card() -> void:
 	var b: Battle = BF.make([BF.hero_class([odds]), BF.hero_class()])
 	b.spawn_monster(BF.enemy(30), Vector2i(3, 3))
 	var u: Unit = b.heroes()[0]
-	var f: Face = BF.face(b, u, "motion_1")
+	var f: Face = BF.face(b, u, "ward_1")
 	BF.act(b, BattleCommand.play(0, u.id, &"adjust_the_odds", u.id))
-	assert_eq(f.label(), "ward_1", "Flip turns Motion into Ward")
+	assert_eq(f.label(), "spring_1", "Flip turns Ward into Spring")
 	var gift: EffectData = BF.effect(K.GIFT_FACE, 1)
 	var giver: CardData = BF.card(&"gift", CardData.Group.ARTS, 3.0, CardData.Target.ALLY_OR_SELF, 4, [gift])
 	var b2: Battle = BF.make([BF.hero_class([giver]), BF.hero_class()])

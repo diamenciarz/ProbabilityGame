@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="soc"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="card"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("eff")
+kind = 301
+amount = 1
+value = 2
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("eff")
+kind = 301
+amount = 1
+value = 2
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("eff")
+kind = 300
+amount = 3
+radius = 4
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("soc")
+kind = 3
+open = true
+spring_seconds = 0.0
+effects = Array[ExtResource("eff")]([SubResource("Resource_3"), SubResource("Resource_4")])
+
+[resource]
+script = ExtResource("card")
+id = &"futures_contract"
+display_name = "Futures Contract"
+description = "Fuse 5, Clung to an ally within 4: when it matures they gain a Force 2 face. Open [S]: a second Force 2 face, and the monster nearest them, within 4, takes 3 damage."
+group = 0
+cooldown_seconds = 4.0
+target = 2
+range_hexes = 4
+fuse_seconds = 5.0
+fuse_anchor = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_1")])
+sockets = Array[ExtResource("soc")]([SubResource("Resource_2")])

@@ -6,12 +6,16 @@
 [ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="4_x"]
 [ext_resource type="Script" path="res://core/data/gauge_data.gd" id="5_x"]
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="6_x"]
-[ext_resource type="Resource" path="res://data/cards/grasp_of_the_deep.tres" id="7_x"]
-[ext_resource type="Resource" path="res://data/cards/let_it_in.tres" id="8_x"]
-[ext_resource type="Resource" path="res://data/cards/spore_bloom.tres" id="9_x"]
-[ext_resource type="Resource" path="res://data/cards/jab.tres" id="10_x"]
-[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="11_x"]
-[ext_resource type="Resource" path="res://data/cards/brace.tres" id="12_x"]
+[ext_resource type="Resource" path="res://data/cards/grasp_of_the_deep.tres" id="c_grasp_of_the_deep"]
+[ext_resource type="Resource" path="res://data/cards/let_it_in.tres" id="c_let_it_in"]
+[ext_resource type="Resource" path="res://data/cards/spore_bloom.tres" id="c_spore_bloom"]
+[ext_resource type="Resource" path="res://data/cards/borrowed_breath.tres" id="c_borrowed_breath"]
+[ext_resource type="Resource" path="res://data/cards/hold_your_breath.tres" id="c_hold_your_breath"]
+[ext_resource type="Resource" path="res://data/cards/brackish_bite.tres" id="c_brackish_bite"]
+[ext_resource type="Resource" path="res://data/cards/ink_cloud.tres" id="c_ink_cloud"]
+[ext_resource type="Resource" path="res://data/cards/cough_up_brine.tres" id="c_cough_up_brine"]
+[ext_resource type="Resource" path="res://data/cards/remember_her.tres" id="c_remember_her"]
+[ext_resource type="Resource" path="res://data/cards/hands_from_below.tres" id="c_hands_from_below"]
 [ext_resource type="Resource" path="res://data/moves/drag_under.tres" id="90_move"]
 
 [sub_resource type="Resource" id="Resource_1"]
@@ -41,5 +45,5 @@ satchel_dice = ExtResource("4_x")
 gauge = SubResource("Resource_2")
 hand_size = 4
 keepsakes = Array[ExtResource("1_x")]([])
-deck = Array[ExtResource("1_x")]([ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("10_x"), ExtResource("11_x"), ExtResource("12_x")])
+deck = Array[ExtResource("1_x")]([ExtResource("c_grasp_of_the_deep"), ExtResource("c_grasp_of_the_deep"), ExtResource("c_let_it_in"), ExtResource("c_let_it_in"), ExtResource("c_spore_bloom"), ExtResource("c_spore_bloom"), ExtResource("c_borrowed_breath"), ExtResource("c_borrowed_breath"), ExtResource("c_hold_your_breath"), ExtResource("c_hold_your_breath"), ExtResource("c_brackish_bite"), ExtResource("c_brackish_bite"), ExtResource("c_ink_cloud"), ExtResource("c_ink_cloud"), ExtResource("c_cough_up_brine"), ExtResource("c_cough_up_brine"), ExtResource("c_remember_her"), ExtResource("c_remember_her"), ExtResource("c_hands_from_below"), ExtResource("c_hands_from_below")])
 move = ExtResource("90_move")

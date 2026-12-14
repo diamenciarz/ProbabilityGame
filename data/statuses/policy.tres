@@ -7,3 +7,5 @@ script = ExtResource("1_x")
 id = &"policy"
 display_name = "Policy"
 harmful = false
+insured_force_face = 2
+insurer_ward_faces = 1

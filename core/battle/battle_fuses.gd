@@ -224,6 +224,10 @@ func _capture(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[U
 		CardData.Target.RADIUS, CardData.Target.ADJACENT:
 			var reach: int = 1 if card.target == CardData.Target.ADJACENT else card.area + ctx.area_bonus
 			var disc: Array[Vector2i] = _disc(u.hex, reach)
+			# "Adjacent to you" leaves out the caster's own hex (Hold Your Breath);
+			# a radius keeps it (Hot Coal in the Pocket).
+			if card.target == CardData.Target.ADJACENT:
+				disc.erase(u.hex)
 			if f.anchor == CardData.FuseAnchor.CLUNG:
 				f.anchor = CardData.FuseAnchor.CARRIED
 			_place_area(f, disc, u.hex)

@@ -846,7 +846,12 @@ func effect_text(fx: EffectData) -> String:
 		EffectData.Kind.LOAD_DIE: t = "Load the next %s roll" % fx.group
 		EffectData.Kind.REROLL_BLANKS: t = "Reroll every Blank waiting on %s now" % fx.group
 		EffectData.Kind.STEP_TO_TARGET: t = "Step up to %d hexes next to the target" % fx.amount
-		_: t = String(EffectData.Kind.keys()[fx.kind]).capitalize()
+		EffectData.Kind.COLLECT: t = "The nearest monster within %d of the target takes %d damage" % [fx.radius, fx.amount]
+		EffectData.Kind.ADD_FORCE_FACE: t = "Add %d `force x%d` face%s" % [fx.amount, fx.value, "" if fx.amount == 1 else "s"]
+		EffectData.Kind.COLLATERAL: t = "Hold %d face%s until the next Bell; %s back 1 symbol bigger" % [fx.amount, "" if fx.amount == 1 else "s", "it comes" if fx.amount == 1 else "they come"]
+		EffectData.Kind.WARD_TO_COVERED: t = "Every hero its aimed intent covers gains %d Ward" % fx.amount
+		EffectData.Kind.GAUGE_SPEND_HEAL: t = "Lose up to %d gauge, heal %d per point" % [fx.amount, fx.value]
+		_: t = String(EffectData.Kind.find_key(fx.kind)).capitalize()
 	if fx.on_self:
 		t += " (on yourself)"
 	if fx.monsters_only:

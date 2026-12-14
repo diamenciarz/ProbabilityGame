@@ -81,7 +81,7 @@ func _card_damage(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit
 			continue
 		if e.kind == EffectData.Kind.DAMAGE:
 			var base: int = ctx.sink_pay if ctx != null and ctx.sink_pay >= 0 else e.amount
-			dmg += base + _bright_bonus(u, e)
+			dmg += base + _bright_bonus(u, e) + _condition_bonus(u, e, ctx)
 			has_damage = true
 		elif e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 			dmg += u.hero.gauge
@@ -105,6 +105,7 @@ func _apply_card_to(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Un
 			if (e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL) and not e.on_self and not e.allies_only and target.on_board():
 				battle._effects._apply_effect(e, u, target, ctx)
 		return
+	_toss_for(u, card, ctx, target)
 	var dmg: int = battle._effects._card_damage(u, card, ctx, target)
 	if dmg >= 0:
 		var bonus_raw: int = u.status_sum(&"damage_dealt_bonus")
@@ -447,6 +448,34 @@ func _bright_bonus(u: Unit, e: EffectData) -> int:
 	if e.max_bright > 0:
 		n = mini(n, e.max_bright)
 	return n * e.per_bright_damage
+
+
+## Extra damage a DAMAGE effect gains from a condition: a class die waiting
+## on a Blank (Write Off) or heads on the play's coin toss (Call the Coin).
+func _condition_bonus(u: Unit, e: EffectData, ctx: Battle.PlayContext) -> int:
+	var n: int = 0
+	if e.bonus_if_blank_waiting > 0 and blank_waiting(u):
+		n += e.bonus_if_blank_waiting
+	if e.heads_bonus > 0 and ctx != null and ctx.coin == 1:
+		n += e.heads_bonus
+	return n
+
+
+## True while one of `u`'s class dice waits on a Blank (dice rules 4.1).
+func blank_waiting(u: Unit) -> bool:
+	if u == null or u.hero == null or not u.hero.groups.has(ClassData.CLASS_DICE_GROUP):
+		return false
+	return not u.hero.group(ClassData.CLASS_DICE_GROUP).waiting.is_empty()
+
+
+## A card whose damage depends on a coin toss tosses once, as it first hits.
+func _toss_for(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Unit) -> void:
+	if ctx == null or ctx.coin >= 0:
+		return
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.DAMAGE and e.heads_bonus > 0:
+			ctx.coin = 1 if CoinToss.toss(battle, u, target, ctx.tosses) else 0
+			return
 
 
 ## Whether apply would run `e` (the chosen option).

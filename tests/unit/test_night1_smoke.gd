@@ -21,8 +21,21 @@ func test_kitchen_witch_clears_night1_through_the_menus() -> void:
 	assert_true((r["screens"] as Array).has("night_summary"), "the summary")
 	var cards: Dictionary = r["cards"]
 	assert_false(cards.is_empty(), "the deck was read")
+	# A card counts as live when any seed saw it do something, the same rule
+	# as the full matrix (Night1SmokeReport): a situational card such as
+	# Boil-Over may get no chance in one seed's draws.
+	var seen: Dictionary = {}
 	for id: String in cards:
-		assert_true(bool(cards[id]["effect"]), "%s did something" % id)
+		seen[id] = bool(cards[id]["effect"])
+	for extra_seed: int in [2, 3]:
+		if seen.values().all(func(v: bool) -> bool: return v):
+			break
+		var more: Dictionary = harness.run_night(&"kitchen_witch", extra_seed)
+		assert_eq(more["softlocks"], [], "no soft-lock, seed %d" % extra_seed)
+		for id: String in more["cards"]:
+			seen[id] = bool(seen.get(id, false)) or bool(more["cards"][id]["effect"])
+	for id: String in seen:
+		assert_true(bool(seen[id]), "%s did something" % id)
 
 
 func test_a_lost_fight_can_be_retried_and_the_night_cleared() -> void:

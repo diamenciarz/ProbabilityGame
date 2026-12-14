@@ -245,7 +245,7 @@ Each run records:
 
 A lost fight is retried twice, then the Night is given up. After the class runs it plays one Night that loses the first fight on purpose and retries it, one that loses it and gives up, and checks the class locks on a fresh save and on a save with Nights 1 to 4 cleared. `Night1SmokeReport` (`tools/smoke/night1_smoke_report.gd`) merges a class's seeds: a card is dead when no seed drew it, made it playable, played it or saw it do something. The roster it checks against is in [onboarding](campaign/onboarding.md). It prints a Markdown table and problem list, writes JSON and Markdown next to `--out`, and exits 0 when the list is empty and 1 when it is not.
 
-`tests/unit/test_night1_smoke.gd` runs the harness on the Kitchen Witch in GUT, so CI catches a crash or a stuck screen in the Night 1 flow; the full matrix is the command above.
+`tests/unit/test_night1_smoke.gd` runs the harness on the Kitchen Witch in GUT (seed 1, plus seeds 2 and 3 only until every card has done something), so CI catches a crash or a stuck screen in the Night 1 flow; the full matrix is the command above.
 
 ## Code conventions
 

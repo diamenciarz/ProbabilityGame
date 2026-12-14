@@ -391,6 +391,8 @@ CARD_SECTION = [
     "`AssetLookup.card_frame(class_id)` gives a class's frame (300 × 420) and `card_art(card_id)` a card's painting (512 × 360). "
     "Draw the art in the frame's `art` slot first, then the frame over it, then the labels in the other `CARD_SLOTS` (frame pixels, scaled with the frame). "
     "A class without a frame falls back to `card_category_frame(group)`, the 150 × 210 placeholder; a card without art leaves the window dark.",
+    "", "The art for the Lamplighter, Affineur, Lockkeeper, Bellringer, Scrap Shepherd, Underwriter, Notary of the Deep and Half-Drowned cards, "
+    "Flash Powder and Second Wind comes from `tools/art/gen_cards_classes.py`; `docs/art/mockups/card_art_classes.png` shows those cards in their class frames.",
 ]
 
 

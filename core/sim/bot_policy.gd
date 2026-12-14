@@ -1002,6 +1002,8 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 ## Cards whose play needs more than a target: a direction for the flock, a
 ## canal hex, lamps on the board, an option, or a safe moment.
 func _special(card: CardData) -> bool:
+	if BotDeckPlans.handles(card):
+		return true
 	if not card.options.is_empty() and _face_options(card):
 		return true
 	if card.summon != null and card.summon.bell_status_monsters != &"":
@@ -1041,7 +1043,7 @@ func _party_in_telegraph(b: Battle, u: Unit) -> bool:
 ## True when another copy of this card's summon would be rejected for the cap.
 ## A rejected play still counts as the bot's action, so the hero never moves.
 func _summon_capped(b: Battle, u: Unit, card: CardData) -> bool:
-	if card.summon == null:
+	if card.summon == null or card.summon.cap_replaces_oldest:
 		return false
 	var alive: int = 0
 	for v: Unit in b.units:
@@ -1060,6 +1062,8 @@ func _own_summons(b: Battle, u: Unit, lamps: bool) -> Array[Unit]:
 
 
 func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	if BotDeckPlans.handles(card):
+		return BotDeckPlans.plan(self, b, u, card)
 	var t: int = b.tick
 	var foes: Array[Unit] = b.monsters()
 	if foes.is_empty():
@@ -1365,7 +1369,7 @@ func _neediest_hero(b: Battle, u: Unit, card: CardData) -> Unit:
 ## its own object (Boil-Over), a straight line (Coal Hook) or an intent it
 ## can turn (Shift Whistle).
 func _free_aim(card: CardData) -> bool:
-	return card.fuse_clung_summon == &"" and not card.straight_line and not _turns_to_me(card)
+	return card.fuse_clung_summon == &"" and not card.straight_line and not _turns_to_me(card) and not BotDeckPlans.handles(card)
 
 
 ## Options that pick what happens to faces (Adjust the Odds), aimed by

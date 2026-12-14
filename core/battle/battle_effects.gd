@@ -39,6 +39,7 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 	ctx.summon_hp_bonus += s.bonus_summon_hp * steps
 	ctx.tosses += s.bonus_tosses * steps
 	ctx.bump_stacks += s.bonus_bump_stacks * steps
+	ctx.muzzle_bonus += s.bonus_muzzle * steps
 	ctx.rotation_up_to = maxi(ctx.rotation_up_to, s.rotation_up_to)
 	if s.rite_status_override != null:
 		ctx.rite_status = s.rite_status_override
@@ -162,6 +163,8 @@ func _start_rite(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Arra
 		for t: Unit in targets:
 			battle._apply_status(t, status, 1, u, card.duration_bells + ctx.bells_bonus)
 			rec.target_ids.append(t.id)
+			if t.statuses.has(status.id):
+				t.statuses[status.id].power = ctx.damage_bonus
 		if status.shares_damage and targets.size() == 2:
 			for k: int in 2:
 				var inst: StatusInstance = targets[k].statuses.get(status.id, null)

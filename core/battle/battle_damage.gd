@@ -125,6 +125,8 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 				continue
 			if red_inst.data.reduction_skips_self and _self_sourced(source, target, cause):
 				continue
+			if red_inst.data.reduction_needs_canal and not battle._effects._by_canal(target):
+				continue
 			reduction += red
 			reduction_rows.append(Battle.Share.new(red_inst.source_id, red_inst.source_card, red))
 		if not _self_sourced(source, target, cause):

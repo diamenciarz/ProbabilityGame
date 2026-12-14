@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_e"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_c"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_e")
+kind = 0
+amount = 1
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1_e")
+kind = 5
+amount = 2
+knockdown_min_hexes = 2
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("1_e")
+kind = 7
+element = &"brine"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("2_s")
+kind = 1
+bonus_push = 1
+grants_step = true
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("2_s")
+kind = 2
+ward_per_ward = 3
+spare_allies = true
+
+[resource]
+script = ExtResource("3_c")
+id = &"drift_log"
+display_name = "Drift Log"
+description = "Projectile. Float a log from the hex beside you along a line (one hex every 2.5 s, range 6). It hits the first unit in its way for 1 damage and pushes it 2 along the line; a unit that is not Canal-born pushed 2 or more is knocked down; a monster hit is Salted (Brine). Then you Fall Back 1. [M]: +1 push per Motion, and a Step. [W]: an ally it hits takes no damage and is not pushed, and you gain 3 Ward per Ward."
+group = 0
+cooldown_seconds = 5.5
+target = 3
+range_hexes = 0
+area = 0
+projectile_range = 6
+fall_back = 1
+effects = Array[ExtResource("1_e")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
+sockets = Array[ExtResource("2_s")]([SubResource("Resource_4"), SubResource("Resource_5")])

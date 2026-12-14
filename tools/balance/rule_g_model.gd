@@ -36,11 +36,14 @@ const SYMBOL_TAGS: Dictionary = {"force": "[F]", "motion": "[M]", "ward": "[W]",
 const PER_UNIT_KEYS: Array[String] = ["damage", "status", "push", "pull"]
 ## Socket kinds that no longer exist (dice 1.1: no element, Star or Crack on dice).
 const REMOVED_KINDS: Array[String] = ["ESSENCE", "STAR", "CRACK"]
-const AREA_TARGETS: Array[String] = ["RADIUS", "ADJACENT", "LINE"]
+const AREA_TARGETS: Array[String] = ["RADIUS", "ADJACENT", "LINE", "SUMMON_LINE"]
 const EPS: float = 0.000001
 const BORDERLINE_STEP: float = 0.25
 
+const DICE_DIR: String = "res://data/dice/"
 var rates: Dictionary = {}
+## Symbol -> most of it on one die face (max_count). Filled on first use.
+var _max_counts: Dictionary = {}
 var model: Dictionary = {}
 var move_extra: Dictionary = {}
 var fallback_dice: Dictionary = {}
@@ -125,7 +128,7 @@ func card_context(card: Object, move: Object) -> Dictionary:
 		"move": move,
 	}
 	var target: String = enum_name(card, "Target", int(prop(card, "target", 0)))
-	if target in AREA_TARGETS or int(prop(card, "fuse_area_radius", 0)) > 0:
+	if target in AREA_TARGETS or int(prop(card, "fuse_area_radius", 0)) > 0 or int(prop(card, "area_around_target", 0)) > 0:
 		ctx["units_hit"] = float(model.get("area_units_hit", 1.5))
 	for e: Object in prop(card, "effects", []):
 		var k: String = kind_name(e)
@@ -166,7 +169,12 @@ func socket_specs(card: Object) -> Dictionary:
 			"PIPS":
 				specs.append(_waive(_legacy_pips_spec(s), s, card, drawback_hp))
 			"FORCE":
-				specs.append(_waive(_symbol_spec(s, "force"), s, card, drawback_hp))
+				var fsp: Dictionary = _waive(_symbol_spec(s, "force"), s, card, drawback_hp)
+				if bool(prop(s, "charge", false)):
+					# A charge socket is the spark: the card's hit lands only with it in.
+					var fl: Dictionary = fsp["flat"]
+					fl["damage"] = float(fl.get("damage", 0.0)) + float(_first_damage(card))
+				specs.append(fsp)
 			"MOTION":
 				specs.append(_waive(_symbol_spec(s, "motion"), s, card, drawback_hp))
 			"WARD":
@@ -212,6 +220,14 @@ func _waive(sp: Dictionary, s: Object, card: Object, drawback_hp: int) -> Dictio
 		if dk != "RECOIL":
 			(sp["manual"] as Array).append("waives %s" % dk.capitalize())
 	return sp
+
+
+## The amount of the card's first DAMAGE effect, or 0.
+func _first_damage(card: Object) -> int:
+	for e: Object in prop(card, "effects", []):
+		if kind_name(e) == "DAMAGE":
+			return int(prop(e, "amount", 0))
+	return 0
 
 
 ## True when `card` hands its socketed face on (GIVE_SOCKETED_FACE): the face is not spent.
@@ -307,6 +323,9 @@ func _add_bonuses(s: Object, sp: Dictionary) -> void:
 		pc["push"] = int(prop(s, "bonus_push", 0))
 	if int(prop(s, "bonus_range", 0)) > 0:
 		pc["range_hex"] = int(prop(s, "bonus_range", 0))
+	if int(prop(s, "bonus_muzzle", 0)) > 0:
+		# A shot that starts further along its line reaches its target sooner, like range.
+		pc["range_hex"] = int(pc.get("range_hex", 0)) + int(prop(s, "bonus_muzzle", 0))
 	if int(prop(s, "bonus_summon_hp", 0)) > 0:
 		pc["summon_hp"] = int(prop(s, "bonus_summon_hp", 0))
 		(sp["self_keys"] as Array).append("summon_hp")
@@ -503,10 +522,30 @@ func face_counts(spec: Dictionary) -> Array[int]:
 		out.append(1)
 		return out
 	var lo: int = maxi(int(spec.get("min_force", 0)), 1)
+	var hi: int = max_count(String(spec["symbol"]))
 	for c: Variant in model.get("face_counts", [1, 2, 3]):
-		if int(c) >= lo:
+		if int(c) >= lo and int(c) <= hi:
 			out.append(int(c))
+	if out.is_empty():
+		out.append(lo)
 	return out
+
+
+## With [model] face_counts_from_dice: the most of `symbol` one face of any die in
+## res://data/dice/ carries (no die rolls a Spring x2), else no limit.
+func max_count(symbol: String) -> int:
+	if not bool(model.get("face_counts_from_dice", false)):
+		return 1000000
+	if _max_counts.is_empty():
+		for f: String in DirAccess.get_files_at(DICE_DIR):
+			if not f.ends_with(".tres"):
+				continue
+			var die: Resource = load(DICE_DIR + f)
+			for face: Variant in prop(die, "faces", []):
+				if face is Dictionary:
+					for k: Variant in (face as Dictionary):
+						_max_counts[String(k)] = maxi(int(_max_counts.get(String(k), 0)), int((face as Dictionary)[k]))
+	return int(_max_counts.get(symbol, 1000000))
 
 
 func _worst_margin(spec: Dictionary, ctx: Dictionary, r: Dictionary) -> float:

@@ -2,10 +2,11 @@ class_name NetSession
 extends Node
 ## Host-authoritative ENet session for one fight.
 ##
-## Clients send BattleCommands. The host submits them on its sim tick, in
-## sender order, and broadcasts those commands plus a periodic state hash.
-## Each peer runs a Battle from the same setup. Clients step only when the
-## host's broadcast arrives. The node path must match on every peer.
+## Only the host simulates. Clients send BattleCommands; the host submits them
+## on its sim tick, in sender order, steps its Battle and broadcasts what the
+## tick changed (`StateReplica`) plus a periodic state hash. A client applies
+## that to its copy of the Battle and never steps it. The node path must match
+## on every peer.
 
 signal peer_joined(id: int)
 signal peer_left(id: int)
@@ -16,6 +17,8 @@ signal desynced(tick_stamp: int, local_hash: String, host_hash: String)
 ## A client got the host's fight setup and built its Battle. `player_id` is
 ## the hero this peer owns.
 signal setup_received(player_id: int, rng_seed: int)
+## A client applied one tick of the host's state.
+signal state_applied(tick_stamp: int)
 
 ## Host plus clients.
 const MAX_PEERS: int = 6
@@ -32,21 +35,18 @@ static func lan_address() -> String:
 	return "127.0.0.1"
 ## One hash a second at the 30 Hz sim rate, and also when the fight ends.
 const HASH_EVERY_TICKS: int = 30
-## Matches FightSession: at most this many ticks from one frame.
-const MAX_TICKS_PER_FRAME: int = 8
-
 enum Role { OFFLINE, HOST, CLIENT }
 
 var battle: Battle
 var role: Role = Role.OFFLINE
 var listen_port: int = 0
-var running: bool = false
 var joined: bool = false
 var did_fail: bool = false
 var last_hash: String = ""
 var last_hash_tick: int = -1
 var desync_count: int = 0
 var hash_ok_count: int = 0
+## Host: ticks stepped. Client: ticks of host state applied.
 var ticks_stepped: int = 0
 var dropped_wires: int = 0
 var clients_connected: int = 0
@@ -60,35 +60,46 @@ var my_player_id: int = -1
 ## The campaign the heroes' bags come from, or null for a plain fight. The
 ## host's is authoritative; a client's is the copy `LobbyRoom` synced.
 var campaign: CampaignSave
+## Peers that owned a hero in this fight and have disconnected. Their heroes
+## stay in the fight and take no actions.
+var dropped_peers: Array[int] = []
 
 var _peer_ids: Array[int] = []
 var _seqs: Array[int] = []
 var _cmds: Array[Dictionary] = []
 var _send_seq: int = 0
-var _accum: float = 0.0
+var _replica: StateReplica
 var _signals_ready: bool = false
 ## Open ENet peer, so leave() can release the port after the node exits the tree.
 var _peer: ENetMultiplayerPeer
 
 
+## Gives this peer its Battle without a setup (tests). The host replicates
+## it, a client takes the host's state into it.
 func set_battle(next: Battle) -> void:
 	battle = next
+	_replica = null
 
 
 ## Host: builds the Battle from the roster and sends the setup to every
 ## client. Peer i in `peer_ids` owns hero i. The host's peer id is 1.
 ## `node` and `start_hp` pick a Night's fight node and carry HP into it
 ## (`NetFightSetup.build`); every client reads them from this same call.
-func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: int, node: int = -1, start_hp: Array = []) -> void:
+## `night` picks the Night the node is on (0 or less: the campaign's current
+## one), `fathom` the difficulty and `modifier_ids` the fight's modifiers.
+func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: int, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0, modifier_ids: Array = []) -> void:
 	if role != Role.HOST or peer_ids.size() != class_ids.size():
 		return
-	var next: Battle = NetFightSetup.build(class_ids, rng_seed, campaign, node, start_hp)
+	var next: Battle = NetFightSetup.build(class_ids, rng_seed, campaign, node, start_hp, night, fathom, modifier_ids)
 	if next == null:
 		return
 	_bind_owners(peer_ids)
 	_clear_queue()
 	my_player_id = owners.get(1, -1)
 	battle = next
+	_replica = StateReplica.host(battle)
+	ticks_stepped = 0
+	dropped_peers.clear()
 	if not is_inside_tree() or multiplayer.get_peers().is_empty():
 		return
 	var ids: Array = []
@@ -97,13 +108,10 @@ func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: in
 	var classes: Array = []
 	for class_id: StringName in class_ids:
 		classes.append(String(class_id))
-	apply_setup.rpc(ids, classes, rng_seed, node, start_hp)
-
-
-## Starts the host's real-time sim loop. Tests call pump_tick() instead.
-func start() -> void:
-	running = true
-	_accum = 0.0
+	var mods: Array = []
+	for id: Variant in modifier_ids:
+		mods.append(str(id))
+	apply_setup.rpc(ids, classes, rng_seed, node, start_hp, night, fathom, mods)
 
 
 func host(port: int = DEFAULT_PORT) -> Error:
@@ -146,7 +154,6 @@ func join(address: String, port: int = DEFAULT_PORT) -> Error:
 
 
 func leave() -> void:
-	running = false
 	role = Role.OFFLINE
 	joined = false
 	owners.clear()
@@ -189,7 +196,8 @@ func peer_count() -> int:
 	return others + 1
 
 
-## One host sim tick: submit the queue, step, broadcast.
+## One host sim tick: submit the queue, step, broadcast what changed.
+## `FightSession.advance` calls this on the host; tests call it directly.
 func pump_tick() -> void:
 	if role != Role.HOST or battle == null or battle.ended:
 		return
@@ -201,7 +209,6 @@ func pump_tick() -> void:
 			return _seqs[a] < _seqs[b]
 		return _peer_ids[a] < _peer_ids[b])
 	var stamp: int = battle.tick
-	var wires: Array = []
 	for i: int in order:
 		var cmd: BattleCommand = BattleCommandWire.unpack(_cmds[i])
 		if cmd == null:
@@ -209,7 +216,6 @@ func pump_tick() -> void:
 			continue
 		cmd.tick = stamp
 		battle.submit(cmd)
-		wires.append(BattleCommandWire.pack(cmd))
 	_peer_ids.clear()
 	_seqs.clear()
 	_cmds.clear()
@@ -220,22 +226,7 @@ func pump_tick() -> void:
 		state_hash = BattleStateHash.of(battle)
 		last_hash = state_hash
 		last_hash_tick = battle.tick
-	_broadcast(stamp, wires, state_hash)
-
-
-func _process(delta: float) -> void:
-	if not running or role != Role.HOST or battle == null or battle.ended:
-		return
-	var rate: int = battle.clock.tick_rate
-	if rate <= 0:
-		return
-	_accum += delta
-	var step_s: float = 1.0 / float(rate)
-	var guard: int = 0
-	while _accum >= step_s and guard < MAX_TICKS_PER_FRAME and not battle.ended:
-		_accum -= step_s
-		pump_tick()
-		guard += 1
+	_broadcast(stamp, state_hash)
 
 
 @rpc("any_peer", "reliable")
@@ -249,7 +240,7 @@ func submit_command(seq: int, packed: Dictionary) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int, node: int = -1, start_hp: Array = []) -> void:
+func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0, modifier_ids: Array = []) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or role != Role.CLIENT:
 		return
 	if peer_ids.size() != class_ids.size():
@@ -263,30 +254,31 @@ func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int, node: int = -
 	var mine: int = ids.find(multiplayer.get_unique_id())
 	if mine < 0:
 		return
-	var next: Battle = NetFightSetup.build(classes, rng_seed, campaign, node, start_hp)
+	var next: Battle = NetFightSetup.build(classes, rng_seed, campaign, node, start_hp, night, fathom, modifier_ids)
 	if next == null:
 		return
 	_bind_owners(ids)
 	my_player_id = mine
 	battle = next
+	_replica = StateReplica.client(battle)
+	ticks_stepped = 0
+	dropped_peers.clear()
 	setup_received.emit(mine, rng_seed)
 
 
+## Client: one host tick. `entries` is `StateReplica.delta()`; the client's
+## Battle takes the host's state and is not stepped.
 @rpc("any_peer", "call_remote", "reliable")
-func apply_tick(stamp: int, wires: Array, state_hash: String) -> void:
+func apply_state(stamp: int, entries: Array, state_hash: String) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
-	if role != Role.CLIENT or battle == null or battle.ended:
+	if role != Role.CLIENT or battle == null:
 		return
-	for item: Variant in wires:
-		var cmd: BattleCommand = BattleCommandWire.unpack(item as Dictionary)
-		if cmd == null:
-			dropped_wires += 1
-			continue
-		cmd.tick = stamp
-		battle.submit(cmd)
-	battle.step()
+	if _replica == null or _replica.root() != battle:
+		_replica = StateReplica.client(battle)
+	_replica.apply(entries)
 	ticks_stepped += 1
+	state_applied.emit(stamp)
 	if state_hash == "":
 		return
 	var local_hash: String = BattleStateHash.of(battle)
@@ -347,12 +339,16 @@ func _enqueue(peer_id: int, packed: Dictionary, seq: int) -> void:
 	_cmds.append(packed)
 
 
-func _broadcast(stamp: int, wires: Array, state_hash: String) -> void:
-	if role != Role.HOST or multiplayer.multiplayer_peer == null:
+## Sends the tick's changes to every client. With no client connected nothing
+## is encoded; nobody can join a fight that is running.
+func _broadcast(stamp: int, state_hash: String) -> void:
+	if role != Role.HOST or battle == null or not is_inside_tree() or multiplayer.multiplayer_peer == null:
 		return
 	if multiplayer.get_peers().is_empty():
 		return
-	apply_tick.rpc(stamp, wires, state_hash)
+	if _replica == null or _replica.root() != battle:
+		_replica = StateReplica.host(battle)
+	apply_state.rpc(stamp, _replica.delta(), state_hash)
 
 
 func _bind_signals() -> void:
@@ -375,6 +371,8 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	print("peer_disconnected ", id)
 	clients_connected = maxi(clients_connected - 1, 0)
+	if owners.has(id) and not dropped_peers.has(id):
+		dropped_peers.append(id)
 	peer_left.emit(id)
 
 

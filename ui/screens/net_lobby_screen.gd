@@ -1,8 +1,10 @@
 extends MenuScreen
 ## Network lobby. The host's LobbyRoom is the roster every peer shows.
 ## Each row is a name, a class and ready. Start is enabled only for the
-## host, and only when every player is ready. Start sends the setup to every
-## peer, and each peer loads a fight for its own hero.
+## host, and only when every player is ready. Start begins the game for the
+## whole roster: a campaign lobby plays the Night from its story intro, any
+## other lobby one shared fight. Every client follows the host's screens
+## (NetFlow) and plays its own hero in the host's fight.
 ## Art comes from AssetLookup. Each accessor may return null, and the plain
 ## rows, background and panel are used then.
 
@@ -58,8 +60,6 @@ func build() -> void:
 		app.lobby.roster_changed.connect(_refresh)
 	if not app.lobby.kicked.is_connected(_on_kicked):
 		app.lobby.kicked.connect(_on_kicked)
-	if not app.net.setup_received.is_connected(_on_setup):
-		app.net.setup_received.connect(_on_setup)
 	_refresh()
 
 
@@ -81,9 +81,6 @@ func _exit_tree() -> void:
 			app.lobby.roster_changed.disconnect(_refresh)
 		if app.lobby.kicked.is_connected(_on_kicked):
 			app.lobby.kicked.disconnect(_on_kicked)
-	if app != null and is_instance_valid(app) and app.net != null and is_instance_valid(app.net):
-		if app.net.setup_received.is_connected(_on_setup):
-			app.net.setup_received.disconnect(_on_setup)
 	# The host screen still holds the server. A client leaving this screen drops it.
 	if app != null and is_instance_valid(app) and app.net != null and is_instance_valid(app.net) and app.net.role == NetSession.Role.CLIENT:
 		app.close_net()
@@ -273,44 +270,44 @@ func _on_kicked(reason: String) -> void:
 	app.return_to(&"play")
 
 
-## Host: sends the setup (class ids in roster order, and the seed) to every
-## peer, then loads this machine's fight. Peer i in the roster owns hero i.
+## Host: starts the game for the whole roster. Peer i in the roster owns hero
+## i in every fight. A campaign lobby whose Night has content plays it like solo
+## (story intro, map, fights, approach, boss, outro, summary); otherwise one
+## shared fight. The fight screen sends each fight's setup.
 func _start_fight() -> void:
 	if app.net.role != NetSession.Role.HOST or not app.lobby.state.can_start():
 		return
-	var peer_ids: Array[int] = []
-	var class_ids: Array[StringName] = []
-	for row: LobbyState.Player in app.lobby.state.players:
-		peer_ids.append(row.peer_id)
-		class_ids.append(row.class_id)
-	var campaign: CampaignSave = app.lobby.campaign
-	var rng_seed: int = campaign.fight_seed() if campaign != null and campaign.rng_seed != 0 else randi()
-	app.lobby.begin_fight()
-	app.net.send_setup(peer_ids, class_ids, rng_seed)
 	_play(AssetLookup.LOBBY_START)
-	_open_fight(maxi(app.net.my_player_id, 0), class_ids, rng_seed)
-
-
-## Client: the host's setup arrived. Load the fight for the hero this peer owns.
-func _on_setup(player_id: int, rng_seed: int) -> void:
-	if _left:
+	var s: MenuSession = app.session
+	var mine: LobbyState.Player = app.lobby.local_player()
+	var class_data: ClassData = _class_data(mine.class_id if mine != null else &"")
+	var save: CampaignSave = app.lobby.campaign
+	if save != null:
+		class_data = save.kit_for(class_data)
+	s.start_lobby(app.settings.get_string("network", "player_name"))
+	s.players.clear()
+	for row: LobbyState.Player in app.lobby.state.players:
+		s.players.append({"name": row.display_name, "class_id": row.class_id, "ready": row.ready, "ping": 0, "local": row.peer_id == 1})
+	s.hosting = true
+	s.chosen_class = class_data
+	s.run_deck = RunDeck.from_class(class_data, app.rules)
+	s.fight_seed = save.fight_seed() if save != null and save.rng_seed != 0 else randi()
+	var entry: NightList.Entry = save.nights.entry(s.night) if save != null else null
+	app.net_flow.begin()
+	if entry != null and entry.has_content() and s.mode == MenuSession.Mode.CAMPAIGN:
+		s.quick_fight = false
+		s.campaign = CampaignRun.start(NightContent.load_night(entry.resource_path), s.rng)
+		if save.night_number() == s.night and save.fights_cleared > 0:
+			s.campaign.resume_at(save.node_index, save.fights_cleared)
+		s.campaign.party_size = maxi(s.players.size(), 1)
+		if s.campaign.phase == CampaignRun.Phase.INTRO:
+			app.push(&"story_intro", {"sequence": "intro"})
+		else:
+			app.push(&"tallow_map")
 		return
-	var class_ids: Array[StringName] = []
-	for row: LobbyState.Player in app.lobby.state.players:
-		class_ids.append(row.class_id)
-	_play(AssetLookup.LOBBY_START)
-	_open_fight(player_id, class_ids, rng_seed)
-
-
-## The fight screen still runs this machine's hero in a local FightSession.
-func _open_fight(player_id: int, class_ids: Array[StringName], rng_seed: int) -> void:
-	var class_data: ClassData = _class_data(class_ids[player_id] if player_id < class_ids.size() else &"")
-	if app.lobby.campaign != null:
-		class_data = app.lobby.campaign.kit_for(class_data)
-	app.session.quick_fight = true
-	app.session.chosen_class = class_data
-	app.session.fight_seed = rng_seed
-	app.push(&"fight", {"class_data": class_data, "seed": rng_seed})
+	s.quick_fight = true
+	s.campaign = null
+	app.push(&"fight", {"class_data": class_data, "seed": s.fight_seed})
 
 
 func _class_data(class_id: StringName) -> ClassData:

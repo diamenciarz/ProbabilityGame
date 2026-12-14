@@ -46,7 +46,25 @@ func build() -> void:
 		v.name = str(row[0]).replace(" ", "")
 		grid.add_child(v)
 	_bookkeeping(stats)
-	if bool(args.get("quick", true)):
+	if app.net_flow.follows_host():
+		# A client in a network game: the host continues for everyone.
+		var wait: Label = UiKit.dim("Waiting for the host to continue")
+		wait.name = "WaitingForHost"
+		footer.add_child(wait)
+		return
+	if bool(args.get("quick", true)) and app.net_flow.in_game():
+		var lobby_button: Button = UiKit.button("Back to lobby", func() -> void:
+			app.lobby.end_fight(won)
+			app.return_to(&"net_lobby"))
+		lobby_button.name = "BackToLobby"
+		footer.add_child(lobby_button)
+		var again_net: Button = UiKit.button("Fight again", func() -> void:
+			app.lobby.end_fight(won)
+			app.pop()
+			app.push(&"fight"))
+		again_net.name = "FightAgain"
+		footer.add_child(again_net)
+	elif bool(args.get("quick", true)):
 		var b: Button = UiKit.button("Back to menu", func() -> void: app.to_title())
 		b.name = "BackToMenu"
 		footer.add_child(b)

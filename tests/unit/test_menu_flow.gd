@@ -94,7 +94,7 @@ func test_solo_play_does_not_open_a_server() -> void:
 	assert_eq(app.net.role, NetSession.Role.OFFLINE)
 
 
-func test_host_lobby_starts_a_local_fight_when_everyone_is_ready() -> void:
+func test_host_lobby_starts_a_shared_fight_when_everyone_is_ready() -> void:
 	_press("PlayButton")
 	_press("Host")
 	assert_eq(app.net.role, NetSession.Role.HOST)
@@ -113,8 +113,9 @@ func test_host_lobby_starts_a_local_fight_when_everyone_is_ready() -> void:
 	var fight: FightScreen = app.top() as FightScreen
 	assert_not_null(fight.session)
 	assert_not_null(fight.session.battle)
-	assert_false(app.net.running, "Start does not run the net sim")
 	assert_not_null(app.net.battle, "Start gives NetSession the battle built from the setup")
+	assert_eq(fight.session.battle, app.net.battle, "the fight screen plays the shared battle")
+	assert_eq(fight.session.net, app.net)
 	assert_eq(app.net.my_player_id, 0)
 	assert_true(app.session.quick_fight)
 	var expected: StringName = FightRunner.class_registry()[0].id

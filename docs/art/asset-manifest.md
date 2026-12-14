@@ -901,6 +901,8 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/art/let_it_in.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `let_it_in` |
 | `res://assets/ui/hud/cards/art/light_a_lamp.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `light_a_lamp` |
 | `res://assets/ui/hud/cards/art/lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `lunge` |
+| `res://assets/ui/hud/cards/art/notary_jab.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `notary_jab` |
+| `res://assets/ui/hud/cards/art/notary_lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `notary_lunge` |
 | `res://assets/ui/hud/cards/art/open_the_sluice.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `open_the_sluice` |
 | `res://assets/ui/hud/cards/art/packed_lunch.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `packed_lunch` |
 | `res://assets/ui/hud/cards/art/pilot_flame.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `pilot_flame` |
@@ -924,6 +926,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/art/toll.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `toll` |
 | `res://assets/ui/hud/cards/art/whistle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `whistle` |
 | `res://assets/ui/hud/cards/art/wind_a_lamb.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `wind_a_lamb` |
+| `res://assets/ui/hud/cards/art/witness.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `witness` |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |

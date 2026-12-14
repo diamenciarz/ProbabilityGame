@@ -9,9 +9,9 @@
 [ext_resource type="Resource" path="res://data/cards/binding_contract.tres" id="7_x"]
 [ext_resource type="Resource" path="res://data/cards/countersigned.tres" id="8_x"]
 [ext_resource type="Resource" path="res://data/cards/subpoena.tres" id="12_x"]
-[ext_resource type="Resource" path="res://data/cards/jab.tres" id="9_x"]
-[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="10_x"]
-[ext_resource type="Resource" path="res://data/cards/brace.tres" id="11_x"]
+[ext_resource type="Resource" path="res://data/cards/notary_jab.tres" id="9_x"]
+[ext_resource type="Resource" path="res://data/cards/notary_lunge.tres" id="10_x"]
+[ext_resource type="Resource" path="res://data/cards/witness.tres" id="11_x"]
 [ext_resource type="Resource" path="res://data/moves/substitution.tres" id="90_move"]
 
 [resource]

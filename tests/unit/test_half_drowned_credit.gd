@@ -61,9 +61,9 @@ func test_grasp_credits_the_half_drowned() -> void:
 	var m: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(1, 0))
 	b._gain_gauge(hd, 4)
 	_play(b, hd, &"grasp_of_the_deep", m.id)
-	assert_eq(m.hp, 26, "2 plus 1 per 2 Corruption")
-	assert_eq(hd.hero.damage_dealt, 4)
-	assert_eq(hd.hero.card_stat(&"grasp_of_the_deep")[1], 4)
+	assert_eq(m.hp, 27, "1 plus 1 per 2 Corruption")
+	assert_eq(hd.hero.damage_dealt, 3)
+	assert_eq(hd.hero.card_stat(&"grasp_of_the_deep")[1], 3)
 	assert_eq(_others(b, hd), 0)
 	assert_eq(hd.hero.gauge, 4, "Grasp adds no Corruption")
 

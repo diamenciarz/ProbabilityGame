@@ -122,7 +122,7 @@ func _spawn_hero(hs: HeroSetup, index: int) -> void:
 func _build_encounter() -> void:
 	var enc: EncounterData = battle.setup.encounter
 	var n: int = battle.setup.heroes.size()
-	var mult: float = battle.rules.threat_base + battle.rules.threat_per_player * float(n)
+	var mult: float = battle.rules.party_threat_mult(n)
 	var fathom_mult: float = 1.0 + float(battle.setup.fathom * battle.rules.fathom_threat_percent) / 100.0
 	battle.threat_budget = floori(float(battle.rules.base_threat) * mult * fathom_mult + 1e-6)
 	if enc.boss != null:
@@ -189,7 +189,7 @@ func _build_encounter() -> void:
 func _exact_roster(enemies: Array[EnemyData], counts: PackedInt32Array) -> Array[EnemyData]:
 	var roster: Array[EnemyData] = []
 	var n: int = battle.setup.heroes.size()
-	var mult: float = battle.rules.threat_base + battle.rules.threat_per_player * float(n)
+	var mult: float = battle.rules.party_threat_mult(n)
 	var fathom_mult: float = 1.0 + float(battle.setup.fathom * battle.rules.fathom_threat_percent) / 100.0
 	var party_scale: float = mult * fathom_mult
 	for i: int in enemies.size():

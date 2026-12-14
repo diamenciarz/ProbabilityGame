@@ -164,9 +164,14 @@ extends Resource
 @export var start_threat_percent: int = 35
 ## The rest of the threat surfaces evenly over Bells 1 to this.
 @export var surfacing_bells: int = 12
-## Threat budget multiplier = threat_base + threat_per_player * N.
+## Threat budget multiplier = threat_base + threat_per_player * H, where H
+## counts the first hero as 1 and each further hero as
+## extra_hero_threat_percent / 100 (see party_threat_mult).
 @export var threat_base: float = -0.5
 @export var threat_per_player: float = 1.5
+## Default difficulty: how much threat each hero after the first adds, in
+## percent of the first hero's. 100 is a plain per-player scale.
+@export var extra_hero_threat_percent: int = 100
 ## Monsters on the board at once: max monster_cap_base + monster_cap_per_player * N.
 @export var monster_cap_base: int = 8
 @export var monster_cap_per_player: int = 3
@@ -265,3 +270,9 @@ func symbol(symbol_id: StringName) -> SymbolData:
 		if s.id == symbol_id:
 			return s
 	return SymbolData.find(symbol_id)
+
+
+## Threat budget multiplier for a party of n heroes (core rules 11.2).
+func party_threat_mult(n: int) -> float:
+	var heroes: float = 1.0 + float(maxi(0, n - 1) * extra_hero_threat_percent) / 100.0
+	return threat_base + threat_per_player * heroes

@@ -9,7 +9,7 @@ Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, r
 | Default difficulty | Fathom 0 with nothing switched on feels right for a new party: solo clear and HP lost inside the targets below |
 | Solo win, Fathom 1 (batch) | 85% or more for every class |
 | Firing on ready, Fathom 1 (asap) | loses most standard fights or ends them under 25% HP (core rules 16.8) |
-| Default difficulty win rate (`batch`, Fathom 0, standard encounter) | 85% solo, 80% at 4 players, 75% at 6 players (Stoker and Half-Drowned excluded) |
+| Default difficulty win rate (`batch`, Fathom 0, standard encounter) | 85% solo, 80% at 4 players, 75% at 6 players (class mean, Notary of the Deep excluded while it is reworked) |
 | Clear, Fathom 0, every party size | 55-65 s |
 | Enemy warnings | every monster attack due at least 2.5 s after it is declared (tested) |
 | HP lost, solo | 15-25 |
@@ -38,7 +38,7 @@ All classes together: F0 batch 96% wins, F1 batch 94%, F1 asap 87%. Mean pacing 
 
 ## 4 and 6 players
 
-Party threat is the solo threat × N. Parties win 100% of Fathom 0 fights at 4 and 6 players, and 98% at Fathom 1 with 4 players.
+In these runs party threat was the solo threat × N. Parties won 100% of Fathom 0 fights at 4 and 6 players, and 98% at Fathom 1 with 4 players.
 
 | Window (first class) | 4p F0 clear (s, won) | 4p F1 clear (s, won) | 6p F0 clear (s, won) |
 |---|---|---|---|

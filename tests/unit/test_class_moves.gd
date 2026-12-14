@@ -121,12 +121,12 @@ func test_lock_swim() -> void:
 	assert_true(u.hero.hand.clocks[0].is_ready(), "a swim locks no slot")
 	assert_eq(u.hp, u.max_hp, "a canal swim costs nothing")
 	assert_eq(u.hero.group(&"move").remaining, 75 * GroupState.SCALE, "2.5 s cooldown")
-	# Out of the canal: 1 hex, and the wade costs Recoil 1.
+	# Out of the canal: 1 hex, and the wade is free.
 	_ready_move(b)
 	_move(b, Vector2i(4, 1))
 	assert_eq(u.hex, Vector2i(4, 1))
 	assert_true(u.hero.hand.clocks[0].is_ready(), "no slot locks")
-	assert_eq(u.hp, u.max_hp - 1, "the street wade costs Recoil 1")
+	assert_eq(u.hp, u.max_hp, "the street wade costs nothing")
 	_ready_move(b)
 	_move(b, Vector2i(4, 3))
 	assert_eq(_rejected(b), "out of range", "1 hex on the street")

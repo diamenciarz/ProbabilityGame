@@ -52,11 +52,11 @@ func test_second_canal_swim_costs_one_hp() -> void:
 	_move(b, Vector2i(4, 1))
 	assert_eq(u.hex, Vector2i(4, 1))
 	assert_eq(u.hero.canal_swims, 1, "a street step does not count")
-	assert_eq(u.hp, u.max_hp - 1, "the wade out of the canal costs Recoil 1")
+	assert_eq(u.hp, u.max_hp, "the wade out of the canal is free")
 	_move(b, Vector2i(4, 0))
 	assert_eq(u.hex, Vector2i(4, 0))
 	assert_eq(u.hero.canal_swims, 2)
-	assert_eq(u.hp, u.max_hp - 3, "the wade in costs Recoil 1, and the second canal swim 1 HP")
+	assert_eq(u.hp, u.max_hp - 1, "the wade in is free, and the second canal swim costs 1 HP")
 	var paid: int = 0
 	for e: BattleEvent in BF.events_of(b, T.DAMAGE):
 		if e.key == &"canal_swim":
@@ -67,7 +67,7 @@ func test_second_canal_swim_costs_one_hp() -> void:
 	_move(b, Vector2i(6, 0))
 	assert_eq(u.hex, Vector2i(6, 0))
 	assert_eq(u.hero.canal_swims, 3)
-	assert_eq(u.hp, u.max_hp - 3, "the third canal swim is free")
+	assert_eq(u.hp, u.max_hp - 1, "the third canal swim is free")
 
 
 func test_lamp_deals_one_to_each_adjacent_monster() -> void:

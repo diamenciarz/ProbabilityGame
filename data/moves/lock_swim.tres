@@ -13,8 +13,7 @@ bonus_area = 2
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("1_x")
 kind = 2
-ward_per_ward = 0
-waives_move_cost = true
+ward_per_ward = 1
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("2_x")
@@ -25,7 +24,7 @@ amount = 1
 script = ExtResource("3_x")
 id = &"lock_swim"
 display_name = "Lock Swim"
-description = "Swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. Every second swim that ends in the canal costs 1 HP. [M]: +2 canal hexes."
+description = "Swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. Every second swim that ends in the canal costs 1 HP. [M]: +2 canal hexes. [W]: 1 Ward per Ward."
 verb = 2
 range_hexes = 4
 fallback_range_hexes = 2

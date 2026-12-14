@@ -18,7 +18,7 @@
 - **Start:** deck Open the Sluice ×6. The first Sluice roll, at 1 s, is loaded: `ward x1`, `motion x1`, `force x1, hook x1`.
 - **Enemies:** Bell 0: 2 Toll-Takers 4 hexes north, scripted Thrusts over the hero. Bell 3: a Drowned Citizen on the bank.
 - **Street line:** "Swim the canal out of the thrust."
-- **Codex note** (*Lock Swim*): "Your Sluice rolls Copper dice and a Grapnel. Lock Swim crosses 4 canal hexes; on the street, a Ward face saves its Recoil."
+- **Codex note** (*Lock Swim*): "Your Sluice rolls Copper dice and a Grapnel. Lock Swim crosses 4 canal hexes, or wades 2 on the street."
 - **Edge hint** (first swim): "The Grapnel's Hook pulls whatever your card hits towards you: towards the water, here."
 - **Success:** 2 swims out of a telegraph, one of them a street wade with a Ward face in its socket.
 - **Failure:** Downed, or Bell 14.

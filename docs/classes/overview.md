@@ -80,7 +80,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Role:** displacement and terrain. **Elements:** Brine, Rust. **HP:** 22.
 - **Dice:** Sluice, Copper × 2 + Grapnel, 3 s. The Hook face drags whatever a card hits 1 hex towards the Lockkeeper, often towards the canal.
 - **Trait, Waterborn:** you can move into and stand in canal hexes, and being pushed into the canal deals you no damage.
-- **Move, Lock Swim** (2.5 s; a street wade costs Recoil 1): swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. Every second swim that ends in the canal costs 1 HP. [M]: +2 canal hexes. [W]: no Recoil.
+- **Move, Lock Swim** (2.5 s): swim up to 4 hexes through connected canal, shouldering Canal-born units in the way 1 hex aside; on the street, or into and out of the canal, 2 hexes. Every second swim that ends in the canal costs 1 HP. [M]: +2 canal hexes. [W]: 1 Ward per Ward.
 - **Hand:** 5 slots. Why: terrain cards are slow to come back, so a few must wait ready for the right push.
 - **Keepsake:** none, fully drawn. Why: the canal gives what it gives; terrain cards come and go with the tide.
 - **Active, Open the Sluice** (Arts, 2.0 s): choose a direction; push every unit in the 4 hexes of that line 1 hex along it; each takes 1 damage per hex moved. A unit that is not Canal-born and is pushed 2 or more hexes is knocked down: its live intent is cancelled. **Brine:** every pushed monster is Salted (its attacks deal 1 less). Each [M] adds 1 to the push and gives a Step (your next Lock Swim this Bell is free, with the face in its [M]). [W]: allies on the line are not pushed or damaged. Then you **Fall Back 1**: the gate's backwash carries you 1 hex away from the line, unless that hex is unsafe.
@@ -135,7 +135,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 *"Hit me again. No, really. Please."*
 
 - **Role:** tank and burst. **Elements:** Steam, Rust. **HP:** 32.
-- **Dice:** Firebox, Witchbone × 2 + Cog, 3.5 s.
+- **Dice:** Firebox, Witchbone × 2 + Cog, 7 s.
 - **Trait, Boiler:** a gauge from 0 to 10. +1 per point of HP you lose (damage stopped by Ward does not count, nor does any Overheat damage, so one Stoker's Overheat never sets off another's). At 10 you **Overheat**: 6 damage to every adjacent unit, allies included, 3 to yourself, Boiler to 0. The blast melts the butter on your hex and the six adjacent hexes.
 - **Move, Steam Dash** (4 s; 2 Boiler, or 2 HP when the Boiler is below 2): dash up to 3 hexes in a straight line through units; each takes 2 damage, allies included; **Steam:** monsters gain 1 Pressure. The dash melts butter. [M]: +1 hex.
 - **Hand:** 5 slots, two of them keepsakes. Why: the Shovel and the Valve hold two slots, and the firebox needs feeding from the rest.
@@ -155,7 +155,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Keepsake:** Roll Out a Wheel (Calls). Why: Bowl and the class's cover game need a wheel to exist.
 - **Summon, Roll Out a Wheel** (Calls, 8 s): place a cheese wheel object (8 HP, max 2, stays until destroyed) on an adjacent hex; it lands for 2 damage to adjacent monsters, then blocks movement and lines. [F] 2+: 12 HP.
 - **Active, Bowl** (Arts, 4.5 s): push an adjacent wheel away from you; it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage, and **Cheese:** a struck monster is Curdled; the wheel stops beside it. [F]: +2 damage per Force. [M]: rolls 1 more hex per Motion. Allies in the path get bowled too.
-- **Passive, Aged Rind** (Rites, 12 s, lasts 4 Bells): an ally within 3 (or you) gains Rind 3, and +1 Rind each Bell (max 8). [W]: +2 Rind per Ward. [S]: lasts 1 more Bell.
+- **Passive, Aged Rind** (Rites, 16 s, lasts 4 Bells): an ally within 3 (or you) gains Rind 3, and +1 Rind each Bell (max 8). [W]: +2 Rind per Ward. [S]: lasts 1 more Bell.
 - **Fuse cards:**
   - **Rind Wrap** (Fuse 3, Clung to an ally or yourself within 3; 4-second Arts): wrap them in cloth and wax; when it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell. Open [W]: Rind 6. Time it for the push that would throw them in the canal.
   - **Washed-Rind Parcel** (Fuse 4, Clung to a unit within 3; 5.5 s Arts): a parcel of over-ripe cheese stuck to a monster; when it bursts, 4 damage to that unit and 1 to every unit adjacent to it, allies included; **Cheese:** the monsters hit are Curdled. **Brine**, open [F] 2+: Salted.
@@ -171,7 +171,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Move, Shepherd's Crook** (3 s; that lamb loses 1 Bell): swap places with one of your lambs within 5; the lamb takes your place in every telegraph. Or vault 1 hex on the crook for any 1 face, lambs or not. [M]: range 7.
 - **Hand:** 5 slots. Why: a whistle and four commands for the flock; cheap cards cycle quickly.
 - **Keepsakes:** Whistle (Arts) and Wind a Lamb (Calls). Why: the whistle hangs on a lanyard and the winding key never leaves the shepherd's pocket; the flock is the damage, so it must never stall.
-- **Summon, Wind a Lamb** (Calls, 6-second cooldown): a tin lamb (5 HP, lasts 6 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: **Rust**, 1 damage and Corroded 1. **Steam**, [F] 2+: it bursts on death for 2 damage to adjacent units, and adjacent monsters gain 1 Pressure. [W]: +3 HP per Ward. [S]: lasts 2 more Bells.
+- **Summon, Wind a Lamb** (Calls, 6-second cooldown): a tin lamb (5 HP, lasts 6 Bells) on an adjacent hex. At each Bell it moves 1 towards the nearest monster and nibbles an adjacent monster: **Rust**, 2 damage and Corroded 1. **Steam**, [F] 2+: it bursts on death for 2 damage to adjacent units, and adjacent monsters gain 1 Pressure. [W]: +3 HP per Ward. [S]: lasts 2 more Bells.
 - **Active, Whistle** (Arts, 5 s): every lamb moves up to 2 hexes in one direction you choose, at once. Each [M] adds 1 hex, gives you 2 Ward and a Step (your next Shepherd's Crook this Bell is free, with the face in its [M]). Lambs that run into things Bump; each lamb that Bumps an enemy also deals it 2 damage. Whistling the flock into the crowd is the Shepherd's main burst.
 - **Passive, Flocking** (Rites, 14 s, lasts 4 Bells): lambs adjacent to another lamb take no Bump damage and nibble for 3. **Rust**, [F] 2+: nibbles apply Corroded 2. Two lambs side by side are a flock.
 - **Fuse cards:**
@@ -202,14 +202,14 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 *"The canal took my sister. It took half of me. I'm here for the rest."*
 
 - **Role:** risk bruiser. **Elements:** Ink, Ferment. **HP:** 24.
-- **Dice:** Undertow, Witchbone × 2 + Bent Coin, 5 s. The heaviest Force of any class, and a Blank waits on 78% of rolls.
+- **Dice:** Undertow, Witchbone × 2 + Bent Coin, 9 s. The heaviest Force of any class, and a Blank waits on 78% of rolls.
 - **Trait, Corruption:** a gauge from 0 to 10, filled by Let It In and Drag Under, and emptied by Spore Bloom. Every 2 Corruption gives +1 damage on your Arts. At 4 or more, you lose 1 HP at every Bell. At 10 the deep **takes hold**: at the next Bell you declare a monster intent (aimed, 3 hexes in front of you towards the nearest enemy, 6 damage to enemies only) and cannot act until it resolves. Then Corruption returns to 0.
 - **Move, Drag Under** (3 s; Corruption +1): sink and surface on a free hex within 4 that is canal, beside the canal, or beside a monster; each Proving unit beside it gains 1 Proving. [M]: range 6.
 - **Hand:** 4 slots. Why: the canal took half of them: fewer cards, harder hits.
 - **Keepsake:** none, fully drawn. Why: the deep gives what it wants, when it wants.
-- **Active, Grasp of the Deep** (Arts, 5 s): pull a unit up to 3 hexes away in a line to the hex next to you; 2 damage. **Ink:** a monster is Blotted. [F]: +2 damage per Force. [M]: +1 range per Motion.
+- **Active, Grasp of the Deep** (Arts, 8 s): pull a unit up to 3 hexes away in a line to the hex next to you; 1 damage. **Ink:** a monster is Blotted. [F]: +2 damage per Force. [M]: +1 range per Motion.
 - **Passive, Let It In** (Rites, 6 s, lasts 2 Bells): gain 2 Corruption now and let the brine in. **Ferment:** your hits give monsters 1 Proving. [W]: gain 2 Ward per Ward. [S]: lasts 1 more Bell.
-- **Call, Spore Bloom** (Calls, 10 s; Fuse 3, Set): mark a hex within 3 and the six hexes around it. When the Fuse ends the patch bursts and spends all your Corruption: **Ferment:** each monster in it gains Proving 3, +1 per 2 Corruption spent, then every unit in it takes damage equal to its Proving (at least 2), you and allies included, and the Proving is removed. [F] 2+: +1 Proving. Aim it away from your friends, and step out before it bursts.
+- **Call, Spore Bloom** (Calls, 18 s; Fuse 3, Set): mark a hex within 3 and the six hexes around it. When the Fuse ends the patch bursts and spends all your Corruption: **Ferment:** each monster in it gains Proving 3, +1 per 2 Corruption spent, then every unit in it takes damage equal to its Proving (at least 2), you and allies included, and the Proving is removed. [F] 2+: +1 Proving. Aim it away from your friends, and step out before it bursts.
 - **Fuse cards:**
   - **Borrowed Breath** (4 s Arts): pull a unit up to 3 hexes away in a line to the hex next to you; 3 damage. **Backfire 2**: 3 s later the deep wants the breath back, from you and everyone beside you. Pull a monster in, then step away from your friends.
   - **Hold Your Breath** (Fuse 4, Carried, Sealed; 6 s Arts): the canal breathes out through you: 3 damage to every unit adjacent to you, allies included; **Ferment:** monsters gain 1 Proving. **Charge [F] 2+**: without it you only cough, and the card comes back early. Sealed: it stays lit when you Drag Under.
@@ -253,10 +253,10 @@ Calculated by full enumeration of every face combination (`tools/balance/dice/sy
 | Lockkeeper, Sluice: 2 Copper, Grapnel | 3 s | 1.83 | 42% | 42% | 42% | 17% Hook | 0% | 2.8% | 0.00% |
 | Notary, Seal: 2 Moon, Brass | 4 s | 1.60 | 64% | 64% | 20% | 0% | 17% | 7.4% | 0.46% |
 | Bellringer, Carillon: 3 Brass, Clockwork | 9 s | 2.13 | 57% | 57% | 66% | 0% | 42% | 7.4% | 0.46% |
-| Stoker, Firebox: 2 Witchbone, Cog | 3.5 s | 2.90 | 55% | 55% | 20% | 0% | 63% | 5.6% | 0.00% |
+| Stoker, Firebox: 2 Witchbone, Cog | 7 s | 2.90 | 55% | 55% | 20% | 0% | 63% | 5.6% | 0.00% |
 | Affineur, Cellar: 2 Copper, Poppet | 4.5 s | 1.73 | 31% | 58% | 44% | 20% Poppet | 17% | 2.8% | 0.00% |
 | Scrap Shepherd, Flock: 3 Cog, Copper | 7 s | 1.87 | 57% | 57% | 57% | 0% | 42% | 0.0% | 0.00% |
 | Underwriter, Ledger: 2 Bent Coin, Moon | 5 s | 2.50 | 33% | 33% | 0% | 0% | 75% | 0.0% | 0.00% |
-| Half-Drowned, Undertow: 2 Witchbone, Bent Coin | 5 s | 3.50 | 44% | 44% | 0% | 0% | 78% | 5.6% | 0.00% |
+| Half-Drowned, Undertow: 2 Witchbone, Bent Coin | 9 s | 3.50 | 44% | 44% | 0% | 0% | 78% | 5.6% | 0.00% |
 
 Reading the table: the Stoker, Underwriter and Half-Drowned roll the most Blanks, and pay for it with the most Force (the Underwriter's Blanks come back bigger through Interest). The Kitchen Witch and Lockkeeper never wait on a Blank. Every class group rolls Motion and Ward on a third or more of its rolls, and all but the Kitchen Witch, Underwriter and Half-Drowned roll Spring; those three get Spring from the starter bag. Three classes carry one rare die each, so about one roll in five or six adds a Hook, Fork or Poppet to a card. The Scrap Shepherd and Underwriter never weld; their reward is an even spread of symbols and Interest instead.

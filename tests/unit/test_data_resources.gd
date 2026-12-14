@@ -26,7 +26,7 @@ func test_dice_match_core_rules() -> void:
 	assert_eq(copper.faces[0], {"force": 1})
 	assert_eq(copper.force_range(), Vector2i(1, 2))
 	var firebox: DiceGroupData = load("res://data/dice_groups/firebox.tres") as DiceGroupData
-	assert_eq(firebox.cooldown_seconds, 3.5)
+	assert_eq(firebox.cooldown_seconds, 7.0)
 	assert_eq(firebox.dice.size(), 3)
 
 
@@ -57,10 +57,10 @@ func test_sample_class_is_the_stoker() -> void:
 	assert_gt(c.deck.size(), 9)
 	var shovel: CardData = c.keepsakes[0]
 	assert_eq(shovel.id, &"shovel")
-	assert_eq(shovel.cooldown_seconds, 3.0)
+	assert_eq(shovel.cooldown_seconds, 6.0)
 	assert_eq(c.hand_size, 5)
 	assert_eq(c.deck.size(), 10, "starter deck: 10 cards")
-	assert_eq(shovel.base_damage(), 2)
+	assert_eq(shovel.base_damage(), 1)
 
 
 func test_sample_enemies_match_tiers() -> void:

@@ -22,6 +22,7 @@ static func neutral_difficulty(r: RulesData) -> void:
 	r.monster_hp_percent_by_players = PackedInt32Array([100, 100, 100, 100, 100, 100])
 	r.monster_damage_percent_by_players = PackedInt32Array([100, 100, 100, 100, 100, 100])
 	r.rising_tide_start_bell_by_players = PackedInt32Array([0, 0, 0, 0, 0, 0])
+	r.extra_hero_threat_percent = 100
 
 
 ## The live rules unchanged (dice roll themselves).

@@ -183,7 +183,7 @@ These are the values the code and data hold.
 | Tray face life | `face_lifetime_seconds` | 8.0 s |
 | Long Tray easing | modifier | 12.0 s |
 | Bag reload | `bag_reload_seconds` | 4.0 s after its last face leaves |
-| Bot aim time | `bot_aim_seconds` | 1.0 s |
+| Bot aim time | `bot_aim_seconds` | 1.75 s |
 | Bot batch telegraph trigger | `bot_batch_telegraph_seconds` | 1.5 s |
 | Bot drawback wait | `bot_drawback_wait_seconds` | 4.0 s |
 | Hand size | `hand_size_max` | 4 to 6 |
@@ -201,11 +201,11 @@ Every class group and the Satchel bag roll themselves the moment they are ready 
 | Sluice | Lockkeeper | 3.0 s |
 | Seal | Notary | 4.0 s |
 | Carillon | Bellringer | 9.0 s |
-| Firebox | Stoker | 3.5 s |
+| Firebox | Stoker | 7.0 s |
 | Cellar | Affineur | 4.5 s |
 | Flock | Scrap Shepherd | 7.0 s |
 | Ledger | Underwriter | 5.0 s |
-| Undertow | Half-Drowned | 5.0 s |
+| Undertow | Half-Drowned | 9.0 s |
 
 ### 5.3 Moves
 
@@ -243,7 +243,7 @@ Rites with a duration, and their cooldowns.
 | Second Wind | shared | 2 Bells | 8.0 s |
 | Simmer | Kitchen Witch | 3 Bells | 11.5 s |
 
-Other cards: Adjust the Odds 7.0 s, Aged Rind 12.0, Amend the Clause 3.5, Arc the Wick 2.0, Blow the Valve 4.0, Bowl 4.5, Brace 5.0, Brass Hound 3.5, Construct 10.0, Countersigned 3.5, Double or Nothing 16.0, Early Bell 26.0, Flash Powder 8.0, Grasp of the Deep 5.0, Heavy Swing 6.0, Jab 3.5, Ladle Lob 3.0, Light a Lamp 5.0, Lunge 5.0, Open the Sluice 2.0, Quill Flick 2.0, Roll Out a Wheel 8.0, Rusted Lock Gate 4.0, Shovel 3.0, Spore Bloom 10.0, Three-Course Supper 10.0, Toll 8.0, Whistle 5.0, Wind a Lamb 6.0.
+Other cards: Adjust the Odds 7.0 s, Aged Rind 16.0, Amend the Clause 3.5, Arc the Wick 2.0, Blow the Valve 8.0, Bowl 4.5, Brace 5.0, Brass Hound 3.5, Construct 10.0, Countersigned 3.5, Double or Nothing 16.0, Early Bell 26.0, Flash Powder 8.0, Grasp of the Deep 8.0, Heavy Swing 6.0, Jab 3.5, Ladle Lob 3.0, Light a Lamp 5.0, Lunge 5.0, Open the Sluice 2.0, Quill Flick 2.0, Roll Out a Wheel 8.0, Rusted Lock Gate 4.0, Shovel 6.0, Spore Bloom 18.0, Three-Course Supper 10.0, Toll 8.0, Whistle 5.0, Wind a Lamb 6.0.
 
 Summons cap how many of each can be out, so a summon outliving its card's cooldown is not a free 100% uptime.
 

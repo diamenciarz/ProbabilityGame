@@ -82,7 +82,7 @@ func test_shovel_from_data_pushes_and_takes_steam() -> void:
 	BF.face(b, u, "ward_1")
 	BF.advance_to(b, 1)
 	BF.act(b, BattleCommand.play(0, u.id, &"shovel", m.id))
-	assert_eq(m.hp, 28)
+	assert_eq(m.hp, 29)
 	assert_eq(m.hex, Vector2i(2, 0), "pushed 1 away")
 	assert_eq(m.stacks(&"pressure"), 2)
 

@@ -147,7 +147,7 @@ There is no generic step. Every class moves in its own way, and **every move cos
 |---|---|---|---|
 | Kitchen Witch | Butter Glide | Lay 3 hexes of butter in a line and glide along it; allies glide on butter, monsters skid (section 8.1) | A Ward face, or Recoil 1 |
 | Lamplighter | Wick Jump | Jump to a hex beside one of her lamps; the flame flashes along the line crossed | The lamp loses 2 HP |
-| Lockkeeper | Lock Swim | Swim up to 4 canal hexes, or wade 2 hexes on the street | A street wade costs Recoil 1. Every second swim that ends in the canal costs 1 HP |
+| Lockkeeper | Lock Swim | Swim up to 4 canal hexes, or wade 2 hexes on the street | Every second swim that ends in the canal costs 1 HP |
 | Notary | Substitution | Swap places with an ally, summon or object within 4, or a monster within 2; an ally only when a face or a Step pays | A Motion face, or Recoil 2 |
 | Bellringer | Carry on the Peal | Up to 3 hexes on the beat (1 s after a Bell), else 1 hex | The Satchel group's next roll |
 | Stoker | Steam Dash | Dash up to 3 hexes in a line through units, scalding them | 2 Boiler, or 2 HP |
@@ -554,20 +554,20 @@ Each fight has a **Threat budget** spent on monsters (reference threat values in
 
 | Players | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Threat budget × N | 1.0 | 2.0 | 3.0 | 4.0 | 5.0 | 6.0 |
+| Threat budget × (1 + 0.8 × (N − 1)) | 1.0 | 1.8 | 2.6 | 3.4 | 4.2 | 5.0 |
 | Elite and boss HP × (0.5 + 0.5N) | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 | 3.5 |
 | Elites in the standard encounter | 0 | 0 | 1 | 1 | 2 | 2 |
 | Monsters on the board at once, max (8 + 3N) | 11 | 14 | 17 | 20 | 23 | 26 |
 | Active Wellsprings | 2 | 2 | 3 | 3 | 4 | 4 |
 | Arena (walkable hexes) | 70 | 70 | 95 | 95 | 120 | 120 |
 | Solo extras | HP × 1.25, Last Breath | | | | | |
-| Monster HP %, `monster_hp_percent_by_players` | 75 | 75 | 65 | 55 | 50 | 45 |
+| Monster HP %, `monster_hp_percent_by_players` | 75 | 75 | 65 | 70 | 60 | 55 |
 | Monster intent damage %, `monster_damage_percent_by_players` | 300 | 300 | 300 | 300 | 300 | 300 |
-| Rising tide from Bell, `rising_tide_start_bell_by_players` | 7 | 10 | 11 | 11 | 12 | 12 |
+| Rising tide from Bell, `rising_tide_start_bell_by_players` | 6 | 8 | 8 | 8 | 9 | 9 |
 
 Solo at Fathom 0 has two levers of its own, both off: `solo_f0_hp_percent` replaces the × 1.25 hero HP when set (−1 keeps × 1.25), and `solo_f0_last_breath` set to false takes Last Breath away. Neither applies at Fathom 1 or above, or to a party.
 
-Per-hero threat stays at 1.0 at every party size. Parties still gain layered statuses from several classes, Turnabouts and more hands to answer with, and elites and larger arenas are added on top; the monster HP row (section 11.2) keeps a standard fight at 55 to 65 s at every party size. When the board is at its monster cap, extra threat waits and surfaces as monsters die. Encounter rule: no single hero should face more than 3 live intents at once at Fathom 0.
+Each hero after the first adds 80% of the solo threat (`extra_hero_threat_percent`), so a party fight has fewer monsters per hero than a solo one and clears in 55 to 65 s. Parties still gain layered statuses from several classes, Turnabouts and more hands to answer with, and elites and larger arenas are added on top. When the board is at its monster cap, extra threat waits and surfaces as monsters die. Encounter rule: no single hero should face more than 3 live intents at once at Fathom 0.
 
 ### 11.2 Default difficulty
 
@@ -575,7 +575,7 @@ Every monster but a boss has its max HP scaled by the HP row (after Fathom and e
 
 ### 11.3 Rising tide
 
-A fight that runs long floods. From the Bell in the rising-tide row (Bell 7, 35 s, solo; Bell 11, 55 s, at 3 or 4 players; Bell 12, 60 s, at 5 or 6), at every Bell each standing hero (not Downed, not a Ghost) takes **2 damage**, and 1 more at every later Bell: 2, 3, 4 and so on. It lands after due intents resolve and cannot be dodged or answered; damage reduction applies as to any hit. Fights that set their own pace have no rising tide: boss fights, fights in waves, and fights with a Bell limit (such as the Night 1 tides). The tide is what makes a slow clear dangerous: a party that clears in 55 to 65 s takes little or none of it.
+A fight that runs long floods. From the Bell in the rising-tide row (Bell 6, 30 s, solo; Bell 8, 40 s, at 2 to 4 players; Bell 9, 45 s, at 5 or 6), at every Bell each standing hero (not Downed, not a Ghost) takes **2 damage**, and 1 more at every later Bell: 2, 3, 4 and so on. It lands after due intents resolve and cannot be dodged or answered; damage reduction applies as to any hit. Fights that set their own pace have no rising tide: boss fights, fights in waves, and fights with a Bell limit (such as the Night 1 tides). The tide is what makes a slow clear dangerous: the longer a fight runs past its start Bell, the harder each Bell hits.
 
 ## 12. Player-chosen difficulty
 
@@ -777,7 +777,7 @@ Every tunable value in one place, as explicit starting points for Monte Carlo si
 | Projectile limits | 3 per shooter; 2 + N monster shots on the board; 2 live hero shots per hero; at most 1 + N shooters alive |
 | Projectile grace step | a hero put in a front hex by a monster's push, pull, skid or leap, or by another hero's pull: that projectile holds 1 step |
 | Heavy attack damage (Fathom 0) | Dredger Undertow 9, Abbess flower 10, Leviathan Surge 8 (Night 5 only); all Slow (10 s) |
-| Bot aim time (for coverage maths) | 1.0 s |
+| Bot aim time (for coverage maths) | 1.75 s |
 | Moves | per class, section 16.9 (cooldown 2.5 to 4.0 s plus a cost) |
 | Routine length | 2 to 4 steps; fodder 2, soldiers 2 to 3, elites 3 to 4, bosses 3 to 4 per routine |
 | Routines per monster | 2 to 4 (per phase for a boss); the first has no conditions |
@@ -969,13 +969,13 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Parameter | Value |
 |---|---|
 | Base threat budget | 23 (1 player, Fathom 0) |
-| Threat budget multiplier, N players | N |
+| Threat budget multiplier, N players | 1 + 0.8 × (N − 1) (`extra_hero_threat_percent` 80) |
 | Monsters on the board at once | max 8 + 3 × N; the rest wait to surface |
 | Elites in the standard encounter | 0 (1–2 players), 1 (3–4), 2 (5–6) |
 | Elite and boss HP multiplier | 0.5 + 0.5 × N |
-| Regular monster HP | × `monster_hp_percent_by_players` / 100: 75, 75, 65, 55, 50, 45% at 1 to 6 players (not bosses) |
+| Regular monster HP | × `monster_hp_percent_by_players` / 100: 75, 75, 65, 70, 60, 55% at 1 to 6 players (not bosses) |
 | Monster intent damage | × `monster_damage_percent_by_players` / 100: 300% at every party size, after the Fathom step, rounded, at least 1 (not bosses) |
-| Rising tide | from Bell 7, 10, 11, 11, 12, 12 at 1 to 6 players: 2 damage to each standing hero at every Bell, +1 per later Bell; not in boss fights, wave fights or fights with a Bell limit |
+| Rising tide | from Bell 6, 8, 8, 8, 9, 9 at 1 to 6 players: 2 damage to each standing hero at every Bell, +1 per later Bell; not in boss fights, wave fights or fights with a Bell limit |
 | Wellsprings | 2 (1–2 players), 3 (3–4), 4 (5–6) |
 | Solo hero HP | × 1.25 |
 | Solo, Fathom 0 only | hero HP × `solo_f0_hp_percent` / 100 instead of × 1.25 (default −1 keeps × 1.25); Last Breath only while `solo_f0_last_breath` is true (default true) |
@@ -1000,7 +1000,7 @@ Worked budget at 4 players, Fathom 0: 23 × 5.5 = 126.5, rounded to 126 threat: 
 
 **What counts:** HP removed from monsters per second of fight, credited to the hero who caused it. That includes summons, status damage, drownings (the victim's remaining HP), and monster-on-monster hits caused by a redirect (Blot, Countersigned, Binding Contract, pushes). **Support** is extra damage or healing the class enables in others: Corroded bonuses, guards stripped by Exposed, extra uses from Change-Ringing, faces set and handed over, and healing.
 
-Bot assumptions: the `batch` bot (section 16.3), 1.0 s aim time, Fathom 0, no Omens or Easings, standard encounter. A class passes if its simulated mean lands within ±15% of the goal.
+Bot assumptions: the `batch` bot (section 16.3), 1.75 s aim time, Fathom 0, no Omens or Easings, standard encounter. A class passes if its simulated mean lands within ±15% of the goal.
 
 | Class | Solo DPS | 4-player DPS (own) | 4-player support goal |
 |---|---|---|---|

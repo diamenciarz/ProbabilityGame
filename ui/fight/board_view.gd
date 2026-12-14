@@ -37,6 +37,8 @@ var guard_hexes: Array[Vector2i] = []
 var reflected_damage: int = 0
 ## Push and skid paths. Off hides them.
 var show_skid_paths: bool = true
+## Steady escalation rims instead of pulsing ones (accessibility setting).
+var reduced_motion: bool = false
 ## Paths of the card under the pointer. Enemy paths come from the battle.
 var card_paths: Array[PathForecast] = []
 
@@ -315,6 +317,54 @@ func unit_position(id: int) -> Vector2:
 
 # --- Drawing ------------------------------------------------------------------
 
+## A kind glyph centred at `at`, turned by `angle` (push and pull follow the aim), at `scale_by` of hex-art size.
+func _draw_glyph(tex: Texture2D, at: Vector2, angle: float, scale_by: float) -> void:
+	var k: float = AssetLookup.HEX_ART_SCALE * scale_by
+	_telegraphs.draw_set_transform(at, angle, Vector2(k, k))
+	_telegraphs.draw_texture(tex, -tex.get_size() / 2.0)
+	_telegraphs.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The glyph's turn for an intent: push and pull glyphs point along the line from
+## the attacker to its far hex; every other glyph stays upright.
+func _glyph_turn(it: Intent, owner: Unit, hexes: Array[Vector2i]) -> float:
+	if owner == null or hexes.is_empty():
+		return 0.0
+	var k: StringName = IntentTelegraphArt.kind(it.data)
+	if k != &"push" and k != &"pull":
+		return 0.0
+	var from: Vector2 = unit_position(owner.id)
+	var to: Vector2 = FightPalette.hex_center(hexes[hexes.size() - 1])
+	return 0.0 if from.distance_to(to) < 1.0 else (to - from).angle()
+
+
+## A quiet step (no hexes) shows its routine badge over the monster: a coiled
+## spiral for a wind-up, a broken breath curl for Winded (art guide section 20).
+func _draw_quiet_badge(it: Intent, owner: Unit) -> void:
+	if owner == null or owner.team == Unit.Team.HEROES or it.data.offsets.size() > 0:
+		return
+	var key: String = "quiet_winded" if it.data.self_status == &"exposed" else "quiet_windup"
+	var tex: Texture2D = RoutineTellArt.ui_texture(key)
+	if tex != null:
+		_draw_glyph(tex, unit_position(owner.id) + Vector2(0, -150 if _is_boss(owner) else -110), 0.0, 1.6)
+
+
+func _is_boss(u: Unit) -> bool:
+	return u.enemy != null and not u.enemy.phases.is_empty()
+
+
+func _dashed(a: Vector2, b: Vector2, col: Color) -> void:
+	var length: float = a.distance_to(b)
+	if length < 1.0:
+		return
+	var step: Vector2 = (b - a) / length
+	var t: float = 0.0
+	while t < length:
+		var end: float = minf(t + 12.0, length)
+		_telegraphs.draw_line(a + step * t, a + step * end, col, 4.0)
+		t += 20.0
+
+
 func _draw_hex_art(layer: Node2D, tex: Texture2D, h: Vector2i, scale_by: float = 1.0, modulate_by: Color = Color.WHITE) -> void:
 	var size: Vector2 = tex.get_size() * AssetLookup.HEX_ART_SCALE * scale_by
 	layer.draw_texture_rect(tex, Rect2(FightPalette.hex_center(h) - size / 2.0, size), false, modulate_by)
@@ -493,6 +543,7 @@ func _draw_telegraphs() -> void:
 			continue
 		var hexes: Array[Vector2i] = battle.intent_hexes(it)
 		if hexes.is_empty():
+			_draw_quiet_badge(it, owner)
 			continue
 		var summon: bool = owner != null and owner.team == Unit.Team.HEROES
 		var aimed: bool = it.data.anchor == IntentData.Anchor.AIMED
@@ -501,17 +552,29 @@ func _draw_telegraphs() -> void:
 		var due: int = battle.intent_due_tick(it)
 		var span: int = maxi(due - it.declared_tick, 1)
 		var progress: float = clampf(float(battle.tick - it.declared_tick) / float(span), 0.0, 1.0)
-		# Per-monster telegraph art from the night tables (NightArt), else the anchor's own.
+		# Per-monster telegraph art from the night tables (NightArt), else the anchor's own;
+		# IntentTelegraphArt can replace a NightArt outline that names the wrong anchor.
 		var art: Dictionary = {} if summon else NightArt.intent_art(it.data.id)
-		var outline: Texture2D = _night_tel(art, "hex_outline", prefix + "_hex_outline")
+		var fix: String = "" if summon else IntentTelegraphArt.outline_fix(it.data.id)
+		var outline: Texture2D = AssetLookup.telegraph(fix) if fix != "" else _night_tel(art, "hex_outline", prefix + "_hex_outline")
 		var fill: Texture2D = _night_tel(art, "hex_fill", prefix + "_hex_fill")
+		# Readability (art guide section 35): the whole area is filled from the first frame, the
+		# attack-kind glyph sits on every hex, and the last 0.75 s pulse a Bone rim and brighten.
+		var secs_left: float = maxf(float(due - battle.tick) / float(battle.rules.tick_rate), 0.0)
+		var esc: float = IntentTelegraphArt.escalation(secs_left)
+		var pulse: float = IntentTelegraphArt.pulse(secs_left, reduced_motion)
+		var rim: Texture2D = IntentTelegraphArt.escalate_rim() if esc > 0.0 else null
+		var glyph: Texture2D = IntentTelegraphArt.kind_glyph(IntentTelegraphArt.kind(it.data))
+		var turn: float = _glyph_turn(it, owner, hexes)
 		for h: Vector2i in hexes:
 			if not is_board_hex(h):
 				continue
 			var c: Vector2 = FightPalette.hex_center(h)
 			if fill != null:
+				_draw_hex_art(_telegraphs, fill, h, 1.0, Color(col if summon else Color.WHITE, lerpf(0.5, 0.85, esc)))
 				_draw_hex_art(_telegraphs, fill, h, maxf(progress, 0.05), Color(col if summon else Color.WHITE, 0.85))
 			else:
+				_telegraphs.draw_colored_polygon(FightPalette.hex_points(c, HexCoord.HEX_SIZE - 6.0), Color(col, lerpf(0.2, 0.4, esc)))
 				_telegraphs.draw_colored_polygon(FightPalette.hex_points(c, (HexCoord.HEX_SIZE - 6.0) * maxf(progress, 0.05)), Color(col, 0.45))
 			if outline != null:
 				_draw_hex_art(_telegraphs, outline, h)
@@ -519,6 +582,10 @@ func _draw_telegraphs() -> void:
 				var pts: PackedVector2Array = FightPalette.hex_points(c, HexCoord.HEX_SIZE - 6.0)
 				pts.append(pts[0])
 				_telegraphs.draw_polyline(pts, col, 4.0)
+			if rim != null:
+				_draw_hex_art(_telegraphs, rim, h, lerpf(1.0, 1.06, esc), Color(1, 1, 1, pulse))
+			if glyph != null:
+				_draw_glyph(glyph, c, turn, 1.0)
 		if art.has("centre"):
 			_draw_ring_centre(art, hexes)
 	if show_skid_paths:
@@ -543,6 +610,14 @@ func _draw_telegraphs() -> void:
 		var anchor: Vector2 = FightPalette.hex_center(hexes[0])
 		if aimed and not summon and owner != null:
 			_telegraphs.draw_line(unit_position(owner.id) + Vector2(0, -40), anchor, col, 3.0)
+		if not summon and owner != null:
+			# Who: a Marked area gets a dashed link to its attacker, and every attacker carries its
+			# intent's kind glyph over its head, so the glyph on the hexes leads back to one monster.
+			if not aimed and not _is_boss(owner):
+				_dashed(unit_position(owner.id) + Vector2(0, -40), anchor, col)
+			var head_glyph: Texture2D = IntentTelegraphArt.kind_glyph(IntentTelegraphArt.kind(it.data))
+			if head_glyph != null:
+				_draw_glyph(head_glyph, unit_position(owner.id) + Vector2(0, -150 if _is_boss(owner) else -110), 0.0, 0.8)
 		# Damage in the first hex; order badge with a countdown ring, and the
 		# speed and time left beside it.
 		_telegraphs.draw_string_outline(font, anchor + Vector2(-50, 14), str(it.damage), HORIZONTAL_ALIGNMENT_CENTER, 100.0, 44, 8, FightPalette.INK)

@@ -162,19 +162,21 @@ Cooldowns set the rate for most classes. The Stoker and the Half-Drowned are set
 
 Why the classes outside the band stay there:
 
-- **Notary at 4 players.** The 4-slot hand holds three drawback cards (Amend the Clause's Enrage, Binding Contract's and Countersigned's Recoil). The `batch` bot plays a drawback card only when it is free or the hero is above half HP, so a hurt Notary holds them and the batch waits; downed time also counts. Substitution takes an ally only when a Motion face or a Step pays, which stops Recoil-paid swaps that dropped allies into telegraphs; the remaining gap is the drawback hold.
+- **Notary at 4 players.** The gap is range, not allies, the bot or Substitution. `tools/balance/stall_probe.gd` classifies every tick where an active Notary plays nothing (Notary, 4 players, `batch` bot, seed 1, 20 fights, share of active hero-ticks): no aimable target 76.7%, batch wait 18.5%, drawback hold 3.6%, cooldown 0.6%, ally in the way 0.0%, played 0.6%. Of the no-target ticks about 40% have a ready card, the nearest monster out of its range and no Motion face to spend; the rest are near cards that cannot aim (Binding Contract needs two monsters, Countersigned needs an F and an M face). Substitution refused an ally swap 3 times in 20 fights; with `swap_allies_need_face` off the rate is 0.239. An all-Notary party starts clustered and the monsters stay 4-5 hexes away (Underwriter: 2), while Jab and Lunge reach 2 and Quill Flick 3. Amend the Clause (range 4) is 60% of all plays.
+  Measured and ruled out, same seed (4-player plays per second): `asap` bot 0.283, `keep1` 0.247, bot Motion-face Step towards monsters 0.242, Substitution rule off 0.239, Move replaced with a plain Step 0.23, Quill Flick range 4 0.263, two Countersigned replaced by Quill Flick and Jab 0.238. The one data change that moves it furthest (Quill Flick range 4 with that deck swap, 0.266) lifts solo to 0.49. None reaches 0.42 without leaving the solo number, so the cause needs a range or deck decision. `tests/unit/test_notary_party_play.gd` pins that allies adjacent do not stop a Notary from playing.
 - **Affineur and Kitchen Witch.** Their solo and 4-player rates differ by about 0.09, so one set of cooldowns puts one size at the edge of the band.
 
 How the Stoker and the Half-Drowned sit in the band, with their losses coming from monsters:
 
 - **Stoker.** His keepsakes carry no drawback, so the `batch` bot never holds them, and his hand has 5 slots. Overheat damage never fills a Boiler, so in an all-Stoker party one Overheat cannot set off the next: Overheat costs allies 0.0 HP per hero per fight at 4 players. The bot never Steam Dashes through an ally and fires Blow the Valve beside an ally only with a Ward face in its [W] socket, which spares them. Blow the Valve still needs Boiler 4+, so it is played about once a fight at 4 players and almost never solo.
 - **The Half-Drowned.** Only Let It In feeds Corruption among her cards, with Drag Under; Spore Bloom spends it all, so drain costs 1.7 HP a fight solo and 3.6 at 4 players. Spore Bloom is a marked patch (Fuse 3, Set): the bot aims it where no hero stands and steps out before it bursts, so it costs her and her allies under 0.5 HP a fight. The rest is monster hits (1.6 HP solo, 4.8 at 4 players) and Ferment's death burst when a Proving monster dies beside a hero (2.1 HP solo, 2.7 at 4 players). Her total loss is low, 5.5 HP solo and 11.4 at 4 players, so drain and bursts are a large share of a small number. Drag Under can surface beside any monster, so at 4 players she reaches the fight instead of waiting by the canal.
+
 ## Open issues
 
 1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
 3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
-4. **Plays per second** sits outside 0.42-0.52 for the Notary at 4 players, and just outside it for the Affineur and the Kitchen Witch at one size (see [Play rate](#play-rate)).
+4. **Plays per second** sits outside 0.42-0.52 for the Notary at 4 players (0.24; range-limited, see above), and just outside it for the Affineur and the Kitchen Witch at one size (see [Play rate](#play-rate)).
 5. **Blow the Valve** is close to a dead keepsake now that Overheats do not chain: Boiler 4+ is rare. Its gate or its Boiler sources are the lever, measured against the Stoker's play-rate band.
 
 ## Backlog

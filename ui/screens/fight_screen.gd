@@ -47,6 +47,7 @@ var finished: bool = false
 var sounds_played: PackedStringArray = PackedStringArray()
 ## Per-monster art and the night's music (NightArt tables).
 var art: NightArtDirector
+var cues: TelegraphCues
 
 var _box: SubViewportContainer
 var _sub: SubViewport
@@ -126,6 +127,11 @@ func build() -> void:
 	add_child(art)
 	var night: int = app.session.night if app.session.campaign != null else 0
 	art.attach(board, session.battle, feel, night, play_sfx, autoplay != null)
+	cues = TelegraphCues.new()
+	cues.name = "TelegraphCues"
+	add_child(cues)
+	cues.attach(board, session.battle, play_sfx)
+	board.reduced_motion = feel.reduced_motion
 	quit_on_end = bool(args.get("quit_on_end", false))
 	resized.connect(_fit)
 	_set_mode(Mode.IDLE)
@@ -164,6 +170,8 @@ func _process(delta: float) -> void:
 	_update_highlights()
 	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, delta, preview if show_drawbacks else null)
 	_sync_gloam()
+	if cues != null:
+		cues.update()
 	_telegraph_warnings()
 	if _end_wait >= 0.0 and not finished:
 		_end_wait -= delta if autoplay == null else END_DELAY
@@ -596,6 +604,8 @@ func _drain_events() -> void:
 		_on_event(e)
 		if art != null:
 			art.on_event(e)
+		if cues != null:
+			cues.on_event(e)
 
 
 func _on_event(e: BattleEvent) -> void:
@@ -714,6 +724,8 @@ func _on_event(e: BattleEvent) -> void:
 
 
 func _telegraph_warnings() -> void:
+	if TelegraphCues.has_final_ticks():
+		return  # TelegraphCues plays the final ticks instead
 	var b: Battle = session.battle
 	for it: Intent in b.intents:
 		if _warned.has(it.uid):

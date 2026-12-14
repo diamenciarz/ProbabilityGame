@@ -844,6 +844,7 @@ func effect_text(fx: EffectData) -> String:
 		EffectData.Kind.GIFT_FACE: t = "Give %d face%s to the target" % [fx.amount, "" if fx.amount == 1 else "s"]
 		EffectData.Kind.ADD_DIE: t = "Add %s to the next %s roll" % [fx.die.display_name if fx.die != null else "a die", fx.group]
 		EffectData.Kind.LOAD_DIE: t = "Load the next %s roll" % fx.group
+		EffectData.Kind.REROLL_BLANKS: t = "Reroll every Blank waiting on %s now" % fx.group
 		EffectData.Kind.STEP_TO_TARGET: t = "Step up to %d hexes next to the target" % fx.amount
 		_: t = String(EffectData.Kind.keys()[fx.kind]).capitalize()
 	if fx.on_self:

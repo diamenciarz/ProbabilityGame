@@ -917,7 +917,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 		return _shot_plan(b, u, card)
 	if card.target == CardData.Target.TRIANGLE:
 		return _triangle_plan(b, u, card)
-	if _rerolls_blanks(card) and not _blanks_waiting(u, card):
+	if b.blanks_to_reroll(u, card) == 0:
 		return []
 	match card.target:
 		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
@@ -1301,21 +1301,6 @@ func _triangle_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	if best_cmd == null:
 		return []
 	return [maxi(card.base_damage(), 1) * 10 * best_n + 5, best_cmd, best_hits]
-
-
-func _rerolls_blanks(card: CardData) -> bool:
-	for e: EffectData in card.effects:
-		if e.kind == EffectData.Kind.REROLL_BLANKS:
-			return true
-	return false
-
-
-## Riddle the Grate is only worth a slot when Blanks are waiting to reroll.
-func _blanks_waiting(u: Unit, card: CardData) -> bool:
-	for e: EffectData in card.effects:
-		if e.kind == EffectData.Kind.REROLL_BLANKS and u.hero.groups.has(e.group) and not u.hero.group(e.group).waiting.is_empty():
-			return true
-	return false
 
 
 func _turns_to_me(card: CardData) -> bool:

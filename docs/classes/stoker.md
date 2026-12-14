@@ -124,6 +124,7 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 - Rattle the grate. Every Blank waiting on your Firebox rerolls at once, and the Firebox's cooldown is cut by 1 s (Hasten).
 - [S]: the slot locks 2 s less per Spring (never below 1.5 s).
 - His Firebox lands a Blank on 63% of rolls; the Riddle gets the next Force out now instead of after the rest of the roll is spent.
+- In hand the card reads "Reroll N Blanks" while Blanks wait and a dim "No Blanks" when none do (then only the Hasten happens).
 - *"There's always more coal under the ash."*
 
 ## Rule G check

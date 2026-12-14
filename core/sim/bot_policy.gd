@@ -166,12 +166,32 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 					glide = _move_dest(b, u, no_danger, true, -1, prefer)
 				if glide != u.hex:
 					out.append(BattleCommand.move(t, u.id, glide))
+				elif b.heroes().size() > 1 and _advance_on_motion(b, u, danger, out):
+					return
 			return
+	if not played and own_move != null and b.heroes().size() > 1 and not _any_in_reach(b, u, _want_distance(h)):
+		# A class Move that cannot walk (a swap) leaves the hero where it
+		# stands, also while it is on cooldown: a Motion face is a Step.
+		_advance_on_motion(b, u, danger, out)
 		var stuck: bool = mode != "asap" and t - _progress_tick > stall_ticks
 		var calm: Dictionary[Vector2i, int] = {}
 		var dest: Vector2i = _step_toward_monsters(b, u, calm if stuck else danger)
 		if dest != u.hex:
 			out.append(BattleCommand.step_to(t, u.id, dest))
+
+
+## A hero whose class Move found no hex that brings it closer takes a Step with
+## a Motion face from the Tray, towards the nearest monster and out of danger.
+## True when the Step was issued.
+func _advance_on_motion(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Array[BattleCommand]) -> bool:
+	var face: Face = _face_of(u.hero, Face.MOTION)
+	if face == null:
+		return false
+	var dest: Vector2i = _move_dest(b, u, danger, false, face.uid)
+	if dest == u.hex:
+		return false
+	out.append(BattleCommand.tap(b.tick, u.id, face.uid, dest))
+	return true
 
 
 ## Ward against what lands before the next Bell (Ward is removed at every

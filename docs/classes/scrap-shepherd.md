@@ -85,7 +85,7 @@ The Scrap Shepherd keeps a scrap-yard on Lamp Quay and a flock of clockwork lamb
 
 - **Arts, 4 s. Fuse 3, Clung to one of her lambs within 5.** Area: every unit adjacent to that lamb when it ends.
 - Wind a lamb past its limit. When the Fuse ends its spring snaps: 2 damage to every unit adjacent to it, allies included, and the lamb is destroyed. It counts as killed, so a Motion face drops.
-- Open [M]: **Rust**, Corroded 2 on every monster hit.
+- Open [M]: **Rust**, Corroded 3 on every monster hit.
 - Friendly fire: hits allies beside the lamb. Whistle it into the pack before it goes.
 - *Art and sound:* the lamb's key spins faster and faster and its eyes glow red; an over-tight ratchet whine, then a twang and a scatter of springs.
 
@@ -147,7 +147,7 @@ The Scrap Shepherd keeps a scrap-yard on Lamp Quay and a flock of clockwork lamb
 | Wind a Lamb | [S] | +2 Bells per Spring: two more nibbles | Wind: 1 s | passes |
 | Flocking | [F] 2+ | Corroded 2 on every flocked nibble for 4 Bells | Charge (no main number) | passes |
 | Lamb in a Crate | open [M] | Corroded 2 on every nibble for 5 Bells | Step | passes |
-| Overwound | open [M] | Corroded 2 on every monster hit | Step | borderline: passes on 1.5 monsters hit, ties if Corroded is worth 25% less |
+| Overwound | open [M] | Corroded 3 on every monster hit | Step | passes |
 | Shear | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Shear | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Bellwether | [W] | 4 lamb HP per Ward | Cover: 2 Ward per Ward | passes |
@@ -159,7 +159,7 @@ The Scrap Shepherd keeps a scrap-yard on Lamp Quay and a flock of clockwork lamb
 | Steam Bleat | [F] | +2 damage per Force to each monster hit | Charge: +1 per Force to each | passes |
 | Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
-Overwound's open [M] is rated on 1.5 monsters hit, as for her other area sockets, and is borderline there; the rule G check test lists it until it changes.
+Overwound's open [M] is rated on 1.5 monsters hit, as for her other area sockets.
 
 ## Deck numbers
 

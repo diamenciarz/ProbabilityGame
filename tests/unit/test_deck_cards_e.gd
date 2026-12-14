@@ -390,3 +390,37 @@ func test_alarm_peal_wards_only_heroes_standing_in_a_telegraph() -> void:
 	BF.act(b, BattleCommand.play(0, u.id, &"alarm_peal"))
 	assert_eq(u.ward, 3, "in a telegraph: 3 Ward")
 	assert_eq(ally.ward, 0, "not in one: nothing")
+
+
+func test_washed_rind_parcel_force_adds_1_per_force_to_every_unit_hit() -> void:
+	var b: Battle = _battle([_card("washed_rind_parcel")])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
+	var beside: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
+	_play(b, u, &"washed_rind_parcel", m.id, Vector2i.ZERO, [BF.face(b, u, "force_2")])
+	_run_seconds(b, 4.1)
+	assert_eq(30 - m.hp, 6, "4 + 2")
+	assert_eq(30 - beside.hp, 3, "1 + 2")
+	assert_true(m.has_status(&"salted"))
+	assert_true(beside.has_status(&"salted"))
+
+
+func test_overwound_motion_corrodes_3() -> void:
+	var b: Battle = _battle([_card("wind_a_lamb"), _card("overwound")])
+	var u: Unit = b.heroes()[0]
+	var lamb: Unit = _summon(b, u, &"wind_a_lamb", Vector2i(1, 0))
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	_play(b, u, &"overwound", lamb.id, Vector2i.ZERO, [BF.face(b, u, "motion_1")])
+	_run_seconds(b, 3.1)
+	assert_eq(m.stacks(&"corroded"), 3)
+
+
+func test_bowl_motion_also_grants_a_step() -> void:
+	var b: Battle = _battle([_card("roll_out_a_wheel"), _card("bowl")])
+	var u: Unit = b.heroes()[0]
+	_summon(b, u, &"roll_out_a_wheel", Vector2i(1, 0))
+	b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
+	var cmd: BattleCommand = BattleCommand.play(0, u.id, &"bowl")
+	cmd.face_uids = PackedInt32Array([-1, BF.face(b, u, "motion_1").uid])
+	BF.act(b, cmd)
+	assert_gt(u.hero.steps_ready, 0, "a Step is ready")

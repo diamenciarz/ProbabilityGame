@@ -23,12 +23,13 @@ damage_per_force = 2
 script = ExtResource("2_x")
 kind = 1
 bonus_push = 1
+grants_step = true
 
 [resource]
 script = ExtResource("3_x")
 id = &"bowl"
 display_name = "Bowl"
-description = "Needs one of your wheels adjacent to you. Push it away from you: it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage; a struck monster is Curdled (Cheese). [F]: +2 damage per Force. [M]: it rolls 1 more hex per Motion."
+description = "Needs one of your wheels adjacent to you. Push it away from you: it rolls up to 6 hexes until it strikes a unit, object or wall. The struck unit takes 4 + hexes travelled damage; a struck monster is Curdled (Cheese). [F]: +2 damage per Force. [M]: it rolls 1 more hex per Motion, and a Step."
 group = 0
 cooldown_seconds = 4.5
 target = 0

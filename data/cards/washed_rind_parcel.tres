@@ -33,13 +33,14 @@ script = ExtResource("2_x")
 kind = 0
 open = true
 min_force = 2
+damage_per_force = 1
 effects = Array[ExtResource("1_x")]([SubResource("Resource_e4")])
 
 [resource]
 script = ExtResource("3_x")
 id = &"washed_rind_parcel"
 display_name = "Washed-Rind Parcel"
-description = "Fuse 4, clung to a unit within 3. When it bursts: 4 damage to that unit and 1 to every unit adjacent to it, allies included; every monster hit is Curdled (Cheese). Open [F] 2+: monsters hit are also Salted (Brine)."
+description = "Fuse 4, clung to a unit within 3. When it bursts: 4 damage to that unit and 1 to every unit adjacent to it, allies included; every monster hit is Curdled (Cheese). Open [F] 2+: +1 damage per Force to every unit hit, and monsters hit are also Salted (Brine)."
 group = 0
 cooldown_seconds = 5.5
 target = 1

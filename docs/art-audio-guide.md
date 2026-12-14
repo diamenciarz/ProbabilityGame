@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21), and the hero Fuse telegraph is in place (section 22). Every class has a card frame, and every card in `data/cards/` has painted art (section 23). The dice bag groups are in place (section 24), and so is the Answer feedback (section 25), and so is the lobby look (section 26), and so is the Road at Dusk look (section 27), and so are the Fall Back effect and the fight objective art, with mockups of Night select and the bag pool (section 29). Projectiles have their bodies, path pieces and sounds (section 28), cards have element badges (section 33) and layered statuses have their pop (section 34). Every Night 1 intent has a wind-up pose, an attack-kind glyph and the final-0.75 s escalation (section 35). There is no hand-painted or commissioned art yet.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21), and the hero Fuse telegraph is in place (section 22). Every class has a card frame, and every card in `data/cards/` has painted art (section 23). The dice bag groups are in place (section 24), and so is the Answer feedback (section 25), and so is the lobby look (section 26), and so is the Road at Dusk look (section 27), and so are the Fall Back effect and the fight objective art, with mockups of Night select and the bag pool (section 29). Projectiles have their bodies, path pieces and sounds (section 28), cards have element badges (section 33) and layered statuses have their pop (section 34). Every Night 1 intent has a wind-up pose, an attack-kind glyph and the final-0.75 s escalation (section 35). Every Night 1 intent also has a wind-up sound, and every class a hit-confirm (section 36). There is no hand-painted or commissioned art yet.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -525,7 +525,7 @@ Slots, in frame pixels (`AssetLookup.CARD_SLOTS`, scaled with the frame); the HU
 - **Class colours** (body, accent) come from the class palettes in [art/class-visuals.md](art/class-visuals.md): Kitchen Witch olive and mustard, Lamplighter steel and amber, Lockkeeper sea-green and rust, Notary indigo and brine green, Bellringer night blue and bronze, Stoker boiler iron and rust, Affineur cellar green and rind gold, Scrap Shepherd rust brown and tin, Underwriter ink and star gold, Half-Drowned indigo and olive. Motifs are each class's signature prop.
 - **Night 1 cards:** each class's own deck (core rules 16.3). Stoker: the ten cards on [his page](classes/stoker.md). Kitchen Witch: the ten cards on [her page](classes/kitchen-witch.md). No card is shared between classes, so every card is painted in its class's palette.
 - **Other classes' cards:** every keepsake and deck card of the Lamplighter, Affineur, Lockkeeper and Bellringer (open from the start in the [campaign roster](classes/overview.md#campaign-roster)), the Scrap Shepherd (unlocked by winning Night 1), the Underwriter, the Notary of the Deep and the Half-Drowned, and the two cards in no deck (Flash Powder, Second Wind).
-- **Fallbacks:** `AssetLookup.card_frame(class_id)` and `card_art(card_id)` return null for a missing file; the HUD then uses `card_category_frame(group)` (the placeholder Arts, Rites or Calls frame, 150 × 210 with its own layout) and leaves the art window dark. A new card added to `data/cards/` without a painting keeps the dark window until its art is made.
+- **Fallbacks:** `AssetLookup.card_frame(class_id)` and `card_art(card_id)` return null for a missing file; the HUD then uses `card_category_frame(group)` (the placeholder Arts, Rites or Calls frame, 150 × 210 with its own layout) and leaves the art window dark. A new card added to `data/cards/` without a painting keeps the dark window until its art is made. Subpoena and Witness (Notary of the Deep) are not in `data/cards/` yet and have no art; they get painted art once their data lands.
 - **Sources:** `tools/art/gen_cards.py` (frames and art), `gen_cards_decks.py` (the rest of the Stoker and Kitchen Witch decks, section 30), `gen_cards_classes.py` (the other classes' cards and the `card_art_classes.png` sheet, `--only a,b` redoes single cards, `--sheet` the sheet), `gen_cards_preview.py` (the preview). `tests/unit/test_card_art.gd` checks that every class has a frame with an open art window, every Night 1 card has art, the slots match the generator, and missing files fall back; `tests/unit/test_card_art_classes.gd` checks that every card `gen_cards_classes.py` paints has its file, every card in `data/cards/` has art, and `card_art` returns null for a missing file.
 
 ## 24. Dice bags
@@ -907,3 +907,94 @@ Each Night 1 intent, before and after this work: the moment each of who, which h
 | `gloam_toll_ring_peal` | old_gloam | burst | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
 | `gloam_hush_peal` | old_gloam | burst | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
 | `gloam_clapper_snap` | old_gloam | snap | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s (Snap ring) | yes | 0 s: full fill, kind glyph, attacker glyph |
+
+## 36. Night 1 audio
+
+A player can tell what is coming with their eyes closed: every Night 1 monster and boss intent has its own wind-up sound, and each class has a hit-confirm for its card hits. All are made by `tools/art/gen_night1_audio.py` (numpy, fixed seeds; `--only a,b` redoes single sounds, `--audit` prints the closest pairs by a spectrum-and-rhythm measure and flags any sound whose escalation is not louder). 44.1 kHz 16-bit mono WAV.
+
+**Wind-ups** (`assets/sfx/windups/<monster>/<intent>.wav`, 2.5 s, peak -12 dBFS):
+
+- **Timing.** The sound starts on the telegraph's first frame and runs until the intent resolves or is cancelled (then a 60 ms fade). The body (0 to 1.75 s) repeats exactly every 0.625 s, one beat at 96 BPM; the last 0.75 s escalates with the overlay (section 35): the pattern at twice the rate, rising 5 semitones, brighter and about 5 dB louder, ending on the hit. `WindupSounds` (`ui/fight/windup_sounds.gd`) keeps the play position at 2.5 s minus the time left, so the escalation starts as the rim does; a longer warning loops the body until 2.5 s remain, a pause holds the sound, and a drift over 0.1 s (game speed, a delayed intent) is corrected by a seek.
+- **Mix.** Under the music: -12 dBFS files played 3 dB down, on their own players, outside GameFeel's layers and ducking. At most 8 play at once. Content stays mostly below 1.2 kHz with soft attacks, so it never sounds like the projectile step ticks, `front_warning` or the final ticks (sharp ticks at 1.5 to 2.5 kHz).
+- **Pan.** Each sound plays from an `AudioStreamPlayer2D` on the board at the monster (moved with it each frame), with no distance fall-off; the board's viewport listens for 2D audio, so the engine pans it by the monster's place on screen.
+- **Kind is the rhythm, monster is the voice.** Each attack kind (the glyph kinds of section 35, plus quiet) has its own rhythm family; each monster has its own register and timbre, so two wind-ups at once stay apart. Two intents of one kind on one monster differ by a rhythm variant and a pitch step.
+
+| Kind | Rhythm family |
+|---|---|
+| `strike` | Melee: a lurching da-DUM, two hits a beat |
+| `push` | Line: four even driving pulses a beat, each flicking up |
+| `pull` | Pull: two reversed swells a beat, gliding down, cut short |
+| `leap` | Leap: one rising octave sweep a beat |
+| `burst` | Area: a sustained tremolo drone that swells each beat |
+| `expose` | Mark: three ringing pings a beat (triplets), a fifth up |
+| `snap` | Snap: a six-click ratchet creak |
+| `heavy` | Heavy: one slow deep thud a beat over a sub drone |
+| `quiet` | Quiet: one soft breath a beat, low and dull |
+
+| Monster | Voice | Base pitch |
+|---|---|---|
+| Spawnling | High chitter: hollow square-ish tone with a fast flutter | 700 Hz |
+| Drowned Citizen | Low human groan: buzzy voice with an 'aw' vowel | 147 Hz |
+| Brinebloat | Gurgling bass: wobbling sine with bubbly low noise | 88 Hz |
+| Lamprey | Wet nasal hiss: hollow reed tone in a hiss of water | 250 Hz |
+| Choir Singer | Sung choir 'ah': three beating voices with vibrato | 432 Hz |
+| Toll Taker | Brass and coin: inharmonic metal ring | 390 Hz |
+| Old Gloam | Great bell: deep hum with bell partials | 65 Hz |
+
+| Intent | Monster | Kind | Variant |
+|---|---|---|---|
+| `spawnling_bite` | spawnling | strike | base |
+| `spawnling_pounce_windup` | spawnling | quiet | base |
+| `spawnling_pounce` | spawnling | leap | base |
+| `citizen_swing` | drowned citizen | strike | base |
+| `citizen_backhand` | drowned citizen | strike | accents swapped, +3 st |
+| `citizen_clutch` | drowned citizen | pull | base |
+| `citizen_embrace` | drowned citizen | strike | extra off-beat pulse, -3 st |
+| `brinebloat_bite` | brinebloat | strike | base |
+| `brinebloat_belch_windup` | brinebloat | quiet | base |
+| `brinebloat_belch` | brinebloat | burst | 4 tremolo beats a beat |
+| `lamprey_lunge` | lamprey | push | base |
+| `lamprey_thrash` | lamprey | burst | 4 tremolo beats a beat |
+| `lamprey_leap_windup` | lamprey | quiet | base |
+| `lamprey_leap` | lamprey | leap | base |
+| `lamprey_lash` | lamprey | pull | base |
+| `lamprey_hurl` | lamprey | push | accents swapped, +3 st |
+| `choir_dirge` | choir singer | burst | 4 tremolo beats a beat; muffled drone |
+| `choir_echo` | choir singer | burst | 3 tremolo beats a beat, +3 st; a sung ping with two fading echoes |
+| `choir_lure` | choir singer | pull | base |
+| `choir_chorus` | choir singer | burst | 6 tremolo beats a beat, -3 st |
+| `choir_hum` | choir singer | quiet | base |
+| `choir_crescendo` | choir singer | burst | 2 tremolo beats a beat, +5 st; each beat swells from soft to full |
+| `toll_taker_line` | toll taker | push | base |
+| `toll_taker_coin` | toll taker | expose | base |
+| `toll_taker_lamp_windup` | toll taker | quiet | base |
+| `toll_taker_lamp` | toll taker | push | accents swapped, +3 st |
+| `gloam_clapper_swing` | old gloam | push | base |
+| `gloam_backswing` | old gloam | push | accents swapped, +3 st |
+| `gloam_toll_ring` | old gloam | burst | 4 tremolo beats a beat; a struck bell once a beat |
+| `gloam_hush` | old gloam | burst | 3 tremolo beats a beat, +3 st; muffled drone |
+| `gloam_winded` | old gloam | quiet | base |
+| `gloam_undertoll` | old gloam | heavy | base |
+| `gloam_backwash` | old gloam | burst | 6 tremolo beats a beat, -3 st; a noise wash swelling each beat |
+| `gloam_toll_ring_peal` | old gloam | burst | 2 tremolo beats a beat, +5 st; a struck bell peal, three a beat |
+| `gloam_hush_peal` | old gloam | burst | 8 tremolo beats a beat, -5 st; muffled drone, two struck bells a beat |
+| `gloam_clapper_snap` | old gloam | snap | base |
+
+**Hit-confirms** (`assets/sfx/hit_confirm/<class>.wav`, 0.18 to 0.28 s, peak -6 dBFS). The fight screen plays the hitting hero's class sound on every `DAMAGE` a card deals to a monster (`source_card` set), after the hit sound; your own on your layer, other players' on the quieter Party layer. Each is in the class motif and none uses a monster voice.
+
+| Class | Sound |
+|---|---|
+| Stoker | Shovel clank on iron with a puff of steam |
+| Kitchen Witch | Ladle bonk on a pot, then a bubble |
+| Affineur | Dull rind thwack with a cheese-wire twang |
+| Lamplighter | Gas whoomp with a glass tink |
+| Lockkeeper | Double latch clack, iron thump, splash of canal water |
+| Bellringer | Small handbell ding (A5), short |
+| Scrap Shepherd | Tin rattle of three quick clinks on a crook knock |
+| Underwriter | Ledger stamp thump, paper snap, soft coin ching |
+| Notary Of The Deep | Quill scratch, then an ink plip |
+| The Half Drowned | Wet brine slap with a gurgle |
+
+**Lookup and fallbacks.** `AssetLookup.monster_windup_sound(monster_id, intent_id)` and `class_hit_confirm(class_id)` return null for an empty or unknown id or a missing file; the fight is then silent for it (monsters past Night 1 have no wind-up sounds yet). `tests/unit/test_night1_audio.gd` checks that every Night 1 intent has a 2.5 s wind-up whose body repeats every beat, whose last 0.75 s is louder and which peaks at -12 dBFS; that every class has its own hit-confirm under 0.3 s; the null cases; the play-position rule; and that a fight played through the screen starts wind-ups and plays the Stoker hit-confirm.
+
+**Listening test.** Before changing these sounds, listen on headphones and on laptop speakers with the music at its default level: (1) eyes closed, play each monster's wind-ups in random order and name the kind; every kind should be named within the first beat. (2) Play two wind-ups of different monsters at once, panned left and right, and name both monsters. (3) Check the escalation lands with the rim, and that nothing is mistaken for the final ticks or a projectile tick. (4) Play the ten hit-confirms in random order and name the class. Old Gloam's voice sits low (65 Hz with bell partials up to about 440 Hz): on small speakers it is the partials and the struck bells that carry it.

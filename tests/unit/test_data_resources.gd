@@ -58,7 +58,7 @@ func test_sample_class_is_the_stoker() -> void:
 	var shovel: CardData = c.keepsakes[0]
 	assert_eq(shovel.id, &"shovel")
 	assert_eq(shovel.cooldown_seconds, 3.0)
-	assert_eq(c.hand_size, 4)
+	assert_eq(c.hand_size, 5)
 	assert_eq(c.deck.size(), 10, "starter deck: 10 cards")
 	assert_eq(shovel.base_damage(), 2)
 

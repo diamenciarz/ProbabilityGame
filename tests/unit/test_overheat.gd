@@ -107,3 +107,18 @@ func test_take_hold_does_not_melt_butter() -> void:
 	assert_eq(u.hero.held_by, 0, "Corruption takes hold instead of Overheating")
 	assert_true(b.board.butter.has(u.hex))
 	assert_true(b.board.butter.has(Vector2i(1, 0)))
+
+
+func test_overheat_does_not_fill_an_adjacent_stokers_boiler() -> void:
+	var c: ClassData = load("res://data/classes/stoker.tres") as ClassData
+	var b: Battle = BF.make([c, c], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 5))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	var v: Unit = b.heroes()[1]
+	b.board.place(v, u.hex + HexCoord.DIRECTIONS[0])
+	v.hero.gauge = 9
+	u.hero.gauge = 9
+	b._gain_gauge(u, 1)
+	assert_eq(v.hp, v.max_hp - 6, "the ally beside him takes the 6")
+	assert_eq(v.hero.gauge, 9, "Overheat damage never fills a Boiler, so it cannot chain")

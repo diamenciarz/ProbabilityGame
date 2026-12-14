@@ -120,7 +120,7 @@ func test_every_drawback_in_the_docs_is_card_data() -> void:
 			assert_eq(d.amount, 3, "%s: Enrage is +3 (core rules 16.1)" % card_name)
 		assert_string_contains(c.description, word, "%s: drawback in the card text" % card_name)
 		checked += 1
-	assert_gte(checked, 6, "drawback cards checked")
+	assert_gte(checked, 4, "drawback cards checked")
 
 
 # --- Keywords ------------------------------------------------------------------

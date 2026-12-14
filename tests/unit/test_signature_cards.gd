@@ -454,23 +454,40 @@ func test_let_it_in_does_not_heal_beside_the_canal() -> void:
 	assert_eq(u.hp, 10, "standing beside the canal adds no heal")
 
 
-func test_spore_bloom_seeds_and_bursts_at_the_bell() -> void:
+func test_spore_bloom_marks_a_patch_and_spends_corruption() -> void:
 	var b: Battle = _drowned([_card("spore_bloom")])
 	var u: Unit = b.heroes()[0]
 	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
 	var beside: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
-	BF.face(b, u, "ward_1")
-	_play(b, &"spore_bloom")
-	assert_eq(m.stacks(&"proving"), 3, "Proving 2, +1 for a face in the Ferment socket")
-	assert_true(m.has_status(&"blooming"))
-	assert_false(beside.has_status(&"proving"), "only monsters within 2")
-	assert_eq(u.hero.gauge, 2, "Corruption +2")
-	var before: int = m.hp
-	BF.advance_to(b, b.bell_ticks + 1)
-	assert_true(m.alive, "it survives")
+	var outside: Unit = b.spawn_monster(BF.enemy(30), Vector2i(4, 0))
+	b._gain_gauge(u, 4)
+	BF.face(b, u, "force_2")
+	_play(b, &"spore_bloom", -1, Vector2i(2, 0))
+	assert_eq(b._fuses.live.size(), 1, "Fuse 3, Set: the patch waits")
+	assert_eq(m.hp, 30, "nothing lands at once")
+	assert_eq(u.hero.gauge, 4, "Corruption is spent when it bursts")
+	BF.advance_to(b, b.tick + b.rules.seconds_to_ticks(3.0) + 1)
+	assert_eq(u.hero.gauge, 0, "the burst spends all Corruption")
+	assert_eq(30 - m.hp, 6, "Proving 3, +2 for 4 Corruption, +1 for a 2-Force face")
+	assert_eq(30 - beside.hp, 6, "every monster in the patch")
+	assert_eq(outside.hp, 30, "the patch is the aimed hex and the hexes around it")
 	assert_false(m.has_status(&"proving"), "Proving is removed")
-	assert_eq(before - m.hp, 4, "it takes its Proving after growth")
-	assert_eq(beside.hp, 26, "the burst hits adjacent units for the same stacks")
+
+
+func test_spore_bloom_hits_a_hero_left_in_the_patch() -> void:
+	var b: Battle = _drowned([_card("spore_bloom")])
+	var u: Unit = b.heroes()[0]
+	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(1, 0))
+	_play(b, &"spore_bloom", -1, Vector2i(1, 0))
+	var mark: int = b.events.size()
+	BF.advance_to(b, b.tick + b.rules.seconds_to_ticks(3.0) + 1)
+	var own: int = 0
+	for i: int in range(mark, b.events.size()):
+		var e: BattleEvent = b.events[i]
+		if e.type == BattleEvent.Type.DAMAGE and e.target == u.id and e.key == &"effect":
+			own += e.amount
+	assert_eq(own, 2, "the player standing in the patch takes 2")
+	assert_false(m.has_status(&"proving"), "the monster's Proving burst too")
 
 
 func test_corruption_adds_arts_damage_and_takes_hold() -> void:

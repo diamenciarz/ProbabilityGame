@@ -203,10 +203,15 @@ func test_aiming_previews_targets_friendly_fire_and_drawbacks() -> void:
 	var screen: FightScreen = _fight("kitchen_witch")
 	var b: Battle = screen.session.battle
 	var u: Unit = screen.session.hero()
-	var shovel: CardData = load("res://data/cards/shovel.tres") as CardData
+	# Shovel with an Enrage drawback added for this test.
+	var shovel: CardData = (load("res://data/cards/shovel.tres") as CardData).duplicate() as CardData
+	var enrage: DrawbackData = DrawbackData.new()
+	enrage.kind = DrawbackData.Kind.ENRAGE
+	enrage.amount = 3
+	shovel.drawbacks = [enrage] as Array[DrawbackData]
 	_set_slot(screen, 0, shovel)
 	var m: Unit = b.spawn_monster(BattleFixture.enemy(30), _free_beside(b, u.hex))
-	# Shovel: the target hex, and Enrage on a target that survives.
+	# The target hex, and Enrage on a target that survives.
 	screen.press_slot(0)
 	board_hover(screen, m.hex)
 	screen.run_ticks(0)

@@ -30,8 +30,9 @@ enum Verb {
 	## To a free hex within `range_hexes`; a coin toss on tails lands on a
 	## random free hex beside it. A Star as the cost skips the toss.
 	LEAP,
-	## To a free hex within `range_hexes` that is canal, beside the canal, or
-	## beside a unit with `landing_status`.
+	## To a free hex within `range_hexes` that is canal, beside the canal,
+	## beside a unit with `landing_status`, or beside a monster when
+	## `surface_beside_monsters` is set.
 	SINK,
 }
 
@@ -95,6 +96,8 @@ enum Verb {
 @export var strike_status: StringName = &""
 ## SINK: units beside the landing hex that have this status gain 1 stack.
 @export var landing_status: StringName = &""
+## SINK: a hex beside any monster is also a landing hex.
+@export var surface_beside_monsters: bool = false
 
 ## Sockets, as on cards. `bonus_area` adds reach; `waives_move_cost` skips
 ## the anchor cost and `drawbacks`; `effects` land on every unit hit.

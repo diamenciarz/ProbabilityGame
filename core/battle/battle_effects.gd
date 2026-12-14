@@ -134,6 +134,9 @@ func _apply_card_to(u: Unit, card: CardData, ctx: Battle.PlayContext, target: Un
 			continue
 		if (e.monsters_only and target.team == u.team) or (e.allies_only and target.team != u.team):
 			continue
+		# A socket that spares allies spares them the shove too.
+		if ctx.spare_allies and target.team == u.team and target != u and (e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL):
+			continue
 		if target.on_board():
 			battle._effects._apply_effect(e, u, target, ctx)
 

@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
-[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("1_x")
@@ -14,10 +13,6 @@ amount = 3
 script = ExtResource("1_x")
 kind = 0
 amount = 2
-
-[sub_resource type="Resource" id="Resource_drawback"]
-script = ExtResource("db_x")
-kind = 2
 
 [sub_resource type="Resource" id="Resource_n1"]
 script = ExtResource("1_x")
@@ -40,11 +35,10 @@ grants_step = true
 script = ExtResource("3_x")
 id = &"grasp_of_the_deep"
 display_name = "Grasp of the Deep"
-description = "Pull a unit in line within 3 to an adjacent hex: 2 damage, Blotted (Ink). [F]: +2 damage per Force. [M]: +1 range and a Step per Motion. Corruption +1."
+description = "Pull a unit in line within 3 to an adjacent hex: 2 damage, Blotted (Ink). [F]: +2 damage per Force. [M]: +1 range and a Step per Motion."
 group = 0
 cooldown_seconds = 5.0
 target = 1
 range_hexes = 3
 effects = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_n1")])
-drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])
 sockets = Array[ExtResource("2_x")]([SubResource("Resource_s2"), SubResource("Resource_s3")])

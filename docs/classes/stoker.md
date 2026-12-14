@@ -12,9 +12,9 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 | Elements | **Steam** (Pressure: 1 damage at each Bell per stack) and **Rust** (Corroded: +1 damage from every hit) |
 | HP | 32 |
 | Dice | Firebox, Witchbone × 2 + Cog, 3.5 s: the most Force of any group, and a Blank on 63% of rolls |
-| Trait | **Boiler:** a gauge from 0 to 10, +1 per HP he loses. At 10 he **Overheats**: 6 damage to every adjacent unit, 3 to himself, Boiler to 0 |
+| Trait | **Boiler:** a gauge from 0 to 10, +1 per HP he loses, except to an Overheat (his own or another Stoker's), so Overheats never chain. At 10 he **Overheats**: 6 damage to every adjacent unit, allies included, 3 to himself, Boiler to 0 |
 | Move | **Steam Dash** (4 s; 2 Boiler, or 2 HP below Boiler 2): dash up to 3 hexes through units, 2 damage and 1 Pressure to each, allies included |
-| Hand | 4 slots, two of them keepsakes |
+| Hand | 5 slots, two of them keepsakes |
 | Keepsakes | Shovel and Blow the Valve |
 | Deck | 8 drawn cards, two copies each: 16 cards ([core rules 16.3](../rules/core-rules.md#163-cards-hand-and-deck)) |
 
@@ -170,12 +170,12 @@ Expected damage per play counts an [F] socket at +2 per Force as +1.7 ([core rul
 | Coal Hook | 2.7 | 0.68 |
 | Riddle the Grate | 0 (dice) | 0 |
 
-The deck averages 0.71 damage per second of cooldown, above the 0.45 to 0.65 range because his two keepsakes come back fast; his Boiler, Overheat and Pressure ticks add to that. Mean drawn cooldown is 5.1 s, so with 2 drawn slots, Shovel and a Boiler-gated Valve he makes about 0.9 plays per second before Answer refunds.
+The deck averages 0.71 damage per second of cooldown, above the 0.45 to 0.65 range because his two keepsakes come back fast; his Boiler, Overheat and Pressure ticks add to that. Mean drawn cooldown is 5.1 s, so with 3 drawn slots, Shovel and a Boiler-gated Valve he makes about 1.1 plays per second before Answer refunds.
 
 ## Play pattern
 
 - **Get hit on purpose.** Shift Whistle and Banked Coals put the hits on him, and Shovel a Clinker's Enrage makes the next one bigger. Every HP lost is a point of Boiler.
-- **Choose the release.** At Boiler 4 or more, Blow the Valve vents it as damage on everyone beside him; Bleed the Line spends it as Ward on a friend instead; at 10 he Overheats whether he likes it or not. Holding the Valve for a crowd is worth more than firing it at one monster.
+- **Choose the release.** At Boiler 4 or more, Blow the Valve vents it as damage on everyone beside him; Bleed the Line spends it as Ward on a friend instead; at 10 he Overheats whether he likes it or not, on friends beside him too, so they keep a hex away when his Boiler runs high. Holding the Valve for a crowd is worth more than firing it at one monster.
 - **Bring them close.** Coal Hook drags a monster in, Steam Dash and Hot Coal in the Pocket take the burst to the pack, and Tap the Slag lays a line he then jumps back from.
 - **Fix his dice.** His Firebox is heavy and slow, with a Blank on most rolls; Riddle the Grate rerolls the waiting Blanks so the big Force arrives while the pack is still beside him.
 

@@ -959,3 +959,120 @@ static func bag_reveal_sting(rarity: StringName) -> AudioStream:
 	if not BagData.RARITIES.has(rarity):
 		return null
 	return find(BAG_REVEAL_SFX % rarity) as AudioStream
+
+
+# ---- Card element badges (art guide, "Card element badges"). Null when
+# missing; the card then shows no badge.
+
+## One badge per ElementData id, 96 x 96: draw it into a CARD_ELEMENT_RECTS rect.
+const ELEMENT_BADGE: String = "res://assets/ui/hud/cards/elements/%s.svg"
+## Where a card's element badges sit, in 2x frame pixels (CARD_FRAME_SIZE),
+## for its first and second element: the right end of the category strip, then
+## beside it over the art window's lower edge.
+const CARD_ELEMENT_RECTS: Array[Rect2] = [Rect2(236, 228, 48, 48), Rect2(192, 228, 48, 48)]
+
+
+## The badge for an element id (&"brine", &"steam", ...), or null.
+static func element_badge(element_id: StringName) -> Texture2D:
+	if element_id == &"":
+		return null
+	return find(ELEMENT_BADGE % element_id) as Texture2D
+
+
+## A card's elements, taken from its effects in order, without repeats.
+static func card_elements(card: CardData) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if card == null:
+		return out
+	for effect: EffectData in card.effects:
+		if effect != null and effect.element != &"" and not out.has(effect.element):
+			out.append(effect.element)
+	return out
+
+
+# ---- Combo cue (art guide, "Combo cue"). Null when missing; the portrait
+# then shows no ring and the cue is silent.
+
+const COMBO_GLOW_VFX: String = "res://assets/vfx/combo/combo_glow.tscn"
+const COMBO_STING: String = "res://assets/sfx/combo/combo_sting.wav"
+
+
+## The glow ring for a hero's HUD portrait while a combo is playable: centre
+## it on the portrait, set its Tint node's modulate to the player colour and
+## free it when the combo stops being playable. Null when missing.
+static func combo_glow_vfx() -> PackedScene:
+	return find(COMBO_GLOW_VFX) as PackedScene
+
+
+## The short sting when a combo becomes playable, or null.
+static func combo_sting() -> AudioStream:
+	return find(COMBO_STING) as AudioStream
+
+
+# ---- Projectiles (art guide section 28). Each is null when missing; the
+# board then draws a plain dot, a plain line or stays silent.
+
+## The projectile ids of art guide section 28.
+const PROJECTILE_IDS: Array[StringName] = [&"bilge_gob", &"corpse_light", &"round_shot", &"ember", &"clinker", &"drift_log"]
+## Bodies that are not ids of their own: the Hermit Carronade's Chain Shot.
+const PROJECTILE_VARIANTS: Array[StringName] = [&"round_shot_chain"]
+## SpriteFrames with idle (looping wobble) and lunge (0.15 s, once, on each step).
+const PROJECTILE_FRAMES: String = "res://assets/sprites/projectiles/%s/%s_frames.tres"
+## The ember's white rim layer, tinted with the player colour.
+const PROJECTILE_RIM_FRAMES: String = "res://assets/sprites/projectiles/%s/%s_rim_frames.tres"
+## Body art is 2x: draw at this scale, centred on the shot's hex, rotated to its facing.
+const PROJECTILE_ART_SCALE: float = 0.5
+## Path pieces on the 256 x 296 hex canvas (draw at HEX_ART_SCALE), facing east.
+const PROJECTILE_PATH: String = "res://assets/ui/projectiles/path_%s_%s.svg"
+const PROJECTILE_PATH_PIECES: Array[String] = ["straight", "turn_left", "turn_right", "end"]
+## Sounds: <id>_<kind> for these kinds, plus the shared ones below.
+const PROJECTILE_SFX: String = "res://assets/sfx/projectiles/%s.wav"
+const PROJECTILE_SOUND_KINDS: Array[StringName] = [&"launch", &"hit", &"wall", &"fizzle"]
+
+
+static func _projectile_known(projectile_id: StringName) -> bool:
+	return PROJECTILE_IDS.has(projectile_id) or PROJECTILE_VARIANTS.has(projectile_id)
+
+
+## A projectile's body (idle and lunge), or null.
+static func projectile_frames(projectile_id: StringName) -> SpriteFrames:
+	if not _projectile_known(projectile_id):
+		return null
+	return find(PROJECTILE_FRAMES % [projectile_id, projectile_id]) as SpriteFrames
+
+
+## The tinted rim layer for a body that has one (the ember), or null.
+static func projectile_rim_frames(projectile_id: StringName) -> SpriteFrames:
+	if not PROJECTILE_IDS.has(projectile_id):
+		return null
+	return find(PROJECTILE_RIM_FRAMES % [projectile_id, projectile_id]) as SpriteFrames
+
+
+## A path piece (straight, turn_left, turn_right, end) for a hero's or a
+## monster's shot, or null. Hero pieces are white: modulate with the player colour.
+static func projectile_path(hero: bool, piece: String) -> Texture2D:
+	if not PROJECTILE_PATH_PIECES.has(piece):
+		return null
+	return find(PROJECTILE_PATH % ["hero" if hero else "monster", piece]) as Texture2D
+
+
+## A projectile's launch, hit, wall or fizzle sound, or null.
+static func projectile_sound(projectile_id: StringName, kind: StringName) -> AudioStream:
+	if not PROJECTILE_IDS.has(projectile_id) or not PROJECTILE_SOUND_KINDS.has(kind):
+		return null
+	return find(PROJECTILE_SFX % ("%s_%s" % [projectile_id, kind])) as AudioStream
+
+
+## The soft tick on a step: higher and glassy when a hero's shot steps, or null.
+static func projectile_step_tick(hero: bool) -> AudioStream:
+	return find(PROJECTILE_SFX % ("step_tick_hero" if hero else "step_tick_monster")) as AudioStream
+
+
+## The rising tick in the last 0.5 s before a shot steps into a hero's hex, or null.
+static func projectile_front_warning() -> AudioStream:
+	return find(PROJECTILE_SFX % "front_warning") as AudioStream
+
+
+## The clash of two shots, for everyone, or null.
+static func projectile_clash_sound() -> AudioStream:
+	return find(PROJECTILE_SFX % "clash") as AudioStream

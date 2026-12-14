@@ -240,3 +240,14 @@ func _until(pred: Callable, seconds: float) -> bool:
 			return true
 		await get_tree().process_frame
 	return bool(pred.call())
+
+
+func test_a_fight_end_sends_every_client_the_new_progress() -> void:
+	var save: CampaignSave = _campaign()
+	var host: LobbyRoom = _host(PORT + 6, save)
+	var a: LobbyRoom = _mount("key-a")
+	await _join(a, PORT + 6, &"lamplighter")
+	host.begin_fight()
+	host.end_fight(true)
+	assert_true(await _until(func() -> bool: return a.campaign.fights_cleared == 1 and a.campaign.node_index == 1, 3.0), "the client's copy moved with the host's")
+	assert_eq(a.campaign.to_dict(), save.to_dict())

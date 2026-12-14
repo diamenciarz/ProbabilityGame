@@ -56,6 +56,18 @@ Seats, the save file and the join flow are in [campaign save](campaign-save.md).
 
 `NetFightSetup.build(class_ids, seed, save)` gives each hero the bags of their loadout (`CampaignSave.kit_for`). The host and every client build the fight from their copy of the campaign, so a client builds the same `Battle`, and the same state hash, as the host. The network lobby's Start still loads a local fight. A player who joins between fights is in the roster for the next setup, and one who connects during a fight waits for it to end ([campaign save](campaign-save.md)).
 
+## End-to-end check
+
+`tools/mp_e2e.sh [godot] [client counts]` (default `2 3 4`) runs `tools/mp_e2e.gd` once per count, each a separate headless Godot process, and exits non-zero on any failed check. `MpE2eHarness` (`tools/mp_e2e_harness.gd`) puts the host and the clients in one process, each on its own `SceneMultiplayer` branch, talking over real ENet on 127.0.0.1. Each client joins with the host address and then picks a class, as the join screen does, with its own seat key.
+
+The run:
+
+1. Every peer's `BotPolicy` plays its own hero through `NetSession.submit` for every fight node of Night 1 (`send_setup` carries the node and each hero's carried HP). At each fight end the host and every client that is still connected must hold the same state hash, and no client may have reported a desync. A lost fight ends the Night.
+2. Client 0 disconnects part-way through the second fight. After that fight it joins again and must get its seat and class back with no class pick and no second seat.
+3. The host saves. Every peer disconnects, the host loads the save, the clients rejoin and take their classes back, and one more fight is played with matching hashes.
+
+`tests/unit/test_net_setup.gd` and `tests/unit/test_campaign_join.gd` pin the faults the check found. CI runs the 2-client case (about 45 s). The 3- and 4-client cases take longer (each fight is simulated once per peer), so they run locally only: `tools/mp_e2e.sh godot 3 4`.
+
 ## Command wire
 
 `BattleCommandWire` (`net/battle_command_wire.gd`) packs and unpacks every `BattleCommand` field. Version 1 (`v`) carries `type`, `tick`, `actor_id`, `seq`, `group`, `card_id`, `slot`, `target_id`, `hx`, `hy`, `direction`, `face_uids`, `face_uid`, `star_as`, `option`, `player_id`, `speed_percent` and `immediate` (0 or 1).

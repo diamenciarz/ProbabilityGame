@@ -258,6 +258,8 @@ func record_fight(run: CampaignRun, won: bool) -> void:
 		session.save.set_position(session.night, run.node_index, run.fights_cleared)
 	session.save.set_difficulty(session.fathom, session.omens, session.easings)
 	autosave_campaign()
+	if net != null and net.role == NetSession.Role.HOST:
+		lobby.publish_campaign()
 
 
 func _notification(what: int) -> void:

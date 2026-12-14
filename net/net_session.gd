@@ -77,13 +77,16 @@ func set_battle(next: Battle) -> void:
 
 ## Host: builds the Battle from the roster and sends the setup to every
 ## client. Peer i in `peer_ids` owns hero i. The host's peer id is 1.
-func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: int) -> void:
+## `node` and `start_hp` pick a Night's fight node and carry HP into it
+## (`NetFightSetup.build`); every client reads them from this same call.
+func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: int, node: int = -1, start_hp: Array = []) -> void:
 	if role != Role.HOST or peer_ids.size() != class_ids.size():
 		return
-	var next: Battle = NetFightSetup.build(class_ids, rng_seed, campaign)
+	var next: Battle = NetFightSetup.build(class_ids, rng_seed, campaign, node, start_hp)
 	if next == null:
 		return
 	_bind_owners(peer_ids)
+	_clear_queue()
 	my_player_id = owners.get(1, -1)
 	battle = next
 	if not is_inside_tree() or multiplayer.get_peers().is_empty():
@@ -94,7 +97,7 @@ func send_setup(peer_ids: Array[int], class_ids: Array[StringName], rng_seed: in
 	var classes: Array = []
 	for class_id: StringName in class_ids:
 		classes.append(String(class_id))
-	apply_setup.rpc(ids, classes, rng_seed)
+	apply_setup.rpc(ids, classes, rng_seed, node, start_hp)
 
 
 ## Starts the host's real-time sim loop. Tests call pump_tick() instead.
@@ -246,7 +249,7 @@ func submit_command(seq: int, packed: Dictionary) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int) -> void:
+func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int, node: int = -1, start_hp: Array = []) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or role != Role.CLIENT:
 		return
 	if peer_ids.size() != class_ids.size():
@@ -260,7 +263,7 @@ func apply_setup(peer_ids: Array, class_ids: Array, rng_seed: int) -> void:
 	var mine: int = ids.find(multiplayer.get_unique_id())
 	if mine < 0:
 		return
-	var next: Battle = NetFightSetup.build(classes, rng_seed, campaign)
+	var next: Battle = NetFightSetup.build(classes, rng_seed, campaign, node, start_hp)
 	if next == null:
 		return
 	_bind_owners(ids)
@@ -294,6 +297,14 @@ func apply_tick(stamp: int, wires: Array, state_hash: String) -> void:
 	else:
 		desync_count += 1
 		desynced.emit(stamp, local_hash, state_hash)
+
+
+## Commands still queued belong to the fight that just ended; the new fight
+## must not start with them.
+func _clear_queue() -> void:
+	_peer_ids.clear()
+	_seqs.clear()
+	_cmds.clear()
 
 
 func _bind_owners(peer_ids: Array[int]) -> void:

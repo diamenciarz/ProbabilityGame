@@ -129,6 +129,8 @@ func end_fight(won: bool) -> int:
 			continue
 		_admit(id, str(item["name"]), str(item["key"]))
 		admitted += 1
+	# The campaign moved on (a cleared fight node): every client gets the new snapshot.
+	_publish()
 	return admitted
 
 

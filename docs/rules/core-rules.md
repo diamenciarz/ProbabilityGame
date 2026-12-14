@@ -575,7 +575,7 @@ Every monster but a boss has its max HP scaled by the HP row (after Fathom and e
 
 ### 11.3 Rising tide
 
-A fight that runs long floods. From the Bell in the rising-tide row (Bell 7, 35 s, solo; Bell 11, 55 s, at 3 or 4 players; Bell 12, 60 s, at 5 or 6), at every Bell each standing hero (not Downed, not a Ghost) takes **2 damage**, and 1 more at every later Bell: 2, 3, 4 and so on. It lands after due intents resolve and cannot be dodged or answered; damage reduction applies as to any hit. Boss fights have no rising tide: their tolls and phases set their pace. The tide is what makes a slow clear dangerous: a party that clears in 55 to 65 s takes little or none of it.
+A fight that runs long floods. From the Bell in the rising-tide row (Bell 7, 35 s, solo; Bell 11, 55 s, at 3 or 4 players; Bell 12, 60 s, at 5 or 6), at every Bell each standing hero (not Downed, not a Ghost) takes **2 damage**, and 1 more at every later Bell: 2, 3, 4 and so on. It lands after due intents resolve and cannot be dodged or answered; damage reduction applies as to any hit. Fights that set their own pace have no rising tide: boss fights, fights in waves, and fights with a Bell limit (such as the Night 1 tides). The tide is what makes a slow clear dangerous: a party that clears in 55 to 65 s takes little or none of it.
 
 ## 12. Player-chosen difficulty
 
@@ -975,7 +975,7 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Elite and boss HP multiplier | 0.5 + 0.5 × N |
 | Regular monster HP | × `monster_hp_percent_by_players` / 100: 75, 75, 65, 55, 50, 45% at 1 to 6 players (not bosses) |
 | Monster intent damage | × `monster_damage_percent_by_players` / 100: 300% at every party size, after the Fathom step, rounded, at least 1 (not bosses) |
-| Rising tide | from Bell 7, 10, 11, 11, 12, 12 at 1 to 6 players: 2 damage to each standing hero at every Bell, +1 per later Bell; no boss fights |
+| Rising tide | from Bell 7, 10, 11, 11, 12, 12 at 1 to 6 players: 2 damage to each standing hero at every Bell, +1 per later Bell; not in boss fights, wave fights or fights with a Bell limit |
 | Wellsprings | 2 (1–2 players), 3 (3–4), 4 (5–6) |
 | Solo hero HP | × 1.25 |
 | Solo, Fathom 0 only | hero HP × `solo_f0_hp_percent` / 100 instead of × 1.25 (default −1 keeps × 1.25); Last Breath only while `solo_f0_last_breath` is true (default true) |

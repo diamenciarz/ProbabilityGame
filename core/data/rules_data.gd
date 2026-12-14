@@ -206,7 +206,8 @@ extends Resource
 ## Rising tide (core rules 11.3): from this Bell on (by player count, index 0
 ## is 1 player), at every Bell each standing hero takes `rising_tide_damage`,
 ## +1 more every `rising_tide_step_bells` Bells. 0 switches it off for that
-## party size. Boss fights skip it.
+## party size. Fights that set their own pace (a boss, waves or a Bell
+## limit) skip it.
 @export var rising_tide_start_bell_by_players: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0])
 @export var rising_tide_damage: int = 1
 @export var rising_tide_step_bells: int = 2

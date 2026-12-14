@@ -1,6 +1,6 @@
 # Balance (current state)
 
-Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every four seconds. These tables predate the current rules (the 5 s Bell, the current card and monster set, and each class's dedicated deck) and stay as measured until the playtest reruns them. The playtest covers the Kitchen Witch and the Stoker first. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero.
+Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, rebased on main 65d06a3. Standard encounter, seed 42, Bell every four seconds. These tables predate the current rules (the 5 s Bell, the current card and monster set, and each class's dedicated deck) and stay as measured until the playtest reruns them. The playtest covers the Kitchen Witch and the Stoker first. Solo cells are 50 fights per class; 4-player cells are ten windows of four consecutive classes (alphabetical, wrapping) at 10 fights each; 6-player cells are ten windows of six at 5 fights each. 50 fights is a smoke-level sample: about ±14 points on a win rate; 10-fight windows are coarser. `batch` is the paced bot (section 16.3 of the core rules), `asap` plays every card and die the moment it is ready. Clear time is the mean over won fights; HP lost is damage taken per hero. The [Default difficulty](#default-difficulty) and [Play rate](#play-rate) sections are measured on the current rules and data.
 
 ## Targets
 
@@ -9,8 +9,9 @@ Measured with the Godot `sim_runner` (pinned Godot 4.8-stable) on this branch, r
 | Default difficulty | Fathom 0 with nothing switched on feels right for a new party: solo clear and HP lost inside the targets below |
 | Solo win, Fathom 1 (batch) | 85% or more for every class |
 | Firing on ready, Fathom 1 (asap) | loses most standard fights or ends them under 25% HP (core rules 16.8) |
-| Solo clear, Fathom 0 | 60 s (55-65 s) |
-| 4-player clear | 70-95 s |
+| Default difficulty win rate (`batch`, Fathom 0, standard encounter) | 85% solo, 80% at 4 players, 75% at 6 players (Stoker and Half-Drowned excluded) |
+| Clear, Fathom 0, every party size | 55-65 s |
+| Enemy warnings | every monster attack due at least 2.5 s after it is declared (tested) |
 | HP lost, solo | 15-25 |
 | Plays per second per hero (`batch`, 5 s Bell, solo and 4 players) | 0.42-0.52 |
 | DPS | within ±15% of the class goal (core rules 16.8) |
@@ -53,6 +54,61 @@ Party threat is the solo threat × N. Parties win 100% of Fathom 0 fights at 4 a
 | underwriter | 74 | 83 | 97 |
 
 Mean clear: 4 players 79 s at Fathom 0 and 88 s at Fathom 1; 6 players 96 s at Fathom 0. Cards/s per hero is 0.31-0.32 in parties.
+
+## Default difficulty
+
+Measured with `tools/sim_runner.gd`, `batch` bot, standard encounter, Fathom 0, 5 s Bell, seed 1, 60 fights per cell; parties are 4 or 6 heroes of the same class. "off" marks a win rate more than 0.10 from its target. The Stoker and the Half-Drowned are outside the targets while their own fixes are pending; their rows are reported only. The settings are in core rules [11.2 and 11.3](rules/core-rules.md#112-default-difficulty): monster HP 75 / 75 / 65 / 55 / 50 / 45% and intent damage 300% at 1 to 6 players, 45% of the threat present at Bell 0 with the rest over Bells 1 to 10, and the rising tide from Bell 7, 10, 11, 11, 12, 12.
+
+| Class | Players | Win (target) | Clear (s, won) | HP lost per hero | Plays per second |
+|---|---|---|---|---|---|
+| Affineur | 1 | 98% (85%) **off** | 54 | 9.9 | 0.53 |
+| Affineur | 4 | 90% (80%) | 69 | 8.1 | 0.38 |
+| Affineur | 6 | 97% (75%) **off** | 74 | 7.5 | 0.31 |
+| Bellringer | 1 | 85% (85%) | 56 | 22.9 | 0.54 |
+| Bellringer | 4 | 93% (80%) **off** | 52 | 12.9 | 0.48 |
+| Bellringer | 6 | 90% (75%) **off** | 52 | 13.0 | 0.45 |
+| Kitchen Witch | 1 | 100% (85%) **off** | 49 | 4.9 | 0.47 |
+| Kitchen Witch | 4 | 100% (80%) **off** | 66 | 1.6 | 0.35 |
+| Kitchen Witch | 6 | 100% (75%) **off** | 71 | 3.1 | 0.27 |
+| Lamplighter | 1 | 87% (85%) | 52 | 16.4 | 0.49 |
+| Lamplighter | 4 | 83% (80%) | 68 | 15.2 | 0.41 |
+| Lamplighter | 6 | 77% (75%) | 75 | 17.9 | 0.35 |
+| Lockkeeper | 1 | 80% (85%) | 61 | 25.5 | 0.49 |
+| Lockkeeper | 4 | 73% (80%) | 70 | 20.2 | 0.39 |
+| Lockkeeper | 6 | 53% (75%) **off** | 75 | 23.2 | 0.33 |
+| Notary of the Deep | 1 | 83% (85%) | 61 | 24.1 | 0.41 |
+| Notary of the Deep | 4 | 37% (80%) **off** | 88 | 32.0 | 0.23 |
+| Notary of the Deep | 6 | 13% (75%) **off** | 94 | 32.7 | 0.17 |
+| Scrap Shepherd | 1 | 65% (85%) **off** | 58 | 26.0 | 0.51 |
+| Scrap Shepherd | 4 | 82% (80%) | 73 | 20.2 | 0.47 |
+| Scrap Shepherd | 6 | 68% (75%) | 78 | 22.7 | 0.44 |
+| Stoker (out of scope) | 1 | 97% (85%) **off** | 49 | 14.3 | 0.42 |
+| Stoker (out of scope) | 4 | 28% (80%) **off** | 71 | 34.1 | 0.31 |
+| Stoker (out of scope) | 6 | 28% (75%) **off** | 76 | 37.1 | 0.25 |
+| The Half-Drowned (out of scope) | 1 | 13% (85%) **off** | 52 | 36.7 | 0.25 |
+| The Half-Drowned (out of scope) | 4 | 0% (80%) **off** | - | 30.0 | 0.14 |
+| The Half-Drowned (out of scope) | 6 | 0% (75%) **off** | - | 31.0 | 0.08 |
+| Underwriter | 1 | 85% (85%) | 62 | 22.3 | 0.55 |
+| Underwriter | 4 | 78% (80%) | 73 | 17.3 | 0.49 |
+| Underwriter | 6 | 92% (75%) **off** | 76 | 15.6 | 0.49 |
+
+Mean over the eight classes in scope: **85% solo, 80% at 4 players, 74% at 6 players**; clears 57 s solo, 70 s at 4 players and 75 s at 6 players.
+
+**Why the rising tide.** The `batch` bot steps out of a telegraph 1.0 s after it appears (`bot_aim_seconds`), so with every warning at 2.5 s or more monsters land almost nothing on it: at authored damage, monster damage per solo fight is 0.3 to 7 HP for most classes, and at 4 players downed heroes are revived. Raising monster damage alone therefore barely moves win rates. Measured at 20 fights with the same HP, damage and wave size:
+
+| Option | Solo win | 4p win | 6p win | Clear solo / 4p / 6p (s) |
+|---|---|---|---|---|
+| A: monster HP, damage and wave size only | 98% | 98% | 100% | 59 / 72 / 79 |
+| B: A plus the rising tide | 93% | 75% | 66% | 58 / 69 / 75 |
+
+Option A would need monster damage high enough that a single hit downs a hero before it moved the bot's win rate, which would make the rare hit a human takes far too punishing. The rising tide (B) turns time into the threat instead: a party that clears inside the target takes little of it, a slow party takes a lot, and it needs no shorter warning. The final settings above move the tide one Bell earlier solo and cut party monster HP further from the 20-fight run.
+
+**Reading it.**
+
+- **Fast, self-healing classes are untouched.** The Kitchen Witch wins every fight at every size and clears before the tide bites; the Affineur and the Bellringer are close. They are the classes to tune next (more monster pressure that does not depend on time, or more multi-Bell routines that corner a hero).
+- **Slow classes carry the losses.** The Notary (37% at 4 players, 13% at 6) and the Lockkeeper at 6 players clear late, so the tide reaches them in full. The Notary's party rate is held down by its drawback cards (see [Play rate](#play-rate)).
+- **Party clears are long.** 4 and 6 players clear in 70 and 75 s on average, above the 55-65 s target, even at 45% monster HP: surfacing and walking, not monster HP, set most of a party fight's length.
+- **Plays per second** stays in the 0.42-0.52 band solo except the Bellringer (0.54) and the Underwriter (0.55). In parties several classes drop below it (Kitchen Witch 0.35 and Affineur 0.38 at 4 players), because downed time counts against the rate and more heroes go down.
 
 ## Old Gloam (Night 1 boss)
 
@@ -147,16 +203,16 @@ Plays per second per hero is `cards_per_second_per_hero` in the `FightRunner.run
 
 | Class | Plays per second | Win rate | HP lost per hero |
 |---|---|---|---|
-| Affineur | 0.52 / 0.43 | 100% / 100% | 3.0 / 1.9 |
-| Bellringer | 0.48 / 0.48 | 100% / 100% | 1.0 / 1.5 |
-| Kitchen Witch | 0.47 / 0.42 | 100% / 100% | 1.6 / 1.4 |
-| Lamplighter | 0.49 / 0.43 | 100% / 100% | 5.1 / 7.6 |
-| Lockkeeper | 0.44 / 0.43 | 100% / 100% | 10.4 / 11.5 |
-| Notary of the Deep | 0.44 / 0.24 | 100% / 95% | 8.3 / 13.9 |
-| Scrap Shepherd | 0.50 / 0.50 | 100% / 98% | 7.1 / 11.1 |
-| Stoker | 0.39 / 0.34 | 100% / 87% | 7.7 / 22.1 |
-| The Half-Drowned | 0.29 / 0.16 | 83% / 15% | 27.1 / 27.7 |
-| Underwriter | 0.51 / 0.51 | 100% / 100% | 6.0 / 7.6 |
+| Affineur | 0.53 / 0.38 | 98% / 90% | 9.9 / 8.1 |
+| Bellringer | 0.54 / 0.48 | 85% / 93% | 22.9 / 12.9 |
+| Kitchen Witch | 0.47 / 0.35 | 100% / 100% | 4.9 / 1.6 |
+| Lamplighter | 0.49 / 0.41 | 87% / 83% | 16.4 / 15.2 |
+| Lockkeeper | 0.49 / 0.39 | 80% / 73% | 25.5 / 20.2 |
+| Notary of the Deep | 0.41 / 0.23 | 83% / 37% | 24.1 / 32.0 |
+| Scrap Shepherd | 0.51 / 0.47 | 65% / 82% | 26.0 / 20.2 |
+| Stoker | 0.42 / 0.31 | 97% / 28% | 14.3 / 34.1 |
+| The Half-Drowned | 0.25 / 0.14 | 13% / 0% | 36.7 / 30.0 |
+| Underwriter | 0.55 / 0.49 | 85% / 78% | 22.3 / 17.3 |
 
 Cooldowns set the rate; card effects do not change for it. Jab, Lunge, Brace, Construct and Heavy Swing sit in several decks, so each class is tuned through its own cards and its class dice group. A Rite's cooldown is never shorter than its duration: replaying a running Rite refreshes it, so a shorter cooldown would let a player keep it up all fight.
 
@@ -165,15 +221,18 @@ Why the classes outside the band stay there:
 - **Notary at 4 players.** The 4-slot hand holds three drawback cards (Amend the Clause's Enrage, Binding Contract's and Countersigned's Recoil). The `batch` bot plays a drawback card only when it is free or the hero is above half HP, so a hurt Notary holds them and the batch waits; downed time also counts. Substitution takes an ally only when a Motion face or a Step pays, which stops Recoil-paid swaps that dropped allies into telegraphs; the remaining gap is the drawback hold.
 - **Stoker.** Shovel and Blow the Valve are drawback-held keepsakes and Banked Coals and Keen Eye are Rites at their duration, so cutting cooldowns further barely moves the rate. In an all-Stoker party each Overheat hits the Stokers beside it and fills their Boilers, and faster cards make those chains, and losses, more frequent.
 - **The Half-Drowned.** Its three class cards all carry Corruption, so the `batch` bot holds them; cooldown cuts do not raise the rate. About half its HP loss is its own: Spore Bloom bursts (about 8 HP a fight) and Corruption drain (about 7). At 4 players the bursts also hit the Half-Drowned beside each bloom.
-- **Affineur and Kitchen Witch.** Their solo and 4-player rates differ by about 0.09, so one set of cooldowns puts one size at the edge of the band.
+- **Affineur and Kitchen Witch.** Their solo and 4-player rates differ by about 0.10 to 0.15, so one set of cooldowns puts one size outside the band. In parties, default difficulty puts more heroes down, and downed time counts against the rate.
+- **Bellringer and Underwriter solo** (0.54 and 0.55) sit just above the band: solo fights are shorter at default difficulty, so less of the fight is spent before the first monsters are in reach.
 
 ## Open issues
 
 1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
-3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
-4. **Plays per second** sits outside 0.42-0.52 for the Stoker, the Half-Drowned and the Notary at 4 players, and just outside it for the Affineur and the Kitchen Witch at one size (see [Play rate](#play-rate)).
-5. **The Half-Drowned at 4 players** wins 15% of fights: Spore Bloom bursts and Corruption drain cost it about half its HP (see [Play rate](#play-rate)).
+3. **Party clears** run 70 s at 4 players and 75 s at 6 players, above the 55-65 s target (see [Default difficulty](#default-difficulty)).
+4. **Plays per second** sits outside 0.42-0.52 for the Stoker, the Half-Drowned and the Notary at 4 players, for the Affineur, the Kitchen Witch and the Lockkeeper at 4 players, and just above it for the Bellringer and the Underwriter solo (see [Play rate](#play-rate)).
+5. **The Half-Drowned** wins 13% solo and none at 4 or 6 players; the **Stoker** wins 28% at 4 and 6 players (see [Default difficulty](#default-difficulty)).
+6. **Win-rate spread between classes.** Kitchen Witch, Affineur and Bellringer parties win 90-100%, the Notary 13-37% in parties; the class mean is on target but 12 of 24 in-scope cells are more than 0.10 off.
+7. **Old Gloam and the Night 1 tides** are not remeasured: their non-boss monsters take the default-difficulty HP and damage rows, while the boss and the rising tide do not apply, so the Old Gloam tables above predate them. A solo Kitchen Witch still clears Night 1 in the flow test.
 
 ## Backlog
 

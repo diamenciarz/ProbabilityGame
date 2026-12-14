@@ -14,9 +14,9 @@ const CLASS_DIR: String = "res://data/classes"
 ## bot (play policy: batch, keep1 or asap), encounter (id under data/encounters/,
 ## default standard), night (bool: the fights are one Night, so hero HP carries
 ## from a won fight to the next, with the heal from RulesData; a lost fight
-## starts a fresh night).
+## starts a fresh night), rules (RulesData to use instead of the live rules).
 static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> Dictionary:
-	var rules: RulesData = load(RULES_PATH) as RulesData
+	var rules: RulesData = options.get("rules", load(RULES_PATH)) as RulesData
 	var encounter_id: String = String(options.get("encounter", "standard"))
 	var encounter: EncounterData = load("res://data/encounters/%s.tres" % encounter_id) as EncounterData
 	var players: int = int(options.get("players", 1))

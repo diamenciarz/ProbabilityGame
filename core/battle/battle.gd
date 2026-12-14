@@ -966,11 +966,15 @@ func monster_intent_damage(base: int, owner: Unit) -> int:
 
 
 ## Rising tide damage at the current Bell (core rules 11.3); 0 when off,
-## before its start Bell, or in a boss fight.
+## before its start Bell, or in a fight that sets its own pace (a boss, waves
+## or a Bell limit).
 func rising_tide_damage() -> int:
 	var by: PackedInt32Array = rules.rising_tide_start_bell_by_players
 	var start: int = by[clampi(setup.heroes.size() - 1, 0, by.size() - 1)] if not by.is_empty() else 0
-	if start <= 0 or bell_index < start or (setup.encounter != null and setup.encounter.boss != null):
+	if start <= 0 or bell_index < start:
+		return 0
+	var enc: EncounterData = setup.encounter
+	if enc != null and (enc.boss != null or not enc.next_waves.is_empty() or enc.max_bells > 0):
 		return 0
 	return rules.rising_tide_damage + (bell_index - start) / maxi(1, rules.rising_tide_step_bells)
 

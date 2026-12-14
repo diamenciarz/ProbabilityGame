@@ -314,6 +314,8 @@ func test_sim_runner_reports_old_gloam_party_scale(players: int = use_parameters
 		# A mixed party (no class twice in a campaign): six Stokers can burn
 		# each other down before the first toll rings.
 		"classes": ["stoker", "kitchen_witch"],
+		# Authored add HP and damage: this checks the party scale, not difficulty.
+		"rules": _neutral_rules(),
 	})
 	var results: Array = batch["results"]
 	var fight: Dictionary = results[0]
@@ -378,3 +380,9 @@ func _adds(b: Battle) -> int:
 		if m.enemy == null or not m.enemy.boss:
 			n += 1
 	return n
+
+
+func _neutral_rules() -> RulesData:
+	var r: RulesData = (load("res://data/rules/core_rules.tres") as RulesData).duplicate() as RulesData
+	BattleFixture.neutral_difficulty(r)
+	return r

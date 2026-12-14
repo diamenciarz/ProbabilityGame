@@ -21,8 +21,8 @@ func test_every_night1_panel_resolves() -> void:
 			if tex != null:
 				assert_eq(tex.get_size(), Vector2(1920, 1080), path)
 			seen[path] = true
-	assert_eq(seen.size(), 12, "twelve distinct Night 1 panels")
-	for n: int in range(1, 10):
+	assert_eq(seen.size(), 13, "thirteen distinct Night 1 panels")
+	for n: int in range(1, 11):
 		assert_true(seen.has("res://assets/story/night1/panel_%02d.png" % n), "panel %d used" % n)
 	for name: String in ["leviathan", "choir", "precentor"]:
 		assert_true(seen.has("res://assets/story/night1/intro_%s.png" % name), "intro_%s used" % name)

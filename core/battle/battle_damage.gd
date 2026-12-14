@@ -558,10 +558,11 @@ func _gain_gauge(u: Unit, amount: int) -> void:
 			for i: int in 6:
 				heat.append(u.hex + HexCoord.DIRECTIONS[i])
 			battle._movement._melt_butter(heat)
+		# Overheat never fills a gauge, so one Boiler cannot set off the next.
 		for i: int in 6:
 			var v: Unit = battle.board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
 			if v != null:
-				battle._deal_damage(u, v, gd.at_max_adjacent_damage, u.id, false, gd.id)
+				battle._deal_damage(u, v, gd.at_max_adjacent_damage, u.id, false, gd.id, false)
 		battle._deal_damage(u, u, gd.at_max_self_damage, -1, false, gd.id, false)
 
 

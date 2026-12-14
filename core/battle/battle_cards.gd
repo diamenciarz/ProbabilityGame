@@ -467,6 +467,11 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 				ctx.error = "out of range"
 				return out
 			ctx.hex = hx
+			if card.fuse_seconds > 0.0 and card.fuse_area_radius > 0:
+				# A Set Fuse on a hex marks the hexes around it too (Spore Bloom).
+				for h2: Vector2i in battle.board.hexes():
+					if h2 != hx and HexCoord.distance_v(h2, hx) <= card.fuse_area_radius:
+						ctx.hexes.append(h2)
 			var fl: EffectData = battle._effects._effect_of(card, EffectData.Kind.FLOOD)
 			if fl != null and battle.board.flood_hexes(hx, 1).is_empty():
 				ctx.error = "not beside the canal"

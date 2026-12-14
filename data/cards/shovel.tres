@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_47yyr"]
 [ext_resource type="Script" path="res://core/data/card_data.gd" id="2_gthko"]
 [ext_resource type="Script" path="res://core/data/socket_data.gd" id="3_4yqpv"]
-[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="db_x"]
 
 [sub_resource type="Resource" id="Resource_ixi5d"]
 script = ExtResource("1_47yyr")
@@ -13,10 +12,6 @@ amount = 2
 script = ExtResource("1_47yyr")
 kind = 5
 amount = 1
-
-[sub_resource type="Resource" id="Resource_drawback"]
-script = ExtResource("db_x")
-amount = 3
 
 [sub_resource type="Resource" id="Resource_n1"]
 script = ExtResource("1_47yyr")
@@ -35,7 +30,6 @@ script = ExtResource("2_gthko")
 id = &"shovel"
 cooldown_seconds = 3.0
 display_name = "Shovel"
-description = "2 damage to an adjacent unit and push 1; Pressure +2 (Steam). [F]: +2 damage per Force. Enrage."
+description = "2 damage to an adjacent unit and push 1; Pressure +2 (Steam). [F]: +2 damage per Force."
 effects = Array[ExtResource("1_47yyr")]([SubResource("Resource_ixi5d"), SubResource("Resource_sp4mb"), SubResource("Resource_n1")])
-drawbacks = Array[ExtResource("db_x")]([SubResource("Resource_drawback")])
 sockets = Array[ExtResource("3_4yqpv")]([SubResource("Resource_s2")])

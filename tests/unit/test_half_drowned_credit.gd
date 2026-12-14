@@ -61,11 +61,11 @@ func test_grasp_credits_the_half_drowned() -> void:
 	var m: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(1, 0))
 	b._gain_gauge(hd, 4)
 	_play(b, hd, &"grasp_of_the_deep", m.id)
-	assert_eq(m.hp, 26, "2 plus 1 per 2 Corruption, after the Corruption drawback")
+	assert_eq(m.hp, 26, "2 plus 1 per 2 Corruption")
 	assert_eq(hd.hero.damage_dealt, 4)
 	assert_eq(hd.hero.card_stat(&"grasp_of_the_deep")[1], 4)
 	assert_eq(_others(b, hd), 0)
-	assert_eq(hd.hero.gauge, 5)
+	assert_eq(hd.hero.gauge, 4, "Grasp adds no Corruption")
 
 
 func test_take_hold_credits_the_half_drowned() -> void:
@@ -111,18 +111,16 @@ func test_spore_bloom_credits_the_caster_not_the_applier() -> void:
 	var b: Battle = _party([_card("spore_bloom")])
 	var hd: Unit = _hd(b)
 	var ally: Unit = b.heroes()[0]
-	var m: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(2, 0))
-	var beside: Unit = b.spawn_monster(BF.enemy(30), hd.hex + Vector2i(3, 0))
+	var aim: Vector2i = hd.hex + Vector2i(3, 0)
+	var m: Unit = b.spawn_monster(BF.enemy(30), aim)
 	b._apply_status(m, b.rules.status(&"proving"), 3, ally, -1, &"from_ally")
-	_play(b, hd, &"spore_bloom")
-	assert_true(m.has_status(&"blooming"))
-	BF.advance_to(b, b.bell_ticks + 1)
+	BF.act(b, BattleCommand.play(0, hd.id, &"spore_bloom", -1, aim))
+	assert_eq(b._fuses.live.size(), 1, "the patch is marked")
+	BF.advance_to(b, b.tick + b.rules.seconds_to_ticks(3.0) + 1)
 	assert_true(m.alive)
-	assert_false(m.has_status(&"proving"))
-	var burst: int = 30 - beside.hp
-	assert_gt(burst, 3, "the ally's stacks plus Spore Bloom's, grown at the Bell")
-	assert_eq(30 - m.hp, burst, "the Blooming monster takes its own burst")
-	assert_eq(hd.hero.card_stat(&"spore_bloom")[1], 2 * burst)
+	assert_false(m.has_status(&"proving"), "the burst removes Proving")
+	assert_eq(30 - m.hp, 6, "the ally's 3 stacks plus Spore Bloom's 3")
+	assert_eq(hd.hero.card_stat(&"spore_bloom")[1], 6)
 	assert_eq(ally.hero.damage_dealt, 0)
 	assert_eq(ally.hero.support_damage, 0)
 

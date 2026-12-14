@@ -380,7 +380,7 @@ func _harms_heroes(card: CardData) -> bool:
 	for e: EffectData in card.effects:
 		if e.on_self or e.monsters_only:
 			continue
-		if e.kind == EffectData.Kind.DAMAGE or e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL or e.kind == EffectData.Kind.SWAP_WITH_PLAYER:
+		if e.kind == EffectData.Kind.DAMAGE or e.kind == EffectData.Kind.DAMAGE_PER_STACK or e.kind == EffectData.Kind.PUSH or e.kind == EffectData.Kind.PULL or e.kind == EffectData.Kind.SWAP_WITH_PLAYER:
 			return true
 	for d: DrawbackData in card.drawbacks:
 		if d.kind == DrawbackData.Kind.BACKFIRE:

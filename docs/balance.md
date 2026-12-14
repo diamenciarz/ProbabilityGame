@@ -131,12 +131,12 @@ The encounter tables above do not include the Gloam Bell (core rules section 2.3
 
 | Card | Value per play | Status |
 |---|---|---|
-| Spore Bloom | 2.47 damage | useful |
-| Let It In | 2.25 heal | useful |
+| Spore Bloom | 3.85 damage | useful |
+| Let It In | 5.8 Proving applied | useful |
 | Early Bell | Bell pulled forward on 86% of plays, 1.32 s per play | useful |
 | Flocking | 2.73 Bump damage avoided | useful |
 | Banked Coals | 1 less on a hit that is not the holder's; a hero within 1 hex takes that 1 and the Stoker takes it | ally guard |
-| Keen Eye | +0.60 damage | useful |
+| Keen Eye | +1.76 damage | useful |
 | Change Ringing | 7.82 s cooldown refunded | useful |
 
 Banked Coals is the ally-guard rite: 1 less from each hit that is not the holder's, and a hero within 1 hex takes that 1 while the Stoker takes it. Its row is that rule.
@@ -154,26 +154,28 @@ Plays per second per hero is `cards_per_second_per_hero` in the `FightRunner.run
 | Lockkeeper | 0.44 / 0.43 | 100% / 100% | 10.4 / 11.5 |
 | Notary of the Deep | 0.44 / 0.24 | 100% / 95% | 8.3 / 13.9 |
 | Scrap Shepherd | 0.50 / 0.50 | 100% / 98% | 7.1 / 11.1 |
-| Stoker | 0.39 / 0.34 | 100% / 87% | 7.7 / 22.1 |
-| The Half-Drowned | 0.29 / 0.16 | 83% / 15% | 27.1 / 27.7 |
+| Stoker | 0.51 / 0.46 | 100% / 100% | 4.6 / 6.3 |
+| The Half-Drowned | 0.51 / 0.48 | 100% / 100% | 3.9 / 8.9 |
 | Underwriter | 0.51 / 0.51 | 100% / 100% | 6.0 / 7.6 |
 
-Cooldowns set the rate; card effects do not change for it. Jab, Lunge, Brace, Construct and Heavy Swing sit in several decks, so each class is tuned through its own cards and its class dice group. A Rite's cooldown is never shorter than its duration: replaying a running Rite refreshes it, so a shorter cooldown would let a player keep it up all fight.
+Cooldowns set the rate for most classes. The Stoker and the Half-Drowned are set by their cards, hand and Move instead (below). Jab, Lunge, Brace, Construct and Heavy Swing sit in several decks, so each class is tuned through its own cards and its class dice group. A Rite's cooldown is never shorter than its duration: replaying a running Rite refreshes it, so a shorter cooldown would let a player keep it up all fight.
 
 Why the classes outside the band stay there:
 
 - **Notary at 4 players.** The 4-slot hand holds three drawback cards (Amend the Clause's Enrage, Binding Contract's and Countersigned's Recoil). The `batch` bot plays a drawback card only when it is free or the hero is above half HP, so a hurt Notary holds them and the batch waits; downed time also counts. Substitution takes an ally only when a Motion face or a Step pays, which stops Recoil-paid swaps that dropped allies into telegraphs; the remaining gap is the drawback hold.
-- **Stoker.** Shovel and Blow the Valve are drawback-held keepsakes and Banked Coals and Keen Eye are Rites at their duration, so cutting cooldowns further barely moves the rate. In an all-Stoker party each Overheat hits the Stokers beside it and fills their Boilers, and faster cards make those chains, and losses, more frequent.
-- **The Half-Drowned.** Its three class cards all carry Corruption, so the `batch` bot holds them; cooldown cuts do not raise the rate. About half its HP loss is its own: Spore Bloom bursts (about 8 HP a fight) and Corruption drain (about 7). At 4 players the bursts also hit the Half-Drowned beside each bloom.
 - **Affineur and Kitchen Witch.** Their solo and 4-player rates differ by about 0.09, so one set of cooldowns puts one size at the edge of the band.
 
+How the Stoker and the Half-Drowned sit in the band, with their losses coming from monsters:
+
+- **Stoker.** His keepsakes carry no drawback, so the `batch` bot never holds them, and his hand has 5 slots. Overheat damage never fills a Boiler, so in an all-Stoker party one Overheat cannot set off the next: Overheat costs allies 0.0 HP per hero per fight at 4 players. The bot never Steam Dashes through an ally and fires Blow the Valve beside an ally only with a Ward face in its [W] socket, which spares them. Blow the Valve still needs Boiler 4+, so it is played about once a fight at 4 players and almost never solo.
+- **The Half-Drowned.** Only Let It In feeds Corruption among her cards, with Drag Under; Spore Bloom spends it all, so drain costs 1.6 HP a fight solo and 3.8 at 4 players. Spore Bloom is a marked patch (Fuse 3, Set): the bot aims it where no hero stands and steps out before it bursts, so it costs her and her allies under 0.5 HP a fight. The rest is monster hits (1.3 HP solo, 3.0 at 4 players) and Ferment's death burst when a Proving monster dies beside a hero (about 1 HP solo, 2 at 4 players). Her total loss is low, 3.9 HP solo and 8.9 at 4 players, so drain and bursts are a large share of a small number. Drag Under can surface beside any monster, so at 4 players she reaches the fight instead of waiting by the canal.
 ## Open issues
 
 1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
 3. **Lockkeeper clear time** (97 s solo F0) is outside the 55-65 s goal.
-4. **Plays per second** sits outside 0.42-0.52 for the Stoker, the Half-Drowned and the Notary at 4 players, and just outside it for the Affineur and the Kitchen Witch at one size (see [Play rate](#play-rate)).
-5. **The Half-Drowned at 4 players** wins 15% of fights: Spore Bloom bursts and Corruption drain cost it about half its HP (see [Play rate](#play-rate)).
+4. **Plays per second** sits outside 0.42-0.52 for the Notary at 4 players, and just outside it for the Affineur and the Kitchen Witch at one size (see [Play rate](#play-rate)).
+5. **Blow the Valve** is close to a dead keepsake now that Overheats do not chain: Boiler 4+ is rare. Its gate or its Boiler sources are the lever, measured against the Stoker's play-rate band.
 
 ## Backlog
 

@@ -234,18 +234,20 @@ It calls `NightRunner.run_batch()` in `core/sim/night_runner.gd`, which forks on
 godot --headless --path . -s tools/night1_smoke.gd -- [--classes kitchen_witch,stoker] [--seeds 1,2,3] [--out path.json]
 ```
 
-`Night1SmokeHarness` (`tools/smoke/night1_smoke_harness.gd`) builds a `MenuApp` and presses the same buttons a player does: Play, Campaign, slot 1, Play Night, the lobby's Start, the class tile, Confirm, the bag pool's Ready, Skip on each story sequence, Begin on the Tallow Reach map, Start Fight on the deck view, and Continue or Retry on each fight result, until the night summary. The `batch` bot plays each fight through `FightAutoplay`. A class the Codex has locked is unlocked for that run only, so every class can be played. Settings and unlocks go to `user://smoke_*` files, and the player's own slot 1 file is moved aside during a run and put back after it.
+`Night1SmokeHarness` (`tools/smoke/night1_smoke_harness.gd`) builds a `MenuApp` and presses the same buttons a player does: Play, Campaign, slot 1, Play Night, the lobby's Start, the class tile, Confirm, the bag pool's Ready, Skip on each story sequence, Begin on the Tallow Reach map, Start Fight on the deck view, and Continue or Retry on each fight result, until the night summary. The `batch` bot plays each fight through `FightAutoplay`. A class that class select would not let a player pick (`CodexIndex.class_open`) is added to the starter list for that run only, so every class can be played. Settings and unlocks go to `user://smoke_*` files, the app reads no other campaign slot, and the player's own slot 1 file is moved aside during a run and put back after it.
 
 Each run records:
 
 - **Errors**: anything `ErrorWatch` logged (a `push_error`, `SCRIPT ERROR` or engine error).
 - **Soft-locks**: a fight with no progress (damage, healing, deaths, surfacing, waves, phases, summons, downs, revives) for 30 s of game time, a fight still going after 900 s, or a screen whose next button is missing or disabled. A stall line names who is left, their HP and hexes.
-- **Cards**: for every card the hero can draw, whether it was drawn, playable (in a ready slot with `Battle.can_play`), played, and did something (an effect event after the play, a later event credited to the card, the next roll of a group it loaded, or a roll it forced).
-- **Unlocks**: which classes the Codex has locked before and after the Night.
+- **Cards**: for every card the hero can draw, whether it was drawn, playable (in a ready slot with `Battle.can_play`), played, and did something (an effect event after the play, a cooldown its Hasten made ready, a later event credited to the card, the next roll of a group it loaded, or a roll it forced).
+- **Unlocks**: which classes class select would not let a player pick, before and after the Night.
+- **Night summary**: whether it was reached, and its citizens-brought-home line.
+- **Easings**: on the retry run, the Easings the retry screen offered, and the modifiers, speed and friendly-fire percent each later fight was built with.
 
-A lost fight is retried twice, then the Night is given up. After the class runs it plays one Night that loses the first fight on purpose and retries it, one that loses it and gives up, and checks the class locks on a fresh save and on a save with Nights 1 to 4 cleared. `Night1SmokeReport` (`tools/smoke/night1_smoke_report.gd`) merges a class's seeds: a card is dead when no seed drew it, made it playable, played it or saw it do something. The roster it checks against is in [onboarding](campaign/onboarding.md). It prints a Markdown table and problem list, writes JSON and Markdown next to `--out`, and exits 0 when the list is empty and 1 when it is not.
+A lost fight is retried twice, then the Night is given up. After the class runs it plays one Night that loses the first fight on purpose and retries it with every offered Easing switched on, and one that loses it and gives up. The report checks that exactly the six starter classes are open on a fresh save, that the Scrap Shepherd is locked until a Night 1 win opens it and stays locked after a lost Night, that every cleared Night reaches a summary with its citizens line, and that the retried fights run with the Easings in effect (Steady Clock slows the fight, Gentle Fire softens friendly fire). `Night1SmokeReport` (`tools/smoke/night1_smoke_report.gd`) merges a class's seeds: a card is dead when no seed drew it, made it playable, played it or saw it do something. The roster it checks against is in [onboarding](campaign/onboarding.md). It prints a Markdown table and problem list, writes JSON and Markdown next to `--out`, and exits 0 when the list is empty and 1 when it is not.
 
-`tests/unit/test_night1_smoke.gd` runs the harness on the Kitchen Witch in GUT, so CI catches a crash or a stuck screen in the Night 1 flow; the full matrix is the command above.
+`tests/unit/test_night1_smoke.gd` runs the harness on the Kitchen Witch in GUT, so CI catches a crash, a stuck screen, a wrong unlock, a missing citizens line or an Easing that does not reach the fight; the full matrix is the command above.
 
 ## Code conventions
 

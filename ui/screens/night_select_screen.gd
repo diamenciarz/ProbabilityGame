@@ -17,6 +17,7 @@ func build() -> void:
 	if _save == null:
 		_save = CampaignSave.load_or_new(CampaignSave.slot_path(maxi(app.session.campaign_slot, 0)))
 		app.session.save = _save
+		app.refresh_codex_campaigns()
 	var c: VBoxContainer = layout("Lockhaven: choose a Night")
 	c.add_child(UiKit.dim("Campaign, save slot %d · %d of %d Nights unlocked" % [app.session.campaign_slot + 1, _save.unlocked_count(), _save.nights.count()]))
 	var cols: HBoxContainer = UiKit.hbox(40)

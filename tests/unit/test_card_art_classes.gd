@@ -13,7 +13,7 @@ const CLASS_CARD_IDS: Array[StringName] = [
 	&"toll", &"change_ringing", &"early_bell",
 	&"whistle", &"wind_a_lamb", &"flocking",
 	&"adjust_the_odds", &"policy", &"double_or_nothing",
-	&"amend_the_clause", &"quill_flick", &"binding_contract", &"countersigned",
+	&"amend_the_clause", &"quill_flick", &"binding_contract", &"countersigned", &"subpoena",
 	&"grasp_of_the_deep", &"let_it_in", &"spore_bloom",
 	&"flash_powder", &"second_wind",
 ]
@@ -24,7 +24,7 @@ func after_each() -> void:
 
 
 func test_every_new_id_has_a_file() -> void:
-	assert_eq(CLASS_CARD_IDS.size(), 27)
+	assert_eq(CLASS_CARD_IDS.size(), 28)
 	for card_id: StringName in CLASS_CARD_IDS:
 		assert_true(ResourceLoader.exists("%s/%s.png" % [ART_DIR, card_id]), "file for %s" % card_id)
 		var tex: Texture2D = AssetLookup.card_art(card_id)

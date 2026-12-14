@@ -399,6 +399,13 @@ def art_countersigned() -> str:
     return m1 + m2 + swap + quill(250, 170, 1.1, 0) + ink_splat(250, 176, 12, 9)
 
 
+def art_subpoena() -> str:
+    pull = (f'<path d="M 400 250 L 250 250" fill="none" stroke="{INK_SHEEN}" stroke-width="9" stroke-dasharray="26 14"/>'
+            f'<path d="M 232 250 l 30 -18 l 0 36 Z" fill="{INK_SHEEN}"/>')
+    return (C.hero(G.notary_of_the_deep, {}, 110, 335, 1.1) + C.spawn(410, 320, 1.0, 14) + pull
+            + C.streaks(450, 240, 500, 240, 3, BONE, 3) + quill(250, 150, 1.0, 0) + ink_splat(250, 156, 12, 9))
+
+
 # ------------------------------------------------------------------ The Half-Drowned
 
 def art_grasp_of_the_deep() -> str:
@@ -461,7 +468,7 @@ CARDS = {
     "whistle": (art_whistle, 0.0), "wind_a_lamb": (art_wind_a_lamb, 0.03), "flocking": (art_flocking, 0.0),
     "adjust_the_odds": (art_adjust_the_odds, 0.03), "policy": (art_policy, 0.03), "double_or_nothing": (art_double_or_nothing, 0.04),
     "amend_the_clause": (art_amend_the_clause, 0.0), "quill_flick": (art_quill_flick, 0.0), "binding_contract": (art_binding_contract, 0.0),
-    "countersigned": (art_countersigned, 0.0),
+    "countersigned": (art_countersigned, 0.0), "subpoena": (art_subpoena, 0.0),
     "grasp_of_the_deep": (art_grasp_of_the_deep, 0.0), "let_it_in": (art_let_it_in, 0.0), "spore_bloom": (art_spore_bloom, 0.0),
     "flash_powder": (art_flash_powder, 0.05), "second_wind": (art_second_wind, 0.03),
 }
@@ -475,7 +482,7 @@ CLASS_OF = {
     "whistle": "scrap_shepherd", "wind_a_lamb": "scrap_shepherd", "flocking": "scrap_shepherd",
     "adjust_the_odds": "underwriter", "policy": "underwriter", "double_or_nothing": "underwriter",
     "amend_the_clause": "notary_of_the_deep", "quill_flick": "notary_of_the_deep", "binding_contract": "notary_of_the_deep",
-    "countersigned": "notary_of_the_deep",
+    "countersigned": "notary_of_the_deep", "subpoena": "notary_of_the_deep",
     "grasp_of_the_deep": "the_half_drowned", "let_it_in": "the_half_drowned", "spore_bloom": "the_half_drowned",
     "flash_powder": "stoker", "second_wind": "stoker",
 }

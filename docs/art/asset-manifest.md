@@ -918,6 +918,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/art/simmer.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `simmer` |
 | `res://assets/ui/hud/cards/art/souffle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `souffle` |
 | `res://assets/ui/hud/cards/art/spore_bloom.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `spore_bloom` |
+| `res://assets/ui/hud/cards/art/subpoena.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `subpoena` |
 | `res://assets/ui/hud/cards/art/tap_the_slag.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `tap_the_slag` |
 | `res://assets/ui/hud/cards/art/three_course_supper.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `three_course_supper` |
 | `res://assets/ui/hud/cards/art/toll.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `toll` |

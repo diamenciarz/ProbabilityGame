@@ -66,7 +66,7 @@ Damage numbers use the damage number scene with its three LabelSettings (art gui
 |---|---|---|---|---|
 | Plain | damage with no element | Bone `#E6E0D2` | 28 | none |
 | Element | damage from an element hit | element signature, Bone keyline for Ink, Rust and Ferment | 28 | the element icon before the number |
-| Boosted | a hit raised by Corroded, Exposed or a combo | Brass `#B08D46` | 36 | a small up chevron |
+| Boosted | a hit raised by Corroded or Exposed | Brass `#B08D46` | 36 | a small up chevron |
 | Heal | Milk heal, Simmer, revive | Milk `#FAF6E9` | 26 | a "+" sign; rises half as fast |
 | Absorbed | damage taken by Ward, Rind or a Barnacle shell | dim Bone `#8F897C` | 22 | shield, wedge or shell icon, and the absorbed amount in brackets |
 | Reflected | Riposte parry or a shell reflect hitting a hero | Hostile red `#E5484D` | 28 | a return arrow pointing at the hero |

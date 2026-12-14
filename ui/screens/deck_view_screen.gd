@@ -86,9 +86,6 @@ func _fill() -> void:
 			link.custom_minimum_size.x = 300
 			row.add_child(link)
 			row.add_child(UiKit.label("cooldown %s s · %s damage per second of cooldown" % [str(c.cooldown_seconds), str(snappedf(dps_of_cooldown(c), 0.01))]))
-			var combos: Array[ComboData] = app.codex.combos_for_elements(app.codex.elements_of_card(c.id))
-			for co: ComboData in combos.slice(0, 3):
-				row.add_child(UiKit.codex_link(app.codex.title_of("combo/" + co.id), "combo/" + co.id, app))
 			_body.add_child(row)
 	for bi: int in d.bag_list().size():
 		var bag: DiceGroupData = d.bag_list()[bi]

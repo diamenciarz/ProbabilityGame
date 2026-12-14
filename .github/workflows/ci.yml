@@ -70,6 +70,11 @@ jobs:
             exit 1
           fi
 
+      - name: Multiplayer end-to-end (host and 2 clients)
+        # Real ENet on 127.0.0.1: join, play a whole Night, save, reload, rejoin.
+        # The 3- and 4-client runs are local only (tools/mp_e2e.sh godot 3 4).
+        run: tools/mp_e2e.sh godot 2
+
       - name: Sim runner smoke test
         # sim_runner exits 2 when ErrorWatch logs a script error or push_error.
         run: |

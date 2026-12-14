@@ -133,8 +133,6 @@ extends Resource
 ## Force on each Turnabout face (core rules 6.3).
 @export var turnabout_force: int = 2
 @export var turnabout_max_per_bell: int = 2
-## A combo deals this much damage to the target before its effect.
-@export var combo_detonation_damage: int = 2
 ## HP of each building hex at the start of a fight (core rules 1, 10, 16.5).
 @export var building_hp: int = 12
 
@@ -158,8 +156,7 @@ extends Resource
 
 @export_group("Elements")
 @export var elements: Array[ElementData] = []
-@export var combos: Array[ComboData] = []
-## Statuses not owned by an element (combo and terrain helpers).
+## Statuses not owned by an element (terrain and card helpers).
 @export var extra_statuses: Array[StatusData] = []
 
 @export_group("Scaling")
@@ -243,14 +240,6 @@ func status(status_id: StringName) -> StatusData:
 	for s: StatusData in extra_statuses:
 		if s.id == status_id:
 			return s
-	return null
-
-
-## The combo fired by a `detonator` hit on a unit primed by `primer`, or null.
-func combo_for(primer: StringName, detonator: StringName) -> ComboData:
-	for c: ComboData in combos:
-		if c.matches(primer, detonator):
-			return c
 	return null
 
 

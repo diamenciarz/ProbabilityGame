@@ -79,12 +79,16 @@ func _continue() -> void:
 		if won:
 			run.on_tide_cleared()
 			_sync_campaign(run)
+			app.record_fight(run, true)
 			_after_campaign_win(run.phase)
 		else:
+			app.record_fight(run, false)
 			run.abandon()
 			app.pop()
 			app.push(&"night_summary", {"won": false})
 		return
+	if app.net != null and app.net.role == NetSession.Role.HOST:
+		app.lobby.end_fight(won)
 	if won:
 		app.return_to(&"deck_view")
 	else:

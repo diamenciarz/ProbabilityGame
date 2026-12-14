@@ -75,8 +75,6 @@ var monsters_fled: int = 0
 var wellsprings_sealed: bool = false
 ## Add-budget share per boss phase, parallel to EnemyData.phases.
 var _add_shares: Array[int] = []
-var combos_fired: int = 0
-var combos_fizzled: int = 0
 var skids: int = 0
 var skid_collisions: int = 0
 
@@ -108,8 +106,6 @@ var _card_override: StringName = AUTO_CARD
 var _resolved_indirect: bool = false
 ## True while Binding Contract passes damage on (no chains).
 var _sharing: bool = false
-## Stack sources of the primer a combo consumed, while its effects resolve.
-var _combo_primer: Array[Array] = []
 
 ## Card argument meaning "work out the card from the context".
 const AUTO_CARD: StringName = &"<auto>"
@@ -539,8 +535,6 @@ func result() -> Dictionary:
 			"skids": skids,
 			"skid_collisions": skid_collisions,
 		},
-		"combos": combos_fired,
-		"combos_fizzled": combos_fizzled,
 		"buildings": {
 			"start": buildings_at_start,
 			"standing": board.building_hexes().size(),
@@ -572,10 +566,6 @@ func _all_statuses() -> Array[StatusData]:
 # --- Events and commands ----------------------------------------------------
 
 func _emit(type: BattleEvent.Type, actor: int = -1, target: int = -1, amount: int = 0, key: StringName = &"", detail: String = "") -> BattleEvent:
-	if type == T.COMBO:
-		combos_fired += 1
-	elif type == T.COMBO_FIZZLED:
-		combos_fizzled += 1
 	var e: BattleEvent = BattleEvent.new()
 	e.type = type
 	e.tick = tick
@@ -804,9 +794,8 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 ##
 ## A vent from built-up stacks passes `sources` (StatusInstance.stack_sources):
 ## its damage is split between them by stacks, and `credit` and `card` (the
-## last stack's) take the pushes. A forced vent (a card, or a combo whose
-## primer was Pressure) gives half its damage to the cards that added the
-## stacks, by stacks.
+## last stack's) take the pushes. A forced vent (a card) gives half its
+## damage to the cards that added the stacks, by stacks.
 func _vent(u: Unit, push: int, pushed_status: StringName, credit: int, card: StringName = AUTO_CARD, sources: Array[Array] = []) -> void:
 	_effects._vent(u, push, pushed_status, credit, card, sources)
 

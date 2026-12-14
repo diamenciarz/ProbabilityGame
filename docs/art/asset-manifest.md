@@ -564,7 +564,6 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sfx/enemies/toll_taker_strike.wav` | WAV, 0.80 s | - | - | Toll-Taker's line of 4 resolves |
 | `res://assets/sfx/enemies/toll_taker_coins.wav` | WAV, 0.60 s | - | - | Toll-Taker declares (coins rattle) |
 | `res://assets/sfx/feel/answer_stamp.wav` | WAV, 0.80 s | - | - | Answer: wax-seal stamp and two bright notes |
-| `res://assets/sfx/feel/combo_sting.wav` | WAV, 0.90 s | - | - | Combo pop (pitched by the chain) |
 | `res://assets/sfx/feel/turnabout.wav` | WAV, 1.00 s | - | - | Turnabout pop |
 | `res://assets/sfx/feel/doubles.wav` | WAV, 0.70 s | - | - | Doubles pop |
 | `res://assets/sfx/feel/jackpot.wav` | WAV, 1.60 s | - | - | Jackpot pop |
@@ -870,33 +869,60 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/frame_stoker.svg` | SVG | 300 × 420 | top left | Card frame for the stoker; art window open, slots in `AssetLookup.CARD_SLOTS` |
 | `res://assets/ui/hud/cards/frame_the_half_drowned.svg` | SVG | 300 × 420 | top left | Card frame for the the half drowned; art window open, slots in `AssetLookup.CARD_SLOTS` |
 | `res://assets/ui/hud/cards/frame_underwriter.svg` | SVG | 300 × 420 | top left | Card frame for the underwriter; art window open, slots in `AssetLookup.CARD_SLOTS` |
+| `res://assets/ui/hud/cards/art/adjust_the_odds.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `adjust_the_odds` |
+| `res://assets/ui/hud/cards/art/aged_rind.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `aged_rind` |
+| `res://assets/ui/hud/cards/art/amend_the_clause.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `amend_the_clause` |
+| `res://assets/ui/hud/cards/art/arc_the_wick.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `arc_the_wick` |
 | `res://assets/ui/hud/cards/art/banked_coals.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `banked_coals` |
 | `res://assets/ui/hud/cards/art/bedtime_milk.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bedtime_milk` |
+| `res://assets/ui/hud/cards/art/binding_contract.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `binding_contract` |
 | `res://assets/ui/hud/cards/art/bleed_the_line.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bleed_the_line` |
 | `res://assets/ui/hud/cards/art/blow_the_valve.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `blow_the_valve` |
 | `res://assets/ui/hud/cards/art/boil_over.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `boil_over` |
+| `res://assets/ui/hud/cards/art/bowl.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bowl` |
 | `res://assets/ui/hud/cards/art/brace.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brace` |
 | `res://assets/ui/hud/cards/art/brass_hound.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brass_hound` |
 | `res://assets/ui/hud/cards/art/butter_churn.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `butter_churn` |
+| `res://assets/ui/hud/cards/art/change_ringing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `change_ringing` |
 | `res://assets/ui/hud/cards/art/coal_hook.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `coal_hook` |
 | `res://assets/ui/hud/cards/art/construct.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `construct` |
+| `res://assets/ui/hud/cards/art/countersigned.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `countersigned` |
+| `res://assets/ui/hud/cards/art/double_or_nothing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `double_or_nothing` |
+| `res://assets/ui/hud/cards/art/early_bell.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `early_bell` |
+| `res://assets/ui/hud/cards/art/flash_powder.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `flash_powder` |
+| `res://assets/ui/hud/cards/art/flocking.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `flocking` |
+| `res://assets/ui/hud/cards/art/grasp_of_the_deep.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `grasp_of_the_deep` |
 | `res://assets/ui/hud/cards/art/heavy_swing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `heavy_swing` |
+| `res://assets/ui/hud/cards/art/high_water.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `high_water` |
 | `res://assets/ui/hud/cards/art/hot_coal_in_the_pocket.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `hot_coal_in_the_pocket` |
 | `res://assets/ui/hud/cards/art/jab.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `jab` |
 | `res://assets/ui/hud/cards/art/keen_eye.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `keen_eye` |
 | `res://assets/ui/hud/cards/art/ladle_lob.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `ladle_lob` |
+| `res://assets/ui/hud/cards/art/let_it_in.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `let_it_in` |
+| `res://assets/ui/hud/cards/art/light_a_lamp.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `light_a_lamp` |
 | `res://assets/ui/hud/cards/art/lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `lunge` |
+| `res://assets/ui/hud/cards/art/open_the_sluice.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `open_the_sluice` |
 | `res://assets/ui/hud/cards/art/packed_lunch.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `packed_lunch` |
+| `res://assets/ui/hud/cards/art/pilot_flame.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `pilot_flame` |
+| `res://assets/ui/hud/cards/art/policy.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `policy` |
+| `res://assets/ui/hud/cards/art/quill_flick.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `quill_flick` |
 | `res://assets/ui/hud/cards/art/rennet.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `rennet` |
 | `res://assets/ui/hud/cards/art/riddle_the_grate.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `riddle_the_grate` |
+| `res://assets/ui/hud/cards/art/roll_out_a_wheel.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `roll_out_a_wheel` |
+| `res://assets/ui/hud/cards/art/rusted_lock_gate.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `rusted_lock_gate` |
 | `res://assets/ui/hud/cards/art/second_helping.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `second_helping` |
+| `res://assets/ui/hud/cards/art/second_wind.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `second_wind` |
 | `res://assets/ui/hud/cards/art/shift_whistle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shift_whistle` |
 | `res://assets/ui/hud/cards/art/shovel.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shovel` |
 | `res://assets/ui/hud/cards/art/shovel_a_clinker.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `shovel_a_clinker` |
 | `res://assets/ui/hud/cards/art/simmer.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `simmer` |
 | `res://assets/ui/hud/cards/art/souffle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `souffle` |
+| `res://assets/ui/hud/cards/art/spore_bloom.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `spore_bloom` |
 | `res://assets/ui/hud/cards/art/tap_the_slag.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `tap_the_slag` |
 | `res://assets/ui/hud/cards/art/three_course_supper.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `three_course_supper` |
+| `res://assets/ui/hud/cards/art/toll.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `toll` |
+| `res://assets/ui/hud/cards/art/whistle.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `whistle` |
+| `res://assets/ui/hud/cards/art/wind_a_lamb.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `wind_a_lamb` |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
@@ -909,6 +935,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/telegraphs/aimed_single_outline.svg` | SVG | 272 × 312 | centre | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/ally_danger_hex_fill.svg` | SVG | 256 × 296 | hex centre (128, 148) | Hero aims a card whose area covers an ally (Hostile red double outline): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/ally_danger_hex_outline.svg` | SVG | 256 × 296 | hex centre (128, 148) | Hero aims a card whose area covers an ally (Hostile red double outline): outline (full size at once) |
+| `res://assets/ui/telegraphs/escalate_rim.svg` | SVG | 256 × 296 | hex centre (128, 148) | Last 0.75 s of a warning: Bone rim pulsed 3 times and scaled to 1.06 (section Intent readability) |
 | `res://assets/ui/telegraphs/impact_flash.svg` | SVG | 256 × 296 | hex centre (128, 148) | Intent resolves: flash on each hit hex |
 | `res://assets/ui/telegraphs/marked_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Marked intent declared (Marked violet, rune sigil): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/marked_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Marked intent declared (Marked violet, rune sigil): outline (full size at once) |
@@ -1049,7 +1076,7 @@ Not used by the slice yet: `teleport_blink_out.tscn` (no class teleports yet), t
 | Trigger (BattleEvent or state) | Files |
 |---|---|
 | `DAMAGE` | hit-stop and shake by amount (section 1.2, 1.3); number styled by `number_style`; `sfx/feel/heartbeat.wav` when your hero is below 25% HP |
-| `COMBO`, `TURNABOUT`, `DOUBLES`, `JACKPOT`, boiler `GAUGE_MAXED` | pops (section 1.5); `sfx/feel/combo_sting.wav`, `turnabout.wav`, `doubles.wav`, `jackpot.wav`, `overheat.wav` |
+| `TURNABOUT`, `DOUBLES`, `JACKPOT`, boiler `GAUGE_MAXED` | pops (section 1.5); `sfx/feel/turnabout.wav`, `doubles.wav`, `jackpot.wav`, `overheat.wav` |
 | `ANSWER` | ½ stamp on the slot, `sfx/feel/answer_stamp.wav` |
 | `ANSWER_TRIGGERED` | brass +1 pop on the hit hex (`vfx/feel/answer_plus_one.png`), `sfx/feel/answer_chime.wav`; the HUD glows ready hand cards with `ui/hud/answer_glow_edge.png` while `Battle.answer_eligible` is true |
 | `ENRAGED`; `COMMAND_REJECTED` | `sfx/feel/drawback_paid.wav`; `sfx/feel/card_reject.wav` |
@@ -1133,6 +1160,8 @@ The bottom of the HUD is a table seen from above (art guide section 21). `AssetL
 ## Card frames and card art
 
 `AssetLookup.card_frame(class_id)` gives a class's frame (300 × 420) and `card_art(card_id)` a card's painting (512 × 360). Draw the art in the frame's `art` slot first, then the frame over it, then the labels in the other `CARD_SLOTS` (frame pixels, scaled with the frame). A class without a frame falls back to `card_category_frame(group)`, the 150 × 210 placeholder; a card without art leaves the window dark.
+
+The art for the Lamplighter, Affineur, Lockkeeper, Bellringer, Scrap Shepherd, Underwriter, Notary of the Deep and Half-Drowned cards, Flash Powder and Second Wind comes from `tools/art/gen_cards_classes.py`; `docs/art/mockups/card_art_classes.png` shows those cards in their class frames.
 
 ## Dice bags
 
@@ -1637,3 +1666,178 @@ Generated by `tools/art/gen_symbol_faces.py` from one glyph per symbol (Force br
 | `res://assets/ui/hud/dice/d6/spring_3+fork_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x3, fork x1 |
 | `res://assets/ui/hud/dice/d6/spring_3+poppet_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x3, poppet x1 |
 | `res://assets/ui/hud/dice/d6/spring_3+key_1.svg` (+ `.png`) | SVG, PNG | 160 × 160 | centre | Landed d6 face: spring x3, key x1 |
+
+
+## Projectiles
+
+Generated by `tools/art/gen_projectiles.py`. `AssetLookup.projectile_frames(id)` gives a body (`idle` wobble, loops; `lunge`, 0.15 s on each step), 192 × 192 PNG frames at 2× (draw at 0.5), centred and facing east: rotate it to the shot's facing. `projectile_rim_frames(&"ember")` is the ember's white rim, modulated with the player colour. `projectile_path(hero, piece)` gives a path piece on the hex canvas, facing east (hero pieces are white: modulate with the player colour). `projectile_sound(id, kind)`, `projectile_step_tick(hero)`, `projectile_front_warning()` and `projectile_clash_sound()` give the sounds. Each gives null for a missing file: draw a dot or a plain line, or stay silent. See the [art and audio guide](../art-audio-guide.md#28-projectiles). `docs/art/mockups/projectiles.png` shows them on a board.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/sprites/projectiles/bilge_gob/bilge_gob_frames.tres` | SpriteFrames | idle 2, lunge 2 | centre | Bilge Spitter's gob: body in flight |
+| `res://assets/sprites/projectiles/bilge_gob/bilge_gob_idle_0.png` | PNG, idle frame 0 | 192 × 192 | centre | Bilge Spitter's gob |
+| `res://assets/sprites/projectiles/bilge_gob/bilge_gob_idle_1.png` | PNG, idle frame 1 | 192 × 192 | centre | Bilge Spitter's gob |
+| `res://assets/sprites/projectiles/bilge_gob/bilge_gob_lunge_0.png` | PNG, lunge frame 0 | 192 × 192 | centre | Bilge Spitter's gob |
+| `res://assets/sprites/projectiles/bilge_gob/bilge_gob_lunge_1.png` | PNG, lunge frame 1 | 192 × 192 | centre | Bilge Spitter's gob |
+| `res://assets/sprites/projectiles/corpse_light/corpse_light_frames.tres` | SpriteFrames | idle 2, lunge 2 | centre | Lantern Angler's corpse light: body in flight |
+| `res://assets/sprites/projectiles/corpse_light/corpse_light_idle_0.png` | PNG, idle frame 0 | 192 × 192 | centre | Lantern Angler's corpse light |
+| `res://assets/sprites/projectiles/corpse_light/corpse_light_idle_1.png` | PNG, idle frame 1 | 192 × 192 | centre | Lantern Angler's corpse light |
+| `res://assets/sprites/projectiles/corpse_light/corpse_light_lunge_0.png` | PNG, lunge frame 0 | 192 × 192 | centre | Lantern Angler's corpse light |
+| `res://assets/sprites/projectiles/corpse_light/corpse_light_lunge_1.png` | PNG, lunge frame 1 | 192 × 192 | centre | Lantern Angler's corpse light |
+| `res://assets/sprites/projectiles/round_shot/round_shot_frames.tres` | SpriteFrames | idle 2, lunge 2 | centre | Hermit Carronade's round shot: body in flight |
+| `res://assets/sprites/projectiles/round_shot/round_shot_idle_0.png` | PNG, idle frame 0 | 192 × 192 | centre | Hermit Carronade's round shot |
+| `res://assets/sprites/projectiles/round_shot/round_shot_idle_1.png` | PNG, idle frame 1 | 192 × 192 | centre | Hermit Carronade's round shot |
+| `res://assets/sprites/projectiles/round_shot/round_shot_lunge_0.png` | PNG, lunge frame 0 | 192 × 192 | centre | Hermit Carronade's round shot |
+| `res://assets/sprites/projectiles/round_shot/round_shot_lunge_1.png` | PNG, lunge frame 1 | 192 × 192 | centre | Hermit Carronade's round shot |
+| `res://assets/sprites/projectiles/ember/ember_frames.tres` | SpriteFrames | idle 2, lunge 2 | centre | Lamplighter's ember: body in flight |
+| `res://assets/sprites/projectiles/ember/ember_idle_0.png` | PNG, idle frame 0 | 192 × 192 | centre | Lamplighter's ember |
+| `res://assets/sprites/projectiles/ember/ember_idle_1.png` | PNG, idle frame 1 | 192 × 192 | centre | Lamplighter's ember |
+| `res://assets/sprites/projectiles/ember/ember_lunge_0.png` | PNG, lunge frame 0 | 192 × 192 | centre | Lamplighter's ember |
+| `res://assets/sprites/projectiles/ember/ember_lunge_1.png` | PNG, lunge frame 1 | 192 × 192 | centre | Lamplighter's ember |
+| `res://assets/sprites/projectiles/clinker/clinker_frames.tres` | SpriteFrames | idle 2, lunge 2 | centre | Stoker's clinker: body in flight |
+| `res://assets/sprites/projectiles/clinker/clinker_idle_0.png` | PNG, idle frame 0 | 192 × 192 | centre | Stoker's clinker |
+| `res://assets/sprites/projectiles/clinker/clinker_idle_1.png` | PNG, idle frame 1 | 192 × 192 | centre | Stoker's clinker |
+| `res://assets/sprites/projectiles/clinker/clinker_lunge_0.png` | PNG, lunge frame 0 | 192 × 192 | centre | Stoker's clinker |
+| `res://assets/sprites/projectiles/clinker/clinker_lunge_1.png` | PNG, lunge frame 1 | 192 × 192 | centre | Stoker's clinker |
+| `res://assets/sprites/projectiles/drift_log/drift_log_frames.tres` | SpriteFrames | idle 2, lunge 2 | centre | Lockkeeper's drift log: body in flight |
+| `res://assets/sprites/projectiles/drift_log/drift_log_idle_0.png` | PNG, idle frame 0 | 192 × 192 | centre | Lockkeeper's drift log |
+| `res://assets/sprites/projectiles/drift_log/drift_log_idle_1.png` | PNG, idle frame 1 | 192 × 192 | centre | Lockkeeper's drift log |
+| `res://assets/sprites/projectiles/drift_log/drift_log_lunge_0.png` | PNG, lunge frame 0 | 192 × 192 | centre | Lockkeeper's drift log |
+| `res://assets/sprites/projectiles/drift_log/drift_log_lunge_1.png` | PNG, lunge frame 1 | 192 × 192 | centre | Lockkeeper's drift log |
+| `res://assets/sprites/projectiles/round_shot_chain/round_shot_chain_frames.tres` | SpriteFrames | idle 2, lunge 2 | centre | Hermit Carronade's Chain Shot (two balls one hex apart, 192 × 448): body in flight |
+| `res://assets/sprites/projectiles/round_shot_chain/round_shot_chain_idle_0.png` | PNG, idle frame 0 | 192 × 448 | centre | Hermit Carronade's Chain Shot (two balls one hex apart, 192 × 448) |
+| `res://assets/sprites/projectiles/round_shot_chain/round_shot_chain_idle_1.png` | PNG, idle frame 1 | 192 × 448 | centre | Hermit Carronade's Chain Shot (two balls one hex apart, 192 × 448) |
+| `res://assets/sprites/projectiles/round_shot_chain/round_shot_chain_lunge_0.png` | PNG, lunge frame 0 | 192 × 448 | centre | Hermit Carronade's Chain Shot (two balls one hex apart, 192 × 448) |
+| `res://assets/sprites/projectiles/round_shot_chain/round_shot_chain_lunge_1.png` | PNG, lunge frame 1 | 192 × 448 | centre | Hermit Carronade's Chain Shot (two balls one hex apart, 192 × 448) |
+| `res://assets/sprites/projectiles/ember/ember_rim_frames.tres` | SpriteFrames | idle 2, lunge 2 | centre | Ember's rim, tinted with the player colour: body in flight |
+| `res://assets/sprites/projectiles/ember/ember_rim_idle_0.png` | PNG, idle frame 0 | 192 × 192 | centre | Ember's rim, tinted with the player colour |
+| `res://assets/sprites/projectiles/ember/ember_rim_idle_1.png` | PNG, idle frame 1 | 192 × 192 | centre | Ember's rim, tinted with the player colour |
+| `res://assets/sprites/projectiles/ember/ember_rim_lunge_0.png` | PNG, lunge frame 0 | 192 × 192 | centre | Ember's rim, tinted with the player colour |
+| `res://assets/sprites/projectiles/ember/ember_rim_lunge_1.png` | PNG, lunge frame 1 | 192 × 192 | centre | Ember's rim, tinted with the player colour |
+| `res://assets/ui/projectiles/path_monster_straight.svg` | SVG | 256 × 296 | hex centre (128, 148) | Path of a monster shot, straight piece (Aimed orange with hatch) |
+| `res://assets/ui/projectiles/path_monster_turn_left.svg` | SVG | 256 × 296 | hex centre (128, 148) | Path of a monster shot, turn left piece (Aimed orange with hatch) |
+| `res://assets/ui/projectiles/path_monster_turn_right.svg` | SVG | 256 × 296 | hex centre (128, 148) | Path of a monster shot, turn right piece (Aimed orange with hatch) |
+| `res://assets/ui/projectiles/path_monster_end.svg` | SVG | 256 × 296 | hex centre (128, 148) | Path of a monster shot, end piece (Aimed orange with hatch) |
+| `res://assets/ui/projectiles/path_hero_straight.svg` | SVG | 256 × 296 | hex centre (128, 148) | Path of a hero shot, straight piece (white, modulate with the player colour) |
+| `res://assets/ui/projectiles/path_hero_turn_left.svg` | SVG | 256 × 296 | hex centre (128, 148) | Path of a hero shot, turn left piece (white, modulate with the player colour) |
+| `res://assets/ui/projectiles/path_hero_turn_right.svg` | SVG | 256 × 296 | hex centre (128, 148) | Path of a hero shot, turn right piece (white, modulate with the player colour) |
+| `res://assets/ui/projectiles/path_hero_end.svg` | SVG | 256 × 296 | hex centre (128, 148) | Path of a hero shot, end piece (white, modulate with the player colour) |
+| `res://assets/sfx/projectiles/step_tick_monster.wav` | WAV, 0.08 s | - | - | A step where only monster shots move: low woody tick, under the music |
+| `res://assets/sfx/projectiles/step_tick_hero.wav` | WAV, 0.10 s | - | - | A step where a hero's shot moves: higher glassy tick, under the music |
+| `res://assets/sfx/projectiles/front_warning.wav` | WAV, 0.48 s | - | - | Last 0.5 s before a shot steps into a hero's hex, on that hero's layer |
+| `res://assets/sfx/projectiles/clash.wav` | WAV, 0.56 s | - | - | Two shots clash, for everyone |
+| `res://assets/sfx/projectiles/bilge_gob_launch.wav` | WAV, 0.30 s | - | - | Bilge Spitter's gob fired, at the muzzle hex |
+| `res://assets/sfx/projectiles/bilge_gob_hit.wav` | WAV, 0.32 s | - | - | Bilge Spitter's gob hits a unit |
+| `res://assets/sfx/projectiles/bilge_gob_wall.wav` | WAV, 0.34 s | - | - | Bilge Spitter's gob hits a wall or building |
+| `res://assets/sfx/projectiles/bilge_gob_fizzle.wav` | WAV, 0.36 s | - | - | Bilge Spitter's gob reaches the end of its range |
+| `res://assets/sfx/projectiles/corpse_light_launch.wav` | WAV, 0.36 s | - | - | Lantern Angler's corpse light fired, at the muzzle hex |
+| `res://assets/sfx/projectiles/corpse_light_hit.wav` | WAV, 0.34 s | - | - | Lantern Angler's corpse light hits a unit |
+| `res://assets/sfx/projectiles/corpse_light_wall.wav` | WAV, 0.30 s | - | - | Lantern Angler's corpse light hits a wall or building |
+| `res://assets/sfx/projectiles/corpse_light_fizzle.wav` | WAV, 0.38 s | - | - | Lantern Angler's corpse light reaches the end of its range |
+| `res://assets/sfx/projectiles/round_shot_launch.wav` | WAV, 0.38 s | - | - | Hermit Carronade's round shot fired, at the muzzle hex |
+| `res://assets/sfx/projectiles/round_shot_hit.wav` | WAV, 0.34 s | - | - | Hermit Carronade's round shot hits a unit |
+| `res://assets/sfx/projectiles/round_shot_wall.wav` | WAV, 0.38 s | - | - | Hermit Carronade's round shot hits a wall or building |
+| `res://assets/sfx/projectiles/round_shot_fizzle.wav` | WAV, 0.38 s | - | - | Hermit Carronade's round shot reaches the end of its range |
+| `res://assets/sfx/projectiles/ember_launch.wav` | WAV, 0.30 s | - | - | Lamplighter's ember fired, at the muzzle hex |
+| `res://assets/sfx/projectiles/ember_hit.wav` | WAV, 0.30 s | - | - | Lamplighter's ember hits a unit |
+| `res://assets/sfx/projectiles/ember_wall.wav` | WAV, 0.30 s | - | - | Lamplighter's ember hits a wall or building |
+| `res://assets/sfx/projectiles/ember_fizzle.wav` | WAV, 0.36 s | - | - | Lamplighter's ember reaches the end of its range |
+| `res://assets/sfx/projectiles/clinker_launch.wav` | WAV, 0.36 s | - | - | Stoker's clinker fired, at the muzzle hex |
+| `res://assets/sfx/projectiles/clinker_hit.wav` | WAV, 0.34 s | - | - | Stoker's clinker hits a unit |
+| `res://assets/sfx/projectiles/clinker_wall.wav` | WAV, 0.34 s | - | - | Stoker's clinker hits a wall or building |
+| `res://assets/sfx/projectiles/clinker_fizzle.wav` | WAV, 0.38 s | - | - | Stoker's clinker reaches the end of its range |
+| `res://assets/sfx/projectiles/drift_log_launch.wav` | WAV, 0.36 s | - | - | Lockkeeper's drift log fired, at the muzzle hex |
+| `res://assets/sfx/projectiles/drift_log_hit.wav` | WAV, 0.30 s | - | - | Lockkeeper's drift log hits a unit |
+| `res://assets/sfx/projectiles/drift_log_wall.wav` | WAV, 0.32 s | - | - | Lockkeeper's drift log hits a wall or building |
+| `res://assets/sfx/projectiles/drift_log_fizzle.wav` | WAV, 0.38 s | - | - | Lockkeeper's drift log reaches the end of its range |
+
+
+## Card element badges
+
+Generated by `tools/art/gen_element_badges.py`. `AssetLookup.element_badge(element_id)` gives an element's badge; draw it into `AssetLookup.CARD_ELEMENT_RECTS` (first and second element, 48 × 48 in 2× frame pixels). `AssetLookup.card_elements(card)` gives a card's elements from its effects. Null for a missing file: show no badge. See the [art and audio guide](../art-audio-guide.md#33-card-element-badges). `docs/art/mockups/element_badges.png` is the contact sheet.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/ui/hud/cards/elements/brine.svg` | SVG | 96 × 96 | top left, in a CARD_ELEMENT_RECTS rect | Card whose effects hit with Brine |
+| `res://assets/ui/hud/cards/elements/cheese.svg` | SVG | 96 × 96 | top left, in a CARD_ELEMENT_RECTS rect | Card whose effects hit with Cheese |
+| `res://assets/ui/hud/cards/elements/ferment.svg` | SVG | 96 × 96 | top left, in a CARD_ELEMENT_RECTS rect | Card whose effects hit with Ferment |
+| `res://assets/ui/hud/cards/elements/gaslight.svg` | SVG | 96 × 96 | top left, in a CARD_ELEMENT_RECTS rect | Card whose effects hit with Gaslight |
+| `res://assets/ui/hud/cards/elements/ink.svg` | SVG | 96 × 96 | top left, in a CARD_ELEMENT_RECTS rect | Card whose effects hit with Ink |
+| `res://assets/ui/hud/cards/elements/milk.svg` | SVG | 96 × 96 | top left, in a CARD_ELEMENT_RECTS rect | Card whose effects hit with Milk |
+| `res://assets/ui/hud/cards/elements/rust.svg` | SVG | 96 × 96 | top left, in a CARD_ELEMENT_RECTS rect | Card whose effects hit with Rust |
+| `res://assets/ui/hud/cards/elements/steam.svg` | SVG | 96 × 96 | top left, in a CARD_ELEMENT_RECTS rect | Card whose effects hit with Steam |
+
+
+## Layered pop
+
+Generated by `tools/art/gen_layered_pop.py`. The Layered pop of [The First Night](../campaign/first-night.md) section 1.5. `AssetLookup.layered_pop_vfx()` gives the scene (origin on the monster's first status pip; hide the flares past its pip count, set `Word.position.x` to the middle of the row, free it after 0.9 s), `layer_status_note(index)` the rising note for pip 0 to 5 and `layer_sting()` the sting after the last note; chain escalation pitches them up by up to 3 semitones. Null for a missing file: show the plain pop word, stay silent. See the [art and audio guide](../art-audio-guide.md#34-layered-pop). `docs/art/mockups/layered_pop.png` shows it over time.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/vfx/layered/layered_pop.tscn` | Scene (Label, Sprite2D, AnimationPlayer) | 0.9 s | the first status pip | A third different status lands on one monster |
+| `res://assets/vfx/layered/pip_flare.svg` | SVG | 64 × 64 | centre | Brass flare on each pip in turn, used by the scene |
+| `res://assets/sfx/layered/layer_status_note_0.wav` | WAV, 0.16 s | - | - | Layered pop: note for status pip 1, rising |
+| `res://assets/sfx/layered/layer_status_note_1.wav` | WAV, 0.16 s | - | - | Layered pop: note for status pip 2, rising |
+| `res://assets/sfx/layered/layer_status_note_2.wav` | WAV, 0.16 s | - | - | Layered pop: note for status pip 3, rising |
+| `res://assets/sfx/layered/layer_status_note_3.wav` | WAV, 0.16 s | - | - | Layered pop: note for status pip 4, rising |
+| `res://assets/sfx/layered/layer_status_note_4.wav` | WAV, 0.16 s | - | - | Layered pop: note for status pip 5, rising |
+| `res://assets/sfx/layered/layer_status_note_5.wav` | WAV, 0.16 s | - | - | Layered pop: note for status pip 6, rising |
+| `res://assets/sfx/layered/layer_sting.wav` | WAV, 0.55 s | - | - | Layered pop: the layer sting after the last note |
+
+
+## Intent readability
+
+Generated by `tools/art/gen_intent_telegraphs.py`. `IntentTelegraphArt` (`ui/fight/intent_telegraph_art.gd`, table `data/art/intent_telegraphs.tres`) gives each Night 1 intent its attack kind, its wind-up SpriteFrames per monster frames and an outline fix; `kind_glyph(kind)`, `escalate_rim()`, `final_ticks()` and `windup(frames_name, intent_id)` return null for a missing file. The board draws the glyphs and the rim; `TelegraphCues` (`ui/fight/telegraph_cues.gd`) swaps in the wind-up and plays the ticks. See the [art and audio guide](../art-audio-guide.md#35-intent-readability). `docs/art/mockups/night1_telegraphs.png` shows every intent at 0 s, 1 s and 2.5 s.
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/ui/telegraphs/kinds/strike.svg` | SVG | 128 × 128 | centre, draw at HEX_ART_SCALE | Attack-kind glyph `strike` on every threatened hex and over the attacker |
+| `res://assets/ui/telegraphs/kinds/push.svg` | SVG | 128 × 128 | centre, draw at HEX_ART_SCALE | Attack-kind glyph `push` on every threatened hex and over the attacker |
+| `res://assets/ui/telegraphs/kinds/pull.svg` | SVG | 128 × 128 | centre, draw at HEX_ART_SCALE | Attack-kind glyph `pull` on every threatened hex and over the attacker |
+| `res://assets/ui/telegraphs/kinds/leap.svg` | SVG | 128 × 128 | centre, draw at HEX_ART_SCALE | Attack-kind glyph `leap` on every threatened hex and over the attacker |
+| `res://assets/ui/telegraphs/kinds/burst.svg` | SVG | 128 × 128 | centre, draw at HEX_ART_SCALE | Attack-kind glyph `burst` on every threatened hex and over the attacker |
+| `res://assets/ui/telegraphs/kinds/snap.svg` | SVG | 128 × 128 | centre, draw at HEX_ART_SCALE | Attack-kind glyph `snap` on every threatened hex and over the attacker |
+| `res://assets/ui/telegraphs/kinds/heavy.svg` | SVG | 128 × 128 | centre, draw at HEX_ART_SCALE | Attack-kind glyph `heavy` on every threatened hex and over the attacker |
+| `res://assets/ui/telegraphs/kinds/expose.svg` | SVG | 128 × 128 | centre, draw at HEX_ART_SCALE | Attack-kind glyph `expose` on every threatened hex and over the attacker |
+| `res://assets/sfx/telegraphs/final_ticks.wav` | WAV, 0.75 s | - | - | Three rising ticks ending on the impact, once per due moment of monster intents (sound layer 1) |
+| `res://assets/sprites/enemies/spawnling/windups/spawnling_spawnling_bite.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `spawnling_bite` on `spawnling` |
+| `res://assets/sprites/enemies/spawnling/windups/spawnling_spawnling_pounce_windup.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `spawnling_pounce_windup` on `spawnling` |
+| `res://assets/sprites/enemies/spawnling/windups/spawnling_spawnling_pounce.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `spawnling_pounce` on `spawnling` |
+| `res://assets/sprites/enemies/drowned_citizen/windups/drowned_citizen_citizen_swing.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `citizen_swing` on `drowned_citizen` |
+| `res://assets/sprites/enemies/drowned_citizen/windups/drowned_citizen_citizen_backhand.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `citizen_backhand` on `drowned_citizen` |
+| `res://assets/sprites/enemies/drowned_citizen/windups/drowned_citizen_citizen_clutch.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `citizen_clutch` on `drowned_citizen` |
+| `res://assets/sprites/enemies/drowned_citizen/windups/drowned_citizen_citizen_embrace.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `citizen_embrace` on `drowned_citizen` |
+| `res://assets/sprites/enemies/brinebloat/windups/brinebloat_brinebloat_bite.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `brinebloat_bite` on `brinebloat` |
+| `res://assets/sprites/enemies/brinebloat/windups/brinebloat_brinebloat_belch_windup.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `brinebloat_belch_windup` on `brinebloat` |
+| `res://assets/sprites/enemies/brinebloat/windups/brinebloat_brinebloat_belch.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `brinebloat_belch` on `brinebloat` |
+| `res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_lunge.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `lamprey_lunge` on `lamprey` |
+| `res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_thrash.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `lamprey_thrash` on `lamprey` |
+| `res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_leap_windup.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `lamprey_leap_windup` on `lamprey` |
+| `res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_leap.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `lamprey_leap` on `lamprey` |
+| `res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_lash.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `lamprey_lash` on `lamprey` |
+| `res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_hurl.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `lamprey_hurl` on `lamprey` |
+| `res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_dirge.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `choir_dirge` on `choir_singer` |
+| `res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_echo.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `choir_echo` on `choir_singer` |
+| `res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_lure.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `choir_lure` on `choir_singer` |
+| `res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_chorus.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `choir_chorus` on `choir_singer` |
+| `res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_hum.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `choir_hum` on `choir_singer` |
+| `res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_crescendo.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `choir_crescendo` on `choir_singer` |
+| `res://assets/sprites/enemies/toll_taker/windups/toll_taker_toll_taker_line.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `toll_taker_line` on `toll_taker` |
+| `res://assets/sprites/enemies/toll_taker/windups/toll_taker_toll_taker_coin.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `toll_taker_coin` on `toll_taker` |
+| `res://assets/sprites/enemies/toll_taker/windups/toll_taker_toll_taker_lamp_windup.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `toll_taker_lamp_windup` on `toll_taker` |
+| `res://assets/sprites/enemies/toll_taker/windups/toll_taker_toll_taker_lamp.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 256 × 296 | feet as the monster's own frames | Wind-up of `toll_taker_lamp` on `toll_taker` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_clapper_swing.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_clapper_swing` on `old_gloam` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_backswing.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_backswing` on `old_gloam` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_toll_ring.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_toll_ring` on `old_gloam` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_hush.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_hush` on `old_gloam` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_winded.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_winded` on `old_gloam` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase2_gloam_clapper_swing.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_clapper_swing` on `old_gloam_phase2` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase2_gloam_undertoll.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_undertoll` on `old_gloam_phase2` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase2_gloam_backwash.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_backwash` on `old_gloam_phase2` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase2_gloam_winded.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_winded` on `old_gloam_phase2` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_clapper_swing.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_clapper_swing` on `old_gloam_phase3` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_backswing.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_backswing` on `old_gloam_phase3` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_toll_ring_peal.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_toll_ring_peal` on `old_gloam_phase3` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_hush_peal.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_hush_peal` on `old_gloam_phase3` |
+| `res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_clapper_snap.tres` | SpriteFrames (`windup` 2 frames, `idle` held) | 512 × 592 | feet as the monster's own frames | Wind-up of `gloam_clapper_snap` on `old_gloam_phase3` |
+| `res://data/art/intent_telegraphs.tres` | IntentTelegraphArt | - | - | Kind, wind-ups and outline fix per intent |

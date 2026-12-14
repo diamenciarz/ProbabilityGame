@@ -6,7 +6,7 @@
 script = ExtResource("1_feel")
 hitstop_ms = Dictionary[StringName, int]({
 &"boss_phase": 80,
-&"combo": 60,
+&"layered": 60,
 &"hit_heavy": 50,
 &"hit_light": 0,
 &"hit_medium": 30,
@@ -16,7 +16,7 @@ hitstop_ms = Dictionary[StringName, int]({
 })
 hitstop_freezes = Dictionary[StringName, int]({
 &"boss_phase": 1,
-&"combo": 1,
+&"layered": 1,
 &"hit_heavy": 2,
 &"hit_light": 0,
 &"hit_medium": 1,
@@ -75,7 +75,7 @@ number_merge_ms = 250
 heal_rise_factor = 0.5
 pop_sizes = Dictionary[StringName, int]({
 &"answer": 48,
-&"combo": 48,
+&"layered": 40,
 &"doubles": 30,
 &"jackpot": 56,
 &"overheat": 52,
@@ -84,7 +84,7 @@ pop_sizes = Dictionary[StringName, int]({
 })
 pop_life_ms = Dictionary[StringName, int]({
 &"answer": 600,
-&"combo": 900,
+&"layered": 900,
 &"doubles": 700,
 &"jackpot": 1200,
 &"overheat": 900,
@@ -93,7 +93,7 @@ pop_life_ms = Dictionary[StringName, int]({
 })
 pop_hitstop_ms = Dictionary[StringName, int]({
 &"answer": 0,
-&"combo": 60,
+&"layered": 60,
 &"doubles": 0,
 &"jackpot": 80,
 &"overheat": 50,
@@ -143,6 +143,7 @@ repeat_pitch_cents = 50.0
 sound_layers = Dictionary[String, int]({
 "bell_toll": 1,
 "enemy_telegraph_warn": 1,
+"telegraphs/final_ticks": 1,
 "enemy_death": 3,
 "enemy_strike": 3,
 "guards/barnacle_absorb": 3,

@@ -1,19 +1,5 @@
 [gd_resource type="Resource" script_class="RulesData" format=3]
 
-[ext_resource type="Script" path="res://core/data/combo_data.gd" id="1_uvvdn"]
-[ext_resource type="Resource" path="res://data/combos/salt_crust.tres" id="2_rri0q"]
-[ext_resource type="Resource" path="res://data/combos/pitting.tres" id="3_k0j3n"]
-[ext_resource type="Resource" path="res://data/combos/pickling.tres" id="4_36o5h"]
-[ext_resource type="Resource" path="res://data/combos/slumber.tres" id="5_l775h"]
-[ext_resource type="Resource" path="res://data/combos/fondue.tres" id="6_u4yho"]
-[ext_resource type="Resource" path="res://data/combos/blue_vein.tres" id="7_ik2a5"]
-[ext_resource type="Resource" path="res://data/combos/froth.tres" id="8_2fcvy"]
-[ext_resource type="Resource" path="res://data/combos/souring.tres" id="9_at6dh"]
-[ext_resource type="Resource" path="res://data/combos/limelight.tres" id="10_u8mvd"]
-[ext_resource type="Resource" path="res://data/combos/iron_gall.tres" id="11_rsc4g"]
-[ext_resource type="Resource" path="res://data/combos/shadowplay.tres" id="12_12u74"]
-[ext_resource type="Resource" path="res://data/combos/sepia_bloom.tres" id="13_sok2j"]
-[ext_resource type="Resource" path="res://data/combos/spirit_flare.tres" id="14_0pd2e"]
 [ext_resource type="Script" path="res://core/data/element_data.gd" id="15_6c2s2"]
 [ext_resource type="Resource" path="res://data/elements/brine.tres" id="16_ihn6w"]
 [ext_resource type="Resource" path="res://data/elements/cheese.tres" id="17_557y8"]
@@ -96,7 +82,6 @@ canal_damage = 3
 surfacing_damage = 2
 turnabout_force = 2
 turnabout_max_per_bell = 2
-combo_detonation_damage = 2
 building_hp = 12
 butter_bells = 3
 butter_max_hexes = 8
@@ -146,5 +131,4 @@ attention_live = 3
 close_hp_percent = 25
 gloam_toll_warning_percent = 70
 elements = Array[ExtResource("15_6c2s2")]([ExtResource("16_ihn6w"), ExtResource("17_557y8"), ExtResource("18_fqg37"), ExtResource("19_ms0i7"), ExtResource("20_nljof"), ExtResource("21_0gp3y"), ExtResource("22_kngkt"), ExtResource("23_lv4su")])
-combos = Array[ExtResource("1_uvvdn")]([ExtResource("2_rri0q"), ExtResource("3_k0j3n"), ExtResource("4_36o5h"), ExtResource("5_l775h"), ExtResource("6_u4yho"), ExtResource("7_ik2a5"), ExtResource("8_2fcvy"), ExtResource("9_at6dh"), ExtResource("10_u8mvd"), ExtResource("11_rsc4g"), ExtResource("12_12u74"), ExtResource("13_sok2j"), ExtResource("14_0pd2e")])
 extra_statuses = Array[ExtResource("24_52yg3")]([ExtResource("25_pl506"), ExtResource("26_trq0o"), ExtResource("27_id5c7"), ExtResource("28_0n8h7"), ExtResource("29_gk12d"), ExtResource("30_jyvdu"), ExtResource("31_shtia"), ExtResource("33_ss6rf"), ExtResource("34_onyvf"), ExtResource("37_knell"), ExtResource("38_bloom")])

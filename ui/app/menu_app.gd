@@ -237,6 +237,36 @@ func save_unlocks() -> void:
 	unlocks.save_to(unlocks_path)
 
 
+## Writes the campaign to its slot. Only the machine that owns the campaign
+## writes it: a client, a run with no slot and a campaign this machine did not
+## open do nothing.
+func autosave_campaign() -> void:
+	if session == null or session.save == null or session.campaign_slot < 0 or not session.hosting:
+		return
+	session.save.save_to(CampaignSave.slot_path(session.campaign_slot))
+
+
+## A campaign fight ended. The host's lobby lets held connections in, the
+## campaign stands at the run's node with this session's difficulty, and the slot
+## is written.
+func record_fight(run: CampaignRun, won: bool) -> void:
+	if session == null or session.save == null or not session.hosting:
+		return
+	if net != null and net.role == NetSession.Role.HOST:
+		lobby.end_fight(won)
+	if won:
+		session.save.set_position(session.night, run.node_index, run.fights_cleared)
+	session.save.set_difficulty(session.fathom, session.omens, session.easings)
+	autosave_campaign()
+	if net != null and net.role == NetSession.Role.HOST:
+		lobby.publish_campaign()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		autosave_campaign()
+
+
 # --- Input --------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:

@@ -310,7 +310,8 @@ func test_sim_runner_reports_old_gloam_party_scale(players: int = use_parameters
 		"players": players,
 		"encounter": "old_gloam",
 		"bot": "batch",
-		"max_seconds": 16.0,
+		# Long enough for the first toll to ring with this party.
+		"max_seconds": 24.0,
 		# A mixed party (no class twice in a campaign): six Stokers can burn
 		# each other down before the first toll rings.
 		"classes": ["stoker", "kitchen_witch"],

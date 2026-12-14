@@ -96,7 +96,7 @@ func test_a_leaving_hero_returns_their_bags_and_a_changed_class_does_too() -> vo
 	assert_false(save.loadouts.has(&"lamplighter"))
 	room.apply_bag_request(2, &"old_ladle", -1)
 	room._on_peer_left(2)
-	assert_eq(save.free_copies(&"old_ladle"), 1, "a hero who leaves returns their bags")
+	assert_eq(save.free_copies(&"old_ladle"), 1, "a hero with no seat who leaves returns their bags")
 	assert_null(room.state.find(2))
 
 
@@ -166,8 +166,8 @@ func test_a_client_that_joins_gets_the_hosts_campaign_and_a_loadout() -> void:
 	assert_true(await _until(func() -> bool: return save.loadout(&"kitchen_witch").size() == 2, 3.0))
 	client.net.leave()
 	assert_true(await _until(func() -> bool: return host.state.players.size() == 1, 3.0))
-	assert_false(save.loadouts.has(&"kitchen_witch"), "the bags of the player who left are back in the pool")
-	assert_eq(save.free_copies(&"wet_pennies"), 1)
+	assert_true(save.loadouts.has(&"kitchen_witch"), "the player who left keeps their loadout for their return")
+	assert_eq(save.free_copies(&"wet_pennies"), 0, "and their bags stay held")
 
 
 func test_a_client_cannot_change_the_campaign_itself() -> void:

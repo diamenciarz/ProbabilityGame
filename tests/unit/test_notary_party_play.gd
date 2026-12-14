@@ -40,3 +40,10 @@ func test_notary_with_allies_adjacent_plays_a_card() -> void:
 	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
 	var plays: Array[StringName] = _played(b, u, bot, 20.0)
 	assert_gt(plays.size(), 0, "a Notary with a monster in reach and allies adjacent plays cards")
+
+
+## The 4-player play rate (docs/balance.md, "Play rate"): standard encounter,
+## Fathom 0, batch bot, four Notaries, seed 1. The target band starts at 0.42.
+func test_four_notaries_play_at_least_the_target_rate() -> void:
+	var summary: Dictionary = FightRunner.run_batch(6, 1, {"players": 4, "classes": ["notary_of_the_deep"], "bot": "batch"})["summary"]
+	assert_gte(float(summary["cards_per_second_per_hero"]), 0.42, "plays per second per hero at four players")

@@ -210,8 +210,8 @@ Plays per second per hero is `cards_per_second_per_hero` in the `FightRunner.run
 | Lockkeeper | 0.49 / 0.39 | 80% / 73% | 25.5 / 20.2 |
 | Notary of the Deep | 0.41 / 0.23 | 83% / 37% | 24.1 / 32.0 |
 | Scrap Shepherd | 0.51 / 0.47 | 65% / 82% | 26.0 / 20.2 |
-| Stoker (pre-default-difficulty, re-measure pending) | 0.51 / 0.46 | 100% / 100% | 4.6 / 6.3 |
-| The Half-Drowned (pre-default-difficulty, re-measure pending) | 0.51 / 0.49 | 100% / 100% | 5.5 / 11.4 |
+| Stoker | 0.52 / 0.41 | 98% / 100% | 9.2 / 13.7 |
+| The Half-Drowned | 0.52 / 0.44 | 100% / 98% | 12.1 / 16.0 |
 | Underwriter | 0.55 / 0.49 | 85% / 78% | 22.3 / 17.3 |
 
 Cooldowns set the rate for most classes. The Stoker and the Half-Drowned are set by their cards, hand and Move instead (below). Jab, Lunge, Brace, Construct and Heavy Swing sit in several decks, so each class is tuned through its own cards and its class dice group. A Rite's cooldown is never shorter than its duration: replaying a running Rite refreshes it, so a shorter cooldown would let a player keep it up all fight.
@@ -225,16 +225,16 @@ Why the classes outside the band stay there:
 
 How the Stoker and the Half-Drowned sit in the band, with their losses coming from monsters:
 
-- **Stoker.** His keepsakes carry no drawback, so the `batch` bot never holds them, and his hand has 5 slots. Overheat damage never fills a Boiler, so in an all-Stoker party one Overheat cannot set off the next: Overheat costs allies 0.0 HP per hero per fight at 4 players. The bot never Steam Dashes through an ally and fires Blow the Valve beside an ally only with a Ward face in its [W] socket, which spares them. Blow the Valve still needs Boiler 4+, so it is played about once a fight at 4 players and almost never solo.
-- **The Half-Drowned.** Only Let It In feeds Corruption among her cards, with Drag Under; Spore Bloom spends it all, so drain costs 1.7 HP a fight solo and 3.6 at 4 players. Spore Bloom is a marked patch (Fuse 3, Set): the bot aims it where no hero stands and steps out before it bursts, so it costs her and her allies under 0.5 HP a fight. The rest is monster hits (1.6 HP solo, 4.8 at 4 players) and Ferment's death burst when a Proving monster dies beside a hero (2.1 HP solo, 2.7 at 4 players). Her total loss is low, 5.5 HP solo and 11.4 at 4 players, so drain and bursts are a large share of a small number. Drag Under can surface beside any monster, so at 4 players she reaches the fight instead of waiting by the canal.
+- **Stoker.** His keepsakes carry no drawback, so the `batch` bot never holds them, and his hand has 5 slots. Overheat damage never fills a Boiler, so in an all-Stoker party one Overheat cannot set off the next. The Boiler fills from hits taken and Overheat still hits every unit beside him, so the bot reads a Boiler within 4 of full like a telegraph: allies keep out of the hexes beside that Stoker and he keeps out of the hexes beside them. Overheat then costs allies 1.3 HP per hero per fight at 4 players. The bot never Steam Dashes through an ally and fires Blow the Valve beside an ally only with a Ward face in its [W] socket, which spares them. Blow the Valve still needs Boiler 4+ and is played about once a fight. At 4 players his rate (0.41) is held by reach: melee cards wait for a monster in range, as for the other classes whose 4-player rate fell with default difficulty.
+- **The Half-Drowned.** Only Let It In feeds Corruption among her cards, with Drag Under; Spore Bloom spends it all, so drain costs 1.4 HP a fight solo and 4.8 at 4 players. Spore Bloom is a marked patch (Fuse 3, Set): the bot aims it where no hero stands and steps out before it bursts, so it costs her and her allies under 0.5 HP a fight. Ferment's death burst when a Proving monster dies beside a hero costs 1.6 HP solo and 1.1 at 4 players. The rest, 9.1 HP solo and 9.8 at 4 players, is monster hits. Drag Under can surface beside any monster, so at 4 players she reaches the fight instead of waiting by the canal.
 
 ## Open issues
 
 1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
 3. **Party clears** run 70 s at 4 players and 75 s at 6 players, above the 55-65 s target (see [Default difficulty](#default-difficulty)).
-4. **Plays per second** sits outside 0.42-0.52 for the Notary at 4 players (0.24; range-limited, see above), for the Affineur, the Kitchen Witch and the Lockkeeper at 4 players, and just above it for the Bellringer and the Underwriter solo (see [Play rate](#play-rate)).
-5. **Blow the Valve** is close to a dead keepsake now that Overheats do not chain: Boiler 4+ is rare. Its gate or its Boiler sources are the lever, measured against the Stoker's play-rate band.
+4. **Plays per second** sits outside 0.42-0.52 for the Notary at 4 players (0.24; range-limited, see above), for the Affineur, the Kitchen Witch, the Lockkeeper and the Stoker (0.41) at 4 players, and just above it for the Bellringer and the Underwriter solo (see [Play rate](#play-rate)).
+5. **Blow the Valve** is a near-dead keepsake now that Overheats do not chain: at Boiler 4+ it is played about once a fight. Its gate or its Boiler sources are the lever, measured against the Stoker's play-rate band.
 6. **Win-rate spread between classes.** Kitchen Witch, Affineur and Bellringer parties win 90-100%, the Notary 13-37% in parties; the class mean is on target but 12 of 24 in-scope cells are more than 0.10 off.
 7. **Old Gloam and the Night 1 tides** are not remeasured: their non-boss monsters take the default-difficulty HP and damage rows, while the boss and the rising tide do not apply, so the Old Gloam tables above predate them. A solo Kitchen Witch still clears Night 1 in the flow test.
 

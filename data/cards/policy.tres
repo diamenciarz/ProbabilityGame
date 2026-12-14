@@ -1,24 +1,37 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" path="res://core/data/socket_data.gd" id="1_x"]
-[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
-[ext_resource type="Resource" path="res://data/statuses/policy.tres" id="3_x"]
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="soc"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="card"]
+[ext_resource type="Resource" path="res://data/statuses/policy.tres" id="st_policy"]
 
-[sub_resource type="Resource" id="Resource_s1"]
-script = ExtResource("1_x")
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("eff")
+kind = 3
+amount = 3
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("soc")
+kind = 2
+ward_per_ward = 0
+effects_per_count = true
+effects = Array[ExtResource("eff")]([SubResource("Resource_2")])
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("soc")
 kind = 3
 spring_seconds = 0.0
 bonus_bells = 1
 
 [resource]
-script = ExtResource("2_x")
+script = ExtResource("card")
 id = &"policy"
 display_name = "Policy"
-description = "3 Bells: insure an ally within 4. Once per Bell when they take damage, they gain a Force 2 face and you gain a Ward 1 face. [S]: +1 Bell."
+description = "3 Bells: insure an ally within 4. Once per Bell when they take damage, they gain a Force 2 face and you gain a Ward 1 face. [W]: they gain 3 Ward per Ward. [S]: +1 Bell per Spring."
 group = 1
 cooldown_seconds = 14.0
-target = 0
-range_hexes = 0
-rite_status = ExtResource("3_x")
+target = 2
+range_hexes = 4
+rite_status = ExtResource("st_policy")
 duration_bells = 3
-sockets = Array[ExtResource("1_x")]([SubResource("Resource_s1")])
+sockets = Array[ExtResource("soc")]([SubResource("Resource_1"), SubResource("Resource_3")])

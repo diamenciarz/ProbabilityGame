@@ -21,6 +21,11 @@ func test_kitchen_witch_clears_night1_through_the_menus() -> void:
 	assert_eq(r["fights_won"], 4)
 	assert_true((r["screens"] as Array).has("tallow_map"), "the map")
 	assert_true((r["screens"] as Array).has("night_summary"), "the summary")
+	assert_string_contains(String(r["citizens_shown"]), "Citizens brought home", "the summary shows citizens")
+	var locked: Array = r["locked_before"]
+	locked.sort()
+	assert_eq(locked, ["notary_of_the_deep", "scrap_shepherd", "the_half_drowned", "underwriter"], "six classes open on a fresh save")
+	assert_false((r["locked_after"] as Array).has("scrap_shepherd"), "a Night 1 win unlocks the Scrap Shepherd")
 	var cards: Dictionary = r["cards"]
 	assert_false(cards.is_empty(), "the deck was read")
 	for id: String in cards:
@@ -33,6 +38,11 @@ func test_a_lost_fight_can_be_retried_and_the_night_cleared() -> void:
 	assert_eq(r["fights_lost"], 1)
 	assert_eq(r["retries"], 1)
 	assert_eq(r["result"], "cleared")
+	assert_true((r["easings_offered"] as Array).has("steady_clock"), "the retry offers Steady Clock")
+	var eased: Array = Night1SmokeReport.retry_easings(r)
+	assert_false(eased.is_empty(), "the retried fights carry the Easings")
+	for line: String in eased:
+		assert_false(line.contains("did not"), line)
 
 
 func test_a_lost_night_unlocks_nothing() -> void:
@@ -40,23 +50,25 @@ func test_a_lost_night_unlocks_nothing() -> void:
 	assert_eq(r["softlocks"], [], "no soft-lock")
 	assert_eq(r["result"], "lost")
 	assert_eq(r["unlocked_by_run"], [])
+	assert_true((r["locked_after"] as Array).has("scrap_shepherd"), "a lost Night keeps the Scrap Shepherd locked")
 
 
 func test_the_smoke_report_flags_dead_cards_and_stalls() -> void:
 	var run: Dictionary = {
 		"class": "stoker", "seed": 1, "result": "softlock", "fights_won": 1, "errors": 0, "first_error": "",
-		"softlocks": ["1a: no fight progress for 30 s"], "unlocked_by_run": [],
+		"softlocks": ["1a: no fight progress for 30 s"], "unlocked_by_run": [], "citizens_shown": "", "locked_before": ["scrap_shepherd"], "locked_after": ["scrap_shepherd"],
 		"cards": {"shovel": {"drawn": true, "playable": true, "played": 3, "effect": true}, "banked_coals": {"drawn": true, "playable": false, "played": 0, "effect": false}},
 	}
-	var ok_path: Dictionary = {"class": "stoker", "seed": 1, "result": "cleared", "retries": 1, "fights_lost": 1, "fights_won": 4, "softlocks": [], "errors": 0, "first_error": "", "unlocked_by_run": [], "summary_won": true}
+	var ok_path: Dictionary = {"class": "stoker", "seed": 1, "result": "cleared", "retries": 1, "fights_lost": 1, "fights_won": 4, "softlocks": [], "errors": 0, "first_error": "", "unlocked_by_run": [], "summary_won": true, "easings_offered": [], "fight_modifiers": [], "locked_after": ["scrap_shepherd"], "citizens_shown": "Citizens brought home: 1"}
 	var lost: Dictionary = ok_path.duplicate()
 	lost["result"] = "lost"
-	var report: Dictionary = Night1SmokeReport.build([run], ok_path, lost, {"fresh": [], "after_clears": []})
+	var report: Dictionary = Night1SmokeReport.build([run], ok_path, lost)
 	var problems: String = "\n".join(PackedStringArray(report["problems"]))
 	assert_string_contains(problems, "dead card: stoker banked_coals: never playable")
 	assert_false(problems.contains("shovel"))
 	assert_string_contains(problems, "soft-lock: stoker seed 1")
-	assert_string_contains(problems, "scrap_shepherd locked on a fresh save fails")
+	assert_string_contains(problems, "exactly the 6 starter classes open on a fresh save fails")
+	assert_string_contains(problems, "no Easing reached a fight after the retry")
 	assert_string_contains(Night1SmokeReport.markdown(report), "| stoker |")
 
 

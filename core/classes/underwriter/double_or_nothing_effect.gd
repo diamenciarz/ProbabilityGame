@@ -8,11 +8,7 @@ func kind() -> EffectData.Kind:
 func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext) -> void:
 	if target.hero == null:
 		return
-	var heads: bool = false
-	for k: int in 1 + (ctx.tosses if ctx != null else 0):
-		if battle.rng.range_int(0, 1) == 1:
-			heads = true
-	battle._emit(battle.T.COIN_TOSSED, battle.credit_of(source), target.id, 1 if heads else 0)
+	var heads: bool = CoinToss.toss(battle, source, target, ctx.tosses if ctx != null else 0)
 	# Heads: every Force face gains 1 Force (max 3), paid out as 2 damage per
 	# Force gained. Tails: every face with 2 or more Force loses 1.
 	var gained: int = 0

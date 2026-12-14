@@ -853,6 +853,11 @@ func effect_text(fx: EffectData) -> String:
 		EffectData.Kind.TEND_SUMMONS: t = "Your summons within %d heal %d and gain %d Bell%s" % [fx.radius, fx.amount, fx.value, "" if fx.value == 1 else "s"]
 		EffectData.Kind.RECALL_SUMMONS: t = "Your summons within %d come back beside you" % fx.amount
 		EffectData.Kind.GAIN_HP: t = "+%d max HP" % fx.amount
+		EffectData.Kind.COLLECT: t = "The nearest monster within %d of the target takes %d damage" % [fx.radius, fx.amount]
+		EffectData.Kind.ADD_FORCE_FACE: t = "Add %d `force x%d` face%s" % [fx.amount, fx.value, "" if fx.amount == 1 else "s"]
+		EffectData.Kind.COLLATERAL: t = "Hold %d face%s until the next Bell; %s back 1 symbol bigger" % [fx.amount, "" if fx.amount == 1 else "s", "it comes" if fx.amount == 1 else "they come"]
+		EffectData.Kind.WARD_TO_COVERED: t = "Every hero its aimed intent covers gains %d Ward" % fx.amount
+		EffectData.Kind.GAUGE_SPEND_HEAL: t = "Lose up to %d gauge, heal %d per point" % [fx.amount, fx.value]
 		_: t = String(EffectData.Kind.find_key(fx.kind)).capitalize()
 	if fx.on_self:
 		t += " (on yourself)"

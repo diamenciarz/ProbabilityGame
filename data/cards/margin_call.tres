@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="card"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("eff")
+kind = 0
+amount = 2
+monsters_only = true
+per_bright_damage = 2
+max_bright = 3
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("eff")
+kind = 7
+element = &"ink"
+monsters_only = true
+
+[resource]
+script = ExtResource("card")
+id = &"margin_call"
+display_name = "Margin Call"
+description = "Fuse 4, Clung to a monster within 4: when the call comes it is Blotted (Ink) and takes 2 damage, +2 per bright face in your Tray at that moment (at most 3 count)."
+group = 0
+cooldown_seconds = 5.5
+target = 1
+range_hexes = 4
+fuse_seconds = 4.0
+fuse_anchor = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_1"), SubResource("Resource_2")])

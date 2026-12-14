@@ -4,14 +4,16 @@
 [ext_resource type="Script" path="res://core/data/class_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/seal.tres" id="3_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="4_x"]
-[ext_resource type="Resource" path="res://data/cards/amend_the_clause.tres" id="5_x"]
-[ext_resource type="Resource" path="res://data/cards/quill_flick.tres" id="6_x"]
-[ext_resource type="Resource" path="res://data/cards/binding_contract.tres" id="7_x"]
-[ext_resource type="Resource" path="res://data/cards/countersigned.tres" id="8_x"]
-[ext_resource type="Resource" path="res://data/cards/subpoena.tres" id="12_x"]
-[ext_resource type="Resource" path="res://data/cards/notary_jab.tres" id="9_x"]
-[ext_resource type="Resource" path="res://data/cards/notary_lunge.tres" id="10_x"]
-[ext_resource type="Resource" path="res://data/cards/witness.tres" id="11_x"]
+[ext_resource type="Resource" path="res://data/cards/quill_flick.tres" id="c_quill_flick"]
+[ext_resource type="Resource" path="res://data/cards/binding_contract.tres" id="c_binding_contract"]
+[ext_resource type="Resource" path="res://data/cards/countersigned.tres" id="c_countersigned"]
+[ext_resource type="Resource" path="res://data/cards/subpoena.tres" id="c_subpoena"]
+[ext_resource type="Resource" path="res://data/cards/witness.tres" id="c_witness"]
+[ext_resource type="Resource" path="res://data/cards/postdated_clause.tres" id="c_postdated_clause"]
+[ext_resource type="Resource" path="res://data/cards/power_of_attorney.tres" id="c_power_of_attorney"]
+[ext_resource type="Resource" path="res://data/cards/notary_jab.tres" id="c_notary_jab"]
+[ext_resource type="Resource" path="res://data/cards/notary_lunge.tres" id="c_notary_lunge"]
+[ext_resource type="Resource" path="res://data/cards/amend_the_clause.tres" id="c_amend_the_clause"]
 [ext_resource type="Resource" path="res://data/moves/substitution.tres" id="90_move"]
 
 [resource]
@@ -26,6 +28,6 @@ fine_print_range = 3
 redirect_self_percent = 50
 redirect_heal = 4
 redirect_ward = 3
-keepsakes = Array[ExtResource("1_x")]([ExtResource("5_x")])
-deck = Array[ExtResource("1_x")]([ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("12_x"), ExtResource("9_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("11_x")])
+keepsakes = Array[ExtResource("1_x")]([ExtResource("c_amend_the_clause")])
+deck = Array[ExtResource("1_x")]([ExtResource("c_quill_flick"), ExtResource("c_quill_flick"), ExtResource("c_binding_contract"), ExtResource("c_binding_contract"), ExtResource("c_countersigned"), ExtResource("c_countersigned"), ExtResource("c_subpoena"), ExtResource("c_subpoena"), ExtResource("c_witness"), ExtResource("c_witness"), ExtResource("c_postdated_clause"), ExtResource("c_postdated_clause"), ExtResource("c_power_of_attorney"), ExtResource("c_power_of_attorney"), ExtResource("c_notary_jab"), ExtResource("c_notary_jab"), ExtResource("c_notary_lunge"), ExtResource("c_notary_lunge")])
 move = ExtResource("90_move")

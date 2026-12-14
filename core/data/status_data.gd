@@ -122,3 +122,11 @@ extends Resource
 @export var leads_flock: bool = false
 ## At each Bell, every monster adjacent to the unit gains this status (1 stack).
 @export var bell_status_adjacent_monsters: StringName = &""
+## Policy: once per Bell, when the holder loses HP, they gain a face of this
+## much Force (0 = off) and the status's source gains `insurer_ward_faces` Ward 1 faces.
+@export var insured_force_face: int = 0
+@export var insurer_ward_faces: int = 0
+## The holder's gauge cannot rise above this (0 = no cap); gain past it is lost (Remember Her).
+@export var gauge_cap: int = 0
+## The holder's gauge costs no HP at the Bell (Remember Her).
+@export var stops_gauge_drain: bool = false

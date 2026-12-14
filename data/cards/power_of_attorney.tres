@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="soc"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="card"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("eff")
+kind = 32
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("eff")
+kind = 3
+amount = 2
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("soc")
+kind = 2
+open = true
+ward_per_ward = 2
+effects_per_count = true
+effects = Array[ExtResource("eff")]([SubResource("Resource_3")])
+
+[resource]
+script = ExtResource("card")
+id = &"power_of_attorney"
+display_name = "Power of Attorney"
+description = "Fuse 3, Clung to an ally within 4: when it comes into force you and they swap places, each taking the other's place in every telegraph. Open [W]: you both gain 2 Ward per Ward."
+group = 2
+cooldown_seconds = 9.0
+target = 2
+range_hexes = 4
+fuse_seconds = 3.0
+fuse_anchor = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_1")])
+sockets = Array[ExtResource("soc")]([SubResource("Resource_2")])

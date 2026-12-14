@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="soc"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="draw"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("eff")
+kind = 0
+amount = 2
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("eff")
+kind = 7
+element = &"ferment"
+amount = 1
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("soc")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("draw")
+kind = 2
+amount = 1
+
+[resource]
+script = ExtResource("card")
+id = &"brackish_bite"
+display_name = "Brackish Bite"
+description = "Bite an adjacent monster: 2 damage, and it gains 1 Proving (Ferment). [F]: +2 damage per Force. Corruption +1."
+group = 0
+cooldown_seconds = 3.5
+target = 1
+range_hexes = 1
+effects = Array[ExtResource("eff")]([SubResource("Resource_1"), SubResource("Resource_2")])
+sockets = Array[ExtResource("soc")]([SubResource("Resource_3")])
+drawbacks = Array[ExtResource("draw")]([SubResource("Resource_4")])

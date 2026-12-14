@@ -6,7 +6,7 @@ extends Resource
 enum Kind {
 	DAMAGE,            ## `amount` damage to each unit hit.
 	DAMAGE_FROM_GAUGE, ## Damage equal to the actor's gauge value.
-	HEAL,              ## Heal `amount`.
+	HEAL,              ## Heal `amount`, +`value` when the target has `status` (Payout).
 	WARD,              ## Gain `amount` Ward.
 	RIND,              ## Gain `amount` Rind (capped).
 	PUSH,              ## Push `amount` hexes away from the source.
@@ -53,6 +53,13 @@ enum Kind {
 	TEND_SUMMONS = 64,   ## Each of the actor's `summon_id` summons within `radius` heals `amount` and gains `value` Bells.
 	RECALL_SUMMONS = 65, ## Each of the actor's `summon_id` summons within `amount` moves to the nearest free hex adjacent to the actor, nearest first.
 	GAIN_HP = 66,        ## The target's max HP and HP rise by `amount`.
+	# Underwriter, Half-Drowned and Notary kinds keep fixed values from 300, so
+	# kinds other decks append above cannot shift the numbers saved in .tres files.
+	COLLECT = 300,         ## The monster nearest the target, within `radius` of it, takes `amount` damage (+ Force sockets) and `element`.
+	ADD_FORCE_FACE = 301,  ## Add `amount` faces of `value` Force to the target hero's Tray.
+	COLLATERAL = 302,      ## Hold the target hero's oldest `amount` faces until the next Bell; they return 1 symbol bigger.
+	WARD_TO_COVERED = 303, ## Every hero the target's aimed intents cover gains `amount` Ward.
+	GAUGE_SPEND_HEAL = 304, ## The target loses up to `amount` gauge and heals `value` per point lost.
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -114,6 +121,10 @@ enum Kind {
 @export var ring_only: bool = false
 ## HERO_WARD_AREA: only heroes standing in a live monster telegraph.
 @export var in_telegraph_only: bool = false
+## DAMAGE: extra damage while one of the caster's class dice waits on a Blank (Write Off).
+@export var bonus_if_blank_waiting: int = 0
+## DAMAGE: extra damage on heads of a coin toss made as the card hits (Call the Coin).
+@export var heads_bonus: int = 0
 
 
 ## Stacks this effect gives when `caster` plays it: `amount` (at least 1)

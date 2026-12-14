@@ -39,7 +39,10 @@ const AREA_TARGETS: Array[String] = ["RADIUS", "ADJACENT", "LINE"]
 const EPS: float = 0.000001
 const BORDERLINE_STEP: float = 0.25
 
+const DICE_DIR: String = "res://data/dice/"
 var rates: Dictionary = {}
+## Symbol -> most of it on one die face (max_count). Filled on first use.
+var _max_counts: Dictionary = {}
 var model: Dictionary = {}
 var move_extra: Dictionary = {}
 var fallback_dice: Dictionary = {}
@@ -484,10 +487,30 @@ func face_counts(spec: Dictionary) -> Array[int]:
 		out.append(1)
 		return out
 	var lo: int = maxi(int(spec.get("min_force", 0)), 1)
+	var hi: int = max_count(String(spec["symbol"]))
 	for c: Variant in model.get("face_counts", [1, 2, 3]):
-		if int(c) >= lo:
+		if int(c) >= lo and int(c) <= hi:
 			out.append(int(c))
+	if out.is_empty():
+		out.append(lo)
 	return out
+
+
+## With [model] face_counts_from_dice: the most of `symbol` one face of any die in
+## res://data/dice/ carries (no die rolls a Spring x2), else no limit.
+func max_count(symbol: String) -> int:
+	if not bool(model.get("face_counts_from_dice", false)):
+		return 1000000
+	if _max_counts.is_empty():
+		for f: String in DirAccess.get_files_at(DICE_DIR):
+			if not f.ends_with(".tres"):
+				continue
+			var die: Resource = load(DICE_DIR + f)
+			for face: Variant in prop(die, "faces", []):
+				if face is Dictionary:
+					for k: Variant in (face as Dictionary):
+						_max_counts[String(k)] = maxi(int(_max_counts.get(String(k), 0)), int((face as Dictionary)[k]))
+	return int(_max_counts.get(symbol, 1000000))
 
 
 func _worst_margin(spec: Dictionary, ctx: Dictionary, r: Dictionary) -> float:

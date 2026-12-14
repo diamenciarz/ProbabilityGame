@@ -18,7 +18,7 @@ status = &"rind_wrap"
 [sub_resource type="Resource" id="Resource_e3"]
 script = ExtResource("1_x")
 kind = 4
-amount = 2
+amount = 3
 
 [sub_resource type="Resource" id="Resource_s4"]
 script = ExtResource("2_x")
@@ -31,7 +31,7 @@ effects = Array[ExtResource("1_x")]([SubResource("Resource_e3")])
 script = ExtResource("3_x")
 id = &"rind_wrap"
 display_name = "Rind Wrap"
-description = "Fuse 3, clung to an ally or you within 3. When it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell. Open [W]: Rind 6 instead."
+description = "Fuse 3, clung to an ally or you within 3. When it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell. Open [W]: Rind 7 instead."
 group = 0
 cooldown_seconds = 4.0
 target = 2

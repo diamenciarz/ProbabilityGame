@@ -402,7 +402,7 @@ func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 			battle._deal_damage(v, squatter, card.land_damage, u.id, false, s.id)
 		for i: int in 6:
 			var lm: Unit = battle.board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
-			if lm != null and lm.team != u.team and lm.on_board():
+			if lm != null and lm != squatter and lm.team != u.team and lm.on_board():
 				battle._deal_damage(v, lm, card.land_damage, u.id, false, s.id)
 	if s.span >= 2 and ctx.hexes.size() >= 2:
 		var w: Unit = battle._spawning._new_unit(Unit.Kind.SUMMON, u.team, s.id)

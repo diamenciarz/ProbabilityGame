@@ -8,6 +8,8 @@ const AUTO_CARD: StringName = Battle.AUTO_CARD
 var battle: Battle
 ## Heroes whose taunt (StatusData.taunt_radius) holds this Bell: id -> radius.
 var taunts: Dictionary[int, int] = {}
+## Statuses a Bell puts on monsters beside a unit, applied once every status has ticked.
+var _bell_pressed: Array = []
 
 func _init(p_battle: Battle) -> void:
 	battle = p_battle
@@ -553,6 +555,14 @@ func _tick_statuses() -> void:
 				battle._effects._remove_status(u, id)
 		if battle.board.terrain.has(u.hex):
 			battle._movement._terrain_enter(u, false)
+	# Bellwether's Pressure lands after every status has decayed, so it lasts
+	# until the next Bell whichever unit was ticked first.
+	var pending: Array = _bell_pressed
+	_bell_pressed = []
+	for p: Array in pending:
+		var m: Unit = p[0]
+		if m.on_board():
+			battle._apply_status(m, p[1], 1, p[2], -1, p[3])
 	battle._intents.loud_bell = false
 
 
@@ -572,7 +582,7 @@ func _status_bell(u: Unit, inst: StatusInstance) -> void:
 		for i: int in 6:
 			var m: Unit = battle.board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
 			if m != null and m.team == Unit.Team.MONSTERS and m.on_board():
-				battle._apply_status(m, st, 1, owner, -1, inst.source_card)
+				_bell_pressed.append([m, st, owner, inst.source_card])
 
 
 ## Hastens the locked hand slot of `h` with the most time left.

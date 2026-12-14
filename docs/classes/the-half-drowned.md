@@ -102,6 +102,7 @@ The Half-Drowned went into the Foundry Locks after her sister and came back out 
 - **Arts, 4.5 s.** Cost: none. Area: 3 touching hexes: a hex within 3 and the two beside it on the side she picks.
 - **Ink.** Spit a cloud of canal ink. Every monster in it takes 1 damage and is Blotted.
 - [F]: +2 damage per Force to each monster hit.
+- [S]: the slot locks 2 s less per Spring.
 - Friendly fire: none. The ink stains allies but does not hurt them.
 - *Art and sound:* a billowing blue-black cloud that hangs and curls for a moment; a spit and a thick, rolling splash.
 
@@ -110,6 +111,7 @@ The Half-Drowned went into the Foundry Locks after her sister and came back out 
 - **Arts, 5 s.** Cost: Corruption 1 or more.
 - She coughs the canal back up: lose up to 3 Corruption, and heal 2 per Corruption lost.
 - [W]: she gains 3 Ward per Ward.
+- [S]: the slot locks 2 s less per Spring.
 - Friendly fire: none.
 - Her release valve when the gauge is high and Spore Bloom is not in hand.
 - *Art and sound:* she doubles over and green water spatters the stones, which then dry; a retch, a splash and a shaky breath.
@@ -146,7 +148,9 @@ The Half-Drowned went into the Foundry Locks after her sister and came back out 
 | Hold Your Breath | charge [F] 2+ | the whole burst: 3 damage to each adjacent unit and Proving | Charge: +2 or +3 | passes |
 | Brackish Bite | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Ink Cloud | [F] | +2 damage per Force to each monster hit | Charge: +1 per Force to each | passes |
+| Ink Cloud | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Cough Up Brine | [W] | 3 Ward per Ward | Cover: 2 Ward per Ward | passes |
+| Cough Up Brine | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Remember Her | [W] | 3 Ward per Ward | Cover: 2 Ward per Ward | passes |
 | Remember Her | [S] | +1 Bell per Spring with no drain and no take-hold | Wind: 1 s | passes |
 | Hands from Below | open [F] | +2 damage per Force to each unit hit | Charge: +1 per Force to each | passes |

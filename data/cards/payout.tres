@@ -23,14 +23,19 @@ ward_per_ward = 0
 effects_per_count = true
 effects = Array[ExtResource("eff")]([SubResource("Resource_3")])
 
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("soc")
+kind = 3
+spring_seconds = 2.0
+
 [resource]
 script = ExtResource("card")
 id = &"payout"
 display_name = "Payout"
-description = "An ally within 4, or you, heals 3, or 5 while your Policy runs on them. [W]: they gain 3 Ward per Ward."
+description = "An ally within 4, or you, heals 3, or 5 while your Policy runs on them. [W]: they gain 3 Ward per Ward. [S]: the slot locks 2 s less per Spring."
 group = 0
 cooldown_seconds = 5.0
 target = 2
 range_hexes = 4
 effects = Array[ExtResource("eff")]([SubResource("Resource_1")])
-sockets = Array[ExtResource("soc")]([SubResource("Resource_2")])
+sockets = Array[ExtResource("soc")]([SubResource("Resource_2"), SubResource("Resource_4")])

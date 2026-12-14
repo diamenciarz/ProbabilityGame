@@ -120,6 +120,7 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 
 - **Calls, 9 s.** Cost: a face in her Tray or an ally's within 4. The oldest face in that Tray is the one held.
 - Hold the face as collateral: it leaves the Tray and stops draining. At the next Bell it comes back to the same Tray with 1 more of its first symbol and a full 8 s. A Tray that overflows drops its oldest face as usual.
+- [S]: a second face too.
 - Friendly fire: none.
 - Bank a face before a roll that would push it out, and get it back bigger.
 - *Art and sound:* the face drops into a little iron strongbox that locks with a click, and pops out brighter at the Bell; a lock click, then a chime.
@@ -129,6 +130,7 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 - **Arts, 5 s.** Cost: none. Target: an ally or her, within 4.
 - Pay out: they heal 3, or 5 if her Policy is running on them.
 - [W]: they gain 3 Ward per Ward.
+- [S]: the slot locks 2 s less per Spring.
 - Friendly fire: none.
 - *Art and sound:* a small shower of brass coins over the hero, turning to a warm glow; a till drawer and coins pattering.
 
@@ -150,10 +152,12 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 | Call the Coin | [S] | heads from 50% to 75%: +0.5 damage expected, and a sure Blot | Wind: 1 s | passes: rated +0.5 |
 | Claim Denied | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Claim Denied | [W] | 3 Ward per Ward on every hero the intent covered | Cover: 2 Ward per Ward on her | passes |
+| Collateral | [S] | a second face held and returned one symbol bigger | Wind: 1 s | passes |
 | Payout | [W] | 3 Ward per Ward on any hero within 4 | Cover: 2 Ward per Ward on her | passes |
+| Payout | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
-Margin Call and Collateral have no common socket: her bright faces count without being spent, and Collateral holds a face rather than taking one.
+Margin Call has no common socket: her bright faces count without being spent.
 
 ## Deck numbers
 

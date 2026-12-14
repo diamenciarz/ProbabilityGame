@@ -54,12 +54,12 @@ func test_solo_fight_is_the_standard_mix() -> void:
 	assert_eq(b.wellspring_count, 2)
 
 
-func test_thirty_five_percent_present_at_bell_zero() -> void:
+func test_start_share_present_at_bell_zero() -> void:
 	var b: Battle = _standard(1)
 	var present: int = 0
 	for m: Unit in b.monsters():
 		present += m.enemy.threat
-	assert_gte(present, ceili(23 * 0.35))
+	assert_gte(present, ceili(23 * b.rules.start_threat_percent / 100.0))
 	assert_lt(present, 23)
 
 

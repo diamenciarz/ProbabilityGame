@@ -9,7 +9,9 @@ const SEED: int = 593302951
 
 func test_stalled_seed_wins() -> void:
 	var setup: BattleSetup = BattleSetup.new()
-	setup.rules = load("res://data/rules/core_rules.tres") as RulesData
+	# Authored enemy numbers: this checks the stall fix, not difficulty.
+	setup.rules = (load("res://data/rules/core_rules.tres") as RulesData).duplicate() as RulesData
+	BattleFixture.neutral_difficulty(setup.rules)
 	setup.encounter = load("res://data/encounters/standard.tres") as EncounterData
 	setup.fathom = 0
 	setup.rng_seed = SEED

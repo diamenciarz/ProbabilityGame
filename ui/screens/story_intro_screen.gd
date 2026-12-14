@@ -4,6 +4,12 @@ extends MenuScreen
 ## the placeholder until they have a sequence of their own. Skip and Back
 ## both leave the sequence. Each panel shows its painting from AssetLookup;
 ## when the file is missing, the picture's description stands in for it.
+## A timed panel (StoryPanelData.seconds) moves its camera slowly and turns
+## to the next by itself; Continue turns it early. A sequence with a music
+## cue (AssetLookup.story_music) plays it from the first panel and fades it
+## out when the sequence ends.
+
+const MUSIC_FADE: float = 1.0
 
 var _sequence: StorySequenceData
 var _which: String = ""
@@ -15,6 +21,12 @@ var _count: Label
 var _art: AspectRatioContainer
 var _image: TextureRect
 var _stage: Control
+## Holds the painting and the party's poses; the camera moves and scales it.
+var _canvas: Control
+var _elapsed: float = 0.0
+var _music: AudioStreamPlayer
+## Timed panels turn by themselves (tests switch this off).
+var auto_advance: bool = true
 
 
 func build() -> void:
@@ -38,12 +50,16 @@ func build() -> void:
 	_stage.clip_contents = true
 	_stage.resized.connect(_place_party)
 	_art.add_child(_stage)
+	_canvas = Control.new()
+	_canvas.name = "Canvas"
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_canvas)
 	_image = TextureRect.new()
 	_image.name = "PanelImage"
 	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_image.stretch_mode = TextureRect.STRETCH_SCALE
 	_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_stage.add_child(_image)
+	_canvas.add_child(_image)
 	c.add_child(_art)
 	_picture = UiKit.para("")
 	_picture.name = "Picture"
@@ -59,7 +75,47 @@ func build() -> void:
 	skip.name = "Skip"
 	footer.add_child(skip)
 	footer.add_child(UiKit.button("Continue", _advance))
+	_start_music()
 	_show_panel()
+
+
+func _process(delta: float) -> void:
+	if _sequence == null or _canvas == null or _done:
+		return
+	_elapsed += delta
+	var panel: StoryPanelData = _sequence.panels[_index]
+	_apply_camera(panel)
+	if auto_advance and panel.seconds > 0.0 and _elapsed >= panel.seconds:
+		_advance()
+
+
+## The panel's slow pan or zoom at the current time.
+func _apply_camera(panel: StoryPanelData) -> void:
+	var t: float = _elapsed / panel.seconds if panel.seconds > 0.0 else 0.0
+	var cam: Dictionary = panel.camera(t, _stage.size)
+	_canvas.size = _stage.size
+	_canvas.scale = Vector2.ONE * float(cam["zoom"])
+	_canvas.position = cam["offset"]
+
+
+func _start_music() -> void:
+	var stream: AudioStream = AssetLookup.story_music(_sequence.id)
+	if stream == null:
+		return
+	_music = AudioStreamPlayer.new()
+	_music.name = "StoryMusic"
+	_music.bus = &"Music"
+	_music.stream = stream
+	add_child(_music)
+	_music.play()
+
+
+func _stop_music() -> void:
+	if _music == null or not _music.playing:
+		return
+	var tw: Tween = _music.create_tween()
+	tw.tween_property(_music, "volume_db", -60.0, MUSIC_FADE)
+	tw.tween_callback(_music.stop)
 
 
 func handle_back() -> bool:
@@ -96,11 +152,13 @@ func _show_panel() -> void:
 	_count.text = "Panel %d of %d" % [_index + 1, _sequence.panels.size()]
 	_picture.text = panel.picture
 	_caption.text = panel.caption
-	var tex: Texture2D = AssetLookup.story_panel(_sequence.id, _index)
+	var tex: Texture2D = AssetLookup.story_panel(_sequence.id, _index, panel.art)
 	_image.texture = tex
 	_art.visible = tex != null
 	_picture.visible = tex == null
-	_show_party(AssetLookup.story_panel_path(_sequence.id, _index).contains(AssetLookup.BRIDGE_PANEL))
+	_elapsed = 0.0
+	_apply_camera(panel)
+	_show_party(AssetLookup.story_panel_path(_sequence.id, _index, panel.art).contains(AssetLookup.BRIDGE_PANEL))
 
 
 func _advance() -> void:
@@ -115,6 +173,7 @@ func _finish() -> void:
 	if _done:
 		return
 	_done = true
+	_stop_music()
 	var run: CampaignRun = app.session.campaign
 	if run == null:
 		_placeholder_continue()
@@ -164,7 +223,7 @@ func _party_ids() -> Array[StringName]:
 ## The bridge panel stands each party member's class pose on it. A class
 ## without a pose is left off; the bridge itself still shows.
 func _show_party(on: bool) -> void:
-	for child: Node in _stage.get_children():
+	for child: Node in _canvas.get_children():
 		if child.name.begins_with("Pose_"):
 			child.queue_free()
 	if not on:
@@ -182,13 +241,13 @@ func _show_party(on: bool) -> void:
 		pose.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pose.stretch_mode = TextureRect.STRETCH_SCALE
 		pose.set_meta(&"slot", first + i)
-		_stage.add_child(pose)
+		_canvas.add_child(pose)
 	_place_party()
 
 
 func _place_party() -> void:
 	var k: float = _stage.size.x / 1920.0
-	for child: Node in _stage.get_children():
+	for child: Node in _canvas.get_children():
 		var pose := child as TextureRect
 		if pose == null or not pose.has_meta(&"slot"):
 			continue

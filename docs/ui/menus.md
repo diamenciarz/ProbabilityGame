@@ -86,6 +86,7 @@ A night's story intro and outro are painted pages with captions, one page at a t
 - **An action happens as soon as every player has voted for it.** Next turns to the next page, Back to the previous one, and Skip ends the story and goes to the map or the night summary.
 - **Next countdown.** When every player but one has voted Next, a 5 s countdown ring appears on the Next button, and the page turns when it ends, so the last player keeps those seconds to finish reading. If anyone changes their vote away from Next, the countdown cancels. Back and Skip have no countdown: they need every player.
 - **Solo**, Next, Back and Skip act at once.
+- **Timed pages.** A page with its own time (the First Night intro, [first-night.md](../campaign/first-night.md#31-story-intro) 3.1) also turns by itself when its time ends, with a slow pan or zoom while it shows; votes still turn it early.
 - Back does nothing on the first page. Captions are always subtitled.
 
 ## Deck view

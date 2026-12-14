@@ -6,30 +6,93 @@
 [sub_resource type="Resource" id="p1"]
 script = ExtResource("1_panel")
 picture = "Lockhaven at dusk from the bell tower: locks, chimneys, gas lamps coming on along the canals."
-caption = "Lockhaven runs on salt, steam and cheese. And on the Bell."
+caption = "Lockhaven: a city of locks and lamps, salt and steam, built on black water."
+art = "night1/panel_01"
+seconds = 7.0
+zoom_from = 1.0
+zoom_to = 1.12
+focus_from = Vector2(0.35, 0.6)
+focus_to = Vector2(0.5, 0.62)
 
 [sub_resource type="Resource" id="p2"]
 script = ExtResource("1_panel")
 picture = "The great Bell in its tower, its keeper winding the clockwork that strikes it."
-caption = "Every four seconds it rings. Every four seconds, the city is still ours."
+caption = "Its great Bell, the Constant, has rung every five seconds for three hundred years. It has never missed a stroke."
+art = "night1/panel_02"
+seconds = 8.0
+zoom_from = 1.15
+zoom_to = 1.0
+focus_from = Vector2(0.5, 0.4)
+focus_to = Vector2(0.5, 0.5)
 
 [sub_resource type="Resource" id="p3"]
 script = ExtResource("1_panel")
-picture = "Night on a quay: the canal surface bulges; wet, jointed shapes crawl up the steps."
-caption = "At night, things climb out of the canals. They come between the strokes."
+picture = "A cutaway of the city: the Constant's rings sink through the ground; the canals run down like veins into a vast sleeping shape, one eye closed."
+caption = "The Bell is not for us. Under the city sleeps the Leviathan of the Locks, and every stroke keeps it dreaming."
+art = "night1/intro_leviathan"
+seconds = 9.0
+zoom_from = 1.0
+zoom_to = 1.18
+focus_from = Vector2(0.5, 0.3)
+focus_to = Vector2(0.3, 0.78)
 
 [sub_resource type="Resource" id="p4"]
 script = ExtResource("1_panel")
-picture = "A lock-toll collector in his booth, black water running from his eyes, still counting coins."
-caption = "They call to us. Some of us answer. We bring those ones home."
+picture = "Night on a quay: the canal surface bulges; wet, jointed shapes crawl up the steps."
+caption = "The canals are its veins. At night its dreams climb out of them, between the strokes, and the city holds until dawn."
+art = "night1/panel_03"
+seconds = 8.0
+zoom_from = 1.12
+zoom_to = 1.0
+focus_from = Vector2(0.62, 0.62)
+focus_to = Vector2(0.45, 0.55)
 
 [sub_resource type="Resource" id="p5"]
 script = ExtResource("1_panel")
+picture = "A lock-toll collector in his booth, black water running from his eyes, still counting coins."
+caption = "Some of us hear the canals sing, and answer. We bring those ones home."
+art = "night1/panel_04"
+seconds = 7.0
+zoom_from = 1.0
+zoom_to = 1.15
+focus_from = Vector2(0.5, 0.5)
+focus_to = Vector2(0.45, 0.45)
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("1_panel")
+picture = "A small belfry on a rooftop: grey choir singers haul its bell off true, its ring wobbling while the Constant rings clean in the distance."
+caption = "Now someone is turning the city's lesser bells, teaching them to ring on the Leviathan's beat instead."
+art = "night1/intro_choir"
+seconds = 8.0
+zoom_from = 1.15
+zoom_to = 1.0
+focus_from = Vector2(0.42, 0.45)
+focus_to = Vector2(0.55, 0.5)
+
+[sub_resource type="Resource" id="p7"]
+script = ExtResource("1_panel")
+picture = "A hooded figure on a cathedral ledge raises a conductor's baton against the moon, over a street of upturned choir faces."
+caption = "They call themselves the Quiet Choir. Someone leads them, and no one has seen his face."
+art = "night1/intro_precentor"
+seconds = 7.0
+zoom_from = 1.0
+zoom_to = 1.2
+focus_from = Vector2(0.5, 0.6)
+focus_to = Vector2(0.6, 0.3)
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("1_panel")
 picture = "The heroes on a bridge, lamps lit, tools in hand."
 caption = "Tonight the Bell in the Tallow Reach rang wrong. Go and find out why."
+art = "night1/panel_05"
+seconds = 6.0
+zoom_from = 1.08
+zoom_to = 1.0
+focus_from = Vector2(0.5, 0.6)
+focus_to = Vector2(0.5, 0.55)
 
 [resource]
 script = ExtResource("2_seq")
 id = &"night1_intro"
 display_name = "The Tallow Reach"
-panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5")])
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8")])

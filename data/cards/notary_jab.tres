@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_usotc"]
 script = ExtResource("1_6uckr")
-amount = 1
+amount = 0
 
 [sub_resource type="Resource" id="Resource_eyink"]
 script = ExtResource("3_vn5as")
@@ -17,7 +17,7 @@ script = ExtResource("2_55u4c")
 id = &"notary_jab"
 cooldown_seconds = 3.5
 display_name = "Jab"
-description = "1 damage, range 3. [F]: +2 damage per Force."
+description = "Range 3, no damage of its own. [F]: +2 damage per Force."
 range_hexes = 3
 effects = Array[ExtResource("1_6uckr")]([SubResource("Resource_usotc")])
 sockets = Array[ExtResource("3_vn5as")]([SubResource("Resource_eyink")])

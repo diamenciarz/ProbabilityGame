@@ -107,9 +107,9 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Passive, Binding Contract** (Rites, 10 s, lasts 2 Bells). Four sockets, [F], [M], [W] and [S]; each face pays the Recoil, and gives +1 to each shared hit per Force, +2 range and a Step per Motion (your next Substitution this Bell is free, with the face in its [M]), 3 Ward per Ward, or +1 Bell per Spring. Bind a monster within 5 hexes and the monster nearest it (also within 5): whenever one takes damage, the other takes the same (no chains). **Brine:** both are Salted. **Recoil 2**: without a face, the Notary signs in their own blood.
 - **Combo, Countersigned** (Calls, 3.5 s). Needs [F] and [M]. Swap the order numbers of two intents, or swap the hexes of two marked intents (each keeps its own damage). The [F] face Exposes the target; the [M] face also gives a Step. **Recoil 2.**
 - **Also in the deck** (ten cards: Quill Flick ×2, Binding Contract ×2, Jab ×2, Countersigned, Subpoena, Lunge, Witness):
-  - **Subpoena** (Arts, 3.5 s): pull a monster within 5 up to 2 hexes towards you (it stops against a unit in the way or next to you), then 1 damage. [F]: +2 damage per Force. It is the class's reach card.
+  - **Subpoena** (Arts, 3.5 s): pull a monster within 5 up to 2 hexes towards you (it stops against a unit in the way or next to you), then 1 damage. [F]: +1 damage per Force. It is the class's reach card.
   - **Quill Flick** (Arts, 2.0 s): **Ink**, 1 damage and Blotted at range 4; [F]: +2 damage per Force; [S]: its slot locks 2 s less.
-  - **Jab** (Arts, 3.5 s): 1 damage at range 3; [F]: +2 damage per Force. **Lunge** (Arts, 5 s): Step up to 2 hexes, then 2 damage to an adjacent unit; range 3; [F]: +2 damage per Force. The Notary has its own copies of both, one hex longer than the shared cards.
+  - **Jab** (Arts, 3.5 s): 1 damage at range 3; [F]: +1 damage per Force. **Lunge** (Arts, 5 s): Step up to 2 hexes, then 2 damage to an adjacent unit; range 3; [F]: +2 damage per Force. The Notary has its own copies of both, one hex longer than the shared cards.
   - **Witness** (Calls, 5 s): an ally within 4 (you, when alone, so it never lacks a target) rolls the first die of their class dice twice on their next roll and keeps the better face.
 - **Fuse cards:**
   - **Postdated Clause** (Fuse 4, Clung to a monster within 4; 4 s Arts): an amendment that takes effect on its due date. When it resolves, the monster's live intent is Blotted 60° the way you chose, and deals +1 damage to every monster it hits. Open [F] 2+: 120° (if chosen) and Exposed. If the monster has no live intent by then, the clause lapses. Pairs with Fine Print: date it for the intent you can see coming.
@@ -239,7 +239,7 @@ The [rule G checker](../balance.md#rule-g-check) checks every socket of every ca
 | High Water | Lockkeeper | [F] 2+ | flood 5 hexes, and 2 Ward | Charge (High Water has no main number) | – / +1.2 / +1.2 |
 | Amend the Clause | Notary | [F] 2+ | up to 120°, and the target is Exposed | Charge (no main number) | – / +1 / +1 |
 | Binding Contract | Notary | [F], [M], [W], [S] | each face pays Recoil 2, and: +1 to each shared hit per Force, +2 range and a Step per Motion, 3 Ward per Ward, +1 Bell per Spring | Charge (no main number), Step, Cover or Wind | Force +2 or more, Motion +2, Ward +2.6 / +3.2 / +3.8, Spring +0.5 or more (the Recoil alone; the Bell is on top) |
-| Subpoena | Notary | [F] | +2 damage per Force | Charge | +1 / +2 / +3 |
+| Subpoena, Notary's Jab | Notary | [F] | +1 damage per Force | Charge | +0.5 / +1 / +1.5 |
 | Countersigned | Notary | [F], [M] | [F]: the target is Exposed; [M]: +2 range and a Step per Motion | Charge (no main number), Step | +1 / +1 / +1 on [F] |
 | Whistle | Scrap Shepherd | [M] | +1 hex for every lamb, 2 Ward, and a Step | Step (Shepherd's Crook) | +2.0 / +2.7 / +3.5 |
 | Adjust the Odds | Underwriter | [F] | a second face, and that hero gains 2 Ward | Charge (no main number) | +1.2 / +1.2 / +1.2 |

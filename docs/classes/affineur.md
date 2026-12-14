@@ -31,18 +31,18 @@ The Affineur ages cheese in the cellars under the Brewery Wharves, and has the f
 
 ## The deck
 
-| Card | Category | Cooldown | Cost | Element | In data | In one line |
-|---|---|---|---|---|---|---|
-| Roll Out a Wheel (keepsake) | Calls | 8 s | an empty adjacent hex | none | yes | A cheese wheel: cover, and a ball to bowl |
-| Bowl | Arts | 4.5 s | an adjacent wheel | Cheese | yes | Rolls a wheel into a unit: more damage the further it goes |
-| Aged Rind | Rites | 12 s | none | none | yes | Rind on a friend that grows every Bell |
-| Rind Wrap | Arts | 4 s | none | none | no | Rind and immovability that set 3 s later |
-| Washed-Rind Parcel | Arts | 5.5 s | none | Cheese | no | A stinking parcel stuck to a monster that bursts 4 s later |
-| Cheese Iron | Arts | 3 s | none | Brine | no | A jab with the tasting iron: damage and Salted |
-| Turn the Wheels | Arts | 3.5 s | a wheel within 6 | Cheese | no | Every wheel rolls 1 hex the same way |
-| Brine Wash | Arts | 4 s | none | Brine | no | Heals a friend or a wheel, salts the monsters beside it |
-| Pungent Rind | Rites | 10 s | none | none | no | Monsters near them have to aim at them |
-| Grater | Arts | 5 s | a wheel within 3 | Cheese | no | Shaves a wheel: shards hit everyone beside it |
+| Card | Category | Cooldown | Cost | Element | In one line |
+|---|---|---|---|---|---|
+| Roll Out a Wheel (keepsake) | Calls | 8 s | an empty adjacent hex | none | A cheese wheel: cover, and a ball to bowl |
+| Bowl | Arts | 4.5 s | an adjacent wheel | Cheese | Rolls a wheel into a unit: more damage the further it goes |
+| Aged Rind | Rites | 12 s | none | none | Rind on a friend that grows every Bell |
+| Rind Wrap | Arts | 4 s | none | none | Rind and immovability that set 3 s later |
+| Washed-Rind Parcel | Arts | 5.5 s | none | Cheese | A stinking parcel stuck to a monster that bursts 4 s later |
+| Cheese Iron | Arts | 3 s | none | Brine | A jab with the tasting iron: damage and Salted |
+| Turn the Wheels | Arts | 3.5 s | a wheel within 6 | Cheese | Every wheel rolls 1 hex the same way |
+| Brine Wash | Arts | 4 s | none | Brine | Heals a friend or a wheel, salts the monsters beside it |
+| Pungent Rind | Rites | 10 s | none | none | Monsters near them have to aim at them |
+| Grater | Arts | 5 s | a wheel within 3 | Cheese | Shaves a wheel: shards hit everyone beside it |
 
 ### Roll Out a Wheel (keepsake)
 
@@ -75,7 +75,7 @@ The Affineur ages cheese in the cellars under the Brewery Wharves, and has the f
 
 - **Arts, 4 s. Fuse 3, Clung to an ally or them, within 3.**
 - Wrap them in cloth and wax. When it sets, they gain Rind 4 and cannot be pushed or pulled until the next Bell.
-- Open [W]: Rind 6 instead.
+- Open [W]: Rind 7 instead.
 - Friendly fire: none. Time it for the push that would throw them in the canal.
 - *Art and sound:* muslin cloth winds round the hero and a drip of wax seals it; a soft wrapping rustle, then a firm pat.
 
@@ -140,11 +140,11 @@ The Affineur ages cheese in the cellars under the Brewery Wharves, and has the f
 |---|---|---|---|---|
 | Roll Out a Wheel | [F] 2+ | 12 HP instead of 8 | Charge: +2 or +3 to the landing damage | passes: 4 HP of cover, rated +1.2 |
 | Bowl | [F] | +2 damage per Force | Charge: +1 per Force | passes |
-| Bowl | [M] | +1 hex per Motion: +1 damage per hex and a longer reach | Step: a free Ride the Wheel | passes only when the extra hex reaches the target; rated on the expected roll |
+| Bowl | [M] | +1 hex per Motion: +1 damage per hex and a longer reach | Step: a free Ride the Wheel | fails: a free Ride the Wheel (6 hexes and a strike) is worth more than 1 hex |
 | Aged Rind | [W] | 3 Rind per Ward on any hero within 3 | Cover: 2 Ward per Ward on them | passes: Rind also outlasts the Bell |
 | Aged Rind | [S] | +1 Bell per Spring: another +1 Rind | Wind: 1 s | passes |
-| Rind Wrap | open [W] | +2 Rind on any hero within 3 | Cover: 2 Ward on them | passes: Rind lasts and can go on an ally |
-| Washed-Rind Parcel | open [F] 2+ | Salted on every monster hit | Charge: +2 or +3 on one card | passes at 2 monsters hit; rated on 1.5 |
+| Rind Wrap | open [W] | +3 Rind on any hero within 3 | Cover: 2 Ward on them | passes |
+| Washed-Rind Parcel | open [F] 2+ | Salted on every monster hit | Charge: +2 or +3 on every unit hit | fails: Charge adds to the burst and its splash, rated on 1.5 units |
 | Cheese Iron | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Cheese Iron | [S] | up to 1.5 s less lock | Wind: 1 s | passes |
 | Turn the Wheels | [M] | +1 hex for every wheel per Motion, and a Step | Step | passes |
@@ -156,7 +156,7 @@ The Affineur ages cheese in the cellars under the Brewery Wharves, and has the f
 | Grater | [W] | allies beside the wheel spared, and 3 Ward per Ward | Cover: 2 Ward per Ward | passes |
 | Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
-Bowl's [M] passes when the target is out of the wheel's base reach or the extra hex adds a point of damage; the checker already rates it on the expected roll.
+Bowl's [M] and Washed-Rind Parcel's open [F] 2+ fail the rule G check as written; the rule G check test lists them until they change.
 
 ## Deck numbers
 

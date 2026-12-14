@@ -203,7 +203,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 
 Core rules 5.11: spending a face on a card must be stronger than that face's basic use (Charge counted on the same card, Step, Cover, Wind, and the rares' basic uses). Every class page checks every socket of every card in its deck, including the cards not yet in `data/cards` (for example the [Kitchen Witch](kitchen-witch.md#rule-g-check) and the [Lamplighter](lamplighter.md#rule-g-check)). On every class's cards a rare face in the rare slot gives its rider and also does its basic use.
 
-The [rule G checker](../balance.md#rule-g-check) checks every socket of every card in each class's data deck and keepsakes, with the class's own dice group and Move. Every card socket passes. The margin is the card's value minus the basic use's, in damage-equivalent, for a face with 1, 2 or 3 of the symbol (a "[F] 2+" socket is checked on 2 and 3 only).
+The [rule G checker](../balance.md#rule-g-check) checks every socket of every card in each class's data deck and keepsakes, with the class's own dice group and Move. Every card socket passes except three: Bowl's [M] and Washed-Rind Parcel's open [F] 2+ ([Affineur](affineur.md#rule-g-check)) fail, and Overwound's open [M] ([Scrap Shepherd](scrap-shepherd.md#rule-g-check)) is borderline. The margin is the card's value minus the basic use's, in damage-equivalent, for a face with 1, 2 or 3 of the symbol (a "[F] 2+" socket is checked on 2 and 3 only).
 
 | Card | Classes | Socket | What a face gives | Basic use it beats | Margin x1 / x2 / x3 |
 |---|---|---|---|---|---|

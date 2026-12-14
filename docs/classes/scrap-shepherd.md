@@ -31,18 +31,18 @@ The Scrap Shepherd keeps a scrap-yard on Lamp Quay and a flock of clockwork lamb
 
 ## The deck
 
-| Card | Category | Cooldown | Cost | Element | In data | In one line |
-|---|---|---|---|---|---|---|
-| Whistle (keepsake) | Arts | 5 s | lambs on the board | none | yes | Every lamb charges 2 hexes one way |
-| Wind a Lamb (keepsake) | Calls | 6 s | an empty adjacent hex | Rust | yes | A tin lamb that nibbles monsters rusty |
-| Flocking | Rites | 14 s | none | Rust | yes | Lambs side by side nibble harder and shrug off Bumps |
-| Lamb in a Crate | Calls | 7 s | an empty hex within 4 | Rust | no | A crate that springs open into a lamb 3 s later |
-| Overwound | Arts | 4 s | a lamb within 5 | Rust | no | Winds a lamb until it bursts 3 s later |
-| Shear | Arts | 4 s | none | Rust | no | A shear-cut, and every lamb beside the monster nibbles now |
-| Bellwether | Rites | 10 s | a lamb within 5 | Steam | no | Belled lamb leads the flock and steams monsters beside it |
-| Spare Parts | Arts | 4 s | a lamb within 3 | none | no | Patches lambs: HP and a Bell |
-| Fold the Flock | Arts | 4.5 s | a lamb within 5 | none | no | Calls every lamb back round her |
-| Steam Bleat | Arts | 5.5 s | lambs on the board | Steam | no | Every lamb vents on the monsters beside it |
+| Card | Category | Cooldown | Cost | Element | In one line |
+|---|---|---|---|---|---|
+| Whistle (keepsake) | Arts | 5 s | lambs on the board | none | Every lamb charges 2 hexes one way |
+| Wind a Lamb (keepsake) | Calls | 6 s | an empty adjacent hex | Rust | A tin lamb that nibbles monsters rusty |
+| Flocking | Rites | 14 s | none | Rust | Lambs side by side nibble harder and shrug off Bumps |
+| Lamb in a Crate | Calls | 7 s | an empty hex within 4 | Rust | A crate that springs open into a lamb 3 s later |
+| Overwound | Arts | 4 s | a lamb within 5 | Rust | Winds a lamb until it bursts 3 s later |
+| Shear | Arts | 4 s | none | Rust | A shear-cut, and every lamb beside the monster nibbles now |
+| Bellwether | Rites | 10 s | a lamb within 5 | Steam | Belled lamb leads the flock and steams monsters beside it |
+| Spare Parts | Arts | 4 s | a lamb within 3 | none | Patches lambs: HP and a Bell |
+| Fold the Flock | Arts | 4.5 s | a lamb within 5 | none | Calls every lamb back round her |
+| Steam Bleat | Arts | 5.5 s | lambs on the board | Steam | Every lamb vents on the monsters beside it |
 
 ### Whistle (keepsake)
 
@@ -85,7 +85,7 @@ The Scrap Shepherd keeps a scrap-yard on Lamp Quay and a flock of clockwork lamb
 
 - **Arts, 4 s. Fuse 3, Clung to one of her lambs within 5.** Area: every unit adjacent to that lamb when it ends.
 - Wind a lamb past its limit. When the Fuse ends its spring snaps: 2 damage to every unit adjacent to it, allies included, and the lamb is destroyed. It counts as killed, so a Motion face drops.
-- Open [M]: **Rust**, Corroded 1 on every monster hit.
+- Open [M]: **Rust**, Corroded 2 on every monster hit.
 - Friendly fire: hits allies beside the lamb. Whistle it into the pack before it goes.
 - *Art and sound:* the lamb's key spins faster and faster and its eyes glow red; an over-tight ratchet whine, then a twang and a scatter of springs.
 
@@ -102,7 +102,7 @@ The Scrap Shepherd keeps a scrap-yard on Lamp Quay and a flock of clockwork lamb
 
 - **Rites, 10 s, lasts 3 Bells.** Cost: one of her lambs within 5.
 - **Steam.** Hang a bell on the lamb. While it runs, at each Bell her other lambs move towards the bellwether instead of towards the nearest monster (they still nibble a monster beside them), and every monster adjacent to the bellwether gains 1 Pressure. It ends early if the bellwether dies.
-- [W]: the bellwether gains 3 HP per Ward.
+- [W]: the bellwether gains 4 HP per Ward.
 - [S]: lasts 1 more Bell per Spring.
 - Friendly fire: none.
 - Lead the flock with one lamb: walk it, swap with it, whistle it, and the rest follow.
@@ -147,10 +147,10 @@ The Scrap Shepherd keeps a scrap-yard on Lamp Quay and a flock of clockwork lamb
 | Wind a Lamb | [S] | +2 Bells per Spring: two more nibbles | Wind: 1 s | passes |
 | Flocking | [F] 2+ | Corroded 2 on every flocked nibble for 4 Bells | Charge (no main number) | passes |
 | Lamb in a Crate | open [M] | Corroded 2 on every nibble for 5 Bells | Step | passes |
-| Overwound | open [M] | Corroded 1 on every monster hit | Step | passes at 2 monsters hit; rated on 1.5 |
+| Overwound | open [M] | Corroded 2 on every monster hit | Step | borderline: passes on 1.5 monsters hit, ties if Corroded is worth 25% less |
 | Shear | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Shear | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
-| Bellwether | [W] | 3 lamb HP per Ward | Cover: 2 Ward per Ward | passes |
+| Bellwether | [W] | 4 lamb HP per Ward | Cover: 2 Ward per Ward | passes |
 | Bellwether | [S] | +1 Bell per Spring: another Pressure on each monster beside it | Wind: 1 s | passes |
 | Spare Parts | [W] | 3 HP per Ward on every lamb patched | Cover: 2 Ward per Ward | passes |
 | Spare Parts | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
@@ -159,7 +159,7 @@ The Scrap Shepherd keeps a scrap-yard on Lamp Quay and a flock of clockwork lamb
 | Steam Bleat | [F] | +2 damage per Force to each monster hit | Charge: +1 per Force to each | passes |
 | Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
-Overwound's open [M] passes only when the burst hits 2 or more monsters; the checker rates it on 1.5, as for her other area sockets.
+Overwound's open [M] is rated on 1.5 monsters hit, as for her other area sockets, and is borderline there; the rule G check test lists it until it changes.
 
 ## Deck numbers
 

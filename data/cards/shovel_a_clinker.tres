@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="4_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 0
+amount = 3
+
+[sub_resource type="Resource" id="Resource_e2"]
+script = ExtResource("1_x")
+kind = 7
+element = &"steam"
+amount = 1
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("2_x")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("2_x")
+kind = 1
+grants_step = true
+
+[sub_resource type="Resource" id="Resource_d1"]
+script = ExtResource("4_x")
+kind = 0
+amount = 3
+
+[resource]
+script = ExtResource("3_x")
+id = &"shovel_a_clinker"
+display_name = "Shovel a Clinker"
+description = "Projectile: a clinker rolls from the hex beside you along that line (one hex every half Bell, range 6) and hits the first unit in its way for 3 damage; a monster gains 1 Pressure (Steam). It melts butter it crosses. Enrage. [F]: +2 damage per Force. [M]: a free Steam Dash (Step)."
+group = 0
+cooldown_seconds = 4.5
+target = 3
+area = 6
+range_hexes = 0
+projectile_range = 6
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1"), SubResource("Resource_e2")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s1"), SubResource("Resource_s2")])
+drawbacks = Array[ExtResource("4_x")]([SubResource("Resource_d1")])

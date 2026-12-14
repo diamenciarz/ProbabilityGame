@@ -537,12 +537,38 @@ func _move(u: Unit, to: Vector2i) -> void:
 	e.hex = to
 	battle._movement._terrain_enter(u)
 
-func _terrain_enter(u: Unit) -> void:
+## `entering` is false for the Bell's re-check of units already standing there.
+func _terrain_enter(u: Unit, entering: bool = true) -> void:
 	if not battle.board.terrain.has(u.hex):
 		return
-	var applies: StringName = battle.board.terrain[u.hex].terrain_applies_status
+	var td: StatusData = battle.board.terrain[u.hex]
+	var applies: StringName = td.terrain_applies_status
 	if applies != &"":
 		battle._apply_status(u, battle.rules.status(applies), 1, null)
+	if entering and td.terrain_enter_damage > 0 and u.on_board():
+		var src: Array = battle.board.terrain_source.get(u.hex, [-1, &""])
+		battle._deal_damage(null, u, td.terrain_enter_damage, int(src[0]), false, td.id, true, StringName(src[1]))
+
+
+## Fall Back N (core rules 5.8): `u` is pushed `n` hexes along `dir`, one hex
+## at a time, and stays put when the landing hex is a wall, occupied, unsafe
+## canal or inside a live enemy telegraph. Not a Move: costs nothing.
+func _fall_back(u: Unit, dir: int, n: int) -> void:
+	if n <= 0 or dir < 0 or not u.on_board():
+		return
+	var covered: Dictionary[Vector2i, bool] = battle._cards._hostile_telegraph_hexes()
+	var at: Vector2i = u.hex
+	for k: int in n:
+		var nxt: Vector2i = at + HexCoord.DIRECTIONS[posmod(dir, 6)]
+		if battle.board.cell(nxt) == Board.Cell.NONE or not battle.board.can_stand(u, nxt) or battle.board.unit_at(nxt) != null:
+			break
+		at = nxt
+	if at == u.hex or covered.has(at):
+		return
+	var from: Vector2i = u.hex
+	_move(u, at)
+	var e: BattleEvent = battle._emit(battle.T.FELL_BACK, u.id, -1, HexCoord.distance_v(from, at))
+	e.hex = at
 
 ## `mover` ran into `blocker` (null for a wall): both take `dmg`. An object
 ## with Bump extras adds damage and a status to the mover; a flocked summon

@@ -15,7 +15,8 @@ extends SceneTree
 ##   batch_wait   the bot holds ready cards for a bigger batch
 ## no_target is split further (`far` = no monster within the longest range of a
 ## ready card): in range but unaimable, or far with the Move on cooldown, far with
-## a Move or Step issued, or far with the Move ready and nothing issued.
+## a Move or Step issued, or far with the Move ready and nothing issued (no Motion face in
+## the Tray, or a face but no hex that brings the hero closer).
 ## Also counted: Move commands refused for "ally needs a paid swap" (Substitution).
 
 const REASONS: Array[String] = ["played", "cooldown", "no_target", "ally_block", "drawback", "batch_wait"]
@@ -44,7 +45,7 @@ func _init() -> void:
 	for r: String in REASONS:
 		counts[r] = 0
 	var swap_refused: int = 0
-	var split: Dictionary = {"near_unaimable": 0, "far_move_cooldown": 0, "far_moving": 0, "far_ready_idle": 0}
+	var split: Dictionary = {"near_unaimable": 0, "far_move_cooldown": 0, "far_moving": 0, "far_ready_no_motion_face": 0, "far_ready_no_better_hex": 0}
 	var plays: int = 0
 	var hero_seconds: float = 0.0
 	var wins: int = 0
@@ -72,7 +73,7 @@ func _init() -> void:
 				var why: String = "played" if played.has(u.id) else _idle_reason(battle, bot, u)
 				counts[why] += 1
 				if why == "no_target":
-					split[_no_target_kind(battle, u, cmds)] += 1
+					split[_no_target_kind(battle, bot, u, cmds)] += 1
 			for c: BattleCommand in cmds:
 				battle.submit(c)
 			var mark: int = battle.events.size()
@@ -97,7 +98,7 @@ func _init() -> void:
 	for k: String in split:
 		far_total += int(split[k])
 	for k: String in split:
-		print("    no_target / %-18s %5.1f%% of no_target" % [k, 100.0 * float(split[k]) / float(maxi(far_total, 1))])
+		print("    no_target / %-24s %5.1f%% of no_target" % [k, 100.0 * float(split[k]) / float(maxi(far_total, 1))])
 	print("  downed/ghost hero-ticks: %.1f%% of all" % (100.0 * float(downed_ticks) / float(maxi(active + downed_ticks, 1))))
 	print("  Substitution refused (ally needs a paid swap): %d" % swap_refused)
 	quit(0)
@@ -129,7 +130,7 @@ func _idle_reason(b: Battle, bot: BotPolicy, u: Unit) -> String:
 
 
 ## Why a hero with ready cards but no aimable one stands there.
-func _no_target_kind(b: Battle, u: Unit, cmds: Array[BattleCommand]) -> String:
+func _no_target_kind(b: Battle, bot: BotPolicy, u: Unit, cmds: Array[BattleCommand]) -> String:
 	var reach: int = 0
 	for card: CardData in u.hero.hand.playable():
 		if b.can_play(u, card):
@@ -144,7 +145,9 @@ func _no_target_kind(b: Battle, u: Unit, cmds: Array[BattleCommand]) -> String:
 			return "far_moving"
 	if not u.hero.group(&"move").is_ready():
 		return "far_move_cooldown"
-	return "far_ready_idle"
+	if bot._face_of(u.hero, Face.MOTION) == null:
+		return "far_ready_no_motion_face"
+	return "far_ready_no_better_hex"
 
 
 ## True when an ally standing in the card's area (or on a line it could take) is

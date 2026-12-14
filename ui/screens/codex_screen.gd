@@ -265,8 +265,6 @@ func _show(key: String) -> void:
 	entry_box.add_child(UiKit.dim(e.summary + ("  · Seen" if state == UnlockState.State.SEEN else "")))
 	for line: String in e.rules:
 		entry_box.add_child(UiKit.para(line))
-	if e.page == &"combo_grid":
-		entry_box.add_child(_combo_grid())
 	if e.resource is EnemyData:
 		var en: EnemyData = e.resource as EnemyData
 		var diagrams: HBoxContainer = UiKit.hbox()
@@ -300,46 +298,6 @@ func _refresh_new_badges() -> void:
 		var t: String = list.get_item_text(i)
 		if t.ends_with("  New") and not app.unlocks.is_new(str(list.get_item_metadata(i))):
 			list.set_item_text(i, t.trim_suffix("  New"))
-
-
-## The 8 × 8 element grid; each cell opens its combo (silhouette if Locked).
-func _combo_grid() -> Control:
-	var els: Array[ElementData] = app.codex.elements
-	var grid: GridContainer = GridContainer.new()
-	grid.name = "ComboGrid"
-	grid.columns = els.size() + 1
-	grid.add_child(_grid_label("Primer \\ Detonator"))
-	for el: ElementData in els:
-		grid.add_child(_grid_label(el.display_name))
-	for a: ElementData in els:
-		grid.add_child(_grid_label(a.display_name))
-		for b: ElementData in els:
-			var combo: ComboData = null
-			for co: ComboData in app.codex.combos:
-				if co.matches(a.id, b.id):
-					combo = co
-			if combo == null:
-				grid.add_child(UiKit.dim("·"))
-				continue
-			var key: String = "combo/" + combo.id
-			var cell: Button = UiKit.button(app.codex.title_of(key), open_key.bind(key))
-			cell.custom_minimum_size = Vector2(72, 40)
-			cell.clip_text = true
-			var entry: CodexEntry = app.codex.get_entry(key)
-			if entry != null:
-				cell.icon = entry.icon
-				if app.codex.is_locked(key):
-					cell.add_theme_color_override(&"icon_normal_color", UiKit.SILHOUETTE)
-					cell.add_theme_color_override(&"icon_focus_color", UiKit.SILHOUETTE)
-					cell.add_theme_color_override(&"icon_hover_color", UiKit.SILHOUETTE)
-			grid.add_child(cell)
-	return grid
-
-
-func _grid_label(text: String) -> Label:
-	var l: Label = UiKit.label(text)
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	return l
 
 
 ## Right from the list moves focus into the open entry.

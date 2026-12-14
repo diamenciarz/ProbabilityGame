@@ -5,7 +5,7 @@ extends RefCounted
 
 ## "<kind>/<id>", for example "card/jab". Used by links and UnlockState.
 var key: String = ""
-## class, card, die, dice_group, element, status, combo, enemy, encounter,
+## class, card, die, dice_group, element, status, enemy, encounter,
 ## modifier, lore or page.
 var kind: StringName = &""
 ## Codex tab: classes, cards, dice, elements, enemies, modifiers, lore.
@@ -33,7 +33,7 @@ var unlock_rule: StringName = &"campaign"
 ## Sort keys.
 var sort_cooldown: float = 0.0
 var sort_class: String = ""
-## Built-in page drawn by a special view: "combo_grid" or "telegraphs".
+## Built-in page drawn by a special view: "telegraphs".
 var page: StringName = &""
 
 

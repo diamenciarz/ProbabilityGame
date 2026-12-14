@@ -29,6 +29,18 @@ static func start(p_content: NightContent, p_rng: SimRng) -> CampaignRun:
 	return run
 
 
+## A saved campaign loaded mid-Night: stand at the between-fight map at `node`
+## with `cleared` fights won. Nothing is replayed.
+func resume_at(node: int, cleared: int) -> void:
+	var count: int = 0
+	if content != null and content.night != null and content.night.map != null:
+		count = content.night.map.nodes.size()
+	node_index = clampi(node, 0, maxi(count - 1, 0))
+	fights_cleared = maxi(cleared, 0)
+	tide_index = 0
+	phase = Phase.MAP
+
+
 func current_node() -> MapNodeData:
 	if content == null or content.night == null or content.night.map == null:
 		return null

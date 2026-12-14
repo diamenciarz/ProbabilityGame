@@ -15,7 +15,7 @@ func before_each() -> void:
 
 func test_hitstop_table_matches_doc() -> void:
 	var t: GameFeelTuning = feel.tuning
-	var ms: Dictionary = {&"hit_light": 0, &"hit_medium": 30, &"hit_heavy": 50, &"combo": 60,
+	var ms: Dictionary = {&"hit_light": 0, &"hit_medium": 30, &"hit_heavy": 50, &"layered": 60,
 		&"kill_standard": 40, &"kill_elite": 80, &"jackpot": 80, &"boss_phase": 80}
 	for k: StringName in ms:
 		assert_eq(t.hitstop_ms.get(k, -1), ms[k], String(k))
@@ -56,7 +56,7 @@ func test_number_table_matches_doc() -> void:
 
 func test_pop_table_matches_doc() -> void:
 	var t: GameFeelTuning = feel.tuning
-	var sizes: Dictionary = {&"answer": 48, &"combo": 48,
+	var sizes: Dictionary = {&"answer": 48, &"layered": 40,
 		&"turnabout": 40, &"doubles": 30, &"jackpot": 56, &"overheat": 52, &"tide_turned": 44}
 	for k: StringName in sizes:
 		assert_eq(t.pop_sizes.get(k, -1), sizes[k], String(k))
@@ -151,7 +151,7 @@ func test_number_style_priority() -> void:
 
 
 func test_pop_chain_grows_and_caps() -> void:
-	assert_almost_eq(feel.push_pop(&"combo", "Combo", Vector2.ZERO)["scale"], 1.0, 0.001)
+	assert_almost_eq(feel.push_pop(&"turnabout", "Turnabout", Vector2.ZERO)["scale"], 1.0, 0.001)
 	feel.clock_ms += 500
 	var second: Dictionary = feel.push_pop(&"turnabout", "Turnabout", Vector2.ZERO)
 	assert_almost_eq(second["scale"], 1.1, 0.001)
@@ -164,13 +164,13 @@ func test_pop_chain_grows_and_caps() -> void:
 	assert_eq(last["semitones"], 3)
 	assert_eq(feel.live_pops(true), 3)
 	feel.clock_ms += 2000
-	assert_almost_eq(feel.push_pop(&"combo", "Combo", Vector2.ZERO)["scale"], 1.0, 0.001, "chain reset")
+	assert_almost_eq(feel.push_pop(&"turnabout", "Turnabout", Vector2.ZERO)["scale"], 1.0, 0.001, "chain reset")
 
 
 func test_others_pops_are_smaller_and_capped() -> void:
-	assert_almost_eq(feel.push_pop(&"combo", "Combo", Vector2.ZERO, false)["scale"], 0.7, 0.001)
+	assert_almost_eq(feel.push_pop(&"turnabout", "Turnabout", Vector2.ZERO, false)["scale"], 0.7, 0.001)
 	for i: int in 4:
-		feel.push_pop(&"combo", "Combo", Vector2.ZERO, false)
+		feel.push_pop(&"turnabout", "Turnabout", Vector2.ZERO, false)
 	assert_eq(feel.live_pops(false), 2)
 
 
@@ -234,7 +234,7 @@ func test_freed_tracked_label_ticks_without_error() -> void:
 	feel.upgrade_number(7, &"boosted")
 	var pop: Label = Label.new()
 	layer.add_child(pop)
-	feel._pops.append({"node": pop, "mine": true, "born": feel.now_ms(), "kind": &"combo"})
+	feel._pops.append({"node": pop, "mine": true, "born": feel.now_ms(), "kind": &"turnabout"})
 	pop.free()
 	var voice: AudioStreamPlayer = AudioStreamPlayer.new()
 	feel.add_child(voice)

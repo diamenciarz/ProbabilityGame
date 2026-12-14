@@ -72,7 +72,6 @@ static func _counters(lines: PackedStringArray, battle: Battle) -> void:
 	lines.append("fled %d" % battle.monsters_fled)
 	lines.append("wave %d %d %d" % [battle.wave_index, battle.wave_start_bell, battle.wave_roster])
 	lines.append("sealed %s" % _yn(battle.wellsprings_sealed))
-	lines.append("combos %d %d" % [battle.combos_fired, battle.combos_fizzled])
 	lines.append("skids %d %d" % [battle.skids, battle.skid_collisions])
 
 
@@ -243,7 +242,6 @@ static func _private(lines: PackedStringArray, battle: Battle) -> void:
 	lines.append("resolved_indirect %s" % _yn(battle._resolved_indirect))
 	lines.append("sharing %s" % _yn(battle._sharing))
 	lines.append("vent %s" % _rid(battle._vent_status))
-	lines.append("primer %s" % _primer(battle._combo_primer))
 	lines.append("by_id %s" % _int_list(_int_keys(battle._by_id)))
 
 
@@ -301,16 +299,6 @@ static func _shares(e: BattleEvent) -> String:
 		var amount: int = int(share.get("amount", 0))
 		parts.append("%d:%s:%d" % [hero, _esc(card), amount])
 	return "|".join(parts)
-
-
-static func _primer(rows: Array[Array]) -> String:
-	var parts: PackedStringArray = PackedStringArray()
-	for row: Array in rows:
-		var cells: PackedStringArray = PackedStringArray()
-		for cell: Variant in row:
-			cells.append(_cell(cell))
-		parts.append(",".join(cells))
-	return ";".join(parts)
 
 
 static func _cell(v: Variant) -> String:

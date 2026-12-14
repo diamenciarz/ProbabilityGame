@@ -9,7 +9,11 @@ extends RefCounted
 ## id that is empty or unknown becomes the first registered class. With a
 ## campaign `save`, each hero carries the bags of their loadout (the starter
 ## bag when they have none) instead of the class's own Satchel.
-static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null) -> Battle:
+## With a campaign `save` and a `node` of 0 or more, the fight is that fight node of
+## the Night the save is on (the same encounter `CampaignRun` gives the sim), and
+## `start_hp` (one entry per hero, -1 for full HP) carries HP between a Night's
+## fights. A Night with no content falls back to the standard encounter.
+static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null, node: int = -1, start_hp: Array = []) -> Battle:
 	if class_ids.is_empty() or class_ids.size() > NetSession.MAX_PEERS:
 		return null
 	var registry: Array[ClassData] = FightRunner.class_registry()
@@ -17,15 +21,31 @@ static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSav
 		return null
 	var setup: BattleSetup = BattleSetup.new()
 	setup.rules = load(FightRunner.RULES_PATH) as RulesData
-	setup.encounter = load(FightRunner.ENCOUNTER_PATH) as EncounterData
+	setup.encounter = _encounter(save, node, rng_seed)
 	setup.rng_seed = rng_seed
 	setup.host_player_id = 0
 	for class_id: StringName in class_ids:
 		var kit: ClassData = _find(registry, class_id)
 		if save != null:
 			kit = save.kit_for(kit)
-		setup.add_hero(kit, setup.heroes.size())
+		var hero: HeroSetup = setup.add_hero(kit, setup.heroes.size())
+		if hero.player_id < start_hp.size():
+			hero.start_hp = int(start_hp[hero.player_id])
 	return Battle.new(setup)
+
+
+static func _encounter(save: CampaignSave, node: int, rng_seed: int) -> EncounterData:
+	var standard: EncounterData = load(FightRunner.ENCOUNTER_PATH) as EncounterData
+	if save == null or node < 0:
+		return standard
+	var entry: NightList.Entry = save.nights.entry(save.night_number())
+	if entry == null or not entry.has_content():
+		return standard
+	var run: CampaignRun = CampaignRun.start(NightContent.load_night(entry.resource_path), SimRng.new(rng_seed))
+	run.node_index = node
+	if run.current_node() == null:
+		return standard
+	return run.current_encounter()
 
 
 static func _find(registry: Array[ClassData], class_id: StringName) -> ClassData:

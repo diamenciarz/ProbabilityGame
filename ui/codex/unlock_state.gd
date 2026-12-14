@@ -13,13 +13,13 @@ const DEFAULT_PATH: String = "user://unlocks.tres"
 ## Bump when the saved layout changes; older saves are converted on load.
 const FORMAT_VERSION: int = 1
 
-## Times an enemy, telegraph or combo must be met before it is Known.
+## Times an enemy or telegraph must be met before it is Known.
 const KNOWN_AFTER_SIGHTINGS: int = 3
 
 @export var format_version: int = FORMAT_VERSION
 ## Keys unlocked by campaign progress (classes, cards, Satchel dice, lore).
 @export var campaign_unlocks: Array[String] = []
-## Key -> times seen in play (enemies, intents, combos).
+## Key -> times seen in play (enemies, intents).
 @export var sightings: Dictionary = {}
 ## Keys whose Codex entry has been opened (clears the New badge).
 @export var opened: Array[String] = []

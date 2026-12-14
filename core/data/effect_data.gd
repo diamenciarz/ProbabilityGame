@@ -1,6 +1,6 @@
 class_name EffectData
 extends Resource
-## One effect of a card, socket, combo or gauge. The handler registered for
+## One effect of a card, socket or gauge. The handler registered for
 ## `kind` applies it; the numbers all live here.
 
 enum Kind {
@@ -11,8 +11,8 @@ enum Kind {
 	RIND,              ## Gain `amount` Rind (capped).
 	PUSH,              ## Push `amount` hexes away from the source.
 	PULL,              ## Pull `amount` hexes towards the source.
-	APPLY_ELEMENT,     ## Hit with `element` (combos can fire). `amount` = stacks.
-	APPLY_STATUS,      ## Apply `status` directly with `amount` stacks (no combo check).
+	APPLY_ELEMENT,     ## Hit with `element` (applies its status). `amount` = stacks.
+	APPLY_STATUS,      ## Apply `status` directly with `amount` stacks (no element).
 	EXTEND_STATUS,     ## Add `amount` Bells to `status` if present.
 	REMOVE_STATUS,     ## Remove `status` ("" removes every status).
 	GAUGE_SET,         ## Set the actor's gauge to `amount`.

@@ -255,51 +255,8 @@ func _apply_element(source: Unit, target: Unit, element_id: StringName, stacks: 
 		return
 	if ally and battle.no_harmful_ally_status and el.status != null and el.status.harmful:
 		return
-	var best: StatusInstance = null
-	var best_combo: ComboData = null
-	for inst: StatusInstance in target.statuses.values():
-		var other: StringName = inst.data.element
-		if other == &"" or other == element_id:
-			continue
-		var c: ComboData = battle.rules.combo_for(other, element_id)
-		if c != null and (best == null or inst.order > best.order):
-			best = inst
-			best_combo = c
-	if best_combo != null:
-		battle._emit(battle.T.COMBO, source.id if source != null else -1, target.id, 0, best_combo.id)
-		# The primer's cards share the combo: half its detonation damage and
-		# half of a forced vent, by stacks.
-		var primer: Array[Array] = best.stack_sources()
-		var ccredit: int = battle.credit_of(source)
-		var ccard: StringName = battle._damage._resolve_card(ccredit, source)
-		if not best_combo.keeps.has(best.data.id):
-			battle._effects._remove_status(target, best.data.id)
-		var cdmg: int = battle.rules.combo_detonation_damage
-		battle._deal_damage(source, target, cdmg, ccredit, false, best_combo.id, true, AUTO_CARD, battle._effects._split_by_stacks(cdmg / 2, primer, ccredit, ccard))
-		if el.status != null and best_combo.keeps.has(el.status.id) and target.on_board():
-			battle._apply_status(target, el.status, stacks, source)
-		var prev_primer: Array[Array] = battle._combo_primer
-		battle._combo_primer = primer
-		for e: EffectData in best_combo.effects:
-			if target.on_board():
-				battle._effects._apply_effect(e, source, target, null)
-		battle._combo_primer = prev_primer
-		return
 	if el.status != null:
-		# A primer landing after its detonator's lasting status fizzles.
-		for inst: StatusInstance in target.statuses.values():
-			var other: StringName = inst.data.element
-			if other != &"" and other != element_id and battle.rules.combo_for(element_id, other) != null:
-				battle._emit(battle.T.COMBO_FIZZLED, source.id if source != null else -1, target.id, 0, battle.rules.combo_for(element_id, other).id)
-				break
 		battle._apply_status(target, el.status, stacks, source)
-
-## Whether `u` carries the lasting status of `element_id`.
-func _primed_by(u: Unit, element_id: StringName) -> bool:
-	for inst: StatusInstance in u.statuses.values():
-		if inst.data.element == element_id:
-			return true
-	return false
 
 ## Applies a status. `card` is the card credited for damage it causes
 ## later (AUTO_CARD works it out from the context).
@@ -354,9 +311,8 @@ func _remove_status(u: Unit, id: StringName) -> void:
 ##
 ## A vent from built-up stacks passes `sources` (StatusInstance.stack_sources):
 ## its damage is split between them by stacks, and `credit` and `card` (the
-## last stack's) take the pushes. A forced vent (a card, or a combo whose
-## primer was Pressure) gives half its damage to the cards that added the
-## stacks, by stacks.
+## last stack's) take the pushes. A forced vent (a card) gives half its
+## damage to the cards that added the stacks, by stacks.
 func _vent(u: Unit, push: int, pushed_status: StringName, credit: int, card: StringName = AUTO_CARD, sources: Array[Array] = []) -> void:
 	if battle._vent_status == null:
 		return
@@ -367,9 +323,8 @@ func _vent(u: Unit, push: int, pushed_status: StringName, credit: int, card: Str
 	if not sources.is_empty():
 		split = battle._effects._split_by_stacks(battle._vent_status.vent_damage, sources, credit, card)
 	else:
-		# A forced vent (a card or combo): half goes to the cards that added
-		# the Pressure, or the combo's primer.
-		var stacked: Array[Array] = battle._combo_primer
+		# A forced vent (a card): half goes to the cards that added the Pressure.
+		var stacked: Array[Array] = []
 		if u.statuses.has(battle._vent_status.id):
 			stacked = u.statuses[battle._vent_status.id].stack_sources()
 		var vcard: StringName = battle._damage._resolve_card(credit, battle.unit(credit), card)

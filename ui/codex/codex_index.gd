@@ -13,7 +13,7 @@ const CATEGORIES: Dictionary = {
 	&"classes": "Classes",
 	&"cards": "Cards",
 	&"dice": "Dice",
-	&"elements": "Elements and combos",
+	&"elements": "Elements and statuses",
 	&"enemies": "Enemies",
 	&"modifiers": "Omens and Easings",
 	&"lore": "Lore",
@@ -50,7 +50,6 @@ var dice: Array[DiceData] = []
 var dice_groups: Array[DiceGroupData] = []
 var elements: Array[ElementData] = []
 var statuses: Array[StatusData] = []
-var combos: Array[ComboData] = []
 var enemies: Array[EnemyData] = []
 var encounters: Array[EncounterData] = []
 var modifiers: Array[ModifierData] = []
@@ -104,8 +103,6 @@ func _sort_resource(res: Resource, path: String) -> void:
 		elements.append(res as ElementData)
 	elif res is StatusData:
 		statuses.append(res as StatusData)
-	elif res is ComboData:
-		combos.append(res as ComboData)
 	elif res is EnemyData:
 		enemies.append(res as EnemyData)
 	elif res is EncounterData:
@@ -242,15 +239,6 @@ func elements_of_card(card_id: StringName) -> PackedStringArray:
 	return _card_elements.get(card_id, PackedStringArray())
 
 
-## Combos a set of elements can start or finish.
-func combos_for_elements(els: PackedStringArray) -> Array[ComboData]:
-	var out: Array[ComboData] = []
-	for c: ComboData in combos:
-		if els.has(String(c.primer)) or els.has(String(c.detonator)):
-			out.append(c)
-	return out
-
-
 # --- Derived relations ---------------------------------------------------------
 
 func _derive() -> void:
@@ -295,11 +283,8 @@ func _build_entries() -> void:
 		_add(_die_entry(d))
 	for g: DiceGroupData in dice_groups:
 		_add(_group_entry(g))
-	_add(_combo_grid_page())
 	for el: ElementData in elements:
 		_add(_element_entry(el))
-	for co: ComboData in combos:
-		_add(_combo_entry(co))
 	for s: StatusData in statuses:
 		_add(_status_entry(s))
 	_add(_telegraph_page())
@@ -411,11 +396,6 @@ func _class_entry(c: ClassData) -> CodexEntry:
 	for card: CardData in c.deck:
 		if card != null:
 			e.add_link("Starter deck", "card/" + card.id)
-	var shown: int = 0
-	for co: ComboData in combos_for_elements(els):
-		if shown < 2:
-			e.add_link("Combos it sets up", "combo/" + co.id)
-			shown += 1
 	return e
 
 
@@ -468,8 +448,6 @@ func _card_entry(card: CardData) -> CodexEntry:
 		e.add_facet("Element", element_name(StringName(el)))
 	for sid: StringName in _card_statuses(card):
 		e.add_link("Statuses", "status/" + sid)
-	for co: ComboData in combos_for_elements(els):
-		e.add_link("Related combos", "combo/" + co.id)
 	return e
 
 
@@ -526,15 +504,6 @@ func _group_entry(g: DiceGroupData) -> CodexEntry:
 	return e
 
 
-func _combo_grid_page() -> CodexEntry:
-	var e: CodexEntry = _new_entry(&"page", &"elements", &"combo_grid", "Combo grid", null)
-	e.page = &"combo_grid"
-	e.unlock_rule = &"always"
-	e.summary = "Every pair of elements and the combo it makes"
-	e.rules.append("Rows are the primer, columns the detonator: hit a target that carries the primer's status with the detonator element to set off the combo. The other order fizzles. Select a cell to open it.")
-	return e
-
-
 func _element_entry(el: ElementData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"element", &"elements", el.id, el.display_name, el)
 	e.unlock_rule = &"always"
@@ -550,31 +519,7 @@ func _element_entry(el: ElementData) -> CodexEntry:
 	for c: ClassData in classes:
 		if elements_of_class(c.id).has(String(el.id)):
 			e.add_link("Classes", "class/" + c.id)
-	for co: ComboData in combos_for_elements(PackedStringArray([String(el.id)])):
-		e.add_link("Combos", "combo/" + co.id)
 	e.add_facet("Element", el.display_name)
-	return e
-
-
-func _combo_entry(co: ComboData) -> CodexEntry:
-	var e: CodexEntry = _new_entry(&"combo", &"elements", co.id, co.display_name, co)
-	e.unlock_rule = &"sightings"
-	e.unlock_hint = "Trigger %s in a fight" % co.display_name
-	var a: String = element_name(co.primer)
-	var b: String = element_name(co.detonator)
-	e.summary = "Combo · %s → %s" % [a, b]
-	e.rules.append("Primer %s, detonator %s: fires when a %s hit lands on a target that already has %s's status. The other order fizzles." % [a, b, b, a])
-	for fx: EffectData in co.effects:
-		e.rules.append("• " + effect_text(fx))
-	if not co.keeps.is_empty():
-		var kept: PackedStringArray = PackedStringArray()
-		for k: StringName in co.keeps:
-			kept.append(status_name(k))
-		e.rules.append("Keeps: %s." % ", ".join(kept))
-	e.add_link("Primer", "element/" + co.primer)
-	e.add_link("Detonator", "element/" + co.detonator)
-	e.add_facet("Element", a)
-	e.add_facet("Element", b)
 	return e
 
 
@@ -704,7 +649,7 @@ func _lore_entry(l: LoreData) -> CodexEntry:
 
 
 ## Links that point back: a die links to the groups that use it, an element
-## to the cards that apply it, a combo to the cards and groups that set it up.
+## to the cards that apply it.
 func _link_backwards() -> void:
 	for e: CodexEntry in order.duplicate():
 		for target: String in e.linked_keys():
@@ -714,12 +659,6 @@ func _link_backwards() -> void:
 			match [e.kind, t.kind]:
 				[&"dice_group", &"die"]:
 					t.add_link("Used in groups", e.key)
-				[&"dice_group", &"combo"]:
-					var cls: String = e.sort_class if e.sort_class != "" else "Any class"
-					t.add_link("Set up by %s" % cls, e.key)
-				[&"card", &"combo"]:
-					var cls: String = e.sort_class if e.sort_class != "" else "Any class"
-					t.add_link("Set up by %s" % cls, e.key)
 				[&"card", &"status"]:
 					t.add_link("Applied by", e.key)
 	for e: CodexEntry in order:

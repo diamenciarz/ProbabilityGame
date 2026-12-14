@@ -283,7 +283,9 @@ func _start_fight() -> void:
 	for row: LobbyState.Player in app.lobby.state.players:
 		peer_ids.append(row.peer_id)
 		class_ids.append(row.class_id)
-	var rng_seed: int = randi()
+	var campaign: CampaignSave = app.lobby.campaign
+	var rng_seed: int = campaign.fight_seed() if campaign != null and campaign.rng_seed != 0 else randi()
+	app.lobby.begin_fight()
 	app.net.send_setup(peer_ids, class_ids, rng_seed)
 	_play(AssetLookup.LOBBY_START)
 	_open_fight(maxi(app.net.my_player_id, 0), class_ids, rng_seed)

@@ -40,12 +40,12 @@ func test_locked_search_does_not_leak_names() -> void:
 func test_unlock_state_saves_and_loads() -> void:
 	var u: UnlockState = UnlockState.new()
 	u.unlock("card/heavy_swing")
-	u.record_sighting("combo/froth")
+	u.record_sighting("enemy/brinebloat")
 	u.best_wave = 7
 	assert_eq(u.save_to(Fixture.UNLOCKS_PATH), OK)
 	var back: UnlockState = UnlockState.load_or_new(Fixture.UNLOCKS_PATH)
 	assert_true(back.campaign_unlocks.has("card/heavy_swing"))
-	assert_eq(back.sightings_of("combo/froth"), 1)
+	assert_eq(back.sightings_of("enemy/brinebloat"), 1)
 	assert_eq(back.best_wave, 7)
 
 

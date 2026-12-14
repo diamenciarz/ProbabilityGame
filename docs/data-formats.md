@@ -368,7 +368,8 @@ Night content lives under `data/campaign/`. `NightData` (`night_data.gd`) is one
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `format_version` | `int` | 1. A file with another value, or none, is unreadable. |
+| `format_version` | `int` | 2. A file with a higher value, or none, is unreadable; 1 still loads. |
+| `progress`, `difficulty`, `slots` | | The Night index and node, the campaign seed, the difficulty settings and the player seats. See [campaign save](campaign-save.md). |
 | `clears` | `{night: count}` | Times each Night was cleared. A Night is cleared when its count is above 0. |
 | `best_fathom` | `{night: fathom}` | The highest Fathom a clear was played at. |
 | `bags` | `{bag id: bag}` | Every generated bag the pool holds, in `BagData.to_dict()` form (`id`, `name`, `cooldown`, `score`, `rarity`, `colour`, `pattern`, `wear`, `dice`: per die six faces as `{symbol: count}`). Optional; a bag that is not valid, or not in the pool, is dropped on load. |

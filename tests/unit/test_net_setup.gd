@@ -104,3 +104,31 @@ func _until(pred: Callable, seconds: float) -> bool:
 			return true
 		await get_tree().process_frame
 	return bool(pred.call())
+
+
+func test_a_night_node_and_carried_hp_reach_every_peer() -> void:
+	var pair: Array[NetSession] = await _connected(PORT + 10)
+	var host: NetSession = pair[0]
+	var client: NetSession = pair[1]
+	var save: CampaignSave = CampaignSave.new()
+	host.campaign = save
+	client.campaign = CampaignSave.from_dict(save.to_dict())
+	host.send_setup(_ids(host, client), CLASSES, 31, 1, [-1, 7])
+	assert_true(await _until(func() -> bool: return client.battle != null, 3.0))
+	assert_ne(host.battle.setup.encounter.id, &"standard", "the node's own encounter, not the standard one")
+	assert_eq(client.battle.setup.encounter.id, host.battle.setup.encounter.id)
+	assert_eq(host.battle.heroes()[1].hp, 7, "carried HP starts the hero")
+	assert_eq(BattleStateHash.of(client.battle), BattleStateHash.of(host.battle), "both peers built the same node fight")
+	assert_ne(BattleStateHash.of(NetFightSetup.build(CLASSES, 31, save, 0, [-1, 7])), BattleStateHash.of(host.battle), "another node is another fight")
+
+
+func test_commands_left_over_from_one_fight_do_not_start_the_next() -> void:
+	var pair: Array[NetSession] = await _connected(PORT + 11)
+	var host: NetSession = pair[0]
+	var client: NetSession = pair[1]
+	host.send_setup(_ids(host, client), CLASSES, 5)
+	assert_true(await _until(func() -> bool: return client.battle != null, 3.0))
+	host.submit(BattleCommand.step_to(0, host.battle.heroes()[0].id, Vector2i.ZERO))
+	assert_eq(host.queued_count(), 1)
+	host.send_setup(_ids(host, client), CLASSES, 6)
+	assert_eq(host.queued_count(), 0, "a new setup drops the queue of the fight before")

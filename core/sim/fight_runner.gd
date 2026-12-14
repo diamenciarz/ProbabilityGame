@@ -37,8 +37,6 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 	var plays: int = 0
 	var hero_seconds: float = 0.0
 	var moves: int = 0
-	var combos: int = 0
-	var fizzles: int = 0
 	var skid_count: int = 0
 	var cards: Dictionary = {}
 	for i: int in count:
@@ -68,8 +66,6 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 			wins += 1
 			win_seconds += float(row["seconds"])
 		total_seconds += float(row["seconds"])
-		combos += int(row["combos"])
-		fizzles += int(row["combos_fizzled"])
 		skid_count += int(row["monsters"]["skids"])
 		for hero: Dictionary in row["heroes"]:
 			hero_fights += 1
@@ -106,8 +102,6 @@ static func run_batch(count: int, batch_seed: int, options: Dictionary = {}) -> 
 			"mean_hp_lost_per_hero": float(hp_lost) / float(hero_fights) if hero_fights > 0 else 0.0,
 			"cards_per_second_per_hero": float(plays) / hero_seconds if hero_seconds > 0.0 else 0.0,
 			"moves": moves,
-			"combos": combos,
-			"combos_fizzled": fizzles,
 			"skids": skid_count,
 			"cards": card_rows,
 		},

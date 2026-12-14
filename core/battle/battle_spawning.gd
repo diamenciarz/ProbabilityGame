@@ -77,6 +77,14 @@ func _apply_party_settings() -> void:
 	battle.wellspring_count = ws[clampi(n - 1, 0, ws.size() - 1)] + extra_ws
 	if battle.rules.fathom_damage_step > 0:
 		battle.intent_damage_bonus = battle.setup.fathom / battle.rules.fathom_damage_step
+	battle.monster_hp_percent = _by_players(battle.rules.monster_hp_percent_by_players, n)
+	battle.monster_damage_percent = _by_players(battle.rules.monster_damage_percent_by_players, n)
+
+
+func _by_players(values: PackedInt32Array, n: int) -> int:
+	if values.is_empty():
+		return 100
+	return values[clampi(n - 1, 0, values.size() - 1)]
 
 
 func _spawn_hero(hs: HeroSetup, index: int) -> void:
@@ -320,6 +328,8 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 		var scale: PartyScaleData = party_scale()
 		if scale != null:
 			hp *= 1.0 + float(scale.at(scale.add_hp_percent, battle.party_at_start)) / 100.0
+	if not e.boss:
+		hp *= float(battle.monster_hp_percent) / 100.0
 	if e.elite:
 		hp *= battle.rules.elite_hp_base + battle.rules.elite_hp_per_player * float(battle.setup.heroes.size())
 	u.max_hp = maxi(1, roundi(hp))

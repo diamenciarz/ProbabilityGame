@@ -36,13 +36,13 @@ The Half-Drowned went into the Foundry Locks after her sister and came back out 
 | Grasp of the Deep | Arts | 5 s | none | Ink | yes | Drags a unit 3 hexes to her side |
 | Let It In | Rites | 6 s | none | Ferment | yes | +2 Corruption, and her hits give Proving |
 | Spore Bloom | Calls | 10 s | none | Ferment | yes | A patch that spends all her Corruption 3 s later |
-| Borrowed Breath | Arts | 4 s | none | none | no | A hard pull; 3 s later the deep wants the breath back |
-| Hold Your Breath | Arts | 6 s | charge [F] 2+ | Ferment | no | The canal breathes out through her 4 s later |
-| Brackish Bite | Arts | 3.5 s | none | Ferment | no | Bites a monster beside her; Corruption +1 |
-| Ink Cloud | Arts | 4.5 s | none | Ink | no | Spits ink over 3 hexes: Blots every monster in it |
-| Cough Up Brine | Arts | 5 s | Corruption 1+ | none | no | Spends up to 3 Corruption as healing |
-| Remember Her | Rites | 10 s | none | none | no | The deep cannot take hold, and Corruption stops draining |
-| Hands from Below | Calls | 9 s | none | Ferment | no | Drowned hands rise in 3 hexes 3 s later; Corruption +1 |
+| Borrowed Breath | Arts | 4 s | none | none | yes | A hard pull; 3 s later the deep wants the breath back |
+| Hold Your Breath | Arts | 6 s | charge [F] 2+ | Ferment | yes | The canal breathes out through her 4 s later |
+| Brackish Bite | Arts | 3.5 s | none | Ferment | yes | Bites a monster beside her; Corruption +1 |
+| Ink Cloud | Arts | 4.5 s | none | Ink | yes | Spits ink over 3 hexes: Blots every monster in it |
+| Cough Up Brine | Arts | 5 s | Corruption 1+ | none | yes | Spends up to 3 Corruption as healing |
+| Remember Her | Rites | 10 s | none | none | yes | The deep cannot take hold, and Corruption stops draining |
+| Hands from Below | Calls | 9 s | none | Ferment | yes | Drowned hands rise in 3 hexes 3 s later; Corruption +1 |
 
 ### Grasp of the Deep
 
@@ -99,10 +99,9 @@ The Half-Drowned went into the Foundry Locks after her sister and came back out 
 
 ### Ink Cloud
 
-- **Arts, 4.5 s.** Cost: none. Area: 3 touching hexes, one of them within 3.
+- **Arts, 4.5 s.** Cost: none. Area: 3 touching hexes: a hex within 3 and the two beside it on the side she picks.
 - **Ink.** Spit a cloud of canal ink. Every monster in it takes 1 damage and is Blotted.
 - [F]: +2 damage per Force to each monster hit.
-- [S]: the slot locks 2 s less per Spring.
 - Friendly fire: none. The ink stains allies but does not hurt them.
 - *Art and sound:* a billowing blue-black cloud that hangs and curls for a moment; a spit and a thick, rolling splash.
 
@@ -111,7 +110,6 @@ The Half-Drowned went into the Foundry Locks after her sister and came back out 
 - **Arts, 5 s.** Cost: Corruption 1 or more.
 - She coughs the canal back up: lose up to 3 Corruption, and heal 2 per Corruption lost.
 - [W]: she gains 3 Ward per Ward.
-- [S]: the slot locks 2 s less per Spring.
 - Friendly fire: none.
 - Her release valve when the gauge is high and Spore Bloom is not in hand.
 - *Art and sound:* she doubles over and green water spatters the stones, which then dry; a retch, a splash and a shaky breath.
@@ -127,7 +125,7 @@ The Half-Drowned went into the Foundry Locks after her sister and came back out 
 
 ### Hands from Below
 
-- **Calls, 9 s. Fuse 3, Set on 3 touching hexes, one of them within 4.**
+- **Calls, 9 s. Fuse 3, Set on 3 touching hexes: a hex within 4 and the two beside it on the side she picks.**
 - **Ferment.** The drowned reach up. When the Fuse ends, every unit on the 3 hexes takes 3 damage, she and allies included, and every monster hit gains 2 Proving.
 - Open [F]: +2 damage per Force to each unit hit.
 - **Corruption +1** (when it resolves).
@@ -148,9 +146,7 @@ The Half-Drowned went into the Foundry Locks after her sister and came back out 
 | Hold Your Breath | charge [F] 2+ | the whole burst: 3 damage to each adjacent unit and Proving | Charge: +2 or +3 | passes |
 | Brackish Bite | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Ink Cloud | [F] | +2 damage per Force to each monster hit | Charge: +1 per Force to each | passes |
-| Ink Cloud | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Cough Up Brine | [W] | 3 Ward per Ward | Cover: 2 Ward per Ward | passes |
-| Cough Up Brine | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Remember Her | [W] | 3 Ward per Ward | Cover: 2 Ward per Ward | passes |
 | Remember Her | [S] | +1 Bell per Spring with no drain and no take-hold | Wind: 1 s | passes |
 | Hands from Below | open [F] | +2 damage per Force to each unit hit | Charge: +1 per Force to each | passes |

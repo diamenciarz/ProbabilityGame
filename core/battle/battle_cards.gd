@@ -410,6 +410,12 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 			if HexCoord.distance_v(u.hex, t.hex) > card.range_hexes + ctx.range_bonus:
 				ctx.error = "out of range"
 				return out
+			if card.needs_intent_on_hero and WardToCoveredEffect.heroes_under_aim(battle, t).is_empty():
+				ctx.error = "no intent on a hero"
+				return out
+			if card.needs_target_face and (t.hero == null or t.hero.tray.is_empty()):
+				ctx.error = "no face"
+				return out
 			var lunge: EffectData = battle._effects._effect_of(card, EffectData.Kind.STEP_TO_TARGET)
 			if lunge != null and HexCoord.distance_v(u.hex, t.hex) > 1:
 				var steps: int = lunge.amount
@@ -467,6 +473,14 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 				ctx.error = "out of range"
 				return out
 			ctx.hex = hx
+			if card.triangle:
+				ctx.direction = posmod(cmd.direction, 6)
+				ctx.hexes = triangle_hexes(hx, ctx.direction)
+				if card.fuse_seconds <= 0.0:
+					for h3: Vector2i in [hx] + ctx.hexes:
+						var v3: Unit = battle.board.unit_at(h3)
+						if v3 != null and v3.on_board() and not out.has(v3):
+							out.append(v3)
 			if card.fuse_seconds > 0.0 and card.fuse_area_radius > 0:
 				# A Set Fuse on a hex marks the hexes around it too (Spore Bloom).
 				for h2: Vector2i in battle.board.hexes():
@@ -483,6 +497,16 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 				alive += 1
 		if alive >= card.summon.cap:
 			ctx.error = "summon cap"
+	return out
+
+## The two hexes that make 3 touching hexes with `hx`: its neighbours in
+## direction `dir` and the next direction clockwise (Ink Cloud, Hands from Below).
+func triangle_hexes(hx: Vector2i, dir: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for k: int in 2:
+		var h: Vector2i = hx + HexCoord.DIRECTIONS[posmod(dir + k, 6)]
+		if battle.board.cell(h) != Board.Cell.NONE:
+			out.append(h)
 	return out
 
 ## Binding Contract's second target: the monster nearest `first` within

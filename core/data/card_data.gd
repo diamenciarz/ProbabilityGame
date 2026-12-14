@@ -34,6 +34,13 @@ enum Target {
 @export var second_monster: bool = false
 ## The actor's gauge must be at least this (0 = no check).
 @export var gauge_min: int = 0
+## HEX cards: the target hex and the hexes beside it in the play's direction and
+## the next one clockwise, 3 touching hexes. Without a Fuse, units on them are hit.
+@export var triangle: bool = false
+## UNIT cards: the target must have a live aimed intent that covers a hero (Claim Denied).
+@export var needs_intent_on_hero: bool = false
+## ALLY_OR_SELF cards: the target's Tray must hold a face (Collateral).
+@export var needs_target_face: bool = false
 @export var effects: Array[EffectData] = []
 @export var sockets: Array[SocketData] = []
 ## RITES: status applied to the targets for `duration_bells`.

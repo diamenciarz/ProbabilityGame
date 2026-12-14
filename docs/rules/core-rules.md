@@ -316,7 +316,7 @@ A few cards carry a **drawback**: a bold keyword after the card's text, with its
 | Anchor | Follows | Used by | If the anchor is lost |
 |---|---|---|---|
 | **Set** | Nothing: fixed hexes chosen at play | Area cards aimed at a hex or line | Snuffed if its aimed hex becomes canal |
-| **Carried** | The caster: the area moves with them, keeping the direction it was aimed in | Areas around the caster ("every unit within 1 of you") | Snuffed if the caster enters the canal, unless the card is **Sealed** |
+| **Carried** | The caster: the area moves with them, keeping the direction it was aimed in | Areas around the caster ("every unit within 1 of you"; the caster's own hex is not in them) | Snuffed if the caster enters the canal, unless the card is **Sealed** |
 | **Clung** | One unit, summon or object: the effect goes wherever that unit goes | **Every single-target Fuse**, and areas centred on a unit | A single-target effect fizzles if the unit dies, is Downed, becomes a Ghost or is destroyed; an area becomes Set on the hex where the unit was |
 
 A single-target Fuse locks onto its unit when played and follows it, so a delayed push on an ally is a planned rescue if they stay put and a disaster if they wander into the path. Directions (a push, a line, a swap) are chosen at play and keep their board direction while the anchor moves.

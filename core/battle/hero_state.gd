@@ -21,6 +21,8 @@ var gauge: int = 0
 var canal_swims: int = 0
 ## Steps a card socket granted this Bell (SocketData.grants_step); cleared at the Bell.
 var steps_ready: int = 0
+## Faces held as Collateral: out of the Tray, not draining, back at the next Bell.
+var escrow: Array[Face] = []
 ## Running Rites, oldest first.
 var rites: Array[RiteRecord] = []
 var cooldown_percent: int = 100

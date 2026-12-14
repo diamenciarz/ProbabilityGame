@@ -221,6 +221,8 @@ func _capture(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[U
 		CardData.Target.RADIUS, CardData.Target.ADJACENT:
 			var reach: int = 1 if card.target == CardData.Target.ADJACENT else card.area + ctx.area_bonus
 			var disc: Array[Vector2i] = _disc(u.hex, reach)
+			# Like the immediate play, the area spares its own centre: the caster.
+			disc.erase(u.hex)
 			if f.anchor == CardData.FuseAnchor.CLUNG:
 				f.anchor = CardData.FuseAnchor.CARRIED
 			_place_area(f, disc, u.hex)

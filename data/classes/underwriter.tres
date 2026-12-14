@@ -4,12 +4,16 @@
 [ext_resource type="Script" path="res://core/data/class_data.gd" id="2_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/ledger.tres" id="3_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="4_x"]
-[ext_resource type="Resource" path="res://data/cards/adjust_the_odds.tres" id="5_x"]
-[ext_resource type="Resource" path="res://data/cards/policy.tres" id="6_x"]
-[ext_resource type="Resource" path="res://data/cards/double_or_nothing.tres" id="7_x"]
-[ext_resource type="Resource" path="res://data/cards/jab.tres" id="8_x"]
-[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="9_x"]
-[ext_resource type="Resource" path="res://data/cards/brace.tres" id="10_x"]
+[ext_resource type="Resource" path="res://data/cards/adjust_the_odds.tres" id="c_adjust_the_odds"]
+[ext_resource type="Resource" path="res://data/cards/policy.tres" id="c_policy"]
+[ext_resource type="Resource" path="res://data/cards/double_or_nothing.tres" id="c_double_or_nothing"]
+[ext_resource type="Resource" path="res://data/cards/futures_contract.tres" id="c_futures_contract"]
+[ext_resource type="Resource" path="res://data/cards/margin_call.tres" id="c_margin_call"]
+[ext_resource type="Resource" path="res://data/cards/write_off.tres" id="c_write_off"]
+[ext_resource type="Resource" path="res://data/cards/call_the_coin.tres" id="c_call_the_coin"]
+[ext_resource type="Resource" path="res://data/cards/claim_denied.tres" id="c_claim_denied"]
+[ext_resource type="Resource" path="res://data/cards/collateral.tres" id="c_collateral"]
+[ext_resource type="Resource" path="res://data/cards/payout.tres" id="c_payout"]
 [ext_resource type="Resource" path="res://data/moves/hedged_leap.tres" id="90_move"]
 
 [resource]
@@ -22,5 +26,5 @@ class_dice = ExtResource("3_x")
 satchel_dice = ExtResource("4_x")
 hand_size = 6
 keepsakes = Array[ExtResource("1_x")]([])
-deck = Array[ExtResource("1_x")]([ExtResource("5_x"), ExtResource("5_x"), ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("10_x")])
+deck = Array[ExtResource("1_x")]([ExtResource("c_adjust_the_odds"), ExtResource("c_adjust_the_odds"), ExtResource("c_policy"), ExtResource("c_policy"), ExtResource("c_double_or_nothing"), ExtResource("c_double_or_nothing"), ExtResource("c_futures_contract"), ExtResource("c_futures_contract"), ExtResource("c_margin_call"), ExtResource("c_margin_call"), ExtResource("c_write_off"), ExtResource("c_write_off"), ExtResource("c_call_the_coin"), ExtResource("c_call_the_coin"), ExtResource("c_claim_denied"), ExtResource("c_claim_denied"), ExtResource("c_collateral"), ExtResource("c_collateral"), ExtResource("c_payout"), ExtResource("c_payout")])
 move = ExtResource("90_move")

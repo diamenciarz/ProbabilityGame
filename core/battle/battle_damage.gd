@@ -225,6 +225,8 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		var gain: int = lost * target.hero.class_data.gauge.per_damage_taken + target.status_sum(&"gauge_per_hit_taken")
 		if gain > 0:
 			battle._gain_gauge(target, gain)
+	if lost > 0 and target.hero != null:
+		_pay_policies(target)
 	var bond: StatusInstance = battle._damage._bond_of(target)
 	if target.hp <= 0 and target.alive and not (target.hero != null and target.hero.downed):
 		battle._damage._on_zero_hp(target, credit)
@@ -545,7 +547,7 @@ func _gain_gauge(u: Unit, amount: int) -> void:
 		return
 	if h.held_by >= 0:
 		return
-	h.gauge = mini(h.gauge + amount, gd.max_value)
+	h.gauge = mini(h.gauge + amount, gauge_cap(u))
 	battle._emit(battle.T.GAUGE_CHANGED, u.id, -1, h.gauge, gd.id)
 	if h.gauge >= gd.max_value and gd.take_hold_intent != null:
 		h.held_by = 0
@@ -564,6 +566,40 @@ func _gain_gauge(u: Unit, amount: int) -> void:
 			if v != null:
 				battle._deal_damage(u, v, gd.at_max_adjacent_damage, u.id, false, gd.id, false)
 		battle._deal_damage(u, u, gd.at_max_self_damage, -1, false, gd.id, false)
+
+
+## Highest value `u`'s gauge may reach: its max, or lower under a status
+## with `gauge_cap` (Remember Her). Gain past the cap is lost.
+func gauge_cap(u: Unit) -> int:
+	var cap: int = u.hero.class_data.gauge.max_value
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.gauge_cap > 0:
+			cap = mini(cap, inst.data.gauge_cap)
+	return cap
+
+
+## True while a status stops `u`'s gauge from costing HP at the Bell.
+func drain_stopped(u: Unit) -> bool:
+	for inst: StatusInstance in u.statuses.values():
+		if inst.data.stops_gauge_drain:
+			return true
+	return false
+
+
+## Policy: once per Bell, an insured hero who loses HP gains a Force face and
+## the insurer gains Ward faces.
+func _pay_policies(target: Unit) -> void:
+	if target.hero.downed or target.hero.ghost:
+		return
+	for inst: StatusInstance in target.statuses.values():
+		if inst.data.insured_force_face <= 0 or inst.paid_bell == battle.bell_index:
+			continue
+		inst.paid_bell = battle.bell_index
+		battle._dice.add_force_faces(target, 1, inst.data.insured_force_face)
+		var insurer: Unit = battle.unit(inst.source_id)
+		if insurer != null and insurer.hero != null and insurer.alive and not insurer.hero.downed and not insurer.hero.ghost:
+			for k: int in inst.data.insurer_ward_faces:
+				battle._dice._add_face(insurer, Face.of(Face.WARD, 1))
 
 
 # --- The Bell ---------------------------------------------------------------

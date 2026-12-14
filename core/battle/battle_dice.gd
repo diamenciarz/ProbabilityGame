@@ -485,3 +485,37 @@ func _nearest_monster(u: Unit, reach: int, guarded: bool) -> Unit:
 			best = m
 			best_d = d
 	return best
+
+
+# --- Collateral (the Underwriter) --------------------------------------------
+
+## Holds up to `count` of `u`'s oldest Tray faces as Collateral: they leave
+## the Tray and stop draining until the next Bell. Returns how many were held.
+func hold_collateral(u: Unit, count: int) -> int:
+	if u.hero == null:
+		return 0
+	var held: int = 0
+	while held < count and not u.hero.tray.is_empty():
+		var f: Face = u.hero.tray.pop_front()
+		_note_face_left(u, f)
+		f.source_group = &""
+		u.hero.escrow.append(f)
+		held += 1
+		battle._emit(battle.T.FACE_SPENT, u.id, -1, f.uid, StringName(f.label()))
+	return held
+
+
+## At the Bell, every held face returns to its Tray with 1 more of its first
+## symbol and a full lifetime. A full Tray drops its oldest face as usual.
+func return_collateral() -> void:
+	for u: Unit in battle.heroes():
+		var h: HeroState = u.hero
+		if h.escrow.is_empty():
+			continue
+		var back: Array[Face] = h.escrow.duplicate()
+		h.escrow.clear()
+		if h.ghost:
+			continue
+		for f: Face in back:
+			_add_interest(f)
+			_add_face(u, f)

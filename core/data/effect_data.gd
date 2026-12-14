@@ -6,7 +6,7 @@ extends Resource
 enum Kind {
 	DAMAGE,            ## `amount` damage to each unit hit.
 	DAMAGE_FROM_GAUGE, ## Damage equal to the actor's gauge value.
-	HEAL,              ## Heal `amount`.
+	HEAL,              ## Heal `amount`, +`value` when the target has `status` (Payout).
 	WARD,              ## Gain `amount` Ward.
 	RIND,              ## Gain `amount` Rind (capped).
 	PUSH,              ## Push `amount` hexes away from the source.
@@ -38,6 +38,13 @@ enum Kind {
 	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
 	SWAP_WITH_PLAYER,  ## The caster and the target trade hexes (and so their places in telegraphs).
 	ADD_WARD_FACE,     ## Add `amount` Ward faces to the target hero's Tray.
+	# Underwriter, Half-Drowned and Notary kinds keep fixed values from 300, so
+	# kinds other decks append above cannot shift the numbers saved in .tres files.
+	COLLECT = 300,         ## The monster nearest the target, within `radius` of it, takes `amount` damage (+ Force sockets) and `element`.
+	ADD_FORCE_FACE = 301,  ## Add `amount` faces of `value` Force to the target hero's Tray.
+	COLLATERAL = 302,      ## Hold the target hero's oldest `amount` faces until the next Bell; they return 1 symbol bigger.
+	WARD_TO_COVERED = 303, ## Every hero the target's aimed intents cover gains `amount` Ward.
+	GAUGE_SPEND_HEAL = 304, ## The target loses up to `amount` gauge and heals `value` per point lost.
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -81,6 +88,10 @@ enum Kind {
 ## APPLY_STATUS and ADJACENT_MONSTERS_STATUS: 1 extra stack per this many
 ## points in the caster's gauge when the effect resolves. 0 adds nothing.
 @export var stacks_per_gauge: int = 0
+## DAMAGE: extra damage while one of the caster's class dice waits on a Blank (Write Off).
+@export var bonus_if_blank_waiting: int = 0
+## DAMAGE: extra damage on heads of a coin toss made as the card hits (Call the Coin).
+@export var heads_bonus: int = 0
 
 
 ## Stacks this effect gives when `caster` plays it: `amount` (at least 1)

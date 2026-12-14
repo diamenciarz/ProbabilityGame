@@ -121,6 +121,7 @@ func card_context(card: Object, move: Object) -> Dictionary:
 		"cooldown": float(prop(card, "cooldown_seconds", 0.0)),
 		"main_key": "",
 		"first_damage": 0,
+		"status_stacks": 0,
 		"move": move,
 	}
 	var target: String = enum_name(card, "Target", int(prop(card, "target", 0)))
@@ -136,6 +137,8 @@ func card_context(card: Object, move: Object) -> Dictionary:
 				ctx["main_key"] = "damage"
 			if int(ctx["first_damage"]) == 0:
 				ctx["first_damage"] = amount
+		elif k in ["APPLY_ELEMENT", "APPLY_STATUS"]:
+			ctx["status_stacks"] = int(ctx["status_stacks"]) + maxi(amount, 1)
 		elif k == "HEAL" and ctx["main_key"] == "":
 			ctx["main_key"] = "heal"
 		elif k == "WARD" and ctx["main_key"] == "":
@@ -235,6 +238,9 @@ func _symbol_spec(s: Object, symbol: String) -> Dictionary:
 		label += " %d+" % min_force
 	var sp: Dictionary = new_spec(symbol, label)
 	sp["open"] = bool(prop(s, "open", false))
+	# A charge socket (core rules 5.9): without it the Fuse gutters, so the
+	# face buys the card's whole hit.
+	sp["charge"] = bool(prop(s, "charge", false))
 	if symbol == "force":
 		sp["min_force"] = min_force
 	var pc: Dictionary = sp["per_count"]
@@ -362,6 +368,20 @@ func _effects_spec(s: Object) -> Dictionary:
 				key = "gauge"
 			"RIND":
 				key = "rind"
+			"COLLECT":
+				key = "damage"
+			"WARD_TO_COVERED":
+				key = "ward"
+			"ADD_FORCE_FACE":
+				key = "face_symbol"
+				amount = maxi(amount, 1) * maxi(int(prop(e, "value", 1)), 1)
+			"COLLATERAL", "FLIP_FACE", "SET_FACE", "GIFT_FACE":
+				# One symbol gained on a face. A card's options apply one at a
+				# time, so only the first option's effect is counted.
+				key = "face_symbol"
+				amount = maxi(amount, 1)
+				if int(prop(e, "option", -1)) > 0:
+					continue
 		if key == "" or amount == 0:
 			manual.append("effect %s" % (k if k != "" else "unknown"))
 			continue
@@ -397,6 +417,8 @@ func card_value(spec: Dictionary, count: int, ctx: Dictionary, r: Dictionary) ->
 	for key: String in pf:
 		var mult3: float = units if (key in PER_UNIT_KEYS and not key in self_keys) else 1.0
 		v += float(pf[key]) * count * _rate(r, key) * mult3
+	if bool(spec.get("charge", false)):
+		v += (float(ctx.get("first_damage", 0)) * _rate(r, "damage") + float(ctx.get("status_stacks", 0)) * _rate(r, "status")) * units
 	if symbol == "motion" and bool(spec.get("step", false)):
 		v += maxf(step_value(ctx.get("move", null), count, r), 0.0)
 	var fl: Dictionary = spec.get("flat", {})

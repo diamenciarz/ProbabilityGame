@@ -35,7 +35,8 @@ func test_every_class_matches_the_overview() -> void:
 		assert_eq(c.max_hp, int(row[1]), "%s HP" % row[0])
 		assert_eq(c.hand_size, int(row[2]), "%s hand" % row[0])
 		assert_eq(c.keepsakes.size(), int(row[3]), "%s keepsakes" % row[0])
-		assert_eq(c.deck.size(), rules.starting_deck, "%s starter deck" % row[0])
+		# A class with its full page in data holds two copies of each drawn card (core rules 16.3).
+		assert_between(c.deck.size(), rules.starting_deck, rules.deck_max, "%s starter deck" % row[0])
 		assert_not_null(c.class_dice, "%s dice" % row[0])
 		var errors: PackedStringArray = RunDeck.from_class(c, rules).validate()
 		assert_eq(errors.size(), 0, "%s deck: %s" % [row[0], ", ".join(errors)])

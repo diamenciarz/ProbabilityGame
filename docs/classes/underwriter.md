@@ -37,13 +37,13 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 | Adjust the Odds | Arts | 7 s | none | Ink | yes | Flips, Sets or Gifts a face, then collects from the nearest monster |
 | Policy | Rites | 14 s | none | none | yes | An insured ally gains a `force x2` face when hit |
 | Double or Nothing | Calls | 16 s | none | none | yes | A coin toss on a hero's whole Tray |
-| Futures Contract | Arts | 4 s | none | none | no | A bet that matures into a `force x2` face 5 s later |
-| Margin Call | Arts | 5.5 s | none | Ink | no | A delayed hit that grows with her bright faces |
-| Write Off | Arts | 3.5 s | none | Ink | no | A stamp that hits harder while her dice wait on a Blank |
-| Call the Coin | Arts | 4 s | none | Ink | no | Heads 3, tails 1 |
-| Claim Denied | Arts | 4.5 s | a monster intent on a hero | Ink | no | Turns an attack 120° off the hero it was aimed at |
-| Collateral | Calls | 9 s | a face in a Tray within 4 | none | no | Holds a face until the Bell and returns it bigger |
-| Payout | Arts | 5 s | none | none | no | Heals a friend, more if they hold her Policy |
+| Futures Contract | Arts | 4 s | none | none | yes | A bet that matures into a `force x2` face 5 s later |
+| Margin Call | Arts | 5.5 s | none | Ink | yes | A delayed hit that grows with her bright faces |
+| Write Off | Arts | 3.5 s | none | Ink | yes | A stamp that hits harder while her dice wait on a Blank |
+| Call the Coin | Arts | 4 s | none | Ink | yes | Heads 3, tails 1 |
+| Claim Denied | Arts | 4.5 s | a monster intent on a hero | Ink | yes | Turns an attack 120° off the hero it was aimed at |
+| Collateral | Calls | 9 s | a face in a Tray within 4 | none | yes | Holds a face until the Bell and returns it bigger |
+| Payout | Arts | 5 s | none | none | yes | Heals a friend, more if they hold her Policy |
 
 ### Adjust the Odds
 
@@ -57,7 +57,7 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 
 ### Policy
 
-- **Rites, 14 s, lasts 3 Bells.** Cost: none. Target: an ally within 4.
+- **Rites, 14 s, lasts 3 Bells.** Cost: none. Target: an ally within 4, or her.
 - Insure them. Once per Bell, when they take damage, they gain a `force x2` face and she gains a `ward x1` face.
 - [W]: they gain 3 Ward per Ward now.
 - [S]: lasts 1 more Bell per Spring.
@@ -74,7 +74,7 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 
 ### Futures Contract
 
-- **Arts, 4 s. Fuse 5, Clung to an ally within 4.**
+- **Arts, 4 s. Fuse 5, Clung to an ally within 4, or to her.**
 - A bet that matures on them. When it does, they gain a `force x2` face.
 - Open [S]: they gain a second one, and a monster within 4 of them takes 3 damage.
 - Friendly fire: none. If the ally is Downed first, the contract fizzles.
@@ -118,9 +118,8 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 
 ### Collateral
 
-- **Calls, 9 s.** Cost: a face in her Tray or an ally's within 4.
+- **Calls, 9 s.** Cost: a face in her Tray or an ally's within 4. The oldest face in that Tray is the one held.
 - Hold the face as collateral: it leaves the Tray and stops draining. At the next Bell it comes back to the same Tray with 1 more of its first symbol and a full 8 s. A Tray that overflows drops its oldest face as usual.
-- [S]: a second face too.
 - Friendly fire: none.
 - Bank a face before a roll that would push it out, and get it back bigger.
 - *Art and sound:* the face drops into a little iron strongbox that locks with a click, and pops out brighter at the Bell; a lock click, then a chime.
@@ -130,7 +129,6 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 - **Arts, 5 s.** Cost: none. Target: an ally or her, within 4.
 - Pay out: they heal 3, or 5 if her Policy is running on them.
 - [W]: they gain 3 Ward per Ward.
-- [S]: the slot locks 2 s less per Spring.
 - Friendly fire: none.
 - *Art and sound:* a small shower of brass coins over the hero, turning to a warm glow; a till drawer and coins pattering.
 
@@ -152,12 +150,10 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 | Call the Coin | [S] | heads from 50% to 75%: +0.5 damage expected, and a sure Blot | Wind: 1 s | passes: rated +0.5 |
 | Claim Denied | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Claim Denied | [W] | 3 Ward per Ward on every hero the intent covered | Cover: 2 Ward per Ward on her | passes |
-| Collateral | [S] | a second face held and returned one symbol bigger | Wind: 1 s | passes |
 | Payout | [W] | 3 Ward per Ward on any hero within 4 | Cover: 2 Ward per Ward on her | passes |
-| Payout | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
-Margin Call has no common socket: her bright faces count without being spent.
+Margin Call and Collateral have no common socket: her bright faces count without being spent, and Collateral holds a face rather than taking one.
 
 ## Deck numbers
 

@@ -22,6 +22,10 @@ func on_shown() -> void:
 	_fill()
 	if start_button != null:
 		start_button.text = _start_label()
+		# In a network game only the host starts the fight.
+		start_button.disabled = app.net_flow.follows_host()
+		if start_button.disabled:
+			start_button.tooltip_text = "The host starts the fight"
 	focus_first()
 
 

@@ -31,6 +31,9 @@ var chat: PackedStringArray = PackedStringArray()
 var chosen_class: ClassData
 ## True for Play > Standard fight: one fight, then back to the menu.
 var quick_fight: bool = false
+## Every fight this session opens is played by the batch bot through the
+## fight screen's input (the multiplayer end-to-end check sets it).
+var autoplay: bool = false
 ## Seed for the next fight (-1 = a new random seed each fight).
 var fight_seed: int = -1
 var run_deck: RunDeck

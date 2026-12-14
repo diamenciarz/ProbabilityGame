@@ -85,3 +85,19 @@ func test_bot_does_not_steam_dash_through_an_ally() -> void:
 	var dest: Vector2i = bot._move_dest(b, u, none, true)
 	var path2: Array = opt.paths.get(dest, [])
 	assert_false(path2.has(ally.hex), "the chosen dash does not pass the ally")
+
+
+func test_bot_keeps_clear_of_a_nearly_full_boiler() -> void:
+	var c: ClassData = load("res://data/classes/stoker.tres") as ClassData
+	var b: Battle = _battle([c, BF.hero_class([])])
+	var stoker: Unit = b.heroes()[0]
+	var ally: Unit = b.heroes()[1]
+	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
+	var none: Dictionary[Vector2i, int] = {}
+	var beside: Vector2i = stoker.hex + HexCoord.DIRECTIONS[0]
+	stoker.hero.gauge = c.gauge.max_value - BotPolicy.HOT_GAUGE_MARGIN - 1
+	assert_false(bot._with_hot_gauges(b, ally, none).has(beside), "a cool Boiler marks nothing")
+	stoker.hero.gauge = c.gauge.max_value - BotPolicy.HOT_GAUGE_MARGIN
+	assert_eq(bot._with_hot_gauges(b, ally, none).get(beside, 0), c.gauge.at_max_adjacent_damage, "allies read the hot Stoker's ring as danger")
+	assert_true(bot._with_hot_gauges(b, stoker, none).has(ally.hex + HexCoord.DIRECTIONS[0]), "the hot Stoker keeps out of the ally's ring")
+	assert_true(none.is_empty(), "the shared danger map is not changed")

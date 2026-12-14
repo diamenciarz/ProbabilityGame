@@ -178,7 +178,7 @@ Every monster intent, summon intent and boss attack must pass this list before i
 | 3 | 1.2 to 2.4 | Saved citizens step out of their doorways; the canal settles flat and the fog thins. Each hero plays their class's victory idle (Stoker leans on the shovel; Kitchen Witch tastes from the ladle). |
 | 4 | 2.4 to 4.0 | Stat chips fly in from each hero's HUD panel: time, Answers, Turnabouts, statuses layered, and one **best moment** ("Answered the Lamprey with 2 s to spare", "Turned the Lamprey into two Spawnlings"). Any player can press Continue from 1.2 s on; the host's Continue moves everyone on. |
 
-The best moment is chosen from the fight's events by a fixed priority: the longest chain (section 1.5), then the biggest Turnabout, then the most statuses on one monster, then the most HP saved by one Answer.
+The best moment is chosen from the fight's events by a fixed priority: the longest chain (section 1.5), then the biggest Turnabout, then the most statuses on one monster, then the most HP saved by one Answer. Each player's best moment is their own hero's: their chain of at least two pops; the monster intent whose hits on other monsters cost them the most HP ("Turned the Toll-Taker onto 2 monsters for 8 damage"); at least two different statuses held by one monster right after the player applied one ("Layered 3 statuses on the Lamprey"); or the answered telegraph with the most damage, with the time it still had to land ("Answered the Drowned Citizen with 2 s to spare"). A fight with none of these shows its length ("Held for 0:52"). The night summary lists one best moment per won fight and the citizens brought home over the Night (`FightMoments`, `core/campaign/fight_moments.gd`).
 
 ### 1.10 Sound layering and priority
 

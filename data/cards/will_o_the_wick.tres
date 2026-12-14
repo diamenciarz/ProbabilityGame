@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_e"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_c"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_e")
+kind = 0
+amount = 2
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1_e")
+kind = 7
+element = &"gaslight"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("2_s")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("2_s")
+kind = 1
+bonus_muzzle = 1
+grants_step = true
+
+[resource]
+script = ExtResource("3_c")
+id = &"will_o_the_wick"
+display_name = "Will-o'-the-Wick"
+description = "Projectile. One of your lamps within 6 spits an ember from the hex beside it along a line you choose (one hex every 2.5 s, range 6). It hits the first unit in its way for 2 damage; a monster hit is Exposed (Gaslight). It melts butter. [F]: +2 damage per Force. [M]: the ember starts 1 hex further per Motion, and a Step."
+group = 0
+cooldown_seconds = 4.5
+target = 3
+range_hexes = 0
+area = 0
+anchor_summon = &"lamp"
+anchor_range = 6
+projectile_range = 6
+heat = true
+effects = Array[ExtResource("1_e")]([SubResource("Resource_1"), SubResource("Resource_2")])
+sockets = Array[ExtResource("2_s")]([SubResource("Resource_3"), SubResource("Resource_4")])

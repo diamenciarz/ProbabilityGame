@@ -38,13 +38,13 @@ The Lamplighter walks Lockhaven's streets at dusk with a pole, a ladder and a ca
 | Light a Lamp (keepsake) | Calls | 5 s | an empty hex within 3 | Gaslight | yes | Plants a lamp |
 | Arc the Wick | Arts | 2 s | a lamp line | Gaslight | yes | Flame runs along a lamp line |
 | Pilot Flame | Rites | 8 s | none | Steam | yes | Lamps reach 2 hexes and add Pressure |
-| Long Wick | Arts | 5 s | a lamp within 6 | Steam | no | A slow wick that flares round one lamp |
-| Gas Main | Calls | 8 s | a lamp line between two lamps | Gaslight | no | Gas pools on a line and waits for a spark |
-| Will-o'-the-Wick | Arts | 4.5 s | a lamp within 6 | Gaslight | no | A lamp spits a slow ember down a lane |
-| Carry the Flame | Arts | 3.5 s | a lamp within 2 | Gaslight | no | Lifts a lamp and plants it somewhere new |
-| Mantle Glare | Arts | 4 s | a lamp within 6 | Gaslight | no | One lamp glares: damage and Exposed 2 round it |
-| Gas Curfew | Rites | 10 s | 2 lamps | Steam | no | Lamp lines burn monsters standing on them at each Bell |
-| Glass Chimney | Arts | 4.5 s | none | none | no | A glass chimney of Ward, thicker beside a lamp |
+| Long Wick | Arts | 5 s | a lamp within 6 | Steam | yes | A slow wick that flares round one lamp |
+| Gas Main | Calls | 8 s | a lamp line between two lamps | Gaslight | yes | Gas pools on a line and waits for a spark |
+| Will-o'-the-Wick | Arts | 4.5 s | a lamp within 6 | Gaslight | yes | A lamp spits a slow ember down a lane |
+| Carry the Flame | Arts | 3.5 s | a lamp within 2 | Gaslight | yes | Lifts a lamp and plants it somewhere new |
+| Mantle Glare | Arts | 4 s | a lamp within 6 | Gaslight | yes | One lamp glares: damage and Exposed 2 round it |
+| Gas Curfew | Rites | 10 s | 2 lamps | Steam | yes | Lamp lines burn monsters standing on them at each Bell |
+| Glass Chimney | Arts | 4.5 s | none | none | yes | A glass chimney of Ward, thicker beside a lamp |
 
 ### Light a Lamp (keepsake)
 
@@ -80,7 +80,7 @@ The Lamplighter walks Lockhaven's streets at dusk with a pole, a ladder and a ca
 
 - **Arts, 5 s. Fuse 3, Clung to one of her lamps within 6.** Area: every unit adjacent to that lamp when the Fuse ends.
 - **Steam.** Light a slow wick on the lamp. When the Fuse ends the lamp flares: 2 damage to every unit adjacent to it, allies included, and the butter on those hexes melts.
-- Open [F] 2+: monsters hit gain 2 Pressure.
+- Open [F] 2+: +1 damage per Force to every unit hit, and monsters hit gain 2 Pressure.
 - Friendly fire: hits allies beside the lamp, the Lamplighter included. If the lamp is destroyed first, the flare becomes Set on its hex.
 - Light it, then Wick Jump away from that lamp before it goes.
 - *Art and sound:* a glowing cord crawls up the lamp-post as the countdown drains; a crackle that speeds up, then a flat bang of gas.
@@ -108,7 +108,7 @@ The Lamplighter walks Lockhaven's streets at dusk with a pole, a ladder and a ca
 - **Arts, 3.5 s.** Cost: one of her lamps within 2.
 - **Gaslight.** Lift the lamp on her pole and plant it on an empty hex within 4 of her. It keeps its HP and Bells. As it lands it deals 1 damage to each adjacent monster, and each is Exposed.
 - [M]: +2 range per Motion, and a Step.
-- [W]: the lamp heals 3 HP per Ward (it can go over its starting HP, up to 8).
+- [W]: the lamp heals 4 HP per Ward (it can go over its starting HP, up to 8).
 - [S]: the slot locks 2 s less per Spring.
 - Friendly fire: none. The landing damage hits monsters only.
 - Moving a lamp redraws every line it was part of, so a line can be swung onto a monster that thought it was safe.
@@ -154,12 +154,12 @@ The Lamplighter walks Lockhaven's streets at dusk with a pole, a ladder and a ca
 | Arc the Wick | [F] | +2 damage per Force to each unit on the line | Charge: +1 per Force to each unit | passes |
 | Arc the Wick | [W] | allies on the line spared, and 3 Ward per Ward | Cover: 2 Ward per Ward | passes |
 | Pilot Flame | [S] | +1 Bell per Spring: another Pressure on every monster in reach | Wind: 1 s | passes |
-| Long Wick | open [F] 2+ | +2 Pressure on each monster hit (2 damage over 2 Bells each) | Charge: +2 or +3 on one card | passes at 2 monsters hit; at 1 it ties at `force x2`, so the checker rates it on 1.5 |
+| Long Wick | open [F] 2+ | +1 damage per Force to every unit hit, and +2 Pressure on each monster hit (2 damage over 2 Bells each) | Charge: +2 or +3 on one card | passes |
 | Gas Main | charge [F] | the 5-damage blast on every unit on the line | Charge: +1 per Force | passes |
 | Will-o'-the-Wick | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Will-o'-the-Wick | [M] | the ember starts 1 hex further per Motion, and a Step | Step | passes: Step plus a head start |
 | Carry the Flame | [M] | +2 range per Motion and a Step | Step | passes |
-| Carry the Flame | [W] | 3 lamp HP per Ward | Cover: 2 Ward per Ward | passes |
+| Carry the Flame | [W] | 4 lamp HP per Ward | Cover: 2 Ward per Ward | passes |
 | Carry the Flame | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Mantle Glare | [F] | +2 damage per Force to each monster hit | Charge: +1 per Force to each | passes |
 | Mantle Glare | [W] | 3 Ward per Ward on every ally within 2 of the lamp | Cover: 2 Ward per Ward on her | passes |

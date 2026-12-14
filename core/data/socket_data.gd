@@ -33,6 +33,8 @@ enum Kind { FORCE, MOTION, WARD, SPRING, ANY, RARE }
 ## With grants_step on a projectile card: the shot waits and launches from
 ## where the hero lands after that Step (or where they stand at the next Bell).
 @export var launch_after_step: bool = false
+## Projectile cards: the shot starts this many hexes further along its line per count (Will-o'-the-Wick's [M]).
+@export var bonus_muzzle: int = 0
 ## Bonuses below are per count of the symbol the socket reads (ANY and RARE: once).
 @export var bonus_push: int = 0
 @export var bonus_area: int = 0

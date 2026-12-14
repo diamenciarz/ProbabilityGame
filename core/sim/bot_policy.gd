@@ -917,7 +917,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 		return _shot_plan(b, u, card)
 	if card.target == CardData.Target.TRIANGLE:
 		return _triangle_plan(b, u, card)
-	if _rerolls_blanks(card) and not _blanks_waiting(u, card):
+	if b.blanks_to_reroll(u, card) == 0:
 		return []
 	match card.target:
 		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
@@ -1004,6 +1004,8 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 func _special(card: CardData) -> bool:
 	if _deck_f(card):
 		return true
+	if BotDeckPlans.handles(card):
+		return true
 	if not card.options.is_empty() and _face_options(card):
 		return true
 	if card.summon != null and card.summon.bell_status_monsters != &"":
@@ -1043,7 +1045,7 @@ func _party_in_telegraph(b: Battle, u: Unit) -> bool:
 ## True when another copy of this card's summon would be rejected for the cap.
 ## A rejected play still counts as the bot's action, so the hero never moves.
 func _summon_capped(b: Battle, u: Unit, card: CardData) -> bool:
-	if card.summon == null:
+	if card.summon == null or card.summon.cap_replaces_oldest:
 		return false
 	var alive: int = 0
 	for v: Unit in b.units:
@@ -1062,6 +1064,8 @@ func _own_summons(b: Battle, u: Unit, lamps: bool) -> Array[Unit]:
 
 
 func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	if BotDeckPlans.handles(card):
+		return BotDeckPlans.plan(self, b, u, card)
 	var t: int = b.tick
 	var foes: Array[Unit] = b.monsters()
 	if foes.is_empty():
@@ -1307,13 +1311,6 @@ func _triangle_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	return [maxi(card.base_damage(), 1) * 10 * best_n + 5, best_cmd, best_hits]
 
 
-func _rerolls_blanks(card: CardData) -> bool:
-	for e: EffectData in card.effects:
-		if e.kind == EffectData.Kind.REROLL_BLANKS:
-			return true
-	return false
-
-
 # --- Underwriter, Half-Drowned and Notary cards ------------------------------
 
 ## Cards from the Underwriter, Half-Drowned and Notary decks whose play needs
@@ -1497,14 +1494,6 @@ func _charge_plan(b: Battle, u: Unit, card: CardData, sk: SocketData) -> Array:
 	return [maxi(card.base_damage(), 1) * 10 * hits.size(), BattleCommand.play(b.tick, u.id, card.id, u.id), hits]
 
 
-## Riddle the Grate is only worth a slot when Blanks are waiting to reroll.
-func _blanks_waiting(u: Unit, card: CardData) -> bool:
-	for e: EffectData in card.effects:
-		if e.kind == EffectData.Kind.REROLL_BLANKS and u.hero.groups.has(e.group) and not u.hero.group(e.group).waiting.is_empty():
-			return true
-	return false
-
-
 func _turns_to_me(card: CardData) -> bool:
 	for e: EffectData in card.effects:
 		if e.kind == EffectData.Kind.TURN_INTENTS_TO_SOURCE:
@@ -1552,7 +1541,7 @@ func _neediest_hero(b: Battle, u: Unit, card: CardData) -> Unit:
 ## its own object (Boil-Over), a straight line (Coal Hook) or an intent it
 ## can turn (Shift Whistle).
 func _free_aim(card: CardData) -> bool:
-	return card.fuse_clung_summon == &"" and not card.straight_line and not _turns_to_me(card)
+	return card.fuse_clung_summon == &"" and not card.straight_line and not _turns_to_me(card) and not BotDeckPlans.handles(card)
 
 
 ## Options that pick what happens to faces (Adjust the Odds), aimed by

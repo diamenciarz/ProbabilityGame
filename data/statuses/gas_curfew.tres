@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/data/status_data.gd" id="1_x"]
+
+[resource]
+script = ExtResource("1_x")
+id = &"gas_curfew"
+display_name = "Gas Curfew"
+harmful = false
+line_summon = &"lamp"
+line_damage = 1
+line_status = &"pressure"
+line_stacks = 1
+line_power_status = &"exposed"

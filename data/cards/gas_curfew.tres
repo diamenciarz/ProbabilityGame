@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_e"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_c"]
+[ext_resource type="Resource" path="res://data/statuses/gas_curfew.tres" id="10_st"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2_s")
+kind = 0
+damage_per_force = 1
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("2_s")
+kind = 3
+spring_seconds = 0.0
+bonus_bells = 1
+
+[resource]
+script = ExtResource("3_c")
+id = &"gas_curfew"
+display_name = "Gas Curfew"
+description = "2 Bells. Cost: two of your lamps on the board. At each Bell, every monster standing on a lamp line between two of your lamps takes 1 damage and gains 1 Pressure (Steam). The lines are drawn where the lamps stand at each Bell. [F]: +1 damage per Force to each monster at each Bell, and each one hit is Exposed. [S]: +1 Bell per Spring."
+group = 1
+cooldown_seconds = 10.0
+target = 0
+range_hexes = 0
+area = 0
+anchor_summon = &"lamp"
+anchor_count = 2
+rite_status = ExtResource("10_st")
+duration_bells = 2
+sockets = Array[ExtResource("2_s")]([SubResource("Resource_1"), SubResource("Resource_2")])

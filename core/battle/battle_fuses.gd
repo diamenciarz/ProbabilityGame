@@ -240,6 +240,9 @@ func _capture(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[U
 			else:
 				f.anchor = CardData.FuseAnchor.SET
 				f.hexes = [u.hex]
+		CardData.Target.SUMMON_LINE:
+			f.anchor = CardData.FuseAnchor.SET
+			f.hexes = ctx.hexes.duplicate()
 		CardData.Target.EMPTY_HEX, CardData.Target.HEX:
 			var hx: Array[Vector2i] = []
 			hx.append(ctx.hex)
@@ -426,6 +429,9 @@ func _resolve_effects(f: Fuse) -> void:
 				battle._effects._apply_effect(e, u, u, f.ctx)
 		for e: EffectData in f.ctx.self_extra:
 			battle._effects._apply_effect(e, u, u, f.ctx)
+	CardAnchors.melt(battle, f.card, area_hexes(f))
+	if f.card.fall_back_at_fuse and u.on_board() and not f.cancel_rest:
+		battle._cards._fall_back(u, f.card, f.ctx)
 	f.effects_done = true
 	f.resolving = false
 	var done: BattleEvent = battle._emit(battle.T.FUSE_RESOLVED, u.id, -1, targets.size(), f.card.id)

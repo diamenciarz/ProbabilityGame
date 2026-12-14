@@ -103,12 +103,16 @@ func test_boil_over_open_ward_lulls_monsters_hit() -> void:
 	var cmd: BattleCommand = BattleCommand.play(0, u.id, &"boil_over", pot.id)
 	cmd.face_uids = PackedInt32Array([w.uid, -1])
 	BF.act(b, cmd)
+	var it: Intent = _lunge_intent_at(b, m, u)
+	it.due_bell += 5
+	var due: int = it.due_bell
 	_run_seconds(b, 3.1)
 	var lulled: bool = false
 	for e: BattleEvent in BF.events_of(b, BattleEvent.Type.STATUS_APPLIED):
 		if e.target == m.id and e.key == &"lulled":
 			lulled = true
 	assert_true(lulled, "a monster hit is Lulled")
+	assert_eq(it.due_bell, due + 2, "2 Bells later per Ward")
 	assert_eq(u.ward, 0, "the [W] gives no Ward of its own")
 
 

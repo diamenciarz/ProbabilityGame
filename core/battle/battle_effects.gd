@@ -312,8 +312,10 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 	var scard: StringName = battle._damage._resolve_card(sid, source, card)
 	if data.delays_intents_bells > 0:
 		for it: Intent in battle.live_intents_of(target):
-			if not it.lulled:
+			if not it.lulled or (it.lulled_tick == battle.tick and it.lulled_by == sid):
 				it.lulled = true
+				it.lulled_tick = battle.tick
+				it.lulled_by = sid
 				it.due_bell += data.delays_intents_bells
 				battle._emit(battle.T.TELEGRAPH_DELAYED, sid, target.id, it.uid, data.id)
 		battle._emit(battle.T.STATUS_APPLIED, sid, target.id, 1, data.id)

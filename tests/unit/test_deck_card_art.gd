@@ -59,10 +59,10 @@ func test_every_deck_card_has_art() -> void:
 			assert_eq(tex.get_size(), Vector2(512, 360), "%s art size" % card_id)
 
 
-func test_new_art_is_from_the_deck_generator() -> void:
-	var src: String = FileAccess.get_file_as_string("res://tools/art/gen_cards_decks.py")
+func test_new_art_is_from_the_deck_card_generator() -> void:
+	var src: String = FileAccess.get_file_as_string("res://tools/art/gen_cards_b.py")
 	for card_id: StringName in NEW_ART:
-		assert_true(src.contains('"%s": (art_%s,' % [card_id, card_id]), "gen_cards_decks.py paints %s" % card_id)
+		assert_true(src.contains('"%s": (art_%s,' % [card_id, card_id]), "gen_cards_classes.py paints %s" % card_id)
 
 
 func test_every_deck_card_has_a_play_effect_and_sound() -> void:

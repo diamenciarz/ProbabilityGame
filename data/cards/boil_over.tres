@@ -27,7 +27,8 @@ script = ExtResource("2_x")
 kind = 2
 open = true
 ward_per_ward = 0
-effects = Array[ExtResource("1_x")]([SubResource("Resource_s1x1")])
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_s1x1"), SubResource("Resource_s1x1")])
 
 [sub_resource type="Resource" id="Resource_s2"]
 script = ExtResource("2_x")
@@ -38,7 +39,7 @@ damage_per_force = 2
 script = ExtResource("3_x")
 id = &"boil_over"
 display_name = "Boil-Over"
-description = "Fuse 3, Clung to your cauldron within 4. When it ends, every unit adjacent to the cauldron takes 2 damage, allies included; then those hexes are buttered. Open [W]: monsters hit are Lulled (Milk). [F]: +2 damage per Force."
+description = "Fuse 3, Clung to your cauldron within 4. When it ends, every unit adjacent to the cauldron takes 2 damage, allies included; then those hexes are buttered. Open [W]: monsters hit are Lulled (Milk), 2 Bells per Ward. [F]: +2 damage per Force."
 group = 0
 cooldown_seconds = 5.0
 target = 1

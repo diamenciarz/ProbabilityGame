@@ -297,7 +297,9 @@ func _land(u: Unit, gid: StringName, faces: Array[Face]) -> void:
 ## The group's waiting Blanks have tumbled: each die rolls again. Blanks that
 ## land again wait for this reroll to be spent (Interest: a face that lands
 ## gains 1 of its first symbol).
-func _reroll_blanks(u: Unit, gid: StringName) -> void:
+## Rerolls every Blank waiting on `gid` now. `source_card` names the card that
+## forced it (Riddle the Grate), so the roll is credited to that card.
+func _reroll_blanks(u: Unit, gid: StringName, source_card: StringName = &"") -> void:
 	var g: GroupState = u.hero.group(gid)
 	g.reroll_tick = -1
 	var dice: Array[DiceData] = g.waiting.duplicate()
@@ -310,7 +312,7 @@ func _reroll_blanks(u: Unit, gid: StringName) -> void:
 		if not f.is_blank() and u.hero.class_data.blank_interest:
 			_add_interest(f)
 		rolled.append(f)
-	_emit_roll(u, gid, rolled)
+	_emit_roll(u, gid, rolled).source_card = source_card
 	_land(u, gid, rolled)
 	if g.pending_faces == 0:
 		_roll_spent(u, gid)
@@ -324,11 +326,11 @@ func _add_interest(f: Face) -> void:
 			return
 
 
-func _emit_roll(u: Unit, gid: StringName, rolled: Array[Face]) -> void:
+func _emit_roll(u: Unit, gid: StringName, rolled: Array[Face]) -> BattleEvent:
 	var labels: PackedStringArray = PackedStringArray()
 	for f: Face in rolled:
 		labels.append(f.label())
-	battle._emit(battle.T.DICE_ROLLED, u.id, -1, rolled.size(), gid, ",".join(labels))
+	return battle._emit(battle.T.DICE_ROLLED, u.id, -1, rolled.size(), gid, ",".join(labels))
 
 
 ## One die lands. Load rolls it twice and keeps the face with more symbols.

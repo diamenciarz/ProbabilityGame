@@ -46,6 +46,19 @@ extends Resource
 ## Self-sourced hits (the holder hitting themselves, Recoil, Backlash) are
 ## not reduced. Overheat is one of those hits.
 @export var reduction_skips_self: bool = false
+## The reduction works only while the holder stands in or beside a canal hex (Oilskins).
+@export var reduction_needs_canal: bool = false
+## At each Bell the holder ends in a canal hex, they gain this much Ward (Oilskins).
+@export var canal_bell_ward: int = 0
+## On the player (a Rite): at each Bell, every monster standing between two of
+## their `line_summon` objects (a lamp line) takes `line_damage` plus the Rite's
+## power and gains `line_stacks` of `line_status`; with power above 0 it also
+## gains `line_power_status` (Gas Curfew).
+@export var line_summon: StringName = &""
+@export var line_damage: int = 0
+@export var line_status: StringName = &""
+@export var line_stacks: int = 1
+@export var line_power_status: StringName = &""
 ## Other living heroes within this many hexes take `damage_taken_reduction`
 ## less from each hit that is not their own, and the holder takes that much
 ## instead. 0 does not guard. Ward on the holder can absorb the redirected hit.

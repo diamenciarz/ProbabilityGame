@@ -70,8 +70,6 @@ var _current_tick: int = -1
 var _loaded_by: Dictionary = {}
 ## Cards with a Hasten effect, by id.
 var _hastes: Dictionary = {}
-## The type of the event read before the current one (see _scan_events).
-var _last_type: BattleEvent.Type = BattleEvent.Type.BELL
 ## A class added to the starter list for one run (see run_night).
 var _forced: StringName = &""
 
@@ -330,8 +328,6 @@ func _scan_events(b: Battle) -> bool:
 		if e.tick != _current_tick:
 			_current_card = &""
 			_current_tick = e.tick
-		var after_cooldown: bool = _last_type == BattleEvent.Type.COOLDOWN_STARTED
-		_last_type = e.type
 		if e.type == BattleEvent.Type.CARD_PLAYED:
 			var row: Dictionary = _card(e.key)
 			row["played"] = int(row["played"]) + 1
@@ -351,14 +347,13 @@ func _scan_events(b: Battle) -> bool:
 			_card(_current_card)["effect"] = true
 			continue
 		if e.type == BattleEvent.Type.DICE_ROLLED:
-			# A roll a card set off (Riddle the Grate's reroll) has no cooldown
-			# start before it; a hero's own roll always does.
-			if _current_card != &"" and not after_cooldown:
-				_card(_current_card)["effect"] = true
 			var k: String = "%d:%s" % [e.actor, e.key]
 			if _loaded_by.has(k):
 				_card(_loaded_by[k])["effect"] = true
 				_loaded_by.erase(k)
+			# A roll a card forced (Riddle the Grate's REROLL_BLANKS) is its effect.
+			if e.source_card != &"" and (_report["cards"] as Dictionary).has(String(e.source_card)):
+				_card(e.source_card)["effect"] = true
 			_current_card = &""
 			continue
 		if e.type == BattleEvent.Type.CLASS_MOVE:

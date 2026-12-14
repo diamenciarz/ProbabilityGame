@@ -42,10 +42,17 @@ func refuse(u: Unit, ctx: Battle.PlayContext) -> String:
 			n += 1
 	if n >= battle.rules.hero_projectiles_max:
 		return "too many shots"
-	var muzzle: Vector2i = u.hex + HexCoord.DIRECTIONS[ctx.direction]
+	var muzzle: Vector2i = _origin(u, ctx) + HexCoord.DIRECTIONS[ctx.direction]
 	if battle.board.cell(muzzle) == Board.Cell.NONE or battle.board.is_solid(muzzle):
 		return "no room"
 	return ""
+
+
+## The hex the shot is fired from: the player's anchor object when the play
+## has one (Will-o'-the-Wick fires beside a lamp), else the player.
+func _origin(u: Unit, ctx: Battle.PlayContext) -> Vector2i:
+	var a: Unit = battle.unit(ctx.anchor_id) if ctx.anchor_id >= 0 else null
+	return a.hex if a != null and a.alive else u.hex
 
 
 ## The shot appears on the hex beside `u` along ctx.direction. A unit there is
@@ -59,8 +66,16 @@ func launch(u: Unit, card: CardData, slot: int, ctx: Battle.PlayContext) -> void
 	s.slot = slot
 	s.ctx = ctx
 	s.direction = ctx.direction
-	s.hex = u.hex + HexCoord.DIRECTIONS[ctx.direction]
+	s.hex = _origin(u, ctx) + HexCoord.DIRECTIONS[ctx.direction]
 	s.steps_left = maxi(card.projectile_range - 1, 0)
+	# A head start (SocketData.bonus_muzzle): it appears further along its line,
+	# never past a wall, and its range still ends where it would have.
+	for k: int in ctx.muzzle_bonus:
+		var nxt: Vector2i = s.hex + HexCoord.DIRECTIONS[ctx.direction]
+		if s.steps_left <= 0 or battle.board.cell(nxt) == Board.Cell.NONE or battle.board.is_solid(nxt):
+			break
+		s.hex = nxt
+		s.steps_left -= 1
 	live.append(s)
 	var e: BattleEvent = battle._emit(battle.T.PROJECTILE_LAUNCHED, u.id, -1, s.id, card.id)
 	e.hex = s.hex
@@ -240,6 +255,9 @@ func _gone(s: Shot, why: String) -> void:
 
 ## Heat shots (a card with Steam) melt the butter they cross.
 func _heat(s: Shot, h: Vector2i) -> void:
+	if s.card.heat:
+		battle._movement._melt_butter([h])
+		return
 	for e: EffectData in s.card.effects:
 		if e.kind == EffectData.Kind.APPLY_ELEMENT:
 			var el: ElementData = battle.rules.element(e.element)

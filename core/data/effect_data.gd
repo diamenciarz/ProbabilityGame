@@ -42,6 +42,8 @@ enum Kind {
 	TURN_INTENTS_TO_SOURCE, ## Each live aimed intent of the target that does not cover the caster turns the fewest 60° steps that make it cover them (Shift Whistle).
 	BLEED_GAUGE,       ## The caster loses up to `amount` gauge; the target gains `value` Ward per point lost (Bleed the Line).
 	REROLL_BLANKS,     ## The target's Blanks waiting on `group` reroll now (Riddle the Grate).
+	CARRY_SUMMON,      ## The play's anchor object moves to the target hex; `amount` damage and `element` to each adjacent monster; it heals the play's summon HP bonus, up to `value` HP (Carry the Flame).
+	TOW,               ## Pull the target up to `amount` hexes towards the actor; a monster takes `per_hex_damage` per hex moved; an ally stops short of a canal hex (Tow Rope).
 }
 
 @export var kind: Kind = Kind.DAMAGE
@@ -60,6 +62,11 @@ enum Kind {
 @export var on_self: bool = false
 ## WARD: instead of the target, every hero the target's live intents cover gains it (Bedtime Milk's [W]).
 @export var to_covered_heroes: bool = false
+## WARD: an enemy target gives the Ward to the actor instead (Tow Rope's [W]).
+@export var to_source_if_foe: bool = false
+## WARD: `near_bonus` more when the target stands beside one of the actor's `near_summon` objects (Glass Chimney).
+@export var near_summon: StringName = &""
+@export var near_bonus: int = 0
 ## Only when the player chose this option of the card (-1 = always).
 @export var option: int = -1
 ## Skip this effect on units of the actor's own team.

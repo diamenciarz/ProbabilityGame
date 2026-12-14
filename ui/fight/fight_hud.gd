@@ -415,6 +415,7 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		# Answer glow: ready cards that would hit, move or shield a telegraphed hex.
 		slots[i].set_glow_pulse(glow_pulse)
 		slots[i].set_answer_glow(playable and b.answer_eligible(u, card))
+		slots[i].set_blanks_waiting(b.blanks_to_reroll(u, card) if card != null else -1)
 		slots[i].tooltip_text = card_tooltip(card if card != null else h.hand.keepsake_of[i])
 	deck_label.text = "Deck %d   Discard %d" % [h.hand.pile.size(), h.hand.discard.size()]
 	# Resume countdown (the core holds the clock until it runs out).

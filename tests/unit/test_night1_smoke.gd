@@ -3,6 +3,8 @@ extends GutTest
 ## plays a solo Night 1 through the real menus with the batch bot. The full
 ## class and seed matrix is tools/night1_smoke.gd.
 
+const BF := preload("res://tests/helpers/battle_fixture.gd")
+
 var harness: Night1SmokeHarness
 
 
@@ -68,3 +70,22 @@ func test_the_smoke_report_flags_dead_cards_and_stalls() -> void:
 	assert_string_contains(problems, "exactly the 6 starter classes open on a fresh save fails")
 	assert_string_contains(problems, "no Easing reached a fight after the retry")
 	assert_string_contains(Night1SmokeReport.markdown(report), "| stoker |")
+
+
+func test_the_harness_credits_riddle_the_grate_rerolls() -> void:
+	# The smoke flagged Riddle as dead: its reroll is a DICE_ROLLED event, which
+	# the harness only credited to LOAD_DIE cards. A forced roll carries its card.
+	var dice: DiceGroupData = BF.dice_group([BF.die(["blank"])], 3.5)
+	var c: ClassData = BF.hero_class([load("res://data/cards/riddle_the_grate.tres") as CardData], [], 0, dice, 30)
+	var b: Battle = BF.make([c], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 6))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	b._dice.roll_group(u, &"class_dice")
+	harness._report = {"cards": {}}
+	harness._scan_events(b)
+	BF.act(b, BattleCommand.play(0, u.id, &"riddle_the_grate", u.id))
+	harness._scan_events(b)
+	var row: Dictionary = harness._report["cards"]["riddle_the_grate"]
+	assert_eq(row["played"], 1)
+	assert_true(bool(row["effect"]), "the reroll counts as Riddle's effect")

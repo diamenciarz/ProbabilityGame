@@ -6,7 +6,7 @@ extends Resource
 ## Nothing here touches the simulation: feel is drawn on each screen only.
 
 @export_group("Hit-stop (1.2)")
-## Freeze length per event kind: hit_light, hit_medium, hit_heavy, combo,
+## Freeze length per event kind: hit_light, hit_medium, hit_heavy, layered,
 ## kill_standard, kill_elite, jackpot, boss_phase.
 @export var hitstop_ms: Dictionary[StringName, int] = {}
 ## What freezes per event kind: 0 nothing, 1 the target, 2 target and hitter, 3 the Tray.
@@ -43,7 +43,7 @@ extends Resource
 @export var heal_rise_factor: float = 1.0
 
 @export_group("Pops (1.5)")
-## Pops: answer, combo, turnabout, doubles, jackpot, overheat, tide_turned.
+## Pops: answer, layered, turnabout, doubles, jackpot, overheat, tide_turned.
 @export var pop_sizes: Dictionary[StringName, int] = {}
 ## 0 = lasts while its window lasts.
 @export var pop_life_ms: Dictionary[StringName, int] = {}

@@ -5,7 +5,7 @@ extends Resource
 
 @export var id: StringName = &""
 @export var display_name: String = ""
-## Element whose combos this status takes part in ("" = none).
+## Element that applies this status ("" = none).
 @export var element: StringName = &""
 ## Harmful statuses are not applied to allies under the Gentle Fire easing.
 @export var harmful: bool = true

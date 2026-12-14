@@ -44,7 +44,7 @@ const SFX: Array[String] = [
 	"bosses/old_gloam_undertoll", "bosses/old_gloam_phase2", "bosses/old_gloam_phase3", "bosses/old_gloam_death",
 	"enemies/brinebloat_spit", "enemies/brinebloat_swell", "enemies/brinebloat_burst",
 	"enemies/toll_taker_strike", "enemies/toll_taker_coins",
-	"feel/answer_stamp", "feel/combo_sting", "feel/turnabout", "feel/doubles", "feel/jackpot",
+	"feel/answer_stamp", "feel/turnabout", "feel/doubles", "feel/jackpot",
 	"feel/overheat", "feel/tide_turned", "feel/drawback_paid", "feel/drawback_free", "feel/card_reject",
 	"feel/kill_fodder", "feel/kill_elite", "feel/citizen_saved", "feel/room_clear_chord", "feel/heartbeat",
 ]

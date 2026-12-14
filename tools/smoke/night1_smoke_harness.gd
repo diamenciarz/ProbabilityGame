@@ -334,6 +334,9 @@ func _scan_events(b: Battle) -> bool:
 			if _loaded_by.has(k):
 				_card(_loaded_by[k])["effect"] = true
 				_loaded_by.erase(k)
+			# A roll a card forced (Riddle the Grate's REROLL_BLANKS) is its effect.
+			if e.source_card != &"" and (_report["cards"] as Dictionary).has(String(e.source_card)):
+				_card(e.source_card)["effect"] = true
 			_current_card = &""
 			continue
 		if e.type == BattleEvent.Type.CLASS_MOVE:

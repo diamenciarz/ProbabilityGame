@@ -17,4 +17,16 @@ func apply(battle: Battle, e: EffectData, _source: Unit, target: Unit, ctx: Batt
 					seen[v.id] = true
 					battle._damage._gain_ward(v, n)
 		return
+	if e.near_summon != &"" and _source != null and _beside_own(battle, _source, target, e.near_summon):
+		n += e.near_bonus
+	if e.to_source_if_foe and _source != null and target.team != _source.team:
+		target = _source
 	battle._damage._gain_ward(target, n)
+
+
+## True when `target` stands beside one of `owner`'s `summon_id` objects.
+static func _beside_own(battle: Battle, owner: Unit, target: Unit, summon_id: StringName) -> bool:
+	for v: Unit in CardAnchors.own(battle, owner, summon_id):
+		if HexCoord.distance_v(v.hex, target.hex) == 1:
+			return true
+	return false

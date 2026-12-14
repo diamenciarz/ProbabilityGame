@@ -457,6 +457,68 @@ func test_riddle_the_grate_rerolls_waiting_blanks_and_hastens_the_firebox() -> v
 	assert_lt(g.remaining, left - b.rules.seconds_to_ticks(0.9) * GroupState.SCALE, "Hasten: 1 s off the Firebox")
 
 
+## The bug the Night 1 smoke flagged: the reroll happened but nothing named
+## Riddle as its cause. Now the waiting Blank leaves the queue, the forced roll
+## carries the card as its source, and the hand query reads the queue.
+func _riddle_with_waiting_blank() -> Battle:
+	var dice: DiceGroupData = BF.dice_group([BF.die(["blank", "force_2"]), BF.die(["force_2"])], 3.5)
+	var c: ClassData = BF.hero_class([_card("riddle_the_grate")], [], 0, dice, 30)
+	var b: Battle = BF.make([c], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 6))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	var g: GroupState = u.hero.group(&"class_dice")
+	# Roll until the two-faced die shows its Blank and waits.
+	var guard: int = 0
+	while g.waiting.is_empty() and guard < 50:
+		g.reroll_tick = -1
+		b._dice.roll_group(u, &"class_dice")
+		guard += 1
+	return b
+
+
+func test_riddle_the_grate_credits_its_reroll_and_empties_the_queue() -> void:
+	var b: Battle = _riddle_with_waiting_blank()
+	var u: Unit = b.heroes()[0]
+	var g: GroupState = u.hero.group(&"class_dice")
+	var card: CardData = _card("riddle_the_grate")
+	assert_eq(g.waiting.size(), 1, "a Blank waits to reroll")
+	assert_eq(b.blanks_to_reroll(u, card), 1, "the hand shows 1 Blank to reroll")
+	assert_eq(b.blanks_to_reroll(u, _card("coal_hook")), -1, "a card that rerolls nothing shows no cue")
+	var before: int = b.events.size()
+	BF.act(b, BattleCommand.play(0, u.id, &"riddle_the_grate", u.id))
+	var forced: Array[BattleEvent] = []
+	for i: int in range(before, b.events.size()):
+		var e: BattleEvent = b.events[i]
+		if e.type == BattleEvent.Type.DICE_ROLLED and e.source_card == &"riddle_the_grate":
+			forced.append(e)
+	assert_eq(forced.size(), 1, "one roll credited to Riddle")
+	assert_eq(forced[0].actor, u.id)
+	assert_eq(forced[0].key, &"class_dice")
+	assert_eq(forced[0].amount, 1, "only the waiting Blank rerolls")
+	assert_true(g.waiting.is_empty() or g.reroll_tick >= 0, "the old Blank left the queue (a new Blank waits its own reroll time)")
+
+
+func test_riddle_the_grate_with_no_blanks_waiting_shows_no_blanks_and_the_bot_holds_it() -> void:
+	var c: ClassData = BF.hero_class([_card("riddle_the_grate")], [], 0, BF.dice_group([BF.die(["force_2"])], 3.5), 30)
+	var b: Battle = BF.make([c], 1, BF.arena(6))
+	b.spawn_monster(BF.enemy(99), Vector2i(-1, 2))
+	BF.advance_to(b, 1)
+	var u: Unit = b.heroes()[0]
+	var card: CardData = _card("riddle_the_grate")
+	assert_eq(b.blanks_to_reroll(u, card), 0)
+	var slot: SlotView = SlotView.new()
+	slot.card = card
+	slot.set_blanks_waiting(0)
+	assert_eq(slot.blanks_cue(), "No Blanks", "the slot shows the card has nothing to reroll")
+	slot.set_blanks_waiting(2)
+	assert_eq(slot.blanks_cue(), "Reroll 2 Blanks")
+	slot.free()
+	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
+	for cmd: BattleCommand in bot.decide(b):
+		assert_ne(cmd.card_id, &"riddle_the_grate", "the bot holds Riddle with no Blanks waiting")
+
+
 func test_new_cards_are_in_the_class_decks_as_the_pages_say() -> void:
 	var kw: ClassData = load("res://data/classes/kitchen_witch.tres") as ClassData
 	var st: ClassData = load("res://data/classes/stoker.tres") as ClassData

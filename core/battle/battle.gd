@@ -221,6 +221,10 @@ class PlayContext:
 	var sink_pay: int = -1
 	var extra: Array[EffectData] = []
 	var self_extra: Array[EffectData] = []
+	## The player's object the play works through (CardData.anchor_summon), or -1.
+	var anchor_id: int = -1
+	## Hexes a projectile starts further along its line (SocketData.bonus_muzzle).
+	var muzzle_bonus: int = 0
 	## Faces in the card's sockets, by socket (null = empty), then the rare slot.
 	var fills: Array[Face] = []
 	var rite_status: StatusData
@@ -443,6 +447,21 @@ func check_command(cmd: BattleCommand) -> String:
 ## telegraph, so the hand can glow it. Reads state only.
 func answer_eligible(u: Unit, card: CardData) -> bool:
 	return _cards.answer_eligible(u, card)
+
+## Blanks waiting on the groups that `card` rerolls (EffectData.Kind.REROLL_BLANKS),
+## or -1 when the card rerolls nothing. Reads state only: the hand shows it and
+## the bot plays Riddle the Grate only when it is above 0.
+func blanks_to_reroll(u: Unit, card: CardData) -> int:
+	if u.hero == null or card == null:
+		return -1
+	var n: int = -1
+	for e: EffectData in card.effects:
+		if e.kind != EffectData.Kind.REROLL_BLANKS:
+			continue
+		n = maxi(n, 0)
+		if u.hero.groups.has(e.group):
+			n += u.hero.group(e.group).waiting.size()
+	return n
 
 ## The hero's Move as it stands now: the class Move from its MoveData, or the
 ## rules' Step for a class without one. With `face_uid`, the Move paid by
@@ -888,8 +907,10 @@ func _ring_bell(t: int) -> void:
 	_projectiles.release_all()
 	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
 	_effects._summons_tend()
+	var bell_rites: Array[Array] = CardAnchors.bell_rites(self)
 	_effects._tick_statuses()
 	_effects._lamps_tend()
+	CardAnchors.bell(self, bell_rites)
 	_spawning._tick_summons()
 	_effects._tick_rites()
 	_tick_downed()

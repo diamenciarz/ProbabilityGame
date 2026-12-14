@@ -1,7 +1,7 @@
 extends RefCounted
 
 static func register_effects() -> void:
-	pass
+	EffectRegistry.register(CarrySummonEffect.new())
 
 static func register_moves() -> void:
 	MoveRegistry.register(JumpMove.new())

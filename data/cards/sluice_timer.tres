@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_e"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_c"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_e")
+kind = 5
+amount = 2
+per_hex_damage = 1
+knockdown_min_hexes = 2
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1_e")
+kind = 7
+element = &"brine"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("2_s")
+kind = 0
+min_force = 2
+open = true
+effects = Array[ExtResource("1_e")]([SubResource("Resource_2")])
+
+[resource]
+script = ExtResource("3_c")
+id = &"sluice_timer"
+display_name = "Sluice Timer"
+description = "Fuse 4, Set on a line of 4 from you. When it ends, every unit on the line is pushed 2 along it, taking 1 damage per hex moved; a unit that is not Canal-born moved 2 or more is knocked down. Then you Fall Back 1 from where you stand. Open [F] 2+: every monster pushed is Salted (Brine)."
+group = 0
+cooldown_seconds = 5.5
+target = 3
+range_hexes = 0
+area = 4
+fuse_seconds = 4.0
+fuse_anchor = 0
+fall_back = 1
+fall_back_at_fuse = true
+effects = Array[ExtResource("1_e")]([SubResource("Resource_1")])
+sockets = Array[ExtResource("2_s")]([SubResource("Resource_3")])

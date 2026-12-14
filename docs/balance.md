@@ -155,7 +155,7 @@ Plays per second per hero is `cards_per_second_per_hero` in the `FightRunner.run
 | Notary of the Deep | 0.44 / 0.24 | 100% / 95% | 8.3 / 13.9 |
 | Scrap Shepherd | 0.50 / 0.50 | 100% / 98% | 7.1 / 11.1 |
 | Stoker | 0.51 / 0.46 | 100% / 100% | 4.6 / 6.3 |
-| The Half-Drowned | 0.51 / 0.48 | 100% / 100% | 3.9 / 8.9 |
+| The Half-Drowned | 0.51 / 0.49 | 100% / 100% | 5.5 / 11.4 |
 | Underwriter | 0.51 / 0.51 | 100% / 100% | 6.0 / 7.6 |
 
 Cooldowns set the rate for most classes. The Stoker and the Half-Drowned are set by their cards, hand and Move instead (below). Jab, Lunge, Brace, Construct and Heavy Swing sit in several decks, so each class is tuned through its own cards and its class dice group. A Rite's cooldown is never shorter than its duration: replaying a running Rite refreshes it, so a shorter cooldown would let a player keep it up all fight.
@@ -168,7 +168,7 @@ Why the classes outside the band stay there:
 How the Stoker and the Half-Drowned sit in the band, with their losses coming from monsters:
 
 - **Stoker.** His keepsakes carry no drawback, so the `batch` bot never holds them, and his hand has 5 slots. Overheat damage never fills a Boiler, so in an all-Stoker party one Overheat cannot set off the next: Overheat costs allies 0.0 HP per hero per fight at 4 players. The bot never Steam Dashes through an ally and fires Blow the Valve beside an ally only with a Ward face in its [W] socket, which spares them. Blow the Valve still needs Boiler 4+, so it is played about once a fight at 4 players and almost never solo.
-- **The Half-Drowned.** Only Let It In feeds Corruption among her cards, with Drag Under; Spore Bloom spends it all, so drain costs 1.6 HP a fight solo and 3.8 at 4 players. Spore Bloom is a marked patch (Fuse 3, Set): the bot aims it where no hero stands and steps out before it bursts, so it costs her and her allies under 0.5 HP a fight. The rest is monster hits (1.3 HP solo, 3.0 at 4 players) and Ferment's death burst when a Proving monster dies beside a hero (about 1 HP solo, 2 at 4 players). Her total loss is low, 3.9 HP solo and 8.9 at 4 players, so drain and bursts are a large share of a small number. Drag Under can surface beside any monster, so at 4 players she reaches the fight instead of waiting by the canal.
+- **The Half-Drowned.** Only Let It In feeds Corruption among her cards, with Drag Under; Spore Bloom spends it all, so drain costs 1.7 HP a fight solo and 3.6 at 4 players. Spore Bloom is a marked patch (Fuse 3, Set): the bot aims it where no hero stands and steps out before it bursts, so it costs her and her allies under 0.5 HP a fight. The rest is monster hits (1.6 HP solo, 4.8 at 4 players) and Ferment's death burst when a Proving monster dies beside a hero (2.1 HP solo, 2.7 at 4 players). Her total loss is low, 5.5 HP solo and 11.4 at 4 players, so drain and bursts are a large share of a small number. Drag Under can surface beside any monster, so at 4 players she reaches the fight instead of waiting by the canal.
 ## Open issues
 
 1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.

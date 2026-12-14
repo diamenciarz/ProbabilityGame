@@ -505,7 +505,7 @@ A lit Fuse ([core rules section 5.9](rules/core-rules.md#59-fuse-delayed-effects
 
 ## 23. Card frames and card art
 
-Every class has its own card frame, and every card in `data/cards/` has painted art: the Night 1 cards (the starters, Stoker and Kitchen Witch) and the cards of the other eight classes, plus Flash Powder and Second Wind. The [asset manifest](art/asset-manifest.md#card-frames-and-card-art) lists the files. Previews: `docs/art/mockups/card_frames.png` (frames and the Night 1 cards) and `docs/art/mockups/card_art_classes.png` (the other classes' cards in their frames).
+Every class has its own card frame, and every card in `data/cards/` has painted art: the Night 1 cards (the starters, Stoker and Kitchen Witch) and the cards of the other eight classes, plus Flash Powder and Second Wind. The [asset manifest](art/asset-manifest.md#card-frames-and-card-art) lists the files. Previews: `docs/art/mockups/card_frames.png` (frames and the Night 1 cards) and `docs/art/mockups/card_art_classes.png` (the other classes' cards in their frames) and `docs/art/mockups/card_art_b.png` (the 14 newer Stoker and Kitchen Witch cards).
 
 | Need | Files | Rules |
 |---|---|---|
@@ -528,7 +528,7 @@ Slots, in frame pixels (`AssetLookup.CARD_SLOTS`, scaled with the frame); the HU
 - **Night 1 cards:** each class's own deck (core rules 16.3). Stoker: the ten cards on [his page](classes/stoker.md). Kitchen Witch: the ten cards on [her page](classes/kitchen-witch.md). No card is shared between classes, so every card is painted in its class's palette.
 - **Other classes' cards:** every keepsake and deck card of the Lamplighter, Affineur, Lockkeeper and Bellringer (open from the start in the [campaign roster](classes/overview.md#campaign-roster)), the Scrap Shepherd (unlocked by winning Night 1), the Underwriter, the Notary of the Deep and the Half-Drowned, and the two cards in no deck (Flash Powder, Second Wind).
 - **Fallbacks:** `AssetLookup.card_frame(class_id)` and `card_art(card_id)` return null for a missing file; the HUD then uses `card_category_frame(group)` (the placeholder Arts, Rites or Calls frame, 150 × 210 with its own layout) and leaves the art window dark. A new card added to `data/cards/` without a painting keeps the dark window until its art is made. Subpoena and Witness (Notary of the Deep) are not in `data/cards/` yet and have no art; they get painted art once their data lands.
-- **Sources:** `tools/art/gen_cards.py` (frames and art), `gen_cards_decks.py` (the rest of the Stoker and Kitchen Witch decks, section 30), `gen_cards_classes.py` (the other classes' cards and the `card_art_classes.png` sheet, `--only a,b` redoes single cards, `--sheet` the sheet), `gen_cards_preview.py` (the preview). `tests/unit/test_card_art.gd` checks that every class has a frame with an open art window, every Night 1 card has art, the slots match the generator, and missing files fall back; `tests/unit/test_card_art_classes.gd` checks that every card `gen_cards_classes.py` paints has its file, every card in `data/cards/` has art, and `card_art` returns null for a missing file.
+- **Sources:** `tools/art/gen_cards.py` (frames and art), `gen_cards_b.py` (the 14 Stoker and Kitchen Witch deck cards `gen_cards.py` does not paint, section 30, and the `card_art_b.png` sheet), `gen_cards_classes.py` (the other classes' cards and the `card_art_classes.png` sheet, `--only a,b` redoes single cards, `--sheet` the sheet), `gen_cards_preview.py` (the preview). `tests/unit/test_card_art.gd` checks that every class has a frame with an open art window, every Night 1 card has art, the slots match the generator, and missing files fall back; `tests/unit/test_card_art_classes.gd` checks that every card `gen_cards_classes.py` paints has its file, every card in `data/cards/` has art, and `card_art` returns null for a missing file.
 
 ## 24. Dice bags
 
@@ -763,7 +763,7 @@ Art and sound for Fall Back ([core rules 5.8](rules/core-rules.md#58-drawbacks))
 
 ## 30. Deck card art, play effects and key caps
 
-Every card on the [Kitchen Witch](classes/kitchen-witch.md) and [Stoker](classes/stoker.md) pages has painted art, a play effect and a play sound, and every key the [UI pages](ui/menus.md) name has a key cap icon. `tools/art/gen_cards_decks.py` makes them (needs numpy and fonttools; render the art with `node tools/art/render_batch.js /tmp/bb_cards_decks/jobs.json`). The six cards painted by `gen_cards.py` keep their art there. The [asset manifest](art/asset-manifest.md#deck-play-effects-and-key-caps) lists every file, and `tests/unit/test_deck_card_art.gd` checks that each one exists and loads.
+Every card on the [Kitchen Witch](classes/kitchen-witch.md) and [Stoker](classes/stoker.md) pages has painted art, a play effect and a play sound, and every key the [UI pages](ui/menus.md) name has a key cap icon. The art comes from `gen_cards.py` (the six cards it already painted) and `gen_cards_b.py` (the other 14, using the draw helpers of `gen_cards_classes.py`); `tools/art/gen_cards_decks.py` makes the play effects, play sounds and key caps (needs numpy and fonttools). The [asset manifest](art/asset-manifest.md#deck-play-effects-and-key-caps) lists every file, and `tests/unit/test_deck_card_art.gd` checks that each one exists and loads.
 
 | Need | Files | Rules |
 |---|---|---|

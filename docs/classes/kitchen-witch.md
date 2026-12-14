@@ -59,9 +59,9 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 
 ### Three-Course Supper
 
-- **Calls, 14 s.** Cost: needs [F], [M] and [W], the three ingredients. Radius 2 around you.
+- **Calls, 10 s.** Cost: needs [F], [M] and [W], the three ingredients. Radius 2 around you.
 - **Milk and Cheese.** Every ally within 2 heals 4. Every monster within 2 takes 4 damage, is Curdled and is Lulled.
-- [S]: the slot locks 2 s less per Spring (never below 7 s).
+- [S]: the slot locks 2 s less per Spring (never below 5 s).
 - All three ingredients land on 22% of single Pantry rolls and 49% with a bag's roll beside it; the Larder holds faces across two rolls, so a patient Witch cooks it far more often.
 - *"Starter, main, pudding. Then back to the barricade."*
 
@@ -91,7 +91,7 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 
 ### Rennet
 
-- **Arts, 5 s.** Cost: none. Three touching hexes, one of them within 3.
+- **Arts, 5 s.** Cost: none. Three touching hexes: one within 3 that you pick, and the two touching it on the far side from you.
 - **Cheese.** Every unit on them takes 1 damage, allies included; monsters are Curdled 2.
 - [F]: +2 damage per Force to each unit hit.
 - [S]: +1 Curdled per Spring on each monster hit (Curdled stacks to 3).

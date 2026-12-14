@@ -231,7 +231,7 @@ Cards list sockets. A socket marked **needs** must be filled or the card cannot 
 | [M] | a face with Motion | +1 range, +1 push or +1 hex moved per Motion. |
 | [W] | a face with Ward | You gain 2 Ward per Ward, or a protective rider. |
 | [S] | a face with Spring | The card's slot locks 2 s less per Spring (never below half its cooldown), or a Rite lasts 1 more Bell. |
-| [Any] | any face | The card lists what each symbol gives, so one socket accepts every face. No shipped card uses it. |
+| [Any] | any face | The card lists what each symbol gives, so one socket accepts every face. Only Second Helping has one: it hands the face on. |
 | rare slot | a face with a rare symbol | Every card has one. Hook, Fork, Poppet or Skeleton Key adds its effect ([dice section 1.1](dice.md#11-symbols)). |
 
 A face fills one socket, and the socket reads only its own symbol; counts add (a `force x3` face is 3 Force). A rare face in a socket that reads its common symbol counts both; in the rare slot only its rare symbol counts.

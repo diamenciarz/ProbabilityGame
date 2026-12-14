@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_x")
+kind = 24
+group = &"class_dice"
+
+[resource]
+script = ExtResource("3_x")
+id = &"witness"
+display_name = "Witness"
+description = "An ally within 4 (you, when alone): their class dice roll the first die twice and keep the better face, on their next roll only."
+group = 2
+cooldown_seconds = 5.0
+target = 2
+range_hexes = 4
+effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])

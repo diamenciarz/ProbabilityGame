@@ -737,6 +737,24 @@ func _ready_damage(u: Unit) -> int:
 	return total
 
 
+func _loads_dice(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.LOAD_DIE:
+			return true
+	return false
+
+
+## Who a support card lands on: an ally within range for a card that loads an
+## ally's dice (Witness), else the caster, so a solo hero never dead-draws it.
+func _support_target(b: Battle, u: Unit, card: CardData) -> Unit:
+	if card.target != CardData.Target.ALLY_OR_SELF or not _loads_dice(card):
+		return u
+	for v: Unit in b.heroes():
+		if v != u and v.active() and HexCoord.distance_v(u.hex, v.hex) <= card.range_hexes:
+			return v
+	return u
+
+
 func _tends_allies(card: CardData) -> bool:
 	return card.summon != null and (card.summon.bell_heal_adjacent_allies > 0 or card.summon.bell_faces_adjacent_heroes > 0)
 
@@ -856,8 +874,11 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 		return _patch_plan(b, u, card)
 	match card.target:
 		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
-			if _nearest_distance(u.hex, foes) <= 3:
-				return [1, BattleCommand.play(t, u.id, card.id, u.id), [] as Array[Unit]]
+			if _nearest_distance(u.hex, foes) <= (99 if _loads_dice(card) else 3):
+				var who: Unit = _support_target(b, u, card)
+				if who == u:
+					return [1, BattleCommand.play(t, u.id, card.id, u.id), [] as Array[Unit]]
+				return [1, BattleCommand.play(t, u.id, card.id, who.id, who.hex), [] as Array[Unit]]
 		CardData.Target.UNIT:
 			var reach: int = card.range_hexes
 			var target: Unit = null

@@ -133,6 +133,8 @@ func _start() -> void:
 	# first; the intro plays after the class is locked.
 	if e != null and e.has_content() and s.hosting:
 		s.campaign = CampaignRun.start(NightContent.load_night(e.resource_path), s.rng)
+		if _save.night_number() == night and _save.fights_cleared > 0:
+			s.campaign.resume_at(_save.node_index, _save.fights_cleared)
 		s.start_lobby(app.settings.get_string("network", "player_name"))
 		s.campaign.party_size = maxi(s.players.size(), 1)
 		app.push(&"lobby")

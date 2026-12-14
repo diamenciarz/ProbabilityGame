@@ -6,7 +6,7 @@ Host-authoritative ENet for one fight, 1 to 6 peers. Solo Standard fight, Campai
 
 The network lobby is the `net_lobby` screen. `LobbyState` (`net/lobby_state.gd`) is the roster. Each row is a peer id, a name, a class id and a ready flag. At most 6 players. `add_player` refuses a seventh with "The lobby is full (6 players)." `can_start` is true when the roster is not empty and every row is ready. Two players may pick the same class.
 
-`LobbyRoom` (`net/lobby_room.gd`) sits next to `NetSession` on `MenuApp`. The node path has to match on every peer. The host is the source of truth. A client sends `introduce` (its name), `request_class` and `submit_ready`. The host updates the roster and broadcasts `apply_roster`. A roster RPC whose sender is not peer 1 is ignored.
+`LobbyRoom` (`net/lobby_room.gd`) sits next to `NetSession` on `MenuApp`. The node path has to match on every peer. The host is the source of truth. A client sends `introduce` (its name and its seat key), `request_class` and `submit_ready`. The host updates the roster and broadcasts `apply_roster`. A roster RPC whose sender is not peer 1 is ignored.
 
 Host opens the server, shows this machine's LAN address and the port, then Open lobby. Join connects to an IP and port. The join screen waits 5 seconds (`timeout_seconds`). A refused connection, a full lobby or a timeout shows a message on Play and closes the session. The server accepts 5 clients (`create_server(port, 5)`), so a sixth client never enters the roster. The lobby lists every peer. Each peer picks one of the 10 classes and toggles ready. The host's Start button is enabled only when `can_start` is true. Start picks a new seed and calls `NetSession.send_setup` with the roster's peer ids and class ids (see Setup and ownership). The host then loads its own fight, and each client loads a fight for its own hero when the setup arrives, both with the shared seed. The fight screen still runs that hero in a local `FightSession`; the `Battle` the setup builds lives on `NetSession`.
 
@@ -20,7 +20,7 @@ Leaving the host screen, leaving a joined lobby, losing the host, or returning t
 
 The default port is 24600, the same value as the network setting `default_port`.
 
-`set_battle()` gives the peer its `Battle`, and `send_setup` and `apply_setup` set it from the lobby (see Setup and ownership). Every peer needs the same setup and seed. This layer does not send a snapshot or the event stream. A client that connects after the first tick is not caught up.
+`set_battle()` gives the peer its `Battle`, and `send_setup` and `apply_setup` set it from the lobby (see Setup and ownership). Every peer needs the same setup and seed. This layer does not send a snapshot or the event stream. A client that connects after the first tick is not caught up, so `LobbyRoom` keeps a connection out of the roster until the fight ends ([campaign save](campaign-save.md)).
 
 `start()` runs the host from `_process` at the battle's tick rate, at most 8 ticks in one frame. `pump_tick()` steps once. Tests use that.
 
@@ -52,9 +52,9 @@ A lobby can play a campaign (Host this Night on the Night select). `LobbyRoom.ca
 
 The host is the only writer. Whenever it broadcasts the roster it also sends `apply_campaign` (any peer, reliable, sender must be peer 1) with the campaign as a dictionary, so a client always shows the host's pool and loadouts, and a client that joins mid-campaign receives the whole state on the first roster it gets (drop-in). A client replaces its copy only with a dictionary `CampaignSave.from_dict` accepts, and ignores `apply_campaign` on the host. A client never writes to its copy: `request_bag(bag_id, slot)` and `request_unbag(slot)` send `request_equip` and `request_unequip` (any peer, reliable) to the host, which applies them to the sender's class with the same checks as `CampaignSave.equip_problem` (4 slots, and no more copies of a bag than the pool holds, counted over every hero), then broadcasts the result. A refused request changes nothing.
 
-Drop-in: when the host sets a player's class (`request_class`, or its own pick), that hero keeps the loadout the campaign already holds for the class, or gets the starter bag, so every hero has a valid loadout before the fight. The bags of the class a player leaves, and of a player who disconnects, return to the pool. `set_campaign()` gives every hero already in the lobby a valid loadout too.
+Seats, the save file and the join flow are in [campaign save](campaign-save.md). Drop-in: when the host sets a player's class (`request_class`, or its own pick), that hero keeps the loadout the campaign already holds for the class, or gets the starter bag, so every hero has a valid loadout before the fight. The bags of the class a player leaves return to the pool. A player who disconnects keeps their seat, class and bags for their return. `set_campaign()` gives every hero already in the lobby a valid loadout too.
 
-`NetFightSetup.build(class_ids, seed, save)` gives each hero the bags of their loadout (`CampaignSave.kit_for`). The host and every client build the fight from their copy of the campaign, so a client builds the same `Battle`, and the same state hash, as the host. The network lobby's Start still loads a local fight; the setup is not sent to a player who joins later (see Design numbers).
+`NetFightSetup.build(class_ids, seed, save)` gives each hero the bags of their loadout (`CampaignSave.kit_for`). The host and every client build the fight from their copy of the campaign, so a client builds the same `Battle`, and the same state hash, as the host. The network lobby's Start still loads a local fight. A player who joins between fights is in the roster for the next setup, and one who connects during a fight waits for it to end ([campaign save](campaign-save.md)).
 
 ## Command wire
 
@@ -83,6 +83,6 @@ The host sends the hash every 30 ticks and on the tick the fight ends. The clien
 3. The host steps at the battle's tick rate (30 Hz from the rules), at most 8 ticks per frame. Commands queued since the previous tick are submitted at the start of the tick, then the host steps once.
 4. The host replaces `tick` with its current tick. Commands on that tick are ordered by sender peer id, then by that peer's send sequence. The host's peer id is 1.
 5. The state hash is SHA-256, hex, of snapshot `v1`, every 30 ticks and when the fight ends.
-6. The lobby syncs the roster (name, class, ready), and a campaign lobby syncs the whole `CampaignSave` with it. Start sends the class ids in roster order and the seed, and every peer builds its `Battle` from them. No snapshot or event stream is sent. A late join is not caught up. A desync is reported and left as it is.
+6. The lobby syncs the roster (name, class, ready), and a campaign lobby syncs the whole `CampaignSave` with it. Start sends the class ids in roster order and the seed, and every peer builds its `Battle` from them. No snapshot or event stream is sent. A player who joins between fights gets the campaign and is in the next setup; no one joins mid-fight. A desync is reported and left as it is.
 7. Malformed wires are dropped. After a setup, peer `i` owns hero `i` and the host refuses other commands from it. `Battle` still checks pause and resume against `host_player_id`.
 8. Host and Join by IP open `NetSession`. Solo Play does not. A seventh player is refused. The fight screen runs a local `FightSession` for the peer's own hero.

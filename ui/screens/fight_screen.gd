@@ -77,7 +77,7 @@ func build() -> void:
 	if class_data == null:
 		class_data = load(FightRunner.CLASS_DIR.path_join("stoker.tres")) as ClassData
 	var rng_seed: int = int(args.get("seed", app.session.fight_seed if app.session.fight_seed >= 0 else randi()))
-	var mods: Array[ModifierData] = []
+	var mods: Array[ModifierData] = _easings()
 	var encounter: EncounterData = null
 	var rules: RulesData = null
 	var run: CampaignRun = app.session.campaign
@@ -842,6 +842,19 @@ func handle_back() -> bool:
 	return true
 
 
+## The Easings the host switched on (the lobby, or the retry screen after a
+## failed Night), as the fight's modifiers (core rules 12.3).
+func _easings() -> Array[ModifierData]:
+	var out: Array[ModifierData] = []
+	if app == null or app.codex == null:
+		return out
+	for id: StringName in app.session.easings:
+		for m: ModifierData in app.codex.modifiers:
+			if m.id == id and m.kind == ModifierData.Kind.EASING:
+				out.append(m)
+	return out
+
+
 # --- End ----------------------------------------------------------------------
 
 ## Opens the win or lose screen with the fight's stats.
@@ -851,6 +864,10 @@ func finish() -> void:
 	finished = true
 	var stats: Dictionary = session.stats()
 	var won: bool = stats["outcome"] == "win"
+	# The night summary's citizens brought home and best moment.
+	var moments: FightMoments = FightMoments.of(session.battle, session.hero_id)
+	stats["citizens"] = moments.citizens
+	stats["moment"] = moments.moment
 	_record_sightings(won)
 	var result_args: Dictionary = {"stats": stats, "quick": app.session.quick_fight, "class_name": session.hero().hero.class_data.display_name}
 	app.pop()

@@ -40,6 +40,10 @@ var entries: Dictionary = {}          # key -> CodexEntry
 var order: Array[CodexEntry] = []     # in scan order
 var warnings: PackedStringArray = PackedStringArray()
 var unlocks: UnlockState
+## Campaigns whose progress opens classes and Seen entries (the campaign save
+## holds them, docs/ui/codex.md). The menus set this: the campaign being
+## played, or every saved slot outside a campaign.
+var campaigns: Array[CampaignSave] = []
 
 var rules: RulesData
 ## Starter classes and base dice, from data/progression/starter_unlocks.tres.
@@ -55,6 +59,7 @@ var encounters: Array[EncounterData] = []
 var modifiers: Array[ModifierData] = []
 var lore: Array[LoreData] = []
 
+var _nights: NightList
 var _icons: Dictionary = {}           # category -> placeholder Texture2D
 var _card_owners: Dictionary = {}     # card id -> Array[ClassData]
 var _class_elements: Dictionary = {}  # class id -> PackedStringArray
@@ -136,6 +141,11 @@ func state_of(key: String) -> UnlockState.State:
 		return UnlockState.State.LOCKED
 	if e.unlock_rule == &"always" or unlocks.campaign_unlocks.has(key):
 		return UnlockState.State.KNOWN
+	if e.unlocked_with_class != &"" and class_open(e.unlocked_with_class):
+		return UnlockState.State.KNOWN
+	for save: CampaignSave in campaigns:
+		if save != null and save.codex_seen.has(key):
+			return UnlockState.State.SEEN
 	if e.unlock_rule == &"sightings":
 		var n: int = unlocks.sightings_of(key)
 		if n >= UnlockState.KNOWN_AFTER_SIGHTINGS:
@@ -143,6 +153,17 @@ func state_of(key: String) -> UnlockState.State:
 		if n >= 1:
 			return UnlockState.State.SEEN
 	return UnlockState.State.LOCKED
+
+
+## True when the class can be picked: open from the start (`StarterUnlocks`),
+## or opened by a Night won in one of `campaigns`.
+func class_open(class_id: StringName) -> bool:
+	if starters.starter_classes.has(class_id):
+		return true
+	for save: CampaignSave in campaigns:
+		if save != null and save.is_class_unlocked(class_id):
+			return true
+	return false
 
 
 func is_locked(key: String) -> bool:
@@ -355,10 +376,21 @@ func _is_starter_class(c: ClassData) -> bool:
 	return c != null and starters.starter_classes.has(c.id)
 
 
+## "Joins when Night 1, The Tallow Reach, is won" for a class a Night opens.
+func _class_unlock_hint(class_id: StringName) -> String:
+	if _nights == null:
+		_nights = NightList.load_default()
+	for n: NightList.Entry in _nights.nights:
+		if n.unlock_classes.has(String(class_id)):
+			return "Joins when Night %d, %s, is won" % [n.number, n.display_name]
+	return "Unlocked by clearing Nights"
+
+
 func _class_entry(c: ClassData) -> CodexEntry:
 	var e: CodexEntry = _new_entry(&"class", &"classes", c.id, c.display_name, c)
 	e.unlock_rule = &"always" if _is_starter_class(c) else &"campaign"
-	e.unlock_hint = "Unlocked by clearing Nights"
+	e.unlocked_with_class = c.id
+	e.unlock_hint = _class_unlock_hint(c.id)
 	var role: Variant = c.get(&"role")
 	e.summary = "Class" + (" · %s" % role if role is String and role != "" else "")
 	e.sort_class = c.display_name
@@ -407,6 +439,7 @@ func _card_entry(card: CardData) -> CodexEntry:
 	e.summary = "%s · %s s cooldown" % [group_name, _num(card.cooldown_seconds)]
 	e.sort_cooldown = card.cooldown_seconds
 	e.unlock_rule = &"always" if _is_starter_class(owner) else &"campaign"
+	e.unlocked_with_class = owner.id if owner != null else &""
 	e.unlock_hint = "Unlocked with %s" % owner.display_name if owner != null else "Unlocked by campaign progress"
 	if card.description != "":
 		e.rules.append(card.description)
@@ -491,6 +524,7 @@ func _group_entry(g: DiceGroupData) -> CodexEntry:
 		if c.class_dice == g or c.satchel_dice == g:
 			e.add_link("Classes", "class/" + c.id)
 			e.sort_class = c.display_name
+			e.unlocked_with_class = c.id
 			if _is_starter_class(c):
 				e.unlock_rule = &"always"
 	e.rules.append(group_text(g))

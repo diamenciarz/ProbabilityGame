@@ -166,7 +166,7 @@ func test_campaign_reaches_lobby_through_map_and_intro() -> void:
 	assert_eq(app.top().name, "bag_pool", "the hero takes bags from the pool before the Night")
 	_press("Done")
 	assert_eq(app.top().name, "story_intro")
-	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 1 of 5")
+	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 1 of 8")
 	_press("Skip")
 	assert_eq(app.top().name, "tallow_map")
 	DirAccess.remove_absolute(CampaignSave.slot_path(2))

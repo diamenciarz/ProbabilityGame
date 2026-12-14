@@ -43,7 +43,10 @@ func test_solo_night1_reaches_the_outro() -> void:
 	assert_eq(app.top().name, "bag_pool")
 	_press("Done")
 	assert_eq(app.top().name, "story_intro")
-	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 1 of 5")
+	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 1 of 8")
+	assert_not_null(app.top().find_child("StoryMusic", true, false), "the intro cue plays")
+	app.top()._process(7.1)  # panel 1 is 7 s: it turns by itself
+	assert_eq((app.top().find_child("PanelCount", true, false) as Label).text, "Panel 2 of 8")
 	_press("Skip")
 	assert_eq(app.top().name, "tallow_map")
 	var losses := 0

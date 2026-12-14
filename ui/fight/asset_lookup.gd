@@ -14,6 +14,8 @@ const VFX: String = "res://assets/vfx/%s.tscn"
 const VFX_LABELS: String = "res://assets/vfx/%s.tres"
 const SFX: String = "res://assets/sfx/%s.wav"
 const STORY_PANEL: String = "res://assets/story/%s/panel_%02d.png"
+## A story painting by name under assets/story (night1/intro_choir).
+const STORY_ART: String = "res://assets/story/%s.png"
 const CLASS_POSE: String = "res://assets/sprites/classes/%s/pose.png"
 const GLOAM_CLAPPER: String = "res://assets/sprites/enemies/old_gloam/clapper.png"
 const GLOAM_CLAPPER_STRIKE: String = "res://assets/sfx/bosses/old_gloam_clapper_strike.wav"
@@ -408,13 +410,16 @@ static func dice_sound(category: String, kind: StringName, variant: int) -> Audi
 
 ## The painted panel for picture `index` (from 0) of story sequence
 ## `sequence_id`, or null (the screen then shows the picture's description).
-static func story_panel(sequence_id: StringName, index: int) -> Texture2D:
-	var path: String = story_panel_path(sequence_id, index)
+## `art` (a panel's StoryPanelData.art) names the painting directly.
+static func story_panel(sequence_id: StringName, index: int, art: String = "") -> Texture2D:
+	var path: String = story_panel_path(sequence_id, index, art)
 	return find(path) as Texture2D if path != "" else null
 
 
 ## The res:// path that panel would have, or "" for a sequence with no art.
-static func story_panel_path(sequence_id: StringName, index: int) -> String:
+static func story_panel_path(sequence_id: StringName, index: int, art: String = "") -> String:
+	if art != "":
+		return STORY_ART % art
 	if not STORY_SEQUENCES.has(sequence_id):
 		return ""
 	var entry: Array = STORY_SEQUENCES[sequence_id]
@@ -1111,3 +1116,18 @@ static func class_hit_confirm(class_id: StringName) -> AudioStream:
 	if class_id == &"":
 		return null
 	return find(CLASS_HIT_CONFIRM_SFX % class_id) as AudioStream
+
+
+# --- Story music (guide section 19) ----------------------------------------------
+
+## Story sequence id -> its music cue.
+const STORY_MUSIC: Dictionary[StringName, String] = {
+	&"night1_intro": "res://assets/music/night1/intro.ogg",
+}
+
+
+## The music cue under a story sequence (the Night 1 intro's 60 s cue), or null.
+static func story_music(sequence_id: StringName) -> AudioStream:
+	if not STORY_MUSIC.has(sequence_id):
+		return null
+	return find(STORY_MUSIC[sequence_id]) as AudioStream

@@ -304,17 +304,24 @@ A class with no lesson written plays tide 3b as a normal tide.
 
 ### 3.1 Story intro
 
-The intro plays after the lobby and before the Night's chart: five painted panels with captions, about 45 s, turned by the party's vote ([story pages](../ui/menus.md#story-pages)), with subtitles always on. Panels pan slowly; the Bell tolls on a 5 s rhythm under the music throughout.
+The intro plays after the lobby and before the Night's chart: eight painted panels, about 60 s, each with one or two lines of narration (shown as the caption, subtitles always on). Each panel stays for its own time and then turns by itself, with a slow pan or zoom over the painting; Continue turns it early and Skip leaves the intro ([story pages](../ui/menus.md#story-pages)). A 60 s music cue plays under the whole intro: the Constant's toll on every 5 s Bell, the Leviathan's low drone, and from the fourth panel on the Quiet Choir's wrong-tuned bells creeping in, gone again for the bridge. It is in the Night 1 music's tempo, key and Bell grid and ends on the chord that leads into the Night loop's first Bell.
 
-| Panel | Picture | Caption |
-|---|---|---|
-| 1 | Lockhaven at dusk from the bell tower: locks, chimneys, gas lamps coming on along the canals | "Lockhaven runs on salt, steam and cheese. And on the Bell." |
-| 2 | The great Bell in its tower, its keeper winding the clockwork that strikes it | "Every five seconds it rings. Every five seconds, the city is still ours." |
-| 3 | Night on a quay: the canal surface bulges; wet, jointed shapes crawl up the steps | "At night, things climb out of the canals. They come between the strokes." |
-| 4 | A lock-toll collector in his booth, black water running from his eyes, still counting coins | "They call to us. Some of us answer. We bring those ones home." |
-| 5 | The heroes on a bridge, lamps lit, tools in hand: the starter classes chosen in the lobby | "Tonight the Bell in the Tallow Reach rang wrong. Go and find out why." |
+By the end a new player knows: Lockhaven and its Bell, the Constant, which rings every five seconds and keeps the Leviathan of the Locks asleep; that the canals are the Leviathan's veins and the city is besieged every night; that the Quiet Choir is turning the lesser bells, led by a hooded figure who is glimpsed but not named; and that the party stands on the bridge, ready.
 
-Panel 5 is assembled from the party's chosen classes (each class supplies one painted pose), so every party sees itself. When anyone in the party has a road to walk, panels 1 to 4 play before the roads and panel 5 plays when the whole party has arrived on the bridge, the First Night's meeting spot ([onboarding](onboarding.md#3-together-on-the-road)).
+| Panel | Time | Picture | Narration | Camera |
+|---|---|---|---|---|
+| 1 | 0 to 7 s | Lockhaven at dusk from the bell tower: locks, chimneys, gas lamps coming on along the canals | "Lockhaven: a city of locks and lamps, salt and steam, built on black water." | slow zoom in towards the canals |
+| 2 | 7 to 15 s | The great Bell in its tower, its keeper winding the clockwork that strikes it | "Its great Bell, the Constant, has rung every five seconds for three hundred years. It has never missed a stroke." | zoom out from the Bell to the keeper |
+| 3 | 15 to 24 s | A cutaway of the city: the Constant's rings sink through the ground; the canals run down like veins into a vast sleeping shape, one eye closed | "The Bell is not for us. Under the city sleeps the Leviathan of the Locks, and every stroke keeps it dreaming." | from the tower down to the closed eye |
+| 4 | 24 to 32 s | Night on a quay: the canal surface bulges; wet, jointed shapes crawl up the steps | "The canals are its veins. At night its dreams climb out of them, between the strokes, and the city holds until dawn." | zoom out from the bulge to the steps |
+| 5 | 32 to 39 s | A lock-toll collector in his booth, black water running from his eyes, still counting coins | "Some of us hear the canals sing, and answer. We bring those ones home." | slow zoom in on the collector |
+| 6 | 39 to 47 s | A small belfry on a rooftop: grey choir singers haul its bell off true, its ring wobbling while the Constant rings clean in the distance | "Now someone is turning the city's lesser bells, teaching them to ring on the Leviathan's beat instead." | zoom out from the bell to the distant Constant |
+| 7 | 47 to 54 s | A hooded figure on a cathedral ledge raises a conductor's baton against the moon, over a street of upturned choir faces | "They call themselves the Quiet Choir. Someone leads them, and no one has seen his face." | zoom in up to the raised baton |
+| 8 | 54 to 60 s | The heroes on a bridge, lamps lit, tools in hand: the classes chosen in the lobby | "Tonight the Bell in the Tallow Reach rang wrong. Go and find out why." | slow settle on the party |
+
+The panels, narration, times and camera moves are data (`data/campaign/night1_intro.tres`: each `StoryPanelData` has its `art`, `caption`, `seconds`, `zoom_from`/`zoom_to` and `focus_from`/`focus_to`). The hooded leader is the Precentor; the intro never names him (he is named on Night 4, [Nights 2 to 5](nights-2-5.md)).
+
+Panel 8 is assembled from the party's chosen classes (each class supplies one painted pose), so every party sees itself. When anyone in the party has a road to walk, panels 1 to 7 play before the roads and panel 8 plays when the whole party has arrived on the bridge, the First Night's meeting spot ([onboarding](onboarding.md#3-together-on-the-road)).
 
 ### 3.2 The Tallow Reach: the fights
 

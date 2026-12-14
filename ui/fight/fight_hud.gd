@@ -755,23 +755,45 @@ func _anchor_bottom(node: Control, left: float, right: float, top: float, bottom
 	node.offset_bottom = bottom
 
 
-## A loaded die (LOAD_DIE, such as Witness): the group's button flashes Lamp
-## and pops, and the HUD line says the next roll is loaded. Returns true when
-## the hero has that group.
-func mark_loaded(group: StringName, group_name: String) -> bool:
+## Over-bright gold the loaded die flashes (modulate above 1 brightens).
+const LOADED_GOLD: Color = Color(1.55, 1.3, 0.6)
+
+
+## A loaded die (LOAD_DIE, such as Witness). The die it loads, the first of
+## the group's tray, flashes gold and a small ring (the status pip flare)
+## opens over it; the group's button pops; the HUD line says the next roll is
+## loaded. Returns the ring, or null when the hero has no such tray.
+func mark_loaded(group: StringName, group_name: String) -> TextureRect:
 	say("Loaded: your next %s roll keeps the better of two." % group_name, 2.0)
 	var b: Button = group_buttons.get(group, null)
-	if b == null:
-		return false
-	b.set_meta(&"loaded", true)
-	if b.is_inside_tree():
+	if b != null and b.is_inside_tree():
 		b.pivot_offset = b.size / 2.0
 		b.scale = Vector2(1.15, 1.15)
-		b.modulate = FightPalette.LAMP
-		var tw: Tween = b.create_tween().set_parallel(true)
-		tw.tween_property(b, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK)
-		tw.tween_property(b, "modulate", Color.WHITE, 0.6)
-	return true
+		b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK)
+	var tray: DiceTray = _tray(group)
+	if tray == null or tray.dice.is_empty():
+		return null
+	var die: DieView = tray.dice[0]
+	die.modulate = LOADED_GOLD
+	die.create_tween().tween_property(die, "modulate", Color.WHITE, 0.6)
+	var ring: TextureRect = TextureRect.new()
+	ring.name = "LoadedRing"
+	ring.texture = AssetLookup.loaded_die_ring()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ring.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var side: float = maxf(maxf(die.size.x, die.size.y), 32.0) * 1.4
+	ring.size = Vector2(side, side)
+	ring.position = die.size / 2.0 - ring.size / 2.0
+	ring.pivot_offset = ring.size / 2.0
+	ring.scale = Vector2(0.6, 0.6)
+	die.add_child(ring)
+	if ring.is_inside_tree():
+		var tw: Tween = ring.create_tween().set_parallel(true)
+		tw.tween_property(ring, "scale", Vector2(1.2, 1.2), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ring, "modulate:a", 0.0, 0.5).set_delay(0.15)
+		tw.chain().tween_callback(ring.queue_free)
+	return ring
 
 
 ## The draw pop on slot `i`.

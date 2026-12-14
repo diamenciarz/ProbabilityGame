@@ -140,7 +140,19 @@ def main() -> None:
     drone = np.sin(2 * np.pi * 65.4 * t_(2.0)) * env(2.0, 0.3, 1.2)
     parts.append((drone, 0.0, 0.6))
     save("lose_sting", mixdown(2.0, parts), -3.0)
-    print("13 SFX written")
+
+    # die loaded (Witness): a pocket-watch tick-tock, two dry metal clicks
+    # with a faint high ring, the second a little lower. Its own seed, so the
+    # sounds above stay the same.
+    tick_rng = np.random.default_rng(4321)
+    parts = []
+    for k, f in enumerate((4200.0, 3600.0)):
+        click = tick_rng.standard_normal(int(0.004 * SR)) * np.linspace(1, 0, int(0.004 * SR))
+        ring = bell(f, 0.05, 90, ((1, 1), (1.5, .35)))
+        parts.append((click, k * 0.13, 0.7))
+        parts.append((ring, k * 0.13, 0.35))
+    save("die_loaded_tick", mixdown(0.22, parts), -4.0)
+    print("14 SFX written")
 
 
 if __name__ == "__main__":

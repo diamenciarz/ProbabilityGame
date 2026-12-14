@@ -168,3 +168,36 @@ func test_hero_seed_is_fixed_and_differs_per_retry() -> void:
 func test_no_hero_seed_keeps_one_stream() -> void:
 	var b: Battle = BF.make([BF.hero_class()] as Array[ClassData])
 	assert_same(b.hero_rng, b.rng, "fights outside the campaign are unchanged")
+
+
+# --- Bug 4: Witness (LOAD_DIE) shows a cue on play --------------------------------
+
+func test_loading_a_die_flashes_it_gold_with_a_ring() -> void:
+	var notary: ClassData = load("res://data/classes/notary_of_the_deep.tres") as ClassData
+	var classes: Array[ClassData] = [notary]
+	var b: Battle = BF.make(classes, 1, null, load(RULES_PATH) as RulesData)
+	var host: Control = Control.new()
+	host.size = Vector2(1920, 1080)
+	add_child_autofree(host)
+	var hud: FightHud = FightHud.new()
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.add_child(hud)
+	hud.build(b, b.heroes()[0], CodexIndex.new())
+	var ring: TextureRect = hud.mark_loaded(&"class_dice", "class dice")
+	assert_not_null(ring, "a ring over the loaded die")
+	if ring != null:
+		assert_eq(ring.texture, AssetLookup.loaded_die_ring(), "the status pip flare, no new art")
+		assert_not_null(ring.texture)
+		var die: DieView = ring.get_parent() as DieView
+		assert_not_null(die, "on the first die of the class dice tray")
+		assert_eq(die.modulate, FightHud.LOADED_GOLD, "the die flashes gold")
+	assert_not_null(AssetLookup.sfx(AssetLookup.LOADED_DIE_SFX), "the pocket-watch tick exists")
+	assert_null(hud.mark_loaded(&"no_such_group", "nothing"))
+
+
+func test_witness_loads_a_die() -> void:
+	var witness: CardData = load("res://data/cards/witness.tres") as CardData
+	var loads: bool = false
+	for fx: EffectData in witness.effects:
+		loads = loads or fx.kind == EffectData.Kind.LOAD_DIE
+	assert_true(loads, "the cue is keyed on LOAD_DIE")

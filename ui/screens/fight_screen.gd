@@ -870,6 +870,7 @@ func _load_die_cue(e: BattleEvent) -> void:
 		board.float_text(who, "Loaded", FightPalette.LAMP, "damage_number_boosted", true)
 		if who == session.hero_id:
 			hud.mark_loaded(fx.group, group_name)
+			play_sfx(AssetLookup.LOADED_DIE_SFX)
 
 
 ## The Easings the host switched on (the lobby, or the retry screen after a

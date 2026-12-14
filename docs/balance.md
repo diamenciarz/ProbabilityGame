@@ -230,7 +230,7 @@ Why the classes outside the band stay there:
 1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
 3. **Party clears** run 70 s at 4 players and 75 s at 6 players, above the 55-65 s target (see [Default difficulty](#default-difficulty)).
-4. **Plays per second** sits outside 0.42-0.52 for the Stoker, the Half-Drowned and the Notary at 4 players, for the Affineur, the Kitchen Witch and the Lockkeeper at 4 players, and just above it for the Bellringer and the Underwriter solo (see [Play rate](#play-rate)).
+4. **Plays per second** sits outside 0.42-0.52 for the Stoker, the Half-Drowned and the Notary at 4 players (0.24; range-limited, see above), for the Affineur, the Kitchen Witch and the Lockkeeper at 4 players, and just above it for the Bellringer and the Underwriter solo (see [Play rate](#play-rate)).
 5. **The Half-Drowned** wins 13% solo and none at 4 or 6 players; the **Stoker** wins 28% at 4 and 6 players (see [Default difficulty](#default-difficulty)).
 6. **Win-rate spread between classes.** Kitchen Witch, Affineur and Bellringer parties win 90-100%, the Notary 13-37% in parties; the class mean is on target but 12 of 24 in-scope cells are more than 0.10 off.
 7. **Old Gloam and the Night 1 tides** are not remeasured: their non-boss monsters take the default-difficulty HP and damage rows, while the boss and the rising tide do not apply, so the Old Gloam tables above predate them. A solo Kitchen Witch still clears Night 1 in the flow test.

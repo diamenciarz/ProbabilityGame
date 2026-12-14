@@ -10,12 +10,31 @@ extends RefCounted
 ## on Q, then W, E and R. The starter bag never runs out; every other bag can
 ## be equipped only as many times as the pool holds it.
 
-const FORMAT_VERSION: int = 1
+const FORMAT_VERSION: int = 2
+## Oldest format `from_dict` still reads. Format 1 has no progress, seed,
+## difficulty or player slots; they load as their defaults.
+const MIN_FORMAT_VERSION: int = 1
 const SLOTS: int = 3
+## Player slots a campaign keeps, present or away.
+const PLAYER_SLOTS: int = 6
 const LOADOUT_MAX: int = 4
 const BAG_KEYS: Array[String] = ["Q", "W", "E", "R"]
 
 enum Status { NEW, LOADED, RECOVERED }
+
+
+## One seat of the party. A slot outlives its player's connection: it keeps the
+## class (and so the loadout, `loadouts[class_id]`) until the player returns.
+class PlayerSlot extends RefCounted:
+	## Stable id the player's machine sends when it joins, so a return finds the seat.
+	var key: String = ""
+	var display_name: String = ""
+	var class_id: StringName = &""
+	## True while the player is connected.
+	var present: bool = false
+
+	func to_dict() -> Dictionary:
+		return {"key": key, "name": display_name, "class_id": String(class_id)}
 
 ## Where a load ended: no file, a good file, or a file that could not be read
 ## (a fresh campaign was started instead).
@@ -33,6 +52,21 @@ var loadouts: Dictionary[StringName, PackedStringArray] = {}
 ## Every generated bag the pool holds, by id (`BagGenerator`). There is no file
 ## for these, so the save carries them.
 var generated: Dictionary[StringName, BagData] = {}
+## Position of the Night the party is on in the Night list (0 is Night 1). The
+## Nights are a fixed sequence: a clear moves this to the next one.
+var night_index: int = 0
+## Fight nodes cleared in the current Night, and the node the party stands at.
+## A load resumes at the between-fight screen of this node.
+var fights_cleared: int = 0
+var node_index: int = 0
+## Seed every fight's seed derives from (`fight_seed`). 0 until the campaign starts.
+var rng_seed: int = 0
+## Difficulty settings the next fight is built with.
+var fathom: int = 0
+var omens: PackedStringArray = PackedStringArray()
+var easings: PackedStringArray = PackedStringArray()
+## The party's seats, in the order they were taken. At most `PLAYER_SLOTS`.
+var slots: Array[PlayerSlot] = []
 
 
 static func slot_path(slot: int) -> String:
@@ -73,9 +107,12 @@ static func from_dict(data: Variant, p_catalog: BagCatalog = null, p_nights: Nig
 	if not _is_whole(d.get("format_version", null)):
 		return null
 	var version: int = int(d["format_version"])
-	if version < 1 or version > FORMAT_VERSION:
+	if version < MIN_FORMAT_VERSION or version > FORMAT_VERSION:
 		return null
 	var save: CampaignSave = CampaignSave.new(p_catalog, p_nights)
+	save._read_progress(d.get("progress", {}))
+	save._read_difficulty(d.get("difficulty", {}))
+	save._read_slots(d.get("slots", []))
 	save._read_counts(d.get("clears", {}), save.clears)
 	save._read_counts(d.get("best_fathom", {}), save.best_fathom)
 	var bags_in: Variant = d.get("bags", {})
@@ -121,8 +158,19 @@ func to_dict() -> Dictionary:
 	var out_bags: Dictionary = {}
 	for id: StringName in generated:
 		out_bags[String(id)] = generated[id].to_dict()
+	var out_slots: Array = []
+	for slot: PlayerSlot in slots:
+		out_slots.append(slot.to_dict())
 	return {
 		"format_version": FORMAT_VERSION,
+		"progress": {
+			"night_index": night_index,
+			"node_index": node_index,
+			"fights_cleared": fights_cleared,
+			"rng_seed": rng_seed,
+		},
+		"difficulty": {"fathom": fathom, "omens": Array(omens), "easings": Array(easings)},
+		"slots": out_slots,
 		"clears": out_clears,
 		"best_fathom": out_fathom,
 		"bags": out_bags,
@@ -409,6 +457,189 @@ func sanitize() -> void:
 			loadouts.erase(class_id)
 		else:
 			loadouts[class_id] = kept
+
+
+# --- Progress, seed and difficulty ----------------------------------------------
+
+## Number (1-based) of the Night the party is on.
+func night_number() -> int:
+	return night_index + 1
+
+
+## Seed of the next fight: a fixed function of the campaign seed and how far
+## the party has come, so a reloaded campaign rolls the same fight.
+func fight_seed() -> int:
+	var total: int = night_index * 1000 + fights_cleared
+	return ("%d/%d/%d" % [rng_seed, night_index, total]).hash() & 0x7fffffff
+
+
+## The party won a fight node: stand at the next node.
+func fight_cleared() -> void:
+	fights_cleared += 1
+	node_index += 1
+
+
+## The party stands at `node` of `night` with `cleared` fights won (a
+## `CampaignRun`'s position). Moves the Night index to `night` when it is a Night of the list.
+func set_position(night: int, node: int, cleared: int) -> void:
+	if nights.entry(night) != null:
+		night_index = night - 1
+	node_index = maxi(node, 0)
+	fights_cleared = maxi(cleared, 0)
+
+
+## A Night was won (or lost): the next Night in the sequence is the one the
+## party is on, at its first node. After the last Night the party stays on it.
+func finish_night(night: int, won: bool, p_fathom: int = 0) -> void:
+	if won:
+		record_clear(night, p_fathom)
+		night_index = mini(night, maxi(nights.count() - 1, 0))
+	node_index = 0
+	fights_cleared = 0
+
+
+func set_difficulty(p_fathom: int, p_omens: Array[StringName], p_easings: Array[StringName]) -> void:
+	fathom = maxi(p_fathom, 0)
+	omens = _names(p_omens)
+	easings = _names(p_easings)
+
+
+# --- Player slots ---------------------------------------------------------------
+
+func slot_for_key(key: String) -> PlayerSlot:
+	for slot: PlayerSlot in slots:
+		if slot.key == key:
+			return slot
+	return null
+
+
+func present_count() -> int:
+	var n: int = 0
+	for slot: PlayerSlot in slots:
+		if slot.present:
+			n += 1
+	return n
+
+
+## A player sits down: their own seat when `key` has one (class and loadout come
+## back), else a new one. Null when all `PLAYER_SLOTS` seats belong to other players.
+func claim_slot(key: String, display_name: String) -> PlayerSlot:
+	if key == "":
+		return null
+	var slot: PlayerSlot = slot_for_key(key)
+	if slot == null:
+		if slots.size() >= PLAYER_SLOTS:
+			return null
+		slot = PlayerSlot.new()
+		slot.key = key
+		slots.append(slot)
+	slot.display_name = display_name
+	slot.present = true
+	if slot.class_id != &"":
+		drop_in(slot.class_id)
+	return slot
+
+
+## The player picks a class. The class they leave returns its bags to the pool;
+## the new one gets its loadout or the starter bag. False when no such seat, or
+## when the class is held by another seat (a player who left keeps theirs).
+func set_slot_class(key: String, class_id: StringName) -> bool:
+	var slot: PlayerSlot = slot_for_key(key)
+	if slot == null or class_id_held_by_other(class_id, key):
+		return false
+	if slot.class_id != class_id:
+		if slot.class_id != &"":
+			release(slot.class_id)
+		slot.class_id = class_id
+	if class_id != &"":
+		drop_in(class_id)
+	return true
+
+
+## True when another seat already holds `class_id`.
+func class_id_held_by_other(class_id: StringName, key: String) -> bool:
+	if class_id == &"":
+		return false
+	for slot: PlayerSlot in slots:
+		if slot.key != key and slot.class_id == class_id:
+			return true
+	return false
+
+
+## The player leaves between fights (or drops mid-fight). The seat keeps its class
+## and loadout for their return; a seat that never picked a class is dropped.
+func leave_slot(key: String) -> void:
+	var slot: PlayerSlot = slot_for_key(key)
+	if slot == null:
+		return
+	if slot.class_id == &"":
+		slots.erase(slot)
+	else:
+		slot.present = false
+
+
+## Every connection is gone (the host quit or loaded the save): nobody is present.
+func clear_presence() -> void:
+	for slot: PlayerSlot in slots:
+		slot.present = false
+
+
+func _read_progress(source: Variant) -> void:
+	if not (source is Dictionary):
+		return
+	var d: Dictionary = source
+	night_index = clampi(_whole(d.get("night_index", 0)), 0, maxi(nights.count() - 1, 0))
+	node_index = maxi(_whole(d.get("node_index", 0)), 0)
+	fights_cleared = maxi(_whole(d.get("fights_cleared", 0)), 0)
+	rng_seed = maxi(_whole(d.get("rng_seed", 0)), 0)
+
+
+func _read_difficulty(source: Variant) -> void:
+	if not (source is Dictionary):
+		return
+	var d: Dictionary = source
+	fathom = clampi(_whole(d.get("fathom", 0)), 0, 8)
+	omens = _strings(d.get("omens", []))
+	easings = _strings(d.get("easings", []))
+
+
+func _read_slots(source: Variant) -> void:
+	if not (source is Array):
+		return
+	for item: Variant in source as Array:
+		if not (item is Dictionary) or slots.size() >= PLAYER_SLOTS:
+			continue
+		var d: Dictionary = item
+		var key: String = str(d.get("key", ""))
+		if key == "" or slot_for_key(key) != null:
+			continue
+		var slot: PlayerSlot = PlayerSlot.new()
+		slot.key = key
+		slot.display_name = str(d.get("name", ""))
+		slot.class_id = StringName(str(d.get("class_id", "")))
+		if slot.class_id != &"" and class_id_held_by_other(slot.class_id, key):
+			slot.class_id = &""
+		slots.append(slot)
+
+
+static func _whole(v: Variant) -> int:
+	return int(v) if _is_whole(v) else 0
+
+
+static func _strings(v: Variant) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	if v is Array:
+		for item: Variant in v as Array:
+			if item is String:
+				out.append(item as String)
+	return out
+
+
+static func _names(ids: Array[StringName]) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for id: StringName in ids:
+		out.append(String(id))
+	return out
 
 
 func _read_counts(source: Variant, into: Dictionary[int, int]) -> void:

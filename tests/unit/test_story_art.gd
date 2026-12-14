@@ -14,15 +14,18 @@ func test_every_night1_panel_resolves() -> void:
 	for seq: StorySequenceData in [night.intro, night.approach, night.outro]:
 		assert_true(AssetLookup.STORY_SEQUENCES.has(seq.id), "%s has art" % seq.id)
 		for i: int in seq.panels.size():
-			var path: String = AssetLookup.story_panel_path(seq.id, i)
-			var tex: Texture2D = AssetLookup.story_panel(seq.id, i)
+			var art: String = seq.panels[i].art
+			var path: String = AssetLookup.story_panel_path(seq.id, i, art)
+			var tex: Texture2D = AssetLookup.story_panel(seq.id, i, art)
 			assert_not_null(tex, path)
 			if tex != null:
 				assert_eq(tex.get_size(), Vector2(1920, 1080), path)
 			seen[path] = true
-	assert_eq(seen.size(), 9, "nine distinct Night 1 panels")
+	assert_eq(seen.size(), 12, "twelve distinct Night 1 panels")
 	for n: int in range(1, 10):
 		assert_true(seen.has("res://assets/story/night1/panel_%02d.png" % n), "panel %d used" % n)
+	for name: String in ["leviathan", "choir", "precentor"]:
+		assert_true(seen.has("res://assets/story/night1/intro_%s.png" % name), "intro_%s used" % name)
 
 
 func test_every_class_pose_resolves_with_feet_on_the_anchor() -> void:
@@ -56,8 +59,10 @@ func test_every_class_pose_resolves_with_feet_on_the_anchor() -> void:
 func test_missing_art_falls_back() -> void:
 	assert_eq(AssetLookup.story_panel_path(&"no_such_sequence", 0), "")
 	assert_null(AssetLookup.story_panel(&"no_such_sequence", 0))
+	assert_null(AssetLookup.story_panel(&"night1_intro", 0, "night1/no_such_panel"))
 	AssetLookup.enabled = false
 	assert_null(AssetLookup.story_panel(&"night1_intro", 0), "missing file gives null, the screen shows the description")
+	assert_null(AssetLookup.story_panel(&"night1_intro", 2, "night1/intro_leviathan"))
 	assert_null(AssetLookup.class_pose(&"stoker"))
 
 

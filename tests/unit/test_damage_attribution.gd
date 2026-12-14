@@ -219,6 +219,9 @@ func test_binding_contract_needs_two_monsters() -> void:
 	var b: Battle = _battle([_card("binding_contract")])
 	var u: Unit = b.heroes()[0]
 	var a: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
+	# The fixture's spare monster stands 5 hexes away: out of reach (range 5 is
+	# measured from the Notary, so push it to 6).
+	b.board.place(b.monsters()[0], Vector2i(-1, 6))
 	BF.face(b, u, "force_2")
 	_play(b, &"binding_contract", a.id)
 	assert_eq(BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED).detail, "needs a second monster")

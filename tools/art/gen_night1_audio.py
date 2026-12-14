@@ -43,7 +43,7 @@ HIT_DIR = "assets/sfx/hit_confirm"
 # f0 in Hz; partials (ratio, amp); noise (lo Hz, hi Hz, amount); am/fm (cycles per beat, depth);
 # chorus adds copies one loop-step either side (a slow beating).
 VOICES: dict[str, dict] = {
-    "spawnling": {"f0": 700.0, "partials": [(1, 1), (3, .35), (5, .15)], "noise": (900, 1800, .12),
+    "spawnling": {"f0": 470.0, "partials": [(1, 1), (3, .35), (5, .15)], "noise": (900, 1800, .12),
                   "am": (20, .5), "desc": "high chitter: hollow square-ish tone with a fast flutter"},
     "drowned_citizen": {"f0": 147.0, "partials": [(k, (1 / k) * (1 + 2.2 * np.exp(-((k * 147 - 620) / 260) ** 2)))
                                                     for k in range(1, 11)],
@@ -376,7 +376,8 @@ def hit_lockkeeper() -> np.ndarray:
 
 def hit_bellringer() -> np.ndarray:
     d = 0.28
-    return _partials(880, [(1, 1), (2.0, .5), (2.76, .4), (5.4, .15)], d, 12)
+    # E-flat 4: below the Layered pop's status notes (D5 to D6), so the two never blur
+    return _partials(311, [(1, 1), (2.0, .5), (2.76, .4), (5.4, .15)], d, 12)
 
 
 def hit_scrap_shepherd() -> np.ndarray:
@@ -416,7 +417,7 @@ HITS: dict[str, tuple] = {
     "affineur": (hit_affineur, "dull rind thwack with a cheese-wire twang"),
     "lamplighter": (hit_lamplighter, "gas whoomp with a glass tink"),
     "lockkeeper": (hit_lockkeeper, "double latch clack, iron thump, splash of canal water"),
-    "bellringer": (hit_bellringer, "small handbell ding (A5), short"),
+    "bellringer": (hit_bellringer, "bronze handbell ding (E-flat 4), short"),
     "scrap_shepherd": (hit_scrap_shepherd, "tin rattle of three quick clinks on a crook knock"),
     "underwriter": (hit_underwriter, "ledger stamp thump, paper snap, soft coin ching"),
     "notary_of_the_deep": (hit_notary_of_the_deep, "quill scratch, then an ink plip"),

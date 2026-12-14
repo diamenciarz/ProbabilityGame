@@ -76,9 +76,9 @@ Measured with `tools/sim_runner.gd`, `batch` bot, standard encounter, Fathom 0, 
 | Lockkeeper | 1 | 80% (85%) | 61 | 25.5 | 0.49 |
 | Lockkeeper | 4 | 73% (80%) | 70 | 20.2 | 0.39 |
 | Lockkeeper | 6 | 53% (75%) **off** | 75 | 23.2 | 0.33 |
-| Notary of the Deep | 1 | 83% (85%) | 61 | 24.1 | 0.41 |
-| Notary of the Deep | 4 | 37% (80%) **off** | 88 | 32.0 | 0.23 |
-| Notary of the Deep | 6 | 13% (75%) **off** | 94 | 32.7 | 0.17 |
+| Notary of the Deep | 1 | 92% (85%) | 52 | 18.7 | 0.51 |
+| Notary of the Deep | 4 | 97% (80%) **off** | 71 | 15.7 | 0.45 |
+| Notary of the Deep | 6 | 97% (75%) **off** | 78 | 17.0 | 0.36 |
 | Scrap Shepherd | 1 | 65% (85%) **off** | 58 | 26.0 | 0.51 |
 | Scrap Shepherd | 4 | 82% (80%) | 73 | 20.2 | 0.47 |
 | Scrap Shepherd | 6 | 68% (75%) | 78 | 22.7 | 0.44 |
@@ -106,7 +106,7 @@ Option A would need monster damage high enough that a single hit downs a hero be
 **Reading it.**
 
 - **Fast, self-healing classes are untouched.** The Kitchen Witch wins every fight at every size and clears before the tide bites; the Affineur and the Bellringer are close. They are the classes to tune next (more monster pressure that does not depend on time, or more multi-Bell routines that corner a hero).
-- **Slow classes carry the losses.** The Notary (37% at 4 players, 13% at 6) and the Lockkeeper at 6 players clear late, so the tide reaches them in full. The Notary's party rate is held down by its drawback cards (see [Play rate](#play-rate)).
+- **Slow classes carry the losses.** The Lockkeeper at 6 players clears late, so the tide reaches it in full. The Notary now wins 97% at 4 and 6 players (6 players: 30 fights), above its targets: its reach cards (Subpoena, Substitution out to 8) end fights before the tide matters.
 - **Party clears are long.** 4 and 6 players clear in 70 and 75 s on average, above the 55-65 s target, even at 45% monster HP: surfacing and walking, not monster HP, set most of a party fight's length.
 - **Plays per second** stays in the 0.42-0.52 band solo except the Bellringer (0.54) and the Underwriter (0.55). In parties several classes drop below it (Kitchen Witch 0.35 and Affineur 0.38 at 4 players), because downed time counts against the rate and more heroes go down.
 
@@ -208,7 +208,7 @@ Plays per second per hero is `cards_per_second_per_hero` in the `FightRunner.run
 | Kitchen Witch | 0.47 / 0.35 | 100% / 100% | 4.9 / 1.6 |
 | Lamplighter | 0.49 / 0.41 | 87% / 83% | 16.4 / 15.2 |
 | Lockkeeper | 0.49 / 0.39 | 80% / 73% | 25.5 / 20.2 |
-| Notary of the Deep | 0.41 / 0.23 | 83% / 37% | 24.1 / 32.0 |
+| Notary of the Deep | 0.51 / 0.45 | 92% / 97% | 18.7 / 15.7 |
 | Scrap Shepherd | 0.51 / 0.47 | 65% / 82% | 26.0 / 20.2 |
 | Stoker | 0.52 / 0.41 | 98% / 100% | 9.2 / 13.7 |
 | The Half-Drowned | 0.52 / 0.44 | 100% / 98% | 12.1 / 16.0 |
@@ -218,8 +218,8 @@ Cooldowns set the rate for most classes. The Stoker and the Half-Drowned are set
 
 Why the classes outside the band stay there:
 
-- **Notary at 4 players.** The gap is range, not allies, the bot or Substitution. `tools/balance/stall_probe.gd` classifies every tick where an active Notary plays nothing (Notary, 4 players, `batch` bot, seed 1, 20 fights, share of active hero-ticks): no aimable target 76.7%, batch wait 18.5%, drawback hold 3.6%, cooldown 0.6%, ally in the way 0.0%, played 0.6%. Of the no-target ticks about 40% have a ready card, the nearest monster out of its range and no Motion face to spend; the rest are near cards that cannot aim (Binding Contract needs two monsters, Countersigned needs an F and an M face). Substitution refused an ally swap 3 times in 20 fights; with `swap_allies_need_face` off the rate is 0.239. An all-Notary party starts clustered and the monsters stay 4-5 hexes away (Underwriter: 2), while Jab and Lunge reach 2 and Quill Flick 3. Amend the Clause (range 4) is 60% of all plays.
-  Measured and ruled out, same seed (4-player plays per second): `asap` bot 0.283, `keep1` 0.247, bot Motion-face Step towards monsters 0.242, Substitution rule off 0.239, Move replaced with a plain Step 0.23, Quill Flick range 4 0.263, two Countersigned replaced by Quill Flick and Jab 0.238. The one data change that moves it furthest (Quill Flick range 4 with that deck swap, 0.266) lifts solo to 0.49. None reaches 0.42 without leaving the solo number, so the cause needs a range or deck decision. `tests/unit/test_notary_party_play.gd` pins that allies adjacent do not stop a Notary from playing.
+- **Notary at 4 players.** The gap was reach: in an all-Notary party about two thirds of the idle ticks had no aimable target (Notary, 4 players, `batch` bot, seed 1, 20 fights, share of active hero-ticks, on main before the rework: no target 76.7%, batch wait 18.5%, drawback hold 3.6%, cooldown 0.6%, ally in the way 0.0%, played 0.6%; 0.24 plays per second). Allies adjacent, the bot and the Substitution ally rule were measured and are not the cause (`tests/unit/test_notary_party_play.gd` pins that allies do not stop a play). The monsters stay 4-6 hexes from heroes that cannot walk, while Jab and Lunge reached 2 and Quill Flick 3. The Notary now has Subpoena (range 5, pulls 2), one hex more on Quill Flick, Jab, Lunge, Amend the Clause and Binding Contract, a Substitution that reaches 8 (a monster within 6), and Witness (an ally, or itself alone, loads the next class-dice roll). Same measurement after the rework: no target 33.9%, batch wait 54.9%, drawback hold 5.7%, cooldown 4.1%, ally in the way 0.0%, played 1.3%; 0.45 plays per second (60 fights; 0.451 in the 20-fight probe). Of what is left, a third is cards that cannot aim (Binding Contract needs two monsters, Countersigned an F and an M face) and a third is the Move on cooldown. To rerun it: `godot --headless -s tools/balance/stall_probe.gd -- --class notary_of_the_deep --players 4 --fights 20 --seed 1`.
+  Win rates with the Notary Jab still at 1 damage, Old Gloam, 40 fights, seed 7, solo / 4 / 6 players: 90% / 88% / 75% (main: 75% / 83% / 43%). The standard-encounter win rates are in the default difficulty table. Lowering the Notary Jab's own damage to 0 (its [F] bonus stays) brought the solo win rate to 92%; Subpoena's damage stays at 1.
 - **Affineur and Kitchen Witch.** Their solo and 4-player rates differ by about 0.10 to 0.15, so one set of cooldowns puts one size outside the band. In parties, default difficulty puts more heroes down, and downed time counts against the rate.
 - **Bellringer and Underwriter solo** (0.54 and 0.55) sit just above the band: solo fights are shorter at default difficulty, so less of the fight is spent before the first monsters are in reach.
 
@@ -233,9 +233,9 @@ How the Stoker and the Half-Drowned sit in the band, with their losses coming fr
 1. **`asap` wins most solo fights at Fathom 1** for 9 of 10 classes (76% to 100%); only the Notary is below half.
 2. **Pacing gap under 10 points** for 7 of 10 classes; negative for Affineur and Scrap Shepherd.
 3. **Party clears** run 70 s at 4 players and 75 s at 6 players, above the 55-65 s target (see [Default difficulty](#default-difficulty)).
-4. **Plays per second** sits outside 0.42-0.52 for the Notary at 4 players (0.24; range-limited, see above), for the Affineur, the Kitchen Witch, the Lockkeeper and the Stoker (0.41) at 4 players, and just above it for the Bellringer and the Underwriter solo (see [Play rate](#play-rate)).
+4. **Plays per second** sits outside 0.42-0.52 for the Affineur, the Kitchen Witch, the Lockkeeper and the Stoker (0.41) at 4 players, and just above it for the Bellringer and the Underwriter solo (see [Play rate](#play-rate)).
 5. **Blow the Valve** is a near-dead keepsake now that Overheats do not chain: at Boiler 4+ it is played about once a fight. Its gate or its Boiler sources are the lever, measured against the Stoker's play-rate band.
-6. **Win-rate spread between classes.** Kitchen Witch, Affineur and Bellringer parties win 90-100%, the Notary 13-37% in parties; the class mean is on target but 12 of 24 in-scope cells are more than 0.10 off.
+6. **Win-rate spread between classes.** Kitchen Witch, Affineur and Bellringer parties win 90-100%, the Notary 97%; the class mean is on target but 12 of 24 in-scope cells are more than 0.10 off.
 7. **Old Gloam and the Night 1 tides** are not remeasured: their non-boss monsters take the default-difficulty HP and damage rows, while the boss and the rising tide do not apply, so the Old Gloam tables above predate them. A solo Kitchen Witch still clears Night 1 in the flow test.
 
 ## Backlog

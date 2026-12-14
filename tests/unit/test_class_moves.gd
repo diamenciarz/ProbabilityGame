@@ -136,17 +136,17 @@ func test_substitution() -> void:
 	var b: Battle = _hero("notary_of_the_deep")
 	var u: Unit = b.heroes()[0]
 	var near: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	b.spawn_monster(BF.enemy(30), Vector2i(0, 3))
+	b.spawn_monster(BF.enemy(30), Vector2i(0, 7))
 	var ink: Face = BF.face(b, u, "motion_1")
-	_move(b, Vector2i(0, 3))
-	assert_eq(_rejected(b), "out of range", "monsters within 2")
+	_move(b, Vector2i(0, 7))
+	assert_eq(_rejected(b), "out of range", "monsters within 6")
 	_move(b, Vector2i(2, 0))
 	assert_eq(u.hex, Vector2i(2, 0), "swapped with the monster")
 	assert_eq(near.hex, Vector2i(0, 0))
 	assert_null(u.hero.find_face(ink.uid), "a Motion face pays")
 	assert_eq(u.hp, u.max_hp)
 	assert_eq(BF.last_of(b, BattleEvent.Type.SWAPPED).target, near.id)
-	# A summon or object within 4, without a Motion face: Recoil 2.
+	# A summon or object within 8, without a Motion face: Recoil 2.
 	var lamb: Unit = b.spawn_summon(u, _summon("tin_lamb"), Vector2i(2, 4))
 	_ready_move(b)
 	_move(b, Vector2i(2, 4))

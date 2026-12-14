@@ -554,6 +554,7 @@ def main() -> None:
     L += layered_pop_section()
     L += intent_telegraph_section()
     L += night1_audio_section()
+    L += night1_intro_section()
     text = "\n".join(L)
     path = ROOT / "docs/art/asset-manifest.md"
     if "--check" in sys.argv[1:]:
@@ -1145,6 +1146,26 @@ def night1_audio_section() -> list[str]:
     L.append("")
     return L
 
+
+
+# Night 1 story intro (gen_story_intro.py, gen_intro_music.py): the added panels and the music cue.
+def night1_intro_section() -> list[str]:
+    import gen_story_intro as si
+    L = ["", "## Night 1 story intro", "",
+         "The intro (`data/campaign/night1_intro.tres`) is eight timed panels, about 60 s: four from `gen_story.py` (`panel_01` to `panel_04`), "
+         "the three below from `tools/art/gen_story_intro.py`, and the bridge (`panel_05`). Each panel names its painting in `StoryPanelData.art`; "
+         "`AssetLookup.story_panel(sequence_id, index, art)` and `story_music(sequence_id)` return null for a missing file, and the story screen then "
+         "shows the picture's description or plays no music. See the [art and audio guide](../art-audio-guide.md#19-story-panels-and-class-poses).", "",
+         "| File | Type | Size | Pivot | Used for |", "|---|---|---|---|---|"]
+    for name, fn in si.PANELS.items():
+        doc = " ".join(fn.__doc__.split())
+        L.append(f"| `res://{si.OUT % name}` | PNG, 256 colours | 1920 × 1080 | top left | Intro panel: {doc} |")
+    L.append(f"| `res://assets/music/night1/intro.ogg` | OGG Vorbis stereo, {ogg_len(ROOT / 'assets/music/night1/intro.ogg')} | - | - | "
+             "Intro cue under the eight panels: the Constant's toll on every 5 s Bell, the Leviathan's drone, the Choir's wrong-tuned bells from 24 s; "
+             "ends on A on the Night 1 Bell grid (`tools/art/gen_intro_music.py`) |")
+    L.append(f"| `{si.SHEET}` | PNG | - | - | Contact sheet: every intro panel with its narration, time and camera move |")
+    L.append("")
+    return L
 
 if __name__ == "__main__":
     main()

@@ -158,3 +158,47 @@ func test_fight_screen_plays_wind_ups_and_hit_confirms() -> void:
 			continue  # monsters past Night 1 have no wind-up sound yet: silent, no error
 		assert_not_null(AssetLookup.monster_windup_sound(StringName(parts[0]), StringName(parts[1])), "file for %s" % key)
 	assert_true(screen.sounds_played.has("hit_confirm/stoker"), "Stoker hit-confirm on card hits")
+
+
+## Cosine similarity of magnitude spectra (100 Hz to 4 kHz, 20 Hz steps) over
+## the first 0.3 s, at a quarter of the sample rate.
+func _spectrum(path: String) -> PackedFloat32Array:
+	var x: PackedFloat32Array = _samples(path)
+	var n: int = mini(x.size(), 13230) / 4
+	var d: PackedFloat32Array = PackedFloat32Array()
+	d.resize(n)
+	for i: int in n:
+		d[i] = (x[4 * i] + x[4 * i + 1] + x[4 * i + 2] + x[4 * i + 3]) * 0.25
+	var out: PackedFloat32Array = PackedFloat32Array()
+	var f: float = 100.0
+	while f < 4000.0:
+		var w: float = TAU * f / 11025.0
+		var re: float = 0.0
+		var im: float = 0.0
+		for i: int in n:
+			re += d[i] * cos(w * i)
+			im -= d[i] * sin(w * i)
+		out.append(sqrt(re * re + im * im))
+		f += 20.0
+	return out
+
+
+func _cosine(a: PackedFloat32Array, b: PackedFloat32Array) -> float:
+	var ab: float = 0.0
+	var aa: float = 0.0
+	var bb: float = 0.0
+	for i: int in a.size():
+		ab += a[i] * b[i]
+		aa += a[i] * a[i]
+		bb += b[i] * b[i]
+	return ab / sqrt(maxf(aa * bb, 1e-12))
+
+
+func test_hit_confirm_and_wind_up_stay_clear_of_the_layered_notes() -> void:
+	var pairs: Array[Array] = [
+		["res://assets/sfx/hit_confirm/bellringer.wav", "res://assets/sfx/layered/layer_status_note_3.wav"],
+		["res://assets/sfx/windups/spawnling/spawnling_bite.wav", "res://assets/sfx/layered/layer_status_note_1.wav"],
+	]
+	for pair: Array in pairs:
+		var sim: float = _cosine(_spectrum(pair[0]), _spectrum(pair[1]))
+		assert_lt(sim, 0.8, "%s vs %s: %.2f" % [pair[0].get_file(), pair[1].get_file(), sim])

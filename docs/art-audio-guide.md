@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21), and the hero Fuse telegraph is in place (section 22). Every class has a card frame, and every card in `data/cards/` has painted art (section 23). The dice bag groups are in place (section 24), and so is the Answer feedback (section 25), and so is the lobby look (section 26), and so is the Road at Dusk look (section 27), and so are the Fall Back effect and the fight objective art, with mockups of Night select and the bag pool (section 29). Projectiles have their bodies, path pieces and sounds (section 28), cards have element badges (section 33) and layered statuses have their pop (section 34). There is no hand-painted or commissioned art yet.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21), and the hero Fuse telegraph is in place (section 22). Every class has a card frame, and every card in `data/cards/` has painted art (section 23). The dice bag groups are in place (section 24), and so is the Answer feedback (section 25), and so is the lobby look (section 26), and so is the Road at Dusk look (section 27), and so are the Fall Back effect and the fight objective art, with mockups of Night select and the bag pool (section 29). Projectiles have their bodies, path pieces and sounds (section 28), cards have element badges (section 33) and layered statuses have their pop (section 34). Every Night 1 intent has a wind-up pose, an attack-kind glyph and the final-0.75 s escalation (section 35). There is no hand-painted or commissioned art yet.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -386,7 +386,7 @@ Every telegraph file was checked against the 13 points in [The First Night](camp
 | 2 Anchor by pattern, 3 Colour | Aimed hatch and tether, Marked rune, Summon dots, ally danger double outline. Old Gloam's attacks reuse these anchors and add no new colour. |
 | 4 Damage and push | `push_arrow.svg`; the Clapper Swing outline draws its own push chevrons. |
 | 5 Order | `order_badge.svg` plus `order_link.svg` for a chained intent. |
-| 6 Countdown | `warning_ring_fill.svg` on the badge, `warning_ring_slow_outer.svg` for Slow intents, `warning_ring_snap.svg` for Snap intents, the hex pulse in the last second. |
+| 6 Countdown | `warning_ring_fill.svg` on the badge, `warning_ring_slow_outer.svg` for Slow intents, `warning_ring_snap.svg` for Snap intents, and in the last 0.75 s the pulsing escalation rim and the final ticks (section 35). |
 | 8 Subtitle | `ui/icons/offscreen_arrow.svg` for an intent on your hero that is off screen. |
 | 10 Enemy-on-enemy hint | `turnabout_hint.svg`, a Brass curling arrow. |
 | 13 No juice on top | `GameFeel` fades its numbers, pops and effects to 60% over live telegraph hexes and moves pops off those hexes, so no badge is hidden. |
@@ -837,3 +837,73 @@ The Layered pop of [The First Night](campaign/first-night.md) section 1.5 plays 
 - **Sting:** `AssetLookup.layer_sting()` (`layer_sting.wav`) is 0.55 s, a bright bell chord on D, played after the last note.
 - **Sound rules:** 44.1 kHz 16-bit mono, notes at -6 dBFS peak and the sting at -3 dBFS. Pure partials with no noise and a fade to silence, so they stay clean when chain escalation raises them by up to 3 semitones (first-night.md 1.5).
 - **Fallbacks:** each accessor returns null when its file is missing; the pop then shows the plain pop word and is silent.
+
+## 35. Intent readability
+
+Every Night 1 monster and boss intent must read within its warning: who attacks, which hexes and what kind of attack, all by 1.0 s, at 0.6× zoom, in greyscale and with six players' effects on the board. Warnings are at least 2.5 s ([core rules](rules/core-rules.md#23-off-sync-bells-the-gloam-bell)). `tools/art/gen_intent_telegraphs.py` makes the pieces below; `docs/art/mockups/night1_telegraphs.png` shows every intent at 0 s, 1 s and 2.5 s of a 2.5 s warning at 0.6× zoom. Every file is in the [asset manifest](art/asset-manifest.md#intent-readability).
+
+**What the board draws, from the first frame.**
+
+- **Hexes:** the whole area is filled with the anchor's fill (Aimed orange hatch, Marked violet, Summon teal) at 50% from frame 0; the inner fill still grows with the countdown on top. The outline is the NightArt one, except for `brinebloat_belch` and `toll_taker_coin`, Marked areas that had been given an Aimed outline: they use `marked_hex_outline`.
+- **Kind:** an attack-kind glyph on every threatened hex. Eight kinds, told apart by shape alone (Bone on an Ink disc, strokes 7 px or more at 2×), so they read in greyscale and for every colour-vision type; the anchor colour stays on the fill and outline. Push and pull glyphs turn to point along the line from the attacker to its far hex.
+
+| Kind | Glyph | Intents |
+|---|---|---|
+| `strike` | three claw slashes | a plain Aimed hit |
+| `push` | double chevron, pointing away from the attacker | an Aimed hit that pushes |
+| `pull` | a hook with chevrons pointing back to the attacker | any pull |
+| `leap` | an arrow dropping into a landing ring | the monster lands on the area |
+| `burst` | an eight-point burst | a Marked area |
+| `snap` | a lightning zigzag | a Snap intent |
+| `heavy` | a weight with down bars | a Slow intent |
+| `expose` | an open eye | an intent that Exposes |
+
+- **Who:** the same glyph floats over the attacker's head (over the bell for Old Gloam). Aimed intents keep their tether; a Marked area gets a dashed link in its anchor colour from the attacker to the area's first hex (not for Old Gloam, the only boss). A step with no hexes shows its routine badge over the monster (`quiet_windup_badge`, or `quiet_winded_badge` for Winded, section 20).
+- **Pose:** the monster switches to its wind-up pose for that intent at the declare: frame 0 (anticipation, 0.15 s) then frame 1 held until the intent resolves or is cancelled. Each intent of one monster has its own silhouette (lean forward, rear back, coil low, stretch tall, arms wide), with a Bone accent naming the attack (a swoosh, chevrons, sound arcs, ripples). The Spawnling and Brinebloat, the two weakest silhouettes at 0.6× zoom, are drawn 15% larger in every wind-up with an Ink keyline round the body. Old Gloam's bell body never moves, because its clapper hangs on a fixed hinge; its wind-ups move the tentacles and ringer and add a large Bone accent (a swing arc and chevrons, rings on the water, concentric hush rings, weights, waves, a bolt), one set per phase that uses the intent.
+
+**The last 0.75 s.** The intent escalates: `escalate_rim.svg`, a thick Bone rim over an Ink band, is drawn over every hex and pulses three times (alpha 0.55 to 1.0) while growing to 1.06×; the fill brightens from 50% to 85%. With reduced motion the rim is steady. `sfx/telegraphs/final_ticks.wav` plays three rising ticks at 0, 0.25 and 0.5 s that end on the impact, once per due moment however many monster intents share it, on sound layer 1. It replaces the older 1 s warning sound, which still plays when the ticks file is missing.
+
+**Lookup and fallbacks.** `IntentTelegraphArt` (`ui/fight/intent_telegraph_art.gd`) reads `data/art/intent_telegraphs.tres`: `kind(intent)` (the table's kind, or one derived from the intent's fields for monsters it does not list: no hexes is quiet, then leap, Snap, Slow, pull, Exposes, an Aimed push, any Marked area, else strike), `kind_glyph(kind)`, `escalate_rim()`, `final_ticks()`, `windup(frames_name, intent_id)` (frames name is the SpriteFrames file without `_frames`, so `old_gloam_phase2` for the boss's second phase) and `outline_fix(intent_id)`. Each returns null, `""` or `&""` for a missing entry or file: the board then draws no glyph or rim, the monster keeps its idle pose and the screen plays its older warning. `TelegraphCues` (`ui/fight/telegraph_cues.gd`), created by the fight screen, swaps the wind-up SpriteFrames in on `TELEGRAPH_STARTED` and puts the monster's own back when it has no live intent (unless a boss phase break replaced them first), and plays the ticks. `tests/unit/test_intent_telegraphs.gd` checks that every Night 1 intent has an entry whose kind matches its data, every glyph, the rim, the ticks and all 40 wind-ups load, the wind-ups of one monster differ from idle and from each other (by silhouette, and for Old Gloam by image), the glyph strokes are thick enough, and every accessor gives null when its entry or file is missing.
+
+### 35.1 Audit
+
+Each Night 1 intent, before and after this work: the moment each of who, which hexes and what kind became unambiguous, and whether all three did by 1.0 s. Before, the board drew the outline at frame 0 with the fill growing from 5% of the hex, the damage number and the order badge, a 3 px tether for Aimed intents only, push and pull only in the text label, the Snap and Slow badge rings, nothing at all for a step with no hexes, and the monster stayed idle for the whole warning (the routine tell poses of section 20 were not played by the fight screen). After, every intent with hexes is unambiguous at 0 s, and every quiet step shows its badge at 0 s and its held pose from 0.15 s. 13 of 36 intents read by 1.0 s before; all 36 do now.
+
+| Intent | Monster | Kind | Who (before) | Hexes (before) | Kind read (before) | By 1.0 s (before) | After (all by 1.0 s) |
+|---|---|---|---|---|---|---|---|
+| `spawnling_bite` | spawnling | strike | 0 s (3 px tether) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `spawnling_pounce_windup` | spawnling | quiet | never | none (no hexes) | never (nothing drawn) | no | 0 s: wind-up badge over the monster and anticipation pose; held pose at 0.15 s |
+| `spawnling_pounce` | spawnling | leap | never (no link) | 0 s (outline; fill 5%) | never (looks like any Marked hex) | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `citizen_swing` | drowned_citizen | strike | 0 s (3 px tether) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `citizen_backhand` | drowned_citizen | strike | 0 s (3 px tether) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `citizen_clutch` | drowned_citizen | pull | 0 s (3 px tether) | 0 s (outline; fill 5%) | text label only | no | 0 s: full fill, kind glyph, attacker glyph |
+| `citizen_embrace` | drowned_citizen | strike | 0 s (3 px tether) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `brinebloat_bite` | brinebloat | strike | 0 s (3 px tether) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `brinebloat_belch_windup` | brinebloat | quiet | never | none (no hexes) | never (nothing drawn) | no | 0 s: wind-up badge over the monster and anticipation pose; held pose at 0.15 s |
+| `brinebloat_belch` | brinebloat | burst | never (no link) | 0 s (outline; fill 5%) | 0 s; Aimed outline on a Marked area | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `lamprey_lunge` | lamprey | push | 0 s (3 px tether) | 0 s (outline; fill 5%) | text label only | no | 0 s: full fill, kind glyph, attacker glyph |
+| `lamprey_thrash` | lamprey | burst | never (no link) | 0 s (outline; fill 5%) | 0 s | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `lamprey_leap_windup` | lamprey | quiet | never | none (no hexes) | never (nothing drawn) | no | 0 s: wind-up badge over the monster and anticipation pose; held pose at 0.15 s |
+| `lamprey_leap` | lamprey | leap | never (no link) | 0 s (outline; fill 5%) | never (looks like any Marked hex) | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `lamprey_lash` | lamprey | pull | 0 s (3 px tether) | 0 s (outline; fill 5%) | text label only | no | 0 s: full fill, kind glyph, attacker glyph |
+| `lamprey_hurl` | lamprey | push | 0 s (3 px tether) | 0 s (outline; fill 5%) | text label only | no | 0 s: full fill, kind glyph, attacker glyph |
+| `choir_dirge` | choir_singer | burst | never (no link) | 0 s (outline; fill 5%) | 0 s | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `choir_echo` | choir_singer | burst | never (no link) | 0 s (outline; fill 5%) | 0 s | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `choir_lure` | choir_singer | pull | never (no link) | 0 s (outline; fill 5%) | text label only | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `choir_chorus` | choir_singer | burst | never (no link) | 0 s (outline; fill 5%) | 0 s | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `choir_hum` | choir_singer | quiet | never | none (no hexes) | never (nothing drawn) | no | 0 s: wind-up badge over the monster and anticipation pose; held pose at 0.15 s |
+| `choir_crescendo` | choir_singer | burst | never (no link) | 0 s (outline; fill 5%) | 0 s | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `toll_taker_line` | toll_taker | push | 0 s (3 px tether) | 0 s (outline; fill 5%) | text label only | no | 0 s: full fill, kind glyph, attacker glyph |
+| `toll_taker_coin` | toll_taker | expose | never (no link) | 0 s (outline; fill 5%) | never (Exposed not shown); Aimed outline on a Marked area | no | 0 s: full fill, kind glyph, attacker glyph, dashed link |
+| `toll_taker_lamp_windup` | toll_taker | quiet | never | none (no hexes) | never (nothing drawn) | no | 0 s: wind-up badge over the monster and anticipation pose; held pose at 0.15 s |
+| `toll_taker_lamp` | toll_taker | push | 0 s (3 px tether) | 0 s (outline; fill 5%) | text label only | no | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_clapper_swing` | old_gloam | push | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_backswing` | old_gloam | push | 0 s (only boss) | 0 s (outline; fill 5%) | text label only | no | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_toll_ring` | old_gloam | burst | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_hush` | old_gloam | burst | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_winded` | old_gloam | quiet | never | none (no hexes) | never (nothing drawn) | no | 0 s: wind-up badge over the monster and anticipation pose; held pose at 0.15 s |
+| `gloam_undertoll` | old_gloam | heavy | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s (Slow ring) | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_backwash` | old_gloam | burst | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_toll_ring_peal` | old_gloam | burst | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_hush_peal` | old_gloam | burst | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s | yes | 0 s: full fill, kind glyph, attacker glyph |
+| `gloam_clapper_snap` | old_gloam | snap | 0 s (only boss) | 0 s (outline; fill 5%) | 0 s (Snap ring) | yes | 0 s: full fill, kind glyph, attacker glyph |

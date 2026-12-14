@@ -143,6 +143,7 @@ repeat_pitch_cents = 50.0
 sound_layers = Dictionary[String, int]({
 "bell_toll": 1,
 "enemy_telegraph_warn": 1,
+"telegraphs/final_ticks": 1,
 "enemy_death": 3,
 "enemy_strike": 3,
 "guards/barnacle_absorb": 3,

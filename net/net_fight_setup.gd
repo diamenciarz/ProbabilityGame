@@ -13,7 +13,9 @@ extends RefCounted
 ## the Night the save is on (the same encounter `CampaignRun` gives the sim), and
 ## `start_hp` (one entry per hero, -1 for full HP) carries HP between a Night's
 ## fights. A Night with no content falls back to the standard encounter.
-static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null, node: int = -1, start_hp: Array = []) -> Battle:
+## `night` picks which Night `node` is on (0 or less: the save's current Night),
+## so a replayed Night builds its own fights. `fathom` is the difficulty.
+static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0) -> Battle:
 	if class_ids.is_empty() or class_ids.size() > NetSession.MAX_PEERS:
 		return null
 	var registry: Array[ClassData] = FightRunner.class_registry()
@@ -21,8 +23,9 @@ static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSav
 		return null
 	var setup: BattleSetup = BattleSetup.new()
 	setup.rules = load(FightRunner.RULES_PATH) as RulesData
-	setup.encounter = _encounter(save, node, rng_seed)
+	setup.encounter = _encounter(save, node, rng_seed, night)
 	setup.rng_seed = rng_seed
+	setup.fathom = fathom
 	setup.host_player_id = 0
 	for class_id: StringName in class_ids:
 		var kit: ClassData = _find(registry, class_id)
@@ -34,11 +37,11 @@ static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSav
 	return Battle.new(setup)
 
 
-static func _encounter(save: CampaignSave, node: int, rng_seed: int) -> EncounterData:
+static func _encounter(save: CampaignSave, node: int, rng_seed: int, night: int = -1) -> EncounterData:
 	var standard: EncounterData = load(FightRunner.ENCOUNTER_PATH) as EncounterData
 	if save == null or node < 0:
 		return standard
-	var entry: NightList.Entry = save.nights.entry(save.night_number())
+	var entry: NightList.Entry = save.nights.entry(night if night > 0 else save.night_number())
 	if entry == null or not entry.has_content():
 		return standard
 	var run: CampaignRun = CampaignRun.start(NightContent.load_night(entry.resource_path), SimRng.new(rng_seed))

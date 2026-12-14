@@ -14,6 +14,8 @@ const THEME_PATH: String = "res://assets/ui/theme/bell_and_brine_theme.tres"
 const TITLE_SCENE_PATH: String = "res://scenes/ui/title_screen.tscn"
 const RULES_PATH: String = "res://data/rules/core_rules.tres"
 const GAME_TITLE: String = "Bell & Brine"
+## Shown on Play when the host of a network game goes away.
+const HOST_LEFT: String = "The host left the game."
 
 ## Screen id -> script. Loaded on demand.
 const SCREENS: Dictionary = {
@@ -56,6 +58,8 @@ var session: MenuSession = MenuSession.new()
 var net: NetSession
 ## Host-owned lobby roster, synced over `net`.
 var lobby: LobbyRoom
+## Keeps clients on the host's screen during a network game.
+var net_flow: NetFlow
 ## Play shows this after a failed host or join, then clears it.
 var net_notice: String = ""
 ## Checks for and installs new Windows builds (docs/versioning.md).
@@ -109,6 +113,12 @@ func _ready() -> void:
 	lobby.net = net
 	add_child(net)
 	add_child(lobby)
+	net_flow = NetFlow.new()
+	net_flow.name = "NetFlow"
+	net_flow.app = self
+	add_child(net_flow)
+	net.host_lost.connect(_on_host_lost)
+	lobby.peer_admitted.connect(net_flow.send_current)
 	_update_prompts()
 	if auto_start and not FightLauncher.start_from_cmdline(self):
 		push(&"title")
@@ -144,6 +154,7 @@ func push(screen_id: StringName, screen_args: Dictionary = {}) -> MenuScreen:
 			s.visible = s == screen
 	screen.on_shown()
 	_update_prompts()
+	net_flow.screen_changed()
 	return screen
 
 
@@ -172,6 +183,7 @@ func pop() -> void:
 		_stack[_stack.size() - 2].visible = true
 	t.on_shown()
 	_update_prompts()
+	net_flow.screen_changed()
 
 
 ## Pops screens until `screen_id` is on top (or only the title is left).
@@ -195,6 +207,26 @@ func close_net() -> void:
 		net.leave()
 	if lobby != null and is_instance_valid(lobby):
 		lobby.reset()
+	if net_flow != null and is_instance_valid(net_flow):
+		net_flow.reset()
+
+
+## The host went away (it quit, or the connection dropped): wherever this
+## client is, lobby or fight, it goes back to Play with a message.
+func _on_host_lost() -> void:
+	if net == null or net.role != NetSession.Role.CLIENT:
+		return
+	close_net()
+	session = MenuSession.new()
+	net_notice = HOST_LEFT
+	var popped: bool = _stack.size() > 1
+	while _stack.size() > 1:
+		pop()
+	# Play shows the notice when it is shown again (pop) or opened (push).
+	if top() == null or top().name != "play":
+		push(&"play")
+	elif not popped:
+		top().on_shown()
 
 
 ## Back: the screen may consume it; a pending choice asks to confirm first.

@@ -6,13 +6,15 @@ extends Node
 ## and broadcasts the whole list. The node path must match on every peer.
 
 signal roster_changed
-## The host refused this peer, or the host went away. `reason` is for the player.
+## The host refused this peer. `reason` is for the player.
 signal kicked(reason: String)
 ## The campaign (pool, loadouts, cleared Nights) changed or arrived.
 signal campaign_changed
 ## A connection arrived during a fight and waits for it to end (host), or this
 ## peer was told so (client). `reason` is for the player.
 signal join_held(reason: String)
+## Host: a peer entered the roster.
+signal peer_admitted(peer_id: int)
 
 ## Roster. The host mutates it. Clients replace it from apply_roster.
 var state: LobbyState = LobbyState.new()
@@ -56,7 +58,6 @@ func _bind() -> void:
 	net.peer_joined.connect(_on_peer_joined)
 	net.peer_left.connect(_on_peer_left)
 	net.connected.connect(_on_connected)
-	net.host_lost.connect(_on_host_lost)
 
 
 ## Host row. Call after NetSession.host succeeds.
@@ -245,12 +246,6 @@ func _on_connected() -> void:
 	introduce.rpc_id(1, local_name, local_key)
 
 
-func _on_host_lost() -> void:
-	if net == null or net.role != NetSession.Role.CLIENT:
-		return
-	kicked.emit("The host closed the connection.")
-
-
 func _on_peer_joined(id: int) -> void:
 	if net == null or net.role != NetSession.Role.HOST:
 		return
@@ -301,6 +296,7 @@ func _admit(peer_id: int, display_name: String, key: String = "") -> void:
 		return
 	_publish()
 	persist()
+	peer_admitted.emit(peer_id)
 
 
 ## Host: keeps a connection out of the roster until the fight ends.

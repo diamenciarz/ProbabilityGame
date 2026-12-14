@@ -10,4 +10,4 @@ script = ExtResource("4_ro5qm")
 id = &"undertow"
 display_name = "Undertow"
 dice = Array[ExtResource("1_7ibls")]([ExtResource("sym_witchbone"), ExtResource("sym_witchbone"), ExtResource("sym_bent_coin")])
-cooldown_seconds = 5.0
+cooldown_seconds = 9.0

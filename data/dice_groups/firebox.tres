@@ -10,4 +10,4 @@ script = ExtResource("4_dtgi1")
 id = &"firebox"
 display_name = "Firebox"
 dice = Array[ExtResource("1_8g8gu")]([ExtResource("sym_witchbone"), ExtResource("sym_witchbone"), ExtResource("sym_cog")])
-cooldown_seconds = 3.5
+cooldown_seconds = 7.0

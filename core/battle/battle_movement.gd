@@ -272,6 +272,8 @@ func _cmd_move(u: Unit, cmd: BattleCommand, paid_by: Face) -> void:
 		return
 	var other: Unit = battle.unit(c.other_id)
 	MoveRegistry.execute(self, u, md, c, ctx, other, toss)
+	# A shot waiting for this hero's Step launches from where they land.
+	battle._projectiles.release(u)
 	# Every second Move that ends in a canal pays the class cost. The first,
 	# third and so on are free. A street step does not count.
 	var swim_cost: int = 0

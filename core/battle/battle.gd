@@ -188,6 +188,8 @@ class PlayContext:
 	var waive_drawbacks: bool = false
 	## Steps granted by filled sockets (SocketData.grants_step).
 	var steps: int = 0
+	## A filled SocketData.launch_after_step: the card's shot waits for the Step.
+	var launch_after_step: bool = false
 	var push_bonus: int = 0
 	var area_bonus: int = 0
 	## Hexes added to the card's range (SocketData.bonus_range).
@@ -879,6 +881,7 @@ func _ring_bell(t: int) -> void:
 		u.ward = 0
 		if u.hero != null:
 			u.hero.steps_ready = 0
+	_projectiles.release_all()
 	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
 	_effects._summons_tend()
 	_effects._tick_statuses()

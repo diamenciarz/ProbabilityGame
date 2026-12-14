@@ -24,6 +24,8 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 		ctx.waive_drawbacks = true
 	if s.grants_step and f.has(Face.MOTION):
 		ctx.steps += 1
+		if s.launch_after_step:
+			ctx.launch_after_step = true
 	if s.kind == SocketData.Kind.SPRING or s.kind == SocketData.Kind.ANY:
 		if s.bonus_bells <= 0:
 			ctx.spring_seconds += s.spring_seconds * float(f.count(Face.SPRING))

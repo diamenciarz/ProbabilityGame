@@ -23,6 +23,8 @@ class Shot:
 
 var battle: Battle
 var live: Array[Shot] = []
+## Shots waiting for their hero's Step (SocketData.launch_after_step).
+var held: Array[Shot] = []
 var next_id: int = 1
 
 
@@ -35,7 +37,7 @@ func refuse(u: Unit, ctx: Battle.PlayContext) -> String:
 	if ctx.direction < 0:
 		return "no direction"
 	var n: int = 0
-	for s: Shot in live:
+	for s: Shot in live + held:
 		if s.caster_id == u.id:
 			n += 1
 	if n >= battle.rules.hero_projectiles_max:
@@ -72,6 +74,51 @@ func launch(u: Unit, card: CardData, slot: int, ctx: Battle.PlayContext) -> void
 	_hit_standing()
 
 
+## The shot waits for `u`'s Step: it launches from where they land, along the
+## direction chosen at play.
+func hold(u: Unit, card: CardData, slot: int, ctx: Battle.PlayContext) -> void:
+	var s: Shot = Shot.new()
+	s.caster_id = u.id
+	s.card = card
+	s.slot = slot
+	s.ctx = ctx
+	s.direction = ctx.direction
+	held.append(s)
+
+
+## `u` has taken their Step: their held shots launch. A muzzle with no room
+## loses the shot.
+func release(u: Unit) -> void:
+	for s: Shot in held.duplicate():
+		if s.caster_id != u.id:
+			continue
+		held.erase(s)
+		if not u.active():
+			continue
+		var muzzle: Vector2i = u.hex + HexCoord.DIRECTIONS[s.direction]
+		if battle.board.cell(muzzle) == Board.Cell.NONE or battle.board.is_solid(muzzle):
+			var e: BattleEvent = battle._emit(battle.T.PROJECTILE_GONE, u.id, -1, 0, s.card.id, "no room")
+			e.hex = muzzle
+			continue
+		launch(u, s.card, s.slot, s.ctx)
+
+
+## The Bell: every shot whose hero did not Step launches from where they stand.
+func release_all() -> void:
+	var casters: Array[int] = []
+	for s: Shot in held:
+		if not casters.has(s.caster_id):
+			casters.append(s.caster_id)
+	for id: int in casters:
+		var u: Unit = battle.unit(id)
+		if u != null:
+			release(u)
+		else:
+			for s: Shot in held.duplicate():
+				if s.caster_id == id:
+					held.erase(s)
+
+
 ## Hexes the shot will still cross, its own hex first.
 func path(s: Shot) -> Array[Vector2i]:
 	var out: Array[Vector2i] = [s.hex]
@@ -96,6 +143,7 @@ func tick(t: int) -> void:
 
 func clear() -> void:
 	live.clear()
+	held.clear()
 
 
 func _is_step(t: int) -> bool:

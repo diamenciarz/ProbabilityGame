@@ -22,6 +22,7 @@ extends RefCounted
 ##   per_force: Dictionary    rate key -> amount per Force, counted per Force even past a threshold
 ##   step: bool               a Motion face here also makes the class Move as Step (dice 1.1)
 ##   manual: Array[String]    parts the model cannot value
+##   regift: bool             the card hands the socketed face on one symbol bigger (Second Helping)
 ## A card context is a Dictionary:
 ##   id, name, units_hit: float, cooldown: float, main_key: String ("damage", "heal", "ward" or ""),
 ##   first_damage: int, move: Resource (the class Move, or null)
@@ -176,6 +177,7 @@ func socket_specs(card: Object) -> Dictionary:
 				for sym: String in COMMONS:
 					var sp: Dictionary = _waive(_symbol_spec(s, sym), s, card, drawback_hp)
 					sp["label"] = "[Any] " + sym.capitalize()
+					sp["regift"] = _gives_socketed_face(card)
 					specs.append(sp)
 			"RARE":
 				has_rare_socket = true
@@ -210,6 +212,14 @@ func _waive(sp: Dictionary, s: Object, card: Object, drawback_hp: int) -> Dictio
 		if dk != "RECOIL":
 			(sp["manual"] as Array).append("waives %s" % dk.capitalize())
 	return sp
+
+
+## True when `card` hands its socketed face on (GIVE_SOCKETED_FACE): the face is not spent.
+func _gives_socketed_face(card: Object) -> bool:
+	for e: Object in prop(card, "effects", []):
+		if kind_name(e) == "GIVE_SOCKETED_FACE":
+			return true
+	return false
 
 
 ## A blank spec for `symbol` with `label`.
@@ -319,6 +329,8 @@ func _add_bonuses(s: Object, sp: Dictionary) -> void:
 	var tosses: int = int(prop(s, "bonus_tosses", 0))
 	if tosses > 0:
 		flat["extra_toss"] = float(tosses)
+	if bool(prop(s, "launch_after_step", false)):
+		flat["range_hex"] = float(model.get("launch_after_step_range", 1))
 	if bool(prop(s, "spare_allies", false)):
 		flat["ally_spared"] = float(model.get("allies_in_area", 1))
 	if prop(s, "rite_status_override", null) != null:
@@ -421,6 +433,13 @@ func card_value(spec: Dictionary, count: int, ctx: Dictionary, r: Dictionary) ->
 			v += units * _rate(r, "guard_strip")
 	if symbol in RARES and symbol in Array(model.get("rare_slot_basic_use", [])):
 		v += basic_value(symbol, count, ctx, r)
+	if bool(spec.get("regift", false)):
+		# The face comes back one symbol bigger, for a hero to use as they like. Its Force
+		# is valued as Charge on a damage card, whatever this card's main number is.
+		var given: Dictionary = ctx.duplicate()
+		given["main_key"] = "damage"
+		given["units_hit"] = 1.0
+		v += basic_value(symbol, count + 1, given, r)
 	return v
 
 

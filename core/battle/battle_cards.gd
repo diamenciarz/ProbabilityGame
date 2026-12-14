@@ -123,7 +123,10 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		battle._card_hero = null
 		return
 	if card.projectile_range > 0:
-		battle._projectiles.launch(u, card, slot, ctx)
+		if ctx.launch_after_step:
+			battle._projectiles.hold(u, card, slot, ctx)
+		else:
+			battle._projectiles.launch(u, card, slot, ctx)
 		battle._card_in_play = &""
 		battle._card_hero = null
 		return
@@ -495,13 +498,13 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 					return out
 				ctx.hexes = [h, second]
 		CardData.Target.TRIANGLE:
-			var tri: Array[Vector2i] = triangle(u, card, cmd.target_hex, cmd.direction, ctx.range_bonus)
+			var tri: Array[Vector2i] = triangle_at(u, card, cmd.target_hex, ctx.range_bonus)
 			if tri.is_empty():
 				ctx.error = "out of range"
 				return out
 			ctx.hex = tri[0]
 			ctx.hexes = tri
-			ctx.direction = posmod(cmd.direction, 6)
+			ctx.direction = HexCoord.direction_between(u.hex, cmd.target_hex)
 			for h: Vector2i in tri:
 				var tv: Unit = battle.board.unit_at(h)
 				if tv != null and tv.on_board() and not out.has(tv):
@@ -542,9 +545,15 @@ static func on_straight_line(from: Vector2i, to: Vector2i) -> bool:
 	return false
 
 
-## Rennet's three touching hexes: `hex` (within range) and the hexes beside it
-## in direction `dir` and the next direction clockwise. Empty when `hex` is
-## out of range or any of the three is off the map or a wall.
+## Rennet's three touching hexes as played: the picked `hex` and the two
+## behind it, seen from the caster.
+func triangle_at(u: Unit, card: CardData, hex: Vector2i, range_bonus: int = 0) -> Array[Vector2i]:
+	return triangle(u, card, hex, HexCoord.direction_between(u.hex, hex), range_bonus)
+
+
+## Three touching hexes: `hex` (within range) and the hexes beside it in
+## direction `dir` and the next direction clockwise. Empty when `hex` is out
+## of range or any of the three is off the map or a wall.
 func triangle(u: Unit, card: CardData, hex: Vector2i, dir: int, range_bonus: int = 0) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if HexCoord.distance_v(u.hex, hex) > card.range_hexes + range_bonus:

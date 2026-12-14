@@ -276,14 +276,20 @@ func test_real_data_has_no_failing_card_socket_or_rare_slot() -> void:
 	assert_true((report["skipped"] as Array).is_empty(), "no socket is skipped as unscorable")
 
 
+## Only a card that hands its socketed face on (Second Helping) takes [Any].
 func test_no_card_or_move_has_an_any_or_element_socket() -> void:
 	for dir: String in ["res://data/cards/", "res://data/moves/"]:
 		for f: String in DirAccess.get_files_at(dir):
 			if not f.ends_with(".tres"):
 				continue
 			var r: Resource = load(dir + f)
+			var hands_on: bool = false
+			if r is CardData:
+				for e: EffectData in (r as CardData).effects:
+					hands_on = hands_on or e.kind == EffectData.Kind.GIVE_SOCKETED_FACE
 			for s: SocketData in r.get("sockets"):
-				assert_ne(s.kind, SocketData.Kind.ANY, "%s has no [Any] socket" % f)
+				if not hands_on:
+					assert_ne(s.kind, SocketData.Kind.ANY, "%s has no [Any] socket" % f)
 
 
 func test_tool_lists_every_class_card_with_sockets() -> void:

@@ -26,6 +26,7 @@ damage_per_force = 2
 script = ExtResource("2_x")
 kind = 1
 grants_step = true
+launch_after_step = true
 
 [sub_resource type="Resource" id="Resource_d1"]
 script = ExtResource("4_x")

@@ -1243,26 +1243,25 @@ func _triangle_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	for hx: Vector2i in b.board.hexes():
 		if HexCoord.distance_v(u.hex, hx) > card.range_hexes:
 			continue
-		for d: int in 6:
-			var tri: Array[Vector2i] = b._cards.triangle(u, card, hx, d)
-			if tri.is_empty():
+		var tri: Array[Vector2i] = b._cards.triangle_at(u, card, hx)
+		if tri.is_empty():
+			continue
+		var hits: Array[Unit] = []
+		var ally: bool = false
+		for h: Vector2i in tri:
+			var v: Unit = b.board.unit_at(h)
+			if v == null:
 				continue
-			var hits: Array[Unit] = []
-			var ally: bool = false
-			for h: Vector2i in tri:
-				var v: Unit = b.board.unit_at(h)
-				if v == null:
-					continue
-				if v.team == u.team:
-					ally = true
-					break
-				if _guard_ok(u, card, v, b):
-					hits.append(v)
-			if ally or hits.size() <= best_n:
-				continue
-			best_n = hits.size()
-			best_hits = hits
-			best_cmd = BattleCommand.play(b.tick, u.id, card.id, -1, hx, d)
+			if v.team == u.team:
+				ally = true
+				break
+			if _guard_ok(u, card, v, b):
+				hits.append(v)
+		if ally or hits.size() <= best_n:
+			continue
+		best_n = hits.size()
+		best_hits = hits
+		best_cmd = BattleCommand.play(b.tick, u.id, card.id, -1, hx)
 	if best_cmd == null:
 		return []
 	return [maxi(card.base_damage(), 1) * 10 * best_n + 5, best_cmd, best_hits]

@@ -7,7 +7,7 @@ extends RefCounted
 enum Pick {
 	NONE,       ## Plays at once (self, radius, adjacent).
 	UNIT,       ## A unit (CardData.Target.UNIT and ALLY_OR_SELF).
-	HEX,        ## An empty hex (summons).
+	HEX,        ## A hex: an empty one for summons, any for a Set Fuse or a triangle.
 	DIRECTION,  ## One of six directions (lines).
 }
 

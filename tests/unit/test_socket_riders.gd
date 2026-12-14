@@ -66,10 +66,10 @@ func test_force_adds_to_each_shared_hit_per_force() -> void:
 func test_motion_adds_range_per_motion() -> void:
 	var b: Battle = _battle([_card("binding_contract")])
 	var u: Unit = b.heroes()[0]
-	var far: Unit = b.spawn_monster(BF.enemy(30), Vector2i(5, 0))
-	b.spawn_monster(BF.enemy(30), Vector2i(6, 0))
+	var far: Unit = b.spawn_monster(BF.enemy(30), Vector2i(6, 0))
+	b.spawn_monster(BF.enemy(30), Vector2i(7, 0))
 	_contract(b, far)
-	assert_false(far.has_status(&"binding_contract"), "range 4 does not reach 5 hexes")
+	assert_false(far.has_status(&"binding_contract"), "range 5 does not reach 6 hexes")
 	BF.face(b, u, "motion_1")
 	_contract(b, far)
 	assert_true(far.has_status(&"binding_contract"), "+2 range per Motion reaches it")

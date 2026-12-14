@@ -38,6 +38,8 @@ var bells_left: int = 0
 var link_id: int = -1
 ## Bump status stacks set when placed (Rusted Lock Gate).
 var bump_stacks: int = 0
+## Objects: damage dealt at each Bell to the weakest adjacent monster (Butter Churn's dasher).
+var bell_damage: int = 0
 ## Enrage: extra damage on this monster's next intent to resolve.
 var enrage: int = 0
 var last_snap_bell: int = -1000

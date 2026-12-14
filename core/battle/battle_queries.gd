@@ -274,6 +274,19 @@ func card_targeting(u: Unit, slot: int) -> CardTargeting:
 				if HexCoord.distance_v(u.hex, c) <= card.range_hexes and battle.board.cell(c) == Board.Cell.STREET and battle.board.unit_at(c) == null:
 					t.valid_hexes.append(c)
 			t.area = [t.valid_hexes.duplicate()]
+		CardData.Target.HEX, CardData.Target.TRIANGLE:
+			# A HEX card is aimed here only when it marks an area (a Set Fuse
+			# patch: Soufflé, Spore Bloom); other HEX cards stay unlisted.
+			if card.target == CardData.Target.HEX and card.fuse_area_radius <= 0:
+				return t
+			t.pick = CardTargeting.Pick.HEX
+			for c: Vector2i in battle.board.hexes():
+				if HexCoord.distance_v(u.hex, c) > card.range_hexes or battle.board.cell(c) == Board.Cell.NONE:
+					continue
+				if card.target == CardData.Target.TRIANGLE and battle._cards.triangle_at(u, card, c).is_empty():
+					continue
+				t.valid_hexes.append(c)
+			t.area = [t.valid_hexes.duplicate()]
 	return t
 
 ## The command that plays slot `slot` aimed at `hex` (ignored when the card
@@ -290,7 +303,7 @@ func play_command(u: Unit, slot: int, hex: Vector2i) -> BattleCommand:
 			c.target_id = v.id if v != null and v.on_board() else -1
 		CardData.Target.LINE:
 			c.direction = HexCoord.direction_between(u.hex, hex)
-		CardData.Target.EMPTY_HEX:
+		CardData.Target.EMPTY_HEX, CardData.Target.HEX, CardData.Target.TRIANGLE:
 			c.target_hex = hex
 	return c
 
@@ -310,7 +323,7 @@ func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
 	var card: CardData = t.card
 	var cmd: BattleCommand = play_command(u, slot, hex)
 	p.reason = check_command(cmd)
-	# An unlisted target (HEX) leaves the area empty: no hits and no
+	# An unlisted target leaves the area empty: no hits and no
 	# drawback costs, and no index into the area.
 	if t.area.is_empty():
 		return p
@@ -325,8 +338,14 @@ func aim_preview(u: Unit, slot: int, hex: Vector2i) -> AimPreview:
 				p.hit_hexes.assign(t.area[dir])
 		_:
 			p.aimed = t.valid_hexes.has(hex)
-			if p.aimed:
+			if p.aimed and card.target == CardData.Target.TRIANGLE:
+				p.hit_hexes.assign(battle._cards.triangle_at(u, card, hex))
+			elif p.aimed:
 				p.hit_hexes.append(hex)
+				if card.target == CardData.Target.HEX:
+					for h2: Vector2i in battle.board.hexes():
+						if h2 != hex and HexCoord.distance_v(h2, hex) <= card.fuse_area_radius and battle.board.cell(h2) != Board.Cell.NONE:
+							p.hit_hexes.append(h2)
 	var fills: Array[Face] = battle._cards._fill_sockets(u, card, PackedInt32Array())
 	var ctx: Battle.PlayContext = Battle.PlayContext.new()
 	for i: int in card.sockets.size():

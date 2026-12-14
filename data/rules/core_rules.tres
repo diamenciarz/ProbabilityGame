@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/statuses/second_wind.tres" id="33_ss6rf"]
 [ext_resource type="Resource" path="res://data/statuses/keen_eye.tres" id="34_onyvf"]
 [ext_resource type="Resource" path="res://data/statuses/knell.tres" id="37_knell"]
+[ext_resource type="Resource" path="res://data/statuses/slag.tres" id="38_slag"]
 [ext_resource type="Script" path="res://core/data/rules_data.gd" id="35_liny2"]
 [ext_resource type="Script" path="res://core/data/intent_data.gd" id="36_intent"]
 [ext_resource type="Script" path="res://core/data/symbol_data.gd" id="sym_script"]
@@ -130,4 +131,4 @@ attention_live = 3
 close_hp_percent = 25
 gloam_toll_warning_percent = 70
 elements = Array[ExtResource("15_6c2s2")]([ExtResource("16_ihn6w"), ExtResource("17_557y8"), ExtResource("18_fqg37"), ExtResource("19_ms0i7"), ExtResource("20_nljof"), ExtResource("21_0gp3y"), ExtResource("22_kngkt"), ExtResource("23_lv4su")])
-extra_statuses = Array[ExtResource("24_52yg3")]([ExtResource("25_pl506"), ExtResource("26_trq0o"), ExtResource("27_id5c7"), ExtResource("28_0n8h7"), ExtResource("29_gk12d"), ExtResource("30_jyvdu"), ExtResource("31_shtia"), ExtResource("33_ss6rf"), ExtResource("34_onyvf"), ExtResource("37_knell")])
+extra_statuses = Array[ExtResource("24_52yg3")]([ExtResource("25_pl506"), ExtResource("26_trq0o"), ExtResource("27_id5c7"), ExtResource("28_0n8h7"), ExtResource("29_gk12d"), ExtResource("30_jyvdu"), ExtResource("31_shtia"), ExtResource("33_ss6rf"), ExtResource("34_onyvf"), ExtResource("37_knell"), ExtResource("38_slag")])

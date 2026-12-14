@@ -25,6 +25,10 @@ var marked_hexes: Array[Vector2i] = []
 var damage: int = 0
 var push: int = 0
 var lulled: bool = false
+## The tick and source of the Lull: one play may Lull it more than once
+## (Boil-Over's [W]: a Bell per Ward); a later play may not.
+var lulled_tick: int = -1
+var lulled_by: int = -1
 ## True once a hero's play emitted ANSWER_TRIGGERED on one of this
 ## telegraph's hexes. The first time, the fight emits TELEGRAPH_ANSWERED.
 var answered: bool = false

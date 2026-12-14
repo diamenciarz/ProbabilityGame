@@ -46,6 +46,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	var fills: Array[Face] = _play_fills(u, slot, card, cmd.face_uids)
 	var ctx: Battle.PlayContext = Battle.PlayContext.new()
 	ctx.option = cmd.option
+	ctx.fills = fills
 	for i: int in card.sockets.size():
 		var s: SocketData = card.sockets[i]
 		if fills[i] == null:
@@ -67,6 +68,13 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if not ctx.error.is_empty():
 		battle._reject(cmd, ctx.error)
 		return
+	if card.projectile_range > 0:
+		var shot_why: String = battle._projectiles.refuse(u, ctx)
+		if not shot_why.is_empty():
+			battle._reject(cmd, shot_why)
+			return
+		# The shot's effects land on whatever it hits, later.
+		targets = []
 	_note_answer(u, card, ctx, targets)
 	var fuse_why: String = battle._fuses.refuse(u, card, ctx, targets)
 	if not fuse_why.is_empty():
@@ -109,6 +117,16 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		battle._movement._move(u, ctx.lunge_to)
 	if card.fuse_seconds > 0.0:
 		battle._fuses.light(u, card, slot, ctx, targets, fills, false)
+		# A Fuse card's Fall Back is the caster backing away as it is lit.
+		_fall_back(u, card, ctx)
+		battle._card_in_play = &""
+		battle._card_hero = null
+		return
+	if card.projectile_range > 0:
+		if ctx.launch_after_step:
+			battle._projectiles.hold(u, card, slot, ctx)
+		else:
+			battle._projectiles.launch(u, card, slot, ctx)
 		battle._card_in_play = &""
 		battle._card_hero = null
 		return
@@ -129,6 +147,7 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		battle._effects._apply_effect(e, u, u, ctx)
 	if not ctx.waive_drawbacks:
 		battle._movement._apply_drawbacks_after(u, card.drawbacks)
+	_fall_back(u, card, ctx)
 	if battle._fuses.delays(card):
 		battle._fuses.light(u, card, slot, ctx, targets, fills, true)
 	battle._card_in_play = &""
@@ -140,6 +159,19 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		if not g.is_ready():
 			g.remaining = maxi(ticks, 0) * GroupState.SCALE
 		battle._emit(battle.T.ANSWER, u.id, -1, ticks, card.id)
+
+## Fall Back N (core rules 5.8): directly away from the target, straight
+## back from a line card's direction.
+func _fall_back(u: Unit, card: CardData, ctx: Battle.PlayContext) -> void:
+	if card.fall_back <= 0 or not u.on_board():
+		return
+	var dir: int = -1
+	if card.target == CardData.Target.LINE:
+		dir = posmod(ctx.direction + 3, 6) if ctx.direction >= 0 else -1
+	elif ctx.hex != u.hex:
+		dir = HexCoord.direction_between(ctx.hex, u.hex)
+	battle._movement._fall_back(u, dir, card.fall_back)
+
 
 ## Charge banked by Force basic uses goes on this card's main number.
 ## A card with no main number leaves it banked.
@@ -410,6 +442,9 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 			if HexCoord.distance_v(u.hex, t.hex) > card.range_hexes + ctx.range_bonus:
 				ctx.error = "out of range"
 				return out
+			if card.straight_line and not on_straight_line(u.hex, t.hex):
+				ctx.error = "not in line"
+				return out
 			var lunge: EffectData = battle._effects._effect_of(card, EffectData.Kind.STEP_TO_TARGET)
 			if lunge != null and HexCoord.distance_v(u.hex, t.hex) > 1:
 				var steps: int = lunge.amount
@@ -430,10 +465,11 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 			out.append(t)
 			if card.second_monster:
 				var second: Unit = second_monster(u, card, t, ctx.range_bonus)
-				if second == null:
+				if second == null and not card.second_optional:
 					ctx.error = "needs a second monster"
 					return out
-				out.append(second)
+				if second != null:
+					out.append(second)
 		CardData.Target.LINE:
 			var dir: int = posmod(cmd.direction, 6)
 			if blot != null:
@@ -461,6 +497,18 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 					ctx.error = "no room"
 					return out
 				ctx.hexes = [h, second]
+		CardData.Target.TRIANGLE:
+			var tri: Array[Vector2i] = triangle_at(u, card, cmd.target_hex, ctx.range_bonus)
+			if tri.is_empty():
+				ctx.error = "out of range"
+				return out
+			ctx.hex = tri[0]
+			ctx.hexes = tri
+			ctx.direction = HexCoord.direction_between(u.hex, cmd.target_hex)
+			for h: Vector2i in tri:
+				var tv: Unit = battle.board.unit_at(h)
+				if tv != null and tv.on_board() and not out.has(tv):
+					out.append(tv)
 		CardData.Target.HEX:
 			var hx: Vector2i = cmd.target_hex
 			if HexCoord.distance_v(u.hex, hx) > card.range_hexes + ctx.range_bonus or battle.board.cell(hx) == Board.Cell.NONE:
@@ -484,6 +532,39 @@ func _card_targets(u: Unit, card: CardData, cmd: BattleCommand, ctx: Battle.Play
 		if alive >= card.summon.cap:
 			ctx.error = "summon cap"
 	return out
+
+## True when `to` lies on one of the six straight hex lines from `from`.
+static func on_straight_line(from: Vector2i, to: Vector2i) -> bool:
+	if from == to:
+		return false
+	var d: Vector2i = to - from
+	var n: int = HexCoord.distance_v(from, to)
+	for k: int in 6:
+		if HexCoord.DIRECTIONS[k] * n == d:
+			return true
+	return false
+
+
+## Rennet's three touching hexes as played: the picked `hex` and the two
+## behind it, seen from the caster.
+func triangle_at(u: Unit, card: CardData, hex: Vector2i, range_bonus: int = 0) -> Array[Vector2i]:
+	return triangle(u, card, hex, HexCoord.direction_between(u.hex, hex), range_bonus)
+
+
+## Three touching hexes: `hex` (within range) and the hexes beside it in
+## direction `dir` and the next direction clockwise. Empty when `hex` is out
+## of range or any of the three is off the map or a wall.
+func triangle(u: Unit, card: CardData, hex: Vector2i, dir: int, range_bonus: int = 0) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if HexCoord.distance_v(u.hex, hex) > card.range_hexes + range_bonus:
+		return out
+	var d: int = posmod(dir, 6)
+	for h: Vector2i in [hex, hex + HexCoord.DIRECTIONS[d], hex + HexCoord.DIRECTIONS[(d + 1) % 6]]:
+		if battle.board.cell(h) == Board.Cell.NONE or battle.board.is_solid(h):
+			return [] as Array[Vector2i]
+		out.append(h)
+	return out
+
 
 ## Binding Contract's second target: the monster nearest `first` within
 ## the card's range of the player (lowest id on a tie), or null.

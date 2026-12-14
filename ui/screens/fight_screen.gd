@@ -20,6 +20,8 @@ const AUTOPLAY_TICKS_PER_FRAME: int = 30
 ## --autoplay gives up when nothing in the fight changes for this long.
 const WATCHDOG_SECONDS: float = 10.0
 const SFX_VOICES: int = 8
+## A class hit-confirm sound (guide section 36), by class id.
+const HIT_CONFIRM: String = "hit_confirm/%s"
 
 var session: FightSession
 ## The juice layer (docs/campaign/first-night.md section 1): hit-stop, shake,
@@ -48,6 +50,7 @@ var sounds_played: PackedStringArray = PackedStringArray()
 ## Per-monster art and the night's music (NightArt tables).
 var art: NightArtDirector
 var cues: TelegraphCues
+var windups: WindupSounds
 
 var _box: SubViewportContainer
 var _sub: SubViewport
@@ -131,6 +134,12 @@ func build() -> void:
 	cues.name = "TelegraphCues"
 	add_child(cues)
 	cues.attach(board, session.battle, play_sfx)
+	windups = WindupSounds.new()
+	windups.name = "WindupSounds"
+	add_child(windups)
+	windups.attach(board, session.battle)
+	windups.silent = feel.muted
+	_sub.audio_listener_enable_2d = true
 	board.reduced_motion = feel.reduced_motion
 	quit_on_end = bool(args.get("quit_on_end", false))
 	resized.connect(_fit)
@@ -172,6 +181,8 @@ func _process(delta: float) -> void:
 	_sync_gloam()
 	if cues != null:
 		cues.update()
+	if windups != null:
+		windups.update(b.clock.paused)
 	_telegraph_warnings()
 	if _end_wait >= 0.0 and not finished:
 		_end_wait -= delta if autoplay == null else END_DELAY
@@ -192,6 +203,8 @@ func run_ticks(ticks: int) -> void:
 			autoplay.act()
 		b.step()
 		_drain_events()
+		if windups != null:
+			windups.update(b.clock.paused)
 	board.refresh()
 	_update_highlights()
 	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, 0.0, preview if show_drawbacks else null)
@@ -632,6 +645,8 @@ func _on_event(e: BattleEvent) -> void:
 				play_sfx("hero_hurt")
 			else:
 				play_sfx("hit_heavy" if e.amount >= 5 else "hit_light")
+			if target != null and target.team != Unit.Team.HEROES and e.source_hero >= 0 and e.source_card != &"":
+				_hit_confirm(e.source_hero, e.source_hero == hero)
 		T.HEAL:
 			board.float_text(e.target, "+%d" % e.amount, FightPalette.HEAL)
 			board.vfx("heal_pop", board.unit_position(e.target))
@@ -765,6 +780,23 @@ func _sync_gloam() -> void:
 
 func _on_gloam_clapper(_anim: StringName) -> void:
 	play_sfx("bosses/old_gloam_clapper_strike")
+
+
+## A card hit on a monster: the hitting hero's class hit-confirm (guide
+## section 36). Others' hits go on the quieter Party layer.
+func _hit_confirm(hero_id: int, mine: bool) -> void:
+	var src: Unit = session.battle.unit(hero_id)
+	if src == null or src.hero == null or src.hero.class_data == null:
+		return
+	var class_id: StringName = src.hero.class_data.id
+	if AssetLookup.class_hit_confirm(class_id) == null:
+		return
+	var file: String = HIT_CONFIRM % class_id
+	if feel != null:
+		sounds_played.append(file)
+		feel.play_sound(file, mine)
+	else:
+		play_sfx(file)
 
 
 func play_sfx(file: String) -> void:

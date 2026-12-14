@@ -1090,3 +1090,24 @@ static func projectile_front_warning() -> AudioStream:
 ## The clash of two shots, for everyone, or null.
 static func projectile_clash_sound() -> AudioStream:
 	return find(PROJECTILE_SFX % "clash") as AudioStream
+
+
+# --- Night 1 audio: intent wind-ups and class hit-confirms (guide section 36) ----
+
+const MONSTER_WINDUP_SFX: String = "res://assets/sfx/windups/%s/%s.wav"
+const CLASS_HIT_CONFIRM_SFX: String = "res://assets/sfx/hit_confirm/%s.wav"
+
+
+## A monster intent's 2.5 s wind-up sound (the body loops every 0.625 s, the
+## last 0.75 s escalates), or null.
+static func monster_windup_sound(monster_id: StringName, intent_id: StringName) -> AudioStream:
+	if monster_id == &"" or intent_id == &"":
+		return null
+	return find(MONSTER_WINDUP_SFX % [monster_id, intent_id]) as AudioStream
+
+
+## A class's hit-confirm (under 0.3 s) for its card hits on monsters, or null.
+static func class_hit_confirm(class_id: StringName) -> AudioStream:
+	if class_id == &"":
+		return null
+	return find(CLASS_HIT_CONFIRM_SFX % class_id) as AudioStream

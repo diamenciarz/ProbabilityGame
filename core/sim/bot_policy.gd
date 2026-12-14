@@ -14,6 +14,8 @@ var aim_ticks: int = 0
 ## (plays freely but keeps ready cards for Answers), asap (plays every card
 ## the moment it is ready).
 const MODES: PackedStringArray = ["batch", "keep1", "asap"]
+## A gauge this close to its max counts as hot (see _with_hot_gauges).
+const HOT_GAUGE_MARGIN: int = 4
 
 var mode: String = "batch"
 var batch_cards: int = 3
@@ -66,7 +68,7 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 			continue
 		if u.hero.channel_target >= 0:
 			continue
-		_decide_hero(battle, u, danger, out)
+		_decide_hero(battle, u, _with_hot_gauges(battle, u, danger), out)
 		# A bag does not reload until its faces leave the tray. Tap a leftover
 		# Ward, Spring or rare face the planned cards did not take. Force is
 		# left for sockets, and Motion for a real step: walking just to free
@@ -252,6 +254,40 @@ func _danger(b: Battle) -> Dictionary[Vector2i, int]:
 		for h: Vector2i in b._fuses.area_hexes(f):
 			out[h] = out.get(h, 0) + maxi(f.card.base_damage(), 2)
 	return out
+
+
+## A Boiler near full is read like a telegraph: its Overheat hits every unit
+## beside the hero when the next hits fill it. Other heroes keep out of the
+## hexes beside a hot Stoker, and a hot Stoker keeps out of the hexes beside
+## other heroes. "Hot" is within `HOT_GAUGE_MARGIN` of the gauge's max.
+func _with_hot_gauges(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Dictionary[Vector2i, int]:
+	var out: Dictionary[Vector2i, int] = danger
+	var copied: bool = false
+	var self_hot: bool = _hot_gauge(u)
+	for v: Unit in b.heroes():
+		if v == u or not v.on_board() or v.hero.downed or v.hero.ghost:
+			continue
+		var hot: int = 0
+		if _hot_gauge(v):
+			hot = v.hero.class_data.gauge.at_max_adjacent_damage
+		elif self_hot:
+			hot = u.hero.class_data.gauge.at_max_adjacent_damage
+		if hot <= 0:
+			continue
+		if not copied:
+			out = danger.duplicate()
+			copied = true
+		for i: int in 6:
+			var n: Vector2i = v.hex + HexCoord.DIRECTIONS[i]
+			out[n] = out.get(n, 0) + hot
+	return out
+
+
+func _hot_gauge(u: Unit) -> bool:
+	var gd: GaugeData = u.hero.class_data.gauge
+	if gd == null or gd.take_hold_intent != null or gd.at_max_adjacent_damage <= 0:
+		return false
+	return u.hero.gauge >= gd.max_value - HOT_GAUGE_MARGIN
 
 
 func _safe_neighbor(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Vector2i:

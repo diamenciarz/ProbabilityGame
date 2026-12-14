@@ -2,7 +2,7 @@ class_name CardData
 extends Resource
 ## A card (core rules 5, 16.4). Saved as .tres under res://data/cards/.
 
-## Card category. Rites are passives (at most 2 running), Calls are summons and combos.
+## Card category. Rites are passives (at most 2 running), Calls are summons and combo cards.
 enum Group { ARTS, RITES, CALLS }
 ## Where a Fuse waits (core rules 5.9). Ignored when `fuse_seconds` is 0.
 enum FuseAnchor { SET, CARRIED, CLUNG }

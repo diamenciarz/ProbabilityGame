@@ -232,7 +232,6 @@ def sfx() -> dict[str, tuple[np.ndarray, float]]:
     # Game feel stings (section 1.5, 1.6, 1.9)
     seal = thud(140, 0.25, 22) + lp(noise(0.25), 0.3) * env(0.25, 0.001, 40) * 0.6
     o["feel/answer_stamp"] = (mix(0.8, [(seal, 0, 1.0), (bell(1319, 0.5, 6), 0.08, 0.5), (bell(1760, 0.5, 6), 0.16, 0.5)]), -1.0)
-    o["feel/combo_sting"] = (mix(0.9, [(bell(659, 0.8, 4), 0, 0.7), (bell(988, 0.8, 4), 0.06, 0.6), (bell(1319, 0.8, 4), 0.12, 0.5), (thud(120, 0.3, 14), 0, 0.6)]), -1.0)
     ratchet = mix(0.3, [(bell(2200, 0.02, 120, ((1, 1),)), k * 0.025, 0.5) for k in range(10)])
     crowd = lp(noise(0.8), 0.05) * np.sin(np.linspace(0, np.pi, int(S.SR * 0.8))) * (1 + 0.3 * np.sin(2 * np.pi * 4 * t_(0.8)))
     o["feel/turnabout"] = (mix(1.0, [(ratchet, 0, 0.8), (crowd, 0.2, 0.8)]), -2.0)

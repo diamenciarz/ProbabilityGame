@@ -990,23 +990,37 @@ static func card_elements(card: CardData) -> Array[StringName]:
 	return out
 
 
-# ---- Combo cue (art guide, "Combo cue"). Null when missing; the portrait
-# then shows no ring and the cue is silent.
+# ---- Layered pop (art guide, "Layered pop"; first-night.md 1.5). Null when
+# missing; the pop then shows the plain pop word and is silent.
 
-const COMBO_GLOW_VFX: String = "res://assets/vfx/combo/combo_glow.tscn"
-const COMBO_STING: String = "res://assets/sfx/combo/combo_sting.wav"
-
-
-## The glow ring for a hero's HUD portrait while a combo is playable: centre
-## it on the portrait, set its Tint node's modulate to the player colour and
-## free it when the combo stops being playable. Null when missing.
-static func combo_glow_vfx() -> PackedScene:
-	return find(COMBO_GLOW_VFX) as PackedScene
+const LAYERED_POP_VFX: String = "res://assets/vfx/layered/layered_pop.tscn"
+const LAYER_STATUS_NOTE: String = "res://assets/sfx/layered/layer_status_note_%d.wav"
+const LAYER_STING: String = "res://assets/sfx/layered/layer_sting.wav"
+## One rising note per status in the pip row, for indices 0 to LAYER_STATUS_NOTES - 1.
+const LAYER_STATUS_NOTES: int = 6
+## Pixels at 1x between status pip centres; the scene's flares sit this far apart.
+const LAYERED_PIP_SPACING: float = 24.0
 
 
-## The short sting when a combo becomes playable, or null.
-static func combo_sting() -> AudioStream:
-	return find(COMBO_STING) as AudioStream
+## The Layered pop: "LAYERED" over the monster's pip row and a flare per pip
+## in turn. Origin on the first pip; hide Flare<n> past the pip count, set
+## Word.position.x to the middle of the row, free it after 0.9 s. Null when missing.
+static func layered_pop_vfx() -> PackedScene:
+	return find(LAYERED_POP_VFX) as PackedScene
+
+
+## The short rising note for the status at `index` in the pip row (0 to 5),
+## played as its flare goes off, or null.
+static func layer_status_note(index: int) -> AudioStream:
+	if index < 0 or index >= LAYER_STATUS_NOTES:
+		return null
+	return find(LAYER_STATUS_NOTE % index) as AudioStream
+
+
+## The layer sting after the last note, or null. Chain escalation pitches it
+## up by up to 3 semitones.
+static func layer_sting() -> AudioStream:
+	return find(LAYER_STING) as AudioStream
 
 
 # ---- Projectiles (art guide section 28). Each is null when missing; the

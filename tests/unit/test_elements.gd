@@ -124,53 +124,7 @@ func test_other_elements_hurt_allies_like_monsters() -> void:
 	assert_true(b.heroes()[1].has_status(&"corroded"))
 
 
-func test_combo_fires_and_consumes_both_statuses() -> void:
-	var steam: CardData = _zap(&"steam", 0, 1)
-	var milk: CardData = _zap(&"milk")
-	var b: Battle = _battle([steam, milk])
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	var near: Unit = b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
-	_play(b, steam, m)
-	_play(b, milk, m)
-	var combo: BattleEvent = BF.last_of(b, BattleEvent.Type.COMBO)
-	assert_not_null(combo)
-	assert_eq(combo.key, &"froth")
-	assert_eq(m.hp, 24, "2 detonation damage, then Froth vents at once for 4")
-	assert_eq(near.hex, Vector2i(5, 0), "pushing adjacent units 2")
-	assert_false(m.has_status(&"pressure"))
-
-
-func test_wrong_order_fizzles() -> void:
-	var steam: CardData = _zap(&"steam")
-	var cheese: CardData = _zap(&"cheese")
-	var b: Battle = _battle([steam, cheese])
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	_play(b, steam, m)
-	_play(b, cheese, m)
-	assert_null(BF.last_of(b, BattleEvent.Type.COMBO), "Pressure is not Fondue's primer")
-	assert_eq(BF.last_of(b, BattleEvent.Type.COMBO_FIZZLED).key, &"fondue")
-	assert_true(m.has_status(&"pressure"))
-	assert_true(m.has_status(&"curdled"))
-	assert_eq(m.hp, 30)
-	_play(b, steam, m)
-	assert_eq(BF.last_of(b, BattleEvent.Type.COMBO).key, &"fondue", "Curdled then Steam fires")
-
-
-func test_combo_can_keep_a_status() -> void:
-	var brine: CardData = _zap(&"brine")
-	var rust: CardData = _zap(&"rust")
-	var b: Battle = _battle([brine, rust])
-	var m: Unit = b.spawn_monster(BF.enemy(30), Vector2i(2, 0))
-	_play(b, brine, m)
-	_play(b, rust, m)
-	assert_eq(BF.last_of(b, BattleEvent.Type.COMBO).key, &"pitting")
-	assert_true(m.has_status(&"salted"), "Pitting keeps Salted")
-	assert_eq(m.stacks(&"corroded"), 3)
-	BF.advance_to(b, b.bell_ticks + 1)
-	assert_eq(m.stacks(&"corroded"), 3, "no decay while Salted")
-
-
-func test_pairs_without_a_combo_apply_both_statuses() -> void:
+func test_two_elements_apply_both_statuses() -> void:
 	var brine: CardData = _zap(&"brine")
 	var gas: CardData = _zap(&"gaslight")
 	var b: Battle = _battle([brine, gas])

@@ -4,7 +4,7 @@ extends GutTest
 const DATA_DIRS: Array[String] = [
 	"res://data/dice", "res://data/symbols", "res://data/dice_groups", "res://data/cards", "res://data/classes",
 	"res://data/enemies", "res://data/encounters", "res://data/elements", "res://data/statuses",
-	"res://data/combos", "res://data/summons", "res://data/modifiers", "res://data/arenas", "res://data/rules",
+	"res://data/summons", "res://data/modifiers", "res://data/arenas", "res://data/rules",
 	"res://data/campaign", "res://data/party",
 ]
 
@@ -43,13 +43,9 @@ func test_rules_hold_section_16_numbers() -> void:
 	assert_eq(r.tray_size, 6)
 	assert_eq(r.face_lifetime_seconds, 8.0)
 	assert_eq(r.elements.size(), 8)
-	assert_eq(r.combos.size(), 13)
 	assert_eq(r.base_threat, 23)
 	assert_eq(r.step_cooldown_seconds, 2.5)
 	assert_eq(r.building_hp, 12)
-	assert_not_null(r.combo_for(&"steam", &"milk"))
-	assert_eq(r.combo_for(&"steam", &"milk").id, &"froth")
-	assert_null(r.combo_for(&"brine", &"milk"))
 
 
 func test_sample_class_is_the_stoker() -> void:

@@ -289,7 +289,7 @@ func add_number(id: int, amount: int, style: StringName, at: Vector2 = Vector2.Z
 
 
 ## Raises the style of the live number on `id` that changed this instant
-## (a combo lands on the same tick as its damage).
+## (a status lands on the same tick as its damage).
 func upgrade_number(id: int, style: StringName, tint: Color = Color(0, 0, 0, 0)) -> void:
 	_numbers = _drop_stale(_numbers, "label")
 	var now: int = now_ms()
@@ -579,13 +579,6 @@ func on_event(e: BattleEvent) -> void:
 	match e.type:
 		T.DAMAGE:
 			_on_damage(e)
-		T.COMBO:
-			upgrade_number(e.target, &"boosted")
-			hitstop(&"combo", e.target)
-			_pop(&"combo", String(e.key).capitalize().to_upper(), e.target, e.actor == hero_id)
-			_play_own("feel/combo_sting", e.actor == hero_id)
-			if e.actor == hero_id:
-				request_shake(2, _dir(e.actor, e.target))
 		T.STATUS_APPLIED:
 			if battle != null:
 				var sd: StatusData = battle.rules.status(e.key)
@@ -976,8 +969,7 @@ func _dir(from_id: int, to_id: int) -> Vector2:
 
 func _pop(kind: StringName, text: String, unit_id: int, mine: bool, colour: Color = FightPalette.BRASS) -> void:
 	var info: Dictionary = push_pop(kind, text, _pos(unit_id), mine, colour)
-	var file: String = "feel/combo_sting" if kind == &"combo" else "feel/" + String(kind)
-	pitch_next(file, info["semitones"])
+	pitch_next("feel/" + String(kind), info["semitones"])
 
 
 func _play_own(file: String, mine: bool) -> void:

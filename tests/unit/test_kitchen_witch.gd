@@ -132,10 +132,10 @@ func test_three_course_supper() -> void:
 	assert_eq(u.rind, 3)
 	assert_eq(ally.hp, 14, "allies within 2 heal 4")
 	assert_eq(ally.rind, 3)
-	assert_eq(m.hp, 23, "monsters within 2 take 4, +1 for the Force and 2 for the Milk and Cheese combo")
+	assert_eq(m.hp, 25, "monsters within 2 take 4, +1 for the Force")
 	assert_eq(u.ward, 3, "3 Ward per Ward")
 	assert_true(m.has_status(&"curdled"))
-	assert_eq(m.stacks(&"proving"), 4, "Proving 2, and 2 more from the Milk and Cheese combo")
+	assert_eq(m.stacks(&"proving"), 2, "Proving 2")
 	assert_eq(far.hp, 30, "radius 3 with the Motion face, no further")
 
 

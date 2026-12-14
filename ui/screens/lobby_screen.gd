@@ -12,6 +12,7 @@ var scaling_label: Label
 var _players: VBoxContainer
 var _chat_log: Label
 var _chat_field: LineEdit
+var _easing_box: VBoxContainer
 
 
 func build() -> void:
@@ -62,7 +63,9 @@ func build() -> void:
 	reward_label.name = "Reward"
 	right.add_child(reward_label)
 	_modifier_toggles(right, ModifierData.Kind.OMEN, "Omens (harder)", s.omens)
-	_modifier_toggles(right, ModifierData.Kind.EASING, "Easings (gentler)", s.easings)
+	_easing_box = UiKit.vbox()
+	right.add_child(_easing_box)
+	_fill_easings()
 	right.add_child(UiKit.header("Scaling preview"))
 	scaling_label = UiKit.label("")
 	scaling_label.name = "Scaling"
@@ -83,6 +86,21 @@ func build() -> void:
 	footer.add_child(start_button)
 	footer.add_child(UiKit.button("Codex", func() -> void: app.open_codex()))
 	_refresh()
+
+
+## Core rules 12.3: the Easings unlock when the party fails a Night, so a
+## campaign that has not failed one shows them as locked. Refilled each time
+## the lobby shows, as a Night may have failed since.
+func _fill_easings() -> void:
+	var s: MenuSession = app.session
+	UiKit.clear(_easing_box)
+	if s.save != null and not s.save.easings_unlocked:
+		_easing_box.add_child(UiKit.header("Easings (gentler)"))
+		var locked: Label = UiKit.dim("Unlocked when the party fails a Night.")
+		locked.name = "EasingsLocked"
+		_easing_box.add_child(locked)
+	else:
+		_modifier_toggles(_easing_box, ModifierData.Kind.EASING, "Easings (gentler)", s.easings)
 
 
 func _modifier_toggles(parent: Container, kind: ModifierData.Kind, title: String, chosen: Array[StringName]) -> void:
@@ -160,5 +178,6 @@ func has_unsaved_choice() -> bool:
 
 
 func on_shown() -> void:
+	_fill_easings()
 	_refresh()
 	ready_toggle.grab_focus()

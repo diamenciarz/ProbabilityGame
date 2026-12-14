@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_start")
-starter_classes = Array[StringName]([&"stoker", &"kitchen_witch"])
+starter_classes = Array[StringName]([&"stoker", &"kitchen_witch", &"lockkeeper", &"affineur", &"lamplighter", &"bellringer"])
 base_dice = Array[StringName]([&"bent_coin", &"cog", &"brass", &"copper", &"witchbone", &"moon"])

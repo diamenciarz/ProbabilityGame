@@ -61,7 +61,7 @@ func test_night1_data_is_resources() -> void:
 	assert_eq(night.tides.fallback(&"toll_taker"), &"drowned_citizen")
 	assert_eq(night.tides.fallback(&"old_gloam"), &"bell_jar_abbess")
 	assert_eq(night.intro.panels.size(), 8)
-	assert_eq(night.outro.panels.size(), 3)
+	assert_eq(night.outro.panels.size(), 4)
 	assert_eq(night.approach.panels.size(), 1)
 
 

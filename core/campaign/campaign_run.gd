@@ -135,6 +135,21 @@ func retry() -> Phase:
 	return phase
 
 
+## A lost fight fails the Night (core rules section 10): the party starts it
+## again from its first fight, at the chart. The story intro is not replayed;
+## the boss approach is.
+func restart_night() -> Phase:
+	if phase != Phase.DEFEATED:
+		return phase
+	node_index = 0
+	tide_index = 0
+	fights_cleared = 0
+	buildings_saved = 0
+	approach_done = false
+	phase = Phase.MAP
+	return phase
+
+
 func abandon() -> Phase:
 	phase = Phase.SUMMARY
 	return phase

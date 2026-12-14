@@ -555,6 +555,7 @@ def main() -> None:
     L += intent_telegraph_section()
     L += night1_audio_section()
     L += night1_intro_section()
+    L += night1_outro_approach_section()
     text = "\n".join(L)
     path = ROOT / "docs/art/asset-manifest.md"
     if "--check" in sys.argv[1:]:
@@ -1164,6 +1165,24 @@ def night1_intro_section() -> list[str]:
              "Intro cue under the eight panels: the Constant's toll on every 5 s Bell, the Leviathan's drone, the Choir's wrong-tuned bells from 24 s; "
              "ends on A on the Night 1 Bell grid (`tools/art/gen_intro_music.py`) |")
     L.append(f"| `{si.SHEET}` | PNG | - | - | Contact sheet: every intro panel with its narration, time and camera move |")
+    L.append("")
+    return L
+
+
+# Night 1 outro panel 4 (gen_story_outro.py) and the boss-approach cue (gen_approach_music.py).
+def night1_outro_approach_section() -> list[str]:
+    import gen_story_outro as so
+    L = ["", "## Night 1 outro panel 4 and boss-approach cue", "",
+         "The outro (`data/campaign/night1_outro.tres`) is `panel_07` to `panel_10`, 10 s each; `panel_10` is painted by `tools/art/gen_story_outro.py`. "
+         "The boss approach (`night1_approach`, `panel_06`) plays its cue through `AssetLookup.story_music(&\"night1_approach\")`, which returns null for a missing file. "
+         "See the [art and audio guide](../art-audio-guide.md#19-story-panels-and-class-poses).", "",
+         "| File | Type | Size | Pivot | Used for |", "|---|---|---|---|---|"]
+    doc = " ".join(so.panel_10.__doc__.split())
+    L.append(f"| `res://{so.OUT}` | PNG, 256 colours | 1920 × 1080 | top left | Outro panel 4: {doc} |")
+    L.append(f"| `res://assets/music/night1/approach.ogg` | OGG Vorbis stereo, {ogg_len(ROOT / 'assets/music/night1/approach.ogg')} | - | - | "
+             "Boss-approach cue: the Constant's toll cracked, detuned and late under the water, the Leviathan's drone; the last Bell rises onto the beat "
+             "and ends on A on the Bell grid, into `boss.ogg` (`tools/art/gen_approach_music.py`) |")
+    L.append(f"| `{so.SHEET}` | PNG | - | - | Contact sheet: the four outro panels with their narration and times |")
     L.append("")
     return L
 

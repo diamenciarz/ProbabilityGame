@@ -33,6 +33,7 @@ func build() -> void:
 func _pick(slot: int, save: CampaignSave) -> void:
 	app.session.campaign_slot = slot
 	app.session.save = save
+	app.refresh_codex_campaigns()
 	if save.rng_seed == 0:
 		save.rng_seed = (randi() & 0x7fffffff) | 1
 	app.lobby.save_path = slot_path(slot)

@@ -59,9 +59,9 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 
 ### Three-Course Supper
 
-- **Calls, 14 s.** Cost: needs [F], [M] and [W], the three ingredients. Radius 2 around you.
+- **Calls, 10 s.** Cost: needs [F], [M] and [W], the three ingredients. Radius 2 around you.
 - **Milk and Cheese.** Every ally within 2 heals 4. Every monster within 2 takes 4 damage, is Curdled and is Lulled.
-- [S]: the slot locks 2 s less per Spring (never below 7 s).
+- [S]: the slot locks 2 s less per Spring (never below 5 s).
 - All three ingredients land on 22% of single Pantry rolls and 49% with a bag's roll beside it; the Larder holds faces across two rolls, so a patient Witch cooks it far more often.
 - *"Starter, main, pudding. Then back to the barricade."*
 
@@ -77,7 +77,7 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 
 - **Arts, 5 s. Fuse 3, Clung to your cauldron within 4.** Cost: your cauldron on the board (from Simmer).
 - **Milk.** When the Fuse ends, every unit adjacent to the cauldron takes 2 damage, allies included; then those hexes are buttered.
-- Open [W]: monsters hit are Lulled.
+- Open [W]: monsters hit are Lulled, 2 Bells later per Ward.
 - [F]: +2 damage per Force to each unit hit.
 - Herd monsters round the pot and call your friends off it before it spits. Anyone who steps back onto the fresh butter skids.
 - *"Never leave a pot unattended. Unless they're standing round it."*
@@ -91,7 +91,7 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 
 ### Rennet
 
-- **Arts, 5 s.** Cost: none. Three touching hexes, one of them within 3.
+- **Arts, 5 s.** Cost: none. Three touching hexes: one within 3 that you pick, and the two touching it on the far side from you.
 - **Cheese.** Every unit on them takes 1 damage, allies included; monsters are Curdled 2.
 - [F]: +2 damage per Force to each unit hit.
 - [S]: +1 Curdled per Spring on each monster hit (Curdled stacks to 3).
@@ -134,7 +134,7 @@ The Kitchen Witch fights with what a soup kitchen has to hand: stew, butter, ren
 | Three-Course Supper | needs [F], [M], [W] | the card: heal 4 to every ally within 2, 4 damage, Curdled and Lulled on every monster within 2 | Charge +1, a free glide, Cover 2 | passes |
 | Three-Course Supper | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Packed Lunch | open [W] | 3 Ward per Ward on any hero within 3, when it opens | Cover: 2 Ward per Ward on her, now | passes |
-| Boil-Over | open [W] | every monster hit is Lulled: each intent a Bell later, an Answer when it covers a hero | Cover: 2 Ward | passes |
+| Boil-Over | open [W] | every monster hit is Lulled: each intent 2 Bells later per Ward, an Answer when it covers a hero | Cover: 2 Ward per Ward | passes: about 1.5 monsters lose 2 Bells per Ward |
 | Boil-Over | [F] | +2 damage per Force to each unit hit | Charge: +1 per Force to each unit hit | passes |
 | Second Helping | needs [Any] | the face, one symbol bigger, in any hero's Tray with a fresh 8 s | that face's basic use for her | passes: the receiver can still use it for its basic use, with one symbol more |
 | Second Helping | [S] | 2 s less lock per Spring | Wind: 1 s | passes |

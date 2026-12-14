@@ -46,15 +46,15 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 
 ### Shovel (keepsake)
 
-- **Arts, 5 s.** Cost: none. One adjacent unit.
-- **Steam.** 2 damage and push 1; a monster gains 1 Pressure.
+- **Arts, 3 s.** Cost: none. One adjacent unit.
+- **Steam.** 2 damage and push 1; a monster gains 2 Pressure.
 - [F]: +2 damage per Force.
 - [M]: a free Steam Dash after the shove, and the shove pushes 1 more per Motion.
 - *"Coal goes in the firebox. You go in the canal."*
 
 ### Blow the Valve (keepsake)
 
-- **Calls, 8 s.** Cost: Boiler 4 or more. Every adjacent unit.
+- **Calls, 4 s.** Cost: Boiler 4 or more. Every adjacent unit.
 - **Steam.** Every adjacent unit takes damage equal to the Boiler, allies included, and is pushed 1; then the Boiler drops to 0. Monsters hit gain 2 Pressure.
 - [W]: adjacent allies are neither damaged nor pushed, and you gain 3 Ward per Ward.
 - [S]: the slot locks 2 s less per Spring.
@@ -82,7 +82,7 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 - **Arts, 4.5 s. Projectile.** Cost: none.
 - **Steam.** Shovel a white-hot clinker onto a hex beside you; it rolls away along that line as a projectile (one hex every 2.5 s, range 6) and hits the first unit in its way for 3 damage. A monster hit gains 1 Pressure. It melts butter on every hex it crosses. **Enrage.**
 - [F]: +2 damage per Force.
-- [M]: a free Steam Dash before you shovel; the clinker rolls from where you land.
+- [M]: a free Steam Dash before you shovel; the clinker rolls from where you land, along the line you picked. If you do not Dash before the next Bell, it rolls from where you stand then.
 - Roll it down the lane a monster is walking up, or stand in front of a shot meant for a friend and roll one back at it.
 - *"Return to sender."*
 

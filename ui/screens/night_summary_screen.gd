@@ -51,6 +51,9 @@ func build() -> void:
 		c.add_child(UiKit.label("%s: %d" % [stat, int(s.stats[stat])]))
 	var cont: Button = UiKit.button("Continue", _continue.bind(won))
 	cont.name = "Continue"
+	if app.net_flow.follows_host():
+		cont.disabled = true
+		cont.tooltip_text = "The host continues"
 	footer.add_child(cont)
 
 
@@ -160,7 +163,13 @@ func _gain(key: String) -> void:
 
 func _continue(_won: bool) -> void:
 	var s: MenuSession = app.session
+	# A network game: the host takes everyone back to the net lobby.
+	if app.net_flow.follows_host():
+		return
 	s.campaign = null
+	if app.net_flow.in_game():
+		app.return_to(&"net_lobby")
+		return
 	app.return_to(&"lobby")
 	s.start_lobby(app.settings.get_string("network", "player_name"))
 

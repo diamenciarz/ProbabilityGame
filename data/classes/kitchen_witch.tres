@@ -5,14 +5,16 @@
 [ext_resource type="Resource" path="res://data/dice_groups/pantry.tres" id="3_x"]
 [ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="4_x"]
 [ext_resource type="Resource" path="res://data/cards/simmer.tres" id="5_x"]
-[ext_resource type="Resource" path="res://data/cards/ladle_lob.tres" id="6_x"]
-[ext_resource type="Resource" path="res://data/cards/three_course_supper.tres" id="7_x"]
-[ext_resource type="Resource" path="res://data/cards/jab.tres" id="8_x"]
-[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="9_x"]
-[ext_resource type="Resource" path="res://data/cards/brace.tres" id="10_x"]
-[ext_resource type="Resource" path="res://data/cards/construct.tres" id="11_x"]
-[ext_resource type="Resource" path="res://data/cards/heavy_swing.tres" id="12_x"]
 [ext_resource type="Resource" path="res://data/moves/butter_glide.tres" id="13_x"]
+[ext_resource type="Resource" path="res://data/cards/ladle_lob.tres" id="d0_card"]
+[ext_resource type="Resource" path="res://data/cards/three_course_supper.tres" id="d1_card"]
+[ext_resource type="Resource" path="res://data/cards/packed_lunch.tres" id="d2_card"]
+[ext_resource type="Resource" path="res://data/cards/boil_over.tres" id="d3_card"]
+[ext_resource type="Resource" path="res://data/cards/second_helping.tres" id="d4_card"]
+[ext_resource type="Resource" path="res://data/cards/rennet.tres" id="d5_card"]
+[ext_resource type="Resource" path="res://data/cards/bedtime_milk.tres" id="d6_card"]
+[ext_resource type="Resource" path="res://data/cards/butter_churn.tres" id="d7_card"]
+[ext_resource type="Resource" path="res://data/cards/souffle.tres" id="d8_card"]
 
 [resource]
 script = ExtResource("2_x")
@@ -24,5 +26,5 @@ satchel_dice = ExtResource("4_x")
 tray_size = 8
 hand_size = 5
 keepsakes = Array[ExtResource("1_x")]([ExtResource("5_x")])
-deck = Array[ExtResource("1_x")]([ExtResource("6_x"), ExtResource("6_x"), ExtResource("7_x"), ExtResource("7_x"), ExtResource("8_x"), ExtResource("8_x"), ExtResource("9_x"), ExtResource("10_x"), ExtResource("11_x"), ExtResource("12_x")])
+deck = Array[ExtResource("1_x")]([ExtResource("d0_card"), ExtResource("d0_card"), ExtResource("d1_card"), ExtResource("d1_card"), ExtResource("d2_card"), ExtResource("d2_card"), ExtResource("d3_card"), ExtResource("d3_card"), ExtResource("d4_card"), ExtResource("d4_card"), ExtResource("d5_card"), ExtResource("d5_card"), ExtResource("d6_card"), ExtResource("d6_card"), ExtResource("d7_card"), ExtResource("d7_card"), ExtResource("d8_card"), ExtResource("d8_card")])
 move = ExtResource("13_x")

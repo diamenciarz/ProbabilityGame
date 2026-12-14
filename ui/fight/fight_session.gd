@@ -3,6 +3,13 @@ extends RefCounted
 ## One fight as the fight screen sees it: the core Battle, the local hero,
 ## real time turned into whole ticks, and the events not yet shown.
 ## Every player action goes in as a BattleCommand; nothing here decides rules.
+##
+## Solo, the session steps its own Battle. In a network game (`over_net`) the
+## Battle is the NetSession's: the host's session steps it through
+## `NetSession.pump_tick` (the same loop, so solo and multiplayer run the same
+## way) and its commands join the host's queue; a client's session never
+## steps, its commands go to the host, and the host's state arrives in the
+## same Battle.
 
 const RULES_PATH: String = "res://data/rules/core_rules.tres"
 const ENCOUNTER_PATH: String = "res://data/encounters/standard.tres"
@@ -11,6 +18,8 @@ var battle: Battle
 var hero_id: int = -1
 ## The local player's id (solo play is the host, player 0).
 var player_id: int = 0
+## The network session in a shared fight, or null solo.
+var net: NetSession
 var _carry: float = 0.0
 var _seen: int = 0
 
@@ -31,6 +40,28 @@ static func create(class_data: ClassData, rng_seed: int, fathom: int = 0, modifi
 	return s
 
 
+## The shared fight `net` holds, for the hero this peer owns. Null when the
+## session has no fight or this peer owns no hero in it.
+static func over_net(p_net: NetSession) -> FightSession:
+	if p_net == null or p_net.battle == null or p_net.my_player_id < 0:
+		return null
+	var s: FightSession = FightSession.new()
+	s.net = p_net
+	s.battle = p_net.battle
+	s.player_id = p_net.my_player_id
+	for u: Unit in s.battle.heroes():
+		if u.hero != null and u.hero.player_id == s.player_id:
+			s.hero_id = u.id
+	if s.hero_id < 0:
+		return null
+	return s
+
+
+## True for a client in a shared fight: the host's state drives the Battle.
+func is_mirror() -> bool:
+	return net != null and net.role == NetSession.Role.CLIENT
+
+
 func hero() -> Unit:
 	return battle.unit(hero_id)
 
@@ -48,24 +79,41 @@ func seconds(ticks: int) -> float:
 ## This is the one place game speed applies (docs/design/game-speed.md):
 ## real time is scaled to simulated time before it becomes ticks.
 func advance(delta: float, max_steps: int = 8) -> int:
+	if is_mirror():
+		return 0
 	_carry += delta * battle.effective_speed_percent() / float(GameSpeed.FULL)
 	var dt: float = tick_seconds()
 	var n: int = 0
 	while _carry >= dt and n < max_steps and not battle.ended:
 		_carry -= dt
-		battle.step()
+		step_once()
 		n += 1
 	if n == max_steps:
 		_carry = 0.0
 	return n
 
 
+## One tick: the Battle steps (solo), or the host's NetSession runs its tick
+## and sends it to the clients. Does nothing on a client.
+func step_once() -> void:
+	if battle.ended:
+		return
+	if net == null:
+		battle.step()
+	elif net.role == NetSession.Role.HOST:
+		net.pump_tick()
+
+
 ## Checks `cmd` with the core and submits it if valid. Returns "" when
-## submitted, otherwise the core's reason.
+## submitted, otherwise the core's reason. In a shared fight the command goes
+## to the host, which submits it on its next tick.
 func send(cmd: BattleCommand) -> String:
 	var why: String = battle.check_command(cmd)
 	if why.is_empty():
-		battle.submit(cmd)
+		if net != null:
+			net.submit(cmd)
+		else:
+			battle.submit(cmd)
 	return why
 
 
@@ -94,6 +142,10 @@ func stats() -> Dictionary:
 	var r: Dictionary = battle.result()
 	var rows: Array = r["heroes"]
 	var row: Dictionary = rows[0] if not rows.is_empty() else {}
+	for item: Variant in rows:
+		if int((item as Dictionary).get("player", -1)) == player_id:
+			row = item
+			break
 	return {
 		"outcome": battle.outcome,
 		"seconds": float(r["seconds"]),

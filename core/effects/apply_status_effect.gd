@@ -5,5 +5,9 @@ extends EffectHandler
 func kind() -> EffectData.Kind:
 	return EffectData.Kind.APPLY_STATUS
 
-func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, _ctx: Battle.PlayContext) -> void:
-	battle._apply_status(target, battle.rules.status(e.status), e.stacks_for(source), source, e.value if e.value > 0 else -1)
+## `value` above 0 sets the status's Bells; a socket's bonus_bells adds to them (Rennet's [S]).
+func apply(battle: Battle, e: EffectData, source: Unit, target: Unit, ctx: Battle.PlayContext) -> void:
+	var bells: int = -1
+	if e.value > 0:
+		bells = e.value + (ctx.bells_bonus if ctx != null else 0)
+	battle._apply_status(target, battle.rules.status(e.status), e.stacks_for(source), source, bells)

@@ -63,7 +63,9 @@ func _fill() -> void:
 		_list.add_child(line)
 	var current: MapNodeData = run.current_node()
 	_begin.text = current.display_name if current != null else "Begin"
-	_begin.disabled = run.phase != CampaignRun.Phase.MAP or current == null
+	_begin.disabled = run.phase != CampaignRun.Phase.MAP or current == null or not app.session.hosting
+	if not app.session.hosting:
+		_begin.tooltip_text = "The host begins the next fight"
 
 
 func _begin_node() -> void:

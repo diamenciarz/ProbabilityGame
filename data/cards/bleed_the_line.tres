@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="4_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 36
+amount = 4
+value = 2
+
+[sub_resource type="Resource" id="Resource_s1x1"]
+script = ExtResource("1_x")
+kind = 3
+amount = 3
+allies_only = true
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("2_x")
+kind = 2
+ward_per_ward = 0
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_s1x1")])
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("2_x")
+kind = 3
+
+[resource]
+script = ExtResource("3_x")
+id = &"bleed_the_line"
+display_name = "Bleed the Line"
+description = "Needs Boiler 1+. A hero within 2 (or you): lose up to 4 Boiler; they gain 2 Ward per Boiler lost. [W]: they gain 3 more Ward per Ward. [S]: the slot locks 2 s less per Spring."
+group = 0
+cooldown_seconds = 3.5
+target = 2
+range_hexes = 2
+gauge_min = 1
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s1"), SubResource("Resource_s2")])

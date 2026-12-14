@@ -509,7 +509,10 @@ func _seen_telegraph_hexes(b: Battle, landing_only: bool = false) -> Dictionary[
 ## touches the telegraph.
 func _answer_plan(b: Battle, u: Unit, card: CardData, covered: Dictionary[Vector2i, bool]) -> BattleCommand:
 	var t: int = b.tick
-	match card.target:
+	var target_kind: CardData.Target = card.target
+	if target_kind == CardData.Target.UNIT and not _free_aim(card):
+		target_kind = CardData.Target.HEX  # aimed by _plan below
+	match target_kind:
 		CardData.Target.UNIT:
 			var best: Unit = null
 			for f: Unit in b.monsters():
@@ -570,7 +573,7 @@ func _retarget(b: Battle, u: Unit, focus: Unit, cmds: Array[BattleCommand]) -> A
 	var out: Array[BattleCommand] = []
 	for c: BattleCommand in cmds:
 		var card: CardData = _card_in_hand(u, c.card_id)
-		if c.target_id >= 0 and b.unit(c.target_id) != null and b.unit(c.target_id).team != u.team and card != null and card.target == CardData.Target.UNIT and not card.second_monster and card.drawbacks.is_empty() and HexCoord.distance_v(u.hex, focus.hex) <= card.range_hexes and _guard_ok(u, card, focus, b):
+		if c.target_id >= 0 and b.unit(c.target_id) != null and b.unit(c.target_id).team != u.team and card != null and card.target == CardData.Target.UNIT and _free_aim(card) and not card.second_monster and card.drawbacks.is_empty() and HexCoord.distance_v(u.hex, focus.hex) <= card.range_hexes and _guard_ok(u, card, focus, b):
 			out.append(BattleCommand.play(b.tick, u.id, card.id, focus.id, focus.hex))
 		else:
 			out.append(c)
@@ -855,14 +858,14 @@ func _fire_batch(b: Battle, u: Unit, ready: Array[CardData]) -> Array[BattleComm
 func _plans_by_target(b: Battle, u: Unit, card: CardData) -> Array:
 	var by_target: Dictionary = {}
 	var t: int = b.tick
-	if card.target == CardData.Target.UNIT:
+	if card.target == CardData.Target.UNIT and _free_aim(card):
 		for f: Unit in b.monsters():
 			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f, b):
 				by_target[f.id] = BattleCommand.play(t, u.id, card.id, f.id, f.hex)
 	var plan: Array = _plan(b, u, card)
 	if plan.is_empty():
 		return [by_target, null]
-	if card.target != CardData.Target.UNIT:
+	if card.target != CardData.Target.UNIT or not _free_aim(card):
 		var hits: Array[Unit] = []
 		hits.assign(plan[2])
 		for v: Unit in hits:
@@ -908,10 +911,20 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 	var foes: Array[Unit] = b.monsters()
 	if card.target == CardData.Target.HEX and card.fuse_seconds > 0.0:
 		return _patch_plan(b, u, card)
+	if card.fuse_clung_summon != &"":
+		return _pot_plan(b, u, card)
+	if card.projectile_range > 0:
+		return _shot_plan(b, u, card)
+	if card.target == CardData.Target.TRIANGLE:
+		return _triangle_plan(b, u, card)
+	if _rerolls_blanks(card) and not _blanks_waiting(u, card):
+		return []
 	match card.target:
 		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
 			if _nearest_distance(u.hex, foes) <= (99 if _loads_dice(card) else 3):
 				var who: Unit = _support_target(b, u, card)
+				if card.target == CardData.Target.ALLY_OR_SELF and _heals_or_wards(card):
+					who = _neediest_hero(b, u, card)
 				if who == u:
 					return [1, BattleCommand.play(t, u.id, card.id, u.id), [] as Array[Unit]]
 				return [1, BattleCommand.play(t, u.id, card.id, who.id, who.hex), [] as Array[Unit]]
@@ -919,6 +932,10 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 			var reach: int = card.range_hexes
 			var target: Unit = null
 			for f: Unit in foes:
+				if card.straight_line and not BattleCards.on_straight_line(u.hex, f.hex):
+					continue
+				if _turns_to_me(card) and not _can_turn(b, u, f):
+					continue
 				if HexCoord.distance_v(u.hex, f.hex) <= reach and _guard_ok(u, card, f, b) and (target == null or f.hp < target.hp):
 					target = f
 			if target != null and card.second_monster:
@@ -987,7 +1004,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 func _special(card: CardData) -> bool:
 	if _deck_f(card):
 		return true
-	if not card.options.is_empty():
+	if not card.options.is_empty() and _face_options(card):
 		return true
 	if card.summon != null and card.summon.bell_status_monsters != &"":
 		return true
@@ -1076,7 +1093,7 @@ func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
 				best_n = n
 				best_hex = h
 		return [5 * best_n, BattleCommand.play(t, u.id, card.id, -1, best_hex), none] if best_n > 0 else []
-	if not card.options.is_empty():
+	if not card.options.is_empty() and _face_options(card):
 		return _adjust_plan(b, u, card)
 	for e: EffectData in card.effects:
 		match e.kind:
@@ -1207,6 +1224,96 @@ func _patch_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	return [maxi(card.base_damage(), 2) * 10 * best_n, BattleCommand.play(b.tick, u.id, card.id, -1, best_hex), best_hits]
 
 
+## Boil-Over: a Fuse clung to one of the hero's own objects (the cauldron).
+## Aimed when a monster stands beside the object and no hero does; heroes
+## then read the ring as danger until it boils (_danger).
+func _pot_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	for v: Unit in b.units:
+		if not v.alive or v.kind != Unit.Kind.SUMMON or v.owner_id != u.id or v.summon == null or v.summon.id != card.fuse_clung_summon:
+			continue
+		if HexCoord.distance_v(u.hex, v.hex) > card.range_hexes:
+			continue
+		var hits: Array[Unit] = []
+		var hero_beside: bool = false
+		for w: Unit in b.units:
+			if w == v or not w.on_board() or HexCoord.distance_v(w.hex, v.hex) != 1:
+				continue
+			if w.team == u.team:
+				hero_beside = hero_beside or w.is_hero()
+			elif _guard_ok(u, card, w, b):
+				hits.append(w)
+		if hits.is_empty() or hero_beside:
+			continue
+		return [maxi(card.base_damage(), 2) * 10 * hits.size(), BattleCommand.play(b.tick, u.id, card.id, v.id, v.hex), hits]
+	return []
+
+
+## A projectile card (Shovel a Clinker): the direction whose first unit
+## within range is a monster, nearest first. Never along a line whose first
+## unit is an ally.
+func _shot_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	var best_dir: int = -1
+	var best_d: int = 1000000
+	var best_target: Unit = null
+	for d: int in 6:
+		var at: Vector2i = u.hex
+		for k: int in card.projectile_range:
+			at += HexCoord.DIRECTIONS[d]
+			if b.board.cell(at) == Board.Cell.NONE or b.board.is_solid(at):
+				break
+			var v: Unit = b.board.unit_at(at)
+			if v == null or not v.on_board():
+				continue
+			if v.team != u.team and _guard_ok(u, card, v, b) and k < best_d:
+				best_d = k
+				best_dir = d
+				best_target = v
+			break
+	if best_dir < 0:
+		return []
+	return [card.base_damage() * 10, BattleCommand.play(b.tick, u.id, card.id, -1, Vector2i.ZERO, best_dir), [best_target] as Array[Unit]]
+
+
+## Rennet: the three touching hexes in range that hold the most monsters and
+## no hero.
+func _triangle_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	var best_n: int = 0
+	var best_hits: Array[Unit] = []
+	var best_cmd: BattleCommand = null
+	for hx: Vector2i in b.board.hexes():
+		if HexCoord.distance_v(u.hex, hx) > card.range_hexes:
+			continue
+		var tri: Array[Vector2i] = b._cards.triangle_at(u, card, hx)
+		if tri.is_empty():
+			continue
+		var hits: Array[Unit] = []
+		var ally: bool = false
+		for h: Vector2i in tri:
+			var v: Unit = b.board.unit_at(h)
+			if v == null:
+				continue
+			if v.team == u.team:
+				ally = true
+				break
+			if _guard_ok(u, card, v, b):
+				hits.append(v)
+		if ally or hits.size() <= best_n:
+			continue
+		best_n = hits.size()
+		best_hits = hits
+		best_cmd = BattleCommand.play(b.tick, u.id, card.id, -1, hx)
+	if best_cmd == null:
+		return []
+	return [maxi(card.base_damage(), 1) * 10 * best_n + 5, best_cmd, best_hits]
+
+
+func _rerolls_blanks(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.REROLL_BLANKS:
+			return true
+	return false
+
+
 # --- Underwriter, Half-Drowned and Notary cards ------------------------------
 
 ## Cards from the Underwriter, Half-Drowned and Notary decks whose play needs
@@ -1234,7 +1341,7 @@ func _deck_f_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	var none: Array[Unit] = []
 	var foes: Array[Unit] = b.monsters()
 	if card.triangle:
-		return _triangle_plan(b, u, card)
+		return _cloud_plan(b, u, card)
 	if card.needs_intent_on_hero:
 		# Claim Denied: the monster in range aiming at the most heroes.
 		var best: Unit = null
@@ -1335,7 +1442,7 @@ func _front_hero(b: Battle, u: Unit, reach: int, foes: Array[Unit]) -> Unit:
 ## A card on 3 touching hexes (Ink Cloud, Hands from Below): the hex and
 ## direction that catch the most monsters. A card that can hurt heroes skips
 ## areas with a hero in them.
-func _triangle_plan(b: Battle, u: Unit, card: CardData) -> Array:
+func _cloud_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	var safe: bool = _monsters_only(card)
 	var best_n: int = 0
 	var best_hex: Vector2i = u.hex
@@ -1388,3 +1495,71 @@ func _charge_plan(b: Battle, u: Unit, card: CardData, sk: SocketData) -> Array:
 	if hits.is_empty():
 		return []
 	return [maxi(card.base_damage(), 1) * 10 * hits.size(), BattleCommand.play(b.tick, u.id, card.id, u.id), hits]
+
+
+## Riddle the Grate is only worth a slot when Blanks are waiting to reroll.
+func _blanks_waiting(u: Unit, card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.REROLL_BLANKS and u.hero.groups.has(e.group) and not u.hero.group(e.group).waiting.is_empty():
+			return true
+	return false
+
+
+func _turns_to_me(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.TURN_INTENTS_TO_SOURCE:
+			return true
+	return false
+
+
+## Shift Whistle: the monster has a live aimed intent that misses the hero
+## and that a turn can bring onto them.
+func _can_turn(b: Battle, u: Unit, m: Unit) -> bool:
+	for it: Intent in b.live_intents_of(m):
+		if it.data.anchor != IntentData.Anchor.AIMED or it.canal:
+			continue
+		if b.intent_hexes(it).has(u.hex):
+			continue
+		if TurnToMeEffect.turn_for(b, it, u) >= 0:
+			return true
+	return false
+
+
+func _heals_or_wards(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.HEAL or e.kind == EffectData.Kind.BLEED_GAUGE:
+			return true
+	return false
+
+
+## The hero in range a heal or shield helps most: one standing in a seen
+## telegraph first, then the lowest share of HP; the caster on a tie.
+func _neediest_hero(b: Battle, u: Unit, card: CardData) -> Unit:
+	var seen: Dictionary[Vector2i, bool] = _seen_telegraph_hexes(b)
+	var best: Unit = u
+	var best_score: float = (0.0 if seen.has(u.hex) else 1.0) + float(u.hp) / float(maxi(u.max_hp, 1))
+	for v: Unit in b.heroes():
+		if v == u or not v.active() or HexCoord.distance_v(u.hex, v.hex) > card.range_hexes:
+			continue
+		var score: float = (0.0 if seen.has(v.hex) else 1.0) + float(v.hp) / float(maxi(v.max_hp, 1))
+		if score < best_score:
+			best_score = score
+			best = v
+	return best
+
+
+## A UNIT card the bot may aim at any monster in range: not one that needs
+## its own object (Boil-Over), a straight line (Coal Hook) or an intent it
+## can turn (Shift Whistle).
+func _free_aim(card: CardData) -> bool:
+	return card.fuse_clung_summon == &"" and not card.straight_line and not _turns_to_me(card)
+
+
+## Options that pick what happens to faces (Adjust the Odds), aimed by
+## _adjust_plan. A card whose options only pick an element (Ladle Lob's Milk
+## or Cheese) is aimed like any other card, with its first option.
+func _face_options(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind in [EffectData.Kind.FLIP_FACE, EffectData.Kind.SET_FACE, EffectData.Kind.GIFT_FACE]:
+			return true
+	return false

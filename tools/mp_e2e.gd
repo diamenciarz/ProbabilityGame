@@ -26,12 +26,33 @@ func _initialize() -> void:
 
 
 func _go() -> void:
+	var code: int = 0
+	var only: String = OS.get_environment("MP_E2E_ONLY")
+	if only != "net":
+		var flow: MpFlowHarness = MpFlowHarness.new()
+		root.add_child(flow)
+		var played: Dictionary = await flow.run(_clients, _port)
+		flow.queue_free()
+		print("mp_e2e: campaign flow, %d clients, %d fights, %s" % [_clients, int(played["fights"]), "OK" if bool(played["ok"]) else "FAILED"])
+		for h: String in played["hashes"]:
+			print("mp_e2e: final state hash ", h)
+		if not bool(played["ok"]):
+			code = 1
+		await process_frame
+	if only == "flow":
+		_finish(code, 0)
+		return
 	var harness: MpE2eHarness = MpE2eHarness.new()
 	root.add_child(harness)
-	var res: Dictionary = await harness.run(_clients, _port)
-	var code: int = 0 if bool(res["ok"]) else 1
+	var res: Dictionary = await harness.run(_clients, _port + 3)
+	if not bool(res["ok"]):
+		code = 1
+	_finish(code, int(res["fights"]))
+
+
+func _finish(code: int, fights: int) -> void:
 	if _watch.errors > 0:
 		printerr("mp_e2e: %d script error(s), first: %s" % [_watch.errors, _watch.first])
 		code = 2
-	print("mp_e2e: %d clients, %d fights, %s" % [_clients, int(res["fights"]), "OK" if code == 0 else "FAILED"])
+	print("mp_e2e: %d clients, net check %d fights, %s" % [_clients, fights, "OK" if code == 0 else "FAILED"])
 	quit(code)

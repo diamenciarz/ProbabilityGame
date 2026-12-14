@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="4_x"]
+[ext_resource type="Resource" path="res://data/summons/butter_churn.tres" id="5_x"]
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("2_x")
+kind = 0
+damage_per_force = 1
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("2_x")
+kind = 3
+spring_seconds = 0.0
+bonus_bells = 1
+
+[resource]
+script = ExtResource("3_x")
+id = &"butter_churn"
+display_name = "Butter Churn"
+description = "Set a butter churn (6 HP) on an empty adjacent hex for 3 Bells. As it lands and at each Bell, every empty hex beside it is buttered. [F]: at each Bell it deals 1 damage per Force to the adjacent monster with the least HP. [S]: +1 Bell per Spring."
+group = 2
+cooldown_seconds = 9.0
+target = 6
+range_hexes = 1
+duration_bells = 3
+summon = ExtResource("5_x")
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s1"), SubResource("Resource_s2")])

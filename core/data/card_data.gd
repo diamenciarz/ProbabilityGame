@@ -15,6 +15,7 @@ enum Target {
 	ADJACENT,      ## Every unit adjacent to the player.
 	EMPTY_HEX,     ## An empty walkable hex within range (summons).
 	HEX,           ## Any hex within range, occupied or not (terrain).
+	TRIANGLE,      ## Three touching hexes: one within range and the two beside it towards the chosen direction (Rennet).
 }
 
 @export var id: StringName = &""
@@ -32,6 +33,18 @@ enum Target {
 ## UNIT cards: also target the monster nearest the chosen one within
 ## `range_hexes` of the player (Binding Contract). Needs both.
 @export var second_monster: bool = false
+## UNIT cards with `second_monster`: play without a second monster when none is in range.
+@export var second_optional: bool = false
+## UNIT cards: the target must lie on one of the six straight lines from the player.
+@export var straight_line: bool = false
+## Fall Back N (core rules 5.8): after the card resolves (a Fuse card: as it is
+## played) the player is pushed N hexes directly away from the target, or stays
+## put when the landing hex is unsafe. 0 = none.
+@export var fall_back: int = 0
+## LINE cards: launch a projectile along the chosen direction instead of hitting
+## the line now (projectiles 5). It flies this many hexes from the muzzle, the
+## hex beside the player, and the card's effects land on the first unit it hits.
+@export var projectile_range: int = 0
 ## The actor's gauge must be at least this (0 = no check).
 @export var gauge_min: int = 0
 ## HEX cards: the target hex and the hexes beside it in the play's direction and
@@ -60,6 +73,8 @@ enum Target {
 @export var fuse_clung_summon: StringName = &""
 ## CLUNG area around the unit. 0 is that unit alone.
 @export var fuse_area_radius: int = 0
+## CLUNG area: the hexes around the unit without the unit's own hex (Boil-Over).
+@export var fuse_area_ring: bool = false
 ## CARRIED: stay lit when the caster enters the canal.
 @export var fuse_sealed: bool = false
 @export var icon: Texture2D

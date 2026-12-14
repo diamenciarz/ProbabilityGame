@@ -35,11 +35,29 @@ func test_every_class_matches_the_overview() -> void:
 		assert_eq(c.max_hp, int(row[1]), "%s HP" % row[0])
 		assert_eq(c.hand_size, int(row[2]), "%s hand" % row[0])
 		assert_eq(c.keepsakes.size(), int(row[3]), "%s keepsakes" % row[0])
-		# A class with its full page in data holds two copies of each drawn card (core rules 16.3).
-		assert_between(c.deck.size(), rules.starting_deck, rules.deck_max, "%s starter deck" % row[0])
+		if DEDICATED_DECKS.has(row[0]):
+			_assert_two_copies_each(c)
+		else:
+			assert_eq(c.deck.size(), rules.starting_deck, "%s starter deck" % row[0])
 		assert_not_null(c.class_dice, "%s dice" % row[0])
 		var errors: PackedStringArray = RunDeck.from_class(c, rules).validate()
 		assert_eq(errors.size(), 0, "%s deck: %s" % [row[0], ", ".join(errors)])
+
+
+## Classes whose deck is their class page's deck (core rules 16.3): two
+## copies of each non-keepsake card, three when there are fewer than four.
+const DEDICATED_DECKS: Array[String] = ["kitchen_witch", "stoker", "underwriter", "the_half_drowned", "notary_of_the_deep"]
+
+
+func _assert_two_copies_each(c: ClassData) -> void:
+	var copies: Dictionary[StringName, int] = {}
+	for card: CardData in c.deck:
+		copies[card.id] = copies.get(card.id, 0) + 1
+	var want: int = 3 if copies.size() < 4 else 2
+	for id: StringName in copies:
+		assert_eq(copies[id], want, "%s: %d copies of %s" % [c.id, want, id])
+	for k: CardData in c.keepsakes:
+		assert_false(copies.has(k.id), "%s: keepsake %s is not in the deck" % [c.id, k.id])
 
 
 func test_every_class_finishes_a_fight() -> void:

@@ -357,7 +357,7 @@ flowchart LR
 | 2:45 to 4:15 | Fight 1, room clear |
 | 4:15 to 6:15 | Fight 2, room clear |
 | 6:15 to 8:30 | Fight 3, room clear |
-| 8:30 to 9:00 | Boss approach: one painted panel and the wrong Bell's toll |
+| 8:30 to 9:00 | Boss approach: one painted panel and the wrong Bell's toll (a 25 s cue: the Constant's toll cracked, late and under the water, over the Leviathan's drone, rising onto the beat into the boss music) |
 | 9:00 to 11:45 | Boss fight |
 | 11:45 to 13:15 | Outro and the Night 2 hook |
 | 13:15 to 14:15 | Night summary: bags awarded, unlocks |
@@ -461,7 +461,7 @@ The Sunken Steps arena is one medium map at every party size: a 12-hex canal rin
 
 ### 3.7 Outro and the Night 2 hook
 
-After the boss's room clear, four panels, about 40 s, turned by the party's vote as the intro is:
+After the boss's room clear, four panels, 10 s each (40 s), each turning by itself as the intro's do; the party's vote turns them early:
 
 | Panel | Picture | Caption |
 |---|---|---|

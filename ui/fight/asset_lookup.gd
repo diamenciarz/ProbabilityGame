@@ -1123,10 +1123,12 @@ static func class_hit_confirm(class_id: StringName) -> AudioStream:
 ## Story sequence id -> its music cue.
 const STORY_MUSIC: Dictionary[StringName, String] = {
 	&"night1_intro": "res://assets/music/night1/intro.ogg",
+	&"night1_approach": "res://assets/music/night1/approach.ogg",
 }
 
 
-## The music cue under a story sequence (the Night 1 intro's 60 s cue), or null.
+## The music cue under a story sequence (the Night 1 intro's 60 s cue, the
+## boss approach's 25 s wrong toll), or null.
 static func story_music(sequence_id: StringName) -> AudioStream:
 	if not STORY_MUSIC.has(sequence_id):
 		return null

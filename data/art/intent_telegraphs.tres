@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="IntentTelegraphArt" format=3]
+
+[ext_resource type="Script" path="res://ui/fight/intent_telegraph_art.gd" id="1_art"]
+
+[resource]
+script = ExtResource("1_art")
+escalate_seconds = 0.75
+intents = Dictionary[StringName, Dictionary]({
+&"spawnling_bite": {
+"kind": &"strike",
+"windups": {"spawnling": "res://assets/sprites/enemies/spawnling/windups/spawnling_spawnling_bite.tres"}
+},
+&"spawnling_pounce_windup": {
+"kind": &"quiet",
+"windups": {"spawnling": "res://assets/sprites/enemies/spawnling/windups/spawnling_spawnling_pounce_windup.tres"}
+},
+&"spawnling_pounce": {
+"kind": &"leap",
+"windups": {"spawnling": "res://assets/sprites/enemies/spawnling/windups/spawnling_spawnling_pounce.tres"}
+},
+&"citizen_swing": {
+"kind": &"strike",
+"windups": {"drowned_citizen": "res://assets/sprites/enemies/drowned_citizen/windups/drowned_citizen_citizen_swing.tres"}
+},
+&"citizen_backhand": {
+"kind": &"strike",
+"windups": {"drowned_citizen": "res://assets/sprites/enemies/drowned_citizen/windups/drowned_citizen_citizen_backhand.tres"}
+},
+&"citizen_clutch": {
+"kind": &"pull",
+"windups": {"drowned_citizen": "res://assets/sprites/enemies/drowned_citizen/windups/drowned_citizen_citizen_clutch.tres"}
+},
+&"citizen_embrace": {
+"kind": &"strike",
+"windups": {"drowned_citizen": "res://assets/sprites/enemies/drowned_citizen/windups/drowned_citizen_citizen_embrace.tres"}
+},
+&"brinebloat_bite": {
+"kind": &"strike",
+"windups": {"brinebloat": "res://assets/sprites/enemies/brinebloat/windups/brinebloat_brinebloat_bite.tres"}
+},
+&"brinebloat_belch_windup": {
+"kind": &"quiet",
+"windups": {"brinebloat": "res://assets/sprites/enemies/brinebloat/windups/brinebloat_brinebloat_belch_windup.tres"}
+},
+&"brinebloat_belch": {
+"kind": &"burst",
+"windups": {"brinebloat": "res://assets/sprites/enemies/brinebloat/windups/brinebloat_brinebloat_belch.tres"},
+"outline": "marked_hex_outline"
+},
+&"lamprey_lunge": {
+"kind": &"push",
+"windups": {"lamprey": "res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_lunge.tres"}
+},
+&"lamprey_thrash": {
+"kind": &"burst",
+"windups": {"lamprey": "res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_thrash.tres"}
+},
+&"lamprey_leap_windup": {
+"kind": &"quiet",
+"windups": {"lamprey": "res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_leap_windup.tres"}
+},
+&"lamprey_leap": {
+"kind": &"leap",
+"windups": {"lamprey": "res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_leap.tres"}
+},
+&"lamprey_lash": {
+"kind": &"pull",
+"windups": {"lamprey": "res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_lash.tres"}
+},
+&"lamprey_hurl": {
+"kind": &"push",
+"windups": {"lamprey": "res://assets/sprites/enemies/lamprey/windups/lamprey_lamprey_hurl.tres"}
+},
+&"choir_dirge": {
+"kind": &"burst",
+"windups": {"choir_singer": "res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_dirge.tres"}
+},
+&"choir_echo": {
+"kind": &"burst",
+"windups": {"choir_singer": "res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_echo.tres"}
+},
+&"choir_lure": {
+"kind": &"pull",
+"windups": {"choir_singer": "res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_lure.tres"}
+},
+&"choir_chorus": {
+"kind": &"burst",
+"windups": {"choir_singer": "res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_chorus.tres"}
+},
+&"choir_hum": {
+"kind": &"quiet",
+"windups": {"choir_singer": "res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_hum.tres"}
+},
+&"choir_crescendo": {
+"kind": &"burst",
+"windups": {"choir_singer": "res://assets/sprites/enemies/choir_singer/windups/choir_singer_choir_crescendo.tres"}
+},
+&"toll_taker_line": {
+"kind": &"push",
+"windups": {"toll_taker": "res://assets/sprites/enemies/toll_taker/windups/toll_taker_toll_taker_line.tres"}
+},
+&"toll_taker_coin": {
+"kind": &"expose",
+"windups": {"toll_taker": "res://assets/sprites/enemies/toll_taker/windups/toll_taker_toll_taker_coin.tres"},
+"outline": "marked_hex_outline"
+},
+&"toll_taker_lamp_windup": {
+"kind": &"quiet",
+"windups": {"toll_taker": "res://assets/sprites/enemies/toll_taker/windups/toll_taker_toll_taker_lamp_windup.tres"}
+},
+&"toll_taker_lamp": {
+"kind": &"push",
+"windups": {"toll_taker": "res://assets/sprites/enemies/toll_taker/windups/toll_taker_toll_taker_lamp.tres"}
+},
+&"gloam_clapper_swing": {
+"kind": &"push",
+"windups": {"old_gloam": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_clapper_swing.tres", "old_gloam_phase2": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase2_gloam_clapper_swing.tres", "old_gloam_phase3": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_clapper_swing.tres"}
+},
+&"gloam_backswing": {
+"kind": &"push",
+"windups": {"old_gloam": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_backswing.tres", "old_gloam_phase3": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_backswing.tres"}
+},
+&"gloam_toll_ring": {
+"kind": &"burst",
+"windups": {"old_gloam": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_toll_ring.tres"}
+},
+&"gloam_hush": {
+"kind": &"burst",
+"windups": {"old_gloam": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_hush.tres"}
+},
+&"gloam_winded": {
+"kind": &"quiet",
+"windups": {"old_gloam": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_gloam_winded.tres", "old_gloam_phase2": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase2_gloam_winded.tres"}
+},
+&"gloam_undertoll": {
+"kind": &"heavy",
+"windups": {"old_gloam_phase2": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase2_gloam_undertoll.tres"}
+},
+&"gloam_backwash": {
+"kind": &"burst",
+"windups": {"old_gloam_phase2": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase2_gloam_backwash.tres"}
+},
+&"gloam_toll_ring_peal": {
+"kind": &"burst",
+"windups": {"old_gloam_phase3": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_toll_ring_peal.tres"}
+},
+&"gloam_hush_peal": {
+"kind": &"burst",
+"windups": {"old_gloam_phase3": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_hush_peal.tres"}
+},
+&"gloam_clapper_snap": {
+"kind": &"snap",
+"windups": {"old_gloam_phase3": "res://assets/sprites/enemies/old_gloam/windups/old_gloam_phase3_gloam_clapper_snap.tres"}
+}
+})

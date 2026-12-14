@@ -440,6 +440,21 @@ func check_command(cmd: BattleCommand) -> String:
 func answer_eligible(u: Unit, card: CardData) -> bool:
 	return _cards.answer_eligible(u, card)
 
+## Blanks waiting on the groups that `card` rerolls (EffectData.Kind.REROLL_BLANKS),
+## or -1 when the card rerolls nothing. Reads state only: the hand shows it and
+## the bot plays Riddle the Grate only when it is above 0.
+func blanks_to_reroll(u: Unit, card: CardData) -> int:
+	if u.hero == null or card == null:
+		return -1
+	var n: int = -1
+	for e: EffectData in card.effects:
+		if e.kind != EffectData.Kind.REROLL_BLANKS:
+			continue
+		n = maxi(n, 0)
+		if u.hero.groups.has(e.group):
+			n += u.hero.group(e.group).waiting.size()
+	return n
+
 ## The hero's Move as it stands now: the class Move from its MoveData, or the
 ## rules' Step for a class without one. With `face_uid`, the Move paid by
 ## tapping that Motion face (no cooldown, no other cost).

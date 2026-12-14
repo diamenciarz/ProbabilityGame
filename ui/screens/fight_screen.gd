@@ -707,6 +707,9 @@ func _on_event(e: BattleEvent) -> void:
 				hud.pop_slot(e.amount)
 				play_sfx("slot_draw_pop")
 		T.DICE_ROLLED:
+			# A card forced this roll (Riddle the Grate rerolls waiting Blanks).
+			if e.source_card != &"":
+				board.float_text(e.actor, "Rerolled %d Blank%s" % [e.amount, "" if e.amount == 1 else "s"], FightPalette.LAMP)
 			if e.actor == hero:
 				hud.start_roll(e.key, e.detail.split(","))
 			else:

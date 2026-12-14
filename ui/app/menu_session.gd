@@ -31,6 +31,9 @@ var chat: PackedStringArray = PackedStringArray()
 var chosen_class: ClassData
 ## True for Play > Standard fight: one fight, then back to the menu.
 var quick_fight: bool = false
+## Every fight this session opens is played by the batch bot through the
+## fight screen's input (the multiplayer end-to-end check sets it).
+var autoplay: bool = false
 ## Seed for the next fight (-1 = a new random seed each fight).
 var fight_seed: int = -1
 var run_deck: RunDeck
@@ -41,6 +44,10 @@ var fight_number: int = 0
 var fights_won: int = 0
 var buildings_saved: int = 0
 var unlocks_gained: PackedStringArray = PackedStringArray()
+## Corrupted citizens beaten in this Night's won fights (first-night.md 1.9).
+var citizens_home: int = 0
+## One row per won fight of this Night, in order: {fight, moment}.
+var fight_moments: Array[Dictionary] = []
 ## Bags the last cleared Night put into the pool, for the night summary.
 var bags_awarded: Array[StringName] = []
 ## Party stats for the night summary.
@@ -62,6 +69,18 @@ func start_lobby(local_name: String) -> void:
 	buildings_saved = 0
 	unlocks_gained = PackedStringArray()
 	bags_awarded.clear()
+	reset_night_totals()
+
+
+## A Night starts again (a new lobby, or a retry from its first fight): the
+## night summary's totals go back to zero and the hero's HP to full.
+func reset_night_totals() -> void:
+	run_hp.reset()
+	fight_number = 0
+	fights_won = 0
+	buildings_saved = 0
+	citizens_home = 0
+	fight_moments.clear()
 	for k: String in stats:
 		stats[k] = 0
 

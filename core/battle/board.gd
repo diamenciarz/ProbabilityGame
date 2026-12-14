@@ -10,6 +10,8 @@ var _units: Dictionary[Vector2i, Unit] = {}
 ## Timed terrain effects: hex -> status data, and Bells left.
 var terrain: Dictionary[Vector2i, StatusData] = {}
 var terrain_bells: Dictionary[Vector2i, int] = {}
+## Who laid it: hex -> [credit unit id, card id], for damage it deals.
+var terrain_source: Dictionary[Vector2i, Array] = {}
 var _hex_list: Array[Vector2i] = []
 ## Butter (core rules 8.1): hex -> Bells left, hex -> hero who laid it,
 ## hex -> laying order (oldest melts first when a hero runs over the cap).

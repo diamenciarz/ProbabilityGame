@@ -14,6 +14,9 @@ const FORMAT_VERSION: int = 2
 ## Oldest format `from_dict` still reads. Format 1 has no progress, seed,
 ## difficulty or player slots; they load as their defaults.
 const MIN_FORMAT_VERSION: int = 1
+## A format 2 save written before the campaign kept unlocks has no "unlocks"
+## block. It loads with none, then `sync_unlocks` opens what its cleared Nights
+## earned, so no progress is lost.
 const SLOTS: int = 3
 ## Player slots a campaign keeps, present or away.
 const PLAYER_SLOTS: int = 6
@@ -67,6 +70,18 @@ var omens: PackedStringArray = PackedStringArray()
 var easings: PackedStringArray = PackedStringArray()
 ## The party's seats, in the order they were taken. At most `PLAYER_SLOTS`.
 var slots: Array[PlayerSlot] = []
+## Class ids this campaign has opened by winning Nights (class overview,
+## Campaign roster). The classes open from the start are not listed here
+## (`StarterUnlocks`).
+var classes_unlocked: PackedStringArray = PackedStringArray()
+## Codex keys the campaign's story has shown before they are playable, such as
+## the Half-Drowned on Night 1. Each is at least Seen in the Codex.
+var codex_seen: PackedStringArray = PackedStringArray()
+## True once the party has failed a Night: the retry screen and the lobby offer
+## the Easings from then on (core rules 12.3).
+var easings_unlocked: bool = false
+## Nights failed, in total.
+var nights_failed: int = 0
 
 
 static func slot_path(slot: int) -> String:
@@ -115,6 +130,7 @@ static func from_dict(data: Variant, p_catalog: BagCatalog = null, p_nights: Nig
 	save._read_slots(d.get("slots", []))
 	save._read_counts(d.get("clears", {}), save.clears)
 	save._read_counts(d.get("best_fathom", {}), save.best_fathom)
+	save._read_unlocks(d.get("unlocks", {}))
 	var bags_in: Variant = d.get("bags", {})
 	if bags_in is Dictionary:
 		for k: Variant in (bags_in as Dictionary):
@@ -139,6 +155,7 @@ static func from_dict(data: Variant, p_catalog: BagCatalog = null, p_nights: Nig
 					ids.append(item as String)
 			save.loadouts[StringName(str(k))] = ids
 	save.sanitize()
+	save.sync_unlocks()
 	return save
 
 
@@ -176,6 +193,12 @@ func to_dict() -> Dictionary:
 		"bags": out_bags,
 		"pool": out_pool,
 		"loadouts": out_loadouts,
+		"unlocks": {
+			"classes": Array(classes_unlocked),
+			"codex_seen": Array(codex_seen),
+			"easings": easings_unlocked,
+			"nights_failed": nights_failed,
+		},
 	}
 
 
@@ -231,7 +254,49 @@ func record_clear(night: int, fathom: int = 0) -> bool:
 		return false
 	clears[night] = times_cleared(night) + 1
 	best_fathom[night] = maxi(int(best_fathom.get(night, 0)), fathom)
+	grant_night_unlocks(night)
 	return true
+
+
+# --- Unlocks ------------------------------------------------------------------
+
+## Opens what winning `night` earns (`NightList.Entry`): its classes and its
+## Codex Seen entries. Returns the Codex keys that are new to this campaign,
+## for the night summary: "class/<id>" for a class, the key itself for a Seen
+## entry.
+func grant_night_unlocks(night: int) -> PackedStringArray:
+	var gained: PackedStringArray = PackedStringArray()
+	var e: NightList.Entry = nights.entry(night)
+	if e == null:
+		return gained
+	for class_id: String in e.unlock_classes:
+		if not classes_unlocked.has(class_id):
+			classes_unlocked.append(class_id)
+			gained.append("class/" + class_id)
+	for key: String in e.codex_seen:
+		if not codex_seen.has(key):
+			codex_seen.append(key)
+			gained.append(key)
+	return gained
+
+
+## What every cleared Night earns, for a save written before it kept unlocks
+## (or before a Night gained one). Already open entries stay as they are.
+func sync_unlocks() -> void:
+	var cleared: Array[int] = clears.keys()
+	cleared.sort()
+	for n: int in cleared:
+		grant_night_unlocks(n)
+
+
+func is_class_unlocked(class_id: StringName) -> bool:
+	return classes_unlocked.has(String(class_id))
+
+
+## The party lost a fight, which fails the Night: the Easings unlock.
+func record_failure() -> void:
+	nights_failed += 1
+	easings_unlocked = true
 
 
 # --- Bag pool -----------------------------------------------------------------
@@ -601,6 +666,22 @@ func _read_difficulty(source: Variant) -> void:
 	fathom = clampi(_whole(d.get("fathom", 0)), 0, 8)
 	omens = _strings(d.get("omens", []))
 	easings = _strings(d.get("easings", []))
+
+
+func _read_unlocks(source: Variant) -> void:
+	if not (source is Dictionary):
+		return
+	var d: Dictionary = source
+	for id: String in _strings(d.get("classes", [])):
+		if id != "" and not classes_unlocked.has(id):
+			classes_unlocked.append(id)
+	for key: String in _strings(d.get("codex_seen", [])):
+		if key != "" and not codex_seen.has(key):
+			codex_seen.append(key)
+	easings_unlocked = d.get("easings", false) is bool and bool(d.get("easings", false))
+	nights_failed = maxi(_whole(d.get("nights_failed", 0)), 0)
+	if nights_failed > 0:
+		easings_unlocked = true
 
 
 func _read_slots(source: Variant) -> void:

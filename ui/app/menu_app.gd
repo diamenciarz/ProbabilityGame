@@ -14,6 +14,8 @@ const THEME_PATH: String = "res://assets/ui/theme/bell_and_brine_theme.tres"
 const TITLE_SCENE_PATH: String = "res://scenes/ui/title_screen.tscn"
 const RULES_PATH: String = "res://data/rules/core_rules.tres"
 const GAME_TITLE: String = "Bell & Brine"
+## Shown on Play when the host of a network game goes away.
+const HOST_LEFT: String = "The host left the game."
 
 ## Screen id -> script. Loaded on demand.
 const SCREENS: Dictionary = {
@@ -44,6 +46,8 @@ const SCREENS: Dictionary = {
 ## adding the app to the tree.
 var settings_path: String = GameSettings.DEFAULT_PATH
 var unlocks_path: String = UnlockState.DEFAULT_PATH
+## Folder of the campaign slots the title menu's Codex reads. Empty reads none.
+var campaign_slots_root: String = "user://"
 ## False in tests: skip the title screen on _ready.
 var auto_start: bool = true
 
@@ -56,6 +60,8 @@ var session: MenuSession = MenuSession.new()
 var net: NetSession
 ## Host-owned lobby roster, synced over `net`.
 var lobby: LobbyRoom
+## Keeps clients on the host's screen during a network game.
+var net_flow: NetFlow
 ## Play shows this after a failed host or join, then clears it.
 var net_notice: String = ""
 ## Checks for and installs new Windows builds (docs/versioning.md).
@@ -80,6 +86,7 @@ func _ready() -> void:
 	settings.apply(get_tree())
 	unlocks = UnlockState.load_or_new(unlocks_path)
 	codex = CodexIndex.build(unlocks)
+	refresh_codex_campaigns()
 	for w: String in codex.warnings:
 		print_verbose(w)
 	rules = codex.rules if codex.rules != null else load(RULES_PATH) as RulesData
@@ -109,6 +116,13 @@ func _ready() -> void:
 	lobby.net = net
 	add_child(net)
 	add_child(lobby)
+	net_flow = NetFlow.new()
+	net_flow.name = "NetFlow"
+	net_flow.app = self
+	add_child(net_flow)
+	net.host_lost.connect(_on_host_lost)
+	lobby.peer_admitted.connect(net_flow.send_current)
+	lobby.campaign_changed.connect(refresh_codex_campaigns)
 	_update_prompts()
 	if auto_start and not FightLauncher.start_from_cmdline(self):
 		push(&"title")
@@ -144,6 +158,7 @@ func push(screen_id: StringName, screen_args: Dictionary = {}) -> MenuScreen:
 			s.visible = s == screen
 	screen.on_shown()
 	_update_prompts()
+	net_flow.screen_changed()
 	return screen
 
 
@@ -172,6 +187,7 @@ func pop() -> void:
 		_stack[_stack.size() - 2].visible = true
 	t.on_shown()
 	_update_prompts()
+	net_flow.screen_changed()
 
 
 ## Pops screens until `screen_id` is on top (or only the title is left).
@@ -187,6 +203,7 @@ func to_title() -> void:
 	while _stack.size() > 1:
 		pop()
 	session = MenuSession.new()
+	refresh_codex_campaigns()
 
 
 ## Drops the ENet peer and clears the roster.
@@ -195,6 +212,26 @@ func close_net() -> void:
 		net.leave()
 	if lobby != null and is_instance_valid(lobby):
 		lobby.reset()
+	if net_flow != null and is_instance_valid(net_flow):
+		net_flow.reset()
+
+
+## The host went away (it quit, or the connection dropped): wherever this
+## client is, lobby or fight, it goes back to Play with a message.
+func _on_host_lost() -> void:
+	if net == null or net.role != NetSession.Role.CLIENT:
+		return
+	close_net()
+	session = MenuSession.new()
+	net_notice = HOST_LEFT
+	var popped: bool = _stack.size() > 1
+	while _stack.size() > 1:
+		pop()
+	# Play shows the notice when it is shown again (pop) or opened (push).
+	if top() == null or top().name != "play":
+		push(&"play")
+	elif not popped:
+		top().on_shown()
 
 
 ## Back: the screen may consume it; a pending choice asks to confirm first.
@@ -231,6 +268,28 @@ func open_codex(key: String = "") -> void:
 func save_settings() -> void:
 	settings.set_value("controls", "bindings", UiInput.current_bindings())
 	settings.save(settings_path)
+
+
+## Points the Codex at the campaign progress that opens classes and Seen
+## entries: the lobby's campaign (a client's copy of the host's), else the
+## campaign this machine plays, else every saved slot (the title menu's Codex
+## shows what any campaign has opened).
+func refresh_codex_campaigns() -> void:
+	if codex == null:
+		return
+	var out: Array[CampaignSave] = []
+	if lobby != null and lobby.campaign != null:
+		out.append(lobby.campaign)
+	elif session != null and session.save != null:
+		out.append(session.save)
+	elif campaign_slots_root != "":
+		for i: int in CampaignSave.SLOTS:
+			var path: String = campaign_slots_root.path_join("campaign_slot_%d.json" % (i + 1))
+			if FileAccess.file_exists(path):
+				var save: CampaignSave = CampaignSave.load_or_new(path)
+				if save.status == CampaignSave.Status.LOADED:
+					out.append(save)
+	codex.campaigns = out
 
 
 func save_unlocks() -> void:

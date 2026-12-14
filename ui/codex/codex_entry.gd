@@ -30,6 +30,9 @@ var search_text: String = ""
 var unlock_hint: String = ""
 ## How the entry unlocks: "always", "campaign" or "sightings".
 var unlock_rule: StringName = &"campaign"
+## Class whose opening in a campaign makes this entry Known (the class itself,
+## its cards and its dice groups). Empty for entries no class opens.
+var unlocked_with_class: StringName = &""
 ## Sort keys.
 var sort_cooldown: float = 0.0
 var sort_class: String = ""

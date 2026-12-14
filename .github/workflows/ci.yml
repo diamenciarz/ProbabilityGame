@@ -71,7 +71,9 @@ jobs:
           fi
 
       - name: Multiplayer end-to-end (host and 2 clients)
-        # Real ENet on 127.0.0.1: join, play a whole Night, save, reload, rejoin.
+        # Real ENet on 127.0.0.1: the whole Night 1 campaign through the menus with
+        # matching final state hashes, a client drop and a host quit; then the session
+        # layer's save, reload and rejoin.
         # The 3- and 4-client runs are local only (tools/mp_e2e.sh godot 3 4).
         run: tools/mp_e2e.sh godot 2
 

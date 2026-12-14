@@ -44,6 +44,8 @@ var nibble_stacks: int = 0
 ## `death_status` on adjacent monsters (Wind a Lamb's [F] 2+).
 var death_burst: int = 0
 var death_status: StringName = &""
+## Objects: damage dealt at each Bell to the weakest adjacent monster (Butter Churn's dasher).
+var bell_damage: int = 0
 ## Enrage: extra damage on this monster's next intent to resolve.
 var enrage: int = 0
 var last_snap_bell: int = -1000

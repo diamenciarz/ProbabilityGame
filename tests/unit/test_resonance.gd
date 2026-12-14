@@ -13,10 +13,21 @@ func _fight(classes: Array[ClassData]) -> Battle:
 
 
 ## Drop across the tick `b` is about to process: one clock tick, plus `cut`.
+## Spends every face in the Tray; Blanks waiting on a group reroll first, so
+## the bags empty and reload whatever the seed rolled.
 func _spend_tray(b: Battle, u: Unit) -> void:
-	var faces: Array[Face] = u.hero.tray.duplicate()
-	for f: Face in faces:
-		b._dice._spend_face(u, f)
+	for guard: int in 20:
+		var waiting: bool = false
+		for gid: StringName in u.hero.dice_group_ids():
+			var g: GroupState = u.hero.group(gid)
+			if not g.waiting.is_empty():
+				waiting = true
+				b._dice._reroll_blanks(u, gid)
+		var faces: Array[Face] = u.hero.tray.duplicate()
+		for f: Face in faces:
+			b._dice._spend_face(u, f)
+		if not waiting:
+			return
 
 
 func _assert_bell_drop(before: int, after: int, cut: int) -> void:

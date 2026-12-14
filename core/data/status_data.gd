@@ -11,6 +11,8 @@ extends Resource
 @export var harmful: bool = true
 ## Lasts this many Bells (0 = no timer).
 @export var duration_bells: int = 0
+## Longest timer one application can set, in Bells (0 = no cap). Curdled stacks to 3.
+@export var max_bells: int = 0
 ## Applied, acted on and gone at once (Lulled, Blotted on monsters).
 @export var instant: bool = false
 @export var max_stacks: int = 1
@@ -68,6 +70,8 @@ extends Resource
 @export var terrain_blocks_canal_born: bool = false
 ## Terrain statuses: units entering or starting a Bell on the hex gain this status.
 @export var terrain_applies_status: StringName = &""
+## Terrain: a unit that enters a hex of it takes this much damage (Tap the Slag's glow).
+@export var terrain_enter_damage: int = 0
 ## On the player: their summons' `bell_status_radius` grows by this much...
 @export var summon_radius_bonus: int = 0
 ## ...and monsters in range also gain this status each Bell.

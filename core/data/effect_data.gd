@@ -38,6 +38,10 @@ enum Kind {
 	MOVE_SUMMONS,      ## Each of the actor's moving summons moves up to `amount` hexes in the chosen direction; blocked ones Bump.
 	SWAP_WITH_PLAYER,  ## The caster and the target trade hexes (and so their places in telegraphs).
 	ADD_WARD_FACE,     ## Add `amount` Ward faces to the target hero's Tray.
+	GIVE_SOCKETED_FACE, ## The face in the card's first socket goes to the target hero's Tray, fresh, with 1 more of its first common symbol (Second Helping).
+	TURN_INTENTS_TO_SOURCE, ## Each live aimed intent of the target that does not cover the caster turns the fewest 60° steps that make it cover them (Shift Whistle).
+	BLEED_GAUGE,       ## The caster loses up to `amount` gauge; the target gains `value` Ward per point lost (Bleed the Line).
+	REROLL_BLANKS,     ## The target's Blanks waiting on `group` reroll now (Riddle the Grate).
 	# Bellringer, Affineur and Scrap Shepherd decks. Fixed numbers so kinds
 	# added elsewhere never shift them.
 	HERO_WARD_AREA = 60, ## Every hero within `radius` of the target, target included, gains `amount` Ward (`in_telegraph_only`: only heroes in a live monster telegraph).
@@ -53,7 +57,8 @@ enum Kind {
 @export var amount: int = 0
 ## Secondary number: damage each summon Bump deals to an enemy it runs into for MOVE_SUMMONS.
 @export var value: int = 0
-## Radius for TERRAIN.
+## Radius for TERRAIN. -1 on TERRAIN and BUTTER: every hex of the card's area
+## (its line, its Fuse area) instead of hexes around the target.
 @export var radius: int = 0
 @export var element: StringName = &""
 @export var status: StringName = &""
@@ -62,6 +67,8 @@ enum Kind {
 @export var die: DiceData
 ## Apply to the card's player instead of the units hit.
 @export var on_self: bool = false
+## WARD: instead of the target, every hero the target's live intents cover gains it (Bedtime Milk's [W]).
+@export var to_covered_heroes: bool = false
 ## Only when the player chose this option of the card (-1 = always).
 @export var option: int = -1
 ## Skip this effect on units of the actor's own team.

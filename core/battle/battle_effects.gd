@@ -26,6 +26,8 @@ func _apply_socket(u: Unit, s: SocketData, f: Face, ctx: Battle.PlayContext) -> 
 		ctx.waive_drawbacks = true
 	if s.grants_step and f.has(Face.MOTION):
 		ctx.steps += 1
+		if s.launch_after_step:
+			ctx.launch_after_step = true
 	if s.kind == SocketData.Kind.SPRING or s.kind == SocketData.Kind.ANY:
 		if s.bonus_bells <= 0:
 			ctx.spring_seconds += s.spring_seconds * float(f.count(Face.SPRING))
@@ -211,6 +213,10 @@ func _summons_tend() -> void:
 			for i: int in 6:
 				near.append(v.hex + HexCoord.DIRECTIONS[i])
 			battle._movement._melt_butter(near)
+		if s.bell_butter_adjacent and owner != null:
+			battle._effects._churn_butter(v, owner)
+		if v.bell_damage > 0:
+			_thump(v, owner)
 		if s.bell_heal_adjacent_allies <= 0 and s.bell_faces_adjacent_heroes <= 0:
 			continue
 		for i: int in 6:
@@ -222,6 +228,40 @@ func _summons_tend() -> void:
 			if a.hero != null:
 				for k: int in s.bell_faces_adjacent_heroes:
 					battle._dice._add_face(a, Face.of(Face.WARD, 1))
+
+## Butter Churn: every empty hex beside the object is buttered with its
+## owner's butter (it counts towards the owner's butter cap, core rules 8.1).
+func _churn_butter(v: Unit, owner: Unit) -> void:
+	var hexes: Array[Vector2i] = []
+	for i: int in 6:
+		var h: Vector2i = v.hex + HexCoord.DIRECTIONS[i]
+		if battle.board.cell(h) == Board.Cell.NONE or battle.board.unit_at(h) != null:
+			continue
+		hexes.append(h)
+	if hexes.is_empty():
+		return
+	var prev_card: StringName = battle._card_in_play
+	var prev_hero: HeroState = battle._card_hero
+	battle._card_in_play = v.summon_card
+	battle._card_hero = owner.hero
+	battle.lay_butter(owner, hexes)
+	battle._card_in_play = prev_card
+	battle._card_hero = prev_hero
+
+
+## Butter Churn's dasher: the adjacent monster with the least HP (lowest id
+## on a tie) takes the object's bell damage.
+func _thump(v: Unit, owner: Unit) -> void:
+	var best: Unit = null
+	for i: int in 6:
+		var m: Unit = battle.board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
+		if m == null or m.team == v.team or not m.on_board():
+			continue
+		if best == null or m.hp < best.hp or (m.hp == best.hp and m.id < best.id):
+			best = m
+	if best != null:
+		battle._deal_damage(v, best, v.bell_damage, owner.id if owner != null else -1, false, v.summon.id, true, v.summon_card)
+
 
 ## Lamps act after statuses tick, so what they apply lasts until the next Bell.
 func _lamps_tend() -> void:
@@ -282,8 +322,10 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 	var scard: StringName = battle._damage._resolve_card(sid, source, card)
 	if data.delays_intents_bells > 0:
 		for it: Intent in battle.live_intents_of(target):
-			if not it.lulled:
+			if not it.lulled or (it.lulled_tick == battle.tick and it.lulled_by == sid):
 				it.lulled = true
+				it.lulled_tick = battle.tick
+				it.lulled_by = sid
 				it.due_bell += data.delays_intents_bells
 				battle._emit(battle.T.TELEGRAPH_DELAYED, sid, target.id, it.uid, data.id)
 		battle._emit(battle.T.STATUS_APPLIED, sid, target.id, 1, data.id)
@@ -304,6 +346,8 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 	var before: int = inst.stacks
 	inst.stacks = mini(inst.stacks + maxi(stacks, 1), maxi(data.max_stacks, 1))
 	inst.bells_left = bells if bells >= 0 else data.duration_bells
+	if data.max_bells > 0:
+		inst.bells_left = mini(inst.bells_left, data.max_bells)
 	battle._status_order += 1
 	inst.order = battle._status_order
 	inst.source_id = sid
@@ -508,7 +552,7 @@ func _tick_statuses() -> void:
 			if link != &"" and not u.statuses.has(link):
 				battle._effects._remove_status(u, id)
 		if battle.board.terrain.has(u.hex):
-			battle._movement._terrain_enter(u)
+			battle._movement._terrain_enter(u, false)
 	battle._intents.loud_bell = false
 
 

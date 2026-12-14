@@ -35,10 +35,29 @@ func test_every_class_matches_the_overview() -> void:
 		assert_eq(c.max_hp, int(row[1]), "%s HP" % row[0])
 		assert_eq(c.hand_size, int(row[2]), "%s hand" % row[0])
 		assert_eq(c.keepsakes.size(), int(row[3]), "%s keepsakes" % row[0])
-		_assert_deck_size(c, rules)
+		if DEDICATED_DECKS.has(row[0]):
+			_assert_two_copies_each(c)
+		else:
+			assert_eq(c.deck.size(), rules.starting_deck, "%s starter deck" % row[0])
 		assert_not_null(c.class_dice, "%s dice" % row[0])
 		var errors: PackedStringArray = RunDeck.from_class(c, rules).validate()
 		assert_eq(errors.size(), 0, "%s deck: %s" % [row[0], ", ".join(errors)])
+
+
+## Classes whose deck is their class page's deck (core rules 16.3): two
+## copies of each non-keepsake card, three when there are fewer than four.
+const DEDICATED_DECKS: Array[String] = ["kitchen_witch", "stoker", "bellringer", "affineur", "scrap_shepherd"]
+
+
+func _assert_two_copies_each(c: ClassData) -> void:
+	var copies: Dictionary[StringName, int] = {}
+	for card: CardData in c.deck:
+		copies[card.id] = copies.get(card.id, 0) + 1
+	var want: int = 3 if copies.size() < 4 else 2
+	for id: StringName in copies:
+		assert_eq(copies[id], want, "%s: %d copies of %s" % [c.id, want, id])
+	for k: CardData in c.keepsakes:
+		assert_false(copies.has(k.id), "%s: keepsake %s is not in the deck" % [c.id, k.id])
 
 
 func test_every_class_finishes_a_fight() -> void:
@@ -49,17 +68,3 @@ func test_every_class_finishes_a_fight() -> void:
 		assert_eq(String(fight["heroes"][0]["class"]), String(row[0]))
 		assert_gt(int(fight["heroes"][0]["cards_played"]), 0, "%s played cards" % row[0])
 
-
-## Core rules 16.3: a class with its full page deck holds two copies of each
-## drawn card (16 to 20 cards); a class not yet moved to its page deck keeps the
-## old starter size.
-func _assert_deck_size(c: ClassData, rules: RulesData) -> void:
-	var copies: Dictionary = {}
-	for card: CardData in c.deck:
-		copies[card.id] = int(copies.get(card.id, 0)) + 1
-	var paged: bool = c.deck.size() >= 16 and copies.values().all(func(n: int) -> bool: return n == 2)
-	if paged:
-		assert_between(c.deck.size(), 16, 20, "%s page deck" % c.id)
-		assert_eq(copies.size() + c.keepsakes.size(), 10, "%s has 10 cards, keepsakes included" % c.id)
-	else:
-		assert_eq(c.deck.size(), rules.starting_deck, "%s starter deck" % c.id)

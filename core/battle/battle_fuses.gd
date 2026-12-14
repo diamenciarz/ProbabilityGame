@@ -216,7 +216,10 @@ func _capture(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[U
 			if f.single_target:
 				f.offsets = [Vector2i.ZERO]
 			else:
-				f.offsets = _offsets(_disc(center, rad), center)
+				var around: Array[Vector2i] = _disc(center, rad)
+				if card.fuse_area_ring:
+					around.erase(center)
+				f.offsets = _offsets(around, center)
 		CardData.Target.LINE:
 			var line: Array[Vector2i] = []
 			line.assign(ctx.hexes)
@@ -402,6 +405,9 @@ func _resolve_effects(f: Fuse) -> void:
 	battle._card_in_play = f.card.id
 	battle._card_hero = u.hero
 	var targets: Array[Unit] = _occupants(f)
+	if _uses_area(f.card):
+		# Effects on "the card's area" (radius -1) read the Fuse's area as it is now.
+		f.ctx.hexes = area_hexes(f).duplicate()
 	var placed: Unit = null
 	if f.card.summon != null and not battle._spawning.summon_capped(u, f.card.summon):
 		placed = battle._spawning._summon(u, f.card, f.ctx)
@@ -429,6 +435,13 @@ func _resolve_effects(f: Fuse) -> void:
 		battle._emit(battle.T.ANSWER, u.id, -1, 0, f.card.id)
 	battle._card_in_play = &""
 	battle._card_hero = null
+
+
+func _uses_area(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.radius < 0 and (e.kind == EffectData.Kind.BUTTER or e.kind == EffectData.Kind.TERRAIN):
+			return true
+	return false
 
 
 func _occupants(f: Fuse) -> Array[Unit]:

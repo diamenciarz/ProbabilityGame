@@ -172,6 +172,14 @@ func _advance() -> void:
 func _finish() -> void:
 	if _done:
 		return
+	# A client in a network game stays on the last panel until the host moves on.
+	if app.net_flow.follows_host():
+		_index = _sequence.panels.size() - 1 if _sequence != null else _index
+		if _sequence != null:
+			_show_panel()
+		_count.text = "Waiting for the host"
+		_done = true
+		return
 	_done = true
 	_stop_music()
 	var run: CampaignRun = app.session.campaign

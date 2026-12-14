@@ -371,7 +371,12 @@ func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 	v.hp = v.max_hp
 	v.move = s.move
 	v.bells_left = s.duration_bells
+	if card.group != CardData.Group.RITES and card.duration_bells > 0:
+		# A Calls card that says how long its object lasts (Butter Churn): [S] adds Bells.
+		v.bells_left = card.duration_bells + ctx.bells_bonus
 	v.bump_stacks = s.bump_status_stacks + ctx.bump_stacks
+	if s.bell_thump_from_force:
+		v.bell_damage = ctx.damage_bonus
 	battle.board.place(v, ctx.hex)
 	var e: BattleEvent = battle._emit(battle.T.SUMMONED, u.id, v.id, v.max_hp, s.id)
 	e.hex = ctx.hex
@@ -394,6 +399,8 @@ func _summon(u: Unit, card: CardData, ctx: Battle.PlayContext) -> Unit:
 			var m: Unit = battle.board.unit_at(v.hex + HexCoord.DIRECTIONS[i])
 			if m != null and m.team != u.team:
 				battle._deal_damage(v, m, s.land_damage_adjacent_monsters, u.id, false, s.id)
+	if s.bell_butter_adjacent:
+		battle._effects._churn_butter(v, u)
 	battle._intents._summon_declare(v)
 	return v
 

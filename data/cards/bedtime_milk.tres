@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Script" path="res://core/data/drawback_data.gd" id="4_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 7
+element = &"milk"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_s1x1"]
+script = ExtResource("1_x")
+kind = 3
+amount = 3
+monsters_only = true
+to_covered_heroes = true
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("2_x")
+kind = 2
+ward_per_ward = 0
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_s1x1")])
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("2_x")
+kind = 3
+
+[resource]
+script = ExtResource("3_x")
+id = &"bedtime_milk"
+display_name = "Bedtime Milk"
+description = "A monster within 4 is Lulled (Milk): each of its live intents lands 1 Bell later. [W]: every hero its live intents cover gains 3 Ward per Ward. [S]: the slot locks 2 s less per Spring."
+group = 0
+cooldown_seconds = 4.5
+target = 1
+range_hexes = 4
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s1"), SubResource("Resource_s2")])

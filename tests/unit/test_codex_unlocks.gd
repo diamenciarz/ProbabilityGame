@@ -13,7 +13,7 @@ func test_states_follow_unlock_rules() -> void:
 	var unlocks: UnlockState = UnlockState.new()
 	var index: CodexIndex = CodexIndex.build(unlocks)
 	assert_eq(index.state_of("class/stoker"), UnlockState.State.KNOWN, "starter class")
-	assert_eq(index.state_of("card/jab"), UnlockState.State.KNOWN, "starter deck card")
+	assert_eq(index.state_of("card/coal_hook"), UnlockState.State.KNOWN, "starter deck card")
 	assert_eq(index.state_of("class/kitchen_witch"), UnlockState.State.KNOWN, "second starter class")
 	assert_eq(index.state_of("class/affineur"), UnlockState.State.KNOWN, "six classes are open from the start")
 	assert_eq(index.state_of("class/scrap_shepherd"), UnlockState.State.LOCKED, "a class a Night opens stays locked")

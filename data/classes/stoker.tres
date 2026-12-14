@@ -7,15 +7,15 @@
 [ext_resource type="Resource" path="res://data/dice_groups/satchel_starter.tres" id="5_satchel"]
 [ext_resource type="Resource" path="res://data/cards/shovel.tres" id="6_shovel"]
 [ext_resource type="Resource" path="res://data/cards/blow_the_valve.tres" id="7_valve"]
-[ext_resource type="Resource" path="res://data/cards/banked_coals.tres" id="8_coals"]
-[ext_resource type="Resource" path="res://data/cards/jab.tres" id="9_jab"]
-[ext_resource type="Resource" path="res://data/cards/brace.tres" id="10_brace"]
-[ext_resource type="Resource" path="res://data/cards/construct.tres" id="11_construct"]
-[ext_resource type="Resource" path="res://data/cards/lunge.tres" id="12_lunge"]
-[ext_resource type="Resource" path="res://data/cards/heavy_swing.tres" id="13_swing"]
-[ext_resource type="Resource" path="res://data/cards/keen_eye.tres" id="15_eye"]
-[ext_resource type="Resource" path="res://data/cards/brass_hound.tres" id="16_hound"]
 [ext_resource type="Resource" path="res://data/moves/steam_dash.tres" id="90_move"]
+[ext_resource type="Resource" path="res://data/cards/banked_coals.tres" id="d0_card"]
+[ext_resource type="Resource" path="res://data/cards/hot_coal_in_the_pocket.tres" id="d1_card"]
+[ext_resource type="Resource" path="res://data/cards/shovel_a_clinker.tres" id="d2_card"]
+[ext_resource type="Resource" path="res://data/cards/shift_whistle.tres" id="d3_card"]
+[ext_resource type="Resource" path="res://data/cards/tap_the_slag.tres" id="d4_card"]
+[ext_resource type="Resource" path="res://data/cards/bleed_the_line.tres" id="d5_card"]
+[ext_resource type="Resource" path="res://data/cards/coal_hook.tres" id="d6_card"]
+[ext_resource type="Resource" path="res://data/cards/riddle_the_grate.tres" id="d7_card"]
 
 [sub_resource type="Resource" id="Resource_boiler"]
 script = ExtResource("3_gauge")
@@ -36,5 +36,5 @@ satchel_dice = ExtResource("5_satchel")
 gauge = SubResource("Resource_boiler")
 hand_size = 5
 keepsakes = Array[ExtResource("2_card")]([ExtResource("6_shovel"), ExtResource("7_valve")])
-deck = Array[ExtResource("2_card")]([ExtResource("8_coals"), ExtResource("8_coals"), ExtResource("9_jab"), ExtResource("9_jab"), ExtResource("12_lunge"), ExtResource("10_brace"), ExtResource("11_construct"), ExtResource("13_swing"), ExtResource("15_eye"), ExtResource("16_hound")])
+deck = Array[ExtResource("2_card")]([ExtResource("d0_card"), ExtResource("d0_card"), ExtResource("d1_card"), ExtResource("d1_card"), ExtResource("d2_card"), ExtResource("d2_card"), ExtResource("d3_card"), ExtResource("d3_card"), ExtResource("d4_card"), ExtResource("d4_card"), ExtResource("d5_card"), ExtResource("d5_card"), ExtResource("d6_card"), ExtResource("d6_card"), ExtResource("d7_card"), ExtResource("d7_card")])
 move = ExtResource("90_move")

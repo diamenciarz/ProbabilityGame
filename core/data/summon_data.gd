@@ -26,6 +26,13 @@ extends Resource
 ## Each Bell, every monster within `bell_status_radius` gains this status.
 @export var bell_status_monsters: StringName = &""
 @export var bell_status_radius: int = 1
+## As it lands and at each Bell, every empty adjacent hex is buttered with its
+## owner's butter (Butter Churn).
+@export var bell_butter_adjacent: bool = false
+## Each Bell, the adjacent monster with the least HP takes 1 damage per Force
+## on the face in the card's [F] socket (Butter Churn's dasher). Needs a
+## socket with `damage_per_force` 1.
+@export var bell_thump_from_force: bool = false
 ## Each Bell, butter on adjacent hexes melts (heat).
 @export var melts_butter_adjacent: bool = false
 ## A unit bumped into it takes this much extra Bump damage...

@@ -102,6 +102,13 @@ extends Resource
 ## A Ghost returns at that same share.
 @export var fight_heal_percent: int = 30
 
+@export_group("Projectiles")
+## A hero's live projectiles at most (projectiles 5). A launch past it is refused.
+@export var hero_projectiles_max: int = 2
+## Bells between projectile steps, and the first step's offset after a Bell (projectiles 2).
+@export var projectile_step_bells: float = 0.5
+@export var projectile_step_offset_bells: float = 0.25
+
 @export_group("Fuse")
 ## Shortest Fuse a card may be authored with (content rule; the sim does not refuse others).
 @export var fuse_min_seconds: float = 1.5

@@ -8,4 +8,5 @@ id = &"curdled"
 display_name = "Curdled"
 element = &"cheese"
 duration_bells = 1
+max_bells = 3
 blocks_own_movement = true

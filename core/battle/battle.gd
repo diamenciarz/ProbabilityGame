@@ -122,6 +122,7 @@ var _queries: BattleQueries
 var _dice: BattleDice
 var _cards: BattleCards
 var _fuses: BattleFuses
+var _projectiles: BattleProjectiles
 
 ## Part of one hit credited to a hero and card other than the hit's own
 ## (an Exposed bonus, a gate's extra Bump damage).
@@ -190,6 +191,8 @@ class PlayContext:
 	var waive_drawbacks: bool = false
 	## Steps granted by filled sockets (SocketData.grants_step).
 	var steps: int = 0
+	## A filled SocketData.launch_after_step: the card's shot waits for the Step.
+	var launch_after_step: bool = false
 	var push_bonus: int = 0
 	var area_bonus: int = 0
 	## Hexes added to the card's range (SocketData.bonus_range).
@@ -218,6 +221,8 @@ class PlayContext:
 	var sink_pay: int = -1
 	var extra: Array[EffectData] = []
 	var self_extra: Array[EffectData] = []
+	## Faces in the card's sockets, by socket (null = empty), then the rare slot.
+	var fills: Array[Face] = []
 	var rite_status: StatusData
 	var direction: int = -1
 	var hex: Vector2i = Vector2i.ZERO
@@ -248,6 +253,7 @@ func _init(p_setup: BattleSetup) -> void:
 	_dice = BattleDice.new(self)
 	_cards = BattleCards.new(self)
 	_fuses = BattleFuses.new(self)
+	_projectiles = BattleProjectiles.new(self)
 	setup = p_setup
 	rules = setup.rules
 	rng = SimRng.new(setup.rng_seed)
@@ -321,6 +327,7 @@ func step() -> void:
 	_resolve_commands(t)
 	_update_channels(t)
 	_fuses.resolve_due(t)
+	_projectiles.tick(t)
 	_intents._resolve_scheduled(t)
 	if t == next_bell_tick:
 		_ring_bell(t)
@@ -878,6 +885,7 @@ func _ring_bell(t: int) -> void:
 		u.ward = 0
 		if u.hero != null:
 			u.hero.steps_ready = 0
+	_projectiles.release_all()
 	# 5. Statuses, Rites, summons, bleed-out, terrain tick.
 	_effects._summons_tend()
 	_effects._tick_statuses()
@@ -942,6 +950,7 @@ func _tick_terrain() -> void:
 		board.terrain_bells[h] -= 1
 		if board.terrain_bells[h] <= 0:
 			board.terrain_bells.erase(h)
+			board.terrain_source.erase(h)
 			board.terrain.erase(h)
 
 ## Damage a monster-side intent deals: authored damage plus the Fathom bonus,
@@ -1011,6 +1020,7 @@ func _finish(result_name: String) -> void:
 	if result_name == "loss":
 		_spawning._fall_buildings(board.building_hexes(), &"loss")
 	_fuses.snuff_all("ended")
+	_projectiles.clear()
 	ended = true
 	outcome = result_name
 	_emit(T.BATTLE_ENDED, -1, -1, tick, StringName(result_name))

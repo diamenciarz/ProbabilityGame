@@ -10,6 +10,11 @@ extends MenuScreen
 ## Args: class_data (ClassData; default the session's deck or class),
 ## seed (int), autoplay (bool: the batch bot plays through this screen's
 ## input), quit_on_end (bool: --autoplay exits the game when the fight ends).
+##
+## In a network game the fight is shared (docs/networking.md): the host builds
+## it for the whole party with `NetSession.send_setup` and steps it, and a
+## client shows the host's Battle for the hero it owns. A client's fight ends
+## when the host's result screen opens.
 
 enum Mode { IDLE, CARD, MOVE }
 
@@ -17,6 +22,9 @@ enum Mode { IDLE, CARD, MOVE }
 const END_DELAY: float = 1.5
 ## Ticks run per frame while autoplaying.
 const AUTOPLAY_TICKS_PER_FRAME: int = 30
+## Ticks the host runs per frame while autoplaying a shared fight, so the
+## clients' bots see each tick and answer in time.
+const NET_AUTOPLAY_TICKS_PER_FRAME: int = 2
 ## --autoplay gives up when nothing in the fight changes for this long.
 const WATCHDOG_SECONDS: float = 10.0
 const SFX_VOICES: int = 8
@@ -91,7 +99,9 @@ func build() -> void:
 			rng_seed = save.fight_seed()
 		# Each attempt at the Night deals its own dice and draws.
 		hero_seed = CampaignRun.hero_seed(rng_seed, run.retries)
-	session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, app.session.run_hp.start_hp(0), hero_seed)
+	session = _shared_session(rng_seed, mods)
+	if session == null:
+		session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, app.session.run_hp.start_hp(0), hero_seed)
 	FightPalette.apply_settings(app.settings)
 	if app.settings != null:
 		show_drawbacks = app.settings.get_bool("gameplay", "drawback_previews")
@@ -126,8 +136,10 @@ func build() -> void:
 		p.name = "Sfx%d" % i
 		add_child(p)
 		_voices.append(p)
-	if bool(args.get("autoplay", false)):
+	if bool(args.get("autoplay", false)) or app.session.autoplay:
 		autoplay = FightAutoplay.new(self, BotPolicy.new(session.battle.rules, "batch"))
+		if session.net != null:
+			autoplay_ticks_per_frame = NET_AUTOPLAY_TICKS_PER_FRAME
 	feel = GameFeel.new()
 	feel.name = "GameFeel"
 	add_child(feel)
@@ -159,6 +171,34 @@ func on_shown() -> void:
 	pass
 
 
+## A network game: the host sends the setup for every hero in the roster
+## (each hero's carried HP, the Night's fight node) and both sides play the
+## NetSession's Battle. Null for solo play, or a client with no fight yet.
+func _shared_session(rng_seed: int, mods: Array[ModifierData]) -> FightSession:
+	var net: NetSession = app.net
+	if net == null or not app.net_flow.in_game():
+		return null
+	if net.role == NetSession.Role.HOST:
+		var ids: Array[int] = []
+		var classes: Array[StringName] = []
+		for row: LobbyState.Player in app.lobby.state.players:
+			ids.append(row.peer_id)
+			classes.append(row.class_id)
+		var start_hp: Array = []
+		for i: int in ids.size():
+			start_hp.append(app.session.run_hp.start_hp(i))
+		var run: CampaignRun = app.session.campaign
+		var node: int = run.node_index if run != null and run.phase == CampaignRun.Phase.TIDE else -1
+		var save: CampaignSave = app.lobby.campaign
+		var net_seed: int = save.fight_seed() if save != null and save.rng_seed != 0 else rng_seed
+		app.lobby.begin_fight()
+		var mod_ids: Array = []
+		for m: ModifierData in mods:
+			mod_ids.append(m.id)
+		net.send_setup(ids, classes, net_seed, node, start_hp, app.session.night if run != null else -1, app.session.fathom, mod_ids)
+	return FightSession.over_net(net)
+
+
 func _fit() -> void:
 	if size != _fitted_size and size.x > 0.0:
 		_fitted_size = size
@@ -173,13 +213,16 @@ func _process(delta: float) -> void:
 	_fit()
 	_drive_camera(delta)
 	var b: Battle = session.battle
-	if autoplay != null:
+	if autoplay != null and session.is_mirror():
+		if not b.ended and not b.clock.paused:
+			autoplay.act()
+	elif autoplay != null:
 		for i: int in autoplay_ticks_per_frame:
 			if b.ended:
 				break
 			if not b.clock.paused:
 				autoplay.act()
-			b.step()
+			session.step_once()
 	else:
 		session.advance(delta)
 	_drain_events()
@@ -192,7 +235,8 @@ func _process(delta: float) -> void:
 	if windups != null:
 		windups.update(b.clock.paused)
 	_telegraph_warnings()
-	if _end_wait >= 0.0 and not finished:
+	# A client's fight ends when the host's result screen opens (NetFlow).
+	if _end_wait >= 0.0 and not finished and not session.is_mirror():
 		_end_wait -= delta if autoplay == null else END_DELAY
 		if _end_wait <= 0.0:
 			finish()
@@ -209,7 +253,7 @@ func run_ticks(ticks: int) -> void:
 			break
 		if autoplay != null and not b.clock.paused:
 			autoplay.act()
-		b.step()
+		session.step_once()
 		_drain_events()
 		if windups != null:
 			windups.update(b.clock.paused)

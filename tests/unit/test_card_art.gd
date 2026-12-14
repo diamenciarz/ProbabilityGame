@@ -43,7 +43,7 @@ func test_every_night1_card_has_art() -> void:
 			continue
 		for card: CardData in cls.keepsakes + cls.deck:
 			seen[card.id] = true
-	assert_eq(seen.size(), 13, "13 distinct Night 1 cards")
+	assert_eq(seen.size(), 20, "20 distinct Night 1 cards")
 	for card_id: StringName in seen:
 		var tex: Texture2D = AssetLookup.card_art(card_id)
 		assert_not_null(tex, "art for %s" % card_id)

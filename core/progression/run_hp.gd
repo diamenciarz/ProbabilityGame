@@ -35,3 +35,27 @@ func heal(percent: int) -> void:
 func reset() -> void:
 	_hp.clear()
 	_max_hp.clear()
+
+
+## Plain copy for the wire: `{"hp": {player: hp}, "max": {player: max}}`.
+func to_dict() -> Dictionary:
+	var hp: Dictionary = {}
+	var max_hp: Dictionary = {}
+	for id: int in _hp:
+		hp[id] = _hp[id]
+	for id: int in _max_hp:
+		max_hp[id] = _max_hp[id]
+	return {"hp": hp, "max": max_hp}
+
+
+## Replaces every entry with `d` (from `to_dict`). Anything malformed is a full heal.
+func from_dict(d: Dictionary) -> void:
+	reset()
+	var hp: Variant = d.get("hp", {})
+	var max_hp: Variant = d.get("max", {})
+	if not hp is Dictionary or not max_hp is Dictionary:
+		return
+	for k: Variant in hp:
+		_hp[int(k)] = int((hp as Dictionary)[k])
+	for k: Variant in max_hp:
+		_max_hp[int(k)] = int((max_hp as Dictionary)[k])

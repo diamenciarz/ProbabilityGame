@@ -56,6 +56,13 @@ enum Type {
 	## A Force face's basic use (Charge). actor is the hero, amount is the
 	## Charge now banked for the next card.
 	CHARGE,
+	## Fall Back (core rules 5.8): actor fell back `amount` hexes to `hex`.
+	FELL_BACK,
+	## A hero projectile (projectiles 5). amount is the projectile id, key the
+	## card, hex where it is now. LAUNCHED: it appeared on the muzzle hex.
+	## STEPPED: it moved one hex. HIT: it hit `target` and is gone. GONE: it
+	## ended without hitting (detail: range, wall or clash).
+	PROJECTILE_LAUNCHED, PROJECTILE_STEPPED, PROJECTILE_HIT, PROJECTILE_GONE,
 }
 
 var type: Type

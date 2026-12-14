@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("2_x")
 id = &"tin_lamb_strike"
-damage = 1
+damage = 2
 targets_monsters = true
 status = &"corroded"
 status_stacks = 1

@@ -30,5 +30,5 @@ verb = 2
 range_hexes = 4
 fallback_range_hexes = 2
 cooldown_seconds = 2.5
-fallback_drawbacks = Array[ExtResource("2_x")]([SubResource("Resource_3")])
+fallback_drawbacks = Array[ExtResource("2_x")]([])
 sockets = Array[ExtResource("1_x")]([SubResource("Resource_1"), SubResource("Resource_2")])

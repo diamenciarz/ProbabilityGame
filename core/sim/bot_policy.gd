@@ -1090,6 +1090,8 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 ## Cards whose play needs more than a target: a direction for the flock, a
 ## canal hex, lamps on the board, an option, or a safe moment.
 func _special(card: CardData) -> bool:
+	if _deck_f(card):
+		return true
 	if BotDeckPlans.handles(card):
 		return true
 	if not card.options.is_empty() and _face_options(card):
@@ -1157,6 +1159,8 @@ func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	if foes.is_empty():
 		return []
 	var none: Array[Unit] = []
+	if _deck_f(card):
+		return _deck_f_plan(b, u, card)
 	if card.rite_status != null and card.rite_status.summon_radius_bonus > 0:
 		return [3, BattleCommand.play(t, u.id, card.id, u.id), none] if not _own_summons(b, u, true).is_empty() else []
 	if card.rite_status != null and card.rite_status.flock_min_adjacent > 0:
@@ -1393,6 +1397,189 @@ func _triangle_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	if best_cmd == null:
 		return []
 	return [maxi(card.base_damage(), 1) * 10 * best_n + 5, best_cmd, best_hits]
+
+
+# --- Underwriter, Half-Drowned and Notary cards ------------------------------
+
+## Cards from the Underwriter, Half-Drowned and Notary decks whose play needs
+## a choice the generic plans do not make: a face to hold, an intent on a
+## hero, a 3-hex area, a friend to heal, insure, bet on or swap with, a
+## Corruption level, or a charge face.
+func _deck_f(card: CardData) -> bool:
+	if card.needs_target_face or card.needs_intent_on_hero or card.triangle:
+		return true
+	if card.rite_status != null and (card.rite_status.insured_force_face > 0 or card.rite_status.gauge_cap > 0):
+		return true
+	for sk: SocketData in card.sockets:
+		if sk.charge:
+			return true
+	for e: EffectData in card.effects:
+		if e.kind in [EffectData.Kind.ADD_FORCE_FACE, EffectData.Kind.SWAP_WITH_PLAYER, EffectData.Kind.GAUGE_SPEND_HEAL]:
+			return true
+		if e.kind == EffectData.Kind.HEAL and card.target == CardData.Target.ALLY_OR_SELF:
+			return true
+	return false
+
+
+func _deck_f_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	var t: int = b.tick
+	var none: Array[Unit] = []
+	var foes: Array[Unit] = b.monsters()
+	if card.triangle:
+		return _cloud_plan(b, u, card)
+	if card.needs_intent_on_hero:
+		# Claim Denied: the monster in range aiming at the most heroes.
+		var best: Unit = null
+		var best_n: int = 0
+		for m: Unit in foes:
+			if HexCoord.distance_v(u.hex, m.hex) > card.range_hexes or not _guard_ok(u, card, m, b):
+				continue
+			var n: int = WardToCoveredEffect.heroes_under_aim(b, m).size()
+			if n > best_n:
+				best_n = n
+				best = m
+		return [40 * best_n, BattleCommand.play(t, u.id, card.id, best.id, best.hex), [best] as Array[Unit]] if best != null else []
+	if card.needs_target_face:
+		# Collateral: the hero in range with the fullest Tray, an ally first.
+		var who: Unit = null
+		for v: Unit in _heroes_in_range(b, u, card.range_hexes):
+			if v.hero.tray.is_empty():
+				continue
+			if who == null or v.hero.tray.size() > who.hero.tray.size() or (v.hero.tray.size() == who.hero.tray.size() and who == u):
+				who = v
+		if who == null or _nearest_distance(u.hex, foes) > 4:
+			return []
+		return [3, BattleCommand.play(t, u.id, card.id, who.id, who.hex), none]
+	if card.rite_status != null and card.rite_status.gauge_cap > 0:
+		# Remember Her: once the gauge costs HP or nears take-hold.
+		var gd: GaugeData = u.hero.class_data.gauge
+		if gd == null or u.hero.gauge < maxi(gd.drain_at, 1):
+			return []
+		return [5, BattleCommand.play(t, u.id, card.id, u.id), none]
+	if card.rite_status != null and card.rite_status.insured_force_face > 0:
+		# Policy: insure the friend nearest a monster, else herself.
+		var front: Unit = _front_hero(b, u, card.range_hexes, foes)
+		if front == null:
+			return []
+		return [4, BattleCommand.play(t, u.id, card.id, front.id, front.hex), none]
+	for sk: SocketData in card.sockets:
+		if sk.charge:
+			return _charge_plan(b, u, card, sk)
+	for e: EffectData in card.effects:
+		match e.kind:
+			EffectData.Kind.GAUGE_SPEND_HEAL:
+				var gd2: GaugeData = u.hero.class_data.gauge
+				var hurt: bool = u.hp * 10 < u.max_hp * 6
+				if gd2 == null or u.hero.gauge < 1 or (u.hero.gauge < maxi(gd2.drain_at, 1) and not hurt):
+					return []
+				return [6, BattleCommand.play(t, u.id, card.id, u.id), none]
+			EffectData.Kind.HEAL:
+				# Payout: the hero in range missing the most HP (3 or more).
+				var who2: Unit = null
+				var missing: int = 2
+				for v: Unit in _heroes_in_range(b, u, card.range_hexes):
+					if v.max_hp - v.hp > missing:
+						missing = v.max_hp - v.hp
+						who2 = v
+				return [missing, BattleCommand.play(t, u.id, card.id, who2.id, who2.hex), none] if who2 != null else []
+			EffectData.Kind.ADD_FORCE_FACE:
+				# Futures Contract: on the friend nearest a monster, else herself.
+				var front2: Unit = _front_hero(b, u, card.range_hexes, foes)
+				if front2 == null:
+					return []
+				return [3, BattleCommand.play(t, u.id, card.id, front2.id, front2.hex), none]
+			EffectData.Kind.SWAP_WITH_PLAYER:
+				# Power of Attorney: swap with a friend standing in a live
+				# telegraph while the Notary is not; alone, file it on
+				# themself so the slot keeps turning over.
+				var danger: Dictionary[Vector2i, int] = _danger(b)
+				for v: Unit in _heroes_in_range(b, u, card.range_hexes):
+					if v != u and danger.has(v.hex) and not danger.has(u.hex):
+						return [6, BattleCommand.play(t, u.id, card.id, v.id, v.hex), none]
+				if _heroes_in_range(b, u, card.range_hexes).size() > 1 or _nearest_distance(u.hex, foes) > 4:
+					return []
+				return [1, BattleCommand.play(t, u.id, card.id, u.id), none]
+	return []
+
+
+## Active heroes within `reach` of `u`, `u` included.
+func _heroes_in_range(b: Battle, u: Unit, reach: int) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for v: Unit in b.heroes():
+		if v.active() and HexCoord.distance_v(u.hex, v.hex) <= reach:
+			out.append(v)
+	return out
+
+
+## The hero within `reach` nearest a monster (within 4 of one), another hero
+## before `u` on a tie; null when no hero is near a monster.
+func _front_hero(b: Battle, u: Unit, reach: int, foes: Array[Unit]) -> Unit:
+	var best: Unit = null
+	var best_d: int = 5
+	for v: Unit in _heroes_in_range(b, u, reach):
+		var d: int = _nearest_distance(v.hex, foes)
+		if d < best_d or (d == best_d and best == u):
+			best = v
+			best_d = d
+	return best
+
+
+## A card on 3 touching hexes (Ink Cloud, Hands from Below): the hex and
+## direction that catch the most monsters. A card that can hurt heroes skips
+## areas with a hero in them.
+func _cloud_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	var safe: bool = _monsters_only(card)
+	var best_n: int = 0
+	var best_hex: Vector2i = u.hex
+	var best_dir: int = 0
+	var best_hits: Array[Unit] = []
+	for hx: Vector2i in b.board.hexes():
+		if HexCoord.distance_v(u.hex, hx) > card.range_hexes or b.board.cell(hx) == Board.Cell.NONE:
+			continue
+		for d: int in 6:
+			var hits: Array[Unit] = []
+			var ally: bool = false
+			var area: Array[Vector2i] = [hx]
+			area.append_array(b._cards.triangle_hexes(hx, d))
+			for h: Vector2i in area:
+				var v: Unit = b.board.unit_at(h)
+				if v == null or not v.on_board():
+					continue
+				if v.team == u.team:
+					ally = true
+				elif _guard_ok(u, card, v, b):
+					hits.append(v)
+			if (ally and not safe) or hits.size() <= best_n:
+				continue
+			best_n = hits.size()
+			best_hex = hx
+			best_dir = d
+			best_hits = hits
+	if best_n == 0:
+		return []
+	return [maxi(card.base_damage(), 1) * 10 * best_n, BattleCommand.play(b.tick, u.id, card.id, -1, best_hex, best_dir), best_hits]
+
+
+## A Fuse with a charge socket (Hold Your Breath): only with a face that fills
+## the charge, monsters beside the hero and no friend beside them.
+func _charge_plan(b: Battle, u: Unit, card: CardData, sk: SocketData) -> Array:
+	var has_face: bool = false
+	for f: Face in u.hero.tray:
+		if sk.fits(f):
+			has_face = true
+	if not has_face:
+		return []
+	var hits: Array[Unit] = []
+	for i: int in 6:
+		var v: Unit = b.board.unit_at(u.hex + HexCoord.DIRECTIONS[i])
+		if v == null or not v.on_board():
+			continue
+		if v.team == u.team:
+			return []
+		hits.append(v)
+	if hits.is_empty():
+		return []
+	return [maxi(card.base_damage(), 1) * 10 * hits.size(), BattleCommand.play(b.tick, u.id, card.id, u.id), hits]
 
 
 func _turns_to_me(card: CardData) -> bool:

@@ -15,6 +15,8 @@ var source_card: StringName = &""
 var partner_id: int = -1
 ## Binding Contract: damage added to every hit shared to the partner.
 var share_bonus: int = 0
+## Policy: Bell index of the last payout (-1000 = never).
+var paid_bell: int = -1000
 ## A Rite's extra strength from its play (Gas Curfew's [F]: +1 per Force).
 var power: int = 0
 ## Who added each stack, oldest first (unit id and card), so per-stack

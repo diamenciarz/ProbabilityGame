@@ -46,7 +46,7 @@ func test_every_class_matches_the_overview() -> void:
 
 ## Classes whose deck is their class page's deck (core rules 16.3): two
 ## copies of each non-keepsake card, three when there are fewer than four.
-const DEDICATED_DECKS: Array[String] = ["kitchen_witch", "stoker", "lamplighter", "lockkeeper"]
+const DEDICATED_DECKS: Array[String] = ["kitchen_witch", "stoker", "lamplighter", "lockkeeper", "underwriter", "the_half_drowned", "notary_of_the_deep"]
 
 
 func _assert_two_copies_each(c: ClassData) -> void:

@@ -39,10 +39,10 @@ The Notary witnessed contracts at the Chancery Cut until the deep started sendin
 | Countersigned | Calls | 3.5 s | needs [F] and [M] | none | yes | Swaps two intents' order or two marked intents' hexes |
 | Subpoena | Arts | 3.5 s | none | none | yes | Summons a monster 2 hexes towards them |
 | Witness | Calls | 5 s | none | none | yes | An ally's next roll takes the better of two on its first die |
-| Postdated Clause | Arts | 4 s | none | Ink | no | An amendment that takes effect 4 s later |
-| Power of Attorney | Calls | 9 s | none | none | no | They and an ally swap places 3 s later |
-| Paper Cut | Arts | 3.5 s | none | none | yes, as the Notary's Jab | A thrown sheet: nothing until a Force signs it |
-| Serve Papers | Arts | 5 s | none | none | yes, as the Notary's Lunge | Steps up and hands a monster its papers |
+| Postdated Clause | Arts | 4 s | none | Ink | yes | An amendment that takes effect 4 s later |
+| Power of Attorney | Calls | 9 s | none | none | yes | They and an ally swap places 3 s later |
+| Paper Cut | Arts | 3.5 s | none | none | yes (`notary_jab`) | A thrown sheet: nothing until a Force signs it |
+| Serve Papers | Arts | 5 s | none | none | yes (`notary_lunge`) | Steps up and hands a monster its papers |
 
 ### Amend the Clause (keepsake)
 
@@ -96,18 +96,18 @@ The Notary witnessed contracts at the Chancery Cut until the deep started sendin
 
 ### Postdated Clause
 
-- **Arts, 4 s. Fuse 4, Clung to a monster within 4.** Direction: chosen at play.
+- **Arts, 4 s. Fuse 4, Clung to a monster within 4.** Direction: chosen when it falls due, the 60° turn that sends the intent into the most monsters and fewest heroes.
 - **Ink.** An amendment that takes effect on its due date. When it resolves, the monster's live intent is Blotted 60° the way chosen, and deals +1 damage to every monster it hits. If the monster has no live intent by then, the clause lapses.
-- Open [F] 2+: 120° (if chosen at play) and Exposed.
+- Open [F] 2+: up to 120°, and Exposed.
 - Friendly fire: the turned intent hits whatever is in its new hexes, allies included.
 - Pairs with Fine Print: date it for the intent they can see coming.
 - *Art and sound:* a folded letter pinned to the monster, its wax seal ticking down; a slow tick and a sharp tearing open.
 
 ### Power of Attorney
 
-- **Calls, 9 s. Fuse 3, Clung to an ally within 4.**
+- **Calls, 9 s. Fuse 3, Clung to an ally within 4, or to the Notary when alone (then the swap does nothing).**
 - When the document comes into force, the Notary and the ally swap places, each taking the other's place in every telegraph.
-- Open [W]: both gain 2 Ward.
+- Open [W]: both gain 2 Ward per Ward: the Notary as it is filed, the ally when it comes into force.
 - Friendly fire: the swap still happens if either has walked into danger; the hero telegraph shows both landing hexes.
 - *Art and sound:* a deed with two signatures flutters between the two heroes; a rising chord and a page snap as they swap.
 

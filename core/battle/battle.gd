@@ -214,6 +214,8 @@ class PlayContext:
 	var option: int = 0
 	## Extra coin tosses (Double or Nothing's [S]).
 	var tosses: int = 0
+	## Coin toss made as the card hit: 1 heads, 0 tails, -1 not tossed yet (Call the Coin).
+	var coin: int = -1
 	## Extra stacks of a placed object's Bump status.
 	var bump_stacks: int = 0
 	var rotation_up_to: int = 0
@@ -869,6 +871,8 @@ func _tick_gauge_drains() -> void:
 		var gauge: GaugeData = u.hero.class_data.gauge
 		if gauge == null or gauge.drain_at <= 0 or u.hero.gauge < gauge.drain_at:
 			continue
+		if _damage.drain_stopped(u):
+			continue
 		_deal_damage(u, u, gauge.drain_hp, -1, false, &"drain")
 
 
@@ -883,6 +887,7 @@ func _ring_bell(t: int) -> void:
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
 	_tick_gauge_drains()
+	_dice.return_collateral()
 	# Resonance (core rules 3) lands with the ring, before due intents.
 	_apply_resonance()
 	_damage._end_ripostes()

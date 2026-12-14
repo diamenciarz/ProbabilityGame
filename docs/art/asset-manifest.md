@@ -879,15 +879,21 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/art/bleed_the_line.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bleed_the_line` |
 | `res://assets/ui/hud/cards/art/blow_the_valve.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `blow_the_valve` |
 | `res://assets/ui/hud/cards/art/boil_over.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `boil_over` |
+| `res://assets/ui/hud/cards/art/borrowed_breath.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `borrowed_breath` |
 | `res://assets/ui/hud/cards/art/bow_wave.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bow_wave` |
 | `res://assets/ui/hud/cards/art/bowl.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `bowl` |
 | `res://assets/ui/hud/cards/art/brace.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brace` |
+| `res://assets/ui/hud/cards/art/brackish_bite.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brackish_bite` |
 | `res://assets/ui/hud/cards/art/brass_hound.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `brass_hound` |
 | `res://assets/ui/hud/cards/art/butter_churn.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `butter_churn` |
+| `res://assets/ui/hud/cards/art/call_the_coin.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `call_the_coin` |
 | `res://assets/ui/hud/cards/art/carry_the_flame.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `carry_the_flame` |
 | `res://assets/ui/hud/cards/art/change_ringing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `change_ringing` |
+| `res://assets/ui/hud/cards/art/claim_denied.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `claim_denied` |
 | `res://assets/ui/hud/cards/art/coal_hook.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `coal_hook` |
+| `res://assets/ui/hud/cards/art/collateral.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `collateral` |
 | `res://assets/ui/hud/cards/art/construct.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `construct` |
+| `res://assets/ui/hud/cards/art/cough_up_brine.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `cough_up_brine` |
 | `res://assets/ui/hud/cards/art/countersigned.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `countersigned` |
 | `res://assets/ui/hud/cards/art/double_or_nothing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `double_or_nothing` |
 | `res://assets/ui/hud/cards/art/drift_log.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `drift_log` |
@@ -895,13 +901,17 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/art/flash_powder.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `flash_powder` |
 | `res://assets/ui/hud/cards/art/flocking.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `flocking` |
 | `res://assets/ui/hud/cards/art/floodgate_hook.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `floodgate_hook` |
+| `res://assets/ui/hud/cards/art/futures_contract.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `futures_contract` |
 | `res://assets/ui/hud/cards/art/gas_curfew.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `gas_curfew` |
 | `res://assets/ui/hud/cards/art/gas_main.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `gas_main` |
 | `res://assets/ui/hud/cards/art/glass_chimney.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `glass_chimney` |
 | `res://assets/ui/hud/cards/art/grasp_of_the_deep.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `grasp_of_the_deep` |
+| `res://assets/ui/hud/cards/art/hands_from_below.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `hands_from_below` |
 | `res://assets/ui/hud/cards/art/heavy_swing.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `heavy_swing` |
 | `res://assets/ui/hud/cards/art/high_water.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `high_water` |
+| `res://assets/ui/hud/cards/art/hold_your_breath.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `hold_your_breath` |
 | `res://assets/ui/hud/cards/art/hot_coal_in_the_pocket.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `hot_coal_in_the_pocket` |
+| `res://assets/ui/hud/cards/art/ink_cloud.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `ink_cloud` |
 | `res://assets/ui/hud/cards/art/jab.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `jab` |
 | `res://assets/ui/hud/cards/art/keen_eye.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `keen_eye` |
 | `res://assets/ui/hud/cards/art/ladle_lob.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `ladle_lob` |
@@ -910,15 +920,20 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/art/long_wick.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `long_wick` |
 | `res://assets/ui/hud/cards/art/lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `lunge` |
 | `res://assets/ui/hud/cards/art/mantle_glare.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `mantle_glare` |
+| `res://assets/ui/hud/cards/art/margin_call.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `margin_call` |
 | `res://assets/ui/hud/cards/art/notary_jab.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `notary_jab` |
 | `res://assets/ui/hud/cards/art/notary_lunge.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `notary_lunge` |
 | `res://assets/ui/hud/cards/art/oilskins.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `oilskins` |
 | `res://assets/ui/hud/cards/art/open_the_sluice.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `open_the_sluice` |
 | `res://assets/ui/hud/cards/art/packed_lunch.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `packed_lunch` |
+| `res://assets/ui/hud/cards/art/payout.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `payout` |
 | `res://assets/ui/hud/cards/art/pilot_flame.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `pilot_flame` |
 | `res://assets/ui/hud/cards/art/policy.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `policy` |
+| `res://assets/ui/hud/cards/art/postdated_clause.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `postdated_clause` |
+| `res://assets/ui/hud/cards/art/power_of_attorney.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `power_of_attorney` |
 | `res://assets/ui/hud/cards/art/quant_pole.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `quant_pole` |
 | `res://assets/ui/hud/cards/art/quill_flick.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `quill_flick` |
+| `res://assets/ui/hud/cards/art/remember_her.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `remember_her` |
 | `res://assets/ui/hud/cards/art/rennet.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `rennet` |
 | `res://assets/ui/hud/cards/art/riddle_the_grate.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `riddle_the_grate` |
 | `res://assets/ui/hud/cards/art/roll_out_a_wheel.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `roll_out_a_wheel` |
@@ -941,6 +956,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/ui/hud/cards/art/will_o_the_wick.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `will_o_the_wick` |
 | `res://assets/ui/hud/cards/art/wind_a_lamb.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `wind_a_lamb` |
 | `res://assets/ui/hud/cards/art/witness.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `witness` |
+| `res://assets/ui/hud/cards/art/write_off.png` | PNG | 512 × 360 | top left, in the `art` slot | Art for the card `write_off` |
 | `res://assets/ui/telegraphs/aimed_cone_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |
 | `res://assets/ui/telegraphs/aimed_cone_outline.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): outline (full size at once) |
 | `res://assets/ui/telegraphs/aimed_flower7_fill.svg` | SVG | 784 × 756 | axial (0, 0), see note | Aimed intent declared (Aimed orange, hatch fill; tether to the monster): fill (grows 0 to 1 over the delay) |

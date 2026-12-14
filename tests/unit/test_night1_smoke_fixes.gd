@@ -48,26 +48,39 @@ func test_night_1_win_unlocks_only_the_scrap_shepherd() -> void:
 	h.app = null
 
 
-# --- Bug 2: the smoke harness opens a locked class through the save --------------
+# --- Bug 2: the smoke harness opens a locked class for its run only -------------
 
 func test_smoke_override_opens_a_locked_class_for_class_select() -> void:
 	var app: MenuApp = _app_with_save(CampaignSave.new())
+	var h: Night1SmokeHarness = Night1SmokeHarness.new()
+	add_child_autofree(h)
+	h.app = app
 	for id: StringName in [&"scrap_shepherd", &"underwriter", &"notary_of_the_deep", &"the_half_drowned"]:
 		assert_false(app.codex.class_open(id), "%s locked for players" % id)
-		Night1SmokeHarness.force_class_open(app, id)
-		assert_true(app.codex.class_open(id), String(id))
-		assert_true(app.session.save.is_class_unlocked(id), "through the save's unlocks")
+		assert_true(h.open_for_run(id), "opened by the override")
+		assert_true(app.codex.class_open(id), "through CodexIndex.class_open: %s" % id)
 		var screen: MenuScreen = app.push(&"class_select")
 		(screen.find_child(String(id), true, false) as Button).pressed.emit()
 		assert_false((screen.get(&"confirm_button") as Button).disabled, "%s can be confirmed" % id)
 		app.pop()
+		h.close_forced()
+		assert_false(app.codex.class_open(id), "%s locked again after the run" % id)
+	assert_false(h.open_for_run(&"kitchen_witch"), "an open class needs no override")
+	h.app = null
 
 
-func test_smoke_override_leaves_other_saves_locked() -> void:
-	var app: MenuApp = _app_with_save(CampaignSave.new())
-	Night1SmokeHarness.force_class_open(app, &"underwriter")
+func test_smoke_override_leaves_saves_and_players_locked() -> void:
+	var save: CampaignSave = CampaignSave.new()
+	var app: MenuApp = _app_with_save(save)
+	var h: Night1SmokeHarness = Night1SmokeHarness.new()
+	add_child_autofree(h)
+	h.app = app
+	h.open_for_run(&"underwriter")
+	assert_false(save.is_class_unlocked(&"underwriter"), "the campaign save gains no unlock")
+	h.close_forced()
 	var other: MenuApp = _app_with_save(CampaignSave.new())
-	assert_false(other.codex.class_open(&"underwriter"), "a real player's campaign is untouched")
+	assert_false(other.codex.class_open(&"underwriter"), "a real player still sees it locked")
+	h.app = null
 
 
 # --- Bug 3: the bot cycles a hand of only utility cards ---------------------------

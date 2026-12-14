@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="soc"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="card"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("eff")
+kind = 0
+amount = 1
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("eff")
+kind = 16
+amount = 0
+max_rotation = 2
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("soc")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("eff")
+kind = 303
+amount = 3
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("soc")
+kind = 2
+ward_per_ward = 0
+effects_per_count = true
+effects = Array[ExtResource("eff")]([SubResource("Resource_5")])
+
+[resource]
+script = ExtResource("card")
+id = &"claim_denied"
+display_name = "Claim Denied"
+description = "Needs a monster within 4 whose aimed intent covers a hero. Blot it (Ink): turn that intent up to 120 degrees, and 1 damage. [F]: +2 damage per Force. [W]: every hero the intent covered gains 3 Ward per Ward."
+group = 0
+cooldown_seconds = 4.5
+target = 1
+range_hexes = 4
+needs_intent_on_hero = true
+effects = Array[ExtResource("eff")]([SubResource("Resource_1"), SubResource("Resource_2")])
+sockets = Array[ExtResource("soc")]([SubResource("Resource_3"), SubResource("Resource_4")])

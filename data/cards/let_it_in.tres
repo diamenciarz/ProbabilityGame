@@ -1,24 +1,37 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
-[ext_resource type="Script" path="res://core/data/card_data.gd" id="2_x"]
-[ext_resource type="Resource" path="res://data/statuses/let_it_in.tres" id="3_x"]
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="soc"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="card"]
+[ext_resource type="Resource" path="res://data/statuses/let_it_in.tres" id="st_let_it_in"]
 
 [sub_resource type="Resource" id="Resource_1"]
-script = ExtResource("1_x")
+script = ExtResource("eff")
 kind = 30
 amount = 2
 on_self = true
 
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("soc")
+kind = 2
+ward_per_ward = 3
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("soc")
+kind = 3
+spring_seconds = 0.0
+bonus_bells = 1
+
 [resource]
-script = ExtResource("2_x")
+script = ExtResource("card")
 id = &"let_it_in"
 display_name = "Let It In"
-description = "2 Bells: gain 2 Corruption now and let the brine in. Your hits apply 1 Proving."
+description = "2 Bells: gain 2 Corruption now and let the brine in. Your hits apply 1 Proving. [W]: 3 Ward per Ward. [S]: +1 Bell per Spring."
 group = 1
 cooldown_seconds = 6.0
 target = 0
 range_hexes = 0
-effects = Array[ExtResource("1_x")]([SubResource("Resource_1")])
-rite_status = ExtResource("3_x")
+rite_status = ExtResource("st_let_it_in")
 duration_bells = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_1")])
+sockets = Array[ExtResource("soc")]([SubResource("Resource_2"), SubResource("Resource_3")])

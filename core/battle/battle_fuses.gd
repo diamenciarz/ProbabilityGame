@@ -42,6 +42,8 @@ func refuse(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[Uni
 	if card.fuse_seconds > 0.0 and card.fuse_clung_summon != &"":
 		if targets.is_empty() or targets[0].summon == null or targets[0].summon.id != card.fuse_clung_summon:
 			return "not that summon"
+		if targets[0].owner_id != u.id:
+			return "not your summon"
 	if not battle.rules.fuse_counts_for_attention_cap or not _harms_heroes(card):
 		return ""
 	var hexes: Array[Vector2i] = _preview_hexes(u, card, ctx, targets)
@@ -203,6 +205,7 @@ func _capture(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[U
 	var center: Vector2i = u.hex
 	if not targets.is_empty() and f.anchor == CardData.FuseAnchor.CLUNG:
 		f.clung_id = targets[0].id
+		ctx.centre_id = targets[0].id
 		center = targets[0].hex
 	f.origin = center
 	f.aim_hex = center
@@ -413,7 +416,7 @@ func _resolve_effects(f: Fuse) -> void:
 		# Effects on "the card's area" (radius -1) read the Fuse's area as it is now.
 		f.ctx.hexes = area_hexes(f).duplicate()
 	var placed: Unit = null
-	if f.card.summon != null:
+	if f.card.summon != null and not battle._spawning.summon_capped(u, f.card.summon):
 		placed = battle._spawning._summon(u, f.card, f.ctx)
 	if f.card.group == CardData.Group.RITES and (f.card.rite_status != null or f.ctx.rite_status != null or placed != null):
 		battle._effects._start_rite(u, f.card, f.ctx, targets, placed)

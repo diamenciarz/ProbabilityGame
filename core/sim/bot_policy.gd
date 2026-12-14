@@ -860,7 +860,7 @@ func _plans_by_target(b: Battle, u: Unit, card: CardData) -> Array:
 	var t: int = b.tick
 	if card.target == CardData.Target.UNIT and _free_aim(card):
 		for f: Unit in b.monsters():
-			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f, b):
+			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f, b) and BotDeckPlansE.unit_ok(b, u, card, f) and not BotDeckPlansE.handles(card):
 				by_target[f.id] = BattleCommand.play(t, u.id, card.id, f.id, f.hex)
 	var plan: Array = _plan(b, u, card)
 	if plan.is_empty():
@@ -936,7 +936,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 					continue
 				if _turns_to_me(card) and not _can_turn(b, u, f):
 					continue
-				if HexCoord.distance_v(u.hex, f.hex) <= reach and _guard_ok(u, card, f, b) and (target == null or f.hp < target.hp):
+				if HexCoord.distance_v(u.hex, f.hex) <= reach and _guard_ok(u, card, f, b) and BotDeckPlansE.unit_ok(b, u, card, f) and (target == null or f.hp < target.hp):
 					target = f
 			if target != null and card.second_monster:
 				var second: Unit = b.second_monster(u, card, target)
@@ -1004,7 +1004,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 func _special(card: CardData) -> bool:
 	if _deck_f(card):
 		return true
-	if BotDeckPlans.handles(card):
+	if BotDeckPlansE.handles(card) or BotDeckPlans.handles(card):
 		return true
 	if not card.options.is_empty() and _face_options(card):
 		return true
@@ -1064,6 +1064,8 @@ func _own_summons(b: Battle, u: Unit, lamps: bool) -> Array[Unit]:
 
 
 func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
+	if BotDeckPlansE.handles(card):
+		return BotDeckPlansE.plan(b, u, card)
 	if BotDeckPlans.handles(card):
 		return BotDeckPlans.plan(self, b, u, card)
 	var t: int = b.tick

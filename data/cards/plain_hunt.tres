@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 0
+amount = 1
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_e2"]
+script = ExtResource("1_x")
+kind = 7
+element = &"gaslight"
+monsters_only = true
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("2_x")
+kind = 0
+damage_per_force = 2
+
+[sub_resource type="Resource" id="Resource_s4"]
+script = ExtResource("2_x")
+kind = 1
+bonus_range = 1
+grants_step = true
+
+[resource]
+script = ExtResource("3_x")
+id = &"plain_hunt"
+display_name = "Plain Hunt"
+description = "Up to 3 different monsters within 3, in the order you pick: the first takes 1 damage, the second 2, the third 3. The last one rung is Exposed (Gaslight). [F]: +2 damage per Force on the last hit. [M]: +1 range per Motion, and a Step."
+group = 0
+cooldown_seconds = 5.0
+target = 1
+range_hexes = 3
+sequence_damage = PackedInt32Array(1, 2, 3)
+target_monsters_only = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1"), SubResource("Resource_e2")])
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s3"), SubResource("Resource_s4")])

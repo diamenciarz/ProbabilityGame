@@ -57,6 +57,9 @@ func test_each_bell_cuts_one_second_from_the_satchel_only() -> void:
 	_spend_tray(b, other)
 	var hand: GroupState = hero.hero.hand.clocks[0]
 	hand.start(b.rules.seconds_to_ticks(8.0), b.tick)
+	# The Stoker's roll can weld or land a Blank, which leaves its bag ready, so
+	# its Satchel is set cooling directly.
+	other.hero.group(&"satchel").start(b.rules.seconds_to_ticks(8.0), b.tick)
 	BF.advance_to(b, b.bell_ticks)
 	var cut: int = b.rules.seconds_to_ticks(bellringer.resonance_seconds) * GroupState.SCALE
 	var satchel_before: int = hero.hero.group(&"satchel").remaining

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Resource" path="res://data/summons/tin_lamb.tres" id="4_r"]
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("2_x")
+kind = 1
+open = true
+summon_nibble_stacks = 2
+
+[resource]
+script = ExtResource("3_x")
+id = &"lamb_in_a_crate"
+display_name = "Lamb in a Crate"
+description = "Fuse 3, set on an empty hex within 4. When it springs open, a tin lamb (3 HP, 5 Bells) stands there and every adjacent monster takes 1 damage. If the hex is taken by then, the lamb lands on the nearest free hex and whatever stood there takes 1. Open [M]: its nibbles apply Corroded 2 (Rust) for its whole life."
+group = 2
+cooldown_seconds = 7.0
+target = 6
+range_hexes = 4
+summon = ExtResource("4_r")
+fuse_seconds = 3.0
+summon_hp = 3
+summon_bells = 5
+land_damage = 1
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s1")])

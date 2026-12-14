@@ -33,18 +33,18 @@ The Bellringer has rung the great bell of Lockhaven's tower every night for twen
 
 ## The deck
 
-| Card | Category | Cooldown | Cost | Element | In data | In one line |
-|---|---|---|---|---|---|---|
-| Toll | Arts | 8 s | none | Milk | yes | Tolls every monster near her: damage and Knell |
-| Change-Ringing | Rites | 24 s | none | Gaslight | yes | Every cooldown near her runs 20% faster |
-| Early Bell | Calls | 26 s | none | none | yes | Pulls the next Bell 2 s forward and makes it a Loud Bell |
-| Wake-Up Chime | Arts | 4 s | none | none | no | A chime that Hastens an ally 2.5 s later |
-| Cracked Bell | Calls | 8 s | none | Milk | no | A handbell she carries until it peals on everyone near |
-| Clapper Swing | Arts | 3 s | none | Gaslight | no | A swing of a loose clapper: a hit and a push |
-| Plain Hunt | Arts | 5 s | none | Gaslight | no | Rings down up to 3 monsters in order: 1, 2, 3 damage |
-| Passing Bell | Arts | 4 s | none | none | no | One monster gets the death knell: Knell 2 |
-| Count the Changes | Rites | 11 s | none | none | no | At each Bell, every hero near her is Hastened |
-| Alarm Peal | Arts | 4.5 s | none | none | no | Ward on every hero standing in a telegraph |
+| Card | Category | Cooldown | Cost | Element | In one line |
+|---|---|---|---|---|---|
+| Toll | Arts | 8 s | none | Milk | Tolls every monster near her: damage and Knell |
+| Change-Ringing | Rites | 24 s | none | Gaslight | Every cooldown near her runs 20% faster |
+| Early Bell | Calls | 26 s | none | none | Pulls the next Bell 2 s forward and makes it a Loud Bell |
+| Wake-Up Chime | Arts | 4 s | none | none | A chime that Hastens an ally 2.5 s later |
+| Cracked Bell | Calls | 8 s | none | Milk | A handbell she carries until it peals on everyone near |
+| Clapper Swing | Arts | 3 s | none | Gaslight | A swing of a loose clapper: a hit and a push |
+| Plain Hunt | Arts | 5 s | none | Gaslight | Rings down up to 3 monsters in order: 1, 2, 3 damage |
+| Passing Bell | Arts | 4 s | none | none | One monster gets the death knell: Knell 2 |
+| Count the Changes | Rites | 11 s | none | none | At each Bell, every hero near her is Hastened |
+| Alarm Peal | Arts | 4.5 s | none | none | Ward on every hero standing in a telegraph |
 
 ### Toll
 
@@ -78,7 +78,7 @@ The Bellringer has rung the great bell of Lockhaven's tower every night for twen
 
 - **Arts, 4 s. Fuse 2.5, Clung to an ally or her, within 4.**
 - A chime set to ring in their ear. When it ends, every locked hand slot of theirs is Hastened 1 s. On the beat it Hastens 1.5 s instead, and also their Move and both dice groups.
-- Open [W]: they also gain 2 Ward per Ward.
+- Open [W]: they also gain 3 Ward per Ward.
 - Friendly fire: none. Light it on the half-Bell and it lands on the beat.
 - *Art and sound:* a tiny brass alarm-bell hovers by the hero's ear, its hammer twitching; a fast ticking, then a bright ring.
 
@@ -107,7 +107,7 @@ The Bellringer has rung the great bell of Lockhaven's tower every night for twen
 - [F]: +2 damage per Force on the last hit.
 - [M]: +1 range per Motion, and a Step.
 - Friendly fire: none. Only monsters can be picked.
-- With fewer monsters in range, the order still counts from 1: one monster takes 1, two take 1 and 2.
+- If she picks fewer than 3, the nearest other monsters in range are rung first, ahead of her picks. With fewer monsters in range, the order still counts from 1: one monster takes 1, two take 1 and 2.
 - *Art and sound:* three bronze notes drop from above, one per monster, each bigger than the last; three descending chimes.
 
 ### Passing Bell
@@ -149,7 +149,7 @@ The Bellringer has rung the great bell of Lockhaven's tower every night for twen
 | Change-Ringing | [F] 2+ | Exposed on every monster beside an ally | Charge (no main number) | passes |
 | Change-Ringing | [S] | +1 Bell per Spring of 20% faster cooldowns for every hero in the area | Wind: 1 s | passes |
 | Early Bell | [S] | the shared Bell 1 s sooner per Spring: every hero's Bell-timed effects, Resonance and every status a second sooner | Wind: 1 s off one clock | passes: one second for the whole party |
-| Wake-Up Chime | open [W] | 2 Ward per Ward on an ally, with a Hasten | Cover: 2 Ward per Ward on her | passes only on an ally; on herself it ties, so the checker rates it on an ally |
+| Wake-Up Chime | open [W] | 3 Ward per Ward on an ally or her, with a Hasten | Cover: 2 Ward per Ward on her | passes |
 | Cracked Bell | open [W] | 4 Ward per Ward, as the peal hits her | Cover: 2 Ward per Ward | passes |
 | Clapper Swing | [F] | +2 damage per Force | Charge: +1 per Force | passes |
 | Clapper Swing | [M] | +1 push per Motion, and a Step | Step | passes |
@@ -163,7 +163,6 @@ The Bellringer has rung the great bell of Lockhaven's tower every night for twen
 | Alarm Peal | [S] | 2 s less lock per Spring | Wind: 1 s | passes |
 | Every card | rare slot | the rider and the rare's basic use, both | the basic use alone | passes: the rider is always on top |
 
-Wake-Up Chime's open [W] passes only when the Chime is on an ally. On herself, Cover gives the same Ward, so the engine should grey the [W] notch when she Chimes herself, as for any socket a face would not beat.
 
 ## Deck numbers
 

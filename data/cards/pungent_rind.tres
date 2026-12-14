@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/effect_data.gd" id="1_x"]
+[ext_resource type="Script" path="res://core/data/socket_data.gd" id="2_x"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_x"]
+[ext_resource type="Resource" path="res://data/statuses/pungent_rind.tres" id="4_r"]
+
+[sub_resource type="Resource" id="Resource_e1"]
+script = ExtResource("1_x")
+kind = 4
+amount = 3
+on_self = true
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("2_x")
+kind = 2
+ward_per_ward = 0
+effects_per_count = true
+effects = Array[ExtResource("1_x")]([SubResource("Resource_e1")])
+
+[sub_resource type="Resource" id="Resource_s3"]
+script = ExtResource("2_x")
+kind = 3
+spring_seconds = 0.0
+bonus_bells = 1
+
+[resource]
+script = ExtResource("3_x")
+id = &"pungent_rind"
+display_name = "Pungent Rind"
+description = "2 Bells: at each Bell, every monster within 2 of you that declares an aimed or single-target intent declares it at you if it can reach you. [W]: you gain 3 Rind per Ward. [S]: lasts 1 more Bell per Spring."
+group = 1
+cooldown_seconds = 10.0
+target = 0
+range_hexes = 0
+rite_status = ExtResource("4_r")
+duration_bells = 2
+sockets = Array[ExtResource("2_x")]([SubResource("Resource_s2"), SubResource("Resource_s3")])

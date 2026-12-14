@@ -12,6 +12,9 @@ static func pack(cmd: BattleCommand) -> Dictionary:
 	var faces: Array = []
 	for uid: int in cmd.face_uids:
 		faces.append(uid)
+	var picks: Array = []
+	for id: int in cmd.target_ids:
+		picks.append(id)
 	return {
 		"v": VERSION,
 		"type": int(cmd.type),
@@ -22,6 +25,7 @@ static func pack(cmd: BattleCommand) -> Dictionary:
 		"card_id": String(cmd.card_id),
 		"slot": cmd.slot,
 		"target_id": cmd.target_id,
+		"target_ids": picks,
 		"hx": cmd.target_hex.x,
 		"hy": cmd.target_hex.y,
 		"direction": cmd.direction,
@@ -51,6 +55,7 @@ static func unpack(data: Dictionary) -> BattleCommand:
 	cmd.card_id = StringName(str(data.get("card_id", "")))
 	cmd.slot = int(data.get("slot", -1))
 	cmd.target_id = int(data.get("target_id", -1))
+	cmd.target_ids = _ints(data.get("target_ids", []))
 	cmd.target_hex = Vector2i(int(data.get("hx", 0)), int(data.get("hy", 0)))
 	cmd.direction = int(data.get("direction", 0))
 	cmd.face_uids = _ints(data.get("face_uids", []))

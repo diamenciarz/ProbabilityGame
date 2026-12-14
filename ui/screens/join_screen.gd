@@ -108,6 +108,12 @@ func attempt_join() -> void:
 	_ip = ip
 	_port = port
 	app.lobby.local_name = app.settings.get_string("network", "player_name")
+	var key: String = app.settings.get_string("network", "player_key")
+	if key == "":
+		key = "%08x%08x" % [randi(), randi()]
+		app.settings.set_value("network", "player_key", key)
+		app.save_settings()
+	app.lobby.local_key = key
 	_listen()
 	var err: Error = app.net.join(ip, port)
 	if err != OK:

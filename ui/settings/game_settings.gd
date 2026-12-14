@@ -48,7 +48,7 @@ const DEFAULTS: Dictionary = {
 		"hints": "New only", "explanations": "On",
 	},
 	"network": {
-		"default_port": 24600, "player_name": "Player", "recent_addresses": [],
+		"default_port": 24600, "player_name": "Player", "player_key": "", "recent_addresses": [],
 	},
 	## release_url "" means the public releases repo (docs/versioning.md).
 	"updates": {

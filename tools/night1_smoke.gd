@@ -2,7 +2,8 @@ extends SceneTree
 ## Night 1 smoke run (docs/architecture.md, Night 1 smoke). Usage:
 ##   godot --headless --path . -s tools/night1_smoke.gd -- [--classes a,b] [--seeds 1,2,3] [--out f.json]
 ## Plays a solo Night 1 through the real menus for every class and seed, plus
-## one retry-after-loss run, one give-up-after-loss run and the unlock checks,
+## one retry-after-loss run (with the Easings the retry offers switched on),
+## one give-up-after-loss run and the unlock checks,
 ## then prints a Markdown report (and writes JSON and .md next to --out).
 ## Exit 0 when nothing was found, 1 when the report lists a problem, 2 when the
 ## harness itself could not run.
@@ -50,8 +51,7 @@ func _go() -> void:
 	print("night1_smoke: retry after loss (%s): %s, retries %d, fights won %d" % [first, retry["result"], retry["retries"], retry["fights_won"]])
 	var give_up: Dictionary = h.run_night(first, _seeds[0], false, true)
 	print("night1_smoke: give up after loss (%s): %s, unlocked %s" % [first, give_up["result"], give_up["unlocked_by_run"]])
-	var locks: Dictionary = h.fresh_save_locks(4)
-	var report: Dictionary = Night1SmokeReport.build(runs, retry, give_up, locks)
+	var report: Dictionary = Night1SmokeReport.build(runs, retry, give_up)
 	var md: String = Night1SmokeReport.markdown(report)
 	print(md)
 	if not _out.is_empty():

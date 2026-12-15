@@ -90,7 +90,7 @@ func _goal_step(b: Battle, u: Unit) -> bool:
 				if _move_for(b, u, g):
 					return true
 			&"card_plays", &"hits", &"kills":
-				if g.card != &"" and _fire_for(b, u, g):
+				if _fire_for(b, u, g):
 					return true
 	return false
 
@@ -113,24 +113,29 @@ func _held_cards(u: Unit) -> Dictionary:
 				for c: CardData in u.hero.hand.slots:
 					if c != null and c.id != g.card and bot._is_damage(c):
 						out[c.id] = true
-		elif g.card == &"" and (g.with_face or g.force_at_least > 0) and not _faces_ready(u, g):
-			# Any card counts, but only with a face in it: wait for the face.
+		elif g.card == &"" and (g.with_face or g.force_at_least > 0 or g.kills):
+			# Any card counts, but only played the goal's way: the goal layer
+			# plays the damage cards, and socketed cards wait for a face.
 			for c: CardData in u.hero.hand.slots:
-				if c != null and not c.sockets.is_empty():
+				if c != null and (bot._is_damage(c) or (not c.sockets.is_empty() and not _faces_ready(u, g))):
 					out[c.id] = true
 	return out
 
 
 ## Fires `g`'s card when an aim meets it. True when it fired.
 func _fire_for(b: Battle, u: Unit, g: RoadGoalData) -> bool:
-	if not _held.has(g.card) or b.tick % THINK_TICKS != 0:
+	if b.tick % THINK_TICKS != 0 or (g.card != &"" and not _held.has(g.card)):
 		return false
 	var need: int = maxi(1, g.min_hits) if g.counter == &"card_plays" else 1
 	if not _faces_ready(u, g):
 		return false
 	for slot: int in u.hero.hand.slots.size():
 		var card: CardData = u.hero.hand.slots[slot]
-		if card == null or card.id != g.card or not u.hero.hand.clocks[slot].is_ready():
+		if card == null or not u.hero.hand.clocks[slot].is_ready():
+			continue
+		# A goal for any card takes any damage card, aimed at the weakest
+		# monster when the play must kill.
+		if (g.card != &"" and card.id != g.card) or (g.card == &"" and not bot._is_damage(card)):
 			continue
 		var t: CardTargeting = b.card_targeting(u, slot)
 		if not t.reason.is_empty():
@@ -146,6 +151,8 @@ func _fire_for(b: Battle, u: Unit, g: RoadGoalData) -> bool:
 			if not p.aimed or not p.reason.is_empty():
 				continue
 			var n: int = _score(b, u, p, g)
+			if g.card == &"" and g.kills and n > 0:
+				n = n * 100 - _weakest(b, p)
 			if n > -100:
 				any_monster = any_monster or _hits_any_monster(b, p)
 			if n > best_n:
@@ -157,10 +164,12 @@ func _fire_for(b: Battle, u: Unit, g: RoadGoalData) -> bool:
 			_blind_checks[g.card] = int(_blind_checks.get(g.card, 0)) + 1
 			if int(_blind_checks[g.card]) >= BLIND_AFTER:
 				_blind[g.card] = true
-			return false
+			continue
 		_blind_checks[g.card] = 0
 		if best_n < need:
-			return false
+			continue
+		if g.with_face or g.force_at_least > 0:
+			_socket(b, u, slot)
 		screen.press_slot(slot)
 		if screen.mode == FightScreen.Mode.CARD:
 			screen.click_hex(best)
@@ -192,6 +201,24 @@ func _score(b: Battle, u: Unit, p: AimPreview, g: RoadGoalData) -> int:
 		if ok:
 			n += 1
 	return n
+
+
+## Puts a face from each dice group the card's sockets read into it, as
+## the dice keys do with the card selected.
+func _socket(b: Battle, u: Unit, slot: int) -> void:
+	for group: StringName in u.hero.dice_group_ids():
+		if b.socket_pick(u, slot, group).reason.is_empty():
+			screen.session.send(BattleCommand.socket_face(b.tick, u.id, slot, group))
+
+
+## HP of the weakest monster `p` hits.
+func _weakest(b: Battle, p: AimPreview) -> int:
+	var low: int = 99
+	for h: Vector2i in p.hit_hexes:
+		var m: Unit = b.board.unit_at(h)
+		if m != null and m.alive and m.kind == Unit.Kind.MONSTER:
+			low = mini(low, m.hp)
+	return low
 
 
 func _hits_any_monster(b: Battle, p: AimPreview) -> bool:

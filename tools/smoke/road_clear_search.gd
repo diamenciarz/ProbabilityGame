@@ -292,7 +292,7 @@ func _fire_for(r: RoadRunner, b: Battle, u: Unit, g: RoadGoalData, bot: BotPolic
 		# random moment among the aims that reach a monster.
 		if (g.min_amount > 0 or g.kills) and rng.randf() > _fire_chance:
 			continue
-		var out: Array[BattleCommand] = _socket_all(b, u, slot) if (g.with_face or g.force_at_least > 0 or g.rolls_at_least > 0 or rng.randf() < 0.5) else none.duplicate()
+		var out: Array[BattleCommand] = _socket_all(b, u, slot) if (g.with_face or g.force_at_least > 0 or g.rolls_at_least > 0 or rng.randf() < (0.9 if g.min_amount > 0 else 0.5)) else none.duplicate()
 		var play: BattleCommand = b.play_command(u, slot, best)
 		if not card.options.is_empty():
 			play.option = rng.randi_range(0, card.options.size() - 1)

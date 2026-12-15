@@ -44,11 +44,19 @@ func replay() -> RoadRunner:
 	return r
 
 
-## A fresh runner for Across Town beat `p_beat` of hero `hero_id`.
+## A fresh runner for Across Town beat `p_beat` of hero `hero_id`. The road,
+## class and rules are reloaded from disk into the cached resources, so data
+## that something else in the process changed in memory (a test) cannot
+## change the replay.
 static func start_runner(hero_id: StringName, p_beat: int, p_seed: int) -> RoadRunner:
-	var road: RoadData = RoadBook.load_default().across_town(hero_id)
-	var hero: ClassData = load("res://data/classes/%s.tres" % hero_id) as ClassData
-	return RoadRunner.start(road, p_beat, hero, p_seed)
+	var road: RoadData = _reload("res://data/roads/%s.tres" % hero_id) as RoadData
+	var hero: ClassData = _reload("res://data/classes/%s.tres" % hero_id) as ClassData
+	var rules: RulesData = _reload(RoadRunner.RULES_PATH) as RulesData
+	return RoadRunner.start(road, p_beat, hero, p_seed, 0, rules)
+
+
+static func _reload(path: String) -> Resource:
+	return ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP)
 
 
 ## Ticks after which a beat that has not ended counts as lost.

@@ -1,0 +1,6 @@
+{"road": "lamplighter", "beat": 2, "seed": 1, "status": "impossible", "reason": "No play found in 1,150 searched tries: the three Toll-Takers keep their distance and never stand three on one lamp line (the best aim reached 1), and with no Light a Lamp in the beat the lamps are lost.",
+  "fix": "Place the Bell 0 Toll-Takers on the lamp-to-lamp row: (-1, -1), (1, -1), (2, -1).",
+  "commands": [
+
+  ]
+}

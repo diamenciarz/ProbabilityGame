@@ -6,6 +6,10 @@ extends RefCounted
 
 ## Whether BotPolicy should ask `plan` for this card instead of its generic plan.
 static func handles(card: CardData) -> bool:
+	# Lamp cards are aimed by BotDeckPlans and the cauldron's Boil-Over by
+	# BotPolicy._pot_plan; this file plans the lamb and wheel cards.
+	if card.anchor_summon == &"lamp" or card.fuse_clung_summon in [&"lamp", &"cauldron"]:
+		return false
 	if card.anchor_summon != &"" or card.fuse_clung_summon != &"":
 		return true
 	for e: EffectData in card.effects:

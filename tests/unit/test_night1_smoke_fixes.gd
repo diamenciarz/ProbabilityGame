@@ -122,16 +122,83 @@ func test_bot_plays_a_utility_card_when_the_hand_has_no_damage() -> void:
 		assert_gt(u.hero.hand.locked_count(), slots_before, "the slot goes on cooldown, so it draws again")
 
 
-func test_bot_keeps_a_damage_hand_unchanged() -> void:
+func test_bot_keeps_a_damage_hand_with_a_target_unchanged() -> void:
 	var w: Dictionary = _utility_battle()
 	var b: Battle = w["b"]
 	var u: Unit = w["u"]
-	u.hero.hand.slots[0] = load("res://data/cards/jab.tres") as CardData if ResourceLoader.exists("res://data/cards/jab.tres") else BF.strike()
+	u.hero.hand.slots[0] = BF.strike()
+	for i: int in 6:
+		var n: Vector2i = u.hex + HexCoord.DIRECTIONS[i]
+		if b.board.is_free(u, n):
+			b.spawn_monster(BF.enemy(40), n)
+			break
 	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
-	assert_true(bot._hand_has_damage(u))
+	assert_true(bot._damage_has_target(b, u), "the strike can reach the monster beside her")
 	BF.advance_to(b, bot.stall_ticks + 2)
-	for c: BattleCommand in bot._best_cards(b, u):
-		assert_false((w["utility"] as Array).has(c.card_id), "no forced utility play while a damage card is in hand")
+	var chosen: Array = bot._chosen_cards(b, u).map(func(c: BattleCommand) -> StringName: return c.card_id)
+	var best: Array = bot._best_cards(b, u).map(func(c: BattleCommand) -> StringName: return c.card_id)
+	assert_eq(best, chosen, "no forced cycle play while a damage card has a target")
+
+
+# --- #164: the Affineur's wheel hand with the wheels out of reach ------------------
+
+## An Affineur at (0, 0) with a Drowned-Citizen-like monster beside her, two
+## wheels (the cap) out of reach of Bowl and Grater, and a hand of only wheel
+## cards: the seed 2 stall.
+func _wheel_battle() -> Dictionary:
+	var rules: RulesData = load(RULES_PATH) as RulesData
+	var classes: Array[ClassData] = [load("res://data/classes/affineur.tres") as ClassData]
+	var b: Battle = BF.make(classes, 1, BF.arena(6), rules)
+	var u: Unit = b.heroes()[0]
+	var wheel: SummonData = load("res://data/summons/cheese_wheel.tres") as SummonData
+	var w1: Unit = b.spawn_summon(u, wheel, Vector2i(-1, -3))
+	var w2: Unit = b.spawn_summon(u, wheel, Vector2i(0, 4))
+	var m: Unit = b.spawn_monster(BF.enemy(40), Vector2i(1, -1))
+	var cards: Array[StringName] = [&"roll_out_a_wheel", &"turn_the_wheels", &"bowl", &"grater", &"bowl"]
+	var hand: CardHand = u.hero.hand
+	for i: int in hand.slots.size():
+		hand.slots[i] = load("res://data/cards/%s.tres" % cards[i % cards.size()]) as CardData
+		hand.keepsake_of[i] = null
+	return {"b": b, "u": u, "wheels": [w1, w2], "m": m}
+
+
+func test_turn_the_wheels_is_aimed_by_direction() -> void:
+	var w: Dictionary = _wheel_battle()
+	var b: Battle = w["b"]
+	var u: Unit = w["u"]
+	var slot: int = u.hero.hand.find_slot(&"turn_the_wheels")
+	var t: CardTargeting = b.card_targeting(u, slot)
+	assert_eq(t.pick, CardTargeting.Pick.DIRECTION, "the player picks the way the wheels roll")
+	assert_eq(t.valid_hexes.size(), 6)
+	var cmd: BattleCommand = b.play_command(u, slot, u.hex + HexCoord.DIRECTIONS[2])
+	assert_eq(cmd.direction, 2)
+	var wheel: Unit = (w["wheels"] as Array)[0]
+	var from: Vector2i = wheel.hex
+	BF.act(b, cmd)
+	var rolled: bool = false
+	for k: int in range(1, 4):
+		rolled = rolled or wheel.hex == from + HexCoord.DIRECTIONS[2] * k
+	assert_true(rolled, "the wheels roll the picked way: %s -> %s" % [from, wheel.hex])
+
+
+func test_bot_cycles_a_wheel_hand_whose_wheels_are_out_of_reach() -> void:
+	var w: Dictionary = _wheel_battle()
+	var b: Battle = w["b"]
+	var u: Unit = w["u"]
+	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
+	bot.decide(b)
+	assert_true(bot._hand_has_damage(u), "Bowl and Grater are damage cards")
+	assert_false(bot._damage_has_target(b, u), "but no wheel is in their reach")
+	BF.advance_to(b, bot.stall_ticks + 2)
+	var cmds: Array[BattleCommand] = bot._best_cards(b, u)
+	assert_eq(cmds.size(), 1, "one card is played once the fight stalls")
+	if cmds.size() == 1:
+		assert_eq(b.check_command(cmds[0]), "", "a legal play")
+		assert_eq(cmds[0].card_id, &"turn_the_wheels")
+		assert_eq(cmds[0].direction, HexCoord.direction_between(u.hex, (w["m"] as Unit).hex), "the wheels roll towards the monster")
+		var hex: Vector2i = FightAutoplay._pick_hex(b, u, cmds[0])
+		var slot: int = u.hero.hand.find_slot(&"turn_the_wheels")
+		assert_eq(b.play_command(u, slot, hex).direction, cmds[0].direction, "the screen can enter the same direction")
 
 
 # --- Item 5: a retry keeps the monsters and deals new dice and draws --------------
@@ -311,3 +378,29 @@ func test_bot_carries_the_flame_and_clicks_the_hex_not_the_lamp() -> void:
 	var slot: int = u.hero.hand.find_slot(&"carry_the_flame")
 	BF.act(b, b.play_command(u, slot, hex))
 	assert_eq(lamp.hex, cmd.target_hex, "the lamp is planted where the bot aimed")
+
+
+func test_stalled_bot_walks_towards_a_wheel_its_grater_needs() -> void:
+	var w: Dictionary = _wheel_battle()
+	var b: Battle = w["b"]
+	var u: Unit = w["u"]
+	var hand: CardHand = u.hero.hand
+	for i: int in hand.slots.size():
+		hand.slots[i] = load("res://data/cards/%s.tres" % ("grater" if i % 2 == 0 else "roll_out_a_wheel")) as CardData
+	var bot: BotPolicy = BotPolicy.new(b.rules, "batch")
+	bot.decide(b)
+	BF.advance_to(b, bot.stall_ticks + 2)
+	assert_eq(bot._best_cards(b, u), [] as Array[BattleCommand], "Grater has no wheel within 3 and the wheel cap is reached")
+	var near: int = 1000
+	for wheel: Unit in w["wheels"]:
+		near = mini(near, HexCoord.distance_v(u.hex, wheel.hex))
+	u.hero.group(&"move").reset(b.tick)
+	var moves: Array = bot.decide(b).filter(func(c: BattleCommand) -> bool: return c.type == BattleCommand.Type.MOVE)
+	assert_eq(moves.size(), 1, "the stalled hero moves")
+	if moves.size() == 1:
+		var to: Vector2i = (moves[0] as BattleCommand).target_hex
+		var after: int = 1000
+		for wheel: Unit in w["wheels"]:
+			after = mini(after, HexCoord.distance_v(to, wheel.hex))
+		assert_lt(after, near, "towards the nearest wheel")
+		assert_eq(b.check_command(moves[0]), "")

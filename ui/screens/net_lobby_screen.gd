@@ -17,6 +17,8 @@ var skip_toggle: CheckButton
 var _players: VBoxContainer
 var _classes: Array[ClassData] = []
 var _class_ids: Array[StringName] = []
+## The road line under the player list (onboarding.md 3.2).
+var road_line: Label
 var _syncing: bool = false
 var _sent_default: bool = false
 var _left: bool = false
@@ -136,6 +138,7 @@ func _refresh() -> void:
 	ready_toggle.disabled = mine == null
 	var hosting: bool = app.net.role == NetSession.Role.HOST
 	_refresh_skip(hosting)
+	_refresh_road(mine)
 	start_button.disabled = not (hosting and app.lobby.state.can_start())
 	if start_button.disabled:
 		start_button.tooltip_text = "Everyone must be ready" if hosting else "The host starts the fight"
@@ -145,6 +148,26 @@ func _refresh() -> void:
 	if need_default:
 		_sent_default = true
 		app.lobby.set_local_class(_class_ids[0])
+
+
+## The road line (onboarding.md 3.2): this player's road plan goes to the
+## host, and once every hero is confirmed a line under the list says who walks
+## what and where the party meets.
+func _refresh_road(mine: LobbyState.Player) -> void:
+	if mine != null and mine.class_id != &"" and app.session.mode == MenuSession.Mode.CAMPAIGN:
+		var plan: String = RoadBook.load_default().plan_kind(app.unlocks, mine.class_id)
+		if plan != mine.road_plan:
+			app.lobby.set_local_road_plan(plan)
+	var confirmed: bool = not app.lobby.state.players.is_empty()
+	var parts: PackedStringArray = PackedStringArray()
+	for row: LobbyState.Player in app.lobby.state.players:
+		confirmed = confirmed and row.class_id != &"" and row.ready and row.road_plan != ""
+		parts.append("%s: %s" % [row.display_name, LobbyState.road_plan_text(row.road_plan)])
+	if road_line == null:
+		return
+	var night: int = clampi(app.session.night, 1, RoadData.MEETING_NAMES.size())
+	road_line.visible = confirmed and app.session.mode == MenuSession.Mode.CAMPAIGN
+	road_line.text = (RoadData.LOBBY_LINE % RoadData.MEETING_NAMES[night - 1]) + "\n" + " · ".join(parts)
 
 
 ## Shown for a campaign Night 1 once every player has cleared Night 1; only
@@ -215,6 +238,15 @@ func _add_texture(box: Control, tex: Texture2D, part: StringName) -> void:
 
 ## The players list sits in the brass panel when its art exists.
 func _add_players_panel(c: VBoxContainer) -> void:
+	road_line = UiKit.dim("")
+	road_line.name = "RoadLine"
+	road_line.visible = false
+	road_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_add_players_list(c)
+	c.add_child(road_line)
+
+
+func _add_players_list(c: VBoxContainer) -> void:
 	var tex: Texture2D = AssetLookup.lobby_panel()
 	if tex == null:
 		c.add_child(_players)

@@ -130,6 +130,14 @@ func _ready() -> void:
 	net_flow.name = "NetFlow"
 	net_flow.app = self
 	add_child(net_flow)
+	# The party on the road (onboarding.md 3.2 and 4): strip and watch panel
+	# over every screen while anyone walks.
+	var strip: PartyStrip = PartyStrip.new()
+	strip.setup(self)
+	add_child(strip)
+	var watch: WatchPanel = WatchPanel.new()
+	watch.setup(self)
+	add_child(watch)
 	net.host_lost.connect(_on_host_lost)
 	lobby.peer_admitted.connect(net_flow.send_current)
 	lobby.campaign_changed.connect(refresh_codex_campaigns)

@@ -15,6 +15,14 @@ signal campaign_changed
 signal join_held(reason: String)
 ## Host: a peer entered the roster.
 signal peer_admitted(peer_id: int)
+## The party's road status changed (onboarding.md 3.2 party strip).
+signal party_changed
+## Walker: an emote from a watcher (onboarding.md 4.2).
+signal emote_received(from_peer: int, emote: String)
+## Walker: a heckle line for one of their enemies (onboarding.md 4.3).
+signal heckle_received(from_peer: int, unit_id: int, text: String)
+## Watcher: the light spectate feed of the walker they watch (onboarding.md 8).
+signal feed_received(walker: int, feed: Dictionary)
 
 ## Roster. The host mutates it. Clients replace it from apply_roster.
 var state: LobbyState = LobbyState.new()
@@ -41,6 +49,10 @@ var local_key: String = "%08x%08x" % [randi(), randi()]
 var local_cleared_night1: bool = false
 ## Host: true from `begin_fight()` to `end_fight()`. Nobody is admitted meanwhile.
 var fight_active: bool = false
+## The party's Road at Dusk status (host-authoritative; clients hold a copy).
+var party: PartyRoad = PartyRoad.new()
+## Host clock override for tests (seconds); below 0 the real clock.
+var now_override: float = -1.0
 
 var _bound: bool = false
 ## Host: peer id -> seat key, for peers in the roster.
@@ -50,6 +62,11 @@ var _cleared: Dictionary[int, bool] = {}
 ## Host: connections held during a fight, in arrival order. Each is
 ## {"peer_id", "name", "key"}.
 var _held: Array[Dictionary] = []
+## Host: seat key -> the peer id a walker had when they dropped mid-road, so a
+## return clears the old row.
+var _road_keys: Dictionary[String, int] = {}
+## The last progress this peer reported: beats done, current beat.
+var _my_progress: Vector2i = Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -286,6 +303,10 @@ func _on_peer_left(id: int) -> void:
 	if state.find(id) == null:
 		return
 	var key: String = _keys.get(id, "")
+	if party.row(id) != null:
+		party.set_connected(id, false, now())
+		if key != "":
+			_road_keys[key] = id
 	_keys.erase(id)
 	if campaign != null and key != "":
 		campaign.leave_slot(key)
@@ -311,6 +332,10 @@ func _admit(peer_id: int, display_name: String, key: String = "") -> void:
 			why = "The party's %d seats belong to players who may return." % CampaignSave.PLAYER_SLOTS
 		else:
 			_keys[peer_id] = key
+			if _road_keys.has(key):
+				# A walker who dropped and came back joins between fights.
+				party.remove(_road_keys[key], now())
+				_road_keys.erase(key)
 			if slot.class_id != &"":
 				state.set_class(peer_id, slot.class_id)
 	if why != "":
@@ -394,6 +419,7 @@ func _publish() -> void:
 			campaign.skip_lessons = false
 	var rows: Array = state.snapshot()
 	roster_changed.emit()
+	party_changed.emit()
 	if campaign != null:
 		campaign_changed.emit()
 	if net == null or net.role != NetSession.Role.HOST or not is_inside_tree():
@@ -404,8 +430,278 @@ func _publish() -> void:
 	if multiplayer.get_peers().is_empty():
 		return
 	apply_roster.rpc(rows)
+	apply_party.rpc(party.snapshot())
 	if campaign != null:
 		apply_campaign.rpc(campaign.to_dict())
+
+
+# --- The party on the road (onboarding.md 3 and 4) ---------------------------
+
+## Host clock in seconds.
+func now() -> float:
+	return now_override if now_override >= 0.0 else float(Time.get_ticks_msec()) / 1000.0
+
+
+## This peer's road plan for the lobby line (road, across or known).
+func set_local_road_plan(plan: String) -> void:
+	_local(func(id: int) -> bool: return state.set_road_plan(id, plan), func() -> void: report_road_plan.rpc_id(1, plan))
+
+
+## This peer's road starts with `beats` beats to walk (0: nothing to walk,
+## straight to the meeting spot).
+func local_road_start(beats: int) -> void:
+	_local(func(id: int) -> bool: return party.join(id, beats, now()), func() -> void: report_road_start.rpc_id(1, beats))
+
+
+## This peer's road progress: beats done, the beat it is on, paused.
+func local_road_progress(done: int, current: int, paused: bool) -> void:
+	_my_progress = Vector2i(done, current)
+	_local(func(id: int) -> bool: return party.report_progress(id, done, current, paused, now()), func() -> void: report_road_progress.rpc_id(1, done, current, paused))
+
+
+## This peer's road paused or resumed (the walker's own pause menu).
+func local_road_paused(paused: bool) -> void:
+	local_road_progress(_my_progress.x, _my_progress.y, paused)
+
+
+## This peer made an input on its road (sent at most every few seconds).
+func local_road_input() -> void:
+	_local(func(id: int) -> bool:
+		party.note_input(id, now())
+		return false, func() -> void: report_road_input.rpc_id(1))
+
+
+## This arrived peer watches `walker` (0 stops), or replays a beat.
+func local_watch(walker: int) -> void:
+	_local(func(id: int) -> bool: return party.set_watch(id, walker), func() -> void: request_watch.rpc_id(1, walker))
+
+
+func local_replaying(replaying: bool) -> void:
+	_local(func(id: int) -> bool: return party.set_replaying(id, replaying), func() -> void: request_replaying.rpc_id(1, replaying))
+
+
+func local_mute_heckles(mute: bool) -> void:
+	_local(func(id: int) -> bool:
+		party.set_mute(id, mute)
+		return true, func() -> void: request_mute.rpc_id(1, mute))
+
+
+## Watcher: an emote to the walker they watch.
+func local_emote(emote: String) -> void:
+	if _is_host():
+		_route_emote(1, emote)
+	elif _is_client():
+		send_emote.rpc_id(1, emote)
+
+
+## Watcher: voice an enemy, then send lines as it.
+func local_voice(unit_id: int) -> void:
+	if _is_host():
+		party.voice(1, unit_id)
+	elif _is_client():
+		request_voice.rpc_id(1, unit_id)
+
+
+func local_heckle(text: String) -> void:
+	if _is_host():
+		_route_heckle(1, text)
+	elif _is_client():
+		send_heckle.rpc_id(1, text)
+
+
+## Walker: the light spectate feed, for whoever watches this peer.
+func local_feed(feed: Dictionary) -> void:
+	if _is_host():
+		_route_feed(1, feed)
+	elif _is_client():
+		push_feed.rpc_id(1, feed)
+
+
+## Host: Start without `peer_id` (onboarding.md 3.3), after the confirmation.
+func start_without(peer_id: int) -> bool:
+	if not _is_host() and net != null:
+		return false
+	if party.start_without(peer_id, now()):
+		_publish()
+		return true
+	return false
+
+
+## Host: clears the roads phase (the night began).
+func end_roads() -> void:
+	party.rows.clear()
+	party.together_at = -1.0
+	_road_keys.clear()
+	_publish()
+
+
+## Host or client: the player names of `peers`, in order.
+func names_of(peers: Array[int]) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for p: int in peers:
+		var row: LobbyState.Player = state.find(p)
+		out.append(row.display_name if row != null else "Player %d" % p)
+	return out
+
+
+func _is_host() -> bool:
+	return net == null or net.role == NetSession.Role.HOST
+
+
+func _is_client() -> bool:
+	return net != null and net.role == NetSession.Role.CLIENT
+
+
+## Runs `host_change` for the host's own row (publishing when it changed), or
+## `send` on a client.
+func _local(host_change: Callable, send: Callable) -> void:
+	if _is_host():
+		if bool(host_change.call(local_peer_id() if net != null else 1)):
+			_publish()
+	elif _is_client():
+		send.call()
+
+
+func _route_emote(from_peer: int, emote: String) -> void:
+	if not party.try_emote(from_peer, emote, now()):
+		return
+	var walker: int = party.row(from_peer).watching
+	_deliver(walker, func() -> void: emote_received.emit(from_peer, emote), func() -> void: deliver_emote.rpc_id(walker, from_peer, emote))
+
+
+func _route_heckle(from_peer: int, text: String) -> void:
+	var line: String = text.strip_edges().left(PartyRoad.HECKLE_MAX_CHARS)
+	if not party.try_heckle(from_peer, line, now()):
+		return
+	var r: PartyRoad.Row = party.row(from_peer)
+	var walker: int = r.watching
+	var unit_id: int = r.voicing
+	_deliver(walker, func() -> void: heckle_received.emit(from_peer, unit_id, line), func() -> void: deliver_heckle.rpc_id(walker, from_peer, unit_id, line))
+
+
+func _route_feed(walker: int, feed: Dictionary) -> void:
+	for r: PartyRoad.Row in party.rows:
+		if r.state == PartyRoad.State.WATCHING and r.watching == walker:
+			var to: int = r.peer_id
+			_deliver(to, func() -> void: feed_received.emit(walker, feed), func() -> void: deliver_feed.rpc_id(to, walker, feed))
+
+
+## Runs `here` when `peer` is this host, else `send` when that peer is connected.
+func _deliver(peer: int, here: Callable, send: Callable) -> void:
+	if peer == 1 or net == null:
+		here.call()
+	elif _is_connected(peer):
+		send.call()
+
+
+func _sender() -> int:
+	if net == null or net.role != NetSession.Role.HOST:
+		return 0
+	return multiplayer.get_remote_sender_id()
+
+
+@rpc("any_peer", "reliable")
+func report_road_plan(plan: String) -> void:
+	var s: int = _sender()
+	if s > 0 and state.set_road_plan(s, plan):
+		_publish()
+
+
+@rpc("any_peer", "reliable")
+func report_road_start(beats: int) -> void:
+	var s: int = _sender()
+	if s > 0 and party.join(s, beats, now()):
+		_publish()
+
+
+@rpc("any_peer", "reliable")
+func report_road_progress(done: int, current: int, paused: bool) -> void:
+	var s: int = _sender()
+	if s > 0 and party.report_progress(s, done, current, paused, now()):
+		_publish()
+
+
+@rpc("any_peer", "unreliable")
+func report_road_input() -> void:
+	var s: int = _sender()
+	if s > 0:
+		party.note_input(s, now())
+
+
+@rpc("any_peer", "reliable")
+func request_watch(walker: int) -> void:
+	var s: int = _sender()
+	if s > 0 and party.set_watch(s, walker):
+		_publish()
+
+
+@rpc("any_peer", "reliable")
+func request_replaying(replaying: bool) -> void:
+	var s: int = _sender()
+	if s > 0 and party.set_replaying(s, replaying):
+		_publish()
+
+
+@rpc("any_peer", "reliable")
+func request_mute(mute: bool) -> void:
+	var s: int = _sender()
+	if s > 0:
+		party.set_mute(s, mute)
+		_publish()
+
+
+@rpc("any_peer", "reliable")
+func send_emote(emote: String) -> void:
+	var s: int = _sender()
+	if s > 0:
+		_route_emote(s, emote)
+
+
+@rpc("any_peer", "reliable")
+func request_voice(unit_id: int) -> void:
+	var s: int = _sender()
+	if s > 0:
+		party.voice(s, unit_id)
+
+
+@rpc("any_peer", "reliable")
+func send_heckle(text: String) -> void:
+	var s: int = _sender()
+	if s > 0:
+		_route_heckle(s, text)
+
+
+@rpc("any_peer", "unreliable_ordered")
+func push_feed(feed: Dictionary) -> void:
+	var s: int = _sender()
+	if s > 0:
+		_route_feed(s, feed)
+
+
+@rpc("any_peer", "reliable")
+func apply_party(data: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or _is_host():
+		return
+	party.apply_snapshot(data)
+	party_changed.emit()
+
+
+@rpc("any_peer", "reliable")
+func deliver_emote(from_peer: int, emote: String) -> void:
+	if multiplayer.get_remote_sender_id() == 1:
+		emote_received.emit(from_peer, emote)
+
+
+@rpc("any_peer", "reliable")
+func deliver_heckle(from_peer: int, unit_id: int, text: String) -> void:
+	if multiplayer.get_remote_sender_id() == 1:
+		heckle_received.emit(from_peer, unit_id, text)
+
+
+@rpc("any_peer", "unreliable_ordered")
+func deliver_feed(walker: int, feed: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() == 1:
+		feed_received.emit(walker, feed)
 
 
 func _drop(peer_id: int) -> void:

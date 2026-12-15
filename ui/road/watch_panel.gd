@@ -1,0 +1,173 @@
+class_name WatchPanel
+extends PanelContainer
+## Waiting at the meeting spot (onboarding.md 4): an arrived player watches a
+## walker's road from the light spectate feed (read-only: the street, units,
+## telegraphs, hand, Tray and edge lines), sends emotes, voices an enemy with
+## preset or typed lines, or replays a beat of their own road. Shown while the
+## local player has arrived and anyone is still on a road.
+
+var app: MenuApp
+var board: Control
+var info: Label
+var emotes: HBoxContainer
+var enemies: HBoxContainer
+var presets: HBoxContainer
+var line: LineEdit
+var replay_button: Button
+var stop_button: Button
+var feed: Dictionary = {}
+var _feed_from: int = 0
+var _drawn: String = ""
+
+
+func setup(p_app: MenuApp) -> void:
+	app = p_app
+	name = "WatchPanel"
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	offset_left = -460
+	offset_right = -12
+	offset_top = -300
+	offset_bottom = 300
+	var v: VBoxContainer = VBoxContainer.new()
+	add_child(v)
+	board = Control.new()
+	board.name = "WatchBoard"
+	board.custom_minimum_size = Vector2(420, 260)
+	board.draw.connect(_draw_board)
+	v.add_child(board)
+	info = UiKit.dim("")
+	info.name = "WatchInfo"
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(info)
+	emotes = HBoxContainer.new()
+	emotes.name = "Emotes"
+	v.add_child(emotes)
+	for i: int in PartyRoad.EMOTES.size():
+		var id: String = PartyRoad.EMOTES[i]
+		var b: Button = UiKit.button(PartyRoad.EMOTE_NAMES[i], func() -> void: app.lobby.local_emote(id))
+		b.name = "Emote_" + id
+		emotes.add_child(b)
+	enemies = HBoxContainer.new()
+	enemies.name = "Voice"
+	v.add_child(enemies)
+	presets = HBoxContainer.new()
+	presets.name = "Presets"
+	v.add_child(presets)
+	line = LineEdit.new()
+	line.name = "HeckleLine"
+	line.placeholder_text = "Say something as the monster"
+	line.max_length = PartyRoad.HECKLE_MAX_CHARS
+	line.text_submitted.connect(func(t: String) -> void:
+		app.lobby.local_heckle(t)
+		line.clear())
+	v.add_child(line)
+	var foot: HBoxContainer = HBoxContainer.new()
+	v.add_child(foot)
+	replay_button = UiKit.button("Replay a beat", _replay)
+	replay_button.name = "Replay"
+	foot.add_child(replay_button)
+	stop_button = UiKit.button("Stop watching", func() -> void: app.lobby.local_watch(0))
+	stop_button.name = "StopWatching"
+	foot.add_child(stop_button)
+	app.lobby.feed_received.connect(_on_feed)
+	visible = false
+
+
+func _process(_delta: float) -> void:
+	var mine: PartyRoad.Row = _mine()
+	var on: bool = mine != null and mine.state in [PartyRoad.State.ARRIVED, PartyRoad.State.WATCHING] and not app.lobby.party.waiting_for().is_empty() and not (app.top() is RoadScreen) and not (app.top() is FightScreen)
+	visible = on
+	if not on:
+		return
+	var watching: bool = mine.state == PartyRoad.State.WATCHING
+	emotes.visible = watching
+	enemies.visible = watching
+	presets.visible = watching
+	line.visible = watching
+	stop_button.visible = watching
+	if not watching:
+		feed = {}
+		info.text = "You've arrived. Click a player on the strip to watch their road, or replay a beat."
+	elif _feed_from != mine.watching:
+		feed = {}
+		info.text = "Watching %s..." % app.lobby.names_of([mine.watching])[0]
+	var key: String = str(mine.watching) + str(feed.get("units", [])).md5_text()
+	if key != _drawn:
+		_drawn = key
+		_rebuild_voice()
+		board.queue_redraw()
+
+
+func _mine() -> PartyRoad.Row:
+	if app == null or app.lobby == null or app.net == null or app.net.role == NetSession.Role.OFFLINE:
+		return null
+	return app.lobby.party.row(app.lobby.local_peer_id())
+
+
+func _on_feed(walker: int, f: Dictionary) -> void:
+	_feed_from = walker
+	feed = f
+	var hand: PackedStringArray = PackedStringArray()
+	for c: Variant in f.get("hand", []):
+		var d: Dictionary = c
+		if str(d.get("name", "")) != "":
+			hand.append("%s%s" % [d["name"], "" if bool(d.get("ready", false)) else " (cooling)"])
+	info.text = "%s · Bell %d\n%s\n%s\nHand: %s\nTray: %s" % [f.get("title", ""), int(f.get("bell", 0)), f.get("street_line", ""), f.get("hint", ""), ", ".join(hand), ", ".join(PackedStringArray(f.get("tray", [])))]
+	board.queue_redraw()
+
+
+func _rebuild_voice() -> void:
+	UiKit.clear(enemies)
+	UiKit.clear(presets)
+	for u: Variant in feed.get("units", []):
+		var d: Dictionary = u
+		if d.get("kind", "") == "monster":
+			var id: int = int(d["id"])
+			var b: Button = UiKit.button("Voice %s" % d.get("name", "?"), func() -> void: app.lobby.local_voice(id))
+			enemies.add_child(b)
+	var r: RoadData = RoadBook.load_default().find(StringName(str(feed.get("road", ""))))
+	if r != null:
+		for h: String in r.heckles:
+			var text: String = h.get_slice(": ", 1) if h.contains(": ") else h
+			presets.add_child(UiKit.button(text.left(24) + "...", func() -> void: app.lobby.local_heckle(text)))
+
+
+func _replay() -> void:
+	var cls: ClassData = app.session.chosen_class
+	if cls == null:
+		return
+	var r: RoadData = RoadBook.load_default().across_town(cls.id)
+	if r == null:
+		return
+	app.lobby.local_watch(0)
+	app.push(&"road", {"class_data": cls, "replay_road": r.id, "replay_beat": 1})
+
+
+## The walker's street from the feed: hexes, telegraphs, units with HP.
+func _draw_board() -> void:
+	var hexes: Array = feed.get("hexes", [])
+	if hexes.is_empty():
+		return
+	var size: float = 14.0
+	var centre: Vector2 = board.size / 2.0
+	var danger: Dictionary = {}
+	for d: Variant in feed.get("danger", []):
+		danger[Vector2i(int(d[0]), int(d[1]))] = true
+	for h: Variant in hexes:
+		var q: int = int(h[0])
+		var r: int = int(h[1])
+		var p: Vector2 = centre + _pixel(q, r, size)
+		var col: Color = Color(0.35, 0.3, 0.25) if int(h[2]) == 1 else Color(0.15, 0.25, 0.35)
+		if danger.has(Vector2i(q, r)):
+			col = Color(0.85, 0.45, 0.1)
+		board.draw_circle(p, size * 0.85, col)
+	for u: Variant in feed.get("units", []):
+		var d: Dictionary = u
+		var p: Vector2 = centre + _pixel(int(d["q"]), int(d["r"]), size)
+		var col: Color = Color(0.95, 0.85, 0.4) if d["kind"] == "hero" else (Color(0.8, 0.2, 0.25) if d["kind"] == "monster" else Color(0.6, 0.8, 0.9))
+		board.draw_circle(p, size * 0.55, col)
+		board.draw_string(ThemeDB.fallback_font, p + Vector2(-size, size + 8), "%d" % int(d["hp"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+
+
+static func _pixel(q: int, r: int, size: float) -> Vector2:
+	return Vector2(size * sqrt(3.0) * (q + r / 2.0), size * 1.5 * r)

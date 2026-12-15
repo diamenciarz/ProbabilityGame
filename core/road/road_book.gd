@@ -88,6 +88,28 @@ static func _leg(r: RoadData, from: int) -> Leg:
 	return l
 
 
+## The lobby's road line for this profile and hero (onboarding.md 3.2):
+## road (Out the Door, then Across Town), across (Across Town only) or known.
+func plan_kind(profile: UnlockState, class_id: StringName) -> String:
+	var legs: Array[Leg] = plan(profile, class_id)
+	if legs.is_empty():
+		return "known"
+	for l: Leg in legs:
+		if l.road.is_out_the_door():
+			return "road"
+	return "across"
+
+
+## Beats the plan walks, Out the Door and Across Town together.
+static func plan_beats(legs: Array[Leg]) -> int:
+	var n: int = 0
+	for l: Leg in legs:
+		for b: RoadBeatData in l.road.beats:
+			if b.index >= l.from_beat:
+				n += 1
+	return n
+
+
 ## Rounded minutes the plan takes (the offer's "About 5 minutes").
 static func plan_minutes(legs: Array[Leg]) -> int:
 	var secs: float = 0.0

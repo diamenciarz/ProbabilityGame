@@ -15,6 +15,11 @@ const MEETING_SPOTS: PackedStringArray = [
 	"The foot of the Constant. The others are waiting.",
 ]
 
+## Each night's meeting spot, short, for the lobby line.
+const MEETING_NAMES: PackedStringArray = ["the bridge", "the timber wharf", "the Chancery Cut", "the Foundry Locks", "the foot of the Constant"]
+## The lobby line once every hero is confirmed (onboarding.md 3.2).
+const LOBBY_LINE: String = "Everyone walks their own road at dusk. You'll meet at %s."
+
 @export var id: StringName = &""
 ## The hero, or empty for the shared Out the Door.
 @export var class_id: StringName = &""

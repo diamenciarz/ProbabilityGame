@@ -49,6 +49,15 @@ func build() -> void:
 		var keys: Label = UiKit.dim(ROAD_KEYS)
 		keys.name = "RoadKeys"
 		box.add_child(keys)
+		# Watchers' heckles (onboarding.md 4.3): one toggle for the rest of the road.
+		if app.net != null and app.net.role != NetSession.Role.OFFLINE and app.lobby != null:
+			var mine: PartyRoad.Row = app.lobby.party.row(app.lobby.local_peer_id())
+			var mute: CheckButton = CheckButton.new()
+			mute.name = "MuteHeckles"
+			mute.text = "Mute heckles"
+			mute.button_pressed = mine != null and mine.mute_heckles
+			mute.toggled.connect(func(on: bool) -> void: app.lobby.local_mute_heckles(on))
+			box.add_child(mute)
 	if s.hosting or road:
 		resume_button = UiKit.button("Resume", resume)
 		resume_button.name = "Resume"

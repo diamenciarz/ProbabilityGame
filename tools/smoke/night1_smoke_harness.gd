@@ -103,14 +103,7 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 	_begin_files()
 	_open_app()
 	_report["locked_before"] = _locked_classes()
-	var forced: bool = false
-	if not app.codex.class_open(class_id):
-		# Opened for this run only: taken back out before the unlocks after
-		# the Night are read (and by _close_app if the run stops early).
-		app.codex.starters.starter_classes.append(class_id)
-		_forced = class_id
-		forced = true
-	_report["class_forced_open"] = forced
+	_report["class_forced_open"] = open_for_run(class_id)
 	if _press("PlayButton") and _press("Campaign") and _press("Slot1") and _press("PlayNight"):
 		if _expect("lobby"):
 			app.session.fight_seed = seed
@@ -119,9 +112,7 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 				toggle.button_pressed = true
 			if _press("Start") and _press(String(class_id)) and _press("Confirm"):
 				_drive(lose_first, give_up_first)
-	if _forced != &"":
-		app.codex.starters.starter_classes.erase(_forced)
-		_forced = &""
+	close_forced()
 	_report["locked_after"] = _locked_classes()
 	var gained: Array = []
 	for k: String in _report["locked_before"]:
@@ -407,10 +398,27 @@ func _open_app() -> void:
 	app.push(&"title")
 
 
-func _close_app() -> void:
+## Opens `class_id` for this run only when class select would not let a
+## player pick it (CodexIndex.class_open), by adding it to the starter list
+## class_open reads. True when it had to. close_forced() takes it back out
+## before the unlocks after the Night are read (and _close_app does if the run
+## stops early), so a real player still sees the class locked.
+func open_for_run(class_id: StringName) -> bool:
+	if app.codex.class_open(class_id):
+		return false
+	app.codex.starters.starter_classes.append(class_id)
+	_forced = class_id
+	return true
+
+
+func close_forced() -> void:
 	if _forced != &"" and app != null:
 		app.codex.starters.starter_classes.erase(_forced)
-		_forced = &""
+	_forced = &""
+
+
+func _close_app() -> void:
+	close_forced()
 	if app != null:
 		app.free()
 		app = null

@@ -10,6 +10,10 @@ var fathom: int = 0
 ## Party Omens and Easings.
 var modifiers: Array[ModifierData] = []
 var rng_seed: int = 0
+## Seed of the heroes' own stream (dice rolls and card draws). -1 keeps them on
+## `rng_seed`'s stream. A campaign retry sets it so the same fight (same
+## monsters, map and start) deals new dice and draws.
+var hero_rng_seed: int = -1
 ## Fight ends as a timeout after this many simulated seconds.
 var max_seconds: float = 300.0
 ## Player id allowed to pause.

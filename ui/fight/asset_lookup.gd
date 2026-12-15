@@ -1014,6 +1014,17 @@ static func layered_pop_vfx() -> PackedScene:
 	return find(LAYERED_POP_VFX) as PackedScene
 
 
+## The status pip flare of the Layered pop, reused as the ring on a die that a
+## card has loaded (Witness), or null.
+const LOADED_DIE_RING: String = "res://assets/vfx/layered/pip_flare.svg"
+## The pocket-watch tick of a loaded die (tools/art/gen_sfx.py), by sfx name.
+const LOADED_DIE_SFX: String = "die_loaded_tick"
+
+
+static func loaded_die_ring() -> Texture2D:
+	return find(LOADED_DIE_RING) as Texture2D
+
+
 ## The short rising note for the status at `index` in the pip row (0 to 5),
 ## played as its flare goes off, or null.
 static func layer_status_note(index: int) -> AudioStream:

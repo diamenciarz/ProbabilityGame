@@ -89,11 +89,19 @@ func build() -> void:
 	var encounter: EncounterData = null
 	var rules: RulesData = null
 	var run: CampaignRun = app.session.campaign
+	var hero_seed: int = -1
 	if run != null and run.phase == CampaignRun.Phase.TIDE:
 		encounter = run.current_encounter()
+		var save: CampaignSave = app.session.save
+		if not args.has("seed") and app.session.fight_seed < 0 and save != null and save.rng_seed != 0:
+			# The campaign's own seed for this fight, so a retry meets the
+			# same monsters on the same map.
+			rng_seed = save.fight_seed()
+		# Each attempt at the Night deals its own dice and draws.
+		hero_seed = CampaignRun.hero_seed(rng_seed, run.retries)
 	session = _shared_session(rng_seed, mods)
 	if session == null:
-		session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, app.session.run_hp.start_hp(0))
+		session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, app.session.run_hp.start_hp(0), hero_seed)
 	FightPalette.apply_settings(app.settings)
 	if app.settings != null:
 		show_drawbacks = app.settings.get_bool("gameplay", "drawback_previews")
@@ -702,6 +710,7 @@ func _on_event(e: BattleEvent) -> void:
 				v.play(&"attack")
 			board.vfx("card_play_flash", board.unit_position(e.actor))
 			play_sfx("card_play")
+			_load_die_cue(e)
 		T.CARD_DRAWN:
 			if e.actor == hero and session.battle.tick > 0:
 				hud.pop_slot(e.amount)
@@ -887,6 +896,28 @@ func on_pause_pressed() -> bool:
 func handle_back() -> bool:
 	open_pause()
 	return true
+
+
+## A card that loads a die (LOAD_DIE, such as Witness) changes nothing on the
+## board, so its play gets its own cue at once: "Loaded" over the hero whose
+## die it loads, and on the local hero's HUD the loaded group flashes.
+func _load_die_cue(e: BattleEvent) -> void:
+	var card: CardData = null
+	for c: CardData in app.codex.cards:
+		if c.id == e.key:
+			card = c
+			break
+	if card == null:
+		return
+	for fx: EffectData in card.effects:
+		if fx.kind != EffectData.Kind.LOAD_DIE:
+			continue
+		var who: int = e.target if e.target >= 0 else e.actor
+		var group_name: String = "Satchel" if fx.group == &"satchel" else ("class dice" if fx.group == &"class_dice" else String(fx.group).replace("_", " "))
+		board.float_text(who, "Loaded", FightPalette.LAMP, "damage_number_boosted", true)
+		if who == session.hero_id:
+			hud.mark_loaded(fx.group, group_name)
+			play_sfx(AssetLookup.LOADED_DIE_SFX)
 
 
 ## The Easings the host switched on (the lobby, or the retry screen after a

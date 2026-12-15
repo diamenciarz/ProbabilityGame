@@ -19,6 +19,9 @@ var fights_cleared: int = 0
 var buildings_saved: int = 0
 var approach_done: bool = false
 var party_size: int = 1
+## Times this Night has been retried after a loss. A retry plays the same
+## fights (same seed) with new dice and draws (`hero_seed`).
+var retries: int = 0
 
 
 static func start(p_content: NightContent, p_rng: SimRng) -> CampaignRun:
@@ -146,8 +149,16 @@ func restart_night() -> Phase:
 	fights_cleared = 0
 	buildings_saved = 0
 	approach_done = false
+	retries += 1
 	phase = Phase.MAP
 	return phase
+
+
+## Seed of the heroes' dice rolls and card draws for a fight seeded
+## `fight_seed` on attempt `retry` (0 is the first). A fixed function, so a
+## test or replay of the same retry deals the same dice; each retry differs.
+static func hero_seed(fight_seed: int, retry: int) -> int:
+	return ("%d/draws/%d" % [fight_seed, retry]).hash() & 0x7fffffff
 
 
 func abandon() -> Phase:

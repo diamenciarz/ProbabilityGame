@@ -65,7 +65,8 @@ SFX_EVENT = {
     "slot_draw_pop": "Hand slot unlocks and draws", "hit_light": "Hit of 1 to 4 damage", "hit_heavy": "Hit of 5 or more damage",
     "enemy_telegraph_warn": "Last 1 s before an intent resolves", "enemy_strike": "Enemy intent resolves",
     "hero_hurt": "Hero takes damage", "enemy_death": "Enemy dies", "bell_toll": "Every Bell (5 s)",
-    "win_sting": "Fight won", "lose_sting": "Fight lost"
+    "win_sting": "Fight won", "lose_sting": "Fight lost",
+    "die_loaded_tick": "Witness or another Load Die card loads a die: pocket-watch tick with the gold flash and ring"
 }
 
 

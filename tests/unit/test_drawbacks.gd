@@ -266,11 +266,13 @@ func test_preview_shows_damage_guards_would_reflect() -> void:
 	assert_eq(u.hp, hp - riposte.parry_damage, "the preview matched the parry")
 
 
-## High Water (Target.HEX) is not listed in card_targeting, so its area is
+## A Target.HEX card that neither marks a patch nor floods (High Water
+## without its flood) is not listed in card_targeting, so its area is
 ## empty. The preview must still be an AimPreview with nothing in it, and
 ## the batch bot must not read drawbacks off nil.
 func test_aim_preview_on_an_empty_area_is_an_empty_preview() -> void:
 	var card: CardData = (load("res://data/cards/high_water.tres") as CardData).duplicate() as CardData
+	card.effects = [] as Array[EffectData]
 	card.drawbacks = [_drawback(DrawbackData.Kind.RECOIL, 1)] as Array[DrawbackData]
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]

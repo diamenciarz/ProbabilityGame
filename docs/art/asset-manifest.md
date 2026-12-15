@@ -1061,6 +1061,7 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/sfx/dice_land.wav` | WAV, 0.40 s | - | - | Rolled faces land in the Tray |
 | `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | Dice group rolled (older HUD) |
 | `res://assets/sfx/dice_tumble.wav` | WAV, 0.62 s | - | - | Dice tumble on the table, for a die without its own material sound (0.5 s) |
+| `res://assets/sfx/die_loaded_tick.wav` | WAV, 0.22 s | - | - | Witness or another Load Die card loads a die: pocket-watch tick with the gold flash and ring |
 | `res://assets/sfx/enemy_death.wav` | WAV, 0.80 s | - | - | Enemy dies |
 | `res://assets/sfx/enemy_strike.wav` | WAV, 0.45 s | - | - | Enemy intent resolves |
 | `res://assets/sfx/enemy_telegraph_warn.wav` | WAV, 1.00 s | - | - | Last 1 s before an intent resolves |

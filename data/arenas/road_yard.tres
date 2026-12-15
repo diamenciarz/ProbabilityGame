@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ArenaData" format=3]
+
+[ext_resource type="Script" path="res://core/data/arena_data.gd" id="1_arena"]
+
+[resource]
+script = ExtResource("1_arena")
+id = &"road_yard"
+radius = 3
+hero_spawns = Array[Vector2i]([Vector2i(0, 0)])

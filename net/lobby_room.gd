@@ -249,6 +249,17 @@ func set_local_ready(ready: bool) -> void:
 		submit_ready.rpc_id(1, ready)
 
 
+## This peer's player starts (true) or finishes (false) their Road at Dusk.
+func set_local_on_road(walking: bool) -> void:
+	if net == null:
+		return
+	if net.role == NetSession.Role.HOST:
+		if state.set_on_road(1, walking):
+			_publish()
+	elif net.role == NetSession.Role.CLIENT:
+		report_road.rpc_id(1, walking)
+
+
 func _on_connected() -> void:
 	if net == null or net.role != NetSession.Role.CLIENT:
 		return
@@ -454,6 +465,16 @@ func report_profile(cleared_night1: bool) -> void:
 		return
 	_cleared[sender] = cleared_night1
 	if state.set_cleared_night1(sender, cleared_night1):
+		_publish()
+
+
+## Client to host: this player started or finished their road.
+@rpc("any_peer", "reliable")
+func report_road(walking: bool) -> void:
+	if net == null or net.role != NetSession.Role.HOST:
+		return
+	var sender: int = multiplayer.get_remote_sender_id()
+	if sender > 0 and state.set_on_road(sender, walking):
 		_publish()
 
 

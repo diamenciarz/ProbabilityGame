@@ -15,11 +15,19 @@ extends MenuScreen
 ## it for the whole party with `NetSession.send_setup` and steps it, and a
 ## client shows the host's Battle for the hero it owns. A client's fight ends
 ## when the host's result screen opens.
+##
+## A Road at Dusk beat (args road_runner: RoadRunner, on_road_end: Callable)
+## plays the runner's scripted Battle solo on this machine, shows the beat's
+## street line and edge hint, and when the beat ends calls on_road_end with
+## the runner instead of opening the result screen.
 
 enum Mode { IDLE, CARD, MOVE }
 
 ## Real seconds between the end of the fight and the result screen.
 const END_DELAY: float = 1.5
+## A failed road beat dims for this long with ROAD_FAIL_LINE (README section 3).
+const ROAD_FAIL_SECONDS: float = 1.0
+const ROAD_FAIL_LINE: String = "The tide pulls back."
 ## Ticks run per frame while autoplaying.
 const AUTOPLAY_TICKS_PER_FRAME: int = 30
 ## Ticks the host runs per frame while autoplaying a shared fight, so the
@@ -62,6 +70,11 @@ var windups: WindupSounds
 ## Edge hints for this screen's player (first-night.md 2): logic and its view.
 var hints: HintDirector
 var hint_view: HintView
+## The Road at Dusk beat this screen plays, or null for any other fight.
+var road: RoadRunner
+var road_line: Label
+var road_dim: Control
+var _road_shown: HintDirector.Shown
 
 var _box: SubViewportContainer
 var _sub: SubViewport
@@ -83,6 +96,9 @@ var _aim_played: bool = false
 
 
 func build() -> void:
+	road = args.get("road_runner", null) as RoadRunner
+	if road != null:
+		session = FightSession.wrap(road.battle, road.hero_id)
 	var class_data: ClassData = args.get("class_data", null) as ClassData
 	if class_data == null:
 		var s: MenuSession = app.session
@@ -95,7 +111,7 @@ func build() -> void:
 	var rules: RulesData = null
 	var run: CampaignRun = app.session.campaign
 	var hero_seed: int = -1
-	if run != null and run.phase == CampaignRun.Phase.TIDE:
+	if road == null and run != null and run.phase == CampaignRun.Phase.TIDE:
 		encounter = run.current_encounter()
 		var save: CampaignSave = app.session.save
 		if not args.has("seed") and app.session.fight_seed < 0 and save != null and save.rng_seed != 0:
@@ -104,7 +120,8 @@ func build() -> void:
 			rng_seed = save.fight_seed()
 		# Each attempt at the Night deals its own dice and draws.
 		hero_seed = CampaignRun.hero_seed(rng_seed, run.retries)
-	session = _shared_session(rng_seed, mods)
+	if session == null:
+		session = _shared_session(rng_seed, mods)
 	if session == null:
 		session = FightSession.create(class_data, rng_seed, app.session.fathom, mods, encounter, rules, app.session.run_hp.start_hp(0), hero_seed)
 	FightPalette.apply_settings(app.settings)
@@ -153,7 +170,7 @@ func build() -> void:
 	art = NightArtDirector.new()
 	art.name = "NightArt"
 	add_child(art)
-	var night: int = app.session.night if app.session.campaign != null else 0
+	var night: int = app.session.night if app.session.campaign != null and road == null else 0
 	art.attach(board, session.battle, feel, night, play_sfx, autoplay != null)
 	cues = TelegraphCues.new()
 	cues.name = "TelegraphCues"
@@ -166,7 +183,10 @@ func build() -> void:
 	windups.silent = feel.muted
 	_sub.audio_listener_enable_2d = true
 	board.reduced_motion = feel.reduced_motion
-	_build_hints(run)
+	if road != null:
+		_build_road_view()
+	else:
+		_build_hints(run)
 	quit_on_end = bool(args.get("quit_on_end", false))
 	resized.connect(_fit)
 	_set_mode(Mode.IDLE)
@@ -194,16 +214,68 @@ func _build_hints(run: CampaignRun) -> void:
 	hint_view.codex_requested.connect(func(key: String) -> void: app.open_codex(key))
 
 
+## A road beat: its street line along the top edge, its edge hint through the
+## same HintView as the nights' hints, and the dim for a failed beat.
+func _build_road_view() -> void:
+	road_line = UiKit.label(road.street_line)
+	road_line.name = "StreetLine"
+	road_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	road_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	road_line.offset_top = 12
+	road_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	road_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(road_line)
+	hint_view = HintView.new()
+	add_child(hint_view)
+	hint_view.dismissed.connect(func() -> void: _road_shown = null)
+	hint_view.codex_requested.connect(func(key: String) -> void: app.open_codex(key))
+	var dim: ColorRect = ColorRect.new()
+	dim.name = "RoadDim"
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line: Label = UiKit.header(ROAD_FAIL_LINE)
+	line.name = "TideLine"
+	line.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	line.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	line.grow_vertical = Control.GROW_DIRECTION_BOTH
+	dim.add_child(line)
+	dim.visible = false
+	add_child(dim)
+	road_dim = dim
+
+
+## After each step: the runner reads the new events; a failed beat dims.
+func _update_road() -> void:
+	if road == null:
+		return
+	road.update()
+	if road.outcome == RoadRunner.Outcome.FAILURE and road_dim != null and not road_dim.visible:
+		road_dim.visible = true
+		_end_wait = ROAD_FAIL_SECONDS
+	var text: String = road.hint_now()
+	if text == "":
+		_road_shown = null
+	elif _road_shown == null and road.beat.edge_hint != null and hint_view != null and hint_view.shown == null:
+		var data: HintData = road.beat.edge_hint.duplicate() as HintData
+		data.text = text
+		_road_shown = HintDirector.Shown.new()
+		_road_shown.data = data
+		_road_shown.tick = road.hint_tick
+		_road_shown.unit_id = road.ally_id if data.points_at == &"ally" else road.hero_id
+
+
 ## Draws the current hint at the screen edge, pointed at its target and kept
 ## off every telegraph, and pulses an open class lesson's card.
 func _update_hint_view() -> void:
-	if hints == null or hint_view == null:
+	if hint_view == null or (hints == null and road == null):
 		return
 	var b: Battle = session.battle
-	var pulse: StringName = hints.pulse_card(b)
-	for sv: SlotView in hud.slots:
-		sv.set_lesson_pulse(pulse != &"" and sv.card != null and sv.card.id == pulse)
-	var s: HintDirector.Shown = hints.current
+	if hints != null:
+		var pulse: StringName = hints.pulse_card(b)
+		for sv: SlotView in hud.slots:
+			sv.set_lesson_pulse(pulse != &"" and sv.card != null and sv.card.id == pulse)
+	var s: HintDirector.Shown = hints.current if hints != null else _road_shown
 	if s == null:
 		if hint_view.shown != null:
 			hint_view.present(null, Vector2.ZERO, false, [])
@@ -232,6 +304,11 @@ func _update_hint_view() -> void:
 			node = hud.tray_box
 		&"hero":
 			target = board.screen_of_unit(session.hero_id)
+		&"ally":
+			if s.unit_id >= 0 and board.view_of(s.unit_id) != null:
+				target = board.screen_of_unit(s.unit_id)
+			else:
+				has_target = false
 		_:
 			if s.has_hex:
 				target = board.screen_of_hex(s.hex)
@@ -305,6 +382,7 @@ func _process(delta: float) -> void:
 	else:
 		session.advance(delta)
 	_drain_events()
+	_update_road()
 	board.refresh()
 	_update_highlights()
 	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, delta, preview if show_drawbacks else null)
@@ -335,6 +413,7 @@ func run_ticks(ticks: int) -> void:
 			autoplay.act()
 		session.step_once()
 		_drain_events()
+		_update_road()
 		if windups != null:
 			windups.update(b.clock.paused)
 	board.refresh()
@@ -628,6 +707,8 @@ func _update_highlights() -> void:
 		board.set_preview(t.valid_hexes, preview, show_ally_hits, show_drawbacks)
 		if hints != null:
 			hints.note_aim(b, preview)
+		if road != null:
+			road.note_aim(preview)
 		card_slot = selected_slot
 		card_hex = board.hover if board.has_hover else u.hex
 		show_card_path = preview.aimed
@@ -640,6 +721,8 @@ func _update_highlights() -> void:
 			board.set_preview([], preview, show_ally_hits, show_drawbacks)
 			if hints != null:
 				hints.note_aim(b, preview)
+			if road != null:
+				road.note_aim(preview)
 			card_slot = hud.hovered_slot
 			card_hex = u.hex
 			show_card_path = preview.aimed
@@ -889,7 +972,8 @@ func _on_event(e: BattleEvent) -> void:
 		T.BATTLE_ENDED:
 			play_sfx("win_sting" if e.key == &"win" else "lose_sting")
 			_set_mode(Mode.IDLE)
-			_end_wait = END_DELAY
+			if _end_wait < 0.0:
+				_end_wait = ROAD_FAIL_SECONDS if road != null and e.key != &"win" else END_DELAY
 
 
 func _telegraph_warnings() -> void:
@@ -977,7 +1061,11 @@ func open_pause() -> void:
 		cancel()
 		return
 	session.pause()
-	app.push(&"pause_menu", {"on_resume": resume_fight})
+	var pause_args: Dictionary = {"on_resume": resume_fight}
+	if road != null:
+		pause_args["road"] = true
+		pause_args["road_note"] = ("%s: %s" % [road.beat.codex_title, road.beat.codex_note]) if road.beat.codex_note != "" else road.street_line
+	app.push(&"pause_menu", pause_args)
 
 
 ## Called by the pause menu's Resume: the core counts the resume countdown
@@ -1038,6 +1126,12 @@ func finish() -> void:
 	if finished:
 		return
 	finished = true
+	if road != null:
+		var done: Callable = args.get("on_road_end", Callable())
+		app.pop()
+		if done.is_valid():
+			done.call(road)
+		return
 	var stats: Dictionary = session.stats()
 	var won: bool = stats["outcome"] == "win"
 	# The night summary's citizens brought home and best moment.

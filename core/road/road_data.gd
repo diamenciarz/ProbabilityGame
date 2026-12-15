@@ -1,0 +1,54 @@
+class_name RoadData
+extends Resource
+## One stretch of the Road at Dusk (onboarding.md 7): Out the Door (shared,
+## `class_id` empty, with a kit per hero) or one hero's Across Town. One
+## resource per stretch in data/roads/; RoadBook loads them all.
+
+## The walk to the next corner after a beat succeeds (README section 3).
+const WALK_SECONDS: float = 4.0
+
+@export var id: StringName = &""
+## The hero, or empty for the shared Out the Door.
+@export var class_id: StringName = &""
+@export var display_name: String = ""
+## Opening shot (Out the Door) or arrival line (Across Town).
+@export var opening: String = ""
+@export var opening_seconds: float = 0.0
+@export var arrival: String = ""
+@export var arrival_seconds: float = 0.0
+@export var beats: Array[RoadBeatData] = []
+## Out the Door only: one kit per hero who can walk it.
+@export var kits: Array[RoadKitData] = []
+## Lines spectators can send while voicing an enemy (README section 6).
+@export var heckles: PackedStringArray = PackedStringArray()
+
+
+func is_out_the_door() -> bool:
+	return class_id == &""
+
+
+func kit_for(hero: StringName) -> RoadKitData:
+	for k: RoadKitData in kits:
+		if k.class_id == hero:
+			return k
+	return null
+
+
+func beat(index: int) -> RoadBeatData:
+	for b: RoadBeatData in beats:
+		if b.index == index:
+			return b
+	return null
+
+
+## Seconds the stretch takes a first-time player (README section 7): each
+## beat's Bells at 5 s plus a 4 s walk to the next corner, the opening shot,
+## and the arrival in place of the last walk when the stretch ends at the
+## meeting spot.
+func estimate_seconds(bell_seconds: float = 5.0) -> float:
+	var t: float = opening_seconds + arrival_seconds
+	for i: int in beats.size():
+		t += float(beats[i].bells) * bell_seconds
+		if i < beats.size() - 1 or arrival_seconds <= 0.0:
+			t += WALK_SECONDS
+	return t

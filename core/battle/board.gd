@@ -30,13 +30,23 @@ var building_max_hp: Dictionary[Vector2i, int] = {}
 
 func _init(p_arena: ArenaData) -> void:
 	arena = p_arena
-	var rad: int = arena.radius
-	for r: int in range(-rad, rad + 1):
-		for q: int in range(-rad, rad + 1):
-			var h: Vector2i = Vector2i(q, r)
-			if HexCoord.distance_v(h, Vector2i.ZERO) <= rad:
+	if not arena.streets.is_empty():
+		var listed: Array[Vector2i] = arena.streets.duplicate()
+		for extra: Array[Vector2i] in [arena.canal, arena.wellsprings, arena.walls, arena.buildings]:
+			listed.append_array(extra)
+		listed.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+		for h: Vector2i in listed:
+			if not _cells.has(h):
 				_cells[h] = Cell.STREET
 				_hex_list.append(h)
+	else:
+		var rad: int = arena.radius
+		for r: int in range(-rad, rad + 1):
+			for q: int in range(-rad, rad + 1):
+				var h: Vector2i = Vector2i(q, r)
+				if HexCoord.distance_v(h, Vector2i.ZERO) <= rad:
+					_cells[h] = Cell.STREET
+					_hex_list.append(h)
 	for h: Vector2i in arena.canal:
 		if _cells.has(h):
 			_cells[h] = Cell.CANAL

@@ -213,8 +213,15 @@ func roll_group(u: Unit, gid: StringName) -> void:
 	if not bag:
 		_start_cooldown(u, g, dg.cooldown_seconds)
 	var rolled: Array[Face] = []
+	var script: PackedStringArray = g.scripted_faces
+	g.scripted_faces = PackedStringArray()
 	for i: int in dice.size():
-		rolled.append(_roll_die(u, dice[i], loaded and i == 0))
+		if i < script.size():
+			var sf: Face = Face.from_label(script[i])
+			sf.die = dice[i]
+			rolled.append(sf)
+		else:
+			rolled.append(_roll_die(u, dice[i], loaded and i == 0))
 	h.rolls += 1
 	h.faces_rolled += rolled.size()
 	_emit_roll(u, gid, rolled)

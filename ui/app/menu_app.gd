@@ -39,6 +39,8 @@ const SCREENS: Dictionary = {
 	&"pause_menu": "res://ui/screens/pause_menu_screen.gd",
 	&"settings": "res://ui/screens/settings_screen.gd",
 	&"credits": "res://ui/screens/credits_screen.gd",
+	&"road": "res://ui/screens/road_screen.gd",
+	&"roads": "res://ui/screens/roads_screen.gd",
 	&"codex": "res://ui/screens/codex_screen.gd",
 }
 
@@ -74,6 +76,8 @@ var _layer: Control
 var _prompts: Label
 var _confirm: ConfirmationDialog
 var _confirm_action: Callable = Callable()
+var _cancel_action: Callable = Callable()
+var _asking: bool = false
 var _base_theme: Theme
 
 
@@ -105,8 +109,13 @@ func _ready() -> void:
 	add_child(_prompts)
 	_confirm = ConfirmationDialog.new()
 	_confirm.confirmed.connect(func() -> void:
+		_asking = false
 		if _confirm_action.is_valid():
 			_confirm_action.call())
+	_confirm.canceled.connect(func() -> void:
+		_asking = false
+		if _cancel_action.is_valid():
+			_cancel_action.call())
 	add_child(_confirm)
 	updates = UpdateFlow.new(self)
 	add_child(updates)
@@ -236,6 +245,22 @@ func _on_host_lost() -> void:
 
 
 ## Back: the screen may consume it; a pending choice asks to confirm first.
+## The open question, for tests and the smoke: "" when none is open.
+func pending_question() -> String:
+	return _confirm.dialog_text if _asking else ""
+
+
+## Answers the open question (tests and the smoke).
+func answer_question(yes: bool) -> void:
+	var act: Callable = _confirm_action if yes else _cancel_action
+	_confirm_action = Callable()
+	_cancel_action = Callable()
+	_asking = false
+	_confirm.hide()
+	if act.is_valid():
+		act.call()
+
+
 func back() -> void:
 	var t: MenuScreen = top()
 	if t == null or _confirm.visible:
@@ -251,8 +276,18 @@ func back() -> void:
 
 
 func ask_confirm(text: String, on_yes: Callable) -> void:
+	ask_choice(text, "OK", "Cancel", on_yes, Callable())
+
+
+## A two-button question: `yes_text` runs `on_yes`, `no_text` (or closing it)
+## runs `on_no`.
+func ask_choice(text: String, yes_text: String, no_text: String, on_yes: Callable, on_no: Callable) -> void:
 	_confirm.dialog_text = text
+	_confirm.ok_button_text = yes_text
+	_confirm.cancel_button_text = no_text
 	_confirm_action = on_yes
+	_cancel_action = on_no
+	_asking = true
 	if is_inside_tree():
 		_confirm.popup_centered()
 

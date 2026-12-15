@@ -2,6 +2,9 @@ extends MenuScreen
 ## Pause menu (menus.md, Pause menu). An overlay: the fight stays visible
 ## behind it. Only the host can pause; clients get their own button set.
 
+## The keys line a road's pause menu shows (out-the-door.md, Keys).
+const ROAD_KEYS: String = "1-9 select a card, press again to fire · Q W E R add a bag face · Space add a class face · Shift Move · Esc cancel"
+
 var resume_button: Button
 var _countdown: Label
 
@@ -34,14 +37,29 @@ func build() -> void:
 	box.add_child(banner)
 	_countdown = UiKit.label("")
 	box.add_child(_countdown)
-	if s.hosting:
+	# A Road at Dusk beat (onboarding.md 6): the beat's Codex note and the keys.
+	var road_note: String = str(args.get("road_note", ""))
+	var road: bool = bool(args.get("road", false))
+	if road:
+		banner.text = "Paused"
+		if road_note != "":
+			var note: Label = UiKit.para(road_note)
+			note.name = "RoadNote"
+			box.add_child(note)
+		var keys: Label = UiKit.dim(ROAD_KEYS)
+		keys.name = "RoadKeys"
+		box.add_child(keys)
+	if s.hosting or road:
 		resume_button = UiKit.button("Resume", resume)
 		resume_button.name = "Resume"
 		box.add_child(resume_button)
 	box.add_child(UiKit.button("Deck view", func() -> void: app.push(&"deck_view", {"read_only": true})))
 	box.add_child(UiKit.button("Codex", func() -> void: app.open_codex()))
 	box.add_child(UiKit.button("Settings", func() -> void: app.push(&"settings")))
-	if s.hosting:
+	if road:
+		box.add_child(UiKit.button("Quit to title", func() -> void:
+			app.ask_confirm("Quit to the title screen? Beats you finished stay done.", app.to_title)))
+	elif s.hosting:
 		box.add_child(UiKit.button("Leave to lobby", func() -> void:
 			app.ask_confirm("Leave the fight and return to the lobby?", _to_lobby)))
 		box.add_child(UiKit.button("Quit to title", func() -> void:

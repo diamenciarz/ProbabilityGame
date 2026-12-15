@@ -21,6 +21,10 @@ var host_player_id: int = 0
 ## Starting game speed in percent (a step of RulesData.game_speed_steps),
 ## from the lobby vote. The simulation never reads it (see GameSpeed).
 var speed_percent: int = 100
+## A scripted fight (a Road at Dusk beat): its director decides when it ends,
+## so a clear board is not a win, there is no timeout and no rising tide.
+## Every hero down still ends it as a loss.
+var scripted: bool = false
 
 
 func add_hero(class_data: ClassData, player_id: int = -1) -> HeroSetup:

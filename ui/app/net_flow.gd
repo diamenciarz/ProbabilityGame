@@ -68,6 +68,9 @@ func _publish() -> void:
 	var top: MenuScreen = app.top()
 	if top == null or not SCREENS.has(StringName(top.name)):
 		return
+	# A Road at Dusk beat is the walker's own solo fight (onboarding.md 8).
+	if top is FightScreen and (top as FightScreen).road != null:
+		return
 	var msg: Array = [String(top.name), plain_args(top.args), run_state(app.session)]
 	if msg == last:
 		return

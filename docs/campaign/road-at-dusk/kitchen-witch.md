@@ -30,7 +30,7 @@
 - **Hand and dice:** deck Three-Course Supper, then Ladle Lob ×4. Tray starts with `force x1`, Motion and Ward (fresh, 8 s each). The Pantry rolls fair.
 - **Enemies:** Bell 0: 4 Spawnlings in a loose ring 4 hexes out, on Gnaw. At Bell 1 they move 2 towards the hero, into Supper's radius.
 - **Street line:** "Wait for the crowd, then serve Supper."
-- **Codex note** (*Three-Course Supper*): "Force, Motion and Ward are the three ingredients: friends heal 4, and every monster within 2 takes 4, Curdled and Lulled."
+- **Codex note** (*Three-Course Supper*): "Force, Motion and Ward are the ingredients: friends heal 4; monsters within 2 take 4, Curdled and Lulled."
 - **Edge hint** (first aim of Supper): "The ring shows who eats. Wait until it holds three, before your ingredients spoil."
 - **Success:** one Supper hits 3 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 14 with no Supper on 3.
@@ -54,7 +54,7 @@
 - **Hand and dice:** deck Ladle Lob ×8. Tray starts with Motion, `force x1`, Motion, Ward, oldest first. The Pantry rolls fair.
 - **Enemies:** Bell 0: a Toll-Taker 4 hexes east down the lane, scripted Collect the Toll (Thrust, then Second Notice, line of 4 over the hero). Bell 4: a Drowned Citizen behind it. Bell 7: a second Toll-Taker.
 - **Street line:** "Lob Cheese, then Milk, at the Toll-Taker."
-- **Codex note** (*Two ingredients*): "Pick the element as you Lob: Cheese Curdles, so it cannot walk; Milk Lulls, so its live attack lands a Bell later. Click a Motion face into a Lob to reach 5 hexes."
+- **Codex note** (*Two ingredients*): "Lob Cheese to Curdle, so it cannot walk; Milk to Lull, so its live attack lands a Bell later."
 - **Edge hint** (the first monster carrying both): "Curdled and Lulled together: it cannot follow you, and its swing comes late. Statuses add up."
 - **Success:** 2 monsters each Curdled and Lulled at the same time, then every monster is down.
 - **Failure:** Downed, or Bell 20.

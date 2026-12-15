@@ -1,0 +1,334 @@
+[gd_resource type="Resource" script_class="RoadData" format=3]
+
+[ext_resource type="Resource" path="res://data/arenas/road_lane.tres" id="e1"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="e2"]
+[ext_resource type="Resource" path="res://data/cards/ladle_lob.tres" id="e3"]
+[ext_resource type="Script" path="res://core/road/road_roll_data.gd" id="e4"]
+[ext_resource type="Script" path="res://core/road/road_wave_data.gd" id="e5"]
+[ext_resource type="Resource" path="res://data/enemies/lamprey.tres" id="e6"]
+[ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="e7"]
+[ext_resource type="Script" path="res://core/road/road_goal_data.gd" id="e8"]
+[ext_resource type="Resource" path="res://data/arenas/road_yard.tres" id="e9"]
+[ext_resource type="Resource" path="res://data/cards/three_course_supper.tres" id="e10"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="e11"]
+[ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="e12"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="e13"]
+[ext_resource type="Resource" path="res://data/arenas/road_quay.tres" id="e14"]
+[ext_resource type="Script" path="res://core/road/road_beat_data.gd" id="e15"]
+[ext_resource type="Script" path="res://core/road/road_data.gd" id="e16"]
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="e17"]
+
+[sub_resource type="Resource" id="S1"]
+script = ExtResource("e4")
+group = &"class_dice"
+at_seconds = 1.0
+faces = PackedStringArray("ward_1", "motion_1", "force_1")
+
+[sub_resource type="Resource" id="S2"]
+script = ExtResource("e5")
+bell = 0
+enemy = ExtResource("e6")
+hexes = Array[Vector2i]([Vector2i(2, 1)])
+
+[sub_resource type="Resource" id="S3"]
+script = ExtResource("e5")
+bell = 2
+enemy = ExtResource("e7")
+hexes = Array[Vector2i]([Vector2i(9, 0), Vector2i(8, 0)])
+
+[sub_resource type="Resource" id="S4"]
+script = ExtResource("e17")
+id = &"road_kw_skid"
+text = "Monsters on butter skid until they hit something, for 2 each, and their attack turns with them."
+codex_key = "class/kitchen_witch"
+trigger = &"skid"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="S5"]
+script = ExtResource("e8")
+counter = &"class_moves"
+at_least = 2
+move_id = &"butter_glide"
+out_of_telegraph = true
+
+[sub_resource type="Resource" id="S6"]
+script = ExtResource("e8")
+counter = &"skid_hits"
+
+[sub_resource type="Resource" id="S7"]
+script = ExtResource("e8")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="S8"]
+script = ExtResource("e15")
+index = 1
+title = "Pantry and Butter"
+teaches = Array[StringName]([&"class_kitchen_witch"])
+arena = ExtResource("e1")
+hero_hex = Vector2i(0, 0)
+deck_order = Array[ExtResource("e2")]([ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3")])
+rolls = Array[ExtResource("e4")]([SubResource("S1")])
+waves = Array[ExtResource("e5")]([SubResource("S2"), SubResource("S3")])
+street_line = "Glide out of the line on butter."
+edge_hint = SubResource("S4")
+codex_title = "Pantry and butter"
+codex_note = "Your Pantry rolls three Moon dice, rich in Motion and Ward. A Ward face pays for Butter Glide."
+win = Array[ExtResource("e8")]([SubResource("S5"), SubResource("S6")])
+fail_bell = 14
+gold = Array[ExtResource("e8")]([SubResource("S7")])
+bells = 8
+target_seconds = 44.0
+
+[sub_resource type="Resource" id="S9"]
+script = ExtResource("e5")
+bell = 0
+enemy = ExtResource("e11")
+hexes = Array[Vector2i]([Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="S10"]
+script = ExtResource("e17")
+id = &"road_kw_supper"
+text = "The ring shows who eats. Wait until it holds three, before your ingredients spoil."
+codex_key = "card/three_course_supper"
+trigger = &"aim_card"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="S11"]
+script = ExtResource("e8")
+counter = &"card_plays"
+card = &"three_course_supper"
+min_hits = 3
+
+[sub_resource type="Resource" id="S12"]
+script = ExtResource("e8")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="S13"]
+script = ExtResource("e8")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="S14"]
+script = ExtResource("e15")
+index = 2
+title = "Supper Is Served"
+teaches = Array[StringName]([&"kw_supper"])
+arena = ExtResource("e9")
+hero_hex = Vector2i(0, 0)
+deck_order = Array[ExtResource("e2")]([ExtResource("e10"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3")])
+tray = PackedStringArray("force_1", "motion_1", "ward_1")
+waves = Array[ExtResource("e5")]([SubResource("S9")])
+street_line = "Wait for the crowd, then serve Supper."
+edge_hint = SubResource("S10")
+hint_card = &"three_course_supper"
+codex_title = "Three-Course Supper"
+codex_note = "Force, Motion and Ward are the ingredients: friends heal 4; monsters within 2 take 4, Curdled and Lulled."
+win = Array[ExtResource("e8")]([SubResource("S11"), SubResource("S12")])
+fail_bell = 14
+gold = Array[ExtResource("e8")]([SubResource("S13")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="S15"]
+script = ExtResource("e4")
+group = &"class_dice"
+at_seconds = 3.0
+faces = PackedStringArray("ward_1", "force_2", "force_3")
+
+[sub_resource type="Resource" id="S16"]
+script = ExtResource("e5")
+bell = 0
+enemy = ExtResource("e12")
+hexes = Array[Vector2i]([Vector2i(3, 0), Vector2i(3, -1)])
+
+[sub_resource type="Resource" id="S17"]
+script = ExtResource("e5")
+bell = 0
+enemy = ExtResource("e11")
+hexes = Array[Vector2i]([Vector2i(2, 1), Vector2i(3, -2)])
+
+[sub_resource type="Resource" id="S18"]
+script = ExtResource("e5")
+bell = 5
+enemy = ExtResource("e11")
+hexes = Array[Vector2i]([Vector2i(-3, 0), Vector2i(-3, 1)])
+
+[sub_resource type="Resource" id="S19"]
+script = ExtResource("e17")
+id = &"road_kw_larder"
+text = "Eight faces now. Anyone else would have lost the Motion face to that roll."
+codex_key = "class/kitchen_witch"
+trigger = &"loaded_roll"
+points_at = &"faded_face"
+
+[sub_resource type="Resource" id="S20"]
+script = ExtResource("e8")
+counter = &"card_plays"
+card = &"three_course_supper"
+min_hits = 2
+rolls_at_least = 2
+
+[sub_resource type="Resource" id="S21"]
+script = ExtResource("e8")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="S22"]
+script = ExtResource("e8")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="S23"]
+script = ExtResource("e15")
+index = 3
+title = "The Larder"
+teaches = Array[StringName]([&"kw_larder"])
+arena = ExtResource("e9")
+hero_hex = Vector2i(0, 0)
+deck_order = Array[ExtResource("e2")]([ExtResource("e10"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3")])
+tray = PackedStringArray("motion_1", "force_1", "force_1", "force_2", "force_1")
+rolls = Array[ExtResource("e4")]([SubResource("S15")])
+waves = Array[ExtResource("e5")]([SubResource("S16"), SubResource("S17"), SubResource("S18")])
+street_line = "Keep the Motion; wait for Ward."
+edge_hint = SubResource("S19")
+codex_title = "Larder"
+codex_note = "Your Tray holds 8 faces, not 6, so ingredients can wait for the next roll."
+win = Array[ExtResource("e8")]([SubResource("S20"), SubResource("S21")])
+fail_bell = 18
+gold = Array[ExtResource("e8")]([SubResource("S22")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="S24"]
+script = ExtResource("e5")
+bell = 0
+enemy = ExtResource("e7")
+hexes = Array[Vector2i]([Vector2i(4, 0)])
+
+[sub_resource type="Resource" id="S25"]
+script = ExtResource("e5")
+bell = 4
+enemy = ExtResource("e13")
+hexes = Array[Vector2i]([Vector2i(6, 0)])
+
+[sub_resource type="Resource" id="S26"]
+script = ExtResource("e5")
+bell = 7
+enemy = ExtResource("e7")
+hexes = Array[Vector2i]([Vector2i(8, 0)])
+
+[sub_resource type="Resource" id="S27"]
+script = ExtResource("e17")
+id = &"road_kw_combo"
+text = "Curdled and Lulled together: it cannot follow you, and its swing comes late. Statuses add up."
+codex_key = "status/curdled"
+trigger = &"status_combo"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="S28"]
+script = ExtResource("e8")
+counter = &"status_combo"
+at_least = 2
+statuses = Array[StringName]([&"curdled", &"lulled"])
+
+[sub_resource type="Resource" id="S29"]
+script = ExtResource("e8")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="S30"]
+script = ExtResource("e8")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="S31"]
+script = ExtResource("e15")
+index = 4
+title = "Two Ingredients, One Ladle"
+teaches = Array[StringName]([&"kw_two_ingredients"])
+arena = ExtResource("e1")
+hero_hex = Vector2i(0, 0)
+deck_order = Array[ExtResource("e2")]([ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e3")])
+tray = PackedStringArray("motion_1", "force_1", "motion_1", "ward_1")
+waves = Array[ExtResource("e5")]([SubResource("S24"), SubResource("S25"), SubResource("S26")])
+street_line = "Lob Cheese, then Milk, at the Toll-Taker."
+edge_hint = SubResource("S27")
+codex_title = "Two ingredients"
+codex_note = "Lob Cheese to Curdle, so it cannot walk; Milk to Lull, so its live attack lands a Bell later."
+win = Array[ExtResource("e8")]([SubResource("S28"), SubResource("S29")])
+fail_bell = 20
+gold = Array[ExtResource("e8")]([SubResource("S30")])
+bells = 10
+target_seconds = 54.0
+
+[sub_resource type="Resource" id="S32"]
+script = ExtResource("e5")
+bell = 0
+enemy = ExtResource("e11")
+hexes = Array[Vector2i]([Vector2i(2, -2), Vector2i(-2, 0)])
+
+[sub_resource type="Resource" id="S33"]
+script = ExtResource("e5")
+bell = 0
+enemy = ExtResource("e7")
+hexes = Array[Vector2i]([Vector2i(3, -3)])
+
+[sub_resource type="Resource" id="S34"]
+script = ExtResource("e5")
+bell = 3
+enemy = ExtResource("e12")
+hexes = Array[Vector2i]([Vector2i(-1, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="S35"]
+script = ExtResource("e5")
+bell = 6
+enemy = ExtResource("e13")
+hexes = Array[Vector2i]([Vector2i(-3, 1)])
+
+[sub_resource type="Resource" id="S36"]
+script = ExtResource("e5")
+bell = 9
+enemy = ExtResource("e7")
+hexes = Array[Vector2i]([Vector2i(3, -1)])
+
+[sub_resource type="Resource" id="S37"]
+script = ExtResource("e5")
+bell = 9
+enemy = ExtResource("e11")
+hexes = Array[Vector2i]([Vector2i(-2, -1)])
+
+[sub_resource type="Resource" id="S38"]
+script = ExtResource("e8")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="S39"]
+script = ExtResource("e8")
+counter = &"card_plays"
+card = &"three_course_supper"
+min_hits = 3
+
+[sub_resource type="Resource" id="S40"]
+script = ExtResource("e8")
+counter = &"status_combo"
+statuses = Array[StringName]([&"curdled", &"lulled"])
+
+[sub_resource type="Resource" id="S41"]
+script = ExtResource("e15")
+index = 5
+title = "Night Kitchen"
+arena = ExtResource("e14")
+hero_hex = Vector2i(0, -1)
+deck_order = Array[ExtResource("e2")]([ExtResource("e3"), ExtResource("e3"), ExtResource("e3"), ExtResource("e10"), ExtResource("e10")])
+shuffle = true
+waves = Array[ExtResource("e5")]([SubResource("S32"), SubResource("S33"), SubResource("S34"), SubResource("S35"), SubResource("S36"), SubResource("S37")])
+street_line = "Cook, wait, serve."
+win = Array[ExtResource("e8")]([SubResource("S38")])
+fail_bell = 32
+gold = Array[ExtResource("e8")]([SubResource("S39"), SubResource("S40")])
+bells = 18
+target_seconds = 90.0
+
+[resource]
+script = ExtResource("e16")
+id = &"kitchen_witch"
+class_id = &"kitchen_witch"
+display_name = "Kitchen Witch: Across Town"
+arrival = "The bridge above Lamp Quay. The others are waiting."
+arrival_seconds = 10.0
+beats = Array[ExtResource("e15")]([SubResource("S8"), SubResource("S14"), SubResource("S23"), SubResource("S31"), SubResource("S41")])
+heckles = PackedStringArray("Your stew smells of the lock-bottom, witch. Like home.", "Hungry? Come closer. We eat whoever does the cooking.", "Swell, swell, swell. Ladle me. I'll go off like a cellar of bad wine.")

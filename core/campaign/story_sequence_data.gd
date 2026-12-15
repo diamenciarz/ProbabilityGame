@@ -5,6 +5,9 @@ extends Resource
 @export var id: StringName = &""
 @export var display_name: String = ""
 @export var panels: Array[StoryPanelData] = []
+## The Road at Dusk (onboarding.md 3.1): each player who has a road to walk
+## walks it before this panel (0-based) shows; -1 for a sequence with no roads.
+@export var road_before_panel: int = -1
 
 
 ## Seconds the timed panels add up to (panels with 0 wait for Continue).

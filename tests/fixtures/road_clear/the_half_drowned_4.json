@@ -1,0 +1,15 @@
+{"beat":4,"road":"the_half_drowned","seed":1,"status":"clear",
+  "commands": [
+    {"at":2,"group":"class_dice","slot":0,"type":"SOCKET_FACE"},
+    {"at":3,"card":"spore_bloom","slot":0,"target_hex":[2,-1],"type":"PLAY_CARD"},
+    {"at":32,"target_hex":[3,-3],"type":"MOVE"},
+    {"at":107,"card":"grasp_of_the_deep","target_hex":[3,-2],"target_id":2,"type":"PLAY_CARD"},
+    {"at":107,"card":"grasp_of_the_deep","target_hex":[3,-2],"target_id":2,"type":"PLAY_CARD"},
+    {"at":107,"card":"grasp_of_the_deep","target_hex":[3,-2],"target_id":2,"type":"PLAY_CARD"},
+    {"at":177,"group":"class_dice","slot":3,"type":"SOCKET_FACE"},
+    {"at":177,"group":"satchel","slot":3,"type":"SOCKET_FACE"},
+    {"at":178,"card":"grasp_of_the_deep","slot":3,"target_id":4,"type":"PLAY_CARD"},
+    {"at":182,"face_uid":8,"type":"TAP_FACE"},
+    {"at":197,"card":"grasp_of_the_deep","slot":2,"target_id":3,"type":"PLAY_CARD"}
+  ]
+}

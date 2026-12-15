@@ -1,0 +1,14 @@
+{"beat":1,"road":"stoker","seed":2,"status":"clear",
+  "commands": [
+    {"at":5,"target_hex":[2,-2],"type":"MOVE"},
+    {"at":15,"card":"shovel","target_hex":[1,-1],"target_id":2,"type":"PLAY_CARD"},
+    {"at":15,"face_uid":1,"type":"TAP_FACE"},
+    {"at":15,"face_uid":2,"type":"TAP_FACE"},
+    {"at":130,"target_hex":[2,-3],"type":"MOVE"},
+    {"at":135,"face_uid":9,"type":"TAP_FACE"},
+    {"at":135,"face_uid":10,"type":"TAP_FACE"},
+    {"at":250,"face_uid":17,"type":"TAP_FACE"},
+    {"at":250,"face_uid":18,"type":"TAP_FACE"},
+    {"at":305,"target_hex":[2,0],"type":"MOVE"}
+  ]
+}

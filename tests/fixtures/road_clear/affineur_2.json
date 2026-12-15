@@ -1,0 +1,5 @@
+{"road": "affineur", "beat": 2, "seed": 1, "status": "impossible", "reason": "Hits count HP lost, capped at the target's HP; the beat's monsters have 6 (Toll-Taker) and 4 (Spawnling) HP at road strength, so no Bowl hit can count 9+.", "fix": "Lower the Bowl hits goal min_amount from 9 to 6 (a full-HP Toll-Taker in one hit).",
+  "commands": [
+
+  ]
+}

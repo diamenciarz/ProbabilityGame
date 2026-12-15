@@ -1,0 +1,7 @@
+{"beat":1,"road":"underwriter","seed":2,"status":"clear",
+  "commands": [
+    {"at":2,"target_hex":[0,1],"type":"MOVE"},
+    {"at":7,"face_uid":2,"type":"TAP_FACE"},
+    {"at":32,"face_uid":6,"target_hex":[3,-2],"type":"TAP_FACE"}
+  ]
+}

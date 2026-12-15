@@ -168,8 +168,12 @@ func _fire_for(b: Battle, u: Unit, g: RoadGoalData) -> bool:
 		_blind_checks[g.card] = 0
 		if best_n < need:
 			continue
-		if g.with_face or g.force_at_least > 0:
-			_socket(b, u, slot)
+		if (g.with_face or g.force_at_least > 0) and (u.hero.socket_slot != slot or u.hero.socketed_count() == 0):
+			# The faces go in on this tick and the card fires on a later one,
+			# as a dice key press comes before the aim click: the road reads
+			# the socketed faces between the two.
+			if _socket(b, u, slot) > 0:
+				return true
 		screen.press_slot(slot)
 		if screen.mode == FightScreen.Mode.CARD:
 			screen.click_hex(best)
@@ -204,11 +208,14 @@ func _score(b: Battle, u: Unit, p: AimPreview, g: RoadGoalData) -> int:
 
 
 ## Puts a face from each dice group the card's sockets read into it, as
-## the dice keys do with the card selected.
-func _socket(b: Battle, u: Unit, slot: int) -> void:
+## the dice keys do with the card selected. Returns the faces sent.
+func _socket(b: Battle, u: Unit, slot: int) -> int:
+	var n: int = 0
 	for group: StringName in u.hero.dice_group_ids():
 		if b.socket_pick(u, slot, group).reason.is_empty():
 			screen.session.send(BattleCommand.socket_face(b.tick, u.id, slot, group))
+			n += 1
+	return n
 
 
 ## HP of the weakest monster `p` hits.

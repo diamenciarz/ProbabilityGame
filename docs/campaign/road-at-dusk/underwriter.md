@@ -18,7 +18,7 @@
 - **Start:** deck Adjust the Odds ×6. The first Ledger roll, at 1 s, is loaded: `force x1`, a waiting Blank, `motion x1`.
 - **Enemies:** Bell 0: 2 Toll-Takers 4 hexes out, scripted Thrusts over the hero. Bell 3: a Drowned Citizen.
 - **Street line:** "Leap out; pay Motion to skip the toss."
-- **Codex note** (*Hedged Leap*): "Your Ledger tosses two Bent Coins and a Moon die: Force, or a wait. Hedged Leap lands where you aim, or beside it."
+- **Codex note** (*Hedged Leap*): "Your Ledger tosses two Bent Coins and a Moon die. Hedged Leap lands where you aim, or beside it."
 - **Edge hint** (first tails): "You landed beside the hex you chose. A Motion face as payment skips the toss."
 - **Success:** 2 leaps out of a telegraph.
 - **Failure:** Downed, or Bell 14.
@@ -30,7 +30,7 @@
 - **Hand and dice:** deck Adjust the Odds ×6. Tray starts with `force x1`, Motion and `force x1`. The Ledger rolls fair.
 - **Enemies:** Bell 0: 3 Spawnlings 3 hexes out. Bell 5: a Toll-Taker and a Spawnling.
 - **Street line:** "Set a face, then collect from a Spawnling."
-- **Codex note** (*Adjust the Odds*): "Flip, Set or Gift a face in any Tray within 4, then collect: the monster nearest that Tray's owner takes 2 and is Blotted. A Force face in the socket adds 2 per Force."
+- **Codex note** (*Adjust the Odds*): "Change a face in a Tray within 4, then the monster nearest its owner takes 2, plus 2 per Force."
 - **Edge hint** (first Adjust with a Force face in its socket): "With `force x1` in the socket the collection is 4."
 - **Success:** 4 debts collected, then every monster is down.
 - **Failure:** Downed, or Bell 20.
@@ -42,8 +42,8 @@
 - **Hand and dice:** deck Adjust the Odds ×6. The first Ledger roll, at 1 s, is loaded: a Blank, a Blank and Motion (the Moon die).
 - **Enemies:** Bell 0: 2 Spawnlings 5 hexes out, walking in. Bell 4: 2 Brinebloats. Bell 6: a Toll-Taker.
 - **Street line:** "Spend the Motion, then catch the big faces."
-- **Codex note** (*Interest*): "Your Blanks wait; spend the rest of the roll and they toss again, landing one bigger: a coin's `force x1` lands as `force x2`."
-- **Edge hint** (first Interest face lands): "That Blank came back as `force x2`. Spend your faces sooner and your bets come back sooner."
+- **Codex note** (*Interest*): "Your Blanks wait; spend the rest of the roll and they toss again, landing one bigger."
+- **Edge hint** (first Adjust the Odds played): "That Blank came back bigger. Spend your faces sooner and your bets come back sooner."
 - **Success:** 3 Interest faces spent in Adjust the Odds, then every monster is down.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** holding the Motion face keeps both Blanks waiting. Click it for a Step as soon as there is somewhere worth stepping, and the coins come back big before the Spawnlings arrive.
@@ -53,8 +53,8 @@
 - **Board:** yard. The hero starts in the centre.
 - **Hand and dice:** deck Double or Nothing, then Adjust the Odds ×5. Tray starts with `force x2`, `force x1` and Spring. The Ledger rolls fair.
 - **Enemies:** Bell 0: a Toll-Taker and a Drowned Citizen 3 hexes out. Bell 6: 2 Spawnlings.
-- **Street line:** "Click the Spring in: toss twice, keep the better."
-- **Codex note** (*Double or Nothing*): "Toss a coin. Heads adds a Force to every Force face and hits a monster 2 for each; tails takes one off each big face."
+- **Street line:** "With Spring, toss twice and keep the better."
+- **Codex note** (*Double or Nothing*): "Toss a coin. Heads: Force faces gain 1, a monster takes 2 per Force. Tails: big faces shrink."
 - **Edge hint** (first toss): "Heads: your Force grew and a monster paid. Tails: you lost Force, and Recoil 2. That is the bet."
 - **Success:** a heads with 2 or more Force gained, then every monster is down.
 - **Failure:** Downed, or Bell 22.
@@ -65,7 +65,7 @@
 - **Board:** quay. Fair dice.
 - **Deck (shuffled):** Adjust the Odds ×4, Double or Nothing ×2.
 - **Enemies:** Bell 0: 3 Spawnlings. Bell 3: a Toll-Taker. Bell 6: 2 Brinebloats. Bell 9: a Drowned Citizen and a Spawnling. 10 threat.
-- **Street line:** "A Blank is only a bet that hasn't paid yet."
+- **Street line:** "A Blank is a bet not paid yet."
 - **Success:** every monster down. **Gold:** a Double or Nothing heads for 6 or more, and 3 Interest faces spent.
 - **Failure:** Downed, or Bell 32.
 

@@ -185,6 +185,10 @@ func build() -> void:
 	board.reduced_motion = feel.reduced_motion
 	if road != null:
 		_build_road_view()
+		if app.net != null and app.net.role != NetSession.Role.OFFLINE and app.lobby != null:
+			var link: RoadPartyLink = RoadPartyLink.new()
+			link.setup(app, road)
+			add_child(link)
 	else:
 		_build_hints(run)
 	quit_on_end = bool(args.get("quit_on_end", false))

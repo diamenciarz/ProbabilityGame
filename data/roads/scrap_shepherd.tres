@@ -1,0 +1,363 @@
+[gd_resource type="Resource" script_class="RoadData" format=3]
+
+[ext_resource type="Script" path="res://core/road/road_beat_data.gd" id="1_tge71"]
+[ext_resource type="Resource" path="res://data/arenas/road_yard.tres" id="2_pw826"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_r3dcy"]
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="4_v6uo6"]
+[ext_resource type="Script" path="res://core/road/road_goal_data.gd" id="5_g6s5w"]
+[ext_resource type="Resource" path="res://data/cards/whistle.tres" id="6_cscem"]
+[ext_resource type="Resource" path="res://data/cards/wind_a_lamb.tres" id="7_p4cx3"]
+[ext_resource type="Script" path="res://core/road/road_object_data.gd" id="8_725dw"]
+[ext_resource type="Resource" path="res://data/summons/tin_lamb.tres" id="9_16fmb"]
+[ext_resource type="Script" path="res://core/road/road_roll_data.gd" id="10_6veks"]
+[ext_resource type="Script" path="res://core/road/road_wave_data.gd" id="11_43l13"]
+[ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="12_6nece"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="13_yxr8v"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="14_taknk"]
+[ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="15_ma8tx"]
+[ext_resource type="Resource" path="res://data/cards/flocking.tres" id="16_jyv0y"]
+[ext_resource type="Resource" path="res://data/arenas/road_quay.tres" id="17_umkc8"]
+[ext_resource type="Script" path="res://core/road/road_kit_data.gd" id="18_i5rxa"]
+[ext_resource type="Script" path="res://core/road/road_data.gd" id="19_u0e2d"]
+
+[sub_resource type="Resource" id="Resource_rmais"]
+script = ExtResource("4_v6uo6")
+id = &"road_shep_crook"
+text = "The lamb takes your place in the telegraph and loses a Bell of life."
+codex_key = "class/scrap_shepherd"
+trigger = &"move"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_bsqg2"]
+script = ExtResource("5_g6s5w")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_ci7p4"]
+script = ExtResource("8_725dw")
+summon = ExtResource("9_16fmb")
+hexes = Array[Vector2i]([Vector2i(0, -1), Vector2i(-2, 0), Vector2i(2, -1)])
+
+[sub_resource type="Resource" id="Resource_wwtuo"]
+script = ExtResource("10_6veks")
+at_seconds = 1.0
+faces = PackedStringArray("motion_1", "ward_1", "spring_1", "force_1")
+
+[sub_resource type="Resource" id="Resource_nyof2"]
+script = ExtResource("11_43l13")
+enemy = ExtResource("12_6nece")
+hexes = Array[Vector2i]([Vector2i(1, -2)])
+
+[sub_resource type="Resource" id="Resource_mbm6j"]
+script = ExtResource("11_43l13")
+bell = 3
+enemy = ExtResource("13_yxr8v")
+hexes = Array[Vector2i]([Vector2i(-3, 1), Vector2i(3, 0)])
+
+[sub_resource type="Resource" id="Resource_gm8sv"]
+script = ExtResource("5_g6s5w")
+counter = &"class_moves"
+at_least = 2
+move_id = &"shepherds_crook"
+out_of_telegraph = true
+
+[sub_resource type="Resource" id="Resource_wwtea"]
+script = ExtResource("1_tge71")
+title = "Flock and Crook"
+teaches = Array[StringName]([&"class_scrap_shepherd"])
+arena = ExtResource("2_pw826")
+hero_hex = Vector2i(0, 2)
+keepsakes = Array[ExtResource("3_r3dcy")]([ExtResource("6_cscem"), ExtResource("7_p4cx3")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("10_6veks")]([SubResource("Resource_wwtuo")])
+waves = Array[ExtResource("11_43l13")]([SubResource("Resource_nyof2"), SubResource("Resource_mbm6j")])
+objects = Array[ExtResource("8_725dw")]([SubResource("Resource_ci7p4")])
+street_line = "Swap with a lamb out of the line."
+edge_hint = SubResource("Resource_rmais")
+codex_title = "Shepherd's Crook"
+codex_note = "Your Flock rolls four light dice, even across Motion, Ward and Spring. The Crook swaps you with a lamb."
+win = Array[ExtResource("5_g6s5w")]([SubResource("Resource_gm8sv")])
+fail_bell = 14
+gold = Array[ExtResource("5_g6s5w")]([SubResource("Resource_bsqg2")])
+bells = 8
+target_seconds = 44.0
+
+[sub_resource type="Resource" id="Resource_j6u7o"]
+script = ExtResource("4_v6uo6")
+id = &"road_shep_whistle"
+text = "One card, five bodies. The more lambs face the same monsters, the bigger the Whistle."
+codex_key = "card/whistle"
+trigger = &"card_played"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_2rl3n"]
+script = ExtResource("5_g6s5w")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_bshnb"]
+script = ExtResource("8_725dw")
+summon = ExtResource("9_16fmb")
+hexes = Array[Vector2i]([Vector2i(-1, 2), Vector2i(-2, 1), Vector2i(-1, 1), Vector2i(-3, 2)])
+
+[sub_resource type="Resource" id="Resource_n2rdl"]
+script = ExtResource("11_43l13")
+enemy = ExtResource("14_taknk")
+hexes = Array[Vector2i]([Vector2i(1, -3), Vector2i(3, -3)])
+
+[sub_resource type="Resource" id="Resource_dpa63"]
+script = ExtResource("11_43l13")
+enemy = ExtResource("12_6nece")
+hexes = Array[Vector2i]([Vector2i(-1, -2)])
+
+[sub_resource type="Resource" id="Resource_eg0g5"]
+script = ExtResource("5_g6s5w")
+counter = &"card_plays"
+card = &"whistle"
+min_hits = 3
+
+[sub_resource type="Resource" id="Resource_asckp"]
+script = ExtResource("5_g6s5w")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_8jmrn"]
+script = ExtResource("1_tge71")
+index = 2
+title = "Whistle"
+teaches = Array[StringName]([&"shep_whistle"])
+arena = ExtResource("2_pw826")
+hero_hex = Vector2i(-2, 2)
+keepsakes = Array[ExtResource("3_r3dcy")]([ExtResource("6_cscem"), ExtResource("7_p4cx3")])
+tray = PackedStringArray()
+waves = Array[ExtResource("11_43l13")]([SubResource("Resource_n2rdl"), SubResource("Resource_dpa63")])
+objects = Array[ExtResource("8_725dw")]([SubResource("Resource_bshnb")])
+street_line = "Wait till they line up, then Whistle."
+edge_hint = SubResource("Resource_j6u7o")
+hint_card = &"whistle"
+codex_title = "Whistle"
+codex_note = "Every lamb runs up to 2 hexes the same way at once. Each lamb that Bumps a monster deals 2."
+win = Array[ExtResource("5_g6s5w")]([SubResource("Resource_eg0g5"), SubResource("Resource_asckp")])
+fail_bell = 20
+gold = Array[ExtResource("5_g6s5w")]([SubResource("Resource_2rl3n")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_l43hh"]
+script = ExtResource("4_v6uo6")
+id = &"road_shep_flock"
+text = "That lamb paid you a Motion face. Whistle it into the next one."
+codex_key = "class/scrap_shepherd"
+trigger = &"summon_lost"
+points_at = &"faded_face"
+
+[sub_resource type="Resource" id="Resource_l1s4n"]
+script = ExtResource("5_g6s5w")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_4ygqe"]
+script = ExtResource("11_43l13")
+enemy = ExtResource("13_yxr8v")
+hexes = Array[Vector2i]([Vector2i(0, -3), Vector2i(1, -3), Vector2i(-1, -2)])
+
+[sub_resource type="Resource" id="Resource_0l6u5"]
+script = ExtResource("11_43l13")
+bell = 4
+enemy = ExtResource("15_ma8tx")
+hexes = Array[Vector2i]([Vector2i(3, 0), Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_g5a2x"]
+script = ExtResource("11_43l13")
+bell = 6
+enemy = ExtResource("14_taknk")
+hexes = Array[Vector2i]([Vector2i(0, 3)])
+
+[sub_resource type="Resource" id="Resource_5kn7e"]
+script = ExtResource("5_g6s5w")
+counter = &"events"
+at_least = 2
+event = &"UNIT_DIED"
+target_role = &"summon"
+
+[sub_resource type="Resource" id="Resource_6ol0s"]
+script = ExtResource("5_g6s5w")
+counter = &"card_plays"
+at_least = 2
+card = &"whistle"
+with_face = true
+
+[sub_resource type="Resource" id="Resource_rou87"]
+script = ExtResource("5_g6s5w")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_vjyhs"]
+script = ExtResource("1_tge71")
+index = 3
+title = "Flock"
+teaches = Array[StringName]([&"shep_flock"])
+arena = ExtResource("2_pw826")
+keepsakes = Array[ExtResource("3_r3dcy")]([ExtResource("6_cscem"), ExtResource("7_p4cx3")])
+tray = PackedStringArray()
+waves = Array[ExtResource("11_43l13")]([SubResource("Resource_4ygqe"), SubResource("Resource_0l6u5"), SubResource("Resource_g5a2x")])
+street_line = "Let a lamb fall, then spend its Motion."
+edge_hint = SubResource("Resource_l43hh")
+codex_title = "Flock"
+codex_note = "Keep up to 5 lambs. When a lamb is killed, a Motion face drops into your Tray."
+win = Array[ExtResource("5_g6s5w")]([SubResource("Resource_5kn7e"), SubResource("Resource_6ol0s"), SubResource("Resource_rou87")])
+fail_bell = 20
+gold = Array[ExtResource("5_g6s5w")]([SubResource("Resource_l1s4n")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_trxdf"]
+script = ExtResource("4_v6uo6")
+id = &"road_shep_rust"
+text = "Only lambs beside another lamb flock. Pair them up first."
+codex_key = "card/flocking"
+trigger = &"aim_card"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_wmmej"]
+script = ExtResource("5_g6s5w")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_0x1fm"]
+script = ExtResource("8_725dw")
+summon = ExtResource("9_16fmb")
+hexes = Array[Vector2i]([Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(2, 0)])
+
+[sub_resource type="Resource" id="Resource_6k8s0"]
+script = ExtResource("10_6veks")
+faces = PackedStringArray("force_2", "motion_1", "force_1", "ward_1")
+
+[sub_resource type="Resource" id="Resource_erxy1"]
+script = ExtResource("11_43l13")
+enemy = ExtResource("14_taknk")
+hexes = Array[Vector2i]([Vector2i(-1, -2), Vector2i(1, -2)])
+
+[sub_resource type="Resource" id="Resource_0l53x"]
+script = ExtResource("11_43l13")
+enemy = ExtResource("12_6nece")
+hexes = Array[Vector2i]([Vector2i(0, -1)])
+
+[sub_resource type="Resource" id="Resource_1dt2l"]
+script = ExtResource("11_43l13")
+bell = 6
+enemy = ExtResource("13_yxr8v")
+hexes = Array[Vector2i]([Vector2i(-3, 0), Vector2i(3, 0)])
+
+[sub_resource type="Resource" id="Resource_leqm5"]
+script = ExtResource("11_43l13")
+bell = 6
+enemy = ExtResource("15_ma8tx")
+hexes = Array[Vector2i]([Vector2i(3, -3)])
+
+[sub_resource type="Resource" id="Resource_wt5v3"]
+script = ExtResource("5_g6s5w")
+counter = &"kills"
+at_least = 2
+card = &"whistle"
+statuses = Array[StringName]([&"corroded"])
+
+[sub_resource type="Resource" id="Resource_ikru3"]
+script = ExtResource("5_g6s5w")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_1yh0i"]
+script = ExtResource("1_tge71")
+index = 4
+title = "Rust on the Teeth"
+teaches = Array[StringName]([&"shep_flocking_rust"])
+arena = ExtResource("2_pw826")
+hero_hex = Vector2i(0, 2)
+keepsakes = Array[ExtResource("3_r3dcy")]([ExtResource("6_cscem"), ExtResource("7_p4cx3")])
+deck_order = Array[ExtResource("3_r3dcy")]([ExtResource("16_jyv0y"), ExtResource("16_jyv0y")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("10_6veks")]([SubResource("Resource_6k8s0")])
+waves = Array[ExtResource("11_43l13")]([SubResource("Resource_erxy1"), SubResource("Resource_0l53x"), SubResource("Resource_1dt2l"), SubResource("Resource_leqm5")])
+objects = Array[ExtResource("8_725dw")]([SubResource("Resource_0x1fm")])
+street_line = "Flock with two Force, then Whistle them in."
+edge_hint = SubResource("Resource_trxdf")
+hint_card = &"flocking"
+codex_title = "Flocking with Rust"
+codex_note = "Paired lambs nibble for 3. With two Force, each nibble is Corroded 2: +2 to every hit."
+win = Array[ExtResource("5_g6s5w")]([SubResource("Resource_wt5v3"), SubResource("Resource_ikru3")])
+fail_bell = 22
+gold = Array[ExtResource("5_g6s5w")]([SubResource("Resource_wmmej")])
+bells = 10
+target_seconds = 54.0
+
+[sub_resource type="Resource" id="Resource_rccww"]
+script = ExtResource("5_g6s5w")
+counter = &"card_plays"
+card = &"whistle"
+min_hits = 3
+
+[sub_resource type="Resource" id="Resource_gtyyo"]
+script = ExtResource("5_g6s5w")
+counter = &"summons_at_once"
+at_least = 5
+
+[sub_resource type="Resource" id="Resource_v8hj8"]
+script = ExtResource("11_43l13")
+enemy = ExtResource("13_yxr8v")
+hexes = Array[Vector2i]([Vector2i(-2, -1), Vector2i(2, -3), Vector2i(3, -2)])
+
+[sub_resource type="Resource" id="Resource_dx7y5"]
+script = ExtResource("11_43l13")
+enemy = ExtResource("14_taknk")
+hexes = Array[Vector2i]([Vector2i(3, -1)])
+
+[sub_resource type="Resource" id="Resource_hscav"]
+script = ExtResource("11_43l13")
+bell = 3
+enemy = ExtResource("15_ma8tx")
+hexes = Array[Vector2i]([Vector2i(-1, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="Resource_gku02"]
+script = ExtResource("11_43l13")
+bell = 6
+enemy = ExtResource("12_6nece")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_qtgj6"]
+script = ExtResource("11_43l13")
+bell = 9
+enemy = ExtResource("14_taknk")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_dw31r"]
+script = ExtResource("11_43l13")
+bell = 9
+enemy = ExtResource("13_yxr8v")
+hexes = Array[Vector2i]([Vector2i(2, 1)])
+
+[sub_resource type="Resource" id="Resource_58nyf"]
+script = ExtResource("5_g6s5w")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_18sho"]
+script = ExtResource("1_tge71")
+index = 5
+title = "Bring Them Home"
+arena = ExtResource("17_umkc8")
+hero_hex = Vector2i(0, -1)
+keepsakes = Array[ExtResource("3_r3dcy")]([ExtResource("6_cscem"), ExtResource("7_p4cx3")])
+deck_order = Array[ExtResource("3_r3dcy")]([ExtResource("16_jyv0y"), ExtResource("16_jyv0y")])
+shuffle = true
+tray = PackedStringArray()
+waves = Array[ExtResource("11_43l13")]([SubResource("Resource_v8hj8"), SubResource("Resource_dx7y5"), SubResource("Resource_hscav"), SubResource("Resource_gku02"), SubResource("Resource_qtgj6"), SubResource("Resource_dw31r")])
+street_line = "Five lambs, one whistle."
+win = Array[ExtResource("5_g6s5w")]([SubResource("Resource_58nyf")])
+fail_bell = 32
+gold = Array[ExtResource("5_g6s5w")]([SubResource("Resource_rccww"), SubResource("Resource_gtyyo")])
+bells = 18
+target_seconds = 94.0
+
+[resource]
+script = ExtResource("19_u0e2d")
+id = &"scrap_shepherd"
+class_id = &"scrap_shepherd"
+display_name = "Scrap Shepherd: Across Town"
+arrival = "The timber wharf at the Brewery Wharves. The others are waiting."
+meeting_night = 2
+arrival_seconds = 10.0
+beats = Array[ExtResource("1_tge71")]([SubResource("Resource_wwtea"), SubResource("Resource_8jmrn"), SubResource("Resource_vjyhs"), SubResource("Resource_1yh0i"), SubResource("Resource_18sho")])
+heckles = PackedStringArray("Spawnling: Little tin sheep. We have teeth for tin. We have teeth for everything.", "Drowned Citizen: I kept sheep once, on the hill above the lock. Then the hill went under.", "Brinebloat: Baa. Baaa. Baaaaa. Come here, lamb. Come and see what\'s inside me.")

@@ -1,5 +1,20 @@
 [gd_resource type="Resource" script_class="RoadData" format=3]
 
+[ext_resource type="Script" path="res://core/road/road_object_data.gd" id="6_j6s8b"]
+[ext_resource type="Resource" path="res://data/cards/arc_the_wick.tres" id="18_07mrv"]
+[ext_resource type="Resource" path="res://data/cards/light_a_lamp.tres" id="19_s75fd"]
+[ext_resource type="Resource" path="res://data/summons/lamp.tres" id="20_n0wuh"]
+[ext_resource type="Resource" path="res://data/cards/open_the_sluice.tres" id="21_wglyk"]
+[ext_resource type="Resource" path="res://data/cards/toll.tres" id="22_d28n5"]
+[ext_resource type="Resource" path="res://data/cards/bowl.tres" id="23_lfokf"]
+[ext_resource type="Resource" path="res://data/cards/roll_out_a_wheel.tres" id="24_iek1q"]
+[ext_resource type="Resource" path="res://data/summons/cheese_wheel.tres" id="25_3hs1x"]
+[ext_resource type="Resource" path="res://data/cards/whistle.tres" id="26_y4st7"]
+[ext_resource type="Resource" path="res://data/cards/wind_a_lamb.tres" id="27_lhvef"]
+[ext_resource type="Resource" path="res://data/summons/tin_lamb.tres" id="28_drvh8"]
+[ext_resource type="Resource" path="res://data/cards/adjust_the_odds.tres" id="29_lef8k"]
+[ext_resource type="Resource" path="res://data/cards/quill_flick.tres" id="30_y3vv4"]
+[ext_resource type="Resource" path="res://data/cards/grasp_of_the_deep.tres" id="31_egayk"]
 [ext_resource type="Resource" path="res://data/arenas/road_workplace.tres" id="e1"]
 [ext_resource type="Script" path="res://core/road/road_roll_data.gd" id="e2"]
 [ext_resource type="Script" path="res://core/road/road_goal_data.gd" id="e3"]
@@ -18,18 +33,6 @@
 [ext_resource type="Script" path="res://core/data/summon_data.gd" id="e16"]
 [ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="e17"]
 
-[sub_resource type="Resource" id="S1"]
-script = ExtResource("e16")
-id = &"neighbour"
-display_name = "Neighbour"
-max_hp = 6
-
-[sub_resource type="Resource" id="S2"]
-script = ExtResource("e2")
-group = &"class_dice"
-at_seconds = 2.0
-faces = PackedStringArray("motion_1")
-
 [sub_resource type="Resource" id="S3"]
 script = ExtResource("e17")
 id = &"road_move_cost"
@@ -38,23 +41,28 @@ codex_key = "page/lessons"
 trigger = &"move"
 points_at = &"move_button"
 
+[sub_resource type="Resource" id="S5"]
+script = ExtResource("e3")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="S2"]
+script = ExtResource("e2")
+at_seconds = 2.0
+faces = PackedStringArray("motion_1")
+
 [sub_resource type="Resource" id="S4"]
 script = ExtResource("e3")
 counter = &"spots"
 at_least = 3
 
-[sub_resource type="Resource" id="S5"]
-script = ExtResource("e3")
-counter = &"no_hp_lost"
-
 [sub_resource type="Resource" id="S6"]
 script = ExtResource("e10")
-index = 1
 title = "Last Errands"
 teaches = Array[StringName]([&"move_cost"])
 arena = ExtResource("e1")
 hero_hex = Vector2i(-1, 3)
 use_kit = true
+tray = PackedStringArray()
 rolls = Array[ExtResource("e2")]([SubResource("S2")])
 spots = Array[Vector2i]([Vector2i(-2, 0), Vector2i(1, -2), Vector2i(1, 1)])
 street_line = "Three jobs. Then home."
@@ -67,6 +75,18 @@ gold = Array[ExtResource("e3")]([SubResource("S5")])
 bells = 6
 target_seconds = 34.0
 
+[sub_resource type="Resource" id="S10"]
+script = ExtResource("e17")
+id = &"road_bag"
+text = "Empty bag rolls again. Hoarded faces keep it waiting."
+codex_key = "page/lessons"
+trigger = &"bag_empty"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="S14"]
+script = ExtResource("e3")
+counter = &"no_hp_lost"
+
 [sub_resource type="Resource" id="S7"]
 script = ExtResource("e2")
 group = &"satchel"
@@ -75,22 +95,14 @@ faces = PackedStringArray("ward_1", "force_1")
 
 [sub_resource type="Resource" id="S8"]
 script = ExtResource("e2")
-group = &"class_dice"
 at_seconds = 2.0
+faces = PackedStringArray()
 
 [sub_resource type="Resource" id="S9"]
 script = ExtResource("e5")
 bell = 2
 enemy = ExtResource("e6")
 hexes = Array[Vector2i]([Vector2i(3, 0)])
-
-[sub_resource type="Resource" id="S10"]
-script = ExtResource("e17")
-id = &"road_bag"
-text = "Empty bag rolls again. Hoarded faces keep it waiting."
-codex_key = "page/lessons"
-trigger = &"bag_empty"
-points_at = &"hand"
 
 [sub_resource type="Resource" id="S11"]
 script = ExtResource("e3")
@@ -104,17 +116,13 @@ counter = &"charges"
 script = ExtResource("e3")
 counter = &"bag_reloads"
 
-[sub_resource type="Resource" id="S14"]
-script = ExtResource("e3")
-counter = &"no_hp_lost"
-
 [sub_resource type="Resource" id="S15"]
 script = ExtResource("e10")
 index = 2
 title = "Lock Up"
 teaches = Array[StringName]([&"dice_basics"])
 arena = ExtResource("e4")
-hero_hex = Vector2i(0, 0)
+tray = PackedStringArray()
 rolls = Array[ExtResource("e2")]([SubResource("S7"), SubResource("S8")])
 waves = Array[ExtResource("e5")]([SubResource("S9")])
 street_line = "Something's in the gutter. Ward first."
@@ -127,18 +135,6 @@ gold = Array[ExtResource("e3")]([SubResource("S14")])
 bells = 7
 target_seconds = 39.0
 
-[sub_resource type="Resource" id="S16"]
-script = ExtResource("e2")
-group = &"satchel"
-at_seconds = 1.0
-kit_faces = true
-
-[sub_resource type="Resource" id="S17"]
-script = ExtResource("e5")
-bell = 0
-enemy = ExtResource("e6")
-hexes = Array[Vector2i]([Vector2i(2, 0), Vector2i(-2, 2), Vector2i(0, -3)])
-
 [sub_resource type="Resource" id="S18"]
 script = ExtResource("e17")
 id = &"road_socket"
@@ -147,16 +143,28 @@ codex_key = "page/lessons"
 trigger = &"empty_socket"
 points_at = &"hand"
 
+[sub_resource type="Resource" id="S20"]
+script = ExtResource("e3")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="S16"]
+script = ExtResource("e2")
+group = &"satchel"
+at_seconds = 1.0
+faces = PackedStringArray()
+kit_faces = true
+
+[sub_resource type="Resource" id="S17"]
+script = ExtResource("e5")
+enemy = ExtResource("e6")
+hexes = Array[Vector2i]([Vector2i(2, 0), Vector2i(-2, 2), Vector2i(0, -3)])
+
 [sub_resource type="Resource" id="S19"]
 script = ExtResource("e3")
 counter = &"card_plays"
 at_least = 3
-with_face = true
 kills = true
-
-[sub_resource type="Resource" id="S20"]
-script = ExtResource("e3")
-counter = &"no_hp_lost"
+with_face = true
 
 [sub_resource type="Resource" id="S21"]
 script = ExtResource("e10")
@@ -164,8 +172,8 @@ index = 3
 title = "First on the Street"
 teaches = Array[StringName]([&"sockets"])
 arena = ExtResource("e4")
-hero_hex = Vector2i(0, 0)
 use_kit = true
+tray = PackedStringArray()
 rolls = Array[ExtResource("e2")]([SubResource("S16")])
 waves = Array[ExtResource("e5")]([SubResource("S17")])
 street_line = "1, Q, 1: play with Force."
@@ -178,9 +186,20 @@ gold = Array[ExtResource("e3")]([SubResource("S20")])
 bells = 8
 target_seconds = 44.0
 
+[sub_resource type="Resource" id="S25"]
+script = ExtResource("e17")
+id = &"road_telegraph"
+text = "The ring round the Bell is your time left."
+codex_key = "page/telegraphs"
+trigger = &"hit_in_telegraph"
+points_at = &"bell_dial"
+
+[sub_resource type="Resource" id="S28"]
+script = ExtResource("e3")
+counter = &"no_hp_lost"
+
 [sub_resource type="Resource" id="S22"]
 script = ExtResource("e5")
-bell = 0
 enemy = ExtResource("e7")
 hexes = Array[Vector2i]([Vector2i(3, 0)])
 
@@ -196,14 +215,6 @@ bell = 4
 enemy = ExtResource("e8")
 hexes = Array[Vector2i]([Vector2i(-3, 2)])
 
-[sub_resource type="Resource" id="S25"]
-script = ExtResource("e17")
-id = &"road_telegraph"
-text = "The ring round the Bell is your time left."
-codex_key = "page/telegraphs"
-trigger = &"hit_in_telegraph"
-points_at = &"bell_dial"
-
 [sub_resource type="Resource" id="S26"]
 script = ExtResource("e3")
 counter = &"dodged"
@@ -213,10 +224,6 @@ at_least = 3
 script = ExtResource("e3")
 counter = &"all_down"
 
-[sub_resource type="Resource" id="S28"]
-script = ExtResource("e3")
-counter = &"no_hp_lost"
-
 [sub_resource type="Resource" id="S29"]
 script = ExtResource("e10")
 index = 4
@@ -225,6 +232,7 @@ teaches = Array[StringName]([&"read_telegraph", &"bell"])
 arena = ExtResource("e4")
 hero_hex = Vector2i(-1, 0)
 use_kit = true
+tray = PackedStringArray()
 waves = Array[ExtResource("e5")]([SubResource("S22"), SubResource("S23"), SubResource("S24")])
 street_line = "Orange means move. Before the Bell."
 edge_hint = SubResource("S25")
@@ -236,15 +244,25 @@ gold = Array[ExtResource("e3")]([SubResource("S28")])
 bells = 8
 target_seconds = 44.0
 
+[sub_resource type="Resource" id="S34"]
+script = ExtResource("e17")
+id = &"road_answer"
+text = "Stopped it, and the slot's back in half the time."
+codex_key = "page/lessons"
+trigger = &"answer"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="S36"]
+script = ExtResource("e3")
+counter = &"no_hp_lost"
+
 [sub_resource type="Resource" id="S30"]
 script = ExtResource("e5")
-bell = 0
 enemy = ExtResource("e6")
 hexes = Array[Vector2i]([Vector2i(2, 0)])
 
 [sub_resource type="Resource" id="S31"]
 script = ExtResource("e5")
-bell = 0
 enemy = ExtResource("e7")
 hexes = Array[Vector2i]([Vector2i(5, 0)])
 
@@ -260,22 +278,10 @@ bell = 5
 enemy = ExtResource("e7")
 hexes = Array[Vector2i]([Vector2i(5, 0)])
 
-[sub_resource type="Resource" id="S34"]
-script = ExtResource("e17")
-id = &"road_answer"
-text = "Stopped it, and the slot's back in half the time."
-codex_key = "page/lessons"
-trigger = &"answer"
-points_at = &"hand"
-
 [sub_resource type="Resource" id="S35"]
 script = ExtResource("e3")
 counter = &"answers"
 at_least = 2
-
-[sub_resource type="Resource" id="S36"]
-script = ExtResource("e3")
-counter = &"no_hp_lost"
 
 [sub_resource type="Resource" id="S37"]
 script = ExtResource("e10")
@@ -285,6 +291,7 @@ teaches = Array[StringName]([&"answers"])
 arena = ExtResource("e9")
 hero_hex = Vector2i(1, 0)
 use_kit = true
+tray = PackedStringArray()
 kit_tray = true
 waves = Array[ExtResource("e5")]([SubResource("S30"), SubResource("S31"), SubResource("S32"), SubResource("S33")])
 street_line = "Wait for the lines. Then hit the biter."
@@ -297,11 +304,11 @@ gold = Array[ExtResource("e3")]([SubResource("S36")])
 bells = 10
 target_seconds = 54.0
 
-[sub_resource type="Resource" id="S38"]
-script = ExtResource("e5")
-bell = 0
-enemy = ExtResource("e6")
-hexes = Array[Vector2i]([Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2)])
+[sub_resource type="Resource" id="S1"]
+script = ExtResource("e16")
+id = &"neighbour"
+display_name = "Neighbour"
+max_hp = 6
 
 [sub_resource type="Resource" id="S39"]
 script = ExtResource("e17")
@@ -311,6 +318,15 @@ codex_key = "page/lessons"
 trigger = &"aim_ally"
 points_at = &"ally"
 
+[sub_resource type="Resource" id="S42"]
+script = ExtResource("e3")
+counter = &"ally_untouched"
+
+[sub_resource type="Resource" id="S38"]
+script = ExtResource("e5")
+enemy = ExtResource("e6")
+hexes = Array[Vector2i]([Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2)])
+
 [sub_resource type="Resource" id="S40"]
 script = ExtResource("e3")
 counter = &"all_down"
@@ -318,10 +334,6 @@ counter = &"all_down"
 [sub_resource type="Resource" id="S41"]
 script = ExtResource("e3")
 counter = &"ally_home"
-
-[sub_resource type="Resource" id="S42"]
-script = ExtResource("e3")
-counter = &"ally_untouched"
 
 [sub_resource type="Resource" id="S43"]
 script = ExtResource("e10")
@@ -331,6 +343,7 @@ teaches = Array[StringName]([&"friendly_fire"])
 arena = ExtResource("e4")
 hero_hex = Vector2i(1, -2)
 use_kit = true
+tray = PackedStringArray()
 waves = Array[ExtResource("e5")]([SubResource("S38")])
 ally = SubResource("S1")
 ally_path = Array[Vector2i]([Vector2i(-3, 0), Vector2i(-2, 0), Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
@@ -365,6 +378,158 @@ start_gauge = 4
 street_lines = PackedStringArray("", "Three valves. Then home.", "", "1, Q, 1: Shovel with Force.", "", "", "")
 hint_texts = PackedStringArray("", "That cost 2 Boiler. Step with Motion to skip it.", "", "", "", "", "")
 
+[sub_resource type="Resource" id="Resource_2nk44"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("20_n0wuh")
+hexes = Array[Vector2i]([Vector2i(-2, 1), Vector2i(2, -2), Vector2i(2, 1)])
+beat = 1
+
+[sub_resource type="Resource" id="Resource_pjpft"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("20_n0wuh")
+hexes = Array[Vector2i]([Vector2i(3, -1)])
+beat = 3
+
+[sub_resource type="Resource" id="Resource_5mvsg"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("20_n0wuh")
+hexes = Array[Vector2i]([Vector2i(4, 0)])
+beat = 5
+
+[sub_resource type="Resource" id="Resource_xedjm"]
+script = ExtResource("e11")
+class_id = &"lamplighter"
+workplace = "The gasworks yard, lighting the evening round."
+street = "Wick Street"
+keepsakes = Array[ExtResource("e12")]([ExtResource("19_s75fd")])
+deck = Array[ExtResource("e12")]([ExtResource("18_07mrv"), ExtResource("18_07mrv"), ExtResource("18_07mrv")])
+socket_faces = PackedStringArray("force_2", "force_1")
+objects = Array[ExtResource("6_j6s8b")]([SubResource("Resource_2nk44"), SubResource("Resource_pjpft"), SubResource("Resource_5mvsg")])
+street_lines = PackedStringArray("", "Three street lamps. Then home.", "", "2, Q, 2: Arc with Force.", "", "", "")
+hint_texts = PackedStringArray("", "", "", "", "", "", "")
+
+[sub_resource type="Resource" id="Resource_tbmgk"]
+script = ExtResource("e11")
+class_id = &"lockkeeper"
+workplace = "The lock-house at Mill Lock, closing the gates on the night tide."
+street = "the Mill Lock towpath"
+deck = Array[ExtResource("e12")]([ExtResource("21_wglyk"), ExtResource("21_wglyk"), ExtResource("21_wglyk")])
+socket_faces = PackedStringArray("motion_1", "motion_1")
+street_lines = PackedStringArray("", "Three gate wheels. Then home.", "", "1, Q, 1: Sluice with Motion.", "", "", "")
+hint_texts = PackedStringArray("", "", "", "", "", "", "")
+
+[sub_resource type="Resource" id="Resource_eopd3"]
+script = ExtResource("e16")
+id = &"carter"
+display_name = "Carter"
+max_hp = 6
+
+[sub_resource type="Resource" id="Resource_kicnj"]
+script = ExtResource("e11")
+class_id = &"bellringer"
+workplace = "Saltgate chapel tower, ringing evensong."
+street = "Bellfounders' Steps"
+deck = Array[ExtResource("e12")]([ExtResource("22_d28n5"), ExtResource("22_d28n5"), ExtResource("22_d28n5")])
+socket_faces = PackedStringArray("motion_1", "motion_1")
+ally = SubResource("Resource_eopd3")
+ally_stop = 3
+ally_flask = 2
+street_lines = PackedStringArray("", "Three bell ropes. Then home.", "", "1, Q, 1: Toll with Motion.", "", "", "")
+hint_texts = PackedStringArray("", "", "", "", "", "", "")
+
+[sub_resource type="Resource" id="Resource_4lry2"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("25_3hs1x")
+hexes = Array[Vector2i]([Vector2i(-2, 1), Vector2i(2, -2), Vector2i(2, 1)])
+beat = 1
+
+[sub_resource type="Resource" id="Resource_pxxnh"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("25_3hs1x")
+hexes = Array[Vector2i]([Vector2i(1, 0)])
+beat = 3
+
+[sub_resource type="Resource" id="Resource_mfyri"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("25_3hs1x")
+hexes = Array[Vector2i]([Vector2i(0, 0)])
+beat = 5
+
+[sub_resource type="Resource" id="Resource_43de8"]
+script = ExtResource("e11")
+class_id = &"affineur"
+workplace = "The cheese caves under Rind Hill, turning the wheels."
+street = "Cave Mouth Lane"
+keepsakes = Array[ExtResource("e12")]([ExtResource("24_iek1q")])
+deck = Array[ExtResource("e12")]([ExtResource("23_lfokf"), ExtResource("23_lfokf"), ExtResource("23_lfokf")])
+socket_faces = PackedStringArray("force_2", "force_1")
+objects = Array[ExtResource("6_j6s8b")]([SubResource("Resource_4lry2"), SubResource("Resource_pxxnh"), SubResource("Resource_mfyri")])
+street_lines = PackedStringArray("", "Three wheels to turn. Then home.", "", "2, Q, 2: Bowl with Force.", "", "", "")
+hint_texts = PackedStringArray("", "", "", "", "", "", "")
+
+[sub_resource type="Resource" id="Resource_dwsh0"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("28_drvh8")
+hexes = Array[Vector2i]([Vector2i(-2, 1), Vector2i(2, -2), Vector2i(2, 1)])
+beat = 1
+
+[sub_resource type="Resource" id="Resource_ehu7f"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("28_drvh8")
+hexes = Array[Vector2i]([Vector2i(-1, 0), Vector2i(0, -1)])
+beat = 3
+
+[sub_resource type="Resource" id="Resource_ee1e4"]
+script = ExtResource("6_j6s8b")
+summon = ExtResource("28_drvh8")
+hexes = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, -1)])
+beat = 5
+
+[sub_resource type="Resource" id="Resource_ii4ie"]
+script = ExtResource("e11")
+class_id = &"scrap_shepherd"
+workplace = "The scrapyard pens, winding the flock."
+street = "Tinpen Lane"
+keepsakes = Array[ExtResource("e12")]([ExtResource("26_y4st7"), ExtResource("27_lhvef")])
+socket_faces = PackedStringArray("motion_1", "motion_1")
+objects = Array[ExtResource("6_j6s8b")]([SubResource("Resource_dwsh0"), SubResource("Resource_ehu7f"), SubResource("Resource_ee1e4")])
+street_lines = PackedStringArray("", "Three pens to shut. Then home.", "", "1, Q, 1: Whistle with Motion.", "", "", "")
+hint_texts = PackedStringArray("", "", "", "", "", "", "")
+
+[sub_resource type="Resource" id="Resource_awquv"]
+script = ExtResource("e11")
+class_id = &"underwriter"
+workplace = "The insurance house, closing the day's book."
+street = "Coin Alley"
+deck = Array[ExtResource("e12")]([ExtResource("29_lef8k"), ExtResource("29_lef8k"), ExtResource("29_lef8k")])
+socket_faces = PackedStringArray("force_2", "force_1")
+ally = SubResource("Resource_eopd3")
+ally_stop = 3
+ally_flask = 2
+street_lines = PackedStringArray("", "Three ledgers to close. Then home.", "", "1, Q, 1: Adjust with Force.", "", "", "")
+hint_texts = PackedStringArray("", "", "", "", "", "", "")
+
+[sub_resource type="Resource" id="Resource_0w7fu"]
+script = ExtResource("e11")
+class_id = &"notary_of_the_deep"
+workplace = "Chambers on Quill Court, sealing a drowned man's will."
+street = "Quill Court"
+deck = Array[ExtResource("e12")]([ExtResource("30_y3vv4"), ExtResource("30_y3vv4"), ExtResource("30_y3vv4")])
+socket_faces = PackedStringArray("force_2", "force_1")
+street_lines = PackedStringArray("", "Three deed chests. Then home.", "", "1, Q, 1: Flick with Force.", "", "", "")
+hint_texts = PackedStringArray("", "", "", "", "", "", "")
+
+[sub_resource type="Resource" id="Resource_x1yog"]
+script = ExtResource("e11")
+class_id = &"the_half_drowned"
+workplace = "A houseboat at the Drowned Moorings, mending her sister's nets."
+street = "the Drowned Moorings"
+deck = Array[ExtResource("e12")]([ExtResource("31_egayk"), ExtResource("31_egayk"), ExtResource("31_egayk")])
+socket_faces = PackedStringArray("force_2", "force_1")
+start_gauge = 0
+street_lines = PackedStringArray("", "Three moorings to tie. Then home.", "", "1, Q, 1: Grasp with Force.", "", "", "")
+hint_texts = PackedStringArray("", "", "", "", "", "", "")
+
 [resource]
 script = ExtResource("e15")
 id = &"out_the_door"
@@ -372,5 +537,5 @@ display_name = "Out the Door"
 opening = "Last job of the day. Then lock up, and go."
 opening_seconds = 12.0
 beats = Array[ExtResource("e10")]([SubResource("S6"), SubResource("S15"), SubResource("S21"), SubResource("S29"), SubResource("S37"), SubResource("S43")])
-kits = Array[ExtResource("e11")]([SubResource("S44"), SubResource("S45")])
+kits = Array[ExtResource("e11")]([SubResource("S44"), SubResource("S45"), SubResource("Resource_xedjm"), SubResource("Resource_tbmgk"), SubResource("Resource_kicnj"), SubResource("Resource_43de8"), SubResource("Resource_ii4ie"), SubResource("Resource_awquv"), SubResource("Resource_0w7fu"), SubResource("Resource_x1yog")])
 heckles = PackedStringArray("Home late again? We waited up.", "Every door on this street pays the toll tonight.", "I walked home this way once. Look how well it went.")

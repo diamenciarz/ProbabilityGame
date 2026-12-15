@@ -7,6 +7,7 @@ extends RefCounted
 const MAX_PLAYERS: int = 6
 ## Returned by add_player when the roster is already full.
 const FULL_MESSAGE: String = "The lobby is full (6 players)."
+const ROAD_PLANS: PackedStringArray = ["", "road", "across", "known"]
 
 ## One connected player.
 class Player extends RefCounted:
@@ -24,6 +25,10 @@ class Player extends RefCounted:
 	## Walking their Road at Dusk right now (onboarding.md 3.3). The host's
 	## story intro waits at the meeting spot while any player is.
 	var on_road: bool = false
+	## What picking this hero plays on this player's own profile (onboarding.md
+	## 3.2): road (Out the Door and Across Town), across (Across Town only),
+	## known (nothing to walk), or empty before they report it.
+	var road_plan: String = ""
 
 ## Rows in peer-id order.
 var players: Array[Player] = []
@@ -137,7 +142,29 @@ func find(peer_id: int) -> Player:
 	return null
 
 
-## Plain rows for an RPC: peer_id, name, class_id, ready, cleared_night1, on_road.
+## Returns whether it changed.
+func set_road_plan(peer_id: int, plan: String) -> bool:
+	var row: Player = find(peer_id)
+	if row == null or row.road_plan == plan or not ROAD_PLANS.has(plan):
+		return false
+	row.road_plan = plan
+	return true
+
+
+## Each player row's road line (onboarding.md 3.2), or "" before the player
+## reported it.
+static func road_plan_text(plan: String) -> String:
+	match plan:
+		"road":
+			return "Road, about 9 min"
+		"across":
+			return "Across town, about 5 min"
+		"known":
+			return "Known road"
+	return ""
+
+
+## Plain rows for an RPC: peer_id, name, class_id, ready, cleared_night1, on_road, road_plan.
 func snapshot() -> Array:
 	_sort()
 	var rows: Array = []
@@ -149,6 +176,7 @@ func snapshot() -> Array:
 			"ready": row.ready,
 			"cleared_night1": row.cleared_night1,
 			"on_road": row.on_road,
+			"road_plan": row.road_plan,
 		}
 		rows.append(packed)
 	return rows
@@ -171,6 +199,7 @@ func apply_snapshot(rows: Array) -> void:
 		row.ready = bool(packed.get("ready", false))
 		row.cleared_night1 = bool(packed.get("cleared_night1", false))
 		row.on_road = bool(packed.get("on_road", false))
+		row.road_plan = str(packed.get("road_plan", ""))
 		next.append(row)
 	players = next
 	_sort()

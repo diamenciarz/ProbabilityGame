@@ -26,9 +26,9 @@
 
 ## Beat 2: Bowl (signature card)
 
-- **Board:** yard. A wheel already stands east of the hero.
+- **Board:** lane. The hero starts in the pocket with a wheel just east of them, so the whole lane lies ahead of the wheel.
 - **Hand and dice:** keepsake Roll Out a Wheel; deck Bowl ×6. The Cellar rolls fair.
-- **Enemies:** Bell 0: a Toll-Taker 7 hexes east, in line with the wheel, walking in to thrust range, and 2 Spawnlings walking in from the north. Bell 5: a Toll-Taker 6 hexes west.
+- **Enemies:** Bell 0: a Toll-Taker 7 hexes down the lane, in line with the wheel, walking in to thrust range, and 2 Spawnlings at the back of the pocket. Bell 5: a Toll-Taker in the pocket behind the hero.
 - **Street line:** "Bowl while the lane is long."
 - **Codex note** (*Bowl*): "Push a wheel beside you; it rolls until it strikes, for 4 plus every hex it travelled."
 - **Edge hint** (first Bowl aimed down a short lane): "Bowl hits harder the further the wheel rolls. Find the long lane."

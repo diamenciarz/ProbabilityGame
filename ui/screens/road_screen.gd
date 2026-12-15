@@ -40,6 +40,9 @@ var _seed: int = 1
 var _wait: float = -1.0
 var _next: Callable = Callable()
 var _closed: bool = false
+## Beats this walk has cleared and beats it walks in all (the party strip).
+var _cleared: int = 0
+var _total: int = 0
 
 
 func build() -> void:
@@ -72,7 +75,22 @@ func build() -> void:
 			for l: Variant in given:
 				if l is RoadBook.Leg:
 					legs.append(l as RoadBook.Leg)
+	_total = RoadBook.plan_beats(legs)
+	if replay and _networked():
+		app.lobby.local_replaying(true)
 	_start_leg.call_deferred()
+
+
+func _networked() -> bool:
+	return app.net != null and app.net.role != NetSession.Role.OFFLINE and app.lobby != null
+
+
+## Tells the host how far this walk is (onboarding.md 3.2): beats done and
+## the one being walked. A replay reports nothing (its chip reads Replaying).
+func _report(paused: bool = false) -> void:
+	if replay or not _networked():
+		return
+	app.lobby.local_road_progress(_cleared, mini(_cleared + 1, _total), paused)
 
 
 func on_shown() -> void:
@@ -148,6 +166,7 @@ func _play_beat() -> void:
 	if b.codex_note != "":
 		app.unlocks.mark_note(r.id, b.index)
 		_save()
+	_report()
 	app.push(&"fight", {"road_runner": runner, "on_road_end": _on_beat_end, "class_data": runner.beat_class(), "autoplay": autoplay})
 
 
@@ -159,10 +178,12 @@ func _on_beat_end(runner: RoadRunner) -> void:
 	if not won:
 		_retries += 1
 		if max_retries >= 0 and _retries > max_retries:
+			_cleared += 1
 			_after_beat(r, b)
 			return
 		_play_beat()
 		return
+	_cleared += 1
 	if runner.gold:
 		app.unlocks.mark_gold(r.id, b.index)
 	if not replay:
@@ -198,6 +219,11 @@ func _close() -> void:
 	if _closed:
 		return
 	_closed = true
+	if replay and _networked():
+		app.lobby.local_replaying(false)
+	elif _networked():
+		_cleared = _total
+		_report()
 	var done: Callable = args.get("on_done", Callable())
 	if app.top() == self:
 		app.pop()

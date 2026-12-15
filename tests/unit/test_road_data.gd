@@ -9,26 +9,46 @@ func before_each() -> void:
 	book = RoadBook.load_default()
 
 
-func test_loader_finds_out_the_door_and_both_phase_one_roads() -> void:
-	assert_eq(book.roads.size(), 3)
+const HEROES: Array[StringName] = [&"affineur", &"bellringer", &"kitchen_witch", &"lamplighter", &"lockkeeper", &"notary_of_the_deep", &"scrap_shepherd", &"stoker", &"the_half_drowned", &"underwriter"]
+
+
+func test_loader_finds_out_the_door_and_every_heros_road() -> void:
+	assert_eq(book.roads.size(), 11)
 	assert_not_null(book.out_the_door())
 	assert_true(book.roads[0].is_out_the_door(), "Out the Door sorts first")
-	assert_not_null(book.across_town(&"kitchen_witch"))
-	assert_not_null(book.across_town(&"stoker"))
-	assert_null(book.across_town(&"lamplighter"), "the other heroes' roads come later")
+	for id: StringName in HEROES:
+		assert_not_null(book.across_town(id), String(id))
 	assert_null(book.across_town(&""), "Out the Door is not anyone's Across Town")
 	assert_eq(book.find(&"stoker"), book.across_town(&"stoker"))
 
 
-func test_out_the_door_has_six_beats_and_a_kit_per_phase_one_hero() -> void:
+func test_out_the_door_has_six_beats_and_a_kit_per_hero() -> void:
 	var otd: RoadData = book.out_the_door()
 	assert_eq(otd.beats.size(), 6)
-	for id: StringName in [&"kitchen_witch", &"stoker"]:
+	for id: StringName in HEROES:
 		var kit: RoadKitData = otd.kit_for(id)
 		assert_not_null(kit, String(id))
+		if kit == null:
+			continue
 		assert_false(kit.socket_faces.is_empty(), "%s kit names the faces its socket reads" % id)
 		assert_false(kit.keepsakes.is_empty() and kit.deck.is_empty(), "%s kit deals its own cards" % id)
-	assert_null(otd.kit_for(&"lamplighter"))
+	for id: StringName in [&"bellringer", &"underwriter"]:
+		var kit: RoadKitData = otd.kit_for(id)
+		assert_eq(kit.ally.id, &"carter", "%s meets the carter in beat 6" % id)
+		assert_gt(kit.ally_flask, 0)
+
+
+func test_later_heroes_end_at_the_meeting_spot_of_the_night_they_join() -> void:
+	var nights: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/campaign/nights.json"))
+	var unlocked_after: Dictionary = {}
+	for n: Variant in nights["nights"]:
+		for c: Variant in (n as Dictionary).get("unlock_classes", []):
+			unlocked_after[StringName(str(c))] = int((n as Dictionary)["number"])
+	for id: StringName in HEROES:
+		var want: int = int(unlocked_after.get(id, 0)) + 1
+		var r: RoadData = book.across_town(id)
+		assert_eq(r.meeting_night, want, "%s ends at Night %d's meeting spot" % [id, want])
+		assert_eq(r.arrival, RoadData.MEETING_SPOTS[want - 1], "%s arrival line names that spot" % id)
 
 
 func test_every_beat_follows_the_readme_rules() -> void:
@@ -74,8 +94,9 @@ func test_road_decks_hold_only_the_heros_own_cards() -> void:
 
 func test_lengths_match_readme_section_7() -> void:
 	assert_eq(book.out_the_door().estimate_seconds(), 271.0, "Out the Door 4 min 31 s")
-	assert_eq(book.across_town(&"kitchen_witch").estimate_seconds(), 296.0, "4 min 56 s")
-	assert_eq(book.across_town(&"stoker").estimate_seconds(), 296.0, "4 min 56 s")
+	for id: StringName in HEROES:
+		var want: float = 301.0 if id == &"lamplighter" else 296.0
+		assert_eq(book.across_town(id).estimate_seconds(), want, "%s Across Town length" % id)
 
 
 func test_arenas_match_readme_section_4() -> void:

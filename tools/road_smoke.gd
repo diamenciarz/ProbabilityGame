@@ -45,6 +45,11 @@ func _go() -> void:
 			var r: Dictionary = await h.run_road(c, s)
 			print("road_smoke: %s seed %d: %s, attempts %d, soft-locks %d, errors %d (%.1f s)" % [c, s, r["result"], (r["beats"] as Array).size(), (r["softlocks"] as Array).size(), r["errors"], r["seconds"]])
 			runs.append(r)
+		var at: RoadData = RoadBook.load_default().across_town(c)
+		if at != null and at.meeting_night > 1:
+			# The campaign check walks the road from the First Night's intro;
+			# a later hero's road comes before a later night.
+			continue
 		var camp: Dictionary = await h.run_campaign(c, _seeds[0])
 		print("road_smoke: campaign %s: %s, soft-locks %d, errors %d" % [c, camp["result"], (camp["softlocks"] as Array).size(), camp["errors"]])
 		runs.append(camp)

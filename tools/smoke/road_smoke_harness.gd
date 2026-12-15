@@ -25,7 +25,7 @@ const SETTINGS_PATH: String = "user://road_smoke_settings.cfg"
 const UNLOCKS_PATH: String = "user://road_smoke_unlocks.tres"
 const SLOT: int = 0
 const BACKUP_SUFFIX: String = ".road_smoke_backup"
-const CLASS_IDS: Array[StringName] = [&"kitchen_witch", &"stoker"]
+const CLASS_IDS: Array[StringName] = [&"kitchen_witch", &"stoker", &"lamplighter", &"lockkeeper", &"bellringer", &"affineur", &"scrap_shepherd", &"underwriter", &"notary_of_the_deep", &"the_half_drowned"]
 const MAX_RETRIES: int = 2
 const SOFTLOCK_SECONDS: float = 30.0
 const CHUNK: int = 15
@@ -140,7 +140,11 @@ func _play_beat(fight: FightScreen) -> bool:
 		if b.tick > cap:
 			_softlock("%s beat %d: still running past its Bell limit (Bell %d)" % [r.road.id, r.beat.index, b.bell_index])
 			return false
-	print_verbose("road_smoke: %s beat %d attempt %d: %s at Bell %d" % [r.road.id, r.beat.index, r.retries + 1, RoadRunner.Outcome.keys()[r.outcome], b.bell_index])
+	if OS.get_environment("ROAD_SMOKE_DEBUG") != "":
+		var parts: PackedStringArray = PackedStringArray()
+		for g: RoadGoalData in r.beat.win:
+			parts.append("%s %d/%d" % [g.counter, r.count(g), g.at_least])
+		print("road_smoke: %s beat %d attempt %d: %s at Bell %d (%s) goal plays %d moves %d" % [r.road.id, r.beat.index, r.retries + 1, RoadRunner.Outcome.keys()[r.outcome], b.bell_index, ", ".join(parts), (fight.autoplay as RoadAutoplay).goal_plays, (fight.autoplay as RoadAutoplay).goal_moves])
 	fight.finish()
 	return true
 

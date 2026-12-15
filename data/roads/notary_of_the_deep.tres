@@ -1,0 +1,379 @@
+[gd_resource type="Resource" script_class="RoadData" format=3]
+
+[ext_resource type="Script" path="res://core/road/road_beat_data.gd" id="1_j0s24"]
+[ext_resource type="Resource" path="res://data/arenas/road_yard.tres" id="2_pw42r"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_6yswd"]
+[ext_resource type="Resource" path="res://data/cards/quill_flick.tres" id="4_cqtx7"]
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="5_24ev0"]
+[ext_resource type="Script" path="res://core/road/road_goal_data.gd" id="6_l4nqe"]
+[ext_resource type="Script" path="res://core/road/road_object_data.gd" id="7_mwxu4"]
+[ext_resource type="Script" path="res://core/road/road_roll_data.gd" id="8_xemmr"]
+[ext_resource type="Script" path="res://core/road/road_wave_data.gd" id="9_xbug3"]
+[ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="10_njme4"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="11_ufrw4"]
+[ext_resource type="Resource" path="res://data/cards/amend_the_clause.tres" id="12_3tvf8"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="13_xrew3"]
+[ext_resource type="Resource" path="res://data/arenas/road_quay.tres" id="14_pxa0p"]
+[ext_resource type="Resource" path="res://data/enemies/lamprey.tres" id="15_c8u2e"]
+[ext_resource type="Script" path="res://core/road/road_kit_data.gd" id="16_su5ga"]
+[ext_resource type="Script" path="res://core/road/road_data.gd" id="17_0etsv"]
+
+[sub_resource type="Resource" id="Resource_u2p3u"]
+script = ExtResource("5_24ev0")
+id = &"road_notary_swap"
+text = "Their own attack hit their own. Every Turnabout gives you a reward on the screen."
+codex_key = "class/notary_of_the_deep"
+trigger = &"move"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_0gb02"]
+script = ExtResource("6_l4nqe")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_3st5v"]
+script = ExtResource("8_xemmr")
+at_seconds = 1.0
+faces = PackedStringArray("motion_1", "motion_1", "ward_1")
+
+[sub_resource type="Resource" id="Resource_v811c"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(3, 0)])
+
+[sub_resource type="Resource" id="Resource_uqshe"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("11_ufrw4")
+hexes = Array[Vector2i]([Vector2i(1, -2)])
+
+[sub_resource type="Resource" id="Resource_53mqf"]
+script = ExtResource("9_xbug3")
+bell = 4
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_aoll3"]
+script = ExtResource("9_xbug3")
+bell = 4
+enemy = ExtResource("11_ufrw4")
+hexes = Array[Vector2i]([Vector2i(-1, -1)])
+
+[sub_resource type="Resource" id="Resource_ssw8t"]
+script = ExtResource("6_l4nqe")
+counter = &"events"
+at_least = 2
+event = &"TURNABOUT"
+target_role = &"hero"
+
+[sub_resource type="Resource" id="Resource_xmwft"]
+script = ExtResource("1_j0s24")
+title = "Seal and Substitution"
+teaches = Array[StringName]([&"class_notary_of_the_deep"])
+arena = ExtResource("2_pw42r")
+deck_order = Array[ExtResource("3_6yswd")]([ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_xemmr")]([SubResource("Resource_3st5v")])
+waves = Array[ExtResource("9_xbug3")]([SubResource("Resource_v811c"), SubResource("Resource_uqshe"), SubResource("Resource_53mqf"), SubResource("Resource_aoll3")])
+street_line = "Swap the Spawnling into your place."
+edge_hint = SubResource("Resource_u2p3u")
+codex_title = "Substitution"
+codex_note = "Your Seal rolls Moon dice rich in Motion. Substitution swaps you with a unit, which takes your place in telegraphs."
+win = Array[ExtResource("6_l4nqe")]([SubResource("Resource_ssw8t")])
+fail_bell = 14
+gold = Array[ExtResource("6_l4nqe")]([SubResource("Resource_0gb02")])
+bells = 8
+target_seconds = 44.0
+
+[sub_resource type="Resource" id="Resource_fja8n"]
+script = ExtResource("5_24ev0")
+id = &"road_notary_amend"
+text = "If the amended monster lives to the Bell, its next attack hits +3. Kill it, or let its friends."
+codex_key = "card/amend_the_clause"
+trigger = &"aim_card"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_fkts4"]
+script = ExtResource("6_l4nqe")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_oylyq"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(2, -3), Vector2i(3, -2)])
+
+[sub_resource type="Resource" id="Resource_sc8yh"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("11_ufrw4")
+hexes = Array[Vector2i]([Vector2i(2, -2), Vector2i(3, -3)])
+
+[sub_resource type="Resource" id="Resource_emkou"]
+script = ExtResource("9_xbug3")
+bell = 5
+enemy = ExtResource("13_xrew3")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_60yko"]
+script = ExtResource("6_l4nqe")
+counter = &"card_plays"
+at_least = 2
+card = &"amend_the_clause"
+min_hits = 1
+
+[sub_resource type="Resource" id="Resource_nkhxv"]
+script = ExtResource("6_l4nqe")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_gw2of"]
+script = ExtResource("1_j0s24")
+index = 2
+title = "Amend the Clause"
+teaches = Array[StringName]([&"notary_amend"])
+arena = ExtResource("2_pw42r")
+keepsakes = Array[ExtResource("3_6yswd")]([ExtResource("12_3tvf8")])
+deck_order = Array[ExtResource("3_6yswd")]([ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7")])
+tray = PackedStringArray()
+waves = Array[ExtResource("9_xbug3")]([SubResource("Resource_oylyq"), SubResource("Resource_sc8yh"), SubResource("Resource_emkou")])
+street_line = "Turn its thrust onto its friends."
+edge_hint = SubResource("Resource_fja8n")
+hint_card = &"amend_the_clause"
+codex_title = "Amend the Clause"
+codex_note = "Turn a monster's attack 60° either way. Each monster it hits takes +2, and you gain a `force x2` face."
+win = Array[ExtResource("6_l4nqe")]([SubResource("Resource_60yko"), SubResource("Resource_nkhxv")])
+fail_bell = 20
+gold = Array[ExtResource("6_l4nqe")]([SubResource("Resource_fkts4")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_uwg8k"]
+script = ExtResource("5_24ev0")
+id = &"road_notary_fine_print"
+text = "Amend has a 5 s cooldown. Spend it on the bite now and it is locked when the thrust comes."
+codex_key = "class/notary_of_the_deep"
+trigger = &"aim_card"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_xd04l"]
+script = ExtResource("6_l4nqe")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_cf15j"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("11_ufrw4")
+hexes = Array[Vector2i]([Vector2i(1, 0)])
+
+[sub_resource type="Resource" id="Resource_tmrxc"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(3, -2), Vector2i(3, 0)])
+
+[sub_resource type="Resource" id="Resource_t2asr"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("13_xrew3")
+hexes = Array[Vector2i]([Vector2i(3, -1)])
+
+[sub_resource type="Resource" id="Resource_6mlh6"]
+script = ExtResource("9_xbug3")
+bell = 6
+enemy = ExtResource("11_ufrw4")
+hexes = Array[Vector2i]([Vector2i(-1, 0)])
+
+[sub_resource type="Resource" id="Resource_dem08"]
+script = ExtResource("9_xbug3")
+bell = 6
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(-3, 0), Vector2i(-3, 2)])
+
+[sub_resource type="Resource" id="Resource_q7c4j"]
+script = ExtResource("9_xbug3")
+bell = 6
+enemy = ExtResource("13_xrew3")
+hexes = Array[Vector2i]([Vector2i(-3, 1)])
+
+[sub_resource type="Resource" id="Resource_e5ip3"]
+script = ExtResource("6_l4nqe")
+counter = &"card_plays"
+at_least = 2
+card = &"amend_the_clause"
+min_hits = 2
+
+[sub_resource type="Resource" id="Resource_i51t7"]
+script = ExtResource("1_j0s24")
+index = 3
+title = "Fine Print"
+teaches = Array[StringName]([&"notary_fine_print"])
+arena = ExtResource("2_pw42r")
+keepsakes = Array[ExtResource("3_6yswd")]([ExtResource("12_3tvf8")])
+deck_order = Array[ExtResource("3_6yswd")]([ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7")])
+tray = PackedStringArray()
+waves = Array[ExtResource("9_xbug3")]([SubResource("Resource_cf15j"), SubResource("Resource_tmrxc"), SubResource("Resource_t2asr"), SubResource("Resource_6mlh6"), SubResource("Resource_dem08"), SubResource("Resource_q7c4j")])
+street_line = "Read the faint line; hold the Clause."
+edge_hint = SubResource("Resource_uwg8k")
+hint_card = &"amend_the_clause"
+codex_title = "Fine Print"
+codex_note = "Within 3 hexes you see, faintly, what each monster will declare at the next Bell."
+win = Array[ExtResource("6_l4nqe")]([SubResource("Resource_e5ip3")])
+fail_bell = 20
+gold = Array[ExtResource("6_l4nqe")]([SubResource("Resource_xd04l")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_p1hwx"]
+script = ExtResource("5_24ev0")
+id = &"road_notary_exposed"
+text = "Blotted turns its aim; Exposed takes its guard. Your Flick lands now."
+codex_key = "status/exposed"
+trigger = &"status"
+status_id = &"exposed"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_o0ape"]
+script = ExtResource("6_l4nqe")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_u0m07"]
+script = ExtResource("8_xemmr")
+faces = PackedStringArray("force_2", "force_1", "ward_1")
+
+[sub_resource type="Resource" id="Resource_d57g5"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("13_xrew3")
+hexes = Array[Vector2i]([Vector2i(1, -3)])
+
+[sub_resource type="Resource" id="Resource_v100e"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_dtyim"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("11_ufrw4")
+hexes = Array[Vector2i]([Vector2i(3, 0), Vector2i(0, 3)])
+
+[sub_resource type="Resource" id="Resource_av0n3"]
+script = ExtResource("9_xbug3")
+bell = 6
+enemy = ExtResource("13_xrew3")
+hexes = Array[Vector2i]([Vector2i(-2, 3)])
+
+[sub_resource type="Resource" id="Resource_s44ao"]
+script = ExtResource("9_xbug3")
+bell = 6
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(3, -3)])
+
+[sub_resource type="Resource" id="Resource_hmtt1"]
+script = ExtResource("6_l4nqe")
+counter = &"card_plays"
+card = &"amend_the_clause"
+min_hits = 2
+
+[sub_resource type="Resource" id="Resource_s7iyh"]
+script = ExtResource("6_l4nqe")
+counter = &"hits"
+card = &"quill_flick"
+statuses = Array[StringName]([&"exposed"])
+enemy = &"drowned_citizen"
+
+[sub_resource type="Resource" id="Resource_ia7xy"]
+script = ExtResource("6_l4nqe")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_2aju8"]
+script = ExtResource("1_j0s24")
+index = 4
+title = "Strike the Guard"
+teaches = Array[StringName]([&"notary_strike_guard"])
+arena = ExtResource("2_pw42r")
+keepsakes = Array[ExtResource("3_6yswd")]([ExtResource("12_3tvf8")])
+deck_order = Array[ExtResource("3_6yswd")]([ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_xemmr")]([SubResource("Resource_u0m07")])
+waves = Array[ExtResource("9_xbug3")]([SubResource("Resource_d57g5"), SubResource("Resource_v100e"), SubResource("Resource_dtyim"), SubResource("Resource_av0n3"), SubResource("Resource_s44ao")])
+street_line = "Amend with two Force, then Flick."
+edge_hint = SubResource("Resource_p1hwx")
+codex_title = "Strike the Guard"
+codex_note = "Two Force in Amend turns an attack up to 120° and Exposes the monster: its parry is off."
+win = Array[ExtResource("6_l4nqe")]([SubResource("Resource_hmtt1"), SubResource("Resource_s7iyh"), SubResource("Resource_ia7xy")])
+fail_bell = 22
+gold = Array[ExtResource("6_l4nqe")]([SubResource("Resource_o0ape")])
+bells = 10
+target_seconds = 54.0
+
+[sub_resource type="Resource" id="Resource_3igxb"]
+script = ExtResource("6_l4nqe")
+counter = &"events"
+at_least = 3
+event = &"TURNABOUT"
+target_role = &"hero"
+
+[sub_resource type="Resource" id="Resource_pd5re"]
+script = ExtResource("6_l4nqe")
+counter = &"hits"
+card = &"quill_flick"
+statuses = Array[StringName]([&"blotted", &"exposed"])
+
+[sub_resource type="Resource" id="Resource_481dy"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(-2, -1), Vector2i(3, -2)])
+
+[sub_resource type="Resource" id="Resource_34jjv"]
+script = ExtResource("9_xbug3")
+enemy = ExtResource("11_ufrw4")
+hexes = Array[Vector2i]([Vector2i(2, -3)])
+
+[sub_resource type="Resource" id="Resource_c0xfq"]
+script = ExtResource("9_xbug3")
+bell = 3
+enemy = ExtResource("13_xrew3")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_blh5y"]
+script = ExtResource("9_xbug3")
+bell = 3
+enemy = ExtResource("11_ufrw4")
+hexes = Array[Vector2i]([Vector2i(2, 1)])
+
+[sub_resource type="Resource" id="Resource_nsppn"]
+script = ExtResource("9_xbug3")
+bell = 6
+enemy = ExtResource("15_c8u2e")
+hexes = Array[Vector2i]([Vector2i(-1, 1)])
+
+[sub_resource type="Resource" id="Resource_rdddc"]
+script = ExtResource("9_xbug3")
+bell = 9
+enemy = ExtResource("10_njme4")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_tv1j5"]
+script = ExtResource("6_l4nqe")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_w6jip"]
+script = ExtResource("1_j0s24")
+index = 5
+title = "Small Print, Big Teeth"
+arena = ExtResource("14_pxa0p")
+hero_hex = Vector2i(0, -1)
+keepsakes = Array[ExtResource("3_6yswd")]([ExtResource("12_3tvf8")])
+deck_order = Array[ExtResource("3_6yswd")]([ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7"), ExtResource("4_cqtx7")])
+shuffle = true
+tray = PackedStringArray()
+waves = Array[ExtResource("9_xbug3")]([SubResource("Resource_481dy"), SubResource("Resource_34jjv"), SubResource("Resource_c0xfq"), SubResource("Resource_blh5y"), SubResource("Resource_nsppn"), SubResource("Resource_rdddc")])
+street_line = "You don't fight them. You edit them."
+win = Array[ExtResource("6_l4nqe")]([SubResource("Resource_tv1j5")])
+fail_bell = 32
+gold = Array[ExtResource("6_l4nqe")]([SubResource("Resource_3igxb"), SubResource("Resource_pd5re")])
+bells = 18
+target_seconds = 94.0
+
+[resource]
+script = ExtResource("17_0etsv")
+id = &"notary_of_the_deep"
+class_id = &"notary_of_the_deep"
+display_name = "Notary of the Deep: Across Town"
+arrival = "The Foundry Locks, under the glowing chimneys. The others are waiting."
+meeting_night = 4
+arrival_seconds = 10.0
+beats = Array[ExtResource("1_j0s24")]([SubResource("Resource_xmwft"), SubResource("Resource_gw2of"), SubResource("Resource_i51t7"), SubResource("Resource_2aju8"), SubResource("Resource_w6jip")])
+heckles = PackedStringArray("Toll-Taker: Your ink is our ink, scribe. It came from the deep. It is going back.", "Drowned Citizen: I signed one of yours once. The water read the clauses to me slowly.", "Lamprey: Turn my bite as you like. Every direction leads down.")

@@ -36,6 +36,10 @@ var road_walked: bool = false
 ## Host of a network game: on the last panel until every player has arrived
 ## from their road (onboarding.md 3.3).
 var _waiting_for_party: bool = false
+## Seconds left of the party together at the meeting spot (onboarding.md
+## 3.3) before the night begins; below 0 when it is not playing.
+var _together_left: float = -1.0
+var _together_done: bool = false
 
 
 func build() -> void:
@@ -88,17 +92,29 @@ func build() -> void:
 	_show_panel()
 	# The host waits for this player from the start, so a host who skips ahead
 	# cannot begin the night before this player has walked.
-	if _sequence.road_before_panel >= 0 and not _road_legs().is_empty():
-		_report_road(true)
+	if _sequence.road_before_panel >= 0:
+		var legs: Array[RoadBook.Leg] = _road_legs()
+		if not legs.is_empty():
+			_report_road(true)
+		if _networked():
+			app.lobby.local_road_start(RoadBook.plan_beats(legs))
 
 
 func _process(delta: float) -> void:
 	if _sequence == null or _canvas == null or _done or app.top() != self:
 		return
-	if _waiting_for_party:
-		if _party_walking().is_empty():
-			_waiting_for_party = false
+	if _together_left >= 0.0:
+		_together_left -= delta
+		if _together_left < 0.0:
 			_finish()
+		return
+	if _waiting_for_party:
+		var walking: PackedStringArray = _party_walking()
+		if walking.is_empty():
+			_waiting_for_party = false
+			_start_together()
+		else:
+			_count.text = PartyRoad.waiting_text(walking)
 		return
 	_elapsed += delta
 	var panel: StoryPanelData = _sequence.panels[_index]
@@ -195,11 +211,35 @@ func _report_road(walking: bool) -> void:
 		app.lobby.set_local_on_road(walking)
 
 
-## Host: players still on their road. Empty outside a network game.
+func _networked() -> bool:
+	return app.net != null and app.net.role != NetSession.Role.OFFLINE and app.lobby != null
+
+
+## Host: players still on their road (walking, paused or disconnected, and
+## anyone who has not reached the roads yet). A walker who leaves the game or
+## is started without stops counting. Empty outside a network game.
 func _party_walking() -> PackedStringArray:
 	if app.net == null or app.net.role != NetSession.Role.HOST or app.lobby == null:
 		return PackedStringArray()
-	return app.lobby.state.walking_names()
+	var party: PartyRoad = app.lobby.party
+	var peers: Array[int] = party.waiting_for()
+	for row: LobbyState.Player in app.lobby.state.players:
+		var r: PartyRoad.Row = party.row(row.peer_id)
+		if (r == null and party.active()) or (row.on_road and r == null):
+			if not peers.has(row.peer_id):
+				peers.append(row.peer_id)
+	return app.lobby.names_of(peers)
+
+
+## The party together at the meeting spot for 10 s before the night begins,
+## when anyone walked a road with the party (onboarding.md 3.3).
+func _start_together() -> void:
+	_together_done = true
+	if not _networked() or not app.lobby.party.active():
+		_finish()
+		return
+	_together_left = PartyRoad.TOGETHER_SECONDS
+	_count.text = "Together at the meeting spot"
 
 
 ## The local player's road legs (none when nothing is left to walk).
@@ -244,7 +284,7 @@ func _finish() -> void:
 		return
 	if _walk_road(_finish):
 		return
-	if _waiting_for_party:
+	if _waiting_for_party or _together_left > 0.0:
 		return
 	var walking: PackedStringArray = _party_walking()
 	if not walking.is_empty():
@@ -252,8 +292,13 @@ func _finish() -> void:
 		_index = _sequence.panels.size() - 1 if _sequence != null else _index
 		if _sequence != null:
 			_show_panel()
-		_count.text = "Waiting for %s on the road" % ", ".join(walking)
+		_count.text = PartyRoad.waiting_text(walking)
 		return
+	if not _together_done and _networked() and app.net.role == NetSession.Role.HOST and app.lobby.party.active():
+		_start_together()
+		return
+	if _networked() and app.net.role == NetSession.Role.HOST and app.lobby.party.active():
+		app.lobby.end_roads()
 	# A client in a network game stays on the last panel until the host moves on.
 	if app.net_flow.follows_host():
 		_index = _sequence.panels.size() - 1 if _sequence != null else _index

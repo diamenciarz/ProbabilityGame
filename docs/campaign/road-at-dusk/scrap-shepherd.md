@@ -54,7 +54,7 @@
 - **Hand and dice:** keepsakes Whistle and Wind a Lamb; deck Flocking ×2. The first Flock roll is loaded: `force x2` (the Copper die), Motion, `force x1`, Ward.
 - **Enemies:** Bell 0: 2 Drowned Citizens and a Toll-Taker 3 hexes north. Bell 6: 2 Spawnlings and a Brinebloat.
 - **Street line:** "Flock with two Force, then Whistle them in."
-- **Codex note** (*Flocking with Rust*): "Paired lambs nibble for 3. Flocking is Rust: with two Force, each nibble is Corroded 2, +2 to every hit."
+- **Codex note** (*Flocking with Rust*): "Paired lambs nibble for 3. With two Force, each nibble is Corroded 2: +2 to every hit."
 - **Edge hint** (first aim of Flocking with fewer than 2 pairs): "Only lambs beside another lamb flock. Pair them up first."
 - **Success:** one Whistle kills 2 Corroded monsters, then every monster is down.
 - **Failure:** Downed, or Bell 22.

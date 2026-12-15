@@ -1,0 +1,371 @@
+[gd_resource type="Resource" script_class="RoadData" format=3]
+
+[ext_resource type="Script" path="res://core/road/road_beat_data.gd" id="1_ob488"]
+[ext_resource type="Resource" path="res://data/arenas/road_yard.tres" id="2_ck2ir"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_7hysg"]
+[ext_resource type="Resource" path="res://data/cards/bowl.tres" id="4_3ow7t"]
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="5_jhxct"]
+[ext_resource type="Script" path="res://core/road/road_goal_data.gd" id="6_5eain"]
+[ext_resource type="Resource" path="res://data/cards/roll_out_a_wheel.tres" id="7_p1hkn"]
+[ext_resource type="Script" path="res://core/road/road_object_data.gd" id="8_m8m3u"]
+[ext_resource type="Resource" path="res://data/summons/cheese_wheel.tres" id="9_oil1a"]
+[ext_resource type="Script" path="res://core/road/road_roll_data.gd" id="10_ll22v"]
+[ext_resource type="Script" path="res://core/road/road_wave_data.gd" id="11_aqnog"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="12_a1hj8"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="13_pf1xi"]
+[ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="14_3feuh"]
+[ext_resource type="Resource" path="res://data/arenas/road_lane.tres" id="15_ws7ka"]
+[ext_resource type="Resource" path="res://data/arenas/road_quay.tres" id="16_hdd2t"]
+[ext_resource type="Resource" path="res://data/enemies/lamprey.tres" id="17_11sav"]
+[ext_resource type="Script" path="res://core/road/road_kit_data.gd" id="18_xu8wy"]
+[ext_resource type="Script" path="res://core/road/road_data.gd" id="19_h8k3p"]
+
+[sub_resource type="Resource" id="Resource_g64p3"]
+script = ExtResource("5_jhxct")
+id = &"road_aff_ride"
+text = "Each ride costs the wheel 3 HP. Roll Out a Wheel when it breaks."
+codex_key = "class/affineur"
+trigger = &"move"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_dp54e"]
+script = ExtResource("6_5eain")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_om2sb"]
+script = ExtResource("8_m8m3u")
+summon = ExtResource("9_oil1a")
+hexes = Array[Vector2i]([Vector2i(-1, 0)])
+
+[sub_resource type="Resource" id="Resource_me24u"]
+script = ExtResource("10_ll22v")
+at_seconds = 1.0
+faces = PackedStringArray("motion_1", "force_1", "ward_1+poppet_1")
+
+[sub_resource type="Resource" id="Resource_ksnba"]
+script = ExtResource("11_aqnog")
+enemy = ExtResource("12_a1hj8")
+hexes = Array[Vector2i]([Vector2i(3, 0)])
+
+[sub_resource type="Resource" id="Resource_f1n2r"]
+script = ExtResource("11_aqnog")
+enemy = ExtResource("13_pf1xi")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_y2max"]
+script = ExtResource("11_aqnog")
+bell = 4
+enemy = ExtResource("14_3feuh")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_u0joe"]
+script = ExtResource("6_5eain")
+counter = &"class_moves"
+at_least = 2
+move_id = &"ride_the_wheel"
+out_of_telegraph = true
+
+[sub_resource type="Resource" id="Resource_byvs2"]
+script = ExtResource("6_5eain")
+counter = &"class_moves"
+move_id = &"ride_the_wheel"
+min_hits = 1
+
+[sub_resource type="Resource" id="Resource_r1alq"]
+script = ExtResource("1_ob488")
+title = "Cellar and Ride"
+teaches = Array[StringName]([&"class_affineur"])
+arena = ExtResource("2_ck2ir")
+keepsakes = Array[ExtResource("3_7hysg")]([ExtResource("7_p1hkn")])
+deck_order = Array[ExtResource("3_7hysg")]([ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("10_ll22v")]([SubResource("Resource_me24u")])
+waves = Array[ExtResource("11_aqnog")]([SubResource("Resource_ksnba"), SubResource("Resource_f1n2r"), SubResource("Resource_y2max")])
+objects = Array[ExtResource("8_m8m3u")]([SubResource("Resource_om2sb")])
+street_line = "Ride the wheel out of the line."
+edge_hint = SubResource("Resource_g64p3")
+codex_title = "Ride the Wheel"
+codex_note = "Your Cellar rolls Copper dice and a Poppet that guards a friend. Ride the Wheel carries you until it strikes."
+win = Array[ExtResource("6_5eain")]([SubResource("Resource_u0joe"), SubResource("Resource_byvs2")])
+fail_bell = 14
+gold = Array[ExtResource("6_5eain")]([SubResource("Resource_dp54e")])
+bells = 8
+target_seconds = 44.0
+
+[sub_resource type="Resource" id="Resource_o6r8i"]
+script = ExtResource("5_jhxct")
+id = &"road_aff_bowl"
+text = "Bowl hits harder the further the wheel rolls. Find the long lane."
+codex_key = "card/bowl"
+trigger = &"aim_card"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_svig2"]
+script = ExtResource("6_5eain")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_i32ll"]
+script = ExtResource("8_m8m3u")
+summon = ExtResource("9_oil1a")
+hexes = Array[Vector2i]([Vector2i(0, 0)])
+
+[sub_resource type="Resource" id="Resource_08nr4"]
+script = ExtResource("11_aqnog")
+enemy = ExtResource("14_3feuh")
+hexes = Array[Vector2i]([Vector2i(7, 0)])
+
+[sub_resource type="Resource" id="Resource_piyr5"]
+script = ExtResource("11_aqnog")
+enemy = ExtResource("13_pf1xi")
+hexes = Array[Vector2i]([Vector2i(1, -1), Vector2i(0, -1)])
+
+[sub_resource type="Resource" id="Resource_m1twa"]
+script = ExtResource("11_aqnog")
+bell = 5
+enemy = ExtResource("14_3feuh")
+hexes = Array[Vector2i]([Vector2i(-1, 1)])
+
+[sub_resource type="Resource" id="Resource_qye8m"]
+script = ExtResource("6_5eain")
+counter = &"hits"
+card = &"bowl"
+min_amount = 9
+
+[sub_resource type="Resource" id="Resource_skw86"]
+script = ExtResource("6_5eain")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_tax11"]
+script = ExtResource("1_ob488")
+index = 2
+title = "Bowl"
+teaches = Array[StringName]([&"aff_bowl"])
+arena = ExtResource("15_ws7ka")
+hero_hex = Vector2i(-1, 0)
+keepsakes = Array[ExtResource("3_7hysg")]([ExtResource("7_p1hkn")])
+deck_order = Array[ExtResource("3_7hysg")]([ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t")])
+tray = PackedStringArray()
+waves = Array[ExtResource("11_aqnog")]([SubResource("Resource_08nr4"), SubResource("Resource_piyr5"), SubResource("Resource_m1twa")])
+objects = Array[ExtResource("8_m8m3u")]([SubResource("Resource_i32ll")])
+street_line = "Bowl while the lane is long."
+edge_hint = SubResource("Resource_o6r8i")
+hint_card = &"bowl"
+codex_title = "Bowl"
+codex_note = "Push a wheel beside you; it rolls until it strikes, for 4 plus every hex it travelled."
+win = Array[ExtResource("6_5eain")]([SubResource("Resource_qye8m"), SubResource("Resource_skw86")])
+fail_bell = 20
+gold = Array[ExtResource("6_5eain")]([SubResource("Resource_svig2")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_4xds8"]
+script = ExtResource("5_jhxct")
+id = &"road_aff_heavy"
+text = "Anyone else would be in the canal now, 3 HP lighter. Your wheel is still lined up."
+codex_key = "class/affineur"
+trigger = &"hit_in_telegraph"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_5n3da"]
+script = ExtResource("6_5eain")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_3npco"]
+script = ExtResource("8_m8m3u")
+summon = ExtResource("9_oil1a")
+hexes = Array[Vector2i]([Vector2i(-1, 1)])
+
+[sub_resource type="Resource" id="Resource_r77mw"]
+script = ExtResource("11_aqnog")
+enemy = ExtResource("14_3feuh")
+hexes = Array[Vector2i]([Vector2i(0, -3), Vector2i(2, -3)])
+
+[sub_resource type="Resource" id="Resource_4xt6n"]
+script = ExtResource("11_aqnog")
+bell = 4
+enemy = ExtResource("17_11sav")
+hexes = Array[Vector2i]([Vector2i(2, 0)])
+
+[sub_resource type="Resource" id="Resource_slm42"]
+script = ExtResource("6_5eain")
+counter = &"events"
+at_least = 3
+event = &"DAMAGE"
+actor_role = &"monster"
+target_role = &"hero"
+
+[sub_resource type="Resource" id="Resource_supkx"]
+script = ExtResource("6_5eain")
+counter = &"hits"
+card = &"bowl"
+min_amount = 8
+enemy = &"lamprey"
+
+[sub_resource type="Resource" id="Resource_r0yxr"]
+script = ExtResource("6_5eain")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_41gok"]
+script = ExtResource("1_ob488")
+index = 3
+title = "Heavy"
+teaches = Array[StringName]([&"aff_heavy"])
+arena = ExtResource("16_hdd2t")
+hero_hex = Vector2i(0, 1)
+keepsakes = Array[ExtResource("3_7hysg")]([ExtResource("7_p1hkn")])
+deck_order = Array[ExtResource("3_7hysg")]([ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t")])
+tray = PackedStringArray()
+waves = Array[ExtResource("11_aqnog")]([SubResource("Resource_r77mw"), SubResource("Resource_4xt6n")])
+objects = Array[ExtResource("8_m8m3u")]([SubResource("Resource_3npco")])
+street_line = "Hold the bank; Bowl from there."
+edge_hint = SubResource("Resource_4xds8")
+codex_title = "Heavy"
+codex_note = "You cannot be pushed or pulled. Stand where others would be thrown in the canal."
+win = Array[ExtResource("6_5eain")]([SubResource("Resource_slm42"), SubResource("Resource_supkx"), SubResource("Resource_r0yxr")])
+fail_bell = 20
+gold = Array[ExtResource("6_5eain")]([SubResource("Resource_5n3da")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_j6nf5"]
+script = ExtResource("5_jhxct")
+id = &"road_aff_force"
+text = "The preview shows 4 + 6 + 4 = 14. That is the Lamprey's whole life."
+codex_key = "card/bowl"
+trigger = &"aim_card"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_a7h05"]
+script = ExtResource("6_5eain")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_rnbmr"]
+script = ExtResource("8_m8m3u")
+summon = ExtResource("9_oil1a")
+hexes = Array[Vector2i]([Vector2i(1, 0)])
+
+[sub_resource type="Resource" id="Resource_c8qf2"]
+script = ExtResource("10_ll22v")
+faces = PackedStringArray("force_2", "force_1", "ward_1")
+
+[sub_resource type="Resource" id="Resource_4wpyv"]
+script = ExtResource("11_aqnog")
+enemy = ExtResource("17_11sav")
+hexes = Array[Vector2i]([Vector2i(9, 0)])
+
+[sub_resource type="Resource" id="Resource_6kg1c"]
+script = ExtResource("11_aqnog")
+bell = 6
+enemy = ExtResource("13_pf1xi")
+hexes = Array[Vector2i]([Vector2i(-1, 0), Vector2i(0, -1)])
+
+[sub_resource type="Resource" id="Resource_f77ps"]
+script = ExtResource("11_aqnog")
+bell = 6
+enemy = ExtResource("14_3feuh")
+hexes = Array[Vector2i]([Vector2i(5, 0)])
+
+[sub_resource type="Resource" id="Resource_2adwa"]
+script = ExtResource("6_5eain")
+counter = &"kills"
+card = &"bowl"
+enemy = &"lamprey"
+
+[sub_resource type="Resource" id="Resource_ipbfv"]
+script = ExtResource("6_5eain")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_g20cq"]
+script = ExtResource("1_ob488")
+index = 4
+title = "Long Lane, Big Number"
+teaches = Array[StringName]([&"aff_force_distance"])
+arena = ExtResource("15_ws7ka")
+keepsakes = Array[ExtResource("3_7hysg")]([ExtResource("7_p1hkn")])
+deck_order = Array[ExtResource("3_7hysg")]([ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("10_ll22v")]([SubResource("Resource_c8qf2")])
+waves = Array[ExtResource("11_aqnog")]([SubResource("Resource_4wpyv"), SubResource("Resource_6kg1c"), SubResource("Resource_f77ps")])
+objects = Array[ExtResource("8_m8m3u")]([SubResource("Resource_rnbmr")])
+street_line = "Long lane plus two Force: one Bowl."
+edge_hint = SubResource("Resource_j6nf5")
+hint_card = &"bowl"
+codex_title = "Force and distance"
+codex_note = "Force adds to Bowl: 4, plus the hexes, plus 2 per Force. Enough breaks a shell and the Lamprey."
+win = Array[ExtResource("6_5eain")]([SubResource("Resource_2adwa"), SubResource("Resource_ipbfv")])
+fail_bell = 22
+gold = Array[ExtResource("6_5eain")]([SubResource("Resource_a7h05")])
+bells = 10
+target_seconds = 54.0
+
+[sub_resource type="Resource" id="Resource_6l17j"]
+script = ExtResource("6_5eain")
+counter = &"hits"
+card = &"bowl"
+min_amount = 10
+
+[sub_resource type="Resource" id="Resource_ioj6j"]
+script = ExtResource("11_aqnog")
+enemy = ExtResource("13_pf1xi")
+hexes = Array[Vector2i]([Vector2i(-2, -1), Vector2i(2, -3)])
+
+[sub_resource type="Resource" id="Resource_d855l"]
+script = ExtResource("11_aqnog")
+enemy = ExtResource("14_3feuh")
+hexes = Array[Vector2i]([Vector2i(3, -1)])
+
+[sub_resource type="Resource" id="Resource_21xqe"]
+script = ExtResource("11_aqnog")
+bell = 3
+enemy = ExtResource("12_a1hj8")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_mrmob"]
+script = ExtResource("11_aqnog")
+bell = 6
+enemy = ExtResource("17_11sav")
+hexes = Array[Vector2i]([Vector2i(-1, 1)])
+
+[sub_resource type="Resource" id="Resource_30vtt"]
+script = ExtResource("11_aqnog")
+bell = 9
+enemy = ExtResource("14_3feuh")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_rso5h"]
+script = ExtResource("11_aqnog")
+bell = 9
+enemy = ExtResource("13_pf1xi")
+hexes = Array[Vector2i]([Vector2i(2, 1)])
+
+[sub_resource type="Resource" id="Resource_f2w4i"]
+script = ExtResource("6_5eain")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_0o2js"]
+script = ExtResource("1_ob488")
+index = 5
+title = "The Cheese Run"
+arena = ExtResource("16_hdd2t")
+hero_hex = Vector2i(0, -1)
+keepsakes = Array[ExtResource("3_7hysg")]([ExtResource("7_p1hkn")])
+deck_order = Array[ExtResource("3_7hysg")]([ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t"), ExtResource("4_3ow7t")])
+shuffle = true
+tray = PackedStringArray()
+waves = Array[ExtResource("11_aqnog")]([SubResource("Resource_ioj6j"), SubResource("Resource_d855l"), SubResource("Resource_21xqe"), SubResource("Resource_mrmob"), SubResource("Resource_30vtt"), SubResource("Resource_rso5h")])
+street_line = "Line it up. Let it roll."
+win = Array[ExtResource("6_5eain")]([SubResource("Resource_f2w4i")])
+fail_bell = 32
+gold = Array[ExtResource("6_5eain")]([SubResource("Resource_6l17j")])
+bells = 18
+target_seconds = 94.0
+
+[resource]
+script = ExtResource("19_h8k3p")
+id = &"affineur"
+class_id = &"affineur"
+display_name = "Affineur: Across Town"
+arrival = "The bridge above Lamp Quay. The others are waiting."
+arrival_seconds = 10.0
+beats = Array[ExtResource("1_ob488")]([SubResource("Resource_r1alq"), SubResource("Resource_tax11"), SubResource("Resource_41gok"), SubResource("Resource_g20cq"), SubResource("Resource_0o2js")])
+heckles = PackedStringArray("Lamprey: Roll your little moons at me, cheesemonger. I have eaten worse in the dark.", "Toll-Taker: Everything ripens down here too. Ask the drowned how long it takes.", "Spawnling: Smells like a cellar. Smells like a grave. Same thing, after a while.")

@@ -54,7 +54,7 @@
 - **Hand and dice:** deck Toll ×3. The first Carillon roll is loaded: Ward, Ward, `force x1`, Motion (the Clockwork die).
 - **Enemies:** Bell 0: 3 Brinebloats (Proving 2) surface 2 hexes south, with 2 Toll-Takers behind them, scripted to Thrust at the hero from Bell 1.
 - **Street line:** "Wait for the Thrusts, then Toll Milk."
-- **Codex note** (*Milk on the Bell*): "Click a Ward face into Toll and it rings Milk: every monster it hits is Lulled, and their live attacks land a Bell later. Knell and Lulled sit side by side."
+- **Codex note** (*Milk on the Bell*): "A Ward face rings Toll as Milk: monsters hit are Lulled, their live attacks land a Bell later."
 - **Edge hint** (first Bloat burst): "A Proving monster bursts on death for its stacks. Kill it near its friends."
 - **Success:** one Milk Toll Lulls 2 or more live intents, and a Bloat burst hits another monster.
 - **Failure:** Downed, or Bell 22.

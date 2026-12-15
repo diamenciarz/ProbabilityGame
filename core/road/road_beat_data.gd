@@ -26,6 +26,8 @@ extends Resource
 @export var kit_tray: bool = false
 @export var rolls: Array[RoadRollData] = []
 @export var waves: Array[RoadWaveData] = []
+## The hero's own objects already on the board (a lamp, a wheel, lambs).
+@export var objects: Array[RoadObjectData] = []
 ## Work spots (wall hexes) the hero must stand beside (counter `spots`).
 @export var spots: Array[Vector2i] = []
 ## The neighbour (an ally that never attacks): it walks one hex per Bell along

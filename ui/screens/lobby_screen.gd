@@ -9,6 +9,9 @@ var ready_toggle: CheckButton
 var fathom_spin: SpinBox
 var reward_label: Label
 var scaling_label: Label
+## Skip lessons (menus.md, Lobby): campaign Night 1 only, shown when every
+## player's profile has cleared Night 1. The host sets it.
+var skip_toggle: CheckButton
 var _players: VBoxContainer
 var _chat_log: Label
 var _chat_field: LineEdit
@@ -66,6 +69,10 @@ func build() -> void:
 	_easing_box = UiKit.vbox()
 	right.add_child(_easing_box)
 	_fill_easings()
+	skip_toggle = UiKit.check_row(right, "Skip lessons (standard tides, no lesson hints)", _skip_on(), _set_skip)
+	skip_toggle.name = "SkipLessons"
+	skip_toggle.disabled = not s.hosting
+	_set_skip(_skip_on())
 	right.add_child(UiKit.header("Scaling preview"))
 	scaling_label = UiKit.label("")
 	scaling_label.name = "Scaling"
@@ -101,6 +108,33 @@ func _fill_easings() -> void:
 		_easing_box.add_child(locked)
 	else:
 		_modifier_toggles(_easing_box, ModifierData.Kind.EASING, "Easings (gentler)", s.easings)
+
+
+## One flag per lobby player: the local profile's own record, and what each
+## other row reported.
+func cleared_flags() -> Array[bool]:
+	var out: Array[bool] = []
+	for p: Dictionary in app.session.players:
+		out.append(app.unlocks.has_cleared(1) if bool(p.get("local", false)) else bool(p.get("cleared_night1", false)))
+	return out
+
+
+func skip_available() -> bool:
+	var s: MenuSession = app.session
+	return s.mode == MenuSession.Mode.CAMPAIGN and s.campaign != null and CampaignRun.skip_lessons_available(s.night, cleared_flags())
+
+
+func _skip_on() -> bool:
+	return app.session.campaign != null and app.session.campaign.skip_lessons
+
+
+func _set_skip(on: bool) -> void:
+	var s: MenuSession = app.session
+	if s.campaign == null:
+		return
+	s.campaign.skip_lessons = on and skip_available()
+	if s.save != null:
+		s.save.skip_lessons = s.campaign.skip_lessons
 
 
 func _modifier_toggles(parent: Container, kind: ModifierData.Kind, title: String, chosen: Array[StringName]) -> void:
@@ -155,6 +189,10 @@ func _refresh() -> void:
 		_players.add_child(row)
 	reward_label.text = "Reward ×%s" % str(snappedf(reward_multiplier(), 0.01))
 	scaling_label.text = scaling_text(s.players.size())
+	skip_toggle.visible = skip_available()
+	if not skip_toggle.visible and _skip_on():
+		_set_skip(false)
+	skip_toggle.set_pressed_no_signal(_skip_on())
 	start_button.disabled = not (s.hosting and s.all_ready())
 	start_button.tooltip_text = "" if not start_button.disabled else ("Everyone must be ready" if s.hosting else "The host starts the night")
 	_chat_log.text = "\n".join(s.chat.slice(-6)) if not s.chat.is_empty() else "No messages."

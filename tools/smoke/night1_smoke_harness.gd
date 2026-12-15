@@ -72,6 +72,9 @@ var _loaded_by: Dictionary = {}
 var _hastes: Dictionary = {}
 ## A class added to the starter list for one run (see run_night).
 var _forced: StringName = &""
+## Play every Night with Skip lessons (the profile counts as having cleared
+## Night 1, and the lobby's Skip lessons is switched on): standard tide mixes.
+var skip_lessons: bool = false
 
 
 func _ready() -> void:
@@ -102,6 +105,8 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 	var start_ms: int = Time.get_ticks_msec()
 	_begin_files()
 	_open_app()
+	if skip_lessons:
+		app.unlocks.mark_cleared(1)
 	_report["locked_before"] = _locked_classes()
 	_report["class_forced_open"] = open_for_run(class_id)
 	if _press("PlayButton") and _press("Campaign") and _press("Slot1") and _press("PlayNight"):
@@ -110,6 +115,10 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 			var toggle: CheckButton = app.top().get(&"ready_toggle") as CheckButton
 			if toggle != null:
 				toggle.button_pressed = true
+			var skip: CheckButton = app.top().get(&"skip_toggle") as CheckButton
+			if skip_lessons and skip != null and skip.visible and not skip.disabled:
+				skip.button_pressed = true
+			_report["skip_lessons"] = app.session.campaign != null and app.session.campaign.skip_lessons
 			if _press("Start") and _press(String(class_id)) and _press("Confirm"):
 				_drive(lose_first, give_up_first)
 	close_forced()

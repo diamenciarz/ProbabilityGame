@@ -36,12 +36,17 @@ const HOST_KEY: String = "host"
 ## join screen sets the one stored in the player's settings; a room that is
 ## never given one has a random key of its own.
 var local_key: String = "%08x%08x" % [randi(), randi()]
+## Whether this peer's own profile has cleared Night 1. Sent with introduce;
+## the host's own row takes it on `open_as_host`.
+var local_cleared_night1: bool = false
 ## Host: true from `begin_fight()` to `end_fight()`. Nobody is admitted meanwhile.
 var fight_active: bool = false
 
 var _bound: bool = false
 ## Host: peer id -> seat key, for peers in the roster.
 var _keys: Dictionary[int, String] = {}
+## Host: peer id -> what that peer reported about its profile clearing Night 1.
+var _cleared: Dictionary[int, bool] = {}
 ## Host: connections held during a fight, in arrival order. Each is
 ## {"peer_id", "name", "key"}.
 var _held: Array[Dictionary] = []
@@ -68,6 +73,9 @@ func open_as_host() -> void:
 	fight_active = false
 	state.add_player(1, local_name)
 	_keys[1] = HOST_KEY
+	_cleared.clear()
+	_cleared[1] = local_cleared_night1
+	state.set_cleared_night1(1, local_cleared_night1)
 	if campaign != null:
 		campaign.claim_slot(HOST_KEY, local_name)
 	_publish()
@@ -76,6 +84,7 @@ func open_as_host() -> void:
 func reset() -> void:
 	state.clear()
 	_keys.clear()
+	_cleared.clear()
 	_held.clear()
 	fight_active = false
 	campaign = null
@@ -244,6 +253,7 @@ func _on_connected() -> void:
 	if net == null or net.role != NetSession.Role.CLIENT:
 		return
 	introduce.rpc_id(1, local_name, local_key)
+	report_profile.rpc_id(1, local_cleared_night1)
 
 
 func _on_peer_joined(id: int) -> void:
@@ -261,6 +271,7 @@ func _on_peer_left(id: int) -> void:
 	if net == null or net.role != NetSession.Role.HOST:
 		return
 	_drop_held(id)
+	_cleared.erase(id)
 	if state.find(id) == null:
 		return
 	var key: String = _keys.get(id, "")
@@ -280,6 +291,8 @@ func _on_peer_left(id: int) -> void:
 ## that connects before its introduce has no key yet and takes its seat then.
 func _admit(peer_id: int, display_name: String, key: String = "") -> void:
 	var why: String = state.add_player(peer_id, display_name)
+	if why == "":
+		state.set_cleared_night1(peer_id, bool(_cleared.get(peer_id, false)))
 	if why == "" and campaign != null and key != "":
 		var slot: CampaignSave.PlayerSlot = campaign.claim_slot(key, display_name)
 		if slot == null:
@@ -352,7 +365,22 @@ func _apply_class(peer_id: int, class_id: StringName) -> bool:
 	return true
 
 
+## Host: Skip lessons for this lobby's campaign. It turns on only while every
+## player's profile has cleared Night 1; the lobby screen also checks the Night.
+## Returns whether it is on.
+func set_skip_lessons(on: bool) -> bool:
+	if campaign == null or (net != null and net.role == NetSession.Role.CLIENT):
+		return false
+	campaign.skip_lessons = on and CampaignRun.skip_lessons_available(1, state.cleared_night1_flags())
+	_publish()
+	return campaign.skip_lessons
+
+
 func _publish() -> void:
+	# A player who has not cleared Night 1 turns Skip lessons off for everyone.
+	if campaign != null and campaign.skip_lessons and not CampaignRun.skip_lessons_available(1, state.cleared_night1_flags()):
+		if net == null or net.role != NetSession.Role.CLIENT:
+			campaign.skip_lessons = false
 	var rows: Array = state.snapshot()
 	roster_changed.emit()
 	if campaign != null:
@@ -414,6 +442,19 @@ func _rebind(peer_id: int, display_name: String, key: String) -> void:
 	state.set_class(peer_id, slot.class_id)
 	_publish()
 	persist()
+
+
+## Client to host: whether this player's profile has cleared Night 1.
+@rpc("any_peer", "reliable")
+func report_profile(cleared_night1: bool) -> void:
+	if net == null or net.role != NetSession.Role.HOST:
+		return
+	var sender: int = multiplayer.get_remote_sender_id()
+	if sender <= 0:
+		return
+	_cleared[sender] = cleared_night1
+	if state.set_cleared_night1(sender, cleared_night1):
+		_publish()
 
 
 @rpc("any_peer", "reliable")

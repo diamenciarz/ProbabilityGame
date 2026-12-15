@@ -18,6 +18,9 @@ class Player extends RefCounted:
 	var class_id: StringName = &""
 	## Ready toggle.
 	var ready: bool = false
+	## This player's own profile has cleared Night 1 (reported by their peer).
+	## Skip lessons needs it for every player.
+	var cleared_night1: bool = false
 
 ## Rows in peer-id order.
 var players: Array[Player] = []
@@ -79,6 +82,23 @@ func set_ready(peer_id: int, ready: bool) -> bool:
 	return true
 
 
+## Returns false when that peer is not in the roster.
+func set_cleared_night1(peer_id: int, cleared: bool) -> bool:
+	var row: Player = find(peer_id)
+	if row == null:
+		return false
+	row.cleared_night1 = cleared
+	return true
+
+
+## One flag per player: whether their profile has cleared Night 1.
+func cleared_night1_flags() -> Array[bool]:
+	var out: Array[bool] = []
+	for row: Player in players:
+		out.append(row.cleared_night1)
+	return out
+
+
 ## True when at least one player is here and every player is ready.
 func can_start() -> bool:
 	if players.is_empty():
@@ -96,7 +116,7 @@ func find(peer_id: int) -> Player:
 	return null
 
 
-## Plain rows for an RPC: peer_id, name, class_id, ready.
+## Plain rows for an RPC: peer_id, name, class_id, ready, cleared_night1.
 func snapshot() -> Array:
 	_sort()
 	var rows: Array = []
@@ -106,6 +126,7 @@ func snapshot() -> Array:
 			"name": row.display_name,
 			"class_id": String(row.class_id),
 			"ready": row.ready,
+			"cleared_night1": row.cleared_night1,
 		}
 		rows.append(packed)
 	return rows
@@ -126,6 +147,7 @@ func apply_snapshot(rows: Array) -> void:
 		row.display_name = str(packed.get("name", ""))
 		row.class_id = StringName(str(packed.get("class_id", "")))
 		row.ready = bool(packed.get("ready", false))
+		row.cleared_night1 = bool(packed.get("cleared_night1", false))
 		next.append(row)
 	players = next
 	_sort()

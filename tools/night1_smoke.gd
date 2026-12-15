@@ -1,9 +1,10 @@
 extends SceneTree
 ## Night 1 smoke run (docs/architecture.md, Night 1 smoke). Usage:
-##   godot --headless --path . -s tools/night1_smoke.gd -- [--classes a,b] [--seeds 1,2,3] [--out f.json]
+##   godot --headless --path . -s tools/night1_smoke.gd -- [--classes a,b] [--seeds 1,2,3] [--skip-lessons] [--out f.json]
 ## Plays a solo Night 1 through the real menus for every class and seed, plus
 ## one retry-after-loss run (with the Easings the retry offers switched on),
-## one give-up-after-loss run and the unlock checks,
+## one give-up-after-loss run and the unlock checks (with --skip-lessons, every
+## Night plays Skip lessons: standard tide mixes, no lesson hints),
 ## then prints a Markdown report (and writes JSON and .md next to --out).
 ## Exit 0 when nothing was found, 1 when the report lists a problem, 2 when the
 ## harness itself could not run.
@@ -11,6 +12,7 @@ extends SceneTree
 var _classes: Array[StringName] = []
 var _seeds: PackedInt32Array = PackedInt32Array([1, 2, 3])
 var _out: String = ""
+var _skip_lessons: bool = false
 
 
 func _initialize() -> void:
@@ -28,6 +30,8 @@ func _initialize() -> void:
 			for s: String in v.split(",", false):
 				_seeds.append(int(s))
 			i += 1
+		elif a == "--skip-lessons":
+			_skip_lessons = true
 		elif a == "--out":
 			_out = v
 			i += 1
@@ -39,6 +43,7 @@ func _initialize() -> void:
 
 func _go() -> void:
 	var h: Night1SmokeHarness = Night1SmokeHarness.new()
+	h.skip_lessons = _skip_lessons
 	root.add_child(h)
 	var runs: Array = []
 	for c: StringName in _classes:

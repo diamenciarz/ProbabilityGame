@@ -12,7 +12,8 @@ extends RefCounted
 ## With a campaign `save` and a `node` of 0 or more, the fight is that fight node of
 ## the Night the save is on (the same encounter `CampaignRun` gives the sim), and
 ## `start_hp` (one entry per hero, -1 for full HP) carries HP between a Night's
-## fights. A Night with no content falls back to the standard encounter.
+## fights. A Night with no content falls back to the standard encounter. A
+## save with `skip_lessons` builds the tides' standard mixes.
 ## `night` picks which Night `node` is on (0 or less: the save's current Night),
 ## so a replayed Night builds its own fights. `fathom` is the difficulty and
 ## `modifier_ids` the fight's modifiers (the host's Easings), by id from
@@ -70,6 +71,7 @@ static func _encounter(save: CampaignSave, node: int, rng_seed: int, night: int 
 		return standard
 	var run: CampaignRun = CampaignRun.start(NightContent.load_night(entry.resource_path), SimRng.new(rng_seed))
 	run.node_index = node
+	run.skip_lessons = save.skip_lessons
 	if run.current_node() == null:
 		return standard
 	return run.current_encounter()

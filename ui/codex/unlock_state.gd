@@ -35,6 +35,9 @@ const KNOWN_AFTER_SIGHTINGS: int = 3
 @export var hints_retired: Array[String] = []
 @export var hint_shows: Dictionary = {}
 @export var hint_progress: Dictionary = {}
+## Campaign Nights this profile has won, in any campaign on any machine. Night 1
+## here is what offers Skip lessons in the lobby (menus.md).
+@export var nights_cleared: Array[int] = []
 
 
 static func load_or_new(path: String = DEFAULT_PATH) -> UnlockState:
@@ -80,6 +83,15 @@ func lesson_done(lesson: String) -> bool:
 func mark_lesson(lesson: String) -> void:
 	if not lesson.is_empty() and not lessons_done.has(lesson):
 		lessons_done.append(lesson)
+
+
+func has_cleared(night: int) -> bool:
+	return nights_cleared.has(night)
+
+
+func mark_cleared(night: int) -> void:
+	if night > 0 and not nights_cleared.has(night):
+		nights_cleared.append(night)
 
 
 func hint_retired(id: String) -> bool:

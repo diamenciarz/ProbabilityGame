@@ -86,6 +86,7 @@ func _ready() -> void:
 	settings.apply(get_tree())
 	unlocks = UnlockState.load_or_new(unlocks_path)
 	codex = CodexIndex.build(unlocks)
+	_backfill_cleared()
 	refresh_codex_campaigns()
 	for w: String in codex.warnings:
 		print_verbose(w)
@@ -290,6 +291,23 @@ func refresh_codex_campaigns() -> void:
 				if save.status == CampaignSave.Status.LOADED:
 					out.append(save)
 	codex.campaigns = out
+
+
+## A profile from before `nights_cleared` was kept: the Nights this machine's
+## own campaign slots have cleared count as cleared by this profile.
+func _backfill_cleared() -> void:
+	if campaign_slots_root == "" or not unlocks.nights_cleared.is_empty():
+		return
+	for i: int in CampaignSave.SLOTS:
+		var path: String = campaign_slots_root.path_join("campaign_slot_%d.json" % (i + 1))
+		if not FileAccess.file_exists(path):
+			continue
+		var save: CampaignSave = CampaignSave.load_or_new(path)
+		if save.status != CampaignSave.Status.LOADED:
+			continue
+		for n: int in save.clears:
+			if save.is_cleared(n):
+				unlocks.mark_cleared(n)
 
 
 func save_unlocks() -> void:

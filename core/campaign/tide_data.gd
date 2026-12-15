@@ -14,3 +14,19 @@ extends Resource
 ## 0 means no bell cap. The fight still ends only when every wave is
 ## defeated, the heroes fall, or the battle times out.
 @export var max_bells: int = 8
+## The standard mix for this tide: what it fights when the party plays with
+## Skip lessons (first-night.md 2.1). Same authored threat as the lesson mix,
+## without singling out one idea. Empty: the lesson mix is also the standard.
+@export var standard_enemy_ids: PackedStringArray = PackedStringArray()
+@export var standard_counts: PackedInt32Array = PackedInt32Array()
+
+
+## Enemy ids for this tide: the standard mix when `standard` and one is
+## authored, else the lesson mix.
+func mix_ids(standard: bool) -> PackedStringArray:
+	return standard_enemy_ids if standard and not standard_enemy_ids.is_empty() else enemy_ids
+
+
+## Counts parallel to `mix_ids(standard)`.
+func mix_counts(standard: bool) -> PackedInt32Array:
+	return standard_counts if standard and not standard_enemy_ids.is_empty() else counts

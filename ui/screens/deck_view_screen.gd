@@ -53,7 +53,7 @@ func _fill() -> void:
 	var run: CampaignRun = app.session.campaign
 	if run != null and run.phase == CampaignRun.Phase.TIDE and run.current_node() != null:
 		_body.add_child(UiKit.header(run.current_node().display_name))
-		if app.settings.get_string("gameplay", "hints") != "Off":
+		if app.settings.get_string("gameplay", "hints") != "Off" and run.lessons_on():
 			for tide: TideData in run.node_tides():
 				if tide.lesson != "":
 					_body.add_child(UiKit.dim(tide.lesson))

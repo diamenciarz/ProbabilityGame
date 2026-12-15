@@ -140,6 +140,10 @@ func _save_progress(won: bool) -> void:
 		s.save.save_to(CampaignSave.slot_path(s.campaign_slot))
 		if app.lobby.campaign != null:
 			app.lobby.publish_campaign()
+	if won and s.mode == MenuSession.Mode.CAMPAIGN:
+		# The profile's own record, for every player (a client too): Skip
+		# lessons asks whether each player has cleared Night 1.
+		app.unlocks.mark_cleared(s.night)
 	app.save_unlocks()
 	app.refresh_codex_campaigns()
 

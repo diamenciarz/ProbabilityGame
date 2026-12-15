@@ -1,0 +1,349 @@
+[gd_resource type="Resource" script_class="RoadData" format=3]
+
+[ext_resource type="Script" path="res://core/road/road_beat_data.gd" id="1_v7nfg"]
+[ext_resource type="Resource" path="res://data/arenas/road_quay.tres" id="2_bfec7"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_iyntd"]
+[ext_resource type="Resource" path="res://data/cards/grasp_of_the_deep.tres" id="4_1aq2n"]
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="5_1thvx"]
+[ext_resource type="Script" path="res://core/road/road_goal_data.gd" id="6_w8ljh"]
+[ext_resource type="Script" path="res://core/road/road_object_data.gd" id="7_o1y3l"]
+[ext_resource type="Script" path="res://core/road/road_roll_data.gd" id="8_uw0sn"]
+[ext_resource type="Script" path="res://core/road/road_wave_data.gd" id="9_xkxo3"]
+[ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="10_tt2qe"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="11_j4mkn"]
+[ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="12_d3b61"]
+[ext_resource type="Resource" path="res://data/arenas/road_yard.tres" id="13_fshd7"]
+[ext_resource type="Resource" path="res://data/cards/spore_bloom.tres" id="14_8segc"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="15_io15x"]
+[ext_resource type="Resource" path="res://data/cards/let_it_in.tres" id="16_jkpdp"]
+[ext_resource type="Script" path="res://core/road/road_kit_data.gd" id="17_yq8f1"]
+[ext_resource type="Script" path="res://core/road/road_data.gd" id="18_5mttj"]
+
+[sub_resource type="Resource" id="Resource_r38xt"]
+script = ExtResource("5_1thvx")
+id = &"road_hd_drag"
+text = "Each Drag Under adds 1 Corruption. You will learn what that means soon."
+codex_key = "class/the_half_drowned"
+trigger = &"move"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_2u74n"]
+script = ExtResource("6_w8ljh")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_u3wpl"]
+script = ExtResource("8_uw0sn")
+at_seconds = 1.0
+faces = PackedStringArray("force_3", "motion_1", "blank")
+
+[sub_resource type="Resource" id="Resource_6r8ek"]
+script = ExtResource("9_xkxo3")
+enemy = ExtResource("10_tt2qe")
+hexes = Array[Vector2i]([Vector2i(1, -2)])
+
+[sub_resource type="Resource" id="Resource_u6ua6"]
+script = ExtResource("9_xkxo3")
+bell = 3
+enemy = ExtResource("11_j4mkn")
+hexes = Array[Vector2i]([Vector2i(-2, 0)])
+
+[sub_resource type="Resource" id="Resource_j4g5m"]
+script = ExtResource("9_xkxo3")
+bell = 3
+enemy = ExtResource("12_d3b61")
+hexes = Array[Vector2i]([Vector2i(2, -1)])
+
+[sub_resource type="Resource" id="Resource_o2ixd"]
+script = ExtResource("6_w8ljh")
+counter = &"class_moves"
+at_least = 2
+move_id = &"drag_under"
+out_of_telegraph = true
+
+[sub_resource type="Resource" id="Resource_tijok"]
+script = ExtResource("1_v7nfg")
+title = "Undertow and Drag Under"
+teaches = Array[StringName]([&"class_the_half_drowned"])
+arena = ExtResource("2_bfec7")
+hero_hex = Vector2i(0, 1)
+deck_order = Array[ExtResource("3_iyntd")]([ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n")])
+start_gauge = 0
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_uw0sn")]([SubResource("Resource_u3wpl")])
+waves = Array[ExtResource("9_xkxo3")]([SubResource("Resource_6r8ek"), SubResource("Resource_u6ua6"), SubResource("Resource_j4g5m")])
+street_line = "Sink, and surface out of the line."
+edge_hint = SubResource("Resource_r38xt")
+codex_title = "Drag Under"
+codex_note = "Your Undertow rolls the heaviest Force, with long waits. Drag Under surfaces by the canal or a monster."
+win = Array[ExtResource("6_w8ljh")]([SubResource("Resource_o2ixd")])
+fail_bell = 14
+gold = Array[ExtResource("6_w8ljh")]([SubResource("Resource_2u74n")])
+bells = 8
+target_seconds = 44.0
+
+[sub_resource type="Resource" id="Resource_cueqj"]
+script = ExtResource("5_1thvx")
+id = &"road_hd_bloom"
+text = "The patch hits everything in it. That includes you. Step out."
+codex_key = "card/spore_bloom"
+trigger = &"aim_card"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_yfovn"]
+script = ExtResource("6_w8ljh")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_pta6r"]
+script = ExtResource("9_xkxo3")
+enemy = ExtResource("15_io15x")
+hexes = Array[Vector2i]([Vector2i(0, -3), Vector2i(1, -3), Vector2i(2, -3), Vector2i(-1, -2)])
+
+[sub_resource type="Resource" id="Resource_do1fh"]
+script = ExtResource("9_xkxo3")
+bell = 6
+enemy = ExtResource("15_io15x")
+hexes = Array[Vector2i]([Vector2i(0, 3), Vector2i(-1, 3), Vector2i(-2, 3)])
+
+[sub_resource type="Resource" id="Resource_23oj5"]
+script = ExtResource("6_w8ljh")
+counter = &"card_plays"
+card = &"spore_bloom"
+min_hits = 3
+
+[sub_resource type="Resource" id="Resource_qt5mf"]
+script = ExtResource("6_w8ljh")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_igceo"]
+script = ExtResource("1_v7nfg")
+index = 2
+title = "Spore Bloom"
+teaches = Array[StringName]([&"hd_spore_bloom"])
+arena = ExtResource("13_fshd7")
+deck_order = Array[ExtResource("3_iyntd")]([ExtResource("14_8segc"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n")])
+start_gauge = 0
+tray = PackedStringArray()
+waves = Array[ExtResource("9_xkxo3")]([SubResource("Resource_pta6r"), SubResource("Resource_do1fh")])
+street_line = "Mark where they stand, not where you stand."
+edge_hint = SubResource("Resource_cueqj")
+hint_card = &"spore_bloom"
+codex_title = "Spore Bloom"
+codex_note = "Mark a hex within 3 and the hexes around it. 3 s later it bursts on everything still in it."
+win = Array[ExtResource("6_w8ljh")]([SubResource("Resource_23oj5"), SubResource("Resource_qt5mf")])
+fail_bell = 20
+gold = Array[ExtResource("6_w8ljh")]([SubResource("Resource_yfovn")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_ai6sw"]
+script = ExtResource("5_1thvx")
+id = &"road_hd_corruption"
+text = "Your Grasps now hit +2, and every Bell costs 1 HP. Kill fast while it lasts."
+codex_key = "class/the_half_drowned"
+trigger = &"gauge"
+status_stacks = 4
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_mlqiv"]
+script = ExtResource("6_w8ljh")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_ilu0b"]
+script = ExtResource("8_uw0sn")
+faces = PackedStringArray("motion_1", "force_2", "force_1")
+
+[sub_resource type="Resource" id="Resource_flaqi"]
+script = ExtResource("9_xkxo3")
+enemy = ExtResource("11_j4mkn")
+hexes = Array[Vector2i]([Vector2i(3, -2), Vector2i(-2, -1)])
+
+[sub_resource type="Resource" id="Resource_y8xi8"]
+script = ExtResource("9_xkxo3")
+enemy = ExtResource("15_io15x")
+hexes = Array[Vector2i]([Vector2i(0, -2)])
+
+[sub_resource type="Resource" id="Resource_0fhom"]
+script = ExtResource("9_xkxo3")
+bell = 5
+enemy = ExtResource("10_tt2qe")
+hexes = Array[Vector2i]([Vector2i(2, -3)])
+
+[sub_resource type="Resource" id="Resource_fw7gy"]
+script = ExtResource("9_xkxo3")
+bell = 5
+enemy = ExtResource("15_io15x")
+hexes = Array[Vector2i]([Vector2i(-3, 0), Vector2i(3, 0)])
+
+[sub_resource type="Resource" id="Resource_tpq36"]
+script = ExtResource("6_w8ljh")
+counter = &"kills"
+at_least = 3
+card = &"grasp_of_the_deep"
+gauge_at_least = 4
+
+[sub_resource type="Resource" id="Resource_pkbsa"]
+script = ExtResource("6_w8ljh")
+counter = &"events"
+at_least = 0
+at_most = 0
+event = &"STATUS_APPLIED"
+key = &"taken_hold"
+target_role = &"hero"
+
+[sub_resource type="Resource" id="Resource_72gqy"]
+script = ExtResource("1_v7nfg")
+index = 3
+title = "Corruption"
+teaches = Array[StringName]([&"hd_corruption"])
+arena = ExtResource("2_bfec7")
+hero_hex = Vector2i(0, 1)
+deck_order = Array[ExtResource("3_iyntd")]([ExtResource("16_jkpdp"), ExtResource("16_jkpdp"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n")])
+start_gauge = 3
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_uw0sn")]([SubResource("Resource_ilu0b")])
+waves = Array[ExtResource("9_xkxo3")]([SubResource("Resource_flaqi"), SubResource("Resource_y8xi8"), SubResource("Resource_0fhom"), SubResource("Resource_fw7gy")])
+street_line = "Ride Corruption high; stop short of 10."
+edge_hint = SubResource("Resource_ai6sw")
+codex_title = "Corruption"
+codex_note = "Each 2 Corruption adds 1 to Arts. From 4 each Bell costs 1 HP; at 10 the deep takes you."
+win = Array[ExtResource("6_w8ljh")]([SubResource("Resource_tpq36"), SubResource("Resource_pkbsa")])
+fail_bell = 20
+gold = Array[ExtResource("6_w8ljh")]([SubResource("Resource_mlqiv")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_8brh4"]
+script = ExtResource("5_1thvx")
+id = &"road_hd_deep_bloom"
+text = "The patch bursts on every unit in it, you included. Step out before it bursts."
+codex_key = "card/spore_bloom"
+trigger = &"card_played"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_s2bub"]
+script = ExtResource("6_w8ljh")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_flwvr"]
+script = ExtResource("8_uw0sn")
+faces = PackedStringArray("force_2", "force_3", "force_1")
+
+[sub_resource type="Resource" id="Resource_15d1e"]
+script = ExtResource("9_xkxo3")
+enemy = ExtResource("10_tt2qe")
+hexes = Array[Vector2i]([Vector2i(3, -2), Vector2i(3, -1), Vector2i(2, -1)])
+
+[sub_resource type="Resource" id="Resource_6fnus"]
+script = ExtResource("6_w8ljh")
+counter = &"card_plays"
+card = &"spore_bloom"
+min_hits = 3
+force_at_least = 2
+
+[sub_resource type="Resource" id="Resource_qtskg"]
+script = ExtResource("6_w8ljh")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_wvh5u"]
+script = ExtResource("1_v7nfg")
+index = 4
+title = "Deep Bloom"
+teaches = Array[StringName]([&"hd_deep_bloom"])
+arena = ExtResource("13_fshd7")
+deck_order = Array[ExtResource("3_iyntd")]([ExtResource("14_8segc"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n")])
+start_gauge = 0
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_uw0sn")]([SubResource("Resource_flwvr")])
+waves = Array[ExtResource("9_xkxo3")]([SubResource("Resource_15d1e")])
+street_line = "Bloom the pack with two Force."
+edge_hint = SubResource("Resource_8brh4")
+hint_card = &"spore_bloom"
+codex_title = "Deep Bloom"
+codex_note = "Spore Bloom is Ferment: with two Force, the patch adds Proving and the burst spends Corruption."
+win = Array[ExtResource("6_w8ljh")]([SubResource("Resource_6fnus"), SubResource("Resource_qtskg")])
+fail_bell = 22
+gold = Array[ExtResource("6_w8ljh")]([SubResource("Resource_s2bub")])
+bells = 10
+target_seconds = 54.0
+
+[sub_resource type="Resource" id="Resource_1ixjr"]
+script = ExtResource("6_w8ljh")
+counter = &"card_plays"
+card = &"spore_bloom"
+min_hits = 3
+
+[sub_resource type="Resource" id="Resource_ovxqg"]
+script = ExtResource("6_w8ljh")
+counter = &"events"
+at_least = 0
+at_most = 0
+event = &"STATUS_APPLIED"
+key = &"taken_hold"
+target_role = &"hero"
+
+[sub_resource type="Resource" id="Resource_b0a1p"]
+script = ExtResource("9_xkxo3")
+enemy = ExtResource("15_io15x")
+hexes = Array[Vector2i]([Vector2i(-2, -1), Vector2i(2, -3), Vector2i(3, -2)])
+
+[sub_resource type="Resource" id="Resource_a5ghd"]
+script = ExtResource("9_xkxo3")
+enemy = ExtResource("11_j4mkn")
+hexes = Array[Vector2i]([Vector2i(3, -1)])
+
+[sub_resource type="Resource" id="Resource_nmafd"]
+script = ExtResource("9_xkxo3")
+bell = 3
+enemy = ExtResource("12_d3b61")
+hexes = Array[Vector2i]([Vector2i(-1, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="Resource_poyj8"]
+script = ExtResource("9_xkxo3")
+bell = 6
+enemy = ExtResource("10_tt2qe")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_u741s"]
+script = ExtResource("9_xkxo3")
+bell = 9
+enemy = ExtResource("11_j4mkn")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_wtxxi"]
+script = ExtResource("9_xkxo3")
+bell = 9
+enemy = ExtResource("15_io15x")
+hexes = Array[Vector2i]([Vector2i(2, 1)])
+
+[sub_resource type="Resource" id="Resource_5dysb"]
+script = ExtResource("6_w8ljh")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_txu6e"]
+script = ExtResource("1_v7nfg")
+index = 5
+title = "Low Tide"
+arena = ExtResource("2_bfec7")
+hero_hex = Vector2i(0, -1)
+deck_order = Array[ExtResource("3_iyntd")]([ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("4_1aq2n"), ExtResource("14_8segc"), ExtResource("14_8segc")])
+shuffle = true
+start_gauge = 0
+tray = PackedStringArray()
+waves = Array[ExtResource("9_xkxo3")]([SubResource("Resource_b0a1p"), SubResource("Resource_a5ghd"), SubResource("Resource_nmafd"), SubResource("Resource_poyj8"), SubResource("Resource_u741s"), SubResource("Resource_wtxxi")])
+street_line = "Let it in. Not all the way."
+win = Array[ExtResource("6_w8ljh")]([SubResource("Resource_5dysb")])
+fail_bell = 32
+gold = Array[ExtResource("6_w8ljh")]([SubResource("Resource_1ixjr"), SubResource("Resource_ovxqg")])
+bells = 18
+target_seconds = 94.0
+
+[resource]
+script = ExtResource("18_5mttj")
+id = &"the_half_drowned"
+class_id = &"the_half_drowned"
+display_name = "The Half-Drowned: Across Town"
+arrival = "The foot of the Constant. The others are waiting."
+meeting_night = 5
+arrival_seconds = 10.0
+beats = Array[ExtResource("1_v7nfg")]([SubResource("Resource_tijok"), SubResource("Resource_igceo"), SubResource("Resource_72gqy"), SubResource("Resource_wvh5u"), SubResource("Resource_txu6e")])
+heckles = PackedStringArray("Drowned Citizen: Half of you is already ours. We are patient about the other half.", "Spawnling: Sister? Sister is here. Sister is very small now. Sister has teeth.", "Toll-Taker: Every Blank is a breath held. Keep waiting.")

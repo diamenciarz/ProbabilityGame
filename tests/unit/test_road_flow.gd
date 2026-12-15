@@ -50,7 +50,8 @@ func test_plan_follows_who_walks_what() -> void:
 	assert_eq(_ids(book.plan(p, &"stoker")), ["stoker@1"], "Out the Door walked with another hero: Across Town only")
 	p.mark_road_walked(&"stoker")
 	assert_eq(book.plan(p, &"stoker").size(), 0, "road walked: straight to the meeting spot")
-	assert_eq(book.plan(p, &"lamplighter").size(), 0, "a hero with no road yet walks nothing")
+	assert_eq(_ids(book.plan(p, &"lamplighter")), ["lamplighter@1"], "a later hero walks only their own Across Town")
+	assert_eq(book.plan(p, &"no_such_hero").size(), 0, "a hero with no road yet walks nothing")
 
 
 func test_a_road_left_part_way_starts_at_the_first_beat_not_done() -> void:

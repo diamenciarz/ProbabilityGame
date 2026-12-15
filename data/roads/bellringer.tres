@@ -1,0 +1,319 @@
+[gd_resource type="Resource" script_class="RoadData" format=3]
+
+[ext_resource type="Script" path="res://core/road/road_beat_data.gd" id="1_5oqos"]
+[ext_resource type="Resource" path="res://data/arenas/road_yard.tres" id="2_y0ira"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_6b43s"]
+[ext_resource type="Resource" path="res://data/cards/toll.tres" id="4_a27ng"]
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="5_w2rqq"]
+[ext_resource type="Script" path="res://core/road/road_goal_data.gd" id="6_7lvjy"]
+[ext_resource type="Script" path="res://core/road/road_object_data.gd" id="7_audhn"]
+[ext_resource type="Script" path="res://core/road/road_roll_data.gd" id="8_o8b2m"]
+[ext_resource type="Script" path="res://core/road/road_wave_data.gd" id="9_vspp3"]
+[ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="10_r4trp"]
+[ext_resource type="Resource" path="res://data/enemies/choir_singer.tres" id="11_x8bdr"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="12_d2bqi"]
+[ext_resource type="Resource" path="res://data/enemies/lamprey.tres" id="13_7qk4b"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="14_cq80d"]
+[ext_resource type="Resource" path="res://data/arenas/road_quay.tres" id="15_hrlrt"]
+[ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="16_767cx"]
+[ext_resource type="Script" path="res://core/road/road_kit_data.gd" id="17_jwpu6"]
+[ext_resource type="Script" path="res://core/road/road_data.gd" id="18_8x711"]
+
+[sub_resource type="Resource" id="Resource_mwt3v"]
+script = ExtResource("5_w2rqq")
+id = &"road_bell_beat"
+text = "Outside the second after a Bell you only move 1. The peal sets your pace."
+codex_key = "class/bellringer"
+trigger = &"move"
+points_at = &"bell_dial"
+
+[sub_resource type="Resource" id="Resource_n880e"]
+script = ExtResource("6_7lvjy")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_y3vfw"]
+script = ExtResource("8_o8b2m")
+at_seconds = 1.0
+faces = PackedStringArray("spring_1", "spring_1", "ward_1", "motion_1")
+
+[sub_resource type="Resource" id="Resource_i6hbw"]
+script = ExtResource("9_vspp3")
+enemy = ExtResource("10_r4trp")
+hexes = Array[Vector2i]([Vector2i(3, 0), Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_05q7u"]
+script = ExtResource("9_vspp3")
+bell = 3
+enemy = ExtResource("11_x8bdr")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_qsc52"]
+script = ExtResource("6_7lvjy")
+counter = &"class_moves"
+at_least = 3
+move_id = &"carry_on_the_peal"
+out_of_telegraph = true
+
+[sub_resource type="Resource" id="Resource_3723d"]
+script = ExtResource("1_5oqos")
+title = "On the Beat"
+teaches = Array[StringName]([&"class_bellringer"])
+arena = ExtResource("2_y0ira")
+deck_order = Array[ExtResource("3_6b43s")]([ExtResource("4_a27ng"), ExtResource("4_a27ng"), ExtResource("4_a27ng")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_o8b2m")]([SubResource("Resource_y3vfw")])
+waves = Array[ExtResource("9_vspp3")]([SubResource("Resource_i6hbw"), SubResource("Resource_05q7u")])
+street_line = "Move in the second after the Bell."
+edge_hint = SubResource("Resource_mwt3v")
+codex_title = "Carry on the Peal"
+codex_note = "Your Carillon rolls Brass dice and a Clockwork die full of Spring. Right after a Bell you move 3 hexes."
+win = Array[ExtResource("6_7lvjy")]([SubResource("Resource_qsc52")])
+fail_bell = 14
+gold = Array[ExtResource("6_7lvjy")]([SubResource("Resource_n880e")])
+bells = 8
+target_seconds = 44.0
+
+[sub_resource type="Resource" id="Resource_aqgu7"]
+script = ExtResource("5_w2rqq")
+id = &"road_bell_knell"
+text = "Knell fades a Bell after your last Toll. Three Tolls at once, then silence, wastes it."
+codex_key = "status/knell"
+trigger = &"status"
+status_id = &"knell"
+status_stacks = 3
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_c8l5i"]
+script = ExtResource("6_7lvjy")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_7bjj8"]
+script = ExtResource("9_vspp3")
+enemy = ExtResource("12_d2bqi")
+hexes = Array[Vector2i]([Vector2i(3, -3), Vector2i(-3, 3)])
+
+[sub_resource type="Resource" id="Resource_db0uo"]
+script = ExtResource("9_vspp3")
+enemy = ExtResource("10_r4trp")
+hexes = Array[Vector2i]([Vector2i(0, 3)])
+
+[sub_resource type="Resource" id="Resource_dh0oa"]
+script = ExtResource("9_vspp3")
+bell = 5
+enemy = ExtResource("13_7qk4b")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_ilhkq"]
+script = ExtResource("6_7lvjy")
+counter = &"kills"
+at_least = 2
+statuses = Array[StringName]([&"knell"])
+stacks_at_least = 3
+
+[sub_resource type="Resource" id="Resource_amnv1"]
+script = ExtResource("1_5oqos")
+index = 2
+title = "Keep the Peal"
+teaches = Array[StringName]([&"bell_toll"])
+arena = ExtResource("2_y0ira")
+deck_order = Array[ExtResource("3_6b43s")]([ExtResource("4_a27ng"), ExtResource("4_a27ng"), ExtResource("4_a27ng")])
+tray = PackedStringArray()
+waves = Array[ExtResource("9_vspp3")]([SubResource("Resource_7bjj8"), SubResource("Resource_db0uo"), SubResource("Resource_dh0oa")])
+street_line = "Toll once a Bell; let Knell grow."
+edge_hint = SubResource("Resource_aqgu7")
+codex_title = "Toll"
+codex_note = "2 damage to every monster within 2, plus Knell: +1 damage taken, growing each Bell to 3."
+win = Array[ExtResource("6_7lvjy")]([SubResource("Resource_ilhkq")])
+fail_bell = 20
+gold = Array[ExtResource("6_7lvjy")]([SubResource("Resource_c8l5i")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_l4nlv"]
+script = ExtResource("5_w2rqq")
+id = &"road_bell_resonance"
+text = "Spent just before a Bell, the Satchel rolls a second sooner. Its Ward holds until that Bell."
+codex_key = "class/bellringer"
+trigger = &"bag_empty"
+points_at = &"bell_dial"
+
+[sub_resource type="Resource" id="Resource_ad1ka"]
+script = ExtResource("6_7lvjy")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_7bl73"]
+script = ExtResource("9_vspp3")
+enemy = ExtResource("14_cq80d")
+hexes = Array[Vector2i]([Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)])
+
+[sub_resource type="Resource" id="Resource_pjb1a"]
+script = ExtResource("9_vspp3")
+bell = 5
+enemy = ExtResource("10_r4trp")
+hexes = Array[Vector2i]([Vector2i(3, -3)])
+
+[sub_resource type="Resource" id="Resource_q2hlr"]
+script = ExtResource("9_vspp3")
+bell = 7
+enemy = ExtResource("14_cq80d")
+hexes = Array[Vector2i]([Vector2i(-3, 0), Vector2i(3, 0)])
+
+[sub_resource type="Resource" id="Resource_yubhw"]
+script = ExtResource("6_7lvjy")
+counter = &"bag_reloads"
+at_least = 3
+
+[sub_resource type="Resource" id="Resource_4tto4"]
+script = ExtResource("6_7lvjy")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_x2f4k"]
+script = ExtResource("1_5oqos")
+index = 3
+title = "Resonance"
+teaches = Array[StringName]([&"bell_resonance"])
+arena = ExtResource("2_y0ira")
+deck_order = Array[ExtResource("3_6b43s")]([ExtResource("4_a27ng"), ExtResource("4_a27ng"), ExtResource("4_a27ng")])
+tray = PackedStringArray("ward_1", "ward_1")
+waves = Array[ExtResource("9_vspp3")]([SubResource("Resource_7bl73"), SubResource("Resource_pjb1a"), SubResource("Resource_q2hlr")])
+street_line = "Spend the Satchel just before the Bell."
+edge_hint = SubResource("Resource_l4nlv")
+codex_title = "Resonance"
+codex_note = "Each Bell takes 1 second off your Satchel's reload. Spend Satchel faces just before the Bell."
+win = Array[ExtResource("6_7lvjy")]([SubResource("Resource_yubhw"), SubResource("Resource_4tto4")])
+fail_bell = 20
+gold = Array[ExtResource("6_7lvjy")]([SubResource("Resource_ad1ka")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_qr48g"]
+script = ExtResource("5_w2rqq")
+id = &"road_bell_burst"
+text = "A Proving monster bursts on death for its stacks. Kill it near its friends."
+codex_key = "status/proving"
+trigger = &"burst"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_pwbbr"]
+script = ExtResource("6_7lvjy")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_uvd6m"]
+script = ExtResource("8_o8b2m")
+faces = PackedStringArray("ward_1", "ward_1", "force_1", "motion_1")
+
+[sub_resource type="Resource" id="Resource_csxgj"]
+script = ExtResource("9_vspp3")
+enemy = ExtResource("16_767cx")
+hexes = Array[Vector2i]([Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="Resource_g88i0"]
+script = ExtResource("9_vspp3")
+enemy = ExtResource("10_r4trp")
+hexes = Array[Vector2i]([Vector2i(0, -2), Vector2i(1, -3)])
+
+[sub_resource type="Resource" id="Resource_ywfkf"]
+script = ExtResource("6_7lvjy")
+counter = &"events"
+at_least = 2
+event = &"TELEGRAPH_DELAYED"
+actor_role = &"hero"
+
+[sub_resource type="Resource" id="Resource_q28pk"]
+script = ExtResource("6_7lvjy")
+counter = &"events"
+event = &"BURST"
+target_role = &"monster"
+
+[sub_resource type="Resource" id="Resource_cygdg"]
+script = ExtResource("1_5oqos")
+index = 4
+title = "Milk on the Bell"
+teaches = Array[StringName]([&"bell_milk"])
+arena = ExtResource("15_hrlrt")
+deck_order = Array[ExtResource("3_6b43s")]([ExtResource("4_a27ng"), ExtResource("4_a27ng"), ExtResource("4_a27ng")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_o8b2m")]([SubResource("Resource_uvd6m")])
+waves = Array[ExtResource("9_vspp3")]([SubResource("Resource_csxgj"), SubResource("Resource_g88i0")])
+street_line = "Wait for the Thrusts, then Toll Milk."
+edge_hint = SubResource("Resource_qr48g")
+codex_title = "Milk on the Bell"
+codex_note = "A Ward face rings Toll as Milk: monsters hit are Lulled, their live attacks land a Bell later."
+win = Array[ExtResource("6_7lvjy")]([SubResource("Resource_ywfkf"), SubResource("Resource_q28pk")])
+fail_bell = 22
+gold = Array[ExtResource("6_7lvjy")]([SubResource("Resource_pwbbr")])
+bells = 10
+target_seconds = 54.0
+
+[sub_resource type="Resource" id="Resource_gp2cd"]
+script = ExtResource("6_7lvjy")
+counter = &"events"
+at_least = 2
+event = &"TELEGRAPH_DELAYED"
+actor_role = &"hero"
+
+[sub_resource type="Resource" id="Resource_uyrar"]
+script = ExtResource("6_7lvjy")
+counter = &"kills"
+at_least = 2
+statuses = Array[StringName]([&"knell"])
+stacks_at_least = 3
+
+[sub_resource type="Resource" id="Resource_gkqq2"]
+script = ExtResource("9_vspp3")
+enemy = ExtResource("14_cq80d")
+hexes = Array[Vector2i]([Vector2i(-2, -1), Vector2i(2, -3)])
+
+[sub_resource type="Resource" id="Resource_ct7kx"]
+script = ExtResource("9_vspp3")
+enemy = ExtResource("12_d2bqi")
+hexes = Array[Vector2i]([Vector2i(3, -1)])
+
+[sub_resource type="Resource" id="Resource_klcuh"]
+script = ExtResource("9_vspp3")
+bell = 3
+enemy = ExtResource("16_767cx")
+hexes = Array[Vector2i]([Vector2i(-1, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="Resource_5a6hy"]
+script = ExtResource("9_vspp3")
+bell = 6
+enemy = ExtResource("10_r4trp")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_p2r04"]
+script = ExtResource("9_vspp3")
+bell = 9
+enemy = ExtResource("13_7qk4b")
+hexes = Array[Vector2i]([Vector2i(-3, 1)])
+
+[sub_resource type="Resource" id="Resource_qs00c"]
+script = ExtResource("6_7lvjy")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_1650l"]
+script = ExtResource("1_5oqos")
+index = 5
+title = "Evensong"
+arena = ExtResource("15_hrlrt")
+hero_hex = Vector2i(0, -1)
+deck_order = Array[ExtResource("3_6b43s")]([ExtResource("4_a27ng"), ExtResource("4_a27ng"), ExtResource("4_a27ng"), ExtResource("4_a27ng"), ExtResource("4_a27ng")])
+shuffle = true
+tray = PackedStringArray()
+waves = Array[ExtResource("9_vspp3")]([SubResource("Resource_gkqq2"), SubResource("Resource_ct7kx"), SubResource("Resource_klcuh"), SubResource("Resource_5a6hy"), SubResource("Resource_p2r04")])
+street_line = "Keep the peal. Make them softer every Bell."
+win = Array[ExtResource("6_7lvjy")]([SubResource("Resource_qs00c")])
+fail_bell = 32
+gold = Array[ExtResource("6_7lvjy")]([SubResource("Resource_gp2cd"), SubResource("Resource_uyrar")])
+bells = 18
+target_seconds = 94.0
+
+[resource]
+script = ExtResource("18_8x711")
+id = &"bellringer"
+class_id = &"bellringer"
+display_name = "Bellringer: Across Town"
+arrival = "The bridge above Lamp Quay. The others are waiting."
+arrival_seconds = 10.0
+beats = Array[ExtResource("1_5oqos")]([SubResource("Resource_3723d"), SubResource("Resource_amnv1"), SubResource("Resource_x2f4k"), SubResource("Resource_cygdg"), SubResource("Resource_1650l")])
+heckles = PackedStringArray("Drowned Citizen: We rang that bell for forty years under the water. It never stopped.", "Brinebloat: Ding. Ding. Ding. Every Bell I get bigger, ringer.", "Lamprey: Your bell is cracked. We can hear it. Everything down here can hear it.")

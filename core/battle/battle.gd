@@ -458,6 +458,12 @@ func script_hand(u: Unit, order: Array[CardData]) -> void:
 		hand.pile.append(order[i])
 	_cards._refill_hands(u)
 
+## `amount` damage from `source` to `target` that no hero is credited with
+## (scripted fights: the carter's flask on the Road at Dusk).
+func scripted_damage(source: Unit, target: Unit, amount: int) -> void:
+	if target != null and target.alive and amount > 0:
+		_deal_damage(source, target, amount, -1, false, &"scripted", false)
+
 ## Puts a face straight into a hero's Tray (scripted fights and tests).
 ## `spec` maps symbol ids to counts: {&"force": 2}.
 func give_face(u: Unit, spec: Dictionary) -> Face:

@@ -1,0 +1,337 @@
+[gd_resource type="Resource" script_class="RoadData" format=3]
+
+[ext_resource type="Script" path="res://core/road/road_beat_data.gd" id="1_p3e5r"]
+[ext_resource type="Resource" path="res://data/arenas/road_yard.tres" id="2_8h7kk"]
+[ext_resource type="Script" path="res://core/data/card_data.gd" id="3_07mmv"]
+[ext_resource type="Resource" path="res://data/cards/adjust_the_odds.tres" id="4_8ymxc"]
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="5_yrl8c"]
+[ext_resource type="Script" path="res://core/road/road_goal_data.gd" id="6_ubdtc"]
+[ext_resource type="Script" path="res://core/road/road_object_data.gd" id="7_ubk16"]
+[ext_resource type="Script" path="res://core/road/road_roll_data.gd" id="8_e3rwc"]
+[ext_resource type="Script" path="res://core/road/road_wave_data.gd" id="9_2f0b4"]
+[ext_resource type="Resource" path="res://data/enemies/toll_taker.tres" id="10_jsmab"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="11_nn3gp"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="12_hg3ce"]
+[ext_resource type="Resource" path="res://data/enemies/brinebloat.tres" id="13_xrph3"]
+[ext_resource type="Resource" path="res://data/cards/double_or_nothing.tres" id="14_5sngg"]
+[ext_resource type="Resource" path="res://data/arenas/road_quay.tres" id="15_7p0r8"]
+[ext_resource type="Script" path="res://core/road/road_kit_data.gd" id="16_trxpd"]
+[ext_resource type="Script" path="res://core/road/road_data.gd" id="17_wbb0u"]
+
+[sub_resource type="Resource" id="Resource_et2r2"]
+script = ExtResource("5_yrl8c")
+id = &"road_uw_leap"
+text = "You landed beside the hex you chose. A Motion face as payment skips the toss."
+codex_key = "class/underwriter"
+trigger = &"move"
+points_at = &"unit"
+
+[sub_resource type="Resource" id="Resource_qpist"]
+script = ExtResource("6_ubdtc")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_blwvt"]
+script = ExtResource("8_e3rwc")
+at_seconds = 1.0
+faces = PackedStringArray("force_1", "blank", "motion_1")
+
+[sub_resource type="Resource" id="Resource_8scv2"]
+script = ExtResource("9_2f0b4")
+enemy = ExtResource("10_jsmab")
+hexes = Array[Vector2i]([Vector2i(3, 0), Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_owp4n"]
+script = ExtResource("9_2f0b4")
+bell = 3
+enemy = ExtResource("11_nn3gp")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_xkryl"]
+script = ExtResource("6_ubdtc")
+counter = &"class_moves"
+at_least = 2
+move_id = &"hedged_leap"
+out_of_telegraph = true
+
+[sub_resource type="Resource" id="Resource_4036h"]
+script = ExtResource("1_p3e5r")
+title = "Ledger and Leap"
+teaches = Array[StringName]([&"class_underwriter"])
+arena = ExtResource("2_8h7kk")
+deck_order = Array[ExtResource("3_07mmv")]([ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_e3rwc")]([SubResource("Resource_blwvt")])
+waves = Array[ExtResource("9_2f0b4")]([SubResource("Resource_8scv2"), SubResource("Resource_owp4n")])
+street_line = "Leap out; pay Motion to skip the toss."
+edge_hint = SubResource("Resource_et2r2")
+codex_title = "Hedged Leap"
+codex_note = "Your Ledger tosses two Bent Coins and a Moon die. Hedged Leap lands where you aim, or beside it."
+win = Array[ExtResource("6_ubdtc")]([SubResource("Resource_xkryl")])
+fail_bell = 14
+gold = Array[ExtResource("6_ubdtc")]([SubResource("Resource_qpist")])
+bells = 8
+target_seconds = 44.0
+
+[sub_resource type="Resource" id="Resource_ermid"]
+script = ExtResource("5_yrl8c")
+id = &"road_uw_adjust"
+text = "With `force x1` in the socket the collection is 4."
+codex_key = "card/adjust_the_odds"
+trigger = &"card_played"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_b8qqf"]
+script = ExtResource("6_ubdtc")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_lt3j2"]
+script = ExtResource("9_2f0b4")
+enemy = ExtResource("12_hg3ce")
+hexes = Array[Vector2i]([Vector2i(3, 0), Vector2i(-3, 3), Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_ioon8"]
+script = ExtResource("9_2f0b4")
+bell = 5
+enemy = ExtResource("10_jsmab")
+hexes = Array[Vector2i]([Vector2i(3, -3)])
+
+[sub_resource type="Resource" id="Resource_gn25n"]
+script = ExtResource("9_2f0b4")
+bell = 5
+enemy = ExtResource("12_hg3ce")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_sk1k5"]
+script = ExtResource("6_ubdtc")
+counter = &"card_plays"
+at_least = 4
+card = &"adjust_the_odds"
+min_hits = 1
+
+[sub_resource type="Resource" id="Resource_s4uwg"]
+script = ExtResource("6_ubdtc")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_m31pg"]
+script = ExtResource("1_p3e5r")
+index = 2
+title = "Adjust the Odds"
+teaches = Array[StringName]([&"uw_adjust"])
+arena = ExtResource("2_8h7kk")
+deck_order = Array[ExtResource("3_07mmv")]([ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc")])
+tray = PackedStringArray("force_1", "motion_1", "force_1")
+waves = Array[ExtResource("9_2f0b4")]([SubResource("Resource_lt3j2"), SubResource("Resource_ioon8"), SubResource("Resource_gn25n")])
+street_line = "Set a face, then collect from a Spawnling."
+edge_hint = SubResource("Resource_ermid")
+hint_card = &"adjust_the_odds"
+codex_title = "Adjust the Odds"
+codex_note = "Change a face in a Tray within 4, then the monster nearest its owner takes 2, plus 2 per Force."
+win = Array[ExtResource("6_ubdtc")]([SubResource("Resource_sk1k5"), SubResource("Resource_s4uwg")])
+fail_bell = 20
+gold = Array[ExtResource("6_ubdtc")]([SubResource("Resource_b8qqf")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_mrite"]
+script = ExtResource("5_yrl8c")
+id = &"road_uw_interest"
+text = "That Blank came back bigger. Spend your faces sooner and your bets come back sooner."
+codex_key = "class/underwriter"
+trigger = &"card_played"
+points_at = &"faded_face"
+
+[sub_resource type="Resource" id="Resource_f5kxa"]
+script = ExtResource("6_ubdtc")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_7yk66"]
+script = ExtResource("8_e3rwc")
+at_seconds = 1.0
+faces = PackedStringArray("blank", "blank", "motion_1")
+
+[sub_resource type="Resource" id="Resource_vnov8"]
+script = ExtResource("9_2f0b4")
+enemy = ExtResource("12_hg3ce")
+hexes = Array[Vector2i]([Vector2i(3, -1), Vector2i(-3, 1)])
+
+[sub_resource type="Resource" id="Resource_sg4f2"]
+script = ExtResource("9_2f0b4")
+bell = 4
+enemy = ExtResource("13_xrph3")
+hexes = Array[Vector2i]([Vector2i(0, 3), Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_wo5ac"]
+script = ExtResource("9_2f0b4")
+bell = 6
+enemy = ExtResource("10_jsmab")
+hexes = Array[Vector2i]([Vector2i(3, -3)])
+
+[sub_resource type="Resource" id="Resource_phdfu"]
+script = ExtResource("6_ubdtc")
+counter = &"card_plays"
+at_least = 3
+card = &"adjust_the_odds"
+with_face = true
+
+[sub_resource type="Resource" id="Resource_acicl"]
+script = ExtResource("6_ubdtc")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_5jboh"]
+script = ExtResource("1_p3e5r")
+index = 3
+title = "Interest"
+teaches = Array[StringName]([&"uw_interest"])
+arena = ExtResource("2_8h7kk")
+deck_order = Array[ExtResource("3_07mmv")]([ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc")])
+tray = PackedStringArray()
+rolls = Array[ExtResource("8_e3rwc")]([SubResource("Resource_7yk66")])
+waves = Array[ExtResource("9_2f0b4")]([SubResource("Resource_vnov8"), SubResource("Resource_sg4f2"), SubResource("Resource_wo5ac")])
+street_line = "Spend the Motion, then catch the big faces."
+edge_hint = SubResource("Resource_mrite")
+hint_card = &"adjust_the_odds"
+codex_title = "Interest"
+codex_note = "Your Blanks wait; spend the rest of the roll and they toss again, landing one bigger."
+win = Array[ExtResource("6_ubdtc")]([SubResource("Resource_phdfu"), SubResource("Resource_acicl")])
+fail_bell = 20
+gold = Array[ExtResource("6_ubdtc")]([SubResource("Resource_f5kxa")])
+bells = 9
+target_seconds = 49.0
+
+[sub_resource type="Resource" id="Resource_4mwf4"]
+script = ExtResource("5_yrl8c")
+id = &"road_uw_toss"
+text = "Heads: your Force grew and a monster paid. Tails: you lost Force, and Recoil 2. That is the bet."
+codex_key = "card/double_or_nothing"
+trigger = &"card_played"
+points_at = &"hand"
+
+[sub_resource type="Resource" id="Resource_w3acb"]
+script = ExtResource("6_ubdtc")
+counter = &"no_hp_lost"
+
+[sub_resource type="Resource" id="Resource_c0l68"]
+script = ExtResource("9_2f0b4")
+enemy = ExtResource("10_jsmab")
+hexes = Array[Vector2i]([Vector2i(3, 0)])
+
+[sub_resource type="Resource" id="Resource_qaif5"]
+script = ExtResource("9_2f0b4")
+enemy = ExtResource("11_nn3gp")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_rnox7"]
+script = ExtResource("9_2f0b4")
+bell = 6
+enemy = ExtResource("12_hg3ce")
+hexes = Array[Vector2i]([Vector2i(-3, 0), Vector2i(-3, 3)])
+
+[sub_resource type="Resource" id="Resource_bybdi"]
+script = ExtResource("6_ubdtc")
+counter = &"events"
+event = &"COIN_TOSSED"
+actor_role = &"hero"
+min_amount = 1
+
+[sub_resource type="Resource" id="Resource_ajrbd"]
+script = ExtResource("6_ubdtc")
+counter = &"card_plays"
+card = &"double_or_nothing"
+
+[sub_resource type="Resource" id="Resource_u5cdh"]
+script = ExtResource("6_ubdtc")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_ixney"]
+script = ExtResource("1_p3e5r")
+index = 4
+title = "Double or Nothing"
+teaches = Array[StringName]([&"uw_double_or_nothing"])
+arena = ExtResource("2_8h7kk")
+deck_order = Array[ExtResource("3_07mmv")]([ExtResource("14_5sngg"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc")])
+tray = PackedStringArray("force_2", "force_1", "spring_1")
+waves = Array[ExtResource("9_2f0b4")]([SubResource("Resource_c0l68"), SubResource("Resource_qaif5"), SubResource("Resource_rnox7")])
+street_line = "With Spring, toss twice and keep the better."
+edge_hint = SubResource("Resource_4mwf4")
+hint_card = &"double_or_nothing"
+codex_title = "Double or Nothing"
+codex_note = "Toss a coin. Heads: Force faces gain 1, a monster takes 2 per Force. Tails: big faces shrink."
+win = Array[ExtResource("6_ubdtc")]([SubResource("Resource_bybdi"), SubResource("Resource_ajrbd"), SubResource("Resource_u5cdh")])
+fail_bell = 22
+gold = Array[ExtResource("6_ubdtc")]([SubResource("Resource_w3acb")])
+bells = 10
+target_seconds = 54.0
+
+[sub_resource type="Resource" id="Resource_pw1gx"]
+script = ExtResource("6_ubdtc")
+counter = &"hits"
+card = &"double_or_nothing"
+min_amount = 6
+
+[sub_resource type="Resource" id="Resource_8onom"]
+script = ExtResource("6_ubdtc")
+counter = &"card_plays"
+at_least = 3
+card = &"adjust_the_odds"
+with_face = true
+
+[sub_resource type="Resource" id="Resource_d3p2t"]
+script = ExtResource("9_2f0b4")
+enemy = ExtResource("12_hg3ce")
+hexes = Array[Vector2i]([Vector2i(-2, -1), Vector2i(2, -3), Vector2i(3, -1)])
+
+[sub_resource type="Resource" id="Resource_oaf1x"]
+script = ExtResource("9_2f0b4")
+bell = 3
+enemy = ExtResource("10_jsmab")
+hexes = Array[Vector2i]([Vector2i(0, -3)])
+
+[sub_resource type="Resource" id="Resource_l6r7o"]
+script = ExtResource("9_2f0b4")
+bell = 6
+enemy = ExtResource("13_xrph3")
+hexes = Array[Vector2i]([Vector2i(-1, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="Resource_gqmi5"]
+script = ExtResource("9_2f0b4")
+bell = 9
+enemy = ExtResource("11_nn3gp")
+hexes = Array[Vector2i]([Vector2i(-3, 0)])
+
+[sub_resource type="Resource" id="Resource_2gbro"]
+script = ExtResource("9_2f0b4")
+bell = 9
+enemy = ExtResource("12_hg3ce")
+hexes = Array[Vector2i]([Vector2i(2, 1)])
+
+[sub_resource type="Resource" id="Resource_3q2w6"]
+script = ExtResource("6_ubdtc")
+counter = &"all_down"
+
+[sub_resource type="Resource" id="Resource_q2duc"]
+script = ExtResource("1_p3e5r")
+index = 5
+title = "The House Always Wins"
+arena = ExtResource("15_7p0r8")
+hero_hex = Vector2i(0, -1)
+deck_order = Array[ExtResource("3_07mmv")]([ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("4_8ymxc"), ExtResource("14_5sngg"), ExtResource("14_5sngg")])
+shuffle = true
+tray = PackedStringArray()
+waves = Array[ExtResource("9_2f0b4")]([SubResource("Resource_d3p2t"), SubResource("Resource_oaf1x"), SubResource("Resource_l6r7o"), SubResource("Resource_gqmi5"), SubResource("Resource_2gbro")])
+street_line = "A Blank is a bet not paid yet."
+win = Array[ExtResource("6_ubdtc")]([SubResource("Resource_3q2w6")])
+fail_bell = 32
+gold = Array[ExtResource("6_ubdtc")]([SubResource("Resource_pw1gx"), SubResource("Resource_8onom")])
+bells = 18
+target_seconds = 94.0
+
+[resource]
+script = ExtResource("17_wbb0u")
+id = &"underwriter"
+class_id = &"underwriter"
+display_name = "Underwriter: Across Town"
+arrival = "The Chancery Cut, under the clerks' lit windows. The others are waiting."
+meeting_night = 3
+arrival_seconds = 10.0
+beats = Array[ExtResource("1_p3e5r")]([SubResource("Resource_4036h"), SubResource("Resource_m31pg"), SubResource("Resource_5jboh"), SubResource("Resource_ixney"), SubResource("Resource_q2duc")])
+heckles = PackedStringArray("Toll-Taker: Every debt is paid, underwriter. Down here we take it in breath.", "Spawnling: Heads we eat you. Tails we eat you slower.", "Drowned Citizen: I insured my house against the water once. Look how well that went.")

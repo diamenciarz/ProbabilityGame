@@ -15,14 +15,18 @@ enum Outcome { RUNNING, SUCCESS, FAILURE }
 
 const RULES_PATH: String = "res://data/rules/core_rules.tres"
 ## What a RoadGoalData may count (road_goal_data.gd explains each).
-const COUNTERS: Array[StringName] = [&"all_down", &"spots", &"charges", &"covers", &"bag_reloads", &"card_plays", &"class_moves", &"dodged", &"answers", &"skid_hits", &"status_combo", &"overheats", &"ally_home", &"no_hp_lost", &"ally_untouched", &"hp_above"]
+const COUNTERS: Array[StringName] = [&"all_down", &"spots", &"charges", &"covers", &"bag_reloads", &"card_plays", &"class_moves", &"dodged", &"answers", &"skid_hits", &"status_combo", &"overheats", &"ally_home", &"no_hp_lost", &"ally_untouched", &"hp_above", &"events", &"hits", &"kills", &"summons_at_once"]
 ## What a beat's edge hint may wait for: move (the hero's first Move),
 ## bag_empty (a bag starts its reload), empty_socket (a card with sockets
 ## played with none filled), hit_in_telegraph (a monster's hit lands on the
 ## hero), answer, aim_ally (an aim outlines an ally), skid, aim_card (aiming
 ## `hint_card`), loaded_roll (a loaded roll lands), status_combo, blank (a roll
-## shows a Blank), card_played (`hint_card` played).
-const HINT_TRIGGERS: Array[StringName] = [&"move", &"bag_empty", &"empty_socket", &"hit_in_telegraph", &"answer", &"aim_ally", &"skid", &"aim_card", &"loaded_roll", &"status_combo", &"blank", &"card_played"]
+## shows a Blank), card_played (`hint_card` played), status (a monster
+## gains the hint's `status_id`, with at least `status_stacks` stacks), burst
+## (a monster bursts), hero_pushed (the hero is pushed or pulled), summon_lost
+## (one of the hero's own summons is killed), gauge (the hero's gauge reaches
+## the hint's `status_stacks`).
+const HINT_TRIGGERS: Array[StringName] = [&"move", &"bag_empty", &"empty_socket", &"hit_in_telegraph", &"answer", &"aim_ally", &"skid", &"aim_card", &"loaded_roll", &"status_combo", &"blank", &"card_played", &"status", &"burst", &"hero_pushed", &"summon_lost", &"gauge"]
 ## An edge hint stays this long (README section 3).
 const HINT_SECONDS: float = 4.0
 ## From this retry on, the edge hint shows from the start of the beat.
@@ -67,6 +71,20 @@ var _ally_step: int = 0
 var _ally_home: bool = false
 var _ally_hurt: bool = false
 var _last_wave_bell: int = 0
+## events goals' counts, by goal.
+var _events: Dictionary = {}
+## Every hit of the hero's on a monster: card, enemy, amount, statuses
+## (id -> stacks at the hit).
+var _hits: Array[Dictionary] = []
+## Every monster the hero's hits killed: card, enemy, statuses, gauge.
+var _kills: Array[Dictionary] = []
+## The last hero hit on each monster, by unit id.
+var _last_hero_hit: Dictionary = {}
+## The most of the hero's own summons alive at once.
+var _most_summons: int = 0
+var _ally_data: SummonData
+var _ally_stop: int = -1
+var _ally_flask: int = 0
 
 
 ## Builds the beat's Battle for `hero`. `rng_seed` seeds the monsters and,
@@ -156,8 +174,20 @@ func _build(rng_seed: int, rules: RulesData) -> void:
 		_last_wave_bell = maxi(_last_wave_bell, w.bell)
 		if w.bell <= 0:
 			_place(w)
-	if beat.ally != null and not beat.ally_path.is_empty():
-		var a: Unit = battle.spawn_summon(u, beat.ally, beat.ally_path[0])
+	var objs: Array[RoadObjectData] = beat.objects.duplicate()
+	if kit != null:
+		objs.append_array(kit.objects_for(beat.index))
+	for o: RoadObjectData in objs:
+		if o.summon != null:
+			for h: Vector2i in o.hexes:
+				battle.spawn_summon(u, o.summon, h)
+	_ally_data = beat.ally
+	if beat.ally != null and kit != null and kit.ally != null:
+		_ally_data = kit.ally
+		_ally_stop = kit.ally_stop
+		_ally_flask = kit.ally_flask
+	if _ally_data != null and not beat.ally_path.is_empty():
+		var a: Unit = battle.spawn_summon(u, _ally_data, beat.ally_path[0])
 		if a != null:
 			ally_id = a.id
 	_last_hex = u.hex
@@ -216,7 +246,8 @@ func _fail(reason: String) -> void:
 
 func _met(goals: Array[RoadGoalData]) -> bool:
 	for g: RoadGoalData in goals:
-		if count(g) < g.at_least:
+		var n: int = count(g)
+		if n < g.at_least or (g.at_most >= 0 and n > g.at_most):
 			return false
 	return true
 
@@ -296,13 +327,44 @@ func count(g: RoadGoalData) -> int:
 		&"hp_above":
 			var me: Unit = hero()
 			return 1 if me != null and me.hp * 100 > g.percent * me.max_hp else 0
+		&"events":
+			return int(_events.get(g, 0))
+		&"summons_at_once":
+			return _most_summons
+		&"hits":
+			var n: int = 0
+			for h: Dictionary in _hits:
+				if (g.card == &"" or h["card"] == g.card) and (g.enemy == &"" or h["enemy"] == g.enemy) and int(h["amount"]) >= g.min_amount and _carries(h["statuses"], g):
+					n += 1
+			return n
+		&"kills":
+			var n: int = 0
+			for k: Dictionary in _kills:
+				if (g.card == &"" or k["card"] == g.card) and (g.enemy == &"" or k["enemy"] == g.enemy) and int(k["gauge"]) >= g.gauge_at_least and _carries(k["statuses"], g):
+					n += 1
+			return n
 	return int(_simple.get(g.counter, 0))
+
+
+## True when a monster's statuses (id -> stacks) hold all of `g.statuses`.
+static func _carries(statuses: Dictionary, g: RoadGoalData) -> bool:
+	for st: StringName in g.statuses:
+		if int(statuses.get(st, 0)) < maxi(1, g.stacks_at_least):
+			return false
+	return true
 
 
 func _play_fits(p: Dictionary, g: RoadGoalData) -> bool:
 	if g.card != &"" and p["card"] != g.card:
 		return false
-	if (p["hits"] as Dictionary).size() < g.min_hits:
+	var hits: Dictionary = p["hits"]
+	var landed: int = hits.size()
+	if not g.statuses.is_empty():
+		landed = 0
+		for t: int in hits:
+			if hits[t] is Dictionary and _carries(hits[t] as Dictionary, g):
+				landed += 1
+	if landed < g.min_hits:
 		return false
 	if g.kills and int(p["kills"]) <= 0:
 		return false
@@ -345,7 +407,50 @@ func _is_monster(u: Unit) -> bool:
 	return u != null and u.team == Unit.Team.MONSTERS and u.kind == Unit.Kind.MONSTER
 
 
+## Who unit `id` is to the beat: hero, ally, summon (the hero's own),
+## monster or other.
+func _role(id: int) -> StringName:
+	if id < 0:
+		return &"none"
+	if id == hero_id:
+		return &"hero"
+	if id == ally_id:
+		return &"ally"
+	var u: Unit = battle.unit(id)
+	if u == null:
+		return &"none"
+	if u.kind == Unit.Kind.MONSTER:
+		return &"monster"
+	if u.kind == Unit.Kind.SUMMON and u.owner_id == hero_id:
+		return &"summon"
+	return &"other"
+
+
+func _count_events(e: BattleEvent) -> void:
+	var tname: StringName = StringName(BattleEvent.Type.keys()[e.type])
+	for g: RoadGoalData in beat.win + beat.gold:
+		if g.counter != &"events" or g.event != tname:
+			continue
+		if g.key != &"" and e.key != g.key:
+			continue
+		if g.actor_role != &"" and _role(e.actor) != g.actor_role:
+			continue
+		if g.target_role != &"" and _role(e.target) != g.target_role:
+			continue
+		if e.amount < g.min_amount:
+			continue
+		_events[g] = int(_events.get(g, 0)) + 1
+
+
+static func _snapshot(u: Unit) -> Dictionary:
+	var out: Dictionary = {}
+	for st: StringName in u.statuses:
+		out[st] = maxi(1, u.stacks(st))
+	return out
+
+
 func _on_event(e: BattleEvent) -> void:
+	_count_events(e)
 	var T := BattleEvent.Type
 	match e.type:
 		T.BELL:
@@ -397,9 +502,14 @@ func _on_event(e: BattleEvent) -> void:
 		T.DAMAGE:
 			_on_damage(e)
 		T.UNIT_DIED:
+			if _role(e.target) == &"summon":
+				_trigger(&"summon_lost")
 			var idx: int = int(_last_hit.get(e.target, -1))
 			if idx >= 0 and idx < _plays.size():
 				_plays[idx]["kills"] = int(_plays[idx]["kills"]) + 1
+			if _last_hero_hit.has(e.target):
+				_kills.append(_last_hero_hit[e.target])
+				_last_hero_hit.erase(e.target)
 		T.CHARGE:
 			if e.actor == hero_id:
 				_bump(&"charges")
@@ -417,6 +527,15 @@ func _on_event(e: BattleEvent) -> void:
 				_trigger(&"answer")
 		T.SKIDDED:
 			_trigger(&"skid")
+		T.BURST:
+			_trigger(&"burst")
+		T.PUSHED:
+			if e.actor == hero_id:
+				_trigger(&"hero_pushed")
+		T.GAUGE_CHANGED:
+			var me: Unit = hero()
+			if e.actor == hero_id and me != null and beat.edge_hint != null and me.hero.gauge >= beat.edge_hint.status_stacks:
+				_trigger(&"gauge")
 		T.BUMPED:
 			if e.key == &"skid":
 				_bump(&"skid_hits")
@@ -430,6 +549,8 @@ func _on_event(e: BattleEvent) -> void:
 			_covering.erase(e.amount)
 		T.STATUS_APPLIED:
 			var u: Unit = battle.unit(e.target)
+			if _is_monster(u) and beat.edge_hint != null and e.key == beat.edge_hint.status_id and u.stacks(e.key) >= beat.edge_hint.status_stacks:
+				_trigger(&"status")
 			if _is_monster(u):
 				for g: RoadGoalData in beat.win + beat.gold:
 					if g.counter != &"status_combo" or g.statuses.is_empty():
@@ -459,10 +580,18 @@ func _on_damage(e: BattleEvent) -> void:
 		return
 	if not _is_monster(target):
 		return
+	var snap: Dictionary = _snapshot(target)
+	if e.source_hero == hero_id or (e.actor == hero_id and e.source_hero < 0):
+		var me: Unit = hero()
+		var row: Dictionary = {"card": e.source_card, "enemy": target.enemy.id if target.enemy != null else &"", "amount": e.amount, "statuses": snap, "gauge": me.hero.gauge if me != null else 0}
+		_hits.append(row)
+		_last_hero_hit[e.target] = row
+	else:
+		_last_hero_hit.erase(e.target)
 	if e.source_hero == hero_id and e.source_card != &"":
 		for i: int in range(_plays.size() - 1, -1, -1):
 			if _plays[i]["card"] == e.source_card:
-				(_plays[i]["hits"] as Dictionary)[e.target] = true
+				(_plays[i]["hits"] as Dictionary)[e.target] = snap
 				_last_hit[e.target] = i
 				break
 		return
@@ -507,6 +636,11 @@ func _track() -> void:
 	for s: Vector2i in beat.spots:
 		if HexCoord.distance_v(s, me.hex) == 1:
 			_spots[s] = true
+	var mine: int = 0
+	for v: Unit in battle.units:
+		if v.alive and v.kind == Unit.Kind.SUMMON and v.owner_id == hero_id and v.id != ally_id:
+			mine += 1
+	_most_summons = maxi(_most_summons, mine)
 	_danger = _hostile_hexes()
 	for it: Intent in battle.intents:
 		if battle.hostile(it) and battle.intent_hexes(it).has(me.hex):
@@ -515,15 +649,36 @@ func _track() -> void:
 
 
 ## The neighbour walks one hex along their path each Bell; the last hex is
-## their door.
+## their door. The carter throws a flask at every Bell, then walks on to
+## their stop.
 func _walk_ally() -> void:
 	var a: Unit = ally()
-	if a == null or not a.alive or _ally_home:
+	if a == null or not a.alive:
 		return
-	if _ally_step + 1 < beat.ally_path.size():
+	if _ally_flask > 0:
+		_throw_flask(a)
+	if _ally_home:
+		return
+	var last: int = beat.ally_path.size() - 1 if _ally_stop < 0 else mini(_ally_stop, beat.ally_path.size() - 1)
+	if _ally_step < last:
 		var next: Vector2i = beat.ally_path[_ally_step + 1]
 		if battle.board.is_free(a, next):
 			battle.relocate(a, next)
 			_ally_step += 1
-	if _ally_step >= beat.ally_path.size() - 1:
+	if _ally_step >= last:
 		_ally_home = true
+
+
+## The carter's flask (out-the-door.md beat 6): `_ally_flask` damage to every
+## unit within 1 of the monster nearest the carter, the hero included.
+func _throw_flask(a: Unit) -> void:
+	var near: Unit = null
+	for m: Unit in battle.monsters():
+		if near == null or HexCoord.distance_v(m.hex, a.hex) < HexCoord.distance_v(near.hex, a.hex):
+			near = m
+	if near == null:
+		return
+	var at: Vector2i = near.hex
+	for v: Unit in battle.units.duplicate():
+		if v.alive and v.on_board() and v != a and HexCoord.distance_v(v.hex, at) <= 1:
+			battle.scripted_damage(a, v, _ally_flask)

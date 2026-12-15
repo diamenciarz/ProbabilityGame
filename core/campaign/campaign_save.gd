@@ -68,6 +68,9 @@ var rng_seed: int = 0
 var fathom: int = 0
 var omens: PackedStringArray = PackedStringArray()
 var easings: PackedStringArray = PackedStringArray()
+## Skip lessons, set by the host in the lobby (menus.md): the Night plays its
+## standard tide mixes with no lesson hints. Synced to clients with the rest.
+var skip_lessons: bool = false
 ## The party's seats, in the order they were taken. At most `PLAYER_SLOTS`.
 var slots: Array[PlayerSlot] = []
 ## Class ids this campaign has opened by winning Nights (class overview,
@@ -186,7 +189,7 @@ func to_dict() -> Dictionary:
 			"fights_cleared": fights_cleared,
 			"rng_seed": rng_seed,
 		},
-		"difficulty": {"fathom": fathom, "omens": Array(omens), "easings": Array(easings)},
+		"difficulty": {"fathom": fathom, "omens": Array(omens), "easings": Array(easings), "skip_lessons": skip_lessons},
 		"slots": out_slots,
 		"clears": out_clears,
 		"best_fathom": out_fathom,
@@ -666,6 +669,7 @@ func _read_difficulty(source: Variant) -> void:
 	fathom = clampi(_whole(d.get("fathom", 0)), 0, 8)
 	omens = _strings(d.get("omens", []))
 	easings = _strings(d.get("easings", []))
+	skip_lessons = d.get("skip_lessons", false) == true
 
 
 func _read_unlocks(source: Variant) -> void:

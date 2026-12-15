@@ -174,14 +174,15 @@ func build() -> void:
 
 
 ## The local player's hint director, from the Hints setting and their own
-## profile. Night 1 lesson hints run in a campaign Night 1 fight only.
+## profile. Night 1 lesson hints run in a campaign Night 1 fight only, and not
+## when the party chose Skip lessons.
 func _build_hints(run: CampaignRun) -> void:
 	if hints != null:
 		return
 	var hint_mode: String = app.settings.get_string("gameplay", "hints") if app.settings != null else HintDirector.MODE_NEW
 	var profile: UnlockState = app.unlocks if app.unlocks != null else UnlockState.new()
 	hints = HintDirector.new(HintDirector.load_all(), profile, hint_mode, session.hero_id)
-	if run != null and run.phase == CampaignRun.Phase.TIDE and run.content != null and run.content.night != null and run.content.night.tides != null and app.session.night == 1:
+	if run != null and run.phase == CampaignRun.Phase.TIDE and run.content != null and run.content.night != null and run.content.night.tides != null and app.session.night == 1 and run.lessons_on():
 		hints.lessons = true
 		for t: TideData in run.content.night.tides.tides:
 			hints.tide_order.append(String(t.id))

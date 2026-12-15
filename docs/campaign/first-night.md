@@ -233,9 +233,9 @@ Night 1 is the second onboarding layer, after the Road at Dusk ([onboarding](onb
 - **Learn by doing, one idea per tide.** Every Night 1 fight is split into **tides** (waves). Each tide's enemy mix, on that fight's arena, makes one idea the obvious way to win, and the game shows a hint only when the player is about to need it or has just missed it. There are no tutorial screens and no pauses.
 - **Reward the right play, rather than punish the wrong one.** Players learn timing because Answers and Turnabouts look and feel great (section 1), not because spamming loses. Night 1 runs at Fathom 0, and its fights are smaller than the standard encounter, so a player who fires every card the moment it is ready still wins most fights. Some classes can do so all night (the Kitchen Witch's Butter Glide escapes most heavy attacks); the lessons hold for them because they are about earning more, not surviving.
 - **Short hints that retire.** A hint is at most 8 words, sits at the edge of the screen with a pointer to what it means, and never covers a telegraph. Each hint retires for good once the player has done the thing it teaches, so a quick learner sees almost none.
-- **Skippable at every level.** Settings, Gameplay has **Hints: All, New only (default), Off**. Holding the Codex key (F1, or Select) on a hint opens its Codex entry; tapping it dismisses it. A profile that has cleared Night 1 is offered **Skip lessons** in the lobby, which plays Night 1 with the standard tide mixes and no lesson hints.
+- **Skippable at every level.** Settings, Gameplay has **Hints: All, New only (default), Off**. Holding the Codex key (F1, or Select) on a hint opens its Codex entry; tapping it dismisses it. When every player's profile has cleared Night 1, the lobby offers **Skip lessons** (the host sets it), which plays Night 1 with each tide's standard mix (section 3.3) and no lesson hints; reactive hints still show. A player who has not cleared Night 1 joining the lobby turns it off.
 - **Co-op aware.** Hints are per player and local: each player sees only the hints their profile still needs, in their own view. Party lessons (friendly fire, Gifts) need at least two heroes and show only then. Solo players learn friendly fire through their own drawbacks and bursts (tide 3a).
-- **Class lessons.** Each class has one class lesson (tide 3b) taught by its own hints, so a party of mixed classes each learns their own trick in the same tide. The Stoker's and the Kitchen Witch's lessons are written here; every other class adds its own as data.
+- **Class lessons.** Each class has one class lesson (tide 3b) taught by its own hints, so a party of mixed classes each learns their own trick in the same tide. The Stoker's and the Kitchen Witch's lessons are written here; every other class adds its own as data: a `HintData` row with that class's `class_id`, `from_tide` 3b and lesson `class_<class id>`, using the known triggers, conditions and retire rules (section 2.3).
 
 ### 2.2 The lesson map
 
@@ -291,7 +291,7 @@ A hint is data: one `HintData` resource per row, in `data/hints/`. **Trigger** i
 | Kitchen Witch | Butter is your road and their ice | A 1-hex lane between the lock's canal and the lock-house wall, which the Toll-Takers must cross to reach the party | `butter_lane` when the Toll-Takers approach; on a skid, the curling arrow shows the re-aimed line | a skid collision, or a skid that re-aims a line onto a monster |
 | Stoker | Getting hit is fuel | Spawnlings and a Drowned Citizen packed in the lock's dry basin, so 3+ monsters stand adjacent to one hex | `boiler_bait` on a bite that covers the Stoker; at Boiler 4+ the Blow the Valve slot pulses in Bone while 2+ monsters are adjacent | Blow the Valve hits 2+ monsters |
 
-A class with no lesson written plays tide 3b as a normal tide.
+A class with no lesson written plays tide 3b as a normal tide. Retiring a class lesson's hint writes `class_<class id>` to `lessons_done`.
 
 ### 2.5 Pillar check
 
@@ -370,18 +370,19 @@ That is about 15 minutes with no losses. A new player who loses one fight and re
 
 ### 3.3 Fights and tides
 
-Each tide is one data row: its monsters at 1 player and Fathom 0, how that wave starts, and what it is there to teach. Counts scale by the party threat multiplier and Fathom. A fight's tides are waves of one fight, in table order. A wave starts when the previous wave has at most 1 of its own monsters left (on the board, queued, or bubbling) and that count is already below the wave's roster, or after `max_bells` from the Bell that wave surfaced, whichever comes first. `max_bells` of 0 is no bell cap. The check runs at the end of a Bell, after monsters act and before wellsprings bubble. The next wave is shuffled with the fight RNG and queued ahead of leftovers. Its opening share, the same 35% as Bell 0, is due on the following Bell, so this Bell is the **breather** and those wellsprings bubble. One monster bubbles per active well; a monster that does not fit waits. Leftovers stay and keep fighting. The fight ends when every wave is defeated, the heroes fall, or the battle times out. Clearing the node saves its building. The boss is one wave.
+Each tide is one data row: its monsters at 1 player and Fathom 0, how that wave starts, and what it is there to teach. Counts scale by the party threat multiplier and Fathom. A fight's tides are waves of one fight, in table order. A wave starts when the previous wave has at most 1 of its own monsters left (on the board, queued, or bubbling) and that count is already below the wave's roster, or after `max_bells` from the Bell that wave surfaced, whichever comes first. `max_bells` of 0 is no bell cap. The check runs at the end of a Bell, after monsters act and before wellsprings bubble. The next wave is shuffled with the fight RNG and queued ahead of leftovers. Its opening share, the same 45% as Bell 0, is due on the following Bell, so this Bell is the **breather** and those wellsprings bubble. One monster bubbles per active well; a monster that does not fit waits. Leftovers stay and keep fighting. The fight ends when every wave is defeated, the heroes fall, or the battle times out. Clearing the node saves its building. The boss is one wave.
 
-| Fight | Tide | Monsters at 1 player | Threat | Start | max_bells | New on the board | Lesson |
-|---|---|---|---|---|---|---|---|
-| 1 | 1a | 4 Spawnlings | 4 | Bell 0: 2 present. One surfaces at Bell 1 and one at Bell 7 | 6 | Spawnling | Read the telegraph |
-| 1 | 1b | 2 Drowned Citizens, 3 Spawnlings | 7 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Drowned Citizen | Answers |
-| 2 | 2a | 3 Brinebloats, 5 Spawnlings | 8 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Brinebloat | Act now or wait |
-| 2 | 2b | 1 Lamprey, 1 Choir Singer, 1 Drowned Citizen | 8 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Lamprey, Choir Singer | Moves cost something |
-| 3 | 3a | 3 Toll-Takers, 5 Spawnlings | 11 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Toll-Taker | Everything hits everything |
-| 3 | 3b | 2 Toll-Takers, 1 Lamprey, 1 Drowned Citizen, 3 Spawnlings | 12 | Opening share bubbles on the breather; the rest queue from the next Bell | 10 | none | Class trick |
-| Boss | 1 to 3 | Old Gloam plus adds (section 3.5) | boss + 50% | see 3.5 | none | Old Gloam | heavy attacks, phases |
+| Fight | Tide | Monsters at 1 player | Standard mix (Skip lessons) | Threat | Start | max_bells | New on the board | Lesson |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1a | 4 Spawnlings | 2 Spawnlings, 1 Drowned Citizen | 4 | Bell 0: 2 present. One surfaces at Bell 1 and one at Bell 6 | 6 | Spawnling | Read the telegraph |
+| 1 | 1b | 2 Drowned Citizens, 3 Spawnlings | 2 Drowned Citizens, 1 Brinebloat, 2 Spawnlings | 7 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Drowned Citizen | Answers |
+| 2 | 2a | 3 Brinebloats, 5 Spawnlings | 1 Lamprey, 1 Drowned Citizen, 1 Brinebloat, 2 Spawnlings | 8 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Brinebloat | Act now or wait |
+| 2 | 2b | 1 Lamprey, 1 Choir Singer, 1 Drowned Citizen | 1 Choir Singer, 1 Drowned Citizen, 1 Brinebloat, 2 Spawnlings | 8 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Lamprey, Choir Singer | Moves cost something |
+| 3 | 3a | 3 Toll-Takers, 5 Spawnlings | 2 Toll-Takers, 1 Lamprey, 1 Drowned Citizen, 1 Brinebloat, 1 Spawnling | 11 | Opening share bubbles on the breather; the rest queue from the next Bell | 8 | Toll-Taker | Everything hits everything |
+| 3 | 3b | 2 Toll-Takers, 1 Lamprey, 1 Drowned Citizen, 3 Spawnlings | 1 Toll-Taker, 1 Lamprey, 1 Choir Singer, 1 Drowned Citizen, 2 Spawnlings | 12 | Opening share bubbles on the breather; the rest queue from the next Bell | 10 | none | Class trick |
+| Boss | 1 to 3 | Old Gloam plus adds (section 3.5) | the same | boss + 50% | see 3.5 | none | Old Gloam | heavy attacks, phases |
 
+- Each tide's **standard mix** has the same threat as its lesson mix and mixes the Night 1 monsters already met, without making one idea the obvious play. Skip lessons plays every tide with it; the boss fight is the same either way. Both mixes are data on the tide (`TideData.enemy_ids` and `counts`, `standard_enemy_ids` and `standard_counts`, in `data/campaign/night1_tides.tres`).
 - At 2 or more players the tides scale by the threat multiplier (core rules section 11) and keep their proportions. Night 1 adds no elites outside the boss fight, whatever the party size, so each new monster is met on its own.
 - No tide puts more than 3 live intents on one hero at once (the readability rule, core rules section 11); a monster that would break it waits one Bell before declaring.
 - The Dredger and the Bell-Jar Abbess do not appear in Night 1. They arrive from Night 2.

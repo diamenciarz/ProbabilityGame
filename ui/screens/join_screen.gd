@@ -108,6 +108,7 @@ func attempt_join() -> void:
 	_ip = ip
 	_port = port
 	app.lobby.local_name = app.settings.get_string("network", "player_name")
+	app.lobby.local_cleared_night1 = app.unlocks.has_cleared(1)
 	var key: String = app.settings.get_string("network", "player_key")
 	if key == "":
 		key = "%08x%08x" % [randi(), randi()]

@@ -11,6 +11,9 @@ extends MenuScreen
 var start_button: Button
 var class_pick: OptionButton
 var ready_toggle: CheckButton
+## Skip lessons (menus.md, Lobby): the host's toggle, shown on every peer for a
+## campaign Night 1 when every player's profile has cleared Night 1.
+var skip_toggle: CheckButton
 var _players: VBoxContainer
 var _classes: Array[ClassData] = []
 var _class_ids: Array[StringName] = []
@@ -49,6 +52,10 @@ func build() -> void:
 	class_pick.name = "ClassPick"
 	ready_toggle = UiKit.check_row(c, "Ready", false, _on_ready)
 	ready_toggle.name = "Ready"
+	skip_toggle = UiKit.check_row(c, "Skip lessons (standard tides, no lesson hints)", false, func(on: bool) -> void:
+		if not _syncing:
+			app.lobby.set_skip_lessons(on))
+	skip_toggle.name = "SkipLessons"
 	start_button = UiKit.button("Start", _start_fight)
 	start_button.name = "Start"
 	footer.add_child(start_button)
@@ -60,6 +67,8 @@ func build() -> void:
 		app.lobby.roster_changed.connect(_refresh)
 	if not app.lobby.kicked.is_connected(_on_kicked):
 		app.lobby.kicked.connect(_on_kicked)
+	if not app.lobby.campaign_changed.is_connected(_refresh):
+		app.lobby.campaign_changed.connect(_refresh)
 	_refresh()
 
 
@@ -81,6 +90,8 @@ func _exit_tree() -> void:
 			app.lobby.roster_changed.disconnect(_refresh)
 		if app.lobby.kicked.is_connected(_on_kicked):
 			app.lobby.kicked.disconnect(_on_kicked)
+		if app.lobby.campaign_changed.is_connected(_refresh):
+			app.lobby.campaign_changed.disconnect(_refresh)
 	# The host screen still holds the server. A client leaving this screen drops it.
 	if app != null and is_instance_valid(app) and app.net != null and is_instance_valid(app.net) and app.net.role == NetSession.Role.CLIENT:
 		app.close_net()
@@ -124,6 +135,7 @@ func _refresh() -> void:
 	class_pick.disabled = mine == null
 	ready_toggle.disabled = mine == null
 	var hosting: bool = app.net.role == NetSession.Role.HOST
+	_refresh_skip(hosting)
 	start_button.disabled = not (hosting and app.lobby.state.can_start())
 	if start_button.disabled:
 		start_button.tooltip_text = "Everyone must be ready" if hosting else "The host starts the fight"
@@ -133,6 +145,16 @@ func _refresh() -> void:
 	if need_default:
 		_sent_default = true
 		app.lobby.set_local_class(_class_ids[0])
+
+
+## Shown for a campaign Night 1 once every player has cleared Night 1; only
+## the host can change it, and everyone sees its state.
+func _refresh_skip(hosting: bool) -> void:
+	var save: CampaignSave = app.lobby.campaign
+	var night_one: bool = save != null and app.session.mode == MenuSession.Mode.CAMPAIGN and app.session.night == 1
+	skip_toggle.visible = night_one and CampaignRun.skip_lessons_available(1, app.lobby.state.cleared_night1_flags())
+	skip_toggle.disabled = not hosting
+	skip_toggle.set_pressed_no_signal(skip_toggle.visible and save.skip_lessons)
 
 
 func _row_text(row: LobbyState.Player) -> String:
@@ -300,6 +322,7 @@ func _start_fight() -> void:
 		if save.night_number() == s.night and save.fights_cleared > 0:
 			s.campaign.resume_at(save.node_index, save.fights_cleared)
 		s.campaign.party_size = maxi(s.players.size(), 1)
+		s.campaign.skip_lessons = s.night == 1 and save.skip_lessons
 		if s.campaign.phase == CampaignRun.Phase.INTRO:
 			app.push(&"story_intro", {"sequence": "intro"})
 		else:

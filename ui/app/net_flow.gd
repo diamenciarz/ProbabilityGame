@@ -148,6 +148,7 @@ static func run_state(s: MenuSession) -> Dictionary:
 			"buildings_saved": run.buildings_saved,
 			"approach_done": run.approach_done,
 			"party_size": run.party_size,
+			"skip_lessons": run.skip_lessons,
 		}
 	return out
 
@@ -191,6 +192,7 @@ static func apply_run_state(s: MenuSession, state: Dictionary, p_app: MenuApp = 
 			s.campaign.buildings_saved = int(d.get("buildings_saved", 0))
 			s.campaign.approach_done = bool(d.get("approach_done", false))
 			s.campaign.party_size = int(d.get("party_size", 1))
+			s.campaign.skip_lessons = bool(d.get("skip_lessons", false))
 	if p_app != null and s.run_deck == null:
 		var me: LobbyState.Player = p_app.lobby.local_player()
 		if me != null and me.class_id != &"":

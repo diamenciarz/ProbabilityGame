@@ -22,6 +22,10 @@ var party_size: int = 1
 ## Times this Night has been retried after a loss. A retry plays the same
 ## fights (same seed) with new dice and draws (`hero_seed`).
 var retries: int = 0
+## Skip lessons (menus.md, Lobby): the host chose it for this Night, so every
+## tide fights its standard mix and no lesson hint shows. Only Night 1 has
+## lessons; see `skip_lessons_available`.
+var skip_lessons: bool = false
 
 
 static func start(p_content: NightContent, p_rng: SimRng) -> CampaignRun:
@@ -30,6 +34,19 @@ static func start(p_content: NightContent, p_rng: SimRng) -> CampaignRun:
 	run.rng = p_rng if p_rng != null else SimRng.new(1)
 	run.phase = Phase.INTRO
 	return run
+
+
+## Whether the lobby offers Skip lessons: only Night 1 has lessons, and every
+## player's profile must have cleared Night 1 (`cleared`, one flag per player).
+static func skip_lessons_available(night: int, cleared: Array[bool]) -> bool:
+	if night != 1 or cleared.is_empty():
+		return false
+	return not cleared.has(false)
+
+
+## True when this Night's fights teach: lesson mixes and lesson hints.
+func lessons_on() -> bool:
+	return not skip_lessons
 
 
 ## A saved campaign loaded mid-Night: stand at the between-fight map at `node`
@@ -182,7 +199,8 @@ func finish_outro() -> Phase:
 	return phase
 
 
-## Encounter for the current tide. Counts are the authored mix (`exact_mix`).
+## Encounter for the current tide. Counts are the authored mix (`exact_mix`):
+## the lesson mix, or the standard mix when `skip_lessons`.
 ## A tide whose id resolves to a boss uses that boss's phases. The other ids
 ## on that tide are the stand-in mix, used only when the id falls back to a
 ## monster that is not a boss.
@@ -205,15 +223,17 @@ func current_encounter() -> EncounterData:
 	var roster: Array[EnemyData] = []
 	var counts := PackedInt32Array()
 	var boss_enemy: EnemyData = null
-	for i: int in tide.enemy_ids.size():
-		var resolved: EnemyData = content.resolve_enemy(StringName(tide.enemy_ids[i]))
+	var ids: PackedStringArray = tide.mix_ids(skip_lessons)
+	var written: PackedInt32Array = tide.mix_counts(skip_lessons)
+	for i: int in ids.size():
+		var resolved: EnemyData = content.resolve_enemy(StringName(ids[i]))
 		if resolved == null:
 			continue
 		if resolved.boss:
 			boss_enemy = resolved
 			continue
 		roster.append(resolved)
-		counts.append(tide.counts[i] if i < tide.counts.size() else 1)
+		counts.append(written[i] if i < written.size() else 1)
 	if boss_enemy != null:
 		enc.boss = boss_enemy
 		enc.add_threat_percent = _boss_add_percent(boss_enemy)
@@ -242,12 +262,14 @@ func _wave_from(tide: TideData) -> WaveData:
 	wave.max_bells = tide.max_bells
 	var roster: Array[EnemyData] = []
 	var counts := PackedInt32Array()
-	for i: int in tide.enemy_ids.size():
-		var resolved: EnemyData = content.resolve_enemy(StringName(tide.enemy_ids[i]))
+	var ids: PackedStringArray = tide.mix_ids(skip_lessons)
+	var written: PackedInt32Array = tide.mix_counts(skip_lessons)
+	for i: int in ids.size():
+		var resolved: EnemyData = content.resolve_enemy(StringName(ids[i]))
 		if resolved == null or resolved.boss:
 			continue
 		roster.append(resolved)
-		counts.append(tide.counts[i] if i < tide.counts.size() else 1)
+		counts.append(written[i] if i < written.size() else 1)
 	wave.enemies = roster
 	wave.counts = counts
 	return wave

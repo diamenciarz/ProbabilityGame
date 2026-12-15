@@ -8,6 +8,7 @@ var _error: String = ""
 func build() -> void:
 	var port: int = app.settings.get_int("network", "default_port")
 	app.lobby.local_name = app.settings.get_string("network", "player_name")
+	app.lobby.local_cleared_night1 = app.unlocks.has_cleared(1)
 	var err: Error = app.net.host(port)
 	if err != OK:
 		_error = "Could not host: %s." % error_string(err)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"heavy"
+lesson = &"heavy"
+from_tide = &"boss"
+text = "Big hit: answer it, move, or Ward up."
+codex_key = "page/telegraphs"
+trigger = &"heavy_declared"
+conditions = Array[StringName]([&"covers_you"])
+points_at = &"order_badge"
+retire = &"heavy_soaked"
+retire_count = 1
+max_shows = 3

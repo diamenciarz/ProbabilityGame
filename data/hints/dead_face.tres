@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"dead_face"
+reactive = true
+text = "Faces fade. Click one to use it alone."
+codex_key = "page/lessons"
+trigger = &"face_expired"
+conditions = Array[StringName]([&"ready_socket_card"])
+points_at = &"faded_face"
+max_shows = 1

@@ -84,6 +84,7 @@ The die as a 2 × 3 grid of its six face pictures, then average Force per face l
 - **How to answer it:** which verbs work (push, rotate, Lull, kill, step out, Ward up) and how it can hit other monsters.
 - **Guards:** Riposte and Barnacle, with their icons and how to break or avoid them.
 - A **Telegraphs** page explains the colours, patterns, order numbers, the warning ring and the colour-blind presets, linking to Settings.
+- A **Fight lessons** page explains the ideas behind the fight's edge hints (Answers, keeping a card ready, Moves, Turnabouts, friendly fire, guards, fading faces, Recoil); F1 or Select on an edge hint opens it, or the hint's closer entry when there is one ([the First Night, 2.3](../campaign/first-night.md#23-hints)).
 
 ### Omens and Easings
 

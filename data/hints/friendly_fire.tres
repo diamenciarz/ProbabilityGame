@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"friendly_fire"
+lesson = &"friendly_fire"
+from_tide = &"3a"
+text = "Red outline: this hits your friend."
+codex_key = "page/lessons"
+trigger = &"aiming"
+conditions = Array[StringName]([&"ally_outlined"])
+points_at = &"ally"
+retire = &"clean_aims"
+retire_count = 3
+max_shows = 2
+party_only = true

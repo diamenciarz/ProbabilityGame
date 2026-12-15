@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"keep_one"
+lesson = &"keep_one"
+from_tide = &"1b"
+text = "Keep a card ready for the Bell."
+codex_key = "page/lessons"
+trigger = &"intent_landed"
+conditions = Array[StringName]([&"hand_locked_at_declare"])
+points_at = &"hand"
+retire = &"bells_ready"
+retire_count = 3
+max_shows = 3

@@ -59,6 +59,9 @@ var sounds_played: PackedStringArray = PackedStringArray()
 var art: NightArtDirector
 var cues: TelegraphCues
 var windups: WindupSounds
+## Edge hints for this screen's player (first-night.md 2): logic and its view.
+var hints: HintDirector
+var hint_view: HintView
 
 var _box: SubViewportContainer
 var _sub: SubViewport
@@ -75,6 +78,8 @@ var _fitted_size: Vector2 = Vector2.ZERO
 var _pointer_inside: bool = false
 ## A socket command went out for the selected card, so Esc must send the faces back.
 var _socket_sent: bool = false
+## The card being aimed was sent (the aim ends as a play, not a cancel).
+var _aim_played: bool = false
 
 
 func build() -> void:
@@ -161,10 +166,83 @@ func build() -> void:
 	windups.silent = feel.muted
 	_sub.audio_listener_enable_2d = true
 	board.reduced_motion = feel.reduced_motion
+	_build_hints(run)
 	quit_on_end = bool(args.get("quit_on_end", false))
 	resized.connect(_fit)
 	_set_mode(Mode.IDLE)
 	_drain_events()
+
+
+## The local player's hint director, from the Hints setting and their own
+## profile. Night 1 lesson hints run in a campaign Night 1 fight only.
+func _build_hints(run: CampaignRun) -> void:
+	if hints != null:
+		return
+	var hint_mode: String = app.settings.get_string("gameplay", "hints") if app.settings != null else HintDirector.MODE_NEW
+	var profile: UnlockState = app.unlocks if app.unlocks != null else UnlockState.new()
+	hints = HintDirector.new(HintDirector.load_all(), profile, hint_mode, session.hero_id)
+	if run != null and run.phase == CampaignRun.Phase.TIDE and run.content != null and run.content.night != null and run.content.night.tides != null and app.session.night == 1:
+		hints.lessons = true
+		for t: TideData in run.content.night.tides.tides:
+			hints.tide_order.append(String(t.id))
+		var tide: TideData = run.current_tide()
+		hints.tide = tide.id if tide != null else &""
+	hint_view = HintView.new()
+	add_child(hint_view)
+	hint_view.dismissed.connect(hints.dismiss)
+	hint_view.codex_requested.connect(func(key: String) -> void: app.open_codex(key))
+
+
+## Draws the current hint at the screen edge, pointed at its target and kept
+## off every telegraph, and pulses an open class lesson's card.
+func _update_hint_view() -> void:
+	if hints == null or hint_view == null:
+		return
+	var b: Battle = session.battle
+	var pulse: StringName = hints.pulse_card(b)
+	for sv: SlotView in hud.slots:
+		sv.set_lesson_pulse(pulse != &"" and sv.card != null and sv.card.id == pulse)
+	var s: HintDirector.Shown = hints.current
+	if s == null:
+		if hint_view.shown != null:
+			hint_view.present(null, Vector2.ZERO, false, [])
+		return
+	var blocked: Array[Rect2] = []
+	var w: float = board.screen_of_hex(Vector2i(1, 0)).distance_to(board.screen_of_hex(Vector2i.ZERO))
+	for it: Intent in b.intents:
+		if b.hostile(it):
+			for h: Vector2i in b.intent_hexes(it):
+				blocked.append(Rect2(board.screen_of_hex(h) + _box.position - Vector2(w, w) / 2.0, Vector2(w, w)))
+	var target: Vector2 = Vector2.ZERO
+	var has_target: bool = true
+	var node: Control = null
+	match s.data.points_at:
+		&"bell_dial":
+			node = hud.bell_dial
+		&"hand":
+			node = hud.hand_column
+		&"move_button":
+			node = hud.move_button
+		&"gauge":
+			node = hud.hero_extra
+		&"hp":
+			node = hud.hero_hp
+		&"faded_face":
+			node = hud.tray_box
+		&"hero":
+			target = board.screen_of_unit(session.hero_id)
+		_:
+			if s.has_hex:
+				target = board.screen_of_hex(s.hex)
+			elif s.unit_id >= 0 and board.view_of(s.unit_id) != null:
+				target = board.screen_of_unit(s.unit_id)
+			else:
+				has_target = false
+	if node != null:
+		target = node.get_global_rect().get_center() - hint_view.get_global_rect().position
+	elif has_target:
+		target = target + _box.position
+	hint_view.present(s, target, has_target, blocked)
 
 
 func on_shown() -> void:
@@ -230,6 +308,7 @@ func _process(delta: float) -> void:
 	_update_highlights()
 	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, delta, preview if show_drawbacks else null)
 	_sync_gloam()
+	_update_hint_view()
 	if cues != null:
 		cues.update()
 	if windups != null:
@@ -260,6 +339,7 @@ func run_ticks(ticks: int) -> void:
 	board.refresh()
 	_update_highlights()
 	hud.update_from(session, selected_slot if mode == Mode.CARD else -1, mode == Mode.MOVE, move_face, 0.0, preview if show_drawbacks else null)
+	_update_hint_view()
 	_sync_gloam()
 
 
@@ -324,6 +404,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		_pointer_inside = true
 	if not _accepts_input() or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed(UiInput.OPEN_CODEX) and hint_view != null and hint_view.request_codex():
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"ui_cancel") and mode != Mode.IDLE:
 		cancel()
@@ -481,6 +564,10 @@ func cancel() -> void:
 
 
 func _set_mode(m: Mode) -> void:
+	if mode == Mode.CARD and m != Mode.CARD and hints != null:
+		hints.end_aim(session.battle, _aim_played)
+	if m == Mode.CARD and mode != Mode.CARD:
+		_aim_played = false
 	mode = m
 	if m != Mode.CARD:
 		selected_slot = -1
@@ -512,6 +599,8 @@ func _set_mode(m: Mode) -> void:
 func _send(cmd: BattleCommand, card: CardData = null) -> bool:
 	var why: String = session.send(cmd)
 	if why.is_empty():
+		if mode == Mode.CARD and cmd.type == BattleCommand.Type.PLAY_CARD:
+			_aim_played = true
 		return true
 	_explain(why, card)
 	return false
@@ -536,6 +625,8 @@ func _update_highlights() -> void:
 			return
 		preview = b.aim_preview(u, selected_slot, board.hover if board.has_hover else u.hex)
 		board.set_preview(t.valid_hexes, preview, show_ally_hits, show_drawbacks)
+		if hints != null:
+			hints.note_aim(b, preview)
 		card_slot = selected_slot
 		card_hex = board.hover if board.has_hover else u.hex
 		show_card_path = preview.aimed
@@ -546,6 +637,8 @@ func _update_highlights() -> void:
 		if ht.card != null and ht.pick == CardTargeting.Pick.NONE:
 			preview = b.aim_preview(u, hud.hovered_slot, u.hex)
 			board.set_preview([], preview, show_ally_hits, show_drawbacks)
+			if hints != null:
+				hints.note_aim(b, preview)
 			card_slot = hud.hovered_slot
 			card_hex = u.hex
 			show_card_path = preview.aimed
@@ -671,6 +764,10 @@ func _drain_events() -> void:
 			art.on_event(e)
 		if cues != null:
 			cues.on_event(e)
+		if hints != null:
+			hints.on_event(e, session.battle)
+	if hints != null:
+		hints.update(session.battle)
 
 
 func _on_event(e: BattleEvent) -> void:
@@ -947,6 +1044,8 @@ func finish() -> void:
 	stats["citizens"] = moments.citizens
 	stats["moment"] = moments.moment
 	_record_sightings(won)
+	if hints != null and hints.take_dirty() and app.unlocks_path != "":
+		app.save_unlocks()
 	var result_args: Dictionary = {"stats": stats, "quick": app.session.quick_fight, "class_name": session.hero().hero.class_data.display_name}
 	app.pop()
 	app.push(&"fight_result", result_args)

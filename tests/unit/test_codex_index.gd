@@ -29,7 +29,7 @@ func test_every_content_resource_has_an_entry() -> void:
 			assert_not_null(index.get_entry(key), key)
 			total += 1
 	assert_eq(index.elements.size(), 8)
-	assert_eq(index.order.size(), total + 1, "every resource plus the telegraph page")
+	assert_eq(index.order.size(), total + 2, "every resource plus the telegraph and fight lessons pages")
 	assert_not_null(index.rules)
 	assert_eq(index.classes.size(), 10, "all ten classes from data/classes")
 	for c: ClassData in index.classes:

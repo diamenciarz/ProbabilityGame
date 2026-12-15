@@ -254,7 +254,11 @@ The tides run in this order, so each idea builds on the last: reading a telegrap
 
 ### 2.3 Hints
 
-A hint is data: one `HintData` resource per row. **Trigger** is the battle event that can show it; **condition** must also hold; **retire** ends it for that profile for good. A hint is shown at most `max_shows` times per profile, never twice in one Bell, and at most one hint is on screen per player at once (a newer hint waits until the current one fades, 6 s, or retires).
+A hint is data: one `HintData` resource per row, in `data/hints/`. **Trigger** is the battle event that can show it; **condition** must also hold; **retire** ends it for that profile for good and marks its lesson in `lessons_done`. A hint is shown at most `max_shows` times per profile, never twice in one Bell, and at most one hint is on screen per player at once (a newer hint waits until the current one fades, 6 s, or retires; a hint still waiting a Bell later is dropped).
+
+- A lesson hint can show from its tide on, for the rest of the Night, until it retires; it shows only in campaign Night 1 fights. Reactive hints show in any fight.
+- **New only** hides retired hints and hints whose lesson is in `lessons_done`. **All** shows them too, up to `max_shows` per fight. **Off** shows none; retire progress still counts in every mode.
+- Hints read the fight and never change it: they run on each player's own screen, outside the host's simulation and the state hash.
 
 | id | Lesson | Trigger | Condition | Text (8 words max) | Points at | Retire | Max shows |
 |---|---|---|---|---|---|---|---|
@@ -269,7 +273,7 @@ A hint is data: one `HintData` resource per row. **Trigger** is the battle event
 | `self_fire` | 3a (solo) | aiming | a drawback or burst would hurt you | "Red on you: this hurts you." | your hero | 3 such aims cancelled or timed so they cost nothing | 2 |
 | `butter_lane` | 3b, Kitchen Witch | Butter Glide ready | a Toll-Taker must cross 1 hex to reach you | "Butter the lane. They skid, you glide." | the lane hex | a monster skid collision | 3 |
 | `boiler_bait` | 3b, Stoker | intent declared | it covers you; Boiler 6 or less | "Take it. Your Boiler loves the hurt." | the Boiler gauge | Blow the Valve hits 2+ monsters | 3 |
-| `heavy` | boss | heavy attack declared | it covers your hero | "Big hit coming: answer it, move, or Ward up." | the order badge | half its damage or less taken once | 3 |
+| `heavy` | boss | heavy attack declared | it covers your hero | "Big hit: answer it, move, or Ward up." | the order badge | half its damage or less taken once | 3 |
 
 **Reactive hints** show once, after a costly mistake, in any fight of any night, unless hints are off:
 
@@ -277,7 +281,7 @@ A hint is data: one `HintData` resource per row. **Trigger** is the battle event
 |---|---|---|---|
 | `riposte` | your card is parried | "Crossed blades bounce hits. Move it instead." | the guard icon |
 | `barnacle` | a shell reflects 1 | "Shells: hit 4+ at once to crack." | the shell number |
-| `dead_face` | a face expires while a card that could take it was ready | "Faces fade. Click one to use it on its own." | the faded face's basic-use icon |
+| `dead_face` | a face expires while a ready card in hand has a socket | "Faces fade. Click one to use it alone." | the faded face's basic-use icon |
 | `recoil_paid` | a Recoil hurts you with no Ward up | "Recoil costs nothing behind Ward." | your HP |
 
 ### 2.4 Class lessons (tide 3b)

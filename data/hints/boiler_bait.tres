@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"boiler_bait"
+lesson = &"class_stoker"
+from_tide = &"3b"
+text = "Take it. Your Boiler loves the hurt."
+codex_key = "class/stoker"
+trigger = &"intent_declared"
+conditions = Array[StringName]([&"covers_you", &"gauge_at_most"])
+condition_amount = 6
+points_at = &"gauge"
+retire = &"card_hits"
+retire_card = &"blow_the_valve"
+retire_hits = 2
+max_shows = 3
+class_id = &"stoker"
+pulse_card = &"blow_the_valve"
+pulse_gauge_min = 4
+pulse_adjacent = 2

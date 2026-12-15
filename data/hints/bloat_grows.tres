@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"bloat_grows"
+lesson = &"act_now_or_wait"
+from_tide = &"2a"
+text = "It grows. Pop it among monsters."
+codex_key = "enemy/brinebloat"
+trigger = &"status_stacks"
+conditions = Array[StringName]([&"beside_status"])
+status_id = &"proving"
+status_stacks = 4
+points_at = &"unit"
+retire = &"burst_hits"
+retire_hits = 2
+max_shows = 2

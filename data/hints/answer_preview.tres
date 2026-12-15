@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"answer_preview"
+lesson = &"answers"
+from_tide = &"1b"
+text = "Answer: this slot returns twice as fast."
+codex_key = "page/lessons"
+trigger = &"aiming"
+conditions = Array[StringName]([&"would_answer"])
+points_at = &"aim_half_mark"
+retire = &"answers"
+retire_count = 2
+max_shows = 3

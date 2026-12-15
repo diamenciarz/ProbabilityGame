@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"bell_dial"
+lesson = &"bell"
+from_tide = &"1a"
+text = "Enemies act when the Bell rings."
+codex_key = "page/telegraphs"
+trigger = &"intent_landed"
+conditions = Array[StringName]([&"took_damage"])
+points_at = &"bell_dial"
+retire = &"with_hint"
+retire_with = &"read_telegraph"
+max_shows = 2

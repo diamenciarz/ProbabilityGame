@@ -27,6 +27,14 @@ const KNOWN_AFTER_SIGHTINGS: int = 3
 @export var unlock_order: Dictionary = {}
 ## Best wave reached in the Long Night (endless).
 @export var best_wave: int = 0
+## Ideas this profile has shown it knows (onboarding.md, first-night.md 2):
+## written by the Road at Dusk and by retired edge hints, read by HintDirector.
+@export var lessons_done: Array[String] = []
+## Edge hints retired for good, times each hint was shown, and each hint's
+## retire progress (first-night.md 2.3).
+@export var hints_retired: Array[String] = []
+@export var hint_shows: Dictionary = {}
+@export var hint_progress: Dictionary = {}
 
 
 static func load_or_new(path: String = DEFAULT_PATH) -> UnlockState:
@@ -63,6 +71,41 @@ func is_new(key: String) -> bool:
 
 func sightings_of(key: String) -> int:
 	return int(sightings.get(key, 0))
+
+
+func lesson_done(lesson: String) -> bool:
+	return lessons_done.has(lesson)
+
+
+func mark_lesson(lesson: String) -> void:
+	if not lesson.is_empty() and not lessons_done.has(lesson):
+		lessons_done.append(lesson)
+
+
+func hint_retired(id: String) -> bool:
+	return hints_retired.has(id)
+
+
+## Retires a hint for good and marks its lesson done.
+func retire_hint(id: String, lesson: String = "") -> void:
+	if not hints_retired.has(id):
+		hints_retired.append(id)
+	mark_lesson(lesson)
+
+
+func hint_shows_of(id: String) -> int:
+	return int(hint_shows.get(id, 0))
+
+
+func count_hint_show(id: String) -> void:
+	hint_shows[id] = hint_shows_of(id) + 1
+
+
+## Adds `n` to a hint's retire progress and returns the new total.
+func add_hint_progress(id: String, n: int = 1) -> int:
+	var v: int = int(hint_progress.get(id, 0)) + n
+	hint_progress[id] = v
+	return v
 
 
 func _stamp(key: String) -> void:

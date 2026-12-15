@@ -21,6 +21,8 @@ var key_text: String = ""
 var answer_glow: bool = false
 ## False (reduced motion) holds the glow at a steady alpha.
 var glow_pulse: bool = true
+## Set by the HintDirector's open class lesson: a Bone edge pulse.
+var lesson_pulse: bool = false
 ## Blanks the card would reroll now (Battle.blanks_to_reroll), or -1 for a
 ## card that rerolls nothing. A reroll card shows "Reroll N Blanks" in lamp
 ## colour, or a dim "No Blanks" when nothing is waiting.
@@ -45,7 +47,17 @@ func set_answer_glow(on: bool) -> void:
 		return
 	answer_glow = on
 	_glow_t = 0.0
-	set_process(on and glow_pulse)
+	set_process((on or lesson_pulse) and glow_pulse)
+	queue_redraw()
+
+
+## A class lesson (first-night.md 2.4) pulses this slot's edge in Bone.
+func set_lesson_pulse(on: bool) -> void:
+	if on == lesson_pulse:
+		return
+	lesson_pulse = on
+	_glow_t = 0.0
+	set_process((on or answer_glow) and glow_pulse)
 	queue_redraw()
 
 
@@ -69,7 +81,7 @@ func set_glow_pulse(on: bool) -> void:
 	if on == glow_pulse:
 		return
 	glow_pulse = on
-	set_process(answer_glow and on)
+	set_process((answer_glow or lesson_pulse) and on)
 	queue_redraw()
 
 
@@ -137,6 +149,8 @@ func _draw() -> void:
 			draw_texture_rect(glow, r, false, Color(1, 1, 1, a))
 		else:
 			draw_rect(r.grow(-2.0), Color(FightPalette.BRASS.lightened(0.3), a), false, 6.0)
+	if lesson_pulse and card != null:
+		draw_rect(r.grow(-1.0), Color(FightPalette.BONE, glow_alpha()), false, 5.0)
 	if card != null:
 		draw_string(font, Vector2(8, size.y - 58), card.display_name, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 17, FightPalette.BONE)
 		draw_string(font, Vector2(8, size.y - 34), "%s s" % str(card.cooldown_seconds), HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 15, FightPalette.DIM)

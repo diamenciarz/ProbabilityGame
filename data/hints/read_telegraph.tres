@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"read_telegraph"
+lesson = &"read_telegraph"
+from_tide = &"1a"
+text = "Orange hexes are hit on the Bell."
+codex_key = "page/telegraphs"
+trigger = &"intent_declared"
+conditions = Array[StringName]([&"covers_you", &"first_of_fight"])
+points_at = &"intent_badge"
+retire = &"escaped_intent"
+retire_count = 2
+max_shows = 3

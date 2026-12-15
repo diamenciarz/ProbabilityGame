@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"butter_lane"
+lesson = &"class_kitchen_witch"
+from_tide = &"3b"
+text = "Butter the lane. They skid, you glide."
+codex_key = "class/kitchen_witch"
+trigger = &"move_ready"
+conditions = Array[StringName]([&"enemy_lane"])
+points_at = &"lane_hex"
+retire = &"skid"
+retire_count = 1
+max_shows = 3
+class_id = &"kitchen_witch"
+enemy_id = &"toll_taker"
+move_id = &"butter_glide"

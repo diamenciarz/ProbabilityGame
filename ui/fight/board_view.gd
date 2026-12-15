@@ -163,6 +163,16 @@ func hex_at_screen(screen_pos: Vector2) -> Vector2i:
 	return HexCoord.from_pixel(to_local(world)).to_vector()
 
 
+## Where hex `h`'s centre is in this viewport's screen coordinates.
+func screen_of_hex(h: Vector2i) -> Vector2:
+	return get_viewport().get_canvas_transform() * to_global(HexCoord.from_vector(h).to_pixel())
+
+
+## Where unit `id` is drawn, in this viewport's screen coordinates.
+func screen_of_unit(id: int) -> Vector2:
+	return get_viewport().get_canvas_transform() * to_global(unit_position(id))
+
+
 func is_board_hex(h: Vector2i) -> bool:
 	return battle.board.cell(h) != Board.Cell.NONE
 

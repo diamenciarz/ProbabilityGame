@@ -309,6 +309,7 @@ func _build_entries() -> void:
 	for s: StatusData in statuses:
 		_add(_status_entry(s))
 	_add(_telegraph_page())
+	_add(_lessons_page())
 	for en: EnemyData in enemies:
 		_add(_enemy_entry(en))
 	for enc: EncounterData in encounters:
@@ -582,6 +583,25 @@ func _telegraph_page() -> CodexEntry:
 	e.rules.append("Speed: Standard resolves on the next Bell, Slow on the Bell after, Snap on the next half-Bell. The order number shows which resolves first; a warning ring appears just before.")
 	e.rules.append("Colours follow your colour-blind preset in Settings > Accessibility. Patterns are always on.")
 	e.add_link("Related", "modifier/steady_clock")
+	return e
+
+
+## Every edge hint (data/hints) with its full sentence: where F1 on a hint
+## goes when no closer entry explains it (first-night.md 2.3).
+func _lessons_page() -> CodexEntry:
+	var e: CodexEntry = _new_entry(&"page", &"enemies", &"lessons", "Fight lessons", null)
+	e.page = &"lessons"
+	e.unlock_rule = &"always"
+	e.summary = "The short hints shown at the edge of a fight"
+	e.rules.append("Answer: a card that hits, moves or shields a hex inside an enemy telegraph is an Answer, and its slot comes back at half time.")
+	e.rules.append("Keep a card ready when a telegraph is on you: a full cooldown bar on every slot leaves no way to answer it.")
+	e.rules.append("Your Move has a cost shown on its button. Spend it to leave a telegraph when no card can answer it.")
+	e.rules.append("Monster attacks hit monsters too. A monster standing in another's telegraph is a Turnabout waiting to happen, and pays Force faces.")
+	e.rules.append("A red outline on an ally means your card would hurt them; red on your own hero means the play or its drawback hurts you.")
+	e.rules.append("Crossed blades (Riposte) bounce a hit back at you: push or move the monster instead. A Barnacle shell absorbs small hits; hit it for 4 or more at once, or push it, to crack it.")
+	e.rules.append("Faces in the Tray fade after a while. Click a face to use it on its own (its basic use) before it goes.")
+	e.rules.append("Recoil costs nothing while Ward covers it.")
+	e.add_link("Related", "page/telegraphs")
 	return e
 
 

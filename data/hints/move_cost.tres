@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HintData" format=3]
+
+[ext_resource type="Script" path="res://ui/hints/hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"move_cost"
+lesson = &"move_cost"
+from_tide = &"2b"
+text = "Moving costs this. Spend it to escape."
+codex_key = "page/lessons"
+trigger = &"intent_declared"
+conditions = Array[StringName]([&"covers_you", &"move_ready_no_answer"])
+points_at = &"move_button"
+retire = &"moves_out"
+retire_count = 2
+max_shows = 3

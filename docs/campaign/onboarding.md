@@ -10,7 +10,7 @@ Fights run in real time, so a player has no time to read card text mid-fight. Be
 
 - **Every road is in the story.** It is the evening of the night that follows, seen by that hero. The party meets at the end of it.
 - **Solo players never wait.** A solo player walks their road and the night starts when they arrive.
-- **One learning record.** Each profile stores which ideas it has shown it knows (`lessons_done`). A road beat and a night's tide both write to it, so a night shows no edge hint for an idea the road already taught.
+- **One learning record.** Each profile stores which ideas it has shown it knows (`lessons_done`, in the local player's unlocks file). A road beat and a night's tide both write to it, so a night shows no edge hint for an idea the road already taught.
 - **Current rules.** Roads use the live rules: dice groups roll themselves whenever their cooldown ends, and every die is a d6 with its real faces, Blanks included. Scripted rolls are loaded only where a beat says so.
 
 ## 1. Fiction

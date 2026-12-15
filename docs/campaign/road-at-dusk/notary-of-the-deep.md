@@ -18,7 +18,7 @@
 - **Start:** keepsake slot empty; deck Quill Flick ×6. The first Seal roll, at 1 s, is loaded: `motion x1`, `motion x1`, `ward x1`.
 - **Enemies:** Bell 0: a Toll-Taker 4 hexes east, scripted Thrust over the hero, and a Spawnling 2 hexes north. Bell 4: the same pair again, west.
 - **Street line:** "Swap the Spawnling into your place."
-- **Codex note** (*Substitution*): "Your Seal rolls Moon dice rich in Motion. Substitution swaps you with a unit; it takes your place in every telegraph."
+- **Codex note** (*Substitution*): "Your Seal rolls Moon dice rich in Motion. Substitution swaps you with a unit, which takes your place in telegraphs."
 - **Edge hint** (first swap into a telegraph): "Their own attack hit their own. Every Turnabout gives you a reward on the screen."
 - **Success:** 2 swaps that leave a monster in another monster's attack.
 - **Failure:** Downed, or Bell 14.
@@ -54,7 +54,7 @@
 - **Hand and dice:** keepsake Amend the Clause; deck Quill Flick ×6. The first Seal roll is loaded: `force x2`, `force x1`, Ward.
 - **Enemies:** Bell 0: a Drowned Citizen 3 hexes north (it parries hits while no hero is in its reach), with a Toll-Taker and 2 Spawnlings around the yard. Bell 6: a Drowned Citizen and a Toll-Taker.
 - **Street line:** "Amend with two Force, then Flick."
-- **Codex note** (*Strike the Guard*): "Click the `force x2` into Amend: it turns an attack up to 120° and Exposes the monster, so its parry is off. Then Flick it with the `force x1`."
+- **Codex note** (*Strike the Guard*): "Two Force in Amend turns an attack up to 120° and Exposes the monster: its parry is off."
 - **Edge hint** (first Exposed): "Blotted turns its aim; Exposed takes its guard. Your Flick lands now."
 - **Success:** an amended attack hits 2 or more monsters, and a Flick with Force lands on the Exposed Citizen, then every monster is down.
 - **Failure:** Downed, or Bell 22.

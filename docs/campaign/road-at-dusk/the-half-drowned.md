@@ -18,7 +18,7 @@
 - **Start:** deck Grasp of the Deep ×6. The first Undertow roll, at 1 s, is loaded: `force x3`, `motion x1`, a waiting Blank.
 - **Enemies:** Bell 0: a Toll-Taker 3 hexes north, scripted Thrust over the hero. Bell 3: a Drowned Citizen and a Brinebloat (Proving 2).
 - **Street line:** "Sink, and surface out of the line."
-- **Codex note** (*Drag Under*): "Your Undertow rolls the heaviest Force in the city, with long waits. Drag Under surfaces by the canal or beside a monster."
+- **Codex note** (*Drag Under*): "Your Undertow rolls the heaviest Force, with long waits. Drag Under surfaces by the canal or a monster."
 - **Edge hint** (first Drag Under): "Each Drag Under adds 1 Corruption. You will learn what that means soon."
 - **Success:** 2 Drag Unders out of a telegraph, one surfacing beside the Brinebloat.
 - **Failure:** Downed, or Bell 14.
@@ -29,7 +29,7 @@
 - **Board:** yard. The hero starts in the centre.
 - **Hand and dice:** deck Spore Bloom, then Grasp of the Deep ×5. The Undertow rolls fair.
 - **Enemies:** Bell 0: 4 Spawnlings in a tight group 4 hexes north. At Bell 1 they walk to 2 hexes away; at Bell 2 they would reach the hero. Bell 6: 3 more, the same way from the south.
-- **Street line:** "Mark the patch where they stand, not where you stand."
+- **Street line:** "Mark where they stand, not where you stand."
 - **Codex note** (*Spore Bloom*): "Mark a hex within 3 and the hexes around it. 3 s later it bursts on everything still in it."
 - **Edge hint** (first Bloom whose patch holds the hero): "The patch hits everything in it. That includes you. Step out."
 - **Success:** one Bloom bursts 3 or more monsters and does not hit the hero, then every monster is down.
@@ -42,7 +42,7 @@
 - **Hand and dice:** deck Let It In ×2, then Grasp of the Deep ×4. The first Undertow roll is loaded: Motion, `force x2`, `force x1`.
 - **Enemies:** Bell 0: 2 Drowned Citizens and a Spawnling, 3 hexes out. Bell 5: a Toll-Taker and 2 Spawnlings.
 - **Street line:** "Ride Corruption high; stop short of 10."
-- **Codex note** (*Corruption*): "Each 2 Corruption adds 1 to Arts. From 4 you lose 1 HP a Bell; at 10 the deep takes you."
+- **Codex note** (*Corruption*): "Each 2 Corruption adds 1 to Arts. From 4 each Bell costs 1 HP; at 10 the deep takes you."
 - **Edge hint** (Corruption reaches 4): "Your Grasps now hit +2, and every Bell costs 1 HP. Kill fast while it lasts."
 - **Success:** 3 Grasp kills at Corruption 4 or more, and the beat ends below 10.
 - **Failure:** Downed, Bell 20, or the deep takes hold.
@@ -54,7 +54,7 @@
 - **Hand and dice:** deck Spore Bloom, then Grasp of the Deep ×5. The first Undertow roll is loaded: `force x2`, `force x3`, `force x1`.
 - **Enemies:** Bell 0: 3 Toll-Takers in a tight triangle 3 hexes east. At Bell 1 they step to 2 hexes and declare Thrusts at the hero.
 - **Street line:** "Bloom the pack with two Force."
-- **Codex note** (*Deep Bloom*): "Spore Bloom is Ferment. With two Force, every monster in the patch gains 1 more Proving, and the burst spends your Corruption for more."
+- **Codex note** (*Deep Bloom*): "Spore Bloom is Ferment: with two Force, the patch adds Proving and the burst spends Corruption."
 - **Edge hint** (first Bloom): "The patch bursts on every unit in it, you included. Step out before it bursts."
 - **Success:** one Spore Bloom with a `force x2` face whose patch bursts 3 or more monsters, then every monster is down.
 - **Failure:** Downed, or Bell 22.

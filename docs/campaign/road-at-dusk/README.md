@@ -15,20 +15,20 @@ How roads fit the campaign, profiles, skipping and multiplayer is in [onboarding
 
 Out the Door is played in the hero's own workplace and street, with the hero's own simple starter cards. Across Town goes on from there to the meeting spot.
 
-| Hero | At dusk | Out the Door street | Across Town | Road plays |
-|---|---|---|---|---|
-| Kitchen Witch | the soup kitchen, ladling the night shift's stew | Ladle Row | [kitchen-witch.md](kitchen-witch.md) | before Night 1 |
-| Lamplighter | the gasworks yard, lighting the evening round | Wick Street | [lamplighter.md](lamplighter.md) | before Night 1 |
-| Lockkeeper | the lock-house at Mill Lock, closing the gates on the night tide | the Mill Lock towpath | [lockkeeper.md](lockkeeper.md) | before Night 1 |
-| Bellringer | Saltgate chapel tower, ringing evensong | Bellfounders' Steps | [bellringer.md](bellringer.md) | before Night 1 |
-| Stoker | the Brine Street pumping station, banking the fires | Pump Yard | [stoker.md](stoker.md) | before Night 1 |
-| Affineur | the cheese caves under Rind Hill, turning the wheels | Cave Mouth Lane | [affineur.md](affineur.md) | before Night 1 |
-| Scrap Shepherd | the scrapyard pens, winding the flock | Tinpen Lane | [scrap-shepherd.md](scrap-shepherd.md) | before Night 2 |
-| Underwriter | the insurance house, closing the day's book | Coin Alley | [underwriter.md](underwriter.md) | before Night 3 |
-| Notary of the Deep | chambers on Quill Court, sealing a drowned man's will | Quill Court | [notary-of-the-deep.md](notary-of-the-deep.md) | before Night 4 |
-| The Half-Drowned | a houseboat at the Drowned Moorings, mending her sister's nets | the Drowned Moorings | [the-half-drowned.md](the-half-drowned.md) | before Night 5 |
+| Hero | At dusk | Out the Door street | Across Town | Road plays | Ends at |
+|---|---|---|---|---|---|
+| Kitchen Witch | the soup kitchen, ladling the night shift's stew | Ladle Row | [kitchen-witch.md](kitchen-witch.md) | before Night 1 | the bridge above Lamp Quay |
+| Lamplighter | the gasworks yard, lighting the evening round | Wick Street | [lamplighter.md](lamplighter.md) | before Night 1 | the bridge above Lamp Quay |
+| Lockkeeper | the lock-house at Mill Lock, closing the gates on the night tide | the Mill Lock towpath | [lockkeeper.md](lockkeeper.md) | before Night 1 | the bridge above Lamp Quay |
+| Bellringer | Saltgate chapel tower, ringing evensong | Bellfounders' Steps | [bellringer.md](bellringer.md) | before Night 1 | the bridge above Lamp Quay |
+| Stoker | the Brine Street pumping station, banking the fires | Pump Yard | [stoker.md](stoker.md) | before Night 1 | the bridge above Lamp Quay |
+| Affineur | the cheese caves under Rind Hill, turning the wheels | Cave Mouth Lane | [affineur.md](affineur.md) | before Night 1 | the bridge above Lamp Quay |
+| Scrap Shepherd | the scrapyard pens, winding the flock | Tinpen Lane | [scrap-shepherd.md](scrap-shepherd.md) | before Night 2 | the timber wharf at the Brewery Wharves |
+| Underwriter | the insurance house, closing the day's book | Coin Alley | [underwriter.md](underwriter.md) | before Night 3 | the Chancery Cut, under the clerks' lit windows |
+| Notary of the Deep | chambers on Quill Court, sealing a drowned man's will | Quill Court | [notary-of-the-deep.md](notary-of-the-deep.md) | before Night 4 | the Foundry Locks, under the glowing chimneys |
+| The Half-Drowned | a houseboat at the Drowned Moorings, mending her sister's nets | the Drowned Moorings | [the-half-drowned.md](the-half-drowned.md) | before Night 5 | the foot of the Constant |
 
-Six heroes are open when a campaign starts. The other four unlock one per night, after Nights 1 to 4. A road plays the first time a player picks that hero, so the road of a hero unlocked later is walked before the night the player first brings them, and ends at that night's meeting spot. No mode ever has two of the same hero, so each road is walked by one player.
+Six heroes are open when a campaign starts. The other four unlock one per night, after Nights 1 to 4. A road plays the first time a player picks that hero, so the road of a hero unlocked later is walked before the night the player first brings them, and ends at that night's meeting spot (the last column). Each night's meeting spot is where that night's first story panel stands: the bridge for Night 1, then the Brewery Wharves, the Chancery Cut, the Foundry Locks and the Constant. No mode ever has two of the same hero, so each road is walked by one player.
 
 ## 2. Beats
 

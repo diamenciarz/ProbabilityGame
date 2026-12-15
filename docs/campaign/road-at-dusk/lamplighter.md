@@ -42,7 +42,7 @@
 - **Hand and dice:** keepsake Light a Lamp; deck Arc the Wick ×6. The Wick rolls fair.
 - **Enemies:** Bell 0: 2 Drowned Citizens 4 hexes east. Bell 4: a Lamprey surfaces at the east edge (Barnacle 3).
 - **Street line:** "Light a lamp where they'll stand."
-- **Codex note** (*Lamp Network*): "At every Bell, each monster beside one of your lamps is Exposed: its guards are off, so a shell or a parry stops nothing."
+- **Codex note** (*Lamp Network*): "At every Bell, each monster beside your lamp is Exposed: its guards are off, so shells and parries stop nothing."
 - **Edge hint** (first Exposed): "Exposed lasts until the next Bell. Arc after the Bell, not before it."
 - **Success:** 3 hits on Exposed monsters that would have been guarded, one of them on the Lamprey through its shell.
 - **Failure:** Downed, or Bell 20.
@@ -54,7 +54,7 @@
 - **Hand and dice:** keepsake Light a Lamp; deck Pilot Flame, then Arc the Wick ×5. The first Wick roll after Pilot Flame is played is loaded: Spring, `force x2` and `force x1, fork x1` (the Fork die).
 - **Enemies:** Bell 0: 2 Drowned Citizens and a Lamprey (Barnacle 3) surface between the lamps.
 - **Street line:** "Light the Flame, wait a Bell, then Arc."
-- **Codex note** (*Flame and Glare*): "Pilot Flame is Steam: Pressure by your lamps each Bell; click the Spring in for a Bell more. Your lamps Expose what stands beside them, so their guards are off. Burn them and strip them, then Arc with Force."
+- **Codex note** (*Flame and Glare*): "Pilot Flame steams monsters by your lamps; lamps strip their guards. Burn them, strip them, then Arc with Force."
 - **Edge hint** (first monster carrying both): "Pressure keeps burning and Exposed keeps its guards down. Different statuses cover different things."
 - **Success:** one Arc carrying Force hits 2 or more monsters that carry both Pressure and Exposed.
 - **Failure:** Downed, or Bell 22.
@@ -65,7 +65,7 @@
 - **Board:** quay. Fair dice.
 - **Deck (shuffled):** keepsake Light a Lamp; Arc the Wick ×3, Pilot Flame ×2.
 - **Enemies:** Bell 0: 2 Spawnlings and a Toll-Taker. Bell 3: 2 Brinebloats surface. Bell 6: a Drowned Citizen. Bell 9: a Toll-Taker and a Spawnling. 11 threat.
-- **Street line:** "Light the street, then let them walk into it."
+- **Street line:** "Light the street; let them walk in."
 - **Success:** every monster down. **Gold:** an Arc on 2 monsters carrying Pressure and Exposed at once, and an Arc that hits 3 or more.
 - **Failure:** Downed, or Bell 32.
 

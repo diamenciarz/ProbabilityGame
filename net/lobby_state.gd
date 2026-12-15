@@ -21,6 +21,9 @@ class Player extends RefCounted:
 	## This player's own profile has cleared Night 1 (reported by their peer).
 	## Skip lessons needs it for every player.
 	var cleared_night1: bool = false
+	## Walking their Road at Dusk right now (onboarding.md 3.3). The host's
+	## story intro waits at the meeting spot while any player is.
+	var on_road: bool = false
 
 ## Rows in peer-id order.
 var players: Array[Player] = []
@@ -91,6 +94,24 @@ func set_cleared_night1(peer_id: int, cleared: bool) -> bool:
 	return true
 
 
+## Returns whether the flag changed.
+func set_on_road(peer_id: int, walking: bool) -> bool:
+	var row: Player = find(peer_id)
+	if row == null or row.on_road == walking:
+		return false
+	row.on_road = walking
+	return true
+
+
+## Names of the players still walking their road, in roster order.
+func walking_names() -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for row: Player in players:
+		if row.on_road:
+			out.append(row.display_name)
+	return out
+
+
 ## One flag per player: whether their profile has cleared Night 1.
 func cleared_night1_flags() -> Array[bool]:
 	var out: Array[bool] = []
@@ -116,7 +137,7 @@ func find(peer_id: int) -> Player:
 	return null
 
 
-## Plain rows for an RPC: peer_id, name, class_id, ready, cleared_night1.
+## Plain rows for an RPC: peer_id, name, class_id, ready, cleared_night1, on_road.
 func snapshot() -> Array:
 	_sort()
 	var rows: Array = []
@@ -127,6 +148,7 @@ func snapshot() -> Array:
 			"class_id": String(row.class_id),
 			"ready": row.ready,
 			"cleared_night1": row.cleared_night1,
+			"on_road": row.on_road,
 		}
 		rows.append(packed)
 	return rows
@@ -148,6 +170,7 @@ func apply_snapshot(rows: Array) -> void:
 		row.class_id = StringName(str(packed.get("class_id", "")))
 		row.ready = bool(packed.get("ready", false))
 		row.cleared_night1 = bool(packed.get("cleared_night1", false))
+		row.on_road = bool(packed.get("on_road", false))
 		next.append(row)
 	players = next
 	_sort()

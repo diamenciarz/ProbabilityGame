@@ -22,7 +22,7 @@ Fights run in real time, so a player has no time to read card text mid-fight. Be
 
 ## 2. Who walks what
 
-The profile stores `out_the_door_done` and one `road_done` per hero.
+The profile (`UnlockState`, in the local unlocks file) stores `out_the_door_done` and the hero who walked it, the roads walked (`roads_done`), every beat done (`road_beats_done`), the Gold lamps lit and the Codex notes seen.
 
 | The profile has | Picking a hero plays |
 |---|---|
@@ -33,7 +33,8 @@ The profile stores `out_the_door_done` and one `road_done` per hero.
 - "Walked" means the road's last beat is done on this profile. A road left part-way starts again at the first beat not yet done.
 - Six heroes are open when a campaign starts; the Scrap Shepherd, the Underwriter, the Notary of the Deep and the Half-Drowned unlock after Nights 1 to 4 in turn ([campaign roster](../classes/overview.md#campaign-roster)). A hero's road plays the first time a player picks that hero in a campaign, so a later hero's road plays before the night the player first brings them.
 - No mode ever has two of the same hero, so each road is walked by one player.
-- **Replay.** Play, Roads lists every unlocked hero's road, Out the Door included, with its lamps for Gold. Any beat can be replayed on its own. Replays change no flag.
+- **Replay.** Play, Roads lists every unlocked hero's road, Out the Door included, with its lamps for Gold. Out the Door is replayed with the hero who walked it. Any beat can be replayed on its own. A replay changes no done flag, but meeting the Gold goal lights that beat's lamp.
+- A hero with no Across Town script yet plays no road and starts at the meeting spot.
 - Outside a campaign (Standard fight, Endless), picking a hero whose road is not walked offers it once on class select: "Walk the [hero]'s road first? About 5 minutes." (about 9 when Out the Door comes first) with **Walk** and **Not now**.
 
 ## 3. Together on the road
@@ -53,7 +54,7 @@ flowchart TD
   G --> M
 ```
 
-- Roads run after the host presses **Start** in a campaign lobby, once every hero is confirmed, before the night's first fight. For the First Night, the story intro's first four panels play first; the fifth, the party on the bridge, plays when everyone has arrived.
+- Roads run after the host presses **Start** in a campaign lobby, once every hero is confirmed, before the night's first fight. For the First Night, the story intro plays up to its last panel, the party on the bridge; each walker's road starts there (Skip on the intro still walks the road), and the bridge panel plays when they arrive. A Night whose story intro has no road break plays no road.
 - Every player who needs a road walks it at the same time, each alone, on their own machine. A player who has already walked Out the Door starts at Across Town at once, so every player starts their part straight away.
 - A player with nothing to walk goes straight to the meeting spot and waits there (section 4).
 
@@ -65,7 +66,7 @@ flowchart TD
 ### 3.3 Arriving
 
 - A hero who finishes their road walks into the meeting spot. Their chip reads **Arrived**.
-- When the last player arrives, every screen shows the party together at the meeting spot for 10 s, then the night begins.
+- When the last player arrives, every screen shows the party together at the meeting spot for 10 s, then the night begins. The host's story intro holds on the bridge panel with "Waiting for *names* on the road" until every walker has arrived; a walker who leaves the game stops counting.
 - **Disconnects and stalls.** The host sees **Start without *name*** on a player's chip when that player has disconnected for 60 s, made no input for 90 s, or been on their road for 14 minutes. Pressing it asks once to confirm, then the night begins. A player left behind keeps their road progress on their profile and joins between fights like any late joiner.
 
 ## 4. Waiting at the meeting spot
@@ -106,20 +107,22 @@ A road is a solo fight on the walker's own machine, so the walker can pause it a
 
 ## 7. Data and telemetry
 
-One road per hero and one shared Out the Door, each a list of beats (code names: `TrialSetData` and `TrialScenarioData`):
+Each road is a `RoadData` resource in `data/roads/`: one shared Out the Door (`out_the_door.tres`) and one Across Town per hero (`<class_id>.tres`), each a list of `RoadBeatData` beats. Adding a hero's road is a data job: a new file, plus a `RoadKitData` for that hero in Out the Door. Field by field, see [data formats](../data-formats.md#road-at-dusk).
 
 | Field | Meaning |
 |---|---|
-| `class_id` | the hero, or none for the shared Out the Door (which reads the walker's kit per hero) |
-| `index`, `title`, `teaches` | order on the road, display name, and the `lessons_done` id it writes |
-| `arena` | an `ArenaData`, dressed for that hero's street |
-| `deck_order` | fixed list of card ids, top first; shuffled for the final fight |
-| `start` | starting HP, Tray faces, gauge values, summons, allies and objects already placed |
-| `loaded_rolls` | Bell or trigger, dice group, the faces it shows |
-| `waves` | monsters by Bell: enemy id, hex, and an optional `scripted_intent` |
-| `street_line`, `edge_hint`, `codex_note` | the beat's edge lines and its Codex sentence ([the Road at Dusk, section 3](road-at-dusk/README.md#3-beat-rules)) |
-| `win`, `fail_bell`, `gold` | success condition, Bell limit and Gold condition as telemetry counters |
-| `target_seconds` | the beat's length estimate |
+| `class_id` | the hero, or none for the shared Out the Door, which reads the walker's `RoadKitData` (workplace, street, starter cards, socket faces, per-hero lines) |
+| `index`, `title`, `teaches` | order on the road, display name, and the `lessons_done` ids it writes |
+| `arena` | an `ArenaData`: the yard, quay, lane or workplace |
+| `deck_order`, `keepsakes`, `shuffle` | fixed card order, top first, and the keepsakes in hand; the final fight shuffles |
+| `start_hp`, `start_gauge`, `tray`, `ally` | the start state: HP, gauge, Tray faces, and an ally such as the neighbour |
+| `rolls` | loaded rolls: dice group, the second it rolls, the faces it shows |
+| `waves`, `spots` | monsters by Bell (enemy id and hexes) and the work spots to visit |
+| `street_line`, `edge_hint`, `codex_title`, `codex_note` | the beat's edge lines and its Codex sentence ([the Road at Dusk, section 3](road-at-dusk/README.md#3-beat-rules)) |
+| `win`, `fail_bell`, `gold` | success goals, Bell limit and Gold goals, each a counter from `RoadRunner.COUNTERS` |
+| `bells`, `target_seconds` | the beat's length estimate |
+
+Monsters on a road use their usual intents; no beat scripts an intent.
 
 Telemetry records each first-time player's real length per beat, retries, and time spent waiting at the meeting spot. Targets: Out the Door median about 4 min 30 s, every Across Town median about 5 minutes and within 1 minute of every other, and median party wait under 90 s.
 

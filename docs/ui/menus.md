@@ -129,6 +129,7 @@ Only the host can pause; everyone sees the menu banner "Paused by <host name>" (
 
 - **Host:** Resume (with a 1 s countdown), Game speed, Deck view, Codex, Settings, Leave to lobby, Quit to title.
 - **Clients:** Game speed, Deck view, Codex, Settings, Leave game. Clients can read telegraphs, cards and Trays behind the menu.
+- **On the road:** the walker can always pause their own road, even in a party. The banner reads "Paused", with the beat's Codex note and the keys, Resume and Quit to title ("Beats you finished stay done.").
 - **Game speed:** solo, picking a step changes the speed at once. In multiplayer it calls a vote for that step instead (one call per player per 60 s; passes on more than half of all players; applies at the next Bell).
 
 ## Settings

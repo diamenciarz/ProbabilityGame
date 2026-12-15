@@ -53,8 +53,8 @@
 - **Board:** yard. The hero starts 2 hexes from the north wall with Boiler 6.
 - **Hand and dice:** keepsakes Shovel and Blow the Valve. The first Firebox roll is loaded: `force x3`, `force x2`, Motion.
 - **Enemies:** Bell 0: 3 Drowned Citizens 3 hexes north-west, north-east and south; at Bell 1 they step next to the hero, two of them into the hexes against the wall, so pushes Bump them there instead of moving them. Bell 7: 2 Spawnlings and a Drowned Citizen.
-- **Street line:** "Valve when they close in, then Shovel with three Force."
-- **Codex note** (*Blow the Valve*): "With Boiler 4 or more, the Valve hits everything beside you for your Boiler and 2 Pressure. Shovel the survivors with your big faces."
+- **Street line:** "Valve when they close in, then Shovel."
+- **Codex note** (*Blow the Valve*): "With Boiler 4 or more, the Valve hits everything beside you for your Boiler and 2 Pressure."
 - **Edge hint** (first Valve): "The Valve left them hurt and steaming. Shovel's Force decides which one falls: pick the one aiming at you."
 - **Success:** a Valve that hits 3 monsters, then a Shovel with `force x3` that kills one of them, then every monster is down.
 - **Failure:** Downed, or Bell 22.

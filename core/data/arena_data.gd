@@ -4,6 +4,7 @@ extends Resource
 
 @export var id: StringName = &""
 @export var radius: int = 5
+@export var streets: Array[Vector2i] = []
 @export var canal: Array[Vector2i] = []
 @export var walls: Array[Vector2i] = []
 ## Objective hexes. Each blocks movement and lines and has its own HP.

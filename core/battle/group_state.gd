@@ -16,6 +16,9 @@ var uses: int = 0
 ## Card-modifies-dice hooks for the next roll only.
 var extra_dice: Array[DiceData] = []
 var load_next: bool = false
+## Faces the next roll shows instead of rolling, one label per die in order
+## ("force_2", "ward_1"; scripted fights). Used once, then cleared.
+var scripted_faces: PackedStringArray = PackedStringArray()
 ## A bag has rolled and still has faces in the Tray or a Blank waiting. It is
 ## not ready, and its clock has not started.
 var holding: bool = false

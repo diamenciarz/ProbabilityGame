@@ -54,7 +54,7 @@ Every teaching beat has a **now or wait** line: the timing choice it is built ar
 - **Clock.** Times are counted in Bells. Monsters arrive on the Bells the script names, at Fathom 0, at 1-player strength.
 - **Success.** When a beat's success condition is met, any monsters left sink back into the canal and the hero walks on to the next corner (about 4 s, the camera following). There is no stamp or score on screen.
 - **Failure, never a game over.** A beat fails when the hero is Downed (after Last Breath) or the beat reaches its Bell limit. The screen dims for 1 s with the line "The tide pulls back." and the hero is back at that street corner, in the beat's start state. On the second retry of the same beat, its edge hint shows from the start. Earlier beats stay done.
-- **Gold.** Each beat has a Gold goal. Gold is never shown during the road; the Roads page of the menu lights a lamp for each one.
+- **Gold.** Each beat has a Gold goal. Gold is never shown during the road; the Roads page of the menu lights a lamp for each one. A beat whose script names no Gold goal takes the success with no HP lost.
 
 ## 4. Arenas
 

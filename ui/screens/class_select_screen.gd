@@ -91,6 +91,25 @@ func confirm() -> void:
 	if selected == null or not app.codex.class_open(selected.id):
 		return
 	var s: MenuSession = app.session
+	# Outside a campaign, a hero whose road is not walked offers it once
+	# (onboarding.md 2). In a campaign the road plays in the story intro.
+	var book: RoadBook = RoadBook.load_default()
+	if s.campaign == null and book.offers(app.unlocks, selected.id):
+		var legs: Array[RoadBook.Leg] = book.plan(app.unlocks, selected.id)
+		var hero: ClassData = selected
+		app.unlocks.road_offered.append(String(hero.id))
+		if app.unlocks_path != "":
+			app.save_unlocks()
+		app.ask_choice(RoadBook.OFFER_TEXT % [hero.display_name, RoadBook.plan_minutes(legs)], "Walk", "Not now", func() -> void:
+			app.push(&"road", {"class_data": hero, "legs": legs, "on_done": _confirmed.bind(hero), "autoplay": s.autoplay}),
+			_confirmed.bind(hero))
+		return
+	_confirmed(selected)
+
+
+func _confirmed(hero: ClassData) -> void:
+	selected = hero
+	var s: MenuSession = app.session
 	s.chosen_class = selected
 	s.local_player()["class_id"] = selected.id
 	s.run_deck = RunDeck.from_class(selected, app.rules)

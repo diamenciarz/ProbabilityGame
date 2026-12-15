@@ -38,6 +38,17 @@ const KNOWN_AFTER_SIGHTINGS: int = 3
 ## Campaign Nights this profile has won, in any campaign on any machine. Night 1
 ## here is what offers Skip lessons in the lobby (menus.md).
 @export var nights_cleared: Array[int] = []
+## The Road at Dusk (onboarding.md 2): Out the Door walked (and with which
+## hero), the heroes whose road is walked, every beat done ("<road id>/<beat
+## index>"), every beat's Gold lamp, the Codex notes the roads have written,
+## and the heroes whose road the class select has already offered once.
+@export var out_the_door_done: bool = false
+@export var out_the_door_class: String = ""
+@export var roads_done: Array[String] = []
+@export var road_beats_done: Array[String] = []
+@export var road_gold: Array[String] = []
+@export var road_notes: Array[String] = []
+@export var road_offered: Array[String] = []
 
 
 static func load_or_new(path: String = DEFAULT_PATH) -> UnlockState:
@@ -92,6 +103,57 @@ func has_cleared(night: int) -> bool:
 func mark_cleared(night: int) -> void:
 	if night > 0 and not nights_cleared.has(night):
 		nights_cleared.append(night)
+
+
+static func beat_key(road_id: StringName, index: int) -> String:
+	return "%s/%d" % [road_id, index]
+
+
+func road_walked(class_id: StringName) -> bool:
+	return roads_done.has(String(class_id))
+
+
+func beat_done(road_id: StringName, index: int) -> bool:
+	return road_beats_done.has(beat_key(road_id, index))
+
+
+## A beat succeeded on the walk (not a replay): it is done for good.
+func mark_beat(road_id: StringName, index: int) -> void:
+	var k: String = beat_key(road_id, index)
+	if not road_beats_done.has(k):
+		road_beats_done.append(k)
+
+
+func has_gold(road_id: StringName, index: int) -> bool:
+	return road_gold.has(beat_key(road_id, index))
+
+
+## Lights a beat's Gold lamp (walks and replays both light it).
+func mark_gold(road_id: StringName, index: int) -> void:
+	var k: String = beat_key(road_id, index)
+	if not road_gold.has(k):
+		road_gold.append(k)
+
+
+func note_seen(road_id: StringName, index: int) -> bool:
+	return road_notes.has(beat_key(road_id, index))
+
+
+func mark_note(road_id: StringName, index: int) -> void:
+	var k: String = beat_key(road_id, index)
+	if not road_notes.has(k):
+		road_notes.append(k)
+
+
+func mark_road_walked(class_id: StringName) -> void:
+	if not roads_done.has(String(class_id)):
+		roads_done.append(String(class_id))
+
+
+func mark_out_the_door(class_id: StringName) -> void:
+	out_the_door_done = true
+	if out_the_door_class.is_empty():
+		out_the_door_class = String(class_id)
 
 
 func hint_retired(id: String) -> bool:

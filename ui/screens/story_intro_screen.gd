@@ -8,6 +8,10 @@ extends MenuScreen
 ## to the next by itself; Continue turns it early. A sequence with a music
 ## cue (AssetLookup.story_music) plays it from the first panel and fades it
 ## out when the sequence ends.
+##
+## A sequence with a road break (StorySequenceData.road_before_panel) sends
+## the local player down their Road at Dusk before that panel when their hero
+## has a road to walk (onboarding.md 3.1); Skip does not skip the road.
 
 const MUSIC_FADE: float = 1.0
 
@@ -27,6 +31,11 @@ var _elapsed: float = 0.0
 var _music: AudioStreamPlayer
 ## Timed panels turn by themselves (tests switch this off).
 var auto_advance: bool = true
+## The local player's road has been walked (or was not needed) this sequence.
+var road_walked: bool = false
+## Host of a network game: on the last panel until every player has arrived
+## from their road (onboarding.md 3.3).
+var _waiting_for_party: bool = false
 
 
 func build() -> void:
@@ -77,10 +86,19 @@ func build() -> void:
 	footer.add_child(UiKit.button("Continue", _advance))
 	_start_music()
 	_show_panel()
+	# The host waits for this player from the start, so a host who skips ahead
+	# cannot begin the night before this player has walked.
+	if _sequence.road_before_panel >= 0 and not _road_legs().is_empty():
+		_report_road(true)
 
 
 func _process(delta: float) -> void:
-	if _sequence == null or _canvas == null or _done:
+	if _sequence == null or _canvas == null or _done or app.top() != self:
+		return
+	if _waiting_for_party:
+		if _party_walking().is_empty():
+			_waiting_for_party = false
+			_finish()
 		return
 	_elapsed += delta
 	var panel: StoryPanelData = _sequence.panels[_index]
@@ -165,12 +183,76 @@ func _advance() -> void:
 	if _index + 1 >= _sequence.panels.size():
 		_finish()
 		return
+	if _index + 1 == _sequence.road_before_panel and _walk_road(_advance):
+		return
 	_index += 1
 	_show_panel()
 
 
+## In a network game, tells the host this player is walking (or has arrived).
+func _report_road(walking: bool) -> void:
+	if app.net != null and app.net.role != NetSession.Role.OFFLINE and app.lobby != null:
+		app.lobby.set_local_on_road(walking)
+
+
+## Host: players still on their road. Empty outside a network game.
+func _party_walking() -> PackedStringArray:
+	if app.net == null or app.net.role != NetSession.Role.HOST or app.lobby == null:
+		return PackedStringArray()
+	return app.lobby.state.walking_names()
+
+
+## The local player's road legs (none when nothing is left to walk).
+func _road_legs() -> Array[RoadBook.Leg]:
+	var hero: ClassData = _local_class()
+	if hero == null:
+		return []
+	return RoadBook.load_default().plan(app.unlocks, hero.id)
+
+
+## The local player's hero, for the road.
+func _local_class() -> ClassData:
+	var s: MenuSession = app.session
+	if s.chosen_class != null:
+		return s.chosen_class
+	var id := StringName(str(s.local_player().get("class_id", "")))
+	return app.codex.find_class(id) if app.codex != null and id != &"" else null
+
+
+## Starts the local player's road when one is due before the next panel, and
+## calls `then` once they arrive. False when there is nothing to walk.
+func _walk_road(then: Callable) -> bool:
+	if road_walked or _sequence == null or _sequence.road_before_panel < 0 or _index >= _sequence.road_before_panel:
+		return false
+	road_walked = true
+	var hero: ClassData = _local_class()
+	var legs: Array[RoadBook.Leg] = _road_legs()
+	if legs.is_empty():
+		return false
+	_elapsed = 0.0
+	_stop_music()
+	var done: Callable = func() -> void:
+		_report_road(false)
+		_index = _sequence.road_before_panel - 1
+		then.call()
+	app.push(&"road", {"class_data": hero, "legs": legs, "on_done": done, "autoplay": app.session.autoplay})
+	return true
+
+
 func _finish() -> void:
 	if _done:
+		return
+	if _walk_road(_finish):
+		return
+	if _waiting_for_party:
+		return
+	var walking: PackedStringArray = _party_walking()
+	if not walking.is_empty():
+		_waiting_for_party = true
+		_index = _sequence.panels.size() - 1 if _sequence != null else _index
+		if _sequence != null:
+			_show_panel()
+		_count.text = "Waiting for %s on the road" % ", ".join(walking)
 		return
 	# A client in a network game stays on the last panel until the host moves on.
 	if app.net_flow.follows_host():

@@ -1,5 +1,6 @@
 extends MenuScreen
-## Play (menus.md, Play): Campaign, Endless, Host, Join by IP. Solo play is a
+## Play (menus.md, Play): Standard fight, Campaign, Endless, Roads, Host,
+## Join by IP. Solo play is a
 ## host with no clients.
 
 
@@ -25,6 +26,8 @@ func build() -> void:
 		app.session.hosting = true
 		app.session.mode = MenuSession.Mode.ENDLESS
 		app.push(&"endless")))
+	c.add_child(_option("Roads", "The Road at Dusk for every unlocked hero: replay any beat and light its Gold lamp.", func() -> void:
+		app.push(&"roads")))
 	c.add_child(_option("Host", "Choose Campaign or Endless, then open a lobby others can join.", func() -> void:
 		app.push(&"host")))
 	c.add_child(_option("Join by IP", "Join a friend's lobby with their IP address and port.", func() -> void:

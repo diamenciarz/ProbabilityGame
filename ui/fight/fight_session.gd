@@ -41,6 +41,14 @@ static func create(class_data: ClassData, rng_seed: int, fathom: int = 0, modifi
 	return s
 
 
+## A session over a Battle built elsewhere (a Road at Dusk beat's RoadRunner).
+static func wrap(p_battle: Battle, p_hero_id: int) -> FightSession:
+	var s: FightSession = FightSession.new()
+	s.battle = p_battle
+	s.hero_id = p_hero_id
+	return s
+
+
 ## The shared fight `net` holds, for the hero this peer owns. Null when the
 ## session has no fight or this peer owns no hero in it.
 static func over_net(p_net: NetSession) -> FightSession:

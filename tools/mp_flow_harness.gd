@@ -70,6 +70,7 @@ func _mount(index: int) -> MenuApp:
 	app.settings_path = "user://mp_e2e_settings_%d.cfg" % index
 	app.unlocks_path = "user://mp_e2e_unlocks_%d.tres" % index
 	root.add_child(app)
+	RoadBook.load_default().mark_all_walked(app.unlocks)
 	app.settings.set_value("network", "player_name", "Host" if index == 0 else "Client %d" % index)
 	app.settings.set_value("network", "player_key", "mp-e2e-seat-%d" % index)
 	app.settings.set_value("audio", "master_volume", 0)

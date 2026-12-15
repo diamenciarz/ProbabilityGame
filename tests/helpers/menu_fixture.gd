@@ -13,8 +13,14 @@ static func clean() -> void:
 
 
 ## A MenuApp that has not started (no title screen). Add it to the tree.
-static func make_app() -> MenuApp:
+## Its profile has walked every Road at Dusk, so a campaign goes straight from
+## the story intro to the map; pass `roads_walked` false to walk them.
+static func make_app(roads_walked: bool = true) -> MenuApp:
 	clean()
+	if roads_walked:
+		var profile: UnlockState = UnlockState.new()
+		RoadBook.load_default().mark_all_walked(profile)
+		profile.save_to(UNLOCKS_PATH)
 	var app: MenuApp = MenuApp.new()
 	app.settings_path = SETTINGS_PATH
 	app.unlocks_path = UNLOCKS_PATH

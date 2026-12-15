@@ -404,6 +404,8 @@ func _open_app() -> void:
 	app.auto_start = false
 	app.size = Vector2(1920, 1080)
 	add_child(app)
+	# Night 1 is what this harness checks; tools/road_smoke.gd walks the roads.
+	RoadBook.load_default().mark_all_walked(app.unlocks)
 	app.push(&"title")
 
 

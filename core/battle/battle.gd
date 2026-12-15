@@ -440,6 +440,24 @@ func fuse_telegraphs() -> Array[FuseTelegraph]:
 func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:
 	return _spawning.spawn_summon(owner, s, h)
 
+## Moves `u` to `h` at once, as a step (scripted fights and tests).
+func relocate(u: Unit, h: Vector2i) -> void:
+	if u.hex != h and board.is_free(u, h):
+		_movement._move(u, h)
+
+## Replaces `u`'s drawn cards with `order`, top first, unshuffled, and fills
+## the hand again (scripted fights and tests). Keepsake slots keep their card.
+func script_hand(u: Unit, order: Array[CardData]) -> void:
+	var hand: CardHand = u.hero.hand
+	for i: int in hand.slots.size():
+		if hand.keepsake_of[i] == null:
+			hand.slots[i] = null
+	hand.discard.clear()
+	hand.pile.clear()
+	for i: int in range(order.size() - 1, -1, -1):
+		hand.pile.append(order[i])
+	_cards._refill_hands(u)
+
 ## Puts a face straight into a hero's Tray (scripted fights and tests).
 ## `spec` maps symbol ids to counts: {&"force": 2}.
 func give_face(u: Unit, spec: Dictionary) -> Face:
@@ -1008,6 +1026,8 @@ func monster_intent_damage(base: int, owner: Unit) -> int:
 ## before its start Bell, or in a fight that sets its own pace (a boss, waves
 ## or a Bell limit).
 func rising_tide_damage() -> int:
+	if setup.scripted:
+		return 0
 	var by: PackedInt32Array = rules.rising_tide_start_bell_by_players
 	var start: int = by[clampi(setup.heroes.size() - 1, 0, by.size() - 1)] if not by.is_empty() else 0
 	if start <= 0 or bell_index < start:
@@ -1048,10 +1068,17 @@ func _check_end(t: int) -> void:
 			any_hero = true
 	if not any_hero:
 		_finish("loss")
+	elif setup.scripted:
+		return
 	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty() and not _spawning.waves_pending():
 		_finish("win")
 	elif t >= max_ticks:
 		_finish("timeout")
+
+## Ends a scripted fight (BattleSetup.scripted) with `result_name`.
+func end_scripted(result_name: String) -> void:
+	if not ended:
+		_finish(result_name)
 
 func _finish(result_name: String) -> void:
 	if result_name == "loss":

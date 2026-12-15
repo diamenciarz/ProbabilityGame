@@ -270,6 +270,8 @@ func _show(key: String) -> void:
 		entry_box.add_child(joins)
 	for line: String in e.rules:
 		entry_box.add_child(UiKit.para(line))
+	if e.kind == &"class":
+		_road_notes(e.id)
 	if e.resource is EnemyData:
 		var en: EnemyData = e.resource as EnemyData
 		var diagrams: HBoxContainer = UiKit.hbox()
@@ -312,3 +314,17 @@ func _on_list_input(event: InputEvent) -> void:
 		if c != null:
 			c.grab_focus()
 			list.accept_event()
+
+
+## The Road at Dusk's Codex notes this profile has been shown for the hero
+## (README section 3), under their own heading.
+func _road_notes(class_id: StringName) -> void:
+	var notes: Array[PackedStringArray] = RoadBook.load_default().codex_notes(app.unlocks, class_id)
+	if notes.is_empty():
+		return
+	var box: VBoxContainer = UiKit.vbox(4)
+	box.name = "RoadNotes"
+	box.add_child(UiKit.header("From the road"))
+	for n: PackedStringArray in notes:
+		box.add_child(UiKit.para("%s: %s" % [n[0], n[1]]))
+	entry_box.add_child(box)

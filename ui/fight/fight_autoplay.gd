@@ -76,10 +76,18 @@ static func _pick_hex(b: Battle, u: Unit, c: BattleCommand) -> Vector2i:
 	# (Carry the Flame's lamp); the player clicks the hex, not the object.
 	if card != null and card.target in [CardData.Target.EMPTY_HEX, CardData.Target.HEX, CardData.Target.TRIANGLE, CardData.Target.SUMMON_LINE]:
 		return c.target_hex
+	if card != null and (card.target == CardData.Target.LINE or _rolls_wheels(card)):
+		return u.hex + HexCoord.DIRECTIONS[posmod(c.direction, 6)]
 	if c.target_id >= 0:
 		var t: Unit = b.unit(c.target_id)
 		if t != null:
 			return t.hex
-	if card != null and card.target == CardData.Target.LINE:
-		return u.hex + HexCoord.DIRECTIONS[posmod(c.direction, 6)]
 	return c.target_hex
+
+
+## A card aimed by direction although it targets the player (Turn the Wheels).
+static func _rolls_wheels(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.ROLL_WHEELS and e.radius > 0:
+			return true
+	return false

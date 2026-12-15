@@ -241,6 +241,26 @@ func card_targeting(u: Unit, slot: int) -> CardTargeting:
 		CardData.Target.SELF:
 			t.pick = CardTargeting.Pick.NONE
 			t.area = [[u.hex]]
+			var roll: EffectData = _wheels_roll(card)
+			if roll != null:
+				# Turn the Wheels: every wheel in reach rolls the way picked,
+				# so it is aimed by direction; each area is where they roll.
+				t.pick = CardTargeting.Pick.DIRECTION
+				t.area = []
+				var wheels: Array[Unit] = battle._movement._own_summons(u, roll.summon_id, roll.radius)
+				for d: int in 6:
+					var path: Array[Vector2i] = []
+					for w: Unit in wheels:
+						var at: Vector2i = w.hex
+						for k: int in roll.amount:
+							at += HexCoord.DIRECTIONS[d]
+							if battle.board.cell(at) == Board.Cell.NONE:
+								break
+							path.append(at)
+					t.area.append(path)
+					var n: Vector2i = u.hex + HexCoord.DIRECTIONS[d]
+					if battle.board.cell(n) != Board.Cell.NONE:
+						t.valid_hexes.append(n)
 		CardData.Target.RADIUS, CardData.Target.ADJACENT:
 			t.pick = CardTargeting.Pick.NONE
 			var rad: int = 1 if card.target == CardData.Target.ADJACENT else area
@@ -320,6 +340,9 @@ func play_command(u: Unit, slot: int, hex: Vector2i) -> BattleCommand:
 			c.target_id = v.id if v != null and v.on_board() else -1
 		CardData.Target.LINE:
 			c.direction = HexCoord.direction_between(u.hex, hex)
+		CardData.Target.SELF:
+			if _wheels_roll(card) != null and hex != u.hex:
+				c.direction = HexCoord.direction_between(u.hex, hex)
 		CardData.Target.EMPTY_HEX, CardData.Target.HEX, CardData.Target.TRIANGLE, CardData.Target.SUMMON_LINE:
 			c.target_hex = hex
 	return c
@@ -564,3 +587,13 @@ func _forecast_one(out: Array[PathForecast], shift: PathForecast.Shift, e: Effec
 		return
 	out.append(f)
 	shift.commit(f, target)
+
+
+## The ROLL_WHEELS effect of a card that rolls every wheel in reach the way the
+## player picks (Turn the Wheels), or null. Bowl rolls its wheel away from the
+## player and needs no pick.
+func _wheels_roll(card: CardData) -> EffectData:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.ROLL_WHEELS and e.radius > 0:
+			return e
+	return null

@@ -153,6 +153,14 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	var cards: Array[BattleCommand] = _best_cards(b, u)
 	var played: bool = not cards.is_empty()
 	out.append_array(cards)
+	if not played and mode != "asap" and t - _progress_tick > stall_ticks and h.group(&"move").is_ready():
+		# Stalled with a hand that works through the hero's own objects, none
+		# of them in reach (Grater with both wheels far away): walk towards
+		# the nearest one so those cards can be played and the deck cycles.
+		var to: Vector2i = _anchor_move(b, u)
+		if to != u.hex:
+			out.append(BattleCommand.move(t, u.id, to))
+			return
 	if not played and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
 		if own_move != null:
 			var stalled: bool = mode != "asap" and t - _progress_tick > stall_ticks
@@ -404,11 +412,13 @@ func _any_in_reach(b: Battle, u: Unit, reach: int = 2) -> bool:
 ## the same Rite is already running.
 func _best_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var cmds: Array[BattleCommand] = _chosen_cards(b, u)
-	if cmds.is_empty() and not _hand_has_damage(u) and b.tick - _progress_tick > stall_ticks:
-		# A hand of only utility cards that have no good target would never
-		# be played, so their slots would never draw again and the hero
-		# would stand for the rest of the fight. Once the fight has stalled
-		# (no monster has fallen for stall_ticks), play one so the deck cycles.
+	if cmds.is_empty() and b.tick - _progress_tick > stall_ticks and not _damage_has_target(b, u):
+		# A hand whose cards have no good target (only utility cards, or
+		# damage cards none of which can reach: Affineur wheel cards with
+		# the wheels far away) would never be played, so its slots would
+		# never draw again and the hero would stand for the rest of the
+		# fight. Once the fight has stalled (no monster has fallen for
+		# stall_ticks), play one so the deck cycles.
 		return _cycle_play(b, u)
 	return cmds
 
@@ -425,6 +435,52 @@ func _hand_has_damage(u: Unit) -> bool:
 			if e.kind == EffectData.Kind.DAMAGE or e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 				return true
 	return false
+
+
+## True when a damage card in the hand has a plan now, ready or not, so the
+## bot is holding it for a batch rather than stuck.
+func _damage_has_target(b: Battle, u: Unit) -> bool:
+	for card: CardData in u.hero.hand.slots:
+		if card != null and _is_damage(card) and not _plan(b, u, card).is_empty():
+			return true
+	return false
+
+
+func _is_damage(card: CardData) -> bool:
+	if card.base_damage() > 0:
+		return true
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.DAMAGE or e.kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
+			return true
+	return false
+
+
+## A Move destination nearer the hero's nearest own object that a hand card
+## needs within its anchor range when no card in hand can use one now, or
+## the hero's hex when none is needed or none is closer.
+func _anchor_move(b: Battle, u: Unit) -> Vector2i:
+	var target: Unit = null
+	for card: CardData in u.hero.hand.slots:
+		if card == null or card.anchor_summon == &"" or card.anchor_range <= 0:
+			continue
+		if not b._movement._own_summons(u, card.anchor_summon, card.anchor_range).is_empty():
+			return u.hex
+		for v: Unit in b._movement._own_summons(u, card.anchor_summon, 1000):
+			if target == null or HexCoord.distance_v(u.hex, v.hex) < HexCoord.distance_v(u.hex, target.hex):
+				target = v
+	if target == null:
+		return u.hex
+	var opt: MoveOption = b.move_option(u)
+	if not opt.reason.is_empty():
+		return u.hex
+	var best: Vector2i = u.hex
+	var best_d: int = HexCoord.distance_v(u.hex, target.hex)
+	for h: Vector2i in opt.destinations:
+		var d: int = HexCoord.distance_v(h, target.hex)
+		if d < best_d:
+			best_d = d
+			best = h
+	return best
 
 
 ## One play of a ready utility card, so its slot draws again: its own plan
@@ -457,7 +513,18 @@ func _cycle_targets(b: Battle, u: Unit, card: CardData) -> Array[BattleCommand]:
 	var out: Array[BattleCommand] = []
 	match card.target:
 		CardData.Target.SELF, CardData.Target.ALLY_OR_SELF:
-			out.append(BattleCommand.play(t, u.id, card.id, u.id, u.hex))
+			# A direction, for a card that takes one (Turn the Wheels): towards
+			# the nearest monster.
+			var dir: int = 0
+			var foes_near: Array[Unit] = b.monsters()
+			if not foes_near.is_empty():
+				var near: Unit = foes_near[0]
+				for f: Unit in foes_near:
+					if HexCoord.distance_v(u.hex, f.hex) < HexCoord.distance_v(u.hex, near.hex):
+						near = f
+				if near.hex != u.hex:
+					dir = HexCoord.direction_between(u.hex, near.hex)
+			out.append(BattleCommand.play(t, u.id, card.id, u.id, u.hex, dir))
 		CardData.Target.UNIT:
 			var foes: Array[Unit] = b.monsters()
 			foes.sort_custom(func(x: Unit, y: Unit) -> bool: return HexCoord.distance_v(u.hex, x.hex) < HexCoord.distance_v(u.hex, y.hex))

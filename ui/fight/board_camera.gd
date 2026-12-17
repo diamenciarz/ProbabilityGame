@@ -21,6 +21,11 @@ const EDGE_MARGIN_PX: float = 16.0
 ## Screen pixels per second while the pointer stays in that band.
 const EDGE_PAN_SPEED: float = 720.0
 
+## The HUD bands this camera keeps clear. The fight screen sets them from the
+## HUD's board area; they start at the constants above.
+var margin_top: float = MARGIN_TOP
+var margin_bottom: float = MARGIN_BOTTOM
+var margin_side: float = MARGIN_SIDE
 var zoom: float = 1.0
 var position: Vector2 = Vector2.ZERO
 ## The fit-the-arena zoom from the last `fit`. Limits are scales of this.
@@ -129,13 +134,13 @@ func world_at(cursor: Vector2, view_size: Vector2) -> Vector2:
 
 func _free_size(view_size: Vector2) -> Vector2:
 	return Vector2(
-		view_size.x - MARGIN_SIDE * 2.0,
-		view_size.y - MARGIN_TOP - MARGIN_BOTTOM
+		view_size.x - margin_side * 2.0,
+		view_size.y - margin_top - margin_bottom
 	).max(Vector2(64, 64))
 
 
 func _shift() -> Vector2:
-	return Vector2(0.0, (MARGIN_BOTTOM - MARGIN_TOP) / 2.0) / zoom
+	return Vector2(0.0, (margin_bottom - margin_top) / 2.0) / zoom
 
 
 func _clamp_axis(center: float, lo: float, hi: float, half: float) -> float:

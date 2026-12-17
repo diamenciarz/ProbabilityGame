@@ -18,7 +18,8 @@ func build() -> void:
 	var s: MenuSession = app.session
 	_save_progress(won)
 	var title: String = "The Long Night: wave %d" % s.fights_won if s.mode == MenuSession.Mode.ENDLESS else "Night %s" % ("won" if won else "lost")
-	var c: VBoxContainer = layout(title, false)
+	layout(title, false)
+	var c: VBoxContainer = scroll_body()
 	c.add_child(UiKit.label("Fights won: %d" % s.fights_won))
 	c.add_child(UiKit.label("Buildings saved: %d" % s.buildings_saved))
 	if s.mode == MenuSession.Mode.CAMPAIGN:

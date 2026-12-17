@@ -8,7 +8,7 @@ extends MenuScreen
 
 var selected: ClassData
 var confirm_button: Button
-var _tiles: GridContainer
+var _tiles: HFlowContainer
 var _panel: VBoxContainer
 
 
@@ -18,13 +18,16 @@ func build() -> void:
 	var cols: HBoxContainer = UiKit.hbox(32)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(cols)
-	_tiles = GridContainer.new()
-	_tiles.columns = 5
+	# The tiles wrap to the width left beside the detail panel.
+	_tiles = HFlowContainer.new()
+	_tiles.name = "Tiles"
 	_tiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cols.add_child(_tiles)
+	var tiles_scroll: ScrollContainer = UiKit.scroll(_tiles)
+	tiles_scroll.size_flags_stretch_ratio = 1.3
+	cols.add_child(tiles_scroll)
 	_panel = UiKit.vbox(8)
 	var sc: ScrollContainer = UiKit.scroll(_panel)
-	sc.custom_minimum_size.x = 720
+	sc.custom_minimum_size.x = 380
 	cols.add_child(sc)
 	confirm_button = UiKit.button("Confirm", confirm)
 	confirm_button.name = "Confirm"
@@ -42,7 +45,7 @@ func _tile(c: ClassData) -> Button:
 	var e: CodexEntry = app.codex.get_entry(key)
 	var b: Button = Button.new()
 	b.name = String(c.id)
-	b.custom_minimum_size = Vector2(160, 180)
+	b.custom_minimum_size = Vector2(150, 170)
 	b.icon = e.icon if e != null else null
 	b.expand_icon = true
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER

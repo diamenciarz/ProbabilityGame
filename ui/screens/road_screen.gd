@@ -29,7 +29,7 @@ var autoplay: bool = false
 var max_retries: int = -1
 ## One row per beat attempt: {road, beat, outcome, reason, gold, retries}.
 var log_rows: Array[Dictionary] = []
-var title_label: Label
+var road_title: Label
 var body_label: Label
 var continue_button: Button
 
@@ -51,9 +51,9 @@ func build() -> void:
 	autoplay = bool(args.get("autoplay", false))
 	_seed = int(args.get("seed", app.session.fight_seed if app.session.fight_seed >= 0 else randi() % 1000000))
 	var c: VBoxContainer = layout("The Road at Dusk", false)
-	title_label = UiKit.header("")
-	title_label.name = "RoadTitle"
-	c.add_child(title_label)
+	road_title = UiKit.header("")
+	road_title.name = "RoadTitle"
+	c.add_child(road_title)
 	body_label = UiKit.para("")
 	body_label.name = "RoadBody"
 	c.add_child(body_label)
@@ -128,7 +128,7 @@ func go_on() -> void:
 ## A card between beats: `seconds` until it turns by itself (Continue turns
 ## it early).
 func _card(title: String, body: String, seconds: float, next: Callable) -> void:
-	title_label.text = title
+	road_title.text = title
 	body_label.text = body
 	_next = next
 	_wait = maxf(seconds, 0.01)
@@ -160,7 +160,7 @@ func _play_beat() -> void:
 	if b == null:
 		_close()
 		return
-	title_label.text = b.title
+	road_title.text = b.title
 	body_label.text = ""
 	var runner: RoadRunner = RoadRunner.start(r, _beat, hero, _seed + _beat, _retries, app.rules)
 	if b.codex_note != "":

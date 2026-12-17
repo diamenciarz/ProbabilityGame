@@ -190,6 +190,19 @@ func top() -> MenuScreen:
 	return _stack.back() if not _stack.is_empty() else null
 
 
+## The trail of screen titles that leads to `screen`, from the title screen,
+## without `screen` itself. Overlays show the screen they cover.
+func breadcrumbs(screen: MenuScreen) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for s: MenuScreen in _stack:
+		if s == screen:
+			break
+		var t: String = s.crumb()
+		if t != "" and (out.is_empty() or out[-1] != t):
+			out.append(t)
+	return out
+
+
 func stack_ids() -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	for s: MenuScreen in _stack:
@@ -458,6 +471,8 @@ func _codex_key_under_focus() -> String:
 func _update_prompts() -> void:
 	if _prompts == null:
 		return
+	var t: MenuScreen = top()
+	_prompts.visible = t == null or t.show_prompts
 	if using_pad:
 		_prompts.text = "A Confirm   B Back   LB/RB Switch tab   Select Codex   Start Pause"
 	else:

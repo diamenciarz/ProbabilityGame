@@ -97,6 +97,15 @@ var _socket_sent: bool = false
 var _aim_played: bool = false
 
 
+func _init() -> void:
+	super()
+	show_prompts = false
+
+
+func crumb() -> String:
+	return "Fight"
+
+
 func build() -> void:
 	road = args.get("road_runner", null) as RoadRunner
 	if road != null:
@@ -223,14 +232,9 @@ func _build_hints(run: CampaignRun) -> void:
 ## A road beat: its street line along the top edge, its edge hint through the
 ## same HintView as the nights' hints, and the dim for a failed beat.
 func _build_road_view() -> void:
-	road_line = UiKit.label(road.street_line)
-	road_line.name = "StreetLine"
-	road_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	road_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	road_line.offset_top = 12
-	road_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	road_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(road_line)
+	road_line = hud.street_line
+	road_line.text = road.street_line
+	road_line.visible = road.street_line != ""
 	hint_view = HintView.new()
 	add_child(hint_view)
 	hint_view.dismissed.connect(func() -> void: _road_shown = null)
@@ -295,6 +299,7 @@ func _update_hint_view() -> void:
 	var target: Vector2 = Vector2.ZERO
 	var has_target: bool = true
 	var node: Control = null
+	hint_view.area = hud.board_rect()
 	match s.data.points_at:
 		&"bell_dial":
 			node = hud.bell_dial
@@ -307,7 +312,7 @@ func _update_hint_view() -> void:
 		&"hp":
 			node = hud.hero_hp
 		&"faded_face":
-			node = hud.tray_box
+			node = hud.bags_row
 		&"hero":
 			target = board.screen_of_unit(session.hero_id)
 		&"ally":
@@ -362,7 +367,20 @@ func _shared_session(rng_seed: int, mods: Array[ModifierData]) -> FightSession:
 
 
 func _fit() -> void:
-	if size != _fitted_size and size.x > 0.0:
+	if size.x <= 0.0 or board == null:
+		return
+	# Frame the arena in the HUD's board band, clear of the top bar and table.
+	var band: Rect2 = hud.board_rect() if hud != null else Rect2(Vector2.ZERO, size)
+	var rig: BoardCamera = board.camera_rig
+	var top: float = band.position.y
+	var bottom: float = size.y - band.end.y
+	var side: float = maxf(band.position.x, BoardCamera.MARGIN_SIDE)
+	var moved: bool = not is_equal_approx(rig.margin_top, top) or not is_equal_approx(rig.margin_bottom, bottom) or not is_equal_approx(rig.margin_side, side)
+	if band.size.y > 1.0 and moved:
+		rig.margin_top = top
+		rig.margin_bottom = bottom
+		rig.margin_side = side
+	if (size != _fitted_size or (moved and band.size.y > 1.0)):
 		_fitted_size = size
 		board.fit_camera(size)
 

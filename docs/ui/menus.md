@@ -34,7 +34,18 @@ flowchart LR
 - **Keyboard:** arrows or WASD move focus, Enter or Space confirms, Esc goes back, Tab and Shift+Tab switch tabs, F1 opens the Codex.
 - **Controller:** left stick or D-pad moves focus, A/Cross confirms, B/Circle goes back, LB/RB switch tabs, Start opens the pause menu, Select opens the Codex.
 - Back always returns to the previous screen and never discards a choice without a confirm.
-- Button prompts follow the last device used.
+- Button prompts follow the last device used. They sit on one line along the bottom edge of every menu; the fight and the pause menu hide them, because the fight's table sits there.
+
+## Page layout
+
+Every menu screen except the title screen shares one layout, built by containers so it fits any window from 1280×720 up with nothing clipped or overlapping:
+
+- **Header:** a **Back** button on the left (screens that cannot go back, such as the night summary and the fight result, have none), then the breadcrumbs over the screen title. The breadcrumbs are the titles of the screens that led here, from Title, joined by "›" (for example "Title › Play" above Roads). A long title or trail is cut with an ellipsis rather than pushing the page wider.
+- A rule under the header, then the **content**, which fills the rest of the page. Long lists scroll inside the content.
+- **Footer:** the screen's own actions (Start, Confirm, Codex, Continue), right-aligned, clear of the prompts line.
+- Wide screens split into columns that share the width: Codex (categories, list, entry), Class select (class tiles that wrap, then the class panel), Lobby (players and chat, then difficulty).
+- Focus never starts on Back, so Enter on a fresh screen does what the screen is for. Esc, B or the Back button all go back.
+- The pause menu is a panel over the fight with the same header (Back resumes, for the host), breadcrumbs ending at Fight.
 
 ## Title screen
 
@@ -45,14 +56,16 @@ flowchart LR
 
 ## Play
 
-| Option | What it does |
-|---|---|
-| **Standard fight** | One solo fight against the standard encounter: class select, then the fight, then the result screen and back to the title. |
-| **Campaign** | Pick a save slot (3, one campaign each), then any unlocked night on the city map, to play it for the first time or replay it; a replay never loses progress. Night 1 (the Tallow Reach) goes to the lobby and class select, then the story intro ([story pages](#story-pages)), with the Road at Dusk walked in parallel before its last panel by anyone who has not walked their hero's road, then the Night's chart. The Night's fights come in their story order, each one fight of its tides. The deck view names the fight and its objective and lists every tide's lesson unless hints are Off or the party chose Skip lessons. There is no pick between fights. The outro follows the boss, then the night summary awards the Night's bags. A lost fight opens the retry screen, where Retry starts the Night again from its first fight and Continue ends it at the night summary. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
-| **Roads** | The Road at Dusk for every unlocked hero, Out the Door included, with a lamp for each Gold; any beat can be replayed ([onboarding](../campaign/onboarding.md#2-who-walks-what)). |
-| **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. The party plays from one campaign's bag pool: pick the save slot (a slot opens the mode once it has cleared Night 1), take bags on the bag pool screen before the run, and the run's Bell-wave bags go into that pool. |
-| **Host** | Opens a lobby on this machine and shows its IP and port. The lobby lists players, class and ready on plaques with the lobby art. Start sends the setup to every player. |
-| **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. A refused connection or a timeout explains why and returns to Play. |
+The modes are in four panels, two by two:
+
+| Group | Option | What it does |
+|---|---|---|
+| Campaign | **Campaign** | Pick a save slot (3, one campaign each), then any unlocked night on the city map, to play it for the first time or replay it; a replay never loses progress. Night 1 (the Tallow Reach) goes to the lobby and class select, then the story intro ([story pages](#story-pages)), with the Road at Dusk walked in parallel before its last panel by anyone who has not walked their hero's road, then the Night's chart. The Night's fights come in their story order, each one fight of its tides. The deck view names the fight and its objective and lists every tide's lesson unless hints are Off or the party chose Skip lessons. There is no pick between fights. The outro follows the boss, then the night summary awards the Night's bags. A lost fight opens the retry screen, where Retry starts the Night again from its first fight and Continue ends it at the night summary. Nights without a night resource still open a short story intro and then the lobby. Night 1 is described in [the First Night](../campaign/first-night.md). |
+| Campaign | **Standard fight** | One solo fight against the standard encounter: class select, then the fight, then the result screen and back to the title. |
+| Endless | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. The party plays from one campaign's bag pool: pick the save slot (a slot opens the mode once it has cleared Night 1), take bags on the bag pool screen before the run, and the run's Bell-wave bags go into that pool. |
+| Roads | **Roads** | The Road at Dusk for every unlocked hero, Out the Door included, with a lamp for each Gold; any beat can be replayed ([onboarding](../campaign/onboarding.md#2-who-walks-what)). |
+| Multiplayer | **Host** | Opens a lobby on this machine and shows its IP and port. The lobby lists players, class and ready on plaques with the lobby art. Start sends the setup to every player. |
+| Multiplayer | **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. A refused connection or a timeout explains why and returns to Play. |
 
 Standard fight, Campaign and Endless stay offline. Campaign still opens the local lobby.
 

@@ -11,6 +11,10 @@ const BUTTONS: PackedStringArray = ["PlayButton", "CodexButton", "SettingsButton
 var art_scene_used: bool = false
 
 
+func crumb() -> String:
+	return "Title"
+
+
 func build() -> void:
 	var root: Control = null
 	if ResourceLoader.exists(MenuApp.TITLE_SCENE_PATH):

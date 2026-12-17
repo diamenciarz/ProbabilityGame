@@ -12,6 +12,7 @@ var _countdown: Label
 func _init() -> void:
 	super()
 	is_overlay = true
+	show_prompts = false
 
 
 func build() -> void:
@@ -24,7 +25,7 @@ func build() -> void:
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	box.custom_minimum_size.x = 420
+	box.custom_minimum_size.x = 460
 	var p: PanelContainer = UiKit.panel()
 	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -32,16 +33,16 @@ func build() -> void:
 	p.add_child(box)
 	add_child(p)
 	var host_name: String = str(s.players[0].get("name", "host")) if s.hosting and not s.players.is_empty() else "the host"
-	var banner: Label = UiKit.header("Paused by %s" % host_name)
-	banner.name = "Banner"
-	box.add_child(banner)
+	box.add_child(header_bar("Paused by %s" % host_name, s.hosting or bool(args.get("road", false))))
+	title_label.clip_text = false
+	title_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_countdown = UiKit.label("")
 	box.add_child(_countdown)
 	# A Road at Dusk beat (onboarding.md 6): the beat's Codex note and the keys.
 	var road_note: String = str(args.get("road_note", ""))
 	var road: bool = bool(args.get("road", false))
 	if road:
-		banner.text = "Paused"
+		set_title("Paused")
 		if road_note != "":
 			var note: Label = UiKit.para(road_note)
 			note.name = "RoadNote"

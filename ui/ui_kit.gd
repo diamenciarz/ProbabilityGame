@@ -135,6 +135,8 @@ static func slider_row(parent: Container, text: String, min_v: float, max_v: flo
 static func check_row(parent: Container, text: String, value: bool, on_change: Callable) -> CheckButton:
 	var cb: CheckButton = CheckButton.new()
 	cb.text = text
+	cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cb.button_pressed = value
 	cb.focus_mode = Control.FOCUS_ALL
 	cb.toggled.connect(on_change)
@@ -145,9 +147,14 @@ static func check_row(parent: Container, text: String, value: bool, on_change: C
 static func option_row(parent: Container, text: String, options: PackedStringArray, selected: int, on_change: Callable) -> OptionButton:
 	var row: HBoxContainer = hbox()
 	var l: Label = label(text)
-	l.custom_minimum_size.x = 320
+	l.custom_minimum_size.x = 200
 	row.add_child(l)
 	var ob: OptionButton = OptionButton.new()
+	ob.fit_to_longest_item = false
+	ob.clip_text = true
+	ob.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.custom_minimum_size.x = 160
 	for o: String in options:
 		ob.add_item(o)
 	ob.selected = clampi(selected, 0, maxi(options.size() - 1, 0))
@@ -156,6 +163,17 @@ static func option_row(parent: Container, text: String, options: PackedStringArr
 	row.add_child(ob)
 	parent.add_child(row)
 	return ob
+
+
+## Lets every one-line Label under `root` wrap, so a narrow column never
+## grows wider than the window for a long line.
+static func wrap_labels(root: Node) -> void:
+	for n: Node in root.find_children("*", "Label", true, false):
+		var l: Label = n as Label
+		if l.autowrap_mode == TextServer.AUTOWRAP_OFF and not l.clip_text:
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = maxf(l.custom_minimum_size.x, 120.0)
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 ## Frees every child of `c` at once (removed from the tree immediately).

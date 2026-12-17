@@ -93,6 +93,7 @@ func build() -> void:
 	footer.add_child(start_button)
 	footer.add_child(UiKit.button("Codex", func() -> void: app.open_codex()))
 	_refresh()
+	UiKit.wrap_labels(cols)
 
 
 ## Core rules 12.3: the Easings unlock when the party fails a Night, so a
@@ -196,6 +197,7 @@ func _refresh() -> void:
 	start_button.disabled = not (s.hosting and s.all_ready())
 	start_button.tooltip_text = "" if not start_button.disabled else ("Everyone must be ready" if s.hosting else "The host starts the night")
 	_chat_log.text = "\n".join(s.chat.slice(-6)) if not s.chat.is_empty() else "No messages."
+	UiKit.wrap_labels(content)
 
 
 func _on_ready(on: bool) -> void:

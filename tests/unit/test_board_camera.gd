@@ -188,7 +188,7 @@ func test_fight_wheel_clamps_and_the_options_menu_saves_edge_pan() -> void:
 	for _i: int in 20:
 		screen._gui_input(down)
 	assert_almost_eq(screen.board.camera.zoom.x, rig.min_zoom(), 0.0001)
-	var panel: Control = screen.hud.get_node("HeroPanel") as Control
+	var panel: Control = screen.hud.find_child("HeroPanel", true, false) as Control
 	var on_hud: Vector2 = panel.get_global_rect().get_center()
 	assert_true(BoardCamera.blocks_pointer(screen.hud, on_hud))
 	var held: float = screen.board.camera.zoom.x

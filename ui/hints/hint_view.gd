@@ -18,6 +18,9 @@ var target: Vector2 = Vector2.ZERO
 var has_target: bool = false
 var box: PanelContainer
 var label: Label
+## The free board band to keep the hint inside (the HUD's board_rect), or an
+## empty rect for the whole view less the bottom reserve.
+var area: Rect2 = Rect2()
 
 
 func _init() -> void:
@@ -54,15 +57,21 @@ func present(s: HintDirector.Shown, p_target: Vector2, p_has_target: bool, block
 	label.text = s.data.text
 	box.set_meta(UiKit.CODEX_META, s.data.codex_key)
 	var aim: Vector2 = p_target if p_has_target else Vector2(size.x / 2.0, 0.0)
-	box.position = pick_spot(size, BOX_SIZE, aim, blocked)
+	if area.has_area():
+		var shifted: Array[Rect2] = []
+		for r: Rect2 in blocked:
+			shifted.append(Rect2(r.position - area.position, r.size))
+		box.position = area.position + pick_spot(area.size, BOX_SIZE, aim - area.position, shifted, 0.0)
+	else:
+		box.position = pick_spot(size, BOX_SIZE, aim, blocked)
 	box.size = BOX_SIZE
 	queue_redraw()
 
 
 ## The top-left of a `box` sized hint at the screen edge nearest `aim` whose box
 ## overlaps none of `blocked`; with every spot blocked, the least covered one.
-static func pick_spot(view: Vector2, box_size: Vector2, aim: Vector2, blocked: Array[Rect2]) -> Vector2:
-	var low: float = maxf(MARGIN, view.y - BOTTOM_RESERVE - box_size.y)
+static func pick_spot(view: Vector2, box_size: Vector2, aim: Vector2, blocked: Array[Rect2], bottom_reserve: float = BOTTOM_RESERVE) -> Vector2:
+	var low: float = maxf(MARGIN, view.y - bottom_reserve - box_size.y)
 	var mid_y: float = clampf(aim.y - box_size.y / 2.0, MARGIN, low)
 	var mid_x: float = clampf(aim.x - box_size.x / 2.0, MARGIN, maxf(MARGIN, view.x - box_size.x - MARGIN))
 	var spots: Array[Vector2] = [

@@ -1,0 +1,5 @@
+{"road": "notary_of_the_deep", "beat": 4, "seed": 1, "status": "impossible", "reason": "Exposed is spent by the hit before the DAMAGE event the road counts, so no Quill Flick hit is ever seen on an Exposed monster.", "fix": "Replace statuses [exposed] with min_amount 4 on the Quill Flick hits goal (1 damage + Exposed's 3).",
+  "commands": [
+
+  ]
+}

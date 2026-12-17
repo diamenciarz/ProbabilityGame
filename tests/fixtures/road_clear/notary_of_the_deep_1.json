@@ -1,0 +1,25 @@
+{"beat":1,"road":"notary_of_the_deep","seed":3,"status":"clear",
+  "commands": [
+    {"at":1,"target_hex":[3,0],"type":"MOVE"},
+    {"at":11,"face_uid":1,"type":"TAP_FACE"},
+    {"at":126,"type":"MOVE"},
+    {"at":141,"face_uid":8,"type":"TAP_FACE"},
+    {"at":181,"face_uid":10,"target_hex":[3,0],"type":"TAP_FACE"},
+    {"at":276,"target_hex":[-1,0],"type":"MOVE"},
+    {"at":286,"face_uid":16,"target_hex":[0,-1],"type":"TAP_FACE"},
+    {"at":336,"face_uid":9,"type":"TAP_FACE"},
+    {"at":406,"face_uid":19,"target_hex":[3,0],"type":"TAP_FACE"},
+    {"at":406,"face_uid":20,"type":"TAP_FACE"},
+    {"at":456,"target_hex":[-1,0],"type":"MOVE"},
+    {"at":531,"face_uid":28,"type":"TAP_FACE"},
+    {"at":586,"face_uid":24,"target_hex":[3,0],"type":"TAP_FACE"},
+    {"at":596,"target_hex":[-1,0],"type":"MOVE"},
+    {"at":631,"face_uid":30,"target_hex":[3,0],"type":"TAP_FACE"},
+    {"at":676,"face_uid":25,"type":"TAP_FACE"},
+    {"at":701,"face_uid":32,"type":"TAP_FACE"},
+    {"at":731,"target_hex":[-1,-1],"type":"MOVE"},
+    {"at":781,"face_uid":34,"type":"TAP_FACE"},
+    {"at":786,"face_uid":33,"type":"TAP_FACE"},
+    {"at":856,"target_hex":[-2,0],"type":"MOVE"}
+  ]
+}

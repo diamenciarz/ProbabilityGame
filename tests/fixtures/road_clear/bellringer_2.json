@@ -1,0 +1,6 @@
+{"road": "bellringer", "beat": 2, "seed": 1, "status": "impossible", "reason": "Knell fades at the Bell after the last Toll before it can grow, so only stacked Tolls raise it, and each Toll deals 2+Knell; a 7 HP Drowned Citizen or 6 HP Toll-Taker dies at Knell 2 at the most. Only the Bell 5 Lamprey (11 HP) can die at Knell 3, so 2 such kills cannot happen.",
+  "fix": "Lower the kills goal's stacks_at_least from 3 to 2.",
+  "commands": [
+
+  ]
+}

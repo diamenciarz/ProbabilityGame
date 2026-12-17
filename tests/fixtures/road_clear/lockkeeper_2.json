@@ -1,0 +1,6 @@
+{"road": "lockkeeper", "beat": 2, "seed": 1, "status": "impossible", "reason": "No play found in 1,300 searched tries: only the Bell 4 Drowned Citizen (Canal-born, Salted) takes 3 from a 1-hex push, and its 7 HP allow two such hits; a Toll-Taker takes 1 per hex, so a third hit needs a 3-hex push with two Motion faces socketed down a free line, which never came up.",
+  "fix": "Lower the Open the Sluice hits goal from 3 to 2 (searched plays reach 2 hits of 3+ and clear every monster).",
+  "commands": [
+
+  ]
+}

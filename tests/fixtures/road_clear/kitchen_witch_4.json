@@ -1,0 +1,5 @@
+{"road": "kitchen_witch", "beat": 4, "seed": 1, "status": "impossible", "reason": "Lulled is applied as an instant intent delay and is never stored on the monster, so status_combo curdled+lulled can never see both at once.", "fix": "Replace the combo goal with hits 2 (card ladle_lob, statuses curdled) and events 2 (TELEGRAPH_DELAYED, actor_role hero).",
+  "commands": [
+
+  ]
+}

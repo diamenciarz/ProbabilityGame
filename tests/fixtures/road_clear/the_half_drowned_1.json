@@ -1,0 +1,8 @@
+{"beat":1,"road":"the_half_drowned","seed":3,"status":"clear",
+  "commands": [
+    {"at":1,"target_hex":[1,1],"type":"MOVE"},
+    {"at":6,"face_uid":1,"type":"TAP_FACE"},
+    {"at":121,"face_uid":7,"type":"TAP_FACE"},
+    {"at":301,"target_hex":[0,1],"type":"MOVE"}
+  ]
+}

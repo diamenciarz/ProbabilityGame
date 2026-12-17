@@ -1,0 +1,9 @@
+{"beat":4,"road":"bellringer","seed":3,"status":"clear",
+  "commands": [
+    {"at":1,"card":"toll","type":"PLAY_CARD"},
+    {"at":1,"card":"toll","type":"PLAY_CARD"},
+    {"at":1,"card":"toll","type":"PLAY_CARD"},
+    {"at":1,"face_uid":5,"type":"TAP_FACE"},
+    {"at":1,"face_uid":6,"type":"TAP_FACE"}
+  ]
+}

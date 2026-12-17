@@ -1,0 +1,13 @@
+{"beat":1,"road":"affineur","seed":2,"status":"clear",
+  "commands": [
+    {"at":0,"target_hex":[-1,0],"type":"MOVE"},
+    {"at":5,"card":"roll_out_a_wheel","target_hex":[0,-1],"type":"PLAY_CARD"},
+    {"at":5,"face_uid":1,"type":"TAP_FACE"},
+    {"at":5,"face_uid":2,"type":"TAP_FACE"},
+    {"at":155,"target_hex":[-2,0],"type":"MOVE"},
+    {"at":315,"face_uid":12,"type":"TAP_FACE"},
+    {"at":415,"face_uid":17,"type":"TAP_FACE"},
+    {"at":420,"card":"bowl","slot":3,"type":"PLAY_CARD"},
+    {"at":455,"target_hex":[-2,-1],"type":"MOVE"}
+  ]
+}

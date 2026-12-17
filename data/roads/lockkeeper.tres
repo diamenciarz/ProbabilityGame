@@ -97,7 +97,7 @@ hexes = Array[Vector2i]([Vector2i(-3, 1)])
 [sub_resource type="Resource" id="Resource_qjynq"]
 script = ExtResource("6_demd8")
 counter = &"hits"
-at_least = 3
+at_least = 2
 card = &"open_the_sluice"
 min_amount = 3
 

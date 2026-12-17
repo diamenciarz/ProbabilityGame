@@ -224,9 +224,17 @@ points_at = &"unit"
 
 [sub_resource type="Resource" id="S28"]
 script = ExtResource("e8")
-counter = &"status_combo"
+counter = &"hits"
 at_least = 2
-statuses = Array[StringName]([&"curdled", &"lulled"])
+card = &"ladle_lob"
+statuses = Array[StringName]([&"curdled"])
+
+[sub_resource type="Resource" id="S28b"]
+script = ExtResource("e8")
+counter = &"events"
+at_least = 2
+event = &"TELEGRAPH_DELAYED"
+actor_role = &"hero"
 
 [sub_resource type="Resource" id="S29"]
 script = ExtResource("e8")
@@ -250,7 +258,7 @@ street_line = "Lob Cheese, then Milk, at the Toll-Taker."
 edge_hint = SubResource("S27")
 codex_title = "Two ingredients"
 codex_note = "Lob Cheese to Curdle, so it cannot walk; Milk to Lull, so its live attack lands a Bell later."
-win = Array[ExtResource("e8")]([SubResource("S28"), SubResource("S29")])
+win = Array[ExtResource("e8")]([SubResource("S28"), SubResource("S28b"), SubResource("S29")])
 fail_bell = 20
 gold = Array[ExtResource("e8")]([SubResource("S30")])
 bells = 10

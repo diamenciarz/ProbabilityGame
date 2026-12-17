@@ -17,6 +17,10 @@ var _bell: Timer
 var bell_player: AudioStreamPlayer
 
 
+func crumb() -> String:
+	return "Title"
+
+
 func build() -> void:
 	var root: Control = null
 	if ResourceLoader.exists(MenuApp.TITLE_SCENE_PATH):

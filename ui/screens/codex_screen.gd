@@ -31,7 +31,7 @@ func build() -> void:
 	content.add_child(cols)
 
 	var tabs: VBoxContainer = UiKit.vbox(6)
-	tabs.custom_minimum_size.x = 300
+	tabs.custom_minimum_size.x = 250
 	for cat: StringName in CodexIndex.CATEGORIES:
 		var b: Button = UiKit.button("", select_category.bind(cat))
 		b.name = "Tab_" + String(cat)
@@ -42,7 +42,7 @@ func build() -> void:
 	cols.add_child(tabs)
 
 	var middle: VBoxContainer = UiKit.vbox(8)
-	middle.custom_minimum_size.x = 560
+	middle.custom_minimum_size.x = 400
 	middle.size_flags_horizontal = Control.SIZE_FILL
 	search_field = LineEdit.new()
 	search_field.name = "Search"

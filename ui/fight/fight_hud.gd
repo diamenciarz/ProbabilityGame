@@ -1,16 +1,18 @@
 class_name FightHud
 extends Control
-## The fight HUD (docs/ui/hud.md, docs/design/ui-table.md): hero panel,
-## Bell bar, Gloam clapper icon, and a flat tabletop along the bottom.
-## The card hand sits on the table. Each dice group has its own tray
-## beside the cards. The Tray of rolled faces sits between them. It shows
-## state and reports clicks; the fight screen turns clicks into commands.
+## The fight HUD (docs/ui/hud.md, docs/design/ui-table.md). One container
+## column fills the screen: a top bar (hero panel, Bell bar, keys help), the
+## free board area, the hint line, and a flat tabletop along the bottom. On
+## the table each dice group is a bag holding its own rolled dice, and the
+## card hand sits beside the bags. Containers place everything, so no two
+## regions overlap from 1280×720 up. It shows state and reports clicks; the
+## fight screen turns clicks into commands.
 
 signal slot_pressed(slot: int)
 signal roll_pressed(group: StringName)
 signal move_pressed()
 signal face_pressed(uid: int, alt: bool)
-## A presentation sound: "dice_tumble" when a tray starts, "dice_land" when it stops.
+## A presentation sound: "dice_tumble" when a bag starts, "dice_land" when it stops.
 signal presentation_sfx(file: String)
 
 const CARD_W: float = 120.0
@@ -18,15 +20,32 @@ const CARD_H: float = 168.0
 const DIE_PX: float = 48.0
 const FACE_PX: float = 48.0
 const GAP: float = 8.0
+## Outer margin of the HUD and the gap between its bands.
+const EDGE: float = 12.0
+## Width of each side of the top bar (hero panel, keys help).
+const SIDE_W: float = 340.0
+## Smallest board area the table may leave, in pixels of height.
+const MIN_BOARD_H: float = 220.0
+## Largest table scale, so big screens give the board the room.
+const MAX_SCALE: float = 1.2
 
-## One dice group on the table, in tray order.
+## One dice group on the table: a bag with its tag (name, state, key), its
+## reload bar, and a pocket that holds its dice while they tumble and its
+## rolled faces once they land.
 class DiceTray extends RefCounted:
 	var id: StringName = &""
-	var root: VBoxContainer
+	var root: PanelContainer
 	var dice_row: HBoxContainer
+	var face_row: HBoxContainer
+	var pocket: PanelContainer
 	var dice: Array[DieView] = []
+	## The bag's tag. A button: pressing it rolls the group when dice do not roll themselves.
 	var button: Button
+	var icon: TextureRect
 	var bar: ProgressBar
+	var colour: Color = DiceBagArt.FALLBACK_COLOUR
+	## Faces this bag can show at full size.
+	var room: int = 2
 
 var hero_name: Label
 var hero_hp: ProgressBar
@@ -35,6 +54,8 @@ var hero_extra: Label
 var bell_dial: BellDial
 var gloam_icon: GloamClapperIcon
 var hint: Label
+## A road beat's street line, under the Bell bar. Hidden when empty.
+var street_line: Label
 ## Drawback lines for the card being aimed (Battle.aim_preview).
 var drawback_box: VBoxContainer
 ## Hand slot under the pointer, or -1.
@@ -47,14 +68,17 @@ var slots: Array[SlotView] = []
 var glow_pulse: bool = true
 var group_buttons: Dictionary[StringName, Button] = {}
 var group_bars: Dictionary[StringName, ProgressBar] = {}
-var tray_box: HBoxContainer
-var tray_label: Label
+## Every rolled face, in Tray order. Each sits in the pocket of the bag it came from.
 var faces: Array[FaceView] = []
+var top_bar: HBoxContainer
+## The free band between the top bar and the hint line: the board shows here.
+var board_area: Control
 var table: Control
 var table_row: HBoxContainer
-var dice_column: VBoxContainer
-var face_column: VBoxContainer
+## The bags, one per dice group, on the left of the table.
+var bags_row: HBoxContainer
 var hand_column: VBoxContainer
+var side_column: VBoxContainer
 var trays: Array[DiceTray] = []
 var _config: TableUiConfig
 var _ui_scale: float = 1.0
@@ -74,24 +98,54 @@ var _reject_until: float = 0.0
 var _socket_player: AudioStreamPlayer
 
 
+static func _ignore(c: Control) -> Control:
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
 func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	name = "Hud"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var h: HeroState = hero.hero
-	# Hero panel, top left.
+	_config = TableUiConfig.load_default()
+	_reserved_faces = h.tray_size
+	var margin := MarginContainer.new()
+	margin.name = "HudMargin"
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ignore(margin)
+	for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
+		margin.add_theme_constant_override(side, int(EDGE))
+	add_child(margin)
+	var column: VBoxContainer = UiKit.vbox(int(GAP))
+	column.name = "HudColumn"
+	_ignore(column)
+	margin.add_child(column)
+	# Top bar: hero panel left, Bell bar centre, keys help right. The two
+	# sides share the spare width equally, so the Bell bar stays centred.
+	top_bar = UiKit.hbox(int(GAP))
+	top_bar.name = "TopBar"
+	_ignore(top_bar)
+	column.add_child(top_bar)
+	var left: HBoxContainer = UiKit.hbox(0)
+	left.name = "TopLeft"
+	_ignore(left)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.custom_minimum_size.x = SIDE_W
+	top_bar.add_child(left)
 	var hp_panel: PanelContainer = UiKit.panel()
 	hp_panel.name = "HeroPanel"
-	hp_panel.position = Vector2(24, 24)
-	hp_panel.custom_minimum_size = Vector2(360, 0)
-	add_child(hp_panel)
+	hp_panel.custom_minimum_size = Vector2(SIDE_W, 0)
+	hp_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	left.add_child(hp_panel)
 	var hv: VBoxContainer = UiKit.vbox(4)
 	hp_panel.add_child(hv)
 	hero_name = UiKit.header(h.class_data.display_name)
+	hero_name.clip_text = true
 	hv.add_child(hero_name)
 	hero_hp = ProgressBar.new()
 	hero_hp.show_percentage = false
-	hero_hp.custom_minimum_size = Vector2(320, 14)
+	hero_hp.custom_minimum_size = Vector2(0, 14)
 	var fill: StyleBoxFlat = StyleBoxFlat.new()
 	fill.bg_color = FightPalette.HEAL.darkened(0.2)
 	hero_hp.add_theme_stylebox_override(&"fill", fill)
@@ -100,129 +154,124 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	hv.add_child(hero_hp_text)
 	hero_extra = UiKit.dim("")
 	hv.add_child(hero_extra)
-	# Bell bar, top centre, and the Gloam clapper beside it.
+	var centre: VBoxContainer = UiKit.vbox(2)
+	centre.name = "TopCentre"
+	_ignore(centre)
+	top_bar.add_child(centre)
+	var bell_row: HBoxContainer = UiKit.hbox(4)
+	bell_row.name = "BellRow"
+	bell_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ignore(bell_row)
+	centre.add_child(bell_row)
 	bell_dial = BellDial.new()
 	bell_dial.name = "BellDial"
-	bell_dial.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	bell_dial.position = Vector2(-180, 4)
-	add_child(bell_dial)
+	bell_row.add_child(bell_dial)
 	gloam_icon = GloamClapperIcon.new()
 	gloam_icon.name = "GloamClapper"
-	gloam_icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	gloam_icon.position = Vector2(176, 36)
-	add_child(gloam_icon)
-	# Controls help, top right, clear of the Bell bar.
+	gloam_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bell_row.add_child(gloam_icon)
+	street_line = UiKit.label("")
+	street_line.name = "StreetLine"
+	street_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	street_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	street_line.clip_text = true
+	street_line.visible = false
+	_ignore(street_line)
+	centre.add_child(street_line)
+	var right: HBoxContainer = UiKit.hbox(0)
+	right.name = "TopRight"
+	right.alignment = BoxContainer.ALIGNMENT_END
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.custom_minimum_size.x = SIDE_W
+	_ignore(right)
+	top_bar.add_child(right)
 	var dice_keys: String = "" if battle.rules.auto_roll_dice else "Bags %s   " % dice_key_list()
 	var class_keys: String = "" if battle.rules.auto_roll_dice else "   %s class dice" % UiInput.short_key(UiInput.CLASS_DICE_ACTION)
 	var help: Label = UiKit.dim("%sCards %s%s   Shift Move   click a face for its basic use\nRight-click or Esc cancels   Esc or P pauses" % [dice_keys, card_key_list(), class_keys])
 	help.name = "HelpKeys"
-	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	help.offset_left = -420.0
-	help.offset_top = 16.0
-	help.offset_right = -16.0
-	help.offset_bottom = 76.0
+	help.custom_minimum_size.x = SIDE_W
+	help.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(help)
-	_config = TableUiConfig.load_default()
-	_reserved_faces = h.tray_size
-	# Tabletop, bottom band. Anchors are finished in _fit_table.
+	_ignore(help)
+	right.add_child(help)
+	# Board area: nothing of the HUD is drawn here except the transient
+	# drawback lines (bottom) and the resume countdown (centre).
+	board_area = Control.new()
+	board_area.name = "BoardArea"
+	board_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_ignore(board_area)
+	column.add_child(board_area)
+	drawback_box = UiKit.vbox(2)
+	drawback_box.name = "DrawbackPreview"
+	drawback_box.alignment = BoxContainer.ALIGNMENT_END
+	drawback_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	drawback_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_ignore(drawback_box)
+	board_area.add_child(drawback_box)
+	countdown = UiKit.header("")
+	countdown.name = "Countdown"
+	countdown.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	countdown.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_ignore(countdown)
+	board_area.add_child(countdown)
+	# Hint line, just above the table.
+	hint = UiKit.label("")
+	hint.name = "Hint"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hint.clip_text = true
+	hint.custom_minimum_size.y = 26.0
+	_ignore(hint)
+	column.add_child(hint)
+	# Tabletop, bottom band: bags left, hand centre, Move and deck right.
 	table = Control.new()
 	table.name = "Table"
-	table.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(table)
+	_ignore(table)
+	column.add_child(table)
 	var surface := TableTop.new()
 	surface.name = "TableSurface"
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	table.add_child(surface)
-	var margin := MarginContainer.new()
-	margin.name = "TableMargin"
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tmargin := MarginContainer.new()
+	tmargin.name = "TableMargin"
+	tmargin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ignore(tmargin)
 	for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
-		margin.add_theme_constant_override(side, 8)
-	table.add_child(margin)
-	table_row = UiKit.hbox(12)
+		tmargin.add_theme_constant_override(side, 10)
+	table.add_child(tmargin)
+	table_row = UiKit.hbox(16)
 	table_row.name = "TableRow"
-	table_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	table_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	table_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	table_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_child(table_row)
-	dice_column = UiKit.vbox(6)
-	dice_column.name = "DiceColumn"
-	dice_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	table_row.add_child(dice_column)
-	var tray_row: HBoxContainer = UiKit.hbox(8)
-	tray_row.name = "DiceTrays"
-	tray_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dice_column.add_child(tray_row)
-	for gid: StringName in h.dice_group_ids():
+	_ignore(table_row)
+	tmargin.add_child(table_row)
+	bags_row = UiKit.hbox(int(GAP))
+	bags_row.name = "Bags"
+	_ignore(bags_row)
+	table_row.add_child(bags_row)
+	var group_ids: Array[StringName] = h.dice_group_ids()
+	var styles: Array[StringName] = DiceBagArt.belt_styles(group_ids)
+	for gi: int in group_ids.size():
+		var gid: StringName = group_ids[gi]
 		var dg: DiceGroupData = h.dice_group_data(gid)
 		if dg == null:
 			continue
-		var group_id: StringName = gid
-		var tray := DiceTray.new()
-		tray.id = group_id
-		tray.root = UiKit.vbox(4)
-		tray.root.name = "DiceTray_%s" % String(group_id)
-		tray.root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tray_row.add_child(tray.root)
-		var b: Button = UiKit.button("", func() -> void: roll_pressed.emit(group_id))
-		b.name = "Roll_" + String(group_id)
-		b.focus_mode = Control.FOCUS_NONE
-		b.clip_text = true
-		b.tooltip_text = _group_tooltip(dg, battle.rules, h.is_bag(group_id))
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tray.root.add_child(b)
-		tray.button = b
-		tray.dice_row = UiKit.hbox(4)
-		tray.dice_row.name = "Dice"
-		tray.dice_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		tray.dice_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tray.root.add_child(tray.dice_row)
-		for die_i: int in dg.dice.size():
-			var dv := DieView.new()
-			dv.name = "Die%d" % die_i
-			dv.category = AssetLookup.dice_category(dg.dice[die_i])
-			tray.dice_row.add_child(dv)
-			tray.dice.append(dv)
-		var bar := ProgressBar.new()
-		bar.show_percentage = false
-		bar.max_value = 1.0
-		bar.custom_minimum_size = Vector2(0, 8)
-		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tray.root.add_child(bar)
-		tray.bar = bar
-		group_buttons[group_id] = b
-		group_bars[group_id] = bar
+		var style_id: StringName = styles[gi] if gi < styles.size() else &""
+		var tray: DiceTray = _build_bag(gid, dg, style_id, _group_tooltip(dg, battle.rules, h.is_bag(gid)))
+		bags_row.add_child(tray.root)
+		group_buttons[gid] = tray.button
+		group_bars[gid] = tray.bar
 		trays.append(tray)
-	move_button = UiKit.button("", func() -> void: move_pressed.emit())
-	move_button.name = "MoveButton"
-	move_button.focus_mode = Control.FOCUS_NONE
-	move_button.custom_minimum_size = Vector2(0, 40)
-	move_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dice_column.add_child(move_button)
-	# Rolled faces, on the table between the dice and the cards.
-	face_column = UiKit.vbox(4)
-	face_column.name = "FaceColumn"
-	face_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	table_row.add_child(face_column)
-	tray_label = UiKit.dim("Tray")
-	face_column.add_child(tray_label)
-	tray_box = UiKit.hbox(4)
-	tray_box.name = "Tray"
-	tray_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face_column.add_child(tray_box)
-	# Hand, on the table.
 	hand_column = UiKit.vbox(4)
 	hand_column.name = "HandColumn"
-	hand_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hand_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hand_column.alignment = BoxContainer.ALIGNMENT_END
+	_ignore(hand_column)
 	table_row.add_child(hand_column)
-	var hand_row: HBoxContainer = UiKit.hbox(8)
+	var hand_row: HBoxContainer = UiKit.hbox(int(GAP))
 	hand_row.name = "Hand"
-	hand_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hand_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ignore(hand_row)
 	hand_column.add_child(hand_row)
 	var n: int = h.hand.slots.size()
 	for i: int in n:
@@ -238,35 +287,125 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 				hovered_slot = -1)
 		hand_row.add_child(sv)
 		slots.append(sv)
+	side_column = UiKit.vbox(6)
+	side_column.name = "SideColumn"
+	side_column.alignment = BoxContainer.ALIGNMENT_END
+	_ignore(side_column)
+	table_row.add_child(side_column)
+	move_button = UiKit.button("", func() -> void: move_pressed.emit())
+	move_button.name = "MoveButton"
+	move_button.focus_mode = Control.FOCUS_NONE
+	move_button.clip_text = true
+	move_button.custom_minimum_size = Vector2(150, 52)
+	move_button.add_theme_font_size_override(&"font_size", 15)
+	side_column.add_child(move_button)
 	deck_label = UiKit.dim("")
-	deck_label.custom_minimum_size = Vector2(88, 36)
-	deck_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hand_row.add_child(deck_label)
-	# Hint line and drawback lines sit just above the table.
-	hint = UiKit.label("")
-	hint.name = "Hint"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hint)
-	drawback_box = UiKit.vbox(2)
-	drawback_box.name = "DrawbackPreview"
-	drawback_box.alignment = BoxContainer.ALIGNMENT_END
-	drawback_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(drawback_box)
-	countdown = UiKit.header("")
-	countdown.name = "Countdown"
-	countdown.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	countdown.position = Vector2(-300, -40)
-	countdown.size = Vector2(600, 80)
-	countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	countdown.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(countdown)
+	deck_label.name = "DeckCount"
+	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	deck_label.custom_minimum_size = Vector2(150, 0)
+	side_column.add_child(deck_label)
 	socket_rail = SocketRail.new()
 	add_child(socket_rail)
 	_socket_player = AudioStreamPlayer.new()
 	_socket_player.name = "SocketSfx"
 	add_child(_socket_player)
 	_tooltips(h, codex)
+	_fit_table()
+
+
+## One bag: its colour and pattern on the body, its tag (icon, name, state,
+## key) as a button, the reload bar, and the pocket with its dice and faces.
+func _build_bag(group_id: StringName, dg: DiceGroupData, style_id: StringName, tooltip: String) -> DiceTray:
+	var tray := DiceTray.new()
+	tray.id = group_id
+	if style_id != &"":
+		tray.colour = DiceBagArt.colour(style_id)
+	tray.room = maxi(dg.dice.size(), 2)
+	tray.root = PanelContainer.new()
+	tray.root.name = "DiceTray_%s" % String(group_id)
+	tray.root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray.root.size_flags_vertical = Control.SIZE_SHRINK_END
+	var body := StyleBoxFlat.new()
+	body.bg_color = Color(tray.colour.darkened(0.6), 0.94)
+	body.border_color = tray.colour
+	body.set_border_width_all(2)
+	body.corner_radius_top_left = 6
+	body.corner_radius_top_right = 6
+	body.corner_radius_bottom_left = 16
+	body.corner_radius_bottom_right = 16
+	body.set_content_margin_all(6)
+	tray.root.add_theme_stylebox_override(&"panel", body)
+	var v: VBoxContainer = UiKit.vbox(4)
+	_ignore(v)
+	tray.root.add_child(v)
+	var tag: HBoxContainer = UiKit.hbox(4)
+	tag.name = "Tag"
+	_ignore(tag)
+	v.add_child(tag)
+	tray.icon = TextureRect.new()
+	tray.icon.name = "BagIcon"
+	tray.icon.texture = DiceBagArt.bag_icon(style_id) if style_id != &"" else null
+	tray.icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tray.icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tray.icon.custom_minimum_size = Vector2(24, 24)
+	tray.icon.visible = tray.icon.texture != null
+	_ignore(tray.icon)
+	tag.add_child(tray.icon)
+	var b: Button = UiKit.button("", func() -> void: roll_pressed.emit(group_id))
+	b.name = "Roll_" + String(group_id)
+	b.focus_mode = Control.FOCUS_NONE
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.tooltip_text = tooltip
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var tag_box := StyleBoxFlat.new()
+	tag_box.bg_color = Color(tray.colour.darkened(0.25), 0.95)
+	tag_box.set_corner_radius_all(4)
+	tag_box.set_content_margin_all(3)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+		b.add_theme_stylebox_override(state, tag_box)
+	b.add_theme_color_override(&"font_disabled_color", FightPalette.BONE)
+	b.add_theme_font_size_override(&"font_size", 14)
+	tag.add_child(b)
+	tray.button = b
+	var bar := ProgressBar.new()
+	bar.name = "Reload"
+	bar.show_percentage = false
+	bar.max_value = 1.0
+	bar.custom_minimum_size = Vector2(0, 6)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = tray.colour.lightened(0.2)
+	bar.add_theme_stylebox_override(&"fill", bar_fill)
+	v.add_child(bar)
+	tray.bar = bar
+	tray.pocket = PanelContainer.new()
+	tray.pocket.name = "Pocket"
+	tray.pocket.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var inner := StyleBoxFlat.new()
+	inner.bg_color = Color(0.0, 0.0, 0.0, 0.35)
+	inner.set_corner_radius_all(10)
+	inner.set_content_margin_all(4)
+	tray.pocket.add_theme_stylebox_override(&"panel", inner)
+	tray.pocket.clip_contents = true
+	v.add_child(tray.pocket)
+	tray.dice_row = UiKit.hbox(4)
+	tray.dice_row.name = "Dice"
+	tray.dice_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ignore(tray.dice_row)
+	tray.pocket.add_child(tray.dice_row)
+	for die_i: int in dg.dice.size():
+		var dv := DieView.new()
+		dv.name = "Die%d" % die_i
+		dv.category = AssetLookup.dice_category(dg.dice[die_i])
+		tray.dice_row.add_child(dv)
+		tray.dice.append(dv)
+	tray.face_row = UiKit.hbox(4)
+	tray.face_row.name = "Faces"
+	tray.face_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ignore(tray.face_row)
+	tray.pocket.add_child(tray.face_row)
+	return tray
 
 
 func _group_tooltip(dg: DiceGroupData, rules: RulesData, bag: bool) -> String:
@@ -363,11 +502,11 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 	var mo: MoveOption = b.move_option(u)
 	var mg: GroupState = h.group(&"move")
 	var msecs: float = float(mg.remaining) / float(GroupState.SCALE) / rate
-	move_button.text = "%s  %s  [Shift]" % [mo.display_name, "READY" if mg.is_ready() else "%.1f s" % msecs]
+	move_button.text = "%s\n%s  [Shift]" % [mo.display_name, "READY" if mg.is_ready() else "%.1f s" % msecs]
 	move_button.tooltip_text = "%s\nCost: %s" % [mo.description, mo.cost_text]
 	move_button.button_pressed = move_mode and move_face < 0
-	# Tray.
-	tray_label.text = "Tray %d / %d" % [h.tray.size(), h.tray_size]
+	# Rolled faces: each sits in the pocket of the bag it came from. A face
+	# from no bag (a Gift, a Turnabout) sits in the first bag, the class dice.
 	while faces.size() < h.tray.size():
 		var fv: FaceView = FaceView.new()
 		fv.name = "Face%d" % faces.size()
@@ -377,21 +516,32 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		fv.mouse_exited.connect(func() -> void:
 			if hovered_face == fv.uid:
 				hovered_face = -1)
-		tray_box.add_child(fv)
+		var home: DiceTray = trays[0] if not trays.is_empty() else null
+		if home != null:
+			home.face_row.add_child(fv)
+		else:
+			add_child(fv)
 		faces.append(fv)
 	var targeting: CardTargeting = b.card_targeting(u, selected_slot) if selected_slot >= 0 else null
 	show_drawbacks(preview)
 	_update_sockets(b, u, selected_slot)
+	var per_bag: Dictionary[StringName, int] = {}
 	for i: int in faces.size():
 		var fv: FaceView = faces[i]
 		fv.visible = i < h.tray.size()
 		if not fv.visible:
 			continue
 		var f: Face = h.tray[i]
+		var bag: DiceTray = _bag_for(f.source_group)
+		if bag != null:
+			if fv.get_parent() != bag.face_row:
+				fv.reparent(bag.face_row, false)
+			per_bag[bag.id] = int(per_bag.get(bag.id, 0)) + 1
 		var life: float = clampf(float(f.expires_tick - b.tick) / float(maxi(f.expires_tick - f.added_tick, 1)), 0.0, 1.0)
 		var marked: bool = (targeting != null and targeting.fills.has(f)) or f.uid == move_face
 		fv.show_face(f, life, marked)
 		fv.tooltip_text = _face_tooltip(f)
+	_fit_pockets(per_bag)
 	# Hand.
 	for i: int in slots.size():
 		var g: GroupState = h.hand.clocks[i]
@@ -417,7 +567,7 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		slots[i].set_answer_glow(playable and b.answer_eligible(u, card))
 		slots[i].set_blanks_waiting(b.blanks_to_reroll(u, card) if card != null else -1)
 		slots[i].tooltip_text = card_tooltip(card if card != null else h.hand.keepsake_of[i])
-	deck_label.text = "Deck %d   Discard %d" % [h.hand.pile.size(), h.hand.discard.size()]
+	deck_label.text = "Tray %d / %d\nDeck %d   Discard %d" % [h.tray.size(), h.tray_size, h.hand.pile.size(), h.hand.discard.size()]
 	# Resume countdown (the core holds the clock until it runs out).
 	if b.clock.paused and b.resume_countdown > 0:
 		countdown.text = "Resuming in %.1f s" % (float(b.resume_countdown) / rate)
@@ -591,18 +741,6 @@ func show_gloam(alive: bool, on_screen: bool, phase: GloamPhase) -> void:
 		gloam_icon.apply(alive, on_screen, phase)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED:
-		_fit_table()
-
-
-## Sizes the table band and everything on it so the columns do not overlap
-## from 1280×720 up to 4K. Call after forcing `size` in a test.
-func layout_for(viewport: Vector2) -> void:
-	size = viewport
-	_fit_table()
-
-
 func _tray_key(h: HeroState, gid: StringName) -> String:
 	if gid == ClassData.CLASS_DICE_GROUP:
 		return UiInput.short_key(UiInput.CLASS_DICE_ACTION)
@@ -708,52 +846,100 @@ func _face_px() -> float:
 	return FACE_PX * _ui_scale
 
 
+## The bag a face from `group` sits in: its own, else the first bag.
+func _bag_for(group: StringName) -> DiceTray:
+	var own: DiceTray = _tray(group)
+	if own != null:
+		return own
+	return trays[0] if not trays.is_empty() else null
+
+
+## Shows each bag's dice while they tumble or while the bag holds no faces,
+## else its faces, shrunk to fit when the bag holds more than it has room for.
+func _fit_pockets(per_bag: Dictionary[StringName, int]) -> void:
+	var face_px: float = _face_px()
+	for tray: DiceTray in trays:
+		var count: int = int(per_bag.get(tray.id, 0))
+		var tumbling: bool = false
+		for die: DieView in tray.dice:
+			if die.tumbling:
+				tumbling = true
+		var show_dice: bool = tumbling or count == 0
+		tray.dice_row.visible = show_dice
+		tray.face_row.visible = not show_dice
+		var rest: float = 1.0 if tumbling else 0.45
+		for die: DieView in tray.dice:
+			die.self_modulate.a = rest
+		if count <= 0:
+			continue
+		var room_w: float = face_px * float(tray.room) + 4.0 * float(tray.room - 1)
+		var px: float = minf(face_px, (room_w - 4.0 * float(count - 1)) / float(count))
+		px = maxf(px, 16.0)
+		for child: Node in tray.face_row.get_children():
+			var fv: FaceView = child as FaceView
+			if fv != null and not is_equal_approx(fv.custom_minimum_size.x, px):
+				fv.custom_minimum_size = Vector2(px, px)
+				fv.size = Vector2(px, px)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_fit_table()
+
+
+## Sizes the cards, bags and dice for `viewport` so the table fits its width
+## and leaves the board room. Call after forcing `size` in a test.
+func layout_for(viewport: Vector2) -> void:
+	size = viewport
+	_fit_table()
+
+
+## Rect of the free board band in this Control's coordinates: below the top
+## bar, above the hint line. The board camera frames the arena in it.
+func board_rect() -> Rect2:
+	if board_area == null:
+		return Rect2(Vector2.ZERO, size)
+	return Rect2(board_area.global_position - global_position, board_area.size)
+
+
+## Width the table needs at scale 1, from the cards, bags and side column.
+func _table_need() -> float:
+	var need: float = float(maxi(slots.size(), 1)) * (CARD_W + GAP)
+	for tray: DiceTray in trays:
+		need += float(maxi(tray.room, tray.dice.size())) * (FACE_PX + 4.0) + 20.0 + GAP
+	return need + 150.0 + 16.0 * 2.0 + 20.0 + EDGE * 2.0
+
+
 func _fit_table() -> void:
 	if table == null or size.x < 64.0:
 		return
-	var width: float = size.x - 24.0
-	var dice_n: int = 0
-	for tray: DiceTray in trays:
-		dice_n += tray.dice.size()
-	var cards: int = maxi(slots.size(), 1)
-	var face_n: int = maxi(_reserved_faces, 1)
-	var chrome: float = 220.0
-	var need: float = float(cards) * CARD_W + float(dice_n) * DIE_PX + float(face_n) * FACE_PX + chrome + GAP * float(cards + dice_n + face_n)
-	_ui_scale = clampf(width * 0.94 / maxf(need, 1.0), 0.5, 2.0)
+	var avail: float = size.x - EDGE * 2.0
+	var scale_w: float = avail / maxf(_table_need(), 1.0)
+	# Cards no taller than the board band allows.
+	var top_h: float = top_bar.get_combined_minimum_size().y if top_bar != null else 160.0
+	var table_room: float = size.y - EDGE * 2.0 - top_h - 26.0 - GAP * 3.0 - MIN_BOARD_H
+	var scale_h: float = (table_room - 20.0) / CARD_H
+	_ui_scale = clampf(minf(scale_w, scale_h), 0.5, MAX_SCALE)
 	var die_px: float = DIE_PX * _ui_scale
 	var face_px: float = _face_px()
 	var card := Vector2(CARD_W * _ui_scale, CARD_H * _ui_scale)
-	var dice_stack: float = 36.0 + die_px + 8.0 + 44.0 + 16.0
-	var col_h: float = maxf(card.y, dice_stack)
-	var max_h: float = maxf(size.y - 220.0, 150.0)
-	var table_h: float = minf(col_h + 24.0, max_h)
-	card.y = minf(card.y, table_h - 28.0)
 	for slot: SlotView in slots:
 		slot.custom_minimum_size = card
+		slot.size = card
+		slot.pivot_offset = card / 2.0
 	for tray: DiceTray in trays:
 		for die: DieView in tray.dice:
 			die.custom_minimum_size = Vector2(die_px, die_px)
-		tray.button.custom_minimum_size = Vector2(die_px * float(maxi(tray.dice.size(), 1)), 32.0 * clampf(_ui_scale, 0.8, 1.4))
+		var pocket_w: float = face_px * float(tray.room) + 4.0 * float(tray.room - 1)
+		pocket_w = maxf(pocket_w, die_px * float(tray.dice.size()) + 4.0 * float(tray.dice.size() - 1))
+		tray.pocket.custom_minimum_size = Vector2(pocket_w + 8.0, maxf(face_px, die_px) + 8.0)
+		tray.button.custom_minimum_size = Vector2(0, 26.0)
 	for fv: FaceView in faces:
-		fv.custom_minimum_size = Vector2(face_px, face_px)
-	var face_w: float = face_px * float(face_n) + 4.0 * float(maxi(face_n - 1, 0))
-	tray_box.custom_minimum_size = Vector2(face_w, face_px)
-	_anchor_bottom(table, 12.0, -12.0, -table_h, -8.0)
-	_anchor_bottom(hint, 40.0, -40.0, -table_h - 40.0, -table_h - 6.0)
-	_anchor_bottom(drawback_box, 40.0, -40.0, -table_h - 112.0, -table_h - 44.0)
-
-
-func _anchor_bottom(node: Control, left: float, right: float, top: float, bottom: float) -> void:
-	if node == null:
-		return
-	node.anchor_left = 0.0
-	node.anchor_right = 1.0
-	node.anchor_top = 1.0
-	node.anchor_bottom = 1.0
-	node.offset_left = left
-	node.offset_right = right
-	node.offset_top = top
-	node.offset_bottom = bottom
+		if fv.custom_minimum_size.x > face_px:
+			fv.custom_minimum_size = Vector2(face_px, face_px)
+	var dice_h: float = 26.0 + 6.0 + 8.0 + maxf(face_px, die_px) + 8.0 + 12.0
+	var table_h: float = maxf(card.y, dice_h) + 20.0
+	table.custom_minimum_size = Vector2(0, table_h)
 
 
 ## Over-bright gold the loaded die flashes (modulate above 1 brightens).

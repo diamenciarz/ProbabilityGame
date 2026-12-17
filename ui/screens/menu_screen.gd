@@ -10,8 +10,24 @@ var args: Dictionary = {}
 var is_overlay: bool = false
 ## Set by layout(): the main column under the header.
 var content: VBoxContainer
-## Set by layout(): the row of buttons at the bottom.
+## Set by layout(): the row of action buttons at the bottom, right-aligned.
 var footer: HBoxContainer
+## Set by layout() or header_bar(): the top row with Back, breadcrumbs and title.
+var header: HBoxContainer
+var back_button: Button
+var breadcrumb_label: Label
+var title_label: Label
+## The screen's title, also its step in the breadcrumbs of screens above it.
+var screen_title: String = ""
+## False hides the app's key prompts line (the fight, whose table sits there).
+var show_prompts: bool = true
+
+## Page margins. The bottom one keeps the footer clear of the key prompts line.
+const PAGE_MARGIN_X: int = 48
+const PAGE_MARGIN_TOP: int = 28
+const PAGE_MARGIN_BOTTOM: int = 52
+## Joins the breadcrumbs.
+const CRUMB_SEPARATOR: String = "  ›  "
 
 
 func _init() -> void:
@@ -26,6 +42,11 @@ func build() -> void:
 ## Called each time the screen becomes the top screen again.
 func on_shown() -> void:
 	focus_first()
+
+
+## This screen's step in the breadcrumbs. Empty leaves it out.
+func crumb() -> String:
+	return screen_title
 
 
 ## True when going back would lose a choice; MenuApp then asks to confirm.
@@ -60,7 +81,7 @@ func focus_first() -> void:
 func _first_focusable(n: Node) -> Control:
 	for child: Node in n.get_children():
 		var c: Control = child as Control
-		if c == null or not c.visible:
+		if c == null or not c.visible or c == back_button:
 			continue
 		if c.focus_mode == Control.FOCUS_ALL and not (c is BaseButton and (c as BaseButton).disabled):
 			return c
@@ -70,25 +91,83 @@ func _first_focusable(n: Node) -> Control:
 	return null
 
 
-## Standard layout: a background panel, a header and a content column, and a
-## footer with Back. Returns the content column.
+## Standard layout: a background panel, the header (Back, breadcrumbs,
+## title), a content column and a footer for the screen's actions. Returns
+## the content column.
 func layout(title: String, with_back: bool = true) -> VBoxContainer:
 	var bg: Panel = Panel.new()
+	bg.name = "Background"
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var margin: MarginContainer = MarginContainer.new()
+	margin.name = "Page"
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 48)
+	margin.add_theme_constant_override(&"margin_left", PAGE_MARGIN_X)
+	margin.add_theme_constant_override(&"margin_right", PAGE_MARGIN_X)
+	margin.add_theme_constant_override(&"margin_top", PAGE_MARGIN_TOP)
+	margin.add_theme_constant_override(&"margin_bottom", PAGE_MARGIN_BOTTOM)
 	add_child(margin)
-	var column: VBoxContainer = UiKit.vbox(16)
+	var column: VBoxContainer = UiKit.vbox(14)
+	column.name = "PageColumn"
 	margin.add_child(column)
-	column.add_child(UiKit.label(title, &"TitleLabel"))
+	column.add_child(header_bar(title, with_back))
+	var rule: HSeparator = HSeparator.new()
+	rule.name = "HeaderRule"
+	column.add_child(rule)
 	content = UiKit.vbox(12)
+	content.name = "Content"
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(content)
 	footer = UiKit.hbox()
+	footer.name = "Footer"
+	footer.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(footer)
-	if with_back:
-		footer.add_child(UiKit.button("Back", func() -> void: app.back()))
 	return content
+
+
+## The header every menu shares: Back on the left (when the screen has one),
+## then the breadcrumbs over the title. Overlays such as the pause menu put it
+## at the top of their panel.
+func header_bar(title: String, with_back: bool = true) -> HBoxContainer:
+	screen_title = title
+	header = UiKit.hbox(20)
+	header.name = "Header"
+	if with_back:
+		back_button = UiKit.button("Back", func() -> void: app.back())
+		back_button.name = "BackButton"
+		back_button.custom_minimum_size = Vector2(112, 40)
+		back_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		header.add_child(back_button)
+	var titles: VBoxContainer = UiKit.vbox(0)
+	titles.name = "Titles"
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(titles)
+	var trail: PackedStringArray = app.breadcrumbs(self) if app != null else PackedStringArray()
+	breadcrumb_label = UiKit.dim(CRUMB_SEPARATOR.join(trail))
+	breadcrumb_label.name = "Breadcrumbs"
+	breadcrumb_label.clip_text = true
+	breadcrumb_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	breadcrumb_label.visible = not trail.is_empty()
+	titles.add_child(breadcrumb_label)
+	title_label = UiKit.label(title, &"TitleLabel")
+	title_label.name = "Title"
+	title_label.clip_text = true
+	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	titles.add_child(title_label)
+	return header
+
+
+## A column inside a scroll area that fills the content, for screens whose
+## rows can outgrow a short window. Call after layout().
+func scroll_body() -> VBoxContainer:
+	var v: VBoxContainer = UiKit.vbox(12)
+	v.name = "Body"
+	content.add_child(UiKit.scroll(v))
+	return v
+
+
+## Changes the title after build (screens whose title follows their state).
+func set_title(title: String) -> void:
+	screen_title = title
+	if title_label != null:
+		title_label.text = title

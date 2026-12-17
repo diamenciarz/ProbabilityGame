@@ -4,11 +4,14 @@ extends Control
 ## the next Bell approaches. No count and no time.
 
 
+## Width and height of the dial at its smallest. It draws to fit its rect.
+const SIDE: float = 128.0
+
 var fraction: float = 0.0
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(360, 156)
+	custom_minimum_size = Vector2(SIDE, SIDE)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -46,13 +49,14 @@ static func fraction_for(battle: Battle) -> float:
 
 
 func _draw() -> void:
-	var c: Vector2 = Vector2(size.x / 2.0, 78.0)
+	var k: float = minf(size.x, size.y) / 156.0
+	var c: Vector2 = size / 2.0
 	var frame: Texture2D = AssetLookup.hud("bell_dial_frame")
-	draw_circle(c, 70.0, FightPalette.INK)
+	draw_circle(c, 70.0 * k, FightPalette.INK)
 	if frame != null:
-		draw_texture_rect(frame, Rect2(c - Vector2(78, 78), Vector2(156, 156)), false)
-	draw_arc(c, 62.0, 0.0, TAU, 48, Color(FightPalette.DIM, 0.4), 10.0)
-	draw_arc(c, 62.0, -PI / 2.0, -PI / 2.0 + TAU * fraction, 48, FightPalette.LAMP, 10.0)
+		draw_texture_rect(frame, Rect2(c - Vector2(78, 78) * k, Vector2(156, 156) * k), false)
+	draw_arc(c, 62.0 * k, 0.0, TAU, 48, Color(FightPalette.DIM, 0.4), 10.0 * k)
+	draw_arc(c, 62.0 * k, -PI / 2.0, -PI / 2.0 + TAU * fraction, 48, FightPalette.LAMP, 10.0 * k)
 	if frame == null:
 		var font: Font = ThemeDB.fallback_font
-		draw_string(font, c + Vector2(-60, 10), "Bell", HORIZONTAL_ALIGNMENT_CENTER, 120.0, 24, FightPalette.BONE)
+		draw_string(font, c + Vector2(-60, 10) * k, "Bell", HORIZONTAL_ALIGNMENT_CENTER, 120.0 * k, int(24 * k), FightPalette.BONE)

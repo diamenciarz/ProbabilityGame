@@ -1,6 +1,6 @@
 extends GutTest
-## The table HUD shows sim faces, does not touch the sim, and the trays
-## do not overlap the hand.
+## The table HUD shows sim faces and does not touch the sim. Layout is in
+## test_hud_layout.gd.
 
 const Fixture: GDScript = preload("res://tests/helpers/menu_fixture.gd")
 const BF: GDScript = preload("res://tests/helpers/battle_fixture.gd")
@@ -144,11 +144,6 @@ func test_number_keys_select_cards_and_esc_cancels() -> void:
 		assert_eq(screen.mode, FightScreen.Mode.IDLE, "a cooling card ignores its key")
 
 
-func test_layout_has_no_overlaps_at_720p_or_1080p() -> void:
-	await _assert_layout(Vector2(1280, 720))
-	await _assert_layout(Vector2(1920, 1080))
-
-
 func _hud_for(class_id: String) -> Array:
 	var cls: ClassData = load("res://data/classes/%s.tres" % class_id) as ClassData
 	var classes: Array[ClassData] = [cls]
@@ -177,69 +172,3 @@ func _bound_key(action: StringName) -> Key:
 		if key != null:
 			return key.physical_keycode
 	return KEY_NONE
-
-
-func _assert_layout(viewport: Vector2) -> void:
-	var vp := SubViewport.new()
-	vp.size = Vector2i(viewport)
-	var host := Control.new()
-	host.size = viewport
-	host.custom_minimum_size = viewport
-	vp.add_child(host)
-	add_child_autofree(vp)
-	var cls: ClassData = load("res://data/classes/bellringer.tres") as ClassData
-	var classes: Array[ClassData] = [cls]
-	var battle: Battle = BF.make(classes)
-	var hud := FightHud.new()
-	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	host.add_child(hud)
-	hud.build(battle, battle.heroes()[0], CodexIndex.new())
-	# Full-rect anchors compute size from the parent. Pin the HUD to the
-	# viewport size directly so the layout pass has a real rectangle.
-	hud.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	hud.position = Vector2.ZERO
-	hud.layout_for(viewport)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var columns: Array[Control] = [
-		hud.dice_column, hud.face_column, hud.hand_column,
-	]
-	_no_overlap(columns, "columns %s" % viewport)
-	var tray_roots: Array[Control] = []
-	for tray: FightHud.DiceTray in hud.trays:
-		tray_roots.append(tray.root)
-		var dice: Array[Control] = []
-		for die: DieView in tray.dice:
-			dice.append(die)
-		_no_overlap(dice, "dice %s %s" % [tray.id, viewport])
-	_no_overlap(tray_roots, "trays %s" % viewport)
-	var slot_nodes: Array[Control] = []
-	for slot: SlotView in hud.slots:
-		slot_nodes.append(slot)
-	_no_overlap(slot_nodes, "cards %s" % viewport)
-	var table_rect: Rect2 = hud.table.get_global_rect()
-	for node: Control in columns:
-		var rect: Rect2 = node.get_global_rect()
-		assert_gt(rect.size.x, 1.0, "%s has width at %s" % [node.name, viewport])
-		assert_gt(rect.size.y, 1.0, "%s has height at %s" % [node.name, viewport])
-		assert_true(table_rect.grow(2.0).encloses(rect), "%s inside the table at %s (%s vs %s)" % [node.name, viewport, rect, table_rect])
-	var hud_rect: Rect2 = hud.get_global_rect().grow(2.0)
-	for node_name: String in ["Table", "HeroPanel", "BellDial", "HelpKeys", "Hint"]:
-		var node: Control = hud.find_child(node_name, true, false) as Control
-		assert_not_null(node, node_name)
-		assert_true(hud_rect.encloses(node.get_global_rect()), "%s inside the HUD at %s" % [node_name, viewport])
-	var separated: Array[Control] = [
-		hud.find_child("Table", true, false),
-		hud.find_child("HeroPanel", true, false),
-		hud.find_child("BellDial", true, false),
-		hud.find_child("HelpKeys", true, false),
-		hud.hint,
-	]
-	_no_overlap(separated, "bands %s" % viewport)
-
-
-func _no_overlap(nodes: Array[Control], tag: String) -> void:
-	for i: int in nodes.size():
-		for j: int in range(i + 1, nodes.size()):
-			var hit: Rect2 = nodes[i].get_global_rect().intersection(nodes[j].get_global_rect())
-			assert_false(hit.size.x > 1.0 and hit.size.y > 1.0, "%s: %s overlaps %s (%s)" % [tag, nodes[i].name, nodes[j].name, hit])

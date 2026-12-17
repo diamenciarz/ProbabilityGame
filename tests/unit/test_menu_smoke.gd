@@ -84,18 +84,13 @@ func test_codex_lists_every_class_and_enemy() -> void:
 
 func _assert_title(screen: MenuScreen) -> void:
 	assert_eq(screen.name, "title")
-	var timer: Timer = screen.find_child("BellTimer", true, false) as Timer
-	assert_not_null(timer, "Bell timer")
-	assert_almost_eq(timer.wait_time, app.rules.bell_seconds, 0.001)
-	var bell: AudioStreamPlayer = screen.find_child("Bell", true, false) as AudioStreamPlayer
-	assert_not_null(bell, "Bell player")
-	assert_not_null(bell.stream, "bell_toll.wav")
-	assert_eq(String(bell.bus), "Bell")
-	var tolled: Array[bool] = [false]
-	assert_true(screen.has_signal(&"bell_tolled"))
-	screen.connect(&"bell_tolled", func() -> void: tolled[0] = true)
-	screen.call(&"_toll")
-	assert_true(tolled[0], "a toll emits bell_tolled")
+	# The Bell only tolls in a fight: the title screen has no timer and no bell audio.
+	assert_null(screen.find_child("BellTimer", true, false), "no Bell timer on the title screen")
+	assert_false(screen.has_signal(&"bell_tolled"), "no bell_tolled signal")
+	for p: Node in screen.find_children("*", "AudioStreamPlayer", true, false):
+		var player: AudioStreamPlayer = p as AudioStreamPlayer
+		assert_ne(String(player.bus), "Bell", "no player on the Bell bus")
+		assert_false(player.playing, "the title screen plays no sound of its own")
 
 
 func _menu_ids() -> Array[StringName]:

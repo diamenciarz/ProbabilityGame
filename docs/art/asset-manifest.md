@@ -1056,10 +1056,19 @@ Every placeholder asset (all ten classes, the enemies, Move summons, class Moves
 | `res://assets/vfx/textures/spark.svg` | SVG particle texture | 16 × 48 | centre | Used by the VFX scenes |
 | `res://assets/vfx/textures/star4.svg` | SVG particle texture | 32 × 32 | centre | Used by the VFX scenes |
 | `res://assets/vfx/textures/streak.svg` | SVG particle texture | 64 × 12 | centre | Used by the VFX scenes |
-| `res://assets/sfx/bell_toll.wav` | WAV, 2.60 s | - | - | Every Bell (5 s) |
+| `res://assets/sfx/bell_toll.wav` | WAV, 6.00 s | - | - | Every Bell (5 s) |
+| `res://assets/sfx/bell_toll_01.wav` | WAV, 6.00 s | - | - | Every Bell in a fight: recorded church bell 1 of 4, picked at random, never twice in a row (Bell bus) |
+| `res://assets/sfx/bell_toll_02.wav` | WAV, 6.00 s | - | - | Every Bell in a fight: recorded church bell 2 of 4, picked at random, never twice in a row (Bell bus) |
+| `res://assets/sfx/bell_toll_03.wav` | WAV, 6.00 s | - | - | Every Bell in a fight: recorded church bell 3 of 4, picked at random, never twice in a row (Bell bus) |
+| `res://assets/sfx/bell_toll_04.wav` | WAV, 6.00 s | - | - | Every Bell in a fight: recorded church bell 4 of 4, picked at random, never twice in a row (Bell bus) |
 | `res://assets/sfx/card_play.wav` | WAV, 0.35 s | - | - | Hero plays a card |
 | `res://assets/sfx/dice_land.wav` | WAV, 0.40 s | - | - | Rolled faces land in the Tray |
-| `res://assets/sfx/dice_roll.wav` | WAV, 0.55 s | - | - | Dice group rolled (older HUD) |
+| `res://assets/sfx/dice_roll.wav` | WAV, 1.37 s | - | - | Dice group rolled (older HUD) |
+| `res://assets/sfx/dice_roll_01.wav` | WAV, 1.37 s | - | - | Dice group rolled: recorded roll 1 of 5, picked at random, never twice in a row |
+| `res://assets/sfx/dice_roll_02.wav` | WAV, 1.57 s | - | - | Dice group rolled: recorded roll 2 of 5, picked at random, never twice in a row |
+| `res://assets/sfx/dice_roll_03.wav` | WAV, 0.78 s | - | - | Dice group rolled: recorded roll 3 of 5, picked at random, never twice in a row |
+| `res://assets/sfx/dice_roll_04.wav` | WAV, 0.57 s | - | - | Dice group rolled: recorded roll 4 of 5, picked at random, never twice in a row |
+| `res://assets/sfx/dice_roll_05.wav` | WAV, 1.37 s | - | - | Dice group rolled: recorded roll 5 of 5, picked at random, never twice in a row |
 | `res://assets/sfx/dice_tumble.wav` | WAV, 0.62 s | - | - | Dice tumble on the table, for a die without its own material sound (0.5 s) |
 | `res://assets/sfx/die_loaded_tick.wav` | WAV, 0.22 s | - | - | Witness or another Load Die card loads a die: pocket-watch tick with the gold flash and ring |
 | `res://assets/sfx/enemy_death.wav` | WAV, 0.80 s | - | - | Enemy dies |
@@ -1975,3 +1984,15 @@ The outro (`data/campaign/night1_outro.tres`) is `panel_07` to `panel_10`, 10 s 
 | `res://assets/story/night1/panel_10.png` | PNG, 256 colours | 1920 × 1080 | top left | Outro panel 4: On Lamp Quay at dawn, a woman in a patched apron behind a gate of scrap, her clockwork lambs bleating round the party's feet. |
 | `res://assets/music/night1/approach.ogg` | OGG Vorbis stereo, 25.0 s | - | - | Boss-approach cue: the Constant's toll cracked, detuned and late under the water, the Leviathan's drone; the last Bell rises onto the beat and ends on A on the Bell grid, into `boss.ogg` (`tools/art/gen_approach_music.py`) |
 | `docs/art/mockups/night1_outro.png` | PNG | - | - | Contact sheet: the four outro panels with their narration and times |
+
+
+## Menu and combat music, recorded Bell and dice
+
+`MusicController` (owned by `MenuApp`) plays these on the Music bus and crossfades between them; it fades out while a Night 1 fight's stems or a story cue play. `SfxVariants` picks the recorded Bell and dice variants. Accessors return null for a missing file. Sources and licences are in the [art and audio guide](../art-audio-guide.md#37-menu-and-combat-music-recorded-bell-and-dice).
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/music/menu.ogg` | OGG Vorbis stereo, 122.1 s | - | - | Menu screens, looped: "Oppressive Gloom" by Kevin MacLeod (CC BY 4.0) |
+| `res://assets/music/combat_01.ogg` | OGG Vorbis stereo, 83.6 s | - | - | Ordinary fights, looped, alternating with `combat_02`: "Darkling" by Kevin MacLeod (CC BY 4.0) |
+| `res://assets/music/combat_02.ogg` | OGG Vorbis stereo, 115.7 s | - | - | Ordinary fights, looped, alternating with `combat_01`: "Constance" by Kevin MacLeod (CC BY 4.0) |
+| `res://assets/music/combat_03.ogg` | OGG Vorbis stereo, 112.9 s | - | - | Boss fights and a node's last tide, looped: "Ossuary 4 - Animate" by Kevin MacLeod (CC BY 4.0) |

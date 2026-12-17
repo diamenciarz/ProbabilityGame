@@ -1144,3 +1144,43 @@ static func story_music(sequence_id: StringName) -> AudioStream:
 	if not STORY_MUSIC.has(sequence_id):
 		return null
 	return find(STORY_MUSIC[sequence_id]) as AudioStream
+
+
+# --- Recorded Bell and dice variants, menu and combat music (guide section 37) --
+
+const BELL_TOLL_VARIANT: String = "res://assets/sfx/bell_toll_%02d.wav"
+const BELL_TOLL_VARIANTS: int = 4
+const DICE_ROLL_VARIANT: String = "res://assets/sfx/dice_roll_%02d.wav"
+const DICE_ROLL_VARIANTS: int = 5
+const MENU_MUSIC: String = "res://assets/music/menu.ogg"
+## combat_01 and combat_02 for ordinary fights, combat_03 for bosses and a
+## node's last tide.
+const COMBAT_MUSIC: String = "res://assets/music/combat_%02d.ogg"
+const COMBAT_MUSIC_TRACKS: int = 3
+const COMBAT_MUSIC_INTENSE: int = 3
+
+
+## Recorded church bell `variant` (1 to BELL_TOLL_VARIANTS), or null.
+static func bell_toll_variant(variant: int) -> AudioStream:
+	if variant < 1 or variant > BELL_TOLL_VARIANTS:
+		return null
+	return find(BELL_TOLL_VARIANT % variant) as AudioStream
+
+
+## Recorded dice roll `variant` (1 to DICE_ROLL_VARIANTS), or null.
+static func dice_roll_variant(variant: int) -> AudioStream:
+	if variant < 1 or variant > DICE_ROLL_VARIANTS:
+		return null
+	return find(DICE_ROLL_VARIANT % variant) as AudioStream
+
+
+## The looping menu track, or null.
+static func menu_music() -> AudioStream:
+	return find(MENU_MUSIC) as AudioStream
+
+
+## Combat track `track` (1 to COMBAT_MUSIC_TRACKS), or null.
+static func combat_music(track: int) -> AudioStream:
+	if track < 1 or track > COMBAT_MUSIC_TRACKS:
+		return null
+	return find(COMBAT_MUSIC % track) as AudioStream

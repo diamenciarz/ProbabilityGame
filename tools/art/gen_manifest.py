@@ -68,6 +68,9 @@ SFX_EVENT = {
     "win_sting": "Fight won", "lose_sting": "Fight lost",
     "die_loaded_tick": "Witness or another Load Die card loads a die: pocket-watch tick with the gold flash and ring"
 }
+# Recorded Bell and dice variants (art guide section 37).
+SFX_EVENT.update({f"bell_toll_{i:02d}": f"Every Bell in a fight: recorded church bell {i} of 4, picked at random, never twice in a row (Bell bus)" for i in range(1, 5)})
+SFX_EVENT.update({f"dice_roll_{i:02d}": f"Dice group rolled: recorded roll {i} of 5, picked at random, never twice in a row" for i in range(1, 6)})
 
 
 MOVE_EVENT = {
@@ -557,6 +560,7 @@ def main() -> None:
     L += night1_audio_section()
     L += night1_intro_section()
     L += night1_outro_approach_section()
+    L += menu_combat_music_section()
     text = "\n".join(L)
     path = ROOT / "docs/art/asset-manifest.md"
     if "--check" in sys.argv[1:]:
@@ -1184,6 +1188,21 @@ def night1_outro_approach_section() -> list[str]:
              "Boss-approach cue: the Constant's toll cracked, detuned and late under the water, the Leviathan's drone; the last Bell rises onto the beat "
              "and ends on A on the Bell grid, into `boss.ogg` (`tools/art/gen_approach_music.py`) |")
     L.append(f"| `{so.SHEET}` | PNG | - | - | Contact sheet: the four outro panels with their narration and times |")
+    L.append("")
+    return L
+
+def menu_combat_music_section() -> list[str]:
+    L = ["", "## Menu and combat music, recorded Bell and dice", "",
+         "`MusicController` (owned by `MenuApp`) plays these on the Music bus and crossfades between them; it fades out while a Night 1 fight's stems "
+         "or a story cue play. `SfxVariants` picks the recorded Bell and dice variants. Accessors return null for a missing file. "
+         "Sources and licences are in the [art and audio guide](../art-audio-guide.md#37-menu-and-combat-music-recorded-bell-and-dice).", "",
+         "| File | Type | Size | Pivot | Used for |", "|---|---|---|---|---|"]
+    music = [("menu", "Menu screens, looped: \"Oppressive Gloom\" by Kevin MacLeod (CC BY 4.0)"),
+             ("combat_01", "Ordinary fights, looped, alternating with `combat_02`: \"Darkling\" by Kevin MacLeod (CC BY 4.0)"),
+             ("combat_02", "Ordinary fights, looped, alternating with `combat_01`: \"Constance\" by Kevin MacLeod (CC BY 4.0)"),
+             ("combat_03", "Boss fights and a node's last tide, looped: \"Ossuary 4 - Animate\" by Kevin MacLeod (CC BY 4.0)")]
+    for name, ev in music:
+        L.append(f"| `res://assets/music/{name}.ogg` | OGG Vorbis stereo, {ogg_len(ROOT / 'assets/music' / (name + '.ogg'))} | - | - | {ev} |")
     L.append("")
     return L
 

@@ -68,6 +68,8 @@ var net_flow: NetFlow
 var net_notice: String = ""
 ## Checks for and installs new Windows builds (docs/versioning.md).
 var updates: UpdateFlow
+## Menu and combat music on the Music bus; follows the top screen.
+var music: MusicController
 ## True when the last input came from a controller (button prompts follow it).
 var using_pad: bool = false
 
@@ -119,6 +121,9 @@ func _ready() -> void:
 	add_child(_confirm)
 	updates = UpdateFlow.new(self)
 	add_child(updates)
+	music = MusicController.new()
+	music.name = "MusicController"
+	add_child(music)
 	net = NetSession.new()
 	net.name = "NetSession"
 	lobby = LobbyRoom.new()
@@ -176,6 +181,7 @@ func push(screen_id: StringName, screen_args: Dictionary = {}) -> MenuScreen:
 			s.visible = s == screen
 	screen.on_shown()
 	_update_prompts()
+	_follow_music()
 	net_flow.screen_changed()
 	return screen
 
@@ -189,6 +195,18 @@ func stack_ids() -> PackedStringArray:
 	for s: MenuScreen in _stack:
 		out.append(String(s.name))
 	return out
+
+
+## The top screen that is not an overlay picks the music (the pause menu keeps
+## the fight's track).
+func _follow_music() -> void:
+	if music == null:
+		return
+	for i: int in range(_stack.size() - 1, -1, -1):
+		if not _stack[i].is_overlay:
+			music.follow(_stack[i])
+			return
+	music.follow(null)
 
 
 ## Removes the top screen without asking.
@@ -205,6 +223,7 @@ func pop() -> void:
 		_stack[_stack.size() - 2].visible = true
 	t.on_shown()
 	_update_prompts()
+	_follow_music()
 	net_flow.screen_changed()
 
 

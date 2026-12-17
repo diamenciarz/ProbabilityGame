@@ -6,7 +6,7 @@ extends GutTest
 const BF := preload("res://tests/helpers/battle_fixture.gd")
 const FLOWER: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
 const TABLE: Array[StringName] = [&"read_telegraph", &"bell_dial", &"answer_preview", &"keep_one", &"bloat_grows", &"move_cost", &"turnabout", &"friendly_fire", &"self_fire", &"butter_lane", &"boiler_bait", &"heavy"]
-const REACTIVE: Array[StringName] = [&"riposte", &"barnacle", &"dead_face", &"recoil_paid"]
+const REACTIVE: Array[StringName] = [&"riposte", &"barnacle", &"recoil_paid"]
 const TIDES: PackedStringArray = ["1a", "1b", "2a", "2b", "3a", "3b", "boss"]
 
 

@@ -223,10 +223,8 @@ func test_cancel_returns_the_faces_untouched() -> void:
 	_roll_all(b, u)
 	var bag: StringName = _bag(u)
 	var uids: Array[int] = []
-	var expiry: Dictionary[int, int] = {}
 	for face: Face in u.hero.tray:
 		uids.append(face.uid)
-		expiry[face.uid] = face.expires_tick
 	assert_eq(_key(b, u, bag), "")
 	assert_eq(_key(b, u, bag), "")
 	assert_eq(u.hero.tray.size(), 2)
@@ -238,7 +236,6 @@ func test_cancel_returns_the_faces_untouched() -> void:
 	var back: Array[int] = []
 	for face: Face in u.hero.tray:
 		back.append(face.uid)
-		assert_eq(face.expires_tick, expiry[face.uid], "same expiry")
 	assert_eq(back, uids, "same faces, same order")
 	assert_true(u.hero.group(bag).holding)
 	assert_eq(u.hero.group(bag).remaining, 0)
@@ -246,15 +243,15 @@ func test_cancel_returns_the_faces_untouched() -> void:
 	assert_eq(b.check_command(BattleCommand.unsocket(b.tick, u.id)), "nothing socketed")
 
 
-func test_a_socketed_face_still_drains_and_leaves_the_socket() -> void:
+func test_a_socketed_face_stays_and_holds_its_group() -> void:
 	var f: Array = _fight([_socket(SocketData.Kind.FORCE)])
 	var b: Battle = f[0]
 	var u: Unit = f[1]
 	_roll_all(b, u)
 	assert_eq(_key(b, u, ClassData.CLASS_DICE_GROUP), "")
-	BF.advance_to(b, b.tick + b.face_life_ticks + 2)
-	assert_eq(u.hero.socketed_count(), 0, "it expired in the socket")
-	assert_gt(BF.events_of(b, BattleEvent.Type.FACE_EXPIRED).size(), 0)
+	BF.advance_to(b, b.tick + 30 * 30)
+	assert_eq(u.hero.socketed_count(), 1, "faces never expire, socketed or not")
+	assert_true(u.hero.group(ClassData.CLASS_DICE_GROUP).holding, "the class group waits for the socketed face")
 
 
 func test_selecting_another_card_sends_the_faces_back() -> void:

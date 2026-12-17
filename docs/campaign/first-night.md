@@ -128,11 +128,10 @@ Playing a card has three beats: **commit, travel, land**. The commit beat plays 
 | Force 3 | The three pistons pump once, in turn | A brighter click |
 | Rare symbol | The rare icon swings once (the hook casts, the fork rings, the poppet waves, the key turns) | Its own short sound |
 | Spring | The coil winds a quarter turn | A short wind-up click |
-| Blank | The die stays on its frame with a dashed ring that fills as the rest of the roll is spent | A dull wooden tap |
-| Blank rerolls | The waiting die hops and tumbles in place, then its face pops into the Tray | A soft single rattle |
+| Blank | The die stays on its frame with a dashed ring until the group rolls again | A dull wooden tap |
+| Blank rerolls (Riddle the Grate) | The die and tumbles in place, then its face pops into the Tray | A soft single rattle |
 | Doubles | The two matching bright faces slide together and weld with a brass seam into one face; "DOUBLES" pop | Two chimes and a weld hiss |
 | Jackpot | The three faces flare gold and weld into one; "JACKPOT" pop; the group frame refills at once with a spinning ratchet | Fanfare and coin spill (section 1.5) |
-| Face expires | Its drain ring empties, the face shrinks and drifts down like ash | Faint paper rustle (only if no louder sound is playing) |
 
 ### 1.8 Telegraph readability checklist
 
@@ -281,7 +280,6 @@ A hint is data: one `HintData` resource per row, in `data/hints/`. **Trigger** i
 |---|---|---|---|
 | `riposte` | your card is parried | "Crossed blades bounce hits. Move it instead." | the guard icon |
 | `barnacle` | a shell reflects 1 | "Shells: hit 4+ at once to crack." | the shell number |
-| `dead_face` | a face expires while a ready card in hand has a socket | "Faces fade. Click one to use it alone." | the faded face's basic-use icon |
 | `recoil_paid` | a Recoil hurts you with no Ward up | "Recoil costs nothing behind Ward." | your HP |
 
 ### 2.4 Class lessons (tide 3b)

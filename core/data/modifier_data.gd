@@ -19,7 +19,6 @@ enum Kind { OMEN, EASING, BURDEN, BOON }
 @export var no_harmful_ally_status: bool = false
 ## Real-time speed in percent; ignored by the headless simulation.
 @export var game_speed_percent: int = 100
-@export var face_lifetime_seconds: float = 0.0
 @export var revive_seconds: float = 0.0
 @export var revive_hp: int = 0
 ## Per-player: cooldown length in percent (115 = 15% longer).

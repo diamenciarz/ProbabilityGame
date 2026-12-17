@@ -36,7 +36,7 @@ hexes = Array[Vector2i]([Vector2i(-3, 1)])
 [sub_resource type="Resource" id="S4"]
 script = ExtResource("e14")
 id = &"road_stoker_blank"
-text = "A Blank waits on its die, then rolls again once your other faces are spent."
+text = "A Blank stays on its die and counts as spent. The Firebox reloads once your other faces are spent."
 codex_key = "class/stoker"
 trigger = &"blank"
 points_at = &"faded_face"
@@ -164,7 +164,7 @@ hexes = Array[Vector2i]([Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3)])
 [sub_resource type="Resource" id="S20"]
 script = ExtResource("e14")
 id = &"road_stoker_boiler"
-text = "A Blank waits on its die and rolls again once you spend the rest of the roll. Spend faces to stoke it."
+text = "A Blank stays on its die until the next roll. Spend the rest of the roll to stoke the Firebox."
 codex_key = "class/stoker"
 trigger = &"blank"
 points_at = &"faded_face"

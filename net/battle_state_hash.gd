@@ -52,7 +52,6 @@ static func _counters(lines: PackedStringArray, battle: Battle) -> void:
 	lines.append("paused_steps %d" % battle.paused_steps)
 	lines.append("bell_ticks %d" % battle.bell_ticks)
 	lines.append("half_ticks %d" % battle.half_ticks)
-	lines.append("face_life %d" % battle.face_life_ticks)
 	lines.append("friendly %d" % battle.friendly_percent)
 	lines.append("no_harmful %s" % _yn(battle.no_harmful_ally_status))
 	lines.append("no_revive %s" % _yn(battle.no_revive))
@@ -163,9 +162,9 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 			_ints_join(rec.target_ids), _ints_join(rec.summon_ids),
 		])
 	for f: Face in h.tray:
-		lines.append("face %d %d %s %s %d %d %s" % [
+		lines.append("face %d %d %s %s %d %s" % [
 			u.id, f.uid, _esc(f.label()),
-			_rid(f.die), f.added_tick, f.expires_tick,
+			_rid(f.die), f.added_tick,
 			_esc(String(f.source_group)),
 		])
 	if h.socket_slot >= 0:
@@ -173,7 +172,7 @@ static func _hero(lines: PackedStringArray, u: Unit) -> void:
 		for k: int in h.socketed.size():
 			var s: Face = h.socketed[k]
 			if s != null:
-				lines.append("sface %d %d %d %s %d %d" % [u.id, k, s.uid, _esc(s.label()), s.expires_tick, s.added_tick])
+				lines.append("sface %d %d %d %s %d" % [u.id, k, s.uid, _esc(s.label()), s.added_tick])
 	var hand: CardHand = h.hand
 	lines.append("hand %d %d" % [u.id, hand.draws])
 	for i: int in hand.slots.size():
@@ -283,11 +282,11 @@ static func _group(g: GroupState) -> String:
 	var waiting: PackedStringArray = PackedStringArray()
 	for d: DiceData in g.waiting:
 		waiting.append(_rid(d))
-	return "%s %d %d %d %d %s %s %s %d %d %s %s %d" % [
+	return "%s %d %d %d %d %s %s %s %d %d %s %s" % [
 		_esc(String(g.id)), g.remaining, g.ready_since, g.idle_ticks, g.uses,
 		_yn(g.load_next), ",".join(dice),
 		_yn(g.holding), g.pending_faces, g.jackpot_bell, _yn(g.skip_reload),
-		",".join(waiting), g.reroll_tick,
+		",".join(waiting),
 	]
 
 

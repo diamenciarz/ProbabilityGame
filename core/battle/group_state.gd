@@ -19,18 +19,17 @@ var load_next: bool = false
 ## Faces the next roll shows instead of rolling, one label per die in order
 ## ("force_2", "ward_1"; scripted fights). Used once, then cleared.
 var scripted_faces: PackedStringArray = PackedStringArray()
-## A bag has rolled and still has faces in the Tray or a Blank waiting. It is
-## not ready, and its clock has not started.
+## The group has rolled and some of its faces are still unused (in the Tray or
+## socketed). It is not ready, and its clock has not started.
 var holding: bool = false
 ## Faces from this group's latest roll still in the Tray.
 var pending_faces: int = 0
-## Dice whose Blank waits (dice rules 4.1), rerolled once the rest of the roll is spent.
+## Dice of the latest roll that show a Blank (dice rules 4.1). They count as
+## used and never reroll by themselves; Riddle the Grate rerolls them.
 var waiting: Array[DiceData] = []
-## Tick the waiting Blanks land after their tumble, or -1.
-var reroll_tick: int = -1
 ## Bell index of the last Jackpot that skipped this bag's reload. -2 so the opening bell (-1) can skip once.
 var jackpot_bell: int = -2
-## The next reload is skipped (a Jackpot this bag has not spent yet).
+## The next cooldown is skipped (a Jackpot this group has not spent yet).
 var skip_reload: bool = false
 
 
@@ -42,7 +41,7 @@ func is_ready() -> bool:
 	return remaining <= 0 and not holding
 
 
-## The roll is in the Tray. The clock stays at zero until the last face leaves.
+## The roll is in the Tray. The clock stays at zero until every die is used or Blank.
 func begin_hold(now: int) -> void:
 	if ready_since >= 0:
 		idle_ticks += now - ready_since

@@ -1,7 +1,9 @@
-{"beat":2,"road":"lamplighter","seed":1,"status":"clear",
+{"beat":2,"road":"lamplighter","seed":2,"status":"clear",
   "commands": [
-    {"at":0,"card":"arc_the_wick","slot":0,"target_hex":[2,-1],"type":"PLAY_CARD"},
-    {"at":20,"face_uid":6,"type":"TAP_FACE"},
-    {"at":30,"face_uid":5,"target_hex":[-1,-1],"type":"TAP_FACE"}
+    {"at":0,"card":"arc_the_wick","slot":0,"target_hex":[-1,-1],"type":"PLAY_CARD"},
+    {"at":5,"card":"arc_the_wick","target_hex":[1,-1],"type":"PLAY_CARD"},
+    {"at":5,"face_uid":1,"type":"TAP_FACE"},
+    {"at":5,"face_uid":2,"type":"TAP_FACE"},
+    {"at":10,"target_hex":[3,-2],"type":"MOVE"}
   ]
 }

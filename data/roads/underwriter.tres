@@ -135,7 +135,7 @@ target_seconds = 49.0
 [sub_resource type="Resource" id="Resource_mrite"]
 script = ExtResource("5_yrl8c")
 id = &"road_uw_interest"
-text = "That Blank came back bigger. Spend your faces sooner and your bets come back sooner."
+text = "Blanks wait for your next roll. Spend your faces sooner and your dice come back sooner."
 codex_key = "class/underwriter"
 trigger = &"card_played"
 points_at = &"faded_face"

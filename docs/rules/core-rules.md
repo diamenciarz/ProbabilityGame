@@ -31,7 +31,7 @@ Heroes act at any moment. A hero's action resolves on the next tick (at most 1/3
 ### 2.1 Pause
 
 - The host can pause the game at any time. In solo play the player is the host.
-- While paused, **everything freezes**: the Bell timer, every cooldown, every telegraph, every Tray face's lifetime, status durations, revive channels and bleed-out timers.
+- While paused, **everything freezes**: the Bell timer, every cooldown, every telegraph, status durations, revive channels and bleed-out timers.
 - Every player sees a "Paused by <host name>" banner. Players can still inspect: read telegraphs, cards and Trays, and place pings. No action can be taken or queued.
 - Any player can send a pause request, which the host sees as a prompt.
 - When the host resumes, a 1.0 s countdown shows to everyone, then the clock restarts exactly where it stopped.
@@ -128,14 +128,14 @@ Every hero has, at all times:
 | Slot | Contents | Cooldown |
 |---|---|---|
 | **Move** | The class's own way of moving (section 3.1). | 2.5 to 4 s, plus its cost |
-| **Class dice group** | 2 to 4 dice fixed by class. | 4 to 6 s (by class) |
-| **Satchel** | Up to 4 bags of 1 to 3 dice; each bag is its own dice group. Every hero can always take the starter bag of 2 Cog. | Each bag's own, 2.5 to 9.0 s by rarity (starter bag 3.7 s); a bag reloads only once all its dice are spent ([dice](dice.md#4-bags)) |
+| **Class dice group** | 2 to 4 dice fixed by class. | 4 to 6 s (by class); starts once every die of its roll is used or Blank |
+| **Satchel** | Up to 4 bags of 1 to 3 dice; each bag is its own dice group. Every hero can always take the starter bag of 2 Cog. | Each bag's own, 2.5 to 9.0 s by rarity (starter bag 3.7 s); a bag reloads only once every die of its roll is used or Blank ([dice](dice.md#4-bags)) |
 | **Hand** | 4 to 6 card slots, set by class. Each slot holds one card or is locked. | Each slot locks for the cooldown of the card played from it |
-| **Tray** | Up to 6 rolled faces (Blanks wait on their die instead). | Each face lasts 8 s |
+| **Tray** | Up to 6 rolled faces (Blanks stay on their die instead). | Faces never expire |
 
 Every hero runs several independent clocks: Move, the class dice group, one per bag, one per hand slot, and the Tray. None of them is tied to the Bell (the Bellringer's Resonance trait, which trims a dice cooldown, is the one exception); only monsters and summons act on the Bell.
 
-**Dice cooldown rule:** a dice group rolls itself when its cooldown ends. The class group's cooldown starts on the roll; a bag's starts once all its faces are spent. Full rules in [dice](dice.md#41-rolling-and-reloading).
+**Dice cooldown rule:** a dice group rolls itself when it is ready. Every group, the class group and each bag alike, holds its roll until every die is used or showing a Blank; only then does its cooldown start (at once for an all-Blank roll). Faces never expire and Blanks never reroll by themselves. Full rules in [dice](dice.md#41-rolling-blanks-and-reloading).
 
 **Card cooldown rule:** every card has its own cooldown. Playing a card empties its hand slot and locks that slot for the card's cooldown. When the slot unlocks it draws the top card of the class deck at once. See section 5.2. In combat, each bag a hero holds beyond the first makes all that hero's card cooldowns 10% slower, additively ([dice](dice.md#42-how-many-bags)).
 
@@ -165,7 +165,7 @@ Full values are in section 16.9 and each class's entry in the [class overview](.
 
 ## 4. Dice
 
-Dice, tuned dice, bags and the Tray are in [dice.md](dice.md). In short: each hero has a class dice group and a Satchel of bags (1 to 3 dice each). Groups roll themselves into the hero's Tray; a Blank waits on its die and rerolls by itself once the rest of its roll is spent; a bag reloads only after all its faces are spent. Faces carry four common symbols (Force, Motion, Ward, Spring) and four rare ones (Hook, Fork, Poppet, Skeleton Key). Each face is added to a card or used for its symbol's basic use. No face can hurt its owner.
+Dice, tuned dice, bags and the Tray are in [dice.md](dice.md). In short: each hero has a class dice group and a Satchel of bags (1 to 3 dice each). Groups roll themselves into the hero's Tray; a Blank stays on its die and counts as used; a group's cooldown starts only once every die of its roll is used or Blank. Faces never expire. Faces carry four common symbols (Force, Motion, Ward, Spring) and four rare ones (Hook, Fork, Poppet, Skeleton Key). Each face is added to a card or used for its symbol's basic use. No face can hurt its owner.
 
 ## 5. Cards
 
@@ -246,17 +246,17 @@ A face fills one socket, and the socket reads only its own symbol; counts add (a
 
 - With **no card selected**, clicking a face uses its symbol's **basic use** (Charge, Step, Cover, Wind, Haul, Spark, Stand-in or Pick; [dice section 1.1](dice.md#11-symbols)). The face shows its basic-use icon on hover, greyed when it would do nothing.
 - Nothing fills a socket by itself. A card fired with an empty optional socket simply gets no boost; a card with an empty **needs** socket cannot fire, and its Fire button stays grey.
-- Faces keep draining while they sit in a selected card's sockets. A face that expires there leaves the socket.
+- A face in a socket stays there until its card fires or it is sent back. Its group still waits for it.
 - A Move is selected and fired the same way: its button or key selects it, faces go into its sockets, and it fires on the second press.
 - A Fuse card's **open** socket can still take faces after it fires (section 5.9): select the lit Fuse on the board, then click faces.
-- Bots and the simulation fill sockets with the most useful faces: needs sockets first; most Force; a rare face before an equal plain one; among equals the face nearest to expiring.
+- Bots and the simulation fill sockets with the most useful faces: needs sockets first; most Force; a rare face before an equal plain one; among equals the oldest face.
 
 ### 5.6 How the pieces feed each other
 
 ```mermaid
 flowchart LR
   DG[Dice group] -->|roll| T[Tray faces]
-  DG -->|Blank waits, rerolls when the roll is spent| DG
+  DG -->|cooldown once every die is used or Blank| DG
   T -->|added to a selected card| C[Cards]
   T -->|basic use: Charge, Cover, Wind, Haul, Spark, Stand-in, Pick| H[Hero]
   T -->|Step, M socket| MV[Move]
@@ -524,7 +524,7 @@ Used for tuning card numbers. The intent listed is each monster's basic attack; 
 - **Revive:** an adjacent ally channels for **2 s** (uses no card or dice, but moving, playing a card or taking damage interrupts). The hero returns at **6 HP**, cooldowns as they were.
 - If bleed-out ends, the hero becomes a **Lantern Ghost**: they cannot be targeted, their Satchel bags still roll at double cooldown, and they can Gift those faces to allies.
 - **Ghost gifting:** each bag roll's faces land in the Ghost's Tray. The Ghost may Gift at most **1 face from each roll to any one ally**, so to use a whole roll it must spread the faces across different allies.
-- **Holding a roll:** the Ghost holds one bag roll at a time, and held faces do not expire. That bag's cooldown (double, as above) starts only once every face of the current roll has been gifted or dropped; **Drop all** clears the rest of the roll in one action. The game never pauses for the Ghost.
+- **Holding a roll:** the Ghost holds one bag roll at a time; faces never expire. That bag's cooldown (double, as above) starts only once every face of the current roll has been gifted or dropped; **Drop all** clears the rest of the roll in one action. The game never pauses for the Ghost.
 - The tension is intended: gifting quickly brings the next roll sooner, while holding faces for the right moment means fewer rolls in total.
 - **Ally view:** a Ghost sees a simple strip per ally (HP, which dice groups are ready, a short need hint) and can open any ally's full detail (Tray faces, hand cards, exact cooldowns), so it can choose whom to Gift to without voice chat. Layout in the [art and audio guide](../art-audio-guide.md#135-fight-hud).
 - **Rekindling:** a Lantern Ghost rekindles at the start of the next wave's breather (the 1-Bell pause before a new wave, such as the next tide of a campaign fight) and returns at **50% of max HP**, rounded down. Cooldowns stay as they were; nothing is made ready.
@@ -597,7 +597,6 @@ Optional challenges for replaying the campaign. Omens do not change rewards. The
 - **Quick Bells:** the Bell rings every 3.5 s (105 ticks); the half-Bell falls 53 ticks after it. This is the only timing that is not a multiple of 0.5 s.
 - **Spring Tide:** one extra Wellspring.
 - **Hungry Tide:** monsters that took no damage since the last Bell heal 2.
-- **Sticky Blanks:** a waiting Blank rerolls 1 s later.
 - **Sealed Graves:** no Revive; Downed heroes become Lantern Ghosts at once. Ghosts still rekindle at the next wave's breather.
 
 ### 12.3 Easings (party, gentler)
@@ -606,7 +605,6 @@ A dynamic difficulty: Easings unlock when a party fails a Night. The retry scree
 
 - **Gentle Fire:** hero cards deal half damage to allies and apply no harmful status to them.
 - **Steady Clock:** the whole game runs at 80% speed.
-- **Long Tray:** faces last 12 s.
 - **Second Wind:** Revive channel takes 1 s and restores 10 HP.
 
 ### 12.4 Burdens and Boons (one player, personal)
@@ -642,7 +640,7 @@ Every hand slot and dice group trades **reaction** against **throughput**.
 | 8 s | Within 1.0 s | Any time |
 | 12 s | Misses the next Bell | Within 3.0 s |
 
-**The Tray adds a second clock:** faces last 8 s, so a roll made early feeds this window and the next. With a 5 s dice group, a hero who rolls immediately every time has about 1.6 rolls' worth of faces alive at once, which is what lets the Kitchen Witch's three-ingredient recipe (Force, Motion and Ward) come together on about 54% of Trays with the Satchel's roll (20% on a single Pantry roll).
+**The Tray holds faces until they are used:** faces never expire, so a roll made early feeds this window and the next, but a group rolls again only once its last roll is used or Blank.
 
 ### 14.1 Expected-value check: locked slots and play styles
 
@@ -723,7 +721,7 @@ There is no current estimate of the gap. The per-card simulation with `--bot asa
 - **Locked share:** share of fight time hand slots spend locked. Target 85 to 93% for skilled players. Near 100% means spamming; under 80% means hoarding.
 - **Coverage:** share of intents aimed at a hero where that hero had a ready answer (a ready card that would be an Answer, a ready Move, or a Motion or Ward face). Target 80%+ at Fathom 0.
 - **Answer rate:** share of plays that were Answers. Expected 15 to 30%.
-- **Expired faces:** faces lost to expiry or overflow. Target under 20% of faces rolled.
+- **Lost faces:** faces pushed out of a full Tray by overflow (`faces_expired` in the sim output). Target under 20% of faces rolled.
 - **Blind costs:** Riposte and Barnacle reflections taken, and drawbacks paid in full (Recoil with no Ward up, Enrage on a survivor, Backfire on an ally). Skilled players pay under a quarter of the drawbacks they play.
 
 ## 15. Worked examples
@@ -810,24 +808,24 @@ Faces per die type are in [dice](dice.md#2-die-types).
 | Parameter | Value |
 |---|---|
 | Tray size | 6 faces (Kitchen Witch 8) |
-| Face lifetime | 8.0 s |
+| Face lifetime | none: faces never expire |
 | Overflow | oldest face discarded |
 | Symbols | common `force`, `motion`, `ward`, `spring`; rare `hook`, `fork`, `poppet`, `key`; `blank` ([dice section 1.1](dice.md#11-symbols)) |
 | Force step on "+ per Force" damage sockets | +2 damage per Force |
 | Basic uses | Charge +1 main number per Force on the next card (max +3) / Step: Move now, free / Cover +2 Ward per Ward / Wind −1 s on a locked slot or the Move per Spring / Haul: pull nearest monster within 3 by 1 / Spark: 1 damage to nearest monster within 2 / Stand-in: 3 Ward to the lowest-HP hero within 4 / Pick: nearest guarded monster within 3 loses its guards until the next Bell |
 | In a card | Hook pull 1 / Fork half damage, rounded up, to the nearest other monster within 2 / Poppet 3 Ward to the hero nearest the target / Skeleton Key ignore Riposte, break Barnacle |
-| Blank | waits on its die; rerolls (0.5 s tumble) once every other face of its roll is spent |
+| Blank | stays on its die and counts as used; never rerolls by itself (only a card, Riddle the Grate) |
 | Bright face | a rare symbol, or a count of 2+ of one common symbol ([dice section 1.3](dice.md#13-bright-faces)) |
 | Doubles (2 identical bright faces in one roll) | they weld into one face with both faces' symbols |
-| Jackpot (3 identical bright faces in one roll) | all three weld; that dice group's next cooldown skipped; for a bag, at most once per Bell |
+| Jackpot (3 identical bright faces in one roll) | all three weld; that dice group's next cooldown skipped, at most once per Bell per group |
 | Bag size | 1 to 3 dice |
 | Bags per hero | at most 4; on winning a 5th, drop or trade one; bags can be traded between fights ([dice 4.2](dice.md#42-how-many-bags)) |
-| Bag cooldown | starts when all the bag's faces are spent and no Blank waits; each bag's own, 2.5 to 9.0 s, set at generation (median about 6 s for Hedge down to 4 s for Aetherbound) |
+| Bag cooldown | starts when every die of the bag's roll is used or Blank; each bag's own, 2.5 to 9.0 s, set at generation (median about 6 s for Hedge down to 4 s for Aetherbound) |
 | Extra bags in combat | +10% card cooldowns per bag beyond the first, additive |
 | Face odds | every face of a die equally likely; no weights |
 | Bag value and rarity | value = useful symbols per second in Force units; hidden score: points = (score − 1000) / 10, each point +1% value, starter bag 1310; score ~ normal(1350 + 100 per Night, sd 300); classes Hedge, Tinkered (1400), Hexed (1650), Gilded (1850), Aetherbound (2050), Eldritch (2400) ([dice 8](dice.md#8-bag-generation-and-rarity)) |
 | Sink cards | base 3 + 1 per Force on the faces taken; about 1 card in 8 |
-| Bot socket fill priority | Needs sockets first; most Force; rare face before an equal plain one; nearest to expiry |
+| Bot socket fill priority | Needs sockets first; most Force; rare face before an equal plain one; oldest face |
 
 ### 16.3 Cards, hand and deck
 
@@ -910,7 +908,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells. The Kitchen Wit
 | Stoker | Boiler 0–10: +1 per damage taken, except Overheat damage (his own or another Stoker's). At 10: 6 damage to all adj, 3 to self, reset |
 | Affineur | Immune to push and pull |
 | Scrap Shepherd | Lamb cap 5; a killed lamb gives 1 Motion face. Running out of Bells does not. A downed or ghost shepherd gains none. |
-| Underwriter | Interest: a Blank of yours that rerolls lands its face with 1 more of its first symbol (`force x1` lands as `force x2`) |
+| Underwriter | Interest: a Blank of yours that a card rerolls lands its face with 1 more of its first symbol (`force x1` lands as `force x2`) |
 | Half-Drowned | Corruption 0–10, from Let It In and Drag Under, spent by Spore Bloom; +1 Arts damage per 2 Corruption; at 4 or more, lose 1 HP at every Bell; at 10: aimed intent next Bell at the nearest enemy, 3 hexes, 6 damage to enemies only, then reset |
 
 ### 16.5 Statuses and combat values
@@ -939,7 +937,7 @@ Range is in hexes. "Adj" means adjacent. Durations are in Bells. The Kitchen Wit
 | Turnabout | a `force x2` face per hero, max 2 per hero per Bell |
 | Downed bleed-out | 3 Bells |
 | Revive | 2.0 s channel; returns at 6 HP |
-| Lantern Ghost | Satchel bags at 2× cooldown, starting once the held roll is all gifted or dropped; held faces do not expire; can Gift faces, at most 1 face per roll to any one ally; sees a compact strip per ally (HP, dice groups ready or not, a need hint), with full detail (Tray faces, hand cards, exact cooldowns) on hover or click-to-pin |
+| Lantern Ghost | Satchel bags at 2× cooldown, starting once the held roll is all gifted or dropped; can Gift faces, at most 1 face per roll to any one ally; sees a compact strip per ally (HP, dice groups ready or not, a need hint), with full detail (Tray faces, hand cards, exact cooldowns) on hover or click-to-pin |
 | Ghost rekindle | at the start of the next wave's breather, 50% max HP (rounded down), cooldowns as they were; a Ghost from the final wave returns at 30% after the fight |
 | Last Breath (solo) | once per fight; 8 HP, every dice group, hand slot and the Move ready, push adj 1 |
 | Building hex HP (Defend and Hold objectives only, section 10.1) | 12, not scaled by player count or Fathom |
@@ -985,11 +983,9 @@ Also used: Drowned Citizen (not Canal-born, 9 HP, threat 2, move 1, aimed line o
 | Omen: Quick Bells | Bell 3.5 s |
 | Omen: Spring Tide | +1 Wellspring |
 | Omen: Hungry Tide | undamaged monsters heal 2 per Bell |
-| Omen: Sticky Blanks | waiting Blanks reroll 1 s later |
 | Omen: Sealed Graves | no Revive (Ghosts still rekindle) |
 | Easing: Gentle Fire | friendly damage × 0.5, no harmful ally statuses |
 | Easing: Steady Clock | game speed × 0.8 |
-| Easing: Long Tray | face lifetime 12.0 s |
 | Easing: Second Wind | Revive 1.0 s, returns at 10 HP |
 | Burden: Heavy Hands / Bad Luck / Glass | cooldowns × 1.15 / the last face of each of your dice counts as a Blank / max HP × 0.7 |
 | Boon: Light Load / Thick Skin | cooldowns × 0.85 / max HP × 1.3 |

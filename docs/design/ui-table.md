@@ -8,7 +8,7 @@ The table surface is `res://assets/ui/hud/table_surface.svg`, loaded by `AssetLo
 
 ## Dice trays
 
-Tray order is the class dice group, then each Satchel bag in belt order (`ClassData.dice_group_ids`, then the hero's bags). Every class has the class group and at least one bag. Groups roll themselves when their cooldown ends ([dice](../rules/dice.md#41-rolling-blanks-and-reloading)); a tray shows whether it is waiting on faces to be spent, its cooldown left and a timer bar.
+Tray order is the class dice group, then each Satchel bag in belt order (`ClassData.dice_group_ids`, then the hero's bags). Every class has the class group and at least one bag. Groups roll themselves when ready ([dice](../rules/dice.md#41-rolling-blanks-and-reloading)); a tray shows whether it is waiting on faces to be used, its cooldown left and a timer bar.
 
 - **The class group tray** shows its name and its dice, each a `DieView` (`ui/fight/die_view.gd`) drawn flat: a d6 body in the group's colour and pattern with the landed face in a plain window. A die whose Blank is waiting shows the dashed ring and a small fill ring that completes as the rest of the roll is spent.
 - **A bag tray** shows the bag's **name only**, on its tag in the bag's colour and pattern ([dice](../rules/dice.md#44-names-wear-and-hud)), with its key letter small on the tag. It does not draw its dice. A waiting Blank shows as a dashed ring beside the name. **Hovering** over the bag opens a tooltip with each of its dice as a 2 × 3 grid of face pictures, in face order, the faces landed this roll outlined.

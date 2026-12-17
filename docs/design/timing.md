@@ -180,8 +180,7 @@ These are the values the code and data hold.
 | Threat surfacing | `surfacing_bells` | over 12 Bells (60 s) |
 | Quick Bells omen | modifier | 3.5 s Bell |
 | Steady Clock easing | modifier | 80% speed |
-| Tray face life | `face_lifetime_seconds` | 8.0 s |
-| Long Tray easing | modifier | 12.0 s |
+| Tray face life | none | faces never expire |
 | Bag reload | `bag_reload_seconds` | 4.0 s after its last face leaves |
 | Bot aim time | `bot_aim_seconds` | 1.0 s |
 | Bot batch telegraph trigger | `bot_batch_telegraph_seconds` | 1.5 s |
@@ -253,7 +252,7 @@ Statuses, Rites, summons, butter and bleed-out last a whole number of Bells (cor
 
 ## 6. Dice under this model
 
-Dice roll themselves the moment their group or bag is ready, so the only dice work left to the player is noticing what landed. The face rules are in [dice.md](../rules/dice.md): symbol dice, Blanks reroll by themselves, and no face hurts its owner, so every landing is useful. Faces fill a card's sockets and only add to it; no card waits on a roll. A player who never looks at the Tray still plays every card at its baseline, which is what keeps the Tray out of the attention budget in section 4.3.
+Dice roll themselves the moment their group or bag is ready, so the only dice work left to the player is noticing what landed. The face rules are in [dice.md](../rules/dice.md): symbol dice, Blanks count as used and never reroll by themselves, a group rolls again only once its roll is used, and no face hurts its owner, so every landing is useful. Faces fill a card's sockets and only add to it; no card waits on a roll. A player who never looks at the Tray still plays every card at its baseline, which is what keeps the Tray out of the attention budget in section 4.3.
 
 ## 7. Pillar check
 

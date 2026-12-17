@@ -306,7 +306,9 @@ func _clump_arena() -> ArenaData:
 ## the heroes alive when the battle is built, not from a test assigning it.
 func test_sim_runner_reports_old_gloam_party_scale(players: int = use_parameters([4, 6])) -> void:
 	var index: int = players - 1
-	var batch: Dictionary = FightRunner.run_batch(1, 42, {
+	# Seed 7: at seed 42 the 4-player party's pushes keep the Toll Ring out of
+	# the first 60 s, which says nothing about party scale.
+	var batch: Dictionary = FightRunner.run_batch(1, 7, {
 		"players": players,
 		"encounter": "old_gloam",
 		"bot": "batch",

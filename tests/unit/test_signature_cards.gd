@@ -132,7 +132,6 @@ func test_killed_lamb_drops_one_motion_face() -> void:
 	var f: Face = u.hero.tray[0]
 	assert_eq(f.label(), "motion_1")
 	assert_null(f.die, "a dropped Motion face has no die")
-	assert_eq(f.expires_tick, b.tick + b.face_life_ticks, "it lasts as long as any Tray face")
 	assert_eq(BF.last_of(b, BattleEvent.Type.FACE_ADDED).key, &"motion_1")
 	var lamb2: Unit = b.spawn_summon(u, data, Vector2i(0, 1))
 	b._deal_damage(m, lamb2, lamb2.hp, m.id, false, &"bite")

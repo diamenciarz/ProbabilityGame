@@ -176,7 +176,7 @@ Per-event hit-stop, shake tiers, damage number styles, pop escalation and the 6-
 - **Hero Fuses** (core rules 5.9) are hero telegraphs: the same per-hex outlines, area shapes, push arrows, path previews and landing rings as monster telegraphs, tinted in the caster's player colour with their shape mark (section 4.5) instead of an anchor colour, and never in Hostile red alone. The countdown is a fuse cord burning round the badge, draining like the Bell bar, with no number; in the last 1 s the hexes pulse and a rising hiss plays, ending in the effect's own sound. A Set Fuse sits on its hexes, a Carried Fuse rings the caster, and a Clung Fuse rides its unit on a short cord. Heroes it would hurt, push, pull or swap, the caster included, get the usual red double outline. Open sockets are empty notches on the badge that light when filled; an empty charge socket in the final second shows a guttering spark. A delayed drawback (Backfire ring, Recoil) or a fused Fall Back (landing ring) shows on the caster's telegraph with the same countdown.
 
 **Cooldowns and the Bell**
-- Dice groups and locked hand slots show a radial fill as they recharge, with a glow and a click when ready. Tray faces show a draining ring over their 8 s life.
+- Dice groups and locked hand slots show a radial fill as they recharge, with a glow and a click when ready.
 - The HUD Bell bar is full when the Bell rings and drains until the next one, with no count and no time. The Bell itself gets a deep toll and a brief pulse along every telegraph.
 
 **Flashes:** full-screen flashes stay under 3 per second and can be reduced in settings.
@@ -219,7 +219,7 @@ The symbol face glyphs (section 32) follow the same silhouettes, with Spring in 
 | Family | Character |
 |---|---|
 | Dice | Clatter on the wooden table, one timbre per material (iron clank, brass ring, copper tap, bone click, moonstone chime, coin spin), three variants each of a 0.5 s tumble and a landing (section 21); rising tick when a dice group or hand slot recharges |
-| Faces | Spring: a short wind-up click. A Blank rerolling: a soft single rattle |
+| Faces | Spring: a short wind-up click. A Blank rerolled by a card: a soft single rattle |
 | Cards | Paper flick for Arts, wax seal stamp for Rites, leather snap and brass latch for Calls |
 | City | Steam hiss, gear clicks, boiler pressure, distant whistles, canal lapping |
 | Elements | One family per element (table in section 4.3) |
@@ -319,7 +319,7 @@ HUD textures are in `res://assets/ui/hud/`, shared icons in `res://assets/ui/ico
 | Deck and discard | `deck_counter.svg`, `discard_counter.svg`, `counter_plate.svg` | Card counts beside the hand. |
 | Table | `table_surface.svg` | Flat plank under the hand and the dice trays. A missing file is a drawn plank. See [the table HUD](design/ui-table.md). |
 | Dice groups | `dice_group_frame.svg`, `dice_group_timer_fill.svg`, `dice/d6/<face>.svg` | One tray per group beside the cards: the class group with its dice seen from above, each bag by its name only (hover shows its dice as 2 × 3 face grids), a timer bar and the key. Face files are under the one category `d6`, by face (`force_1` to `force_3`, `motion_1`, `ward_1`, `spring_1`, `blank` and rare faces, as in the landed-face row of section 21). A missing face is a drawn shape with its symbols written on it. |
-| Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon and a ring draining over 8 s. |
+| Tray | `tray_face_frame.svg`, `tray_face_drain_ring.svg` | Each face shows its icon in its ring. Faces never expire. |
 | Bell bar | `bell_dial_frame.svg`, `bell_dial_fill.svg`, `bell_dial_enemy_badge.svg` | Top centre. The ring is full when the Bell rings and drains until the next Bell. No count and no time ([fight HUD](ui/hud.md)). It sits apart from the player's own clocks. |
 | Gloam clapper | `gloam_clapper_icon.svg`, `gloam_clapper_icon_clapper.svg`, `sprites/enemies/old_gloam/clapper.png` | A 48 px icon beside the Bell bar, and a clapper layer on Old Gloam (pivot top centre, 0° straight down, rims at −35° and +35°). Same pendulum swing. The icon shows only while Old Gloam is alive and off the screen. A missing file is drawn as a shape. The art and its pivots are in section 16.2. |
 | Ghost ally view | No art of its own yet; it reuses the hand slot, cooldown ring, dice group, Tray face and HP pieces | Shown while the player's hero is a Lantern Ghost. **Default:** one compact strip per ally, in that player's ring colour and mark, with HP, an icon per dice group lit when ready and dimmed when on cooldown (no numbers), and a short need hint such as "Low HP", "Out of dice" or "Card ready". **Detail:** hovering over a strip opens that ally's full view: every Tray face, hand cards, and exact dice group and hand slot timers. Clicking a strip pins its detail open until it is clicked again. To Gift, the player drags a face from the Ghost's Tray onto an ally's strip (or picks the ally with a key). A strip that has already taken a face from the current roll is greyed out and refuses a second one. A **Drop all** button with its key prompt sits beside the Ghost's Tray, and the Satchel timer shows as waiting while faces are held. |

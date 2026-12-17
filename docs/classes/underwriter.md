@@ -12,7 +12,7 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 | Elements | **Ink** (Blotted: its aimed intent turns 60° per stack) |
 | HP | 18 |
 | Dice | Ledger, Bent Coin × 2 + Moon, 5 s: a Blank on 75% of rolls, and every one pays interest |
-| Trait | **Interest:** when one of her Blanks rerolls, the face it lands gains 1 more of its first symbol |
+| Trait | **Interest:** when a card rerolls one of her Blanks, the face it lands gains 1 more of its first symbol |
 | Move | **Hedged Leap** (2.5 s; any 1 face): a free hex within 3, on a coin toss; a Motion face skips the toss |
 | Hand | 6 slots |
 | Keepsake | none: fully drawn |
@@ -25,7 +25,7 @@ The Underwriter insures the cargo on the Brewery Wharves, and has never paid out
 - [F] Force, [M] Motion, [W] Ward, [S] Spring; "[F] 2+" needs one face with 2 or more Force ([dice 1.2](../rules/dice.md#12-adding-faces-to-a-card)). **Fuse N**, **Clung** and **open** sockets are in [core rules 5.9](../rules/core-rules.md#59-fuse-delayed-effects).
 - A **bold element** is the status the card puts on every monster it hits. Statuses never land on heroes, summons or objects, and never interact with each other ([elements](../rules/elements.md)).
 - **Dice verbs.** Flip, Set and Gift are in [core rules 5.7](../rules/core-rules.md#57-card-verbs-on-dice-cards-modify-dice). A **coin toss** is a fair 50% roll, shown as a spinning coin over the card; "toss twice and keep the better" makes heads 75%.
-- **Waiting on a Blank** means one of her class dice landed a Blank that has not rerolled yet; the die shows its dashed ring in the Satchel.
+- **Waiting on a Blank** means one of her class dice landed a Blank and the group has not rolled again yet; the die shows its dashed ring in the Satchel.
 - **Free Hedged Leap.** An [M] socket that says "a Step" gives her next Hedged Leap before the next Bell free of cooldown and face, with no toss.
 - **Rare slot.** Every Underwriter card has one. A rare face there gives the card its rider ([dice 1.1](../rules/dice.md#11-symbols)) **and** does its basic use (Haul, Spark, Stand-in or Pick) as the card resolves.
 - One card carries a drawback, and only on tails: Double or Nothing's **Recoil 2**. Her other risk is the coin: Hedged Leap can land her in a telegraph.

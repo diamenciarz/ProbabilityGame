@@ -31,6 +31,8 @@ var flash_reduction: bool = false
 var reduced_motion: bool = false
 ## Silences sound (autoplay and tests); the bookkeeping still runs.
 var muted: bool = false
+## Recorded Bell and dice variants (SfxVariants): picks the stream behind bell_toll and dice_tumble.
+var variants: SfxVariants = SfxVariants.new()
 ## Pinned time for tests; -1 uses the real clock.
 var clock_ms: int = -1
 
@@ -496,11 +498,12 @@ func play_sound(file: String, mine: bool = true, pitch_semitones: float = 0.0) -
 	sounds.append({"file": file, "layer": layer, "volume_db": vol, "pitch": pitch, "transient": transient})
 	if muted:
 		return true
-	var stream: AudioStream = AssetLookup.sfx(file)
+	var stream: AudioStream = variants.stream(file) if SfxVariants.has_variants(file) else AssetLookup.sfx(file)
 	if stream == null:
 		return true
 	var p: AudioStreamPlayer = _voice(layer)
 	p.stream = stream
+	p.bus = SfxVariants.bus_for(file)
 	p.volume_db = vol - _duck_now(layer)
 	p.pitch_scale = pitch
 	p.set_meta(&"base_db", vol)
@@ -548,6 +551,14 @@ func _live_voices(layer_index: int) -> Array[AudioStreamPlayer]:
 		for player: AudioStreamPlayer in live:
 			pool.append(player)
 	return live
+
+
+## Stops every sound this layer started (the fight screen calls it on exit).
+func stop_sounds() -> void:
+	for pool: Array in _layers:
+		for p: Variant in pool:
+			if p is AudioStreamPlayer and is_instance_valid(p):
+				(p as AudioStreamPlayer).stop()
 
 
 func _voice(layer: int) -> AudioStreamPlayer:

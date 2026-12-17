@@ -108,7 +108,7 @@ script = ExtResource("6_7lvjy")
 counter = &"kills"
 at_least = 2
 statuses = Array[StringName]([&"knell"])
-stacks_at_least = 3
+stacks_at_least = 2
 
 [sub_resource type="Resource" id="Resource_amnv1"]
 script = ExtResource("1_5oqos")

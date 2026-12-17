@@ -20,7 +20,7 @@ Each dice group, the class dice and every bag, is drawn as a bag on the table, i
 - its **colour and pattern**: the body in the bag's colour, with the bag icon of its style on the tag;
 - its **name tag**: the name and its state ("READY", "HOLD", the seconds left, or "rolls in N s" when dice roll themselves), with its key (Space for the class dice, Q to R for bags 1 to 4) when dice are rolled by hand. Clicking the tag rolls the group when it is ready;
 - its **reload bar** under the tag, filling as the cooldown runs;
-- its **pocket**, which holds the group's dice and faces. While the dice tumble they are drawn in the pocket. Once they land, the faces they rolled sit in the pocket in their place, each a die face with a ring that drains as the face's life runs out and an edge colour for bright faces. When the bag holds no faces its dice rest in the pocket, dimmed. A bag that holds more faces than it has dice draws them smaller so they stay inside it.
+- its **pocket**, which holds the group's dice and faces. While the dice tumble they are drawn in the pocket. Once they land, the faces they rolled sit in the pocket in their place, each a die face picture in a lamp-coloured ring, bright faces lettered in lamp colour. Faces never expire: a bag holds its roll until every die is used or shows a Blank, then starts its cooldown. When the bag holds no faces its dice rest in the pocket, dimmed. A bag that holds more faces than it has dice draws them smaller so they stay inside it.
 
 A face from no bag (a Gift from an ally, a Turnabout face) sits in the class dice bag. There is no separate Tray strip: the Tray is the faces in all the bags together, and its count ("Tray 4 / 6") is under the Move button.
 

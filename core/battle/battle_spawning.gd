@@ -47,7 +47,6 @@ func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:
 
 func _apply_party_settings() -> void:
 	var bell_secs: float = battle.rules.bell_seconds
-	var life: float = battle.rules.face_lifetime_seconds
 	battle.revive_hp = battle.rules.revive_hp
 	var revive_secs: float = battle.rules.revive_seconds
 	var extra_ws: int = 0
@@ -56,8 +55,6 @@ func _apply_party_settings() -> void:
 		battle.reward_percent += m.reward_percent
 		if m.bell_seconds > 0.0:
 			bell_secs = m.bell_seconds
-		if m.face_lifetime_seconds > 0.0:
-			life = m.face_lifetime_seconds
 		if m.revive_seconds > 0.0:
 			revive_secs = m.revive_seconds
 		if m.revive_hp > 0:
@@ -69,7 +66,6 @@ func _apply_party_settings() -> void:
 		extra_ws += m.extra_wellsprings
 	battle.bell_ticks = battle.rules.seconds_to_ticks(bell_secs)
 	battle.half_ticks = roundi(float(battle.bell_ticks) * battle.rules.half_bell_seconds / battle.rules.bell_seconds)
-	battle.face_life_ticks = battle.rules.seconds_to_ticks(life)
 	battle.revive_ticks = battle.rules.seconds_to_ticks(revive_secs)
 	battle.max_ticks = battle.rules.seconds_to_ticks(battle.setup.max_seconds)
 	var n: int = battle.setup.heroes.size()

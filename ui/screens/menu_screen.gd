@@ -49,6 +49,13 @@ func crumb() -> String:
 	return screen_title
 
 
+## What MenuApp's MusicController plays while this screen is on top
+## (MusicController.MENU, COMBAT, COMBAT_INTENSE, or OWN when the screen plays
+## its own music and the controller fades out).
+func music_mode() -> StringName:
+	return MusicController.MENU
+
+
 ## True when going back would lose a choice; MenuApp then asks to confirm.
 func has_unsaved_choice() -> bool:
 	return false

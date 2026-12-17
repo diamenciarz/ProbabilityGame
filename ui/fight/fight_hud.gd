@@ -537,9 +537,8 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 			if fv.get_parent() != bag.face_row:
 				fv.reparent(bag.face_row, false)
 			per_bag[bag.id] = int(per_bag.get(bag.id, 0)) + 1
-		var life: float = clampf(float(f.expires_tick - b.tick) / float(maxi(f.expires_tick - f.added_tick, 1)), 0.0, 1.0)
 		var marked: bool = (targeting != null and targeting.fills.has(f)) or f.uid == move_face
-		fv.show_face(f, life, marked)
+		fv.show_face(f, marked)
 		fv.tooltip_text = _face_tooltip(f)
 	_fit_pockets(per_bag)
 	# Hand.

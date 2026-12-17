@@ -68,6 +68,7 @@ func card_stat(card_id: StringName) -> Array:
 	return card_stats[card_id]
 var rolls: int = 0
 var faces_rolled: int = 0
+## Faces pushed out of a full Tray (overflow). Faces never expire.
 var faces_expired: int = 0
 var times_downed: int = 0
 

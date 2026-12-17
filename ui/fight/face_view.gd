@@ -1,11 +1,10 @@
 class_name FaceView
 extends Button
-## One face in the Tray, with a ring that drains until it expires.
+## One face in the Tray. Faces stay until used.
 
 var uid: int = -1
 var face_text: String = ""
 var colour: Color = FightPalette.BONE
-var life: float = 1.0
 var marked: bool = false
 ## The face's landed d6 picture (AssetLookup.symbol_face), or null to draw its text.
 var art: Texture2D
@@ -21,7 +20,7 @@ func _init() -> void:
 		add_theme_stylebox_override(state, none)
 
 
-func show_face(f: Face, p_life: float, p_marked: bool) -> void:
+func show_face(f: Face, p_marked: bool) -> void:
 	uid = f.uid
 	var t: String = FaceView.short_text(f)
 	colour = FightPalette.LAMP if f.is_bright() else FightPalette.BONE
@@ -30,9 +29,8 @@ func show_face(f: Face, p_life: float, p_marked: bool) -> void:
 		_art_key = key
 		art = AssetLookup.symbol_face(f.symbols)
 		queue_redraw()
-	if t != face_text or not is_equal_approx(p_life, life) or p_marked != marked:
+	if t != face_text or p_marked != marked:
 		face_text = t
-		life = p_life
 		marked = p_marked
 		queue_redraw()
 
@@ -61,8 +59,7 @@ func _draw() -> void:
 	if art != null:
 		var side: float = r * 1.5
 		draw_texture_rect(art, Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false)
-	draw_arc(c, r, 0.0, TAU, 32, Color(FightPalette.DIM, 0.5), ring)
-	draw_arc(c, r, -PI / 2.0, -PI / 2.0 + TAU * life, 32, FightPalette.LAMP, ring)
+	draw_arc(c, r, 0.0, TAU, 32, FightPalette.LAMP, ring)
 	if marked:
 		draw_arc(c, r + 3.0, 0.0, TAU, 32, FightPalette.SIGNAL, 3.0)
 	if art == null:

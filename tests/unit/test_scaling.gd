@@ -112,8 +112,7 @@ func test_omens_and_easings_change_the_fight() -> void:
 	assert_eq(quick.half_ticks, 53, "1.75 s rounds to the nearest tick")
 	assert_eq(quick.wellspring_count, 3)
 	assert_eq(quick.reward_percent, 140)
-	var easy: Battle = _standard(1, 0, ["long_tray", "second_wind_easing", "gentle_fire"])
-	assert_eq(easy.face_life_ticks, 360)
+	var easy: Battle = _standard(1, 0, ["second_wind_easing", "gentle_fire"])
 	assert_eq(easy.revive_ticks, 30)
 	assert_eq(easy.revive_hp, 10)
 	assert_eq(easy.friendly_percent, 50)
@@ -127,5 +126,9 @@ func test_burdens_and_boons_are_personal() -> void:
 	b.spawn_monster(BF.enemy(30), Vector2i(3, 0))
 	assert_eq(b.heroes()[0].max_hp, 14)
 	assert_eq(b.heroes()[1].max_hp, 20)
-	BF.roll(b, b.unit(b.heroes()[0].id), &"class_dice")
+	var first: Unit = b.heroes()[0]
+	b._dice.roll_group(first, &"class_dice")
+	for f: Face in first.hero.tray.duplicate():
+		if f.source_group == &"class_dice":
+			b._dice._spend_face(first, f)
 	assert_eq(BF.last_of(b, BattleEvent.Type.COOLDOWN_STARTED).amount, 173, "5 s x 1.15, rounded to the nearest tick")

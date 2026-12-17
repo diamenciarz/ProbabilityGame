@@ -254,8 +254,6 @@ Tuning ideas not applied. Each line is the value now, then the proposed value. A
 - Second Wind (shared, 2 Bells): cooldown 8.0 s, proposed 15.0 s.
 - Simmer (Kitchen Witch, 3 Bells): cooldown 11.5 s, proposed 20.0 s.
 - Hand size (`hand_size_max`): 4 to 6 slots, proposed 4 to 5; Bellringer and Underwriter go from 6 to 5 slots.
-- Tray face life (`face_lifetime_seconds`): 8.0 s, proposed 10.0 s (2 Bells).
-- Long Tray easing (modifier): 12.0 s, proposed 15.0 s (3 Bells).
 - Final-warning pulse (view): last 1.0 s, proposed last 1.0 real s.
 - Resume countdown (`resume_countdown_seconds`): 1.0 s, proposed 1.0 real s.
 - Bot aim time (`bot_aim_seconds`): 1.0 s, proposed 2.0 s (a practised dodge; sims only).
@@ -267,7 +265,7 @@ Exact enumeration: `tools/balance/dice/symbols.py` (no data reads; prints every 
 
 ### Per die
 
-Avg Force is per face that lands (a Blank waits and rerolls until it lands one).
+Avg Force is per face that is not a Blank.
 
 | Die | Avg Force | P(Force) | P(Force 2+) | P(Motion) | P(Ward) | P(Spring) | P(rare) | P(Blank) | Price alone | Price in a bag of 2-3 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -286,7 +284,7 @@ Avg Force is per face that lands (a Blank waits and rerolls until it lands one).
 
 ### Chance to fill the common cards
 
-The Tray holds one roll of the class group and one roll of the starter bag (2 Cog), as they first land, before any Blank rerolls; each socket takes the best face for it. "+2 per Force" is the bonus of a single [F] socket (Jab, Lunge, Heavy Swing, Shovel, Bowl, Quill Flick, Grasp of the Deep, Arc the Wick per unit). "[F] 2+" is the threshold socket (Toll, High Water, Amend the Clause, Hot Coal in the Pocket). "[F] + [M] + [W]" is the Three-Course Supper recipe.
+The Tray holds one roll of the class group and one roll of the starter bag (2 Cog), as they first land; each socket takes the best face for it. "+2 per Force" is the bonus of a single [F] socket (Jab, Lunge, Heavy Swing, Shovel, Bowl, Quill Flick, Grasp of the Deep, Arc the Wick per unit). "[F] 2+" is the threshold socket (Toll, High Water, Amend the Clause, Hot Coal in the Pocket). "[F] + [M] + [W]" is the Three-Course Supper recipe.
 
 | Class group | [F] filled | Expected bonus, +2 per Force | [F] 2+ | [M] | [W] | [S] | [F] + [M] + [W] |
 |---|---|---|---|---|---|---|---|
@@ -318,7 +316,7 @@ Per class group roll:
 | Half-Drowned, Undertow | 3.50 | 44% | 44% | 0% | 0% | 78% | 5.6% | 0.00% |
 
 - A filled [F] socket is worth 2.2 to 3.5 damage. The Stoker and the Half-Drowned hit hardest through it, the Scrap Shepherd and Underwriter least.
-- [F] fills on 87 to 94% of first landings; the misses are Trays whose only Force faces are still waiting as Blanks, and they fill once those reroll.
+- [F] fills on 87 to 94% of first landings; the misses are Trays whose Force dice landed Blanks; they wait for the group's next roll.
 - Every class can fill every common socket from its own Tray: [M] and [W] on 52 to 79%, [S] on 31 to 73% (the starter bag carries the Spring for classes whose group has none).
 - Every class group stays under 8% Doubles and 0.5% Jackpot (vision: rare events stay rare). Only bright faces match.
 - The Three-Course Supper recipe lands on 49% of Kitchen Witch Trays, 22% from the Pantry alone.
@@ -330,7 +328,7 @@ Model and sim: `tools/balance/dice/` (see its README). Charts: `docs/balance/bag
 
 ### Value and cooldowns
 
-A bag's value is its useful symbols per second, in Force units ([dice 3.1](rules/dice.md#31-value-model)): symbol worth = price / 2.4, a die gives one landed face per roll (Blanks reroll), and a cycle takes the bag's cooldown, plus τ per face spent, plus 1.0 s per Blank reroll round, less weld and Jackpot savings. Each bag has its own cooldown, 2.5 to 9.0 s, with a median that falls with rarity class (about 6 s for Hedge to 4 s for Aetherbound); the starter bag (2 Cog) has 3.7 s and is worth 0.172 Force per second at the reference playstyle (τ = 1.5 s per face).
+A bag's value is its useful symbols per second, in Force units ([dice 3.1](rules/dice.md#31-value-model)): symbol worth = price / 2.4, the model prices a die as one landed face per roll, and a cycle takes the bag's cooldown, plus τ per face spent, plus 1.0 s per Blank round, less weld and Jackpot savings. Each bag has its own cooldown, 2.5 to 9.0 s, with a median that falls with rarity class (about 6 s for Hedge to 4 s for Aetherbound); the starter bag (2 Cog) has 3.7 s and is worth 0.172 Force per second at the reference playstyle (τ = 1.5 s per face).
 
 | Symbol | `force` | `motion` | `ward` | `spring` | `hook` | `fork` | `poppet` | `key` | `blank` |
 |---|---|---|---|---|---|---|---|---|---|

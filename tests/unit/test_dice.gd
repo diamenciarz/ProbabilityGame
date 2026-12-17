@@ -1,6 +1,6 @@
 extends GutTest
 ## Dice (dice rules): symbol faces, d6 dice, rolling by themselves, Blanks
-## that wait and reroll, welding (Doubles, Jackpot), the Tray and basic uses.
+## that never reroll by themselves, welding (Doubles, Jackpot), the Tray and basic uses.
 
 const BF := preload("res://tests/helpers/battle_fixture.gd")
 
@@ -91,53 +91,23 @@ func test_a_group_rolls_by_itself_when_ready() -> void:
 	b.step()
 	assert_eq(_labels(u.hero), ["force_1", "motion_1"])
 	assert_eq(BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size(), 1)
-	BF.advance_to(b, 151)
-	assert_eq(BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size(), 2, "and again when the 5 s cooldown ends")
+	for f: Face in u.hero.tray.duplicate():
+		b._dice._spend_face(u, f)
+	BF.advance_to(b, b.tick + 151)
+	assert_eq(BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size(), 2, "and again when the 5 s cooldown after its last face ends")
 
 
-func test_blanks_wait_then_reroll_once_the_roll_is_spent() -> void:
-	var b: Battle = _battle([BF.die(["force_1"]), BF.die(["blank", "force_2"])])
+func test_blanks_stay_off_the_tray_and_never_reroll() -> void:
+	var b: Battle = _battle([BF.die(["force_1"]), BF.die(["blank"])])
 	var u: Unit = b.heroes()[0]
 	var g: GroupState = u.hero.group(&"class_dice")
-	# Seed 1 lands the second die on its Blank first.
 	b.step()
-	if g.waiting.is_empty():
-		pass_test("this seed landed no Blank")
-		return
 	assert_eq(_labels(u.hero), ["force_1"], "the Blank never enters the Tray")
 	assert_eq(g.waiting.size(), 1)
 	BF.act(b, BattleCommand.tap(b.tick, u.id, u.hero.tray[0].uid))
-	assert_eq(g.reroll_tick, b.tick - 1 + 15, "a 0.5 s tumble once the rest of the roll is spent")
-	BF.advance_to(b, g.reroll_tick + 1)
-	assert_true(g.waiting.size() + u.hero.tray.size() == 1, "the Blank rerolled")
-
-
-func test_a_roll_of_only_blanks_rerolls_at_once() -> void:
-	var b: Battle = _battle([BF.die(["blank", "blank", "force_1"])])
-	var u: Unit = b.heroes()[0]
-	var g: GroupState = u.hero.group(&"class_dice")
-	for _n: int in 200:
-		b.step()
-		if not u.hero.tray.is_empty():
-			break
-	assert_eq(_labels(u.hero), ["force_1"], "the waiting Blank kept rerolling until it landed a face")
-
-
-func test_interest_adds_one_to_a_rerolled_blank() -> void:
-	var c: ClassData = BF.hero_class([], [], 0, BF.dice_group([BF.die(["blank", "force_1"])], 5.0))
-	c.blank_interest = true
-	var b: Battle = _battle([], c)
-	var u: Unit = b.heroes()[0]
-	var first_landed: bool = false
-	for _n: int in 200:
-		b.step()
-		if not u.hero.tray.is_empty():
-			break
-		first_landed = true
-	if not first_landed:
-		pass_test("this seed landed the face first")
-		return
-	assert_eq(_labels(u.hero), ["force_2"], "Interest: force x1 lands as force x2")
+	BF.advance_to(b, b.tick + 60)
+	assert_eq(BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size(), 1, "the Blank did not reroll")
+	assert_gt(g.remaining, 0, "the group cools down instead")
 
 
 func test_tray_overflow_discards_the_oldest_face() -> void:
@@ -150,15 +120,12 @@ func test_tray_overflow_discards_the_oldest_face() -> void:
 	assert_false(u.hero.tray.has(first))
 
 
-func test_faces_expire_after_eight_seconds() -> void:
+func test_faces_never_expire() -> void:
 	var b: Battle = _battle([])
 	var u: Unit = b.heroes()[0]
 	BF.face(b, u, "force_2")
-	BF.advance_to(b, 240)
+	BF.advance_to(b, 30 * 120)
 	assert_eq(u.hero.tray.size(), 1)
-	b.step()
-	assert_eq(u.hero.tray.size(), 0)
-	assert_eq(BF.last_of(b, BattleEvent.Type.FACE_EXPIRED).tick, 240)
 
 
 func test_doubles_weld_two_identical_bright_faces() -> void:
@@ -188,7 +155,9 @@ func test_jackpot_welds_three_and_resets_the_group() -> void:
 	b.step()
 	assert_eq(BF.events_of(b, BattleEvent.Type.JACKPOT).size(), 1)
 	assert_eq(_labels(u.hero), ["ward_6"])
-	assert_true(u.hero.group(&"class_dice").is_ready() or BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size() > 1)
+	assert_false(u.hero.group(&"class_dice").is_ready(), "the welded face holds the group")
+	b._dice._spend_face(u, u.hero.tray[0])
+	assert_true(u.hero.group(&"class_dice").is_ready(), "used: the cooldown is skipped")
 
 
 func test_motion_basic_use_steps_without_using_the_move() -> void:

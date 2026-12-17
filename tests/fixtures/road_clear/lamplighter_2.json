@@ -1,6 +1,9 @@
-{"road": "lamplighter", "beat": 2, "seed": 1, "status": "impossible", "reason": "No play found in 1,150 searched tries: the three Toll-Takers keep their distance and never stand three on one lamp line (the best aim reached 1), and with no Light a Lamp in the beat the lamps are lost.",
-  "fix": "Place the Bell 0 Toll-Takers on the lamp-to-lamp row: (-1, -1), (1, -1), (2, -1).",
+{"beat":2,"road":"lamplighter","seed":2,"status":"clear",
   "commands": [
-
+    {"at":0,"card":"arc_the_wick","slot":0,"target_hex":[-1,-1],"type":"PLAY_CARD"},
+    {"at":5,"card":"arc_the_wick","target_hex":[1,-1],"type":"PLAY_CARD"},
+    {"at":5,"face_uid":1,"type":"TAP_FACE"},
+    {"at":5,"face_uid":2,"type":"TAP_FACE"},
+    {"at":10,"target_hex":[3,-2],"type":"MOVE"}
   ]
 }

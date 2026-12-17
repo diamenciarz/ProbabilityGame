@@ -226,8 +226,8 @@ func _face_fits(f: Face, s: SocketData) -> bool:
 
 
 ## Auto-fill priority (core rules 5.5): most of the socket's symbol (most
-## Force in ANY); a rare face before an equal plain one; then the face
-## nearest to expiring. A null socket is the rare slot.
+## Force in ANY); a rare face before an equal plain one; then the oldest
+## face. A null socket is the rare slot.
 func _face_rank(f: Face, s: SocketData) -> int:
 	var primary: int = 0
 	if s == null:
@@ -236,7 +236,7 @@ func _face_rank(f: Face, s: SocketData) -> int:
 		primary = f.force() * 10 + f.total()
 	else:
 		primary = s.steps(f) * 10 + (1 if f.has_rare() else 0)
-	return primary * 100000 - f.expires_tick
+	return primary * 100000 - f.added_tick
 
 ## The faces a play of `slot` spends: the ones socketed by hand for that card
 ## (core rules 5.5: nothing else fills a socket), else the explicit uids, else
@@ -339,7 +339,7 @@ func _cmd_unsocket(u: Unit, cmd: BattleCommand) -> void:
 	_return_socketed(u)
 
 
-## Socketed faces go back to the Tray as they were: same uid, same expiry,
+## Socketed faces go back to the Tray as they were: same uid,
 ## in the order they were rolled. Nothing is spent.
 func _return_socketed(u: Unit) -> void:
 	var h: HeroState = u.hero

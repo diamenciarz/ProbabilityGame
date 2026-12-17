@@ -49,7 +49,8 @@ Every menu screen except the title screen shares one layout, built by containers
 
 ## Title screen
 
-- Game title **Bell & Brine**, a slow canal scene behind it, the Bell tolling every 5 s.
+- Game title **Bell & Brine**, a slow canal scene behind it. No Bell tolls here; the Bell is heard only in fights.
+- The menu music (`menu.ogg`) loops on every menu screen and crossfades into the combat music when a fight starts ([art guide section 37](../art-audio-guide.md#37-menu-and-combat-music-recorded-bell-and-dice)).
 - **Play**, **Codex**, **Settings**, **Credits**, **Quit**.
 - Corner: build version, and a note if a newer save format needs converting.
 

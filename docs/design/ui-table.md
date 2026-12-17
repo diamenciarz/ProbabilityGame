@@ -6,12 +6,11 @@ The bottom of the fight screen is a flat table, seen from above. The card hand s
 
 The table surface is `res://assets/ui/hud/table_surface.svg`, loaded by `AssetLookup.table_surface()`. A missing file is a drawn plank.
 
-## Dice trays
+## Dice bags
 
-Bag order is the class dice group, then each Satchel bag in belt order (`ClassData.dice_group_ids`, then the hero's bags). Every class has the class group and at least one bag. Groups roll themselves when their cooldown ends ([dice](../rules/dice.md#41-rolling-blanks-and-reloading)); a bag's tag shows whether it is waiting on faces to be spent and its cooldown left, with a reload bar under it.
+Bag order is the class dice group, then each Satchel bag in belt order (`ClassData.dice_group_ids`, then the hero's bags). Every class has the class group and at least one bag. Groups roll themselves when ready ([dice](../rules/dice.md#41-rolling-blanks-and-reloading)); each group, the class group included, holds its roll until every die is used or shows a Blank. A bag's tag shows whether it is waiting on faces to be used and its cooldown left, with a reload bar under it.
 
-- **The class group tray** shows its name and its dice, each a `DieView` (`ui/fight/die_view.gd`) drawn flat: a d6 body in the group's colour and pattern with the landed face in a plain window. A die whose Blank is waiting shows the dashed ring and a small fill ring that completes as the rest of the roll is spent.
-- **A bag tray** shows the bag's **name only**, on its tag in the bag's colour and pattern ([dice](../rules/dice.md#44-names-wear-and-hud)), with its key letter small on the tag. It does not draw its dice. A waiting Blank shows as a dashed ring beside the name. **Hovering** over the bag opens a tooltip with each of its dice as a 2 × 3 grid of face pictures, in face order, the faces landed this roll outlined.
+Every group, the class group included, is drawn the same way ([hud](../ui/hud.md#dice-bags)): a bag in its colour and pattern, its tag with the bag icon, name, state and key letter, and a pocket. The dice, each a `DieView` (`ui/fight/die_view.gd`) drawn flat, tumble in the pocket; the faces they land then sit in the same pocket as `FaceView`s until used. Faces never expire. Hovering the tag shows the group's dice and its cooldown or reload time.
 
 Every die is a d6, so every body uses the one category `d6`. The body is tinted to its group's colour with the group's pattern over it (`BagData.colour` and `pattern`, or the class group's), so all dice of a bag match their bag ([art guide 24.3](../art-audio-guide.md#243-dice-of-a-bag)); `DiceData.material` only picks the dice sounds. Face art is `res://assets/ui/hud/dice/d6/<face>.svg`. `<face>` is the face's symbols joined by `+`, each as `<id>_<count>` (`force_2`, `motion_1`, `force_1+hook_1`; art guide section 21); a Blank is `blank`. Faces carry no element. `AssetLookup.dice_face` loads it. A missing file is a drawn hexagon with the face's symbols written on it once the die has landed.
 

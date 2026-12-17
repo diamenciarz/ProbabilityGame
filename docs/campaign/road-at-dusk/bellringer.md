@@ -32,7 +32,7 @@
 - **Street line:** "Toll once a Bell; let Knell grow."
 - **Codex note** (*Toll*): "2 damage to every monster within 2, plus Knell: +1 damage taken, growing each Bell to 3."
 - **Edge hint** (Knell fades on a monster, or the first Knell 3): "Knell fades a Bell after your last Toll. Three Tolls at once, then silence, wastes it."
-- **Success:** 2 monsters killed while at Knell 3.
+- **Success:** 2 monsters killed while at Knell 2 or more.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** all three Tolls at once is 6 damage and a Knell that dies; one a Bell keeps every hit growing.
 
@@ -58,7 +58,7 @@
 - **Edge hint** (first Bloat burst): "A Proving monster bursts on death for its stacks. Kill it near its friends."
 - **Success:** one Milk Toll Lulls 2 or more live intents, and a Bloat burst hits another monster.
 - **Failure:** Downed, or Bell 22.
-- **Now or wait:** a Milk Toll before Bell 1 Lulls nothing, because nothing is declared yet and Lulled is spent at once. One Bell later it delays both Thrusts, as long as the Ward faces have not faded.
+- **Now or wait:** a Milk Toll before Bell 1 Lulls nothing, because nothing is declared yet and Lulled is spent at once. One Bell later it delays both Thrusts, as long as the Ward faces are still in the Tray.
 
 ## Beat 5: Evensong (final fight)
 

@@ -150,7 +150,11 @@ func test_hasten_cuts_a_dice_group_cooldown() -> void:
 	var card: CardData = BF.card(&"hasten", CardData.Group.ARTS, 3.0, CardData.Target.SELF, 0, [e])
 	var b: Battle = _battle([card])
 	var u: Unit = b.heroes()[0]
-	BF.roll(b, b.unit(u.id), &"class_dice")
+	# The cooldown starts once the roll is used: spend it on the roll's tick.
+	b._dice.roll_group(u, &"class_dice")
+	for f: Face in u.hero.tray.duplicate():
+		b._dice._spend_face(u, f)
+	b.step()
 	BF.act(b, BattleCommand.play(0, u.id, &"hasten", u.id))
 	BF.advance_to(b, 92)
 	var ready: Array[int] = []

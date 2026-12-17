@@ -127,7 +127,6 @@ func test_second_helping_hands_the_face_on_one_bigger_and_fresh() -> void:
 	var got: Face = ally.hero.tray[0]
 	assert_eq(got.force(), 2, "force x1 arrives as force x2")
 	assert_eq(got.count(Face.HOOK), 1, "the rare comes with it")
-	assert_eq(got.expires_tick, b.tick - 1 + b.face_life_ticks, "a fresh face clock")
 	assert_eq(u.ward, 0, "the Any socket gives her no Ward")
 
 
@@ -448,7 +447,9 @@ func test_riddle_the_grate_rerolls_waiting_blanks_and_hastens_the_firebox() -> v
 	var u: Unit = b.heroes()[0]
 	b._dice.roll_group(u, &"class_dice")
 	var g: GroupState = u.hero.group(&"class_dice")
-	assert_eq(g.waiting.size(), 1, "the Blank waits to reroll")
+	assert_eq(g.waiting.size(), 1, "the Blank stays on its die")
+	b._dice._spend_face(u, u.hero.tray[0])
+	assert_gt(g.remaining, 0, "the roll is used: the Firebox cools down")
 	var rolls: int = BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size()
 	var left: int = g.remaining
 	BF.act(b, BattleCommand.play(0, u.id, &"riddle_the_grate", u.id))
@@ -471,7 +472,8 @@ func _riddle_with_waiting_blank() -> Battle:
 	# Roll until the two-faced die shows its Blank and waits.
 	var guard: int = 0
 	while g.waiting.is_empty() and guard < 50:
-		g.reroll_tick = -1
+		g.holding = false
+		g.remaining = 0
 		b._dice.roll_group(u, &"class_dice")
 		guard += 1
 	return b
@@ -496,7 +498,7 @@ func test_riddle_the_grate_credits_its_reroll_and_empties_the_queue() -> void:
 	assert_eq(forced[0].actor, u.id)
 	assert_eq(forced[0].key, &"class_dice")
 	assert_eq(forced[0].amount, 1, "only the waiting Blank rerolls")
-	assert_true(g.waiting.is_empty() or g.reroll_tick >= 0, "the old Blank left the queue (a new Blank waits its own reroll time)")
+	assert_true(g.waiting.size() <= 1, "the old Blank left the queue (a new Blank may have landed)")
 
 
 func test_riddle_the_grate_with_no_blanks_waiting_shows_no_blanks_and_the_bot_holds_it() -> void:

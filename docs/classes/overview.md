@@ -16,7 +16,7 @@ Notation: [F] Force ("+2 per Force" adds 2 for each Force on the face; "[F] 2+" 
 | Stoker | Tank and burst | Steam, Rust | 32 | 5 | 2 | Boiler gauge fills when hit; vents on everyone nearby |
 | Affineur | Defender | Cheese, Brine | 24 | 5 | 1 | Rolls cheese wheels as cover and bowling balls |
 | Scrap Shepherd | Swarm summoner | Rust, Steam | 22 | 5 | 2 | Herds up to five clockwork lambs |
-| Underwriter | Dice support | Ink | 18 | 6 | 0 | Her Blanks pay interest: a rerolled Blank lands one symbol bigger |
+| Underwriter | Dice support | Ink | 18 | 6 | 0 | Her Blanks pay interest: a Blank a card rerolls lands one symbol bigger |
 | The Half-Drowned | Risk bruiser | Ink, Ferment | 24 | 4 | 0 | Let It In and Drag Under feed Corruption; at 4+ it drains 1 HP per Bell; Spore Bloom spends it; at full, the deep takes control |
 
 Every class owns 1 or 2 elements. Every element but Ferment appears in two or three classes; Ferment is the Half-Drowned's alone, and the Brinebloat carries Proving onto the board for everyone. Roles never repeat. Statuses never interact; a party gets the most from them by layering different heroes' statuses on the same monster ([elements](../rules/elements.md)).
@@ -51,7 +51,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 - **Hand:** 5 slots. Why: counter space: ingredients wait in hand for the right recipe.
 - **Keepsake:** Simmer (Rites). Why: the cauldron is always on the fire, and every meal depends on it.
 - **Deck:** Simmer, Ladle Lob, Three-Course Supper, Packed Lunch, Boil-Over, Second Helping, Rennet, Bedtime Milk, Butter Churn and Soufflé. Every card, with its cost, cooldown, rule G check and play pattern, is on the [Kitchen Witch page](kitchen-witch.md).
-- **Plays differently:** hoards specific faces against the 8 s expiry clock, plans meals two rolls ahead, and feeds the party faces as well as health.
+- **Plays differently:** hoards specific faces, though a held face keeps its group from rolling again, plans meals two rolls ahead, and feeds the party faces as well as health.
 
 ## 2. Lamplighter
 
@@ -171,7 +171,7 @@ A class unlocked by a night can be picked from the next night on. The campaign's
 
 - **Role:** dice support. **Elements:** Ink. **HP:** 18.
 - **Dice:** Ledger, Bent Coin × 2 + Moon, 5 s. A Blank waits on 75% of rolls, and each one pays interest.
-- **Trait, Interest:** when one of your Blanks rerolls, the face it lands gains 1 more of its first symbol: a Bent Coin's `force x1` lands as `force x2`, a Moon's `motion x1` as `motion x2`. Your slow dice come back bigger, so waiting on them is a bet, not a loss.
+- **Trait, Interest:** when a card rerolls one of your Blanks, the face it lands gains 1 more of its first symbol: a Bent Coin's `force x1` lands as `force x2`, a Moon's `motion x1` as `motion x2`. Blanks never reroll by themselves, so Interest pays only with a reroll card.
 - **Move, Hedged Leap** (2.5 s; any 1 face): pick a free hex within 3 and toss a coin: heads, land there; tails, land on a random free hex beside it, which may be inside a telegraph. Paying with a Motion face skips the toss. [M]: range 4.
 - **Hand:** 6 slots. Why: a full table of open bets; long support cards need room to wait for the right moment.
 - **Keepsake:** none, fully drawn. Why: a gambler's hand is never the same twice.

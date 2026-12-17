@@ -142,8 +142,11 @@ func test_dice_roll_themselves_when_their_cooldown_ends() -> void:
 	var rolls: Array[BattleEvent] = BF.events_of(b, BattleEvent.Type.DICE_ROLLED)
 	assert_eq(rolls.size(), 2, "both groups roll on the first tick")
 	assert_false(hero.hero.group(&"class_dice").is_ready())
+	for f: Face in hero.hero.tray.duplicate():
+		if f.source_group == &"class_dice":
+			b._dice._spend_face(hero, f)
 	var cd: int = b.rules.seconds_to_ticks(hero.hero.dice_group_data(&"class_dice").cooldown_seconds)
-	BF.advance_to(b, cd)
+	BF.advance_to(b, b.tick + cd - 1)
 	assert_eq(BF.events_of(b, BattleEvent.Type.DICE_ROLLED).size(), 2, "nothing rolls while the class dice cool down and the Satchel's faces sit in the Tray")
 	b.step()
 	var after: Array[BattleEvent] = BF.events_of(b, BattleEvent.Type.DICE_ROLLED)

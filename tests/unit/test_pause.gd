@@ -20,7 +20,6 @@ func test_pause_freezes_cooldowns_telegraphs_and_tray() -> void:
 	var slot_left: int = hero.hero.hand.clocks[0].remaining
 	var dice_left: int = hero.hero.group(&"class_dice").remaining
 	var due: int = b.intent_due_tick(b.intents[0])
-	var face_expiry: int = hero.hero.tray[0].expires_tick
 	var t: int = b.tick
 	b.submit(BattleCommand.pause_by(0))
 	assert_true(b.clock.paused)
@@ -30,7 +29,6 @@ func test_pause_freezes_cooldowns_telegraphs_and_tray() -> void:
 	assert_eq(hero.hero.hand.clocks[0].remaining, slot_left)
 	assert_eq(hero.hero.group(&"class_dice").remaining, dice_left)
 	assert_eq(b.intent_due_tick(b.intents[0]), due)
-	assert_eq(hero.hero.tray[0].expires_tick, face_expiry)
 	assert_eq(hero.hp, hero.max_hp, "the telegraph did not resolve")
 
 

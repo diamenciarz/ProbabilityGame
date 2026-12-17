@@ -32,7 +32,7 @@
 - **Street line:** "Bowl while the lane is long."
 - **Codex note** (*Bowl*): "Push a wheel beside you; it rolls until it strikes, for 4 plus every hex it travelled."
 - **Edge hint** (first Bowl aimed down a short lane): "Bowl hits harder the further the wheel rolls. Find the long lane."
-- **Success:** a Bowl of 5 or more hexes, then every monster is down.
+- **Success:** one Bowl hit of 6 or more (a full-health Toll-Taker in one hit), then every monster is down.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** here waiting loses. Every Bell the Toll-Taker walks closer, the lane shortens and the Bowl shrinks. Some cards are worth most right now.
 

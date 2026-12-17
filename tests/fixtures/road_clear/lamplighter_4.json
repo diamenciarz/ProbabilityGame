@@ -1,5 +1,12 @@
-{"road": "lamplighter", "beat": 4, "seed": 1, "status": "impossible", "reason": "Exposed is spent by the hit before the DAMAGE event the road counts, so no Arc the Wick hit is ever seen carrying pressure+exposed.", "fix": "Drop exposed from the card_plays goal (statuses [pressure]); the status_combo goal still asks for Pressure and Exposed together.",
+{"beat":4,"road":"lamplighter","seed":1,"status":"clear",
   "commands": [
-
+    {"at":44,"face_uid":4,"type":"TAP_FACE"},
+    {"at":69,"target_hex":[-2,-1],"type":"MOVE"},
+    {"at":144,"group":"class_dice","slot":1,"type":"SOCKET_FACE"},
+    {"at":145,"card":"pilot_flame","slot":1,"type":"PLAY_CARD"},
+    {"at":169,"target_hex":[1,1],"type":"MOVE"},
+    {"at":174,"group":"class_dice","slot":2,"type":"SOCKET_FACE"},
+    {"at":174,"group":"satchel","slot":2,"type":"SOCKET_FACE"},
+    {"at":175,"card":"arc_the_wick","slot":2,"target_hex":[0,1],"type":"PLAY_CARD"}
   ]
 }

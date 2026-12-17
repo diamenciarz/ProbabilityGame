@@ -104,7 +104,7 @@ hexes = Array[Vector2i]([Vector2i(-2, -1), Vector2i(3, -1)])
 [sub_resource type="Resource" id="Resource_gf40n"]
 script = ExtResource("11_rk5s1")
 enemy = ExtResource("12_qf0ia")
-hexes = Array[Vector2i]([Vector2i(-2, 3), Vector2i(0, 3), Vector2i(2, 1)])
+hexes = Array[Vector2i]([Vector2i(-1, -1), Vector2i(1, -1), Vector2i(2, -1)])
 
 [sub_resource type="Resource" id="Resource_gkhum"]
 script = ExtResource("6_6cmaf")
@@ -236,7 +236,7 @@ counter = &"card_plays"
 card = &"arc_the_wick"
 min_hits = 2
 force_at_least = 1
-statuses = Array[StringName]([&"pressure", &"exposed"])
+statuses = Array[StringName]([&"pressure"])
 
 [sub_resource type="Resource" id="Resource_wr3rk"]
 script = ExtResource("1_w3tq0")

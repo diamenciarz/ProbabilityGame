@@ -66,6 +66,8 @@ func test_every_beat_follows_the_readme_rules() -> void:
 			assert_false(b.gold.is_empty(), where + " has a Gold goal")
 			for g: RoadGoalData in b.win + b.gold:
 				assert_true(RoadRunner.COUNTERS.has(g.counter), "%s counter %s" % [where, g.counter])
+				# Lulled is spent the moment it lands, so no monster ever carries it.
+				assert_false(g.statuses.has(&"lulled"), "%s goal %s waits on Lulled, which never stays on a monster" % [where, g.counter])
 			if b.edge_hint != null:
 				assert_true(RoadRunner.HINT_TRIGGERS.has(b.edge_hint.trigger), "%s hint trigger %s" % [where, b.edge_hint.trigger])
 			for w: RoadWaveData in b.waves:

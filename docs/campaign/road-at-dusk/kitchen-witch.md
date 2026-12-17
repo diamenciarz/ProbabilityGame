@@ -55,7 +55,7 @@
 - **Enemies:** Bell 0: a Toll-Taker 4 hexes east down the lane, scripted Collect the Toll (Thrust, then Second Notice, line of 4 over the hero). Bell 4: a Drowned Citizen behind it. Bell 7: a second Toll-Taker.
 - **Street line:** "Lob Cheese, then Milk, at the Toll-Taker."
 - **Codex note** (*Two ingredients*): "Lob Cheese to Curdle, so it cannot walk; Milk to Lull, so its live attack lands a Bell later."
-- **Edge hint** (the first monster carrying both): "Curdled and Lulled together: it cannot follow you, and its swing comes late. Statuses add up."
+- **Edge hint** (the first Curdled monster): "Curdled: it cannot follow you. Lob Milk once its swing shows, and the swing comes a Bell late."
 - **Success:** 2 Ladle Lob hits on Curdled monsters and 2 live attacks delayed by the hero, then every monster is down.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** a Milk Lob before the Thrust is declared Lulls nothing, because Lulled is spent at once on live intents. Thrown once the Thrust is showing, it pushes it a Bell back while the Curdled Toll-Taker cannot step after you.
@@ -66,7 +66,7 @@
 - **Deck (shuffled):** Ladle Lob ×3, Three-Course Supper ×2.
 - **Enemies:** Bell 0: 2 Spawnlings and a Toll-Taker. Bell 3: 2 Brinebloats surface. Bell 6: a Drowned Citizen. Bell 9: a Toll-Taker and a Spawnling. 11 threat.
 - **Street line:** "Cook, wait, serve."
-- **Success:** every monster down. **Gold:** a Supper that hits 3 or more, and a monster Curdled and Lulled at once.
+- **Success:** every monster down. **Gold:** a Supper that hits 3 or more, 2 Ladle Lob hits on Curdled monsters, and 2 live attacks delayed by the hero.
 - **Failure:** Downed, or Bell 32.
 
 ## Heckles

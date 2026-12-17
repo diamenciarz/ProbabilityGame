@@ -56,7 +56,7 @@
 - **Street line:** "Lob Cheese, then Milk, at the Toll-Taker."
 - **Codex note** (*Two ingredients*): "Lob Cheese to Curdle, so it cannot walk; Milk to Lull, so its live attack lands a Bell later."
 - **Edge hint** (the first monster carrying both): "Curdled and Lulled together: it cannot follow you, and its swing comes late. Statuses add up."
-- **Success:** 2 monsters each Curdled and Lulled at the same time, then every monster is down.
+- **Success:** 2 Ladle Lob hits on Curdled monsters and 2 live attacks delayed by the hero, then every monster is down.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** a Milk Lob before the Thrust is declared Lulls nothing, because Lulled is spent at once on live intents. Thrown once the Thrust is showing, it pushes it a Bell back while the Curdled Toll-Taker cannot step after you.
 

@@ -56,7 +56,7 @@
 - **Street line:** "Amend with two Force, then Flick."
 - **Codex note** (*Strike the Guard*): "Two Force in Amend turns an attack up to 120° and Exposes the monster: its parry is off."
 - **Edge hint** (first Exposed): "Blotted turns its aim; Exposed takes its guard. Your Flick lands now."
-- **Success:** an amended attack hits 2 or more monsters, and a Flick with Force lands on the Exposed Citizen, then every monster is down.
+- **Success:** an amended attack hits 2 or more monsters, and a Flick hits a Citizen for 4 or more (1 plus Exposed's 3), then every monster is down.
 - **Failure:** Downed, or Bell 22.
 - **Now or wait:** a Flick before the Amend is parried by the Citizen. Hold it until the Exposed icon shows, and send it before the next Bell, when Exposed runs out.
 

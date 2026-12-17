@@ -132,6 +132,13 @@ func _apply_camera(panel: StoryPanelData) -> void:
 	_canvas.position = cam["offset"]
 
 
+## A sequence with its own cue owns the music; one without keeps the menu track.
+func music_mode() -> StringName:
+	if _sequence != null and AssetLookup.story_music(_sequence.id) != null:
+		return MusicController.OWN
+	return MusicController.MENU
+
+
 func _start_music() -> void:
 	var stream: AudioStream = AssetLookup.story_music(_sequence.id)
 	if stream == null:

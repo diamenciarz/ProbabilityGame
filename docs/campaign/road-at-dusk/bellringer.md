@@ -32,7 +32,7 @@
 - **Street line:** "Toll once a Bell; let Knell grow."
 - **Codex note** (*Toll*): "2 damage to every monster within 2, plus Knell: +1 damage taken, growing each Bell to 3."
 - **Edge hint** (Knell fades on a monster, or the first Knell 3): "Knell fades a Bell after your last Toll. Three Tolls at once, then silence, wastes it."
-- **Success:** 2 monsters killed while at Knell 3.
+- **Success:** 2 monsters killed while at Knell 2 or more.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** all three Tolls at once is 6 damage and a Knell that dies; one a Bell keeps every hit growing.
 

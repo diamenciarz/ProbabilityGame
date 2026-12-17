@@ -81,6 +81,8 @@ var _sub: SubViewport
 var _end_wait: float = -1.0
 var _voices: Array[AudioStreamPlayer] = []
 var _voice: int = 0
+## Bell and dice variants when the fight runs without GameFeel.
+var _variants: SfxVariants = SfxVariants.new()
 var _warned: Dictionary[int, bool] = {}
 var _watch_tick: int = -1
 var _watch_events: int = -1
@@ -1046,13 +1048,53 @@ func play_sfx(file: String) -> void:
 	if feel != null:
 		feel.play_sound(file)
 		return
-	var stream: AudioStream = AssetLookup.sfx(file)
-	if stream == null or _voices.is_empty() or autoplay != null:
+	if _voices.is_empty() or autoplay != null:
+		return
+	var stream: AudioStream = _variants.stream(file) if SfxVariants.has_variants(file) else AssetLookup.sfx(file)
+	if stream == null:
 		return
 	var p: AudioStreamPlayer = _voices[_voice]
 	_voice = (_voice + 1) % _voices.size()
 	p.stream = stream
+	p.bus = SfxVariants.bus_for(file)
 	p.play()
+
+
+## What MenuApp's MusicController plays under this fight: nothing when the
+## night's own stems play (NightMusic), else a combat track, the intense one
+## for a boss or a node's last tide.
+func music_mode() -> StringName:
+	if art != null and art.table != null and not art.table.music.is_empty():
+		return MusicController.OWN
+	return MusicController.COMBAT_INTENSE if intense_fight() else MusicController.COMBAT
+
+
+## A boss on the board, or the last of several tides at a campaign node.
+func intense_fight() -> bool:
+	if session != null and session.battle != null:
+		for u: Unit in session.battle.units:
+			if u.enemy != null and u.enemy.boss:
+				return true
+	var run: CampaignRun = app.session.campaign if app != null and app.session != null else null
+	if run != null and road == null and run.phase == CampaignRun.Phase.TIDE:
+		var count: int = run.node_tides().size()
+		return count > 1 and run.tide_index >= count - 1
+	return false
+
+
+## Leaving the fight: every sound it started stops now, not when the node is freed.
+func _exit_tree() -> void:
+	stop_audio()
+
+
+func stop_audio() -> void:
+	if feel != null and is_instance_valid(feel):
+		feel.stop_sounds()
+	if art != null and is_instance_valid(art) and art.music != null:
+		art.music.stop()
+	for p: AudioStreamPlayer in _voices:
+		if is_instance_valid(p):
+			p.stop()
 
 
 # --- Pause --------------------------------------------------------------------

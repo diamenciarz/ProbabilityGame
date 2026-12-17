@@ -32,7 +32,7 @@
 - **Street line:** "Sweep them into the canal."
 - **Codex note** (*Open the Sluice*): "Push everything on a line of 4 one hex along it. Walkers shoved into the canal take 3."
 - **Edge hint** (first aim whose Fall Back would land in a telegraph): "The Sluice carries you back 1 hex, but never into an attack. Red means you stay put."
-- **Success:** 3 monsters pushed into the canal, then every monster is down.
+- **Success:** 2 Sluice hits of 3 or more (monsters pushed into the canal), then every monster is down.
 - **Failure:** Downed, or Bell 20.
 - **Now or wait:** with a thrust on the hexes behind you, the Fall Back cannot carry you out of the biter's reach. Wait a beat for the thrust, or turn the line.
 

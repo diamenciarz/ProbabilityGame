@@ -1,5 +1,29 @@
-{"road": "notary_of_the_deep", "beat": 4, "seed": 1, "status": "impossible", "reason": "Exposed is spent by the hit before the DAMAGE event the road counts, so no Quill Flick hit is ever seen on an Exposed monster.", "fix": "Replace statuses [exposed] with min_amount 4 on the Quill Flick hits goal (1 damage + Exposed's 3).",
+{"beat":4,"road":"notary_of_the_deep","seed":3,"status":"clear",
   "commands": [
-
+    {"at":3,"group":"class_dice","slot":1,"type":"SOCKET_FACE"},
+    {"at":4,"card":"quill_flick","slot":1,"target_id":2,"type":"PLAY_CARD"},
+    {"at":13,"face_uid":4,"type":"TAP_FACE"},
+    {"at":53,"face_uid":5,"target_hex":[-3,0],"type":"TAP_FACE"},
+    {"at":58,"target_hex":[0,1],"type":"MOVE"},
+    {"at":193,"face_uid":9,"target_hex":[1,0],"type":"TAP_FACE"},
+    {"at":213,"card":"amend_the_clause","target_id":3,"type":"PLAY_CARD"},
+    {"at":348,"face_uid":16,"type":"TAP_FACE"},
+    {"at":383,"card":"amend_the_clause","target_hex":[1,0],"target_id":3,"type":"PLAY_CARD"},
+    {"at":413,"target_hex":[0,1],"type":"MOVE"},
+    {"at":478,"face_uid":29,"type":"TAP_FACE"},
+    {"at":523,"card":"amend_the_clause","target_hex":[1,0],"target_id":3,"type":"PLAY_CARD"},
+    {"at":543,"target_hex":[-1,1],"type":"MOVE"},
+    {"at":608,"card":"amend_the_clause","target_hex":[-1,2],"target_id":4,"type":"PLAY_CARD"},
+    {"at":698,"target_hex":[-1,2],"type":"MOVE"},
+    {"at":743,"card":"amend_the_clause","target_hex":[-1,1],"target_id":4,"type":"PLAY_CARD"},
+    {"at":743,"face_uid":40,"type":"TAP_FACE"},
+    {"at":953,"card":"amend_the_clause","target_hex":[-2,3],"target_id":6,"type":"PLAY_CARD"},
+    {"at":1073,"card":"amend_the_clause","target_hex":[-2,3],"target_id":6,"type":"PLAY_CARD"},
+    {"at":1073,"face_uid":56,"type":"TAP_FACE"},
+    {"at":1083,"face_uid":50,"target_hex":[3,-2],"type":"TAP_FACE"},
+    {"at":1088,"target_hex":[-2,3],"type":"MOVE"},
+    {"at":1093,"face_uid":58,"type":"TAP_FACE"},
+    {"at":1118,"face_uid":51,"type":"TAP_FACE"},
+    {"at":1153,"card":"amend_the_clause","target_hex":[-1,2],"target_id":7,"type":"PLAY_CARD"}
   ]
 }

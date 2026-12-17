@@ -28,7 +28,7 @@
 
 - **Board:** yard, with two lamps lit 5 hexes apart on an east–west line north of the hero.
 - **Hand and dice:** deck Arc the Wick ×6. The Wick rolls fair.
-- **Enemies:** Bell 0: 3 Toll-Takers, south of the lamp line. They walk north to thrust range, and by Bell 2 all three stand on the lamp line.
+- **Enemies:** Bell 0: 3 Toll-Takers standing on the lamp-to-lamp row.
 - **Street line:** "Wait until three stand on one line."
 - **Codex note** (*Arc the Wick*): "Flame runs between you and a lamp, or two lamps, hitting every unit on the line, friends too."
 - **Edge hint** (first Arc aimed at a line with one monster on it): "Arc hits every unit on the line. Wait for more to line up."
@@ -56,7 +56,7 @@
 - **Street line:** "Light the Flame, wait a Bell, then Arc."
 - **Codex note** (*Flame and Glare*): "Pilot Flame steams monsters by your lamps; lamps strip their guards. Burn them, strip them, then Arc with Force."
 - **Edge hint** (first monster carrying both): "Pressure keeps burning and Exposed keeps its guards down. Different statuses cover different things."
-- **Success:** one Arc carrying Force hits 2 or more monsters that carry both Pressure and Exposed.
+- **Success:** a monster carries both Pressure and Exposed, and one Arc carrying Force hits 2 or more monsters under Pressure.
 - **Failure:** Downed, or Bell 22.
 - **Now or wait:** an Arc before the Bell hits monsters that are not Exposed yet, and the Citizens parry it. After the Bell they are Exposed and steaming; the faces last 8 s, so the Arc goes just after it with the `force x2`.
 

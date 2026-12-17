@@ -22,7 +22,7 @@ There are four **common** symbols, one for each job a hero has in a fight, and f
 | `fork` | Fork | rare | tuning fork | The nearest other monster within 2 hexes of the card's first unit hit (of you, if the card hits no monster) takes half the card's first damage, rounded up, and at least 2. | **Spark:** 1 damage per Fork to the nearest monster within 2. |
 | `poppet` | Poppet | rare | stitched witch's doll | After the card resolves, the hero nearest its first target (you included) gains 3 Ward per Poppet. | **Stand-in:** the hero with the least HP within 4 (you included) gains 3 Ward per Poppet. |
 | `key` | Skeleton Key | rare | long brass key | The card ignores Riposte and breaks the Barnacle shell of every unit it hits ([core rules section 6.5](core-rules.md#65-guards-riposte-and-barnacle)). | **Pick:** the nearest guarded monster within 3 loses its Riposte and Barnacle shell until the next Bell. |
-| `blank` | Blank | none | faint dashed ring | Never enters the Tray (section 4.1). | None needed: it rerolls by itself once the rest of its roll is spent. |
+| `blank` | Blank | none | faint dashed ring | Never enters the Tray (section 4.1). | None: it counts as used. It stays on its die until the group rolls again. |
 
 - Counts always add. `force x3` is three Force; a welded `ward x2` (section 4.5) Covers for 4.
 - A basic use whose target is missing (Haul or Spark with no monster in reach, Wind with every clock ready) still spends the face and does nothing. The game greys that face's basic-use icon so the player can see it would be wasted.
@@ -61,7 +61,7 @@ A face is **bright** when it carries a rare symbol or a count of 2 or more of on
 | Poppet | `poppet` | `force x1`; `force x1`; `ward x1`; `spring x1`; `ward x1, poppet x1`; `blank` |
 | Lockpick | `lockpick` | `force x1`; `force x2`; `force x2`; `force x3`; `force x1, key x1`; `blank` |
 
-Among the named die types below, each rare symbol sits on one type only; generated bags put rares on any tuned die, at most one rare face per die (section 8.4). A rare always shares its face with a common symbol, so a rare face fits a socket as well as the rare slot. Blanks set how fast a die delivers: the more Blanks, the more often it makes its owner wait. Odds per die (from `tools/balance/dice/symbols.py`; "Avg Force" is per face that lands, since a Blank rerolls until it lands one):
+Among the named die types below, each rare symbol sits on one type only; generated bags put rares on any tuned die, at most one rare face per die (section 8.4). A rare always shares its face with a common symbol, so a rare face fits a socket as well as the rare slot. Blanks set how fast a die delivers: the more Blanks, the more often it makes its owner wait. Odds per die (from `tools/balance/dice/symbols.py`; "Avg Force" is per face that is not a Blank):
 
 | Die | Avg Force | P(Force) | P(Force 2+) | P(Motion) | P(Ward) | P(Spring) | P(rare) | P(Blank) | Identity |
 |---|---|---|---|---|---|---|---|---|---|
@@ -101,16 +101,16 @@ A bag is valued by the **useful symbols per second** it gives its owner, counted
 | Worth per count | 1.00 | 0.42 | 0.21 | 0.42 | 0.83 | 0.83 | 0.63 | 0.63 | 0 |
 
 - **Face worth** = the sum of its symbols' worth × their counts. `force x2` is worth 2.00; `force x1, hook x1` 1.83.
-- **Die worth q** = the mean worth of its faces that are not Blank. A Blank rerolls until it lands a face (section 4.1), so every die gives exactly one landed face per roll; Blanks cost only time.
+- **Die worth q** = the mean worth of its faces that are not Blank. The model prices every die as one landed face per roll and charges Blanks as time (R below).
 - **Bag value** V = Q / T, with n dice and cooldown C:
-  - **Q** = Σ q over its dice × the share of its faces spent before they expire. A player spends one face every τ seconds; faces last 8 s, so a roll keeps min(n, 8 / τ + 0.5) faces.
+  - **Q** = Σ q over its dice × the share of its faces the model counts as kept. A player spends one face every τ seconds over a pricing horizon of 8 s (`face_lifetime_seconds` in the generator config), so a roll keeps min(n, 8 / τ + 0.5) faces.
   - **T**, the seconds one cycle takes = C + (faces kept) × τ + R × 1.0 s − P(Doubles) × τ − P(Jackpot) × C.
-  - **R** is the expected number of Blank reroll rounds: the largest, over the bag's dice, of how many times each lands a Blank in a row. With b_i a die's Blank share, R = Σ over r ≥ 1 of (1 − Π_i (1 − b_i^r)). A round costs 1.0 s: the 0.5 s tumble and 0.5 s to pick up the new face.
+  - **R** is the Blank penalty in rounds: the largest, over the bag's dice, of how many times each lands a Blank in a row. With b_i a die's Blank share, R = Σ over r ≥ 1 of (1 − Π_i (1 − b_i^r)). A round costs 1.0 s.
   - A Doubles weld spends two faces as one (saves τ); a Jackpot skips the next cooldown (saves C). P(Doubles) and P(Jackpot) are judged on the first landing (section 4.5).
 - **Reference playstyle**: the worths above and τ = 1.5 s per face. A playstyle is a set of symbol worths and a τ: a hero whose cards want Motion values Motion higher, a hero with many cheap cards spends faces faster.
 - The **starter bag** (2 Cog, 3.7 s) is worth 0.172 Force per second at the reference playstyle.
 
-`tools/balance/dice/bag_gen.py` computes V. A timed event sim of the same rules (faces spent at random times, 8 s expiry, Blank rounds, welds, Jackpots) lands within −7% to +3% of V for 80% of bags, with a rank correlation of 0.997 ([balance](../balance.md#bag-rarity)).
+`tools/balance/dice/bag_gen.py` and `core/campaign/bag_generator.gd` compute V. V is a pricing score that ranks bags: in a fight faces never expire and Blanks never reroll (section 4.1), so V is not a bag's exact rate. A timed event sim of the model (faces spent at random times within the 8 s horizon, Blank rounds, welds, Jackpots) lands within −7% to +3% of V for 80% of bags, with a rank correlation of 0.997 ([balance](../balance.md#bag-rarity)).
 
 ### 3.2 Lever prices
 
@@ -126,7 +126,7 @@ A **point** is +1% of a bag's value at the reference playstyle. A lever costs th
 | Extra common symbol (`ward x1` to `motion x1, ward x1`) | 9.9 | 5.1 | 3.4 |
 | Rare symbol (`force x1` to `force x1, hook x1`) | 18.8 | 9.9 | 6.7 |
 
-- A Blank is cheap to keep: it costs one 1.0 s round each time it lands, never a face. So a Blank turned into a weak face can lower a die's worth. The generator does not buy Blanks off: a bag's Blank count comes from its class (section 8.3).
+- In the value model a Blank is cheap to keep: it costs one 1.0 s round each time it lands, never a face. So a Blank turned into a weak face can lower a die's worth. The generator does not buy Blanks off: a bag's Blank count comes from its class (section 8.3).
 - An extra die is the dearest lever: it adds a whole face per roll for one τ of spending, and it spreads the cooldown over more faces.
 - Points are additive in log value: 70 points double a bag's value.
 
@@ -141,14 +141,17 @@ A rule, card or trait that names "the Satchel group" acts on the hero's first ba
 
 ### 4.1 Rolling, Blanks and reloading
 
-- A dice group **rolls itself** when its cooldown ends and puts all its faces in the Tray (section 5).
-- **Blanks wait on the die.** A die that lands a Blank stays in its group's frame showing the dashed ring; the Blank never enters the Tray and never expires.
-- **Blanks reroll by themselves.** Once every other face of that roll has been spent, every waiting Blank of the group rerolls at once, with no player action (a 0.5 s tumble), and the faces it lands join the Tray. A Blank that lands again waits again and rerolls once the faces from that reroll are spent. A roll that lands only Blanks rerolls them at once.
-- A **bag reloads only after all its dice are spent**: every face it put in the Tray has left the Tray, and no Blank of it is waiting. A face is spent when it leaves the Tray for any reason: added to a card that fires, used for its basic use, Gifted, expired or pushed out by overflow. The bag's cooldown starts on the tick its last face is spent.
-- The class group rolls on its own cooldown. If that cooldown ends while a Blank of it is still waiting, the new roll replaces it.
-- So holding faces back is **greed**: it keeps options in the Tray but delays that bag's Blanks and its next roll.
+The same rule holds for every dice group: the class group and each bag.
+
+- A dice group **rolls itself** when it is ready and puts all its faces in the Tray (section 5).
+- **Blanks stay on the die.** A die that lands a Blank stays in its group's frame showing the dashed ring. The Blank never enters the Tray and **counts as used**. It never rerolls by itself; only a card does that (Riddle the Grate).
+- **Faces never expire.** A rolled face waits in the Tray, or in a socket, until it is used.
+- **A group waits until every die of its roll is used or Blank.** A face is used when it leaves the Tray for any reason: added to a card that fires, used for its basic use, Gifted, held as Collateral or pushed out by overflow. A face in a socket is used when its card fires; sent back to the Tray, it is unused again.
+- **Then its cooldown starts**, on the tick the last face that is not a Blank is used: a bag's reload, or the class group's own cooldown. A roll that lands only Blanks starts the cooldown at once.
+- When the cooldown ends the group is ready and rolls again. A new roll clears the Blanks of the last one.
+- So holding faces back is **greed**: it keeps options in the Tray but delays that group's next roll.
 - There is no reroll button. A face leaves the Tray only by being used or lost, and only a card verb (core rules 5.7: Flip, Set, Gift) changes or moves one.
-- Bags reload independently of each other and of the class group.
+- Every group runs independently: each bag and the class group has its own roll and its own clock.
 - **Each bag has its own cooldown**, from 2.5 to 9.0 s in 0.1 s steps, set when the bag is generated and shown in the Satchel and on the bag's hover. Rarer bags cycle faster: the median cooldown runs from about 6 s for Hedge to 4 s for Aetherbound (section 8.3). Within a class a **burst** bag has more or stronger dice and a longer cooldown, a **tempo** bag fewer dice and a shorter one.
 
 ### 4.2 How many bags
@@ -168,14 +171,14 @@ Every bag has a **hidden score** and a **visible rarity class** (section 8). The
 - A bag shows wear the more Nights it has been carried in (scuffs, patches, a fraying cord). Wear is cosmetic.
 - **Every bag has a look: a colour and a pattern** (stripes, dots, checks, waves and so on; 8 colours × 8 patterns). The bag and **every die in it** are drawn in that colour and pattern, so a die is tied to its bag at a glance, and its faces in the Tray carry the same edge. The look is set when the bag is named: the first look whose colour and pattern both differ from the hero's other groups is offered, and the player can change it. In a party, a group whose look another group already has is shown with a free pattern for that fight, so no two groups in a fight look alike. Class dice groups have looks too. The pattern alone tells groups apart, so the scheme is colour-blind safe ([art and audio guide](../art-audio-guide.md#24-dice-bags)).
 - **Rarity shows on the bag's tag and drawstring, never on its colour or pattern**, which stay free to tell groups apart. The tag's metal and its number of rivets (1 to 6) give the class (section 8.5), the drawstring matches the tag, and the class name is printed small under the bag's name wherever the name is shown between games. In combat the tag carries the bag's name on the class's metal.
-- A waiting Blank shows as a dashed ring on its die in the class group frame, or beside the bag's name for a bag, with a small ring that fills as the rest of the roll is spent.
+- A Blank shows as a dashed ring on its die in the class group frame, or beside the bag's name for a bag, until the group rolls again.
 
 ### 4.5 Doubles and Jackpot: welding
 
 Matching is by symbols, never by numbers, and is judged on the roll as it first lands.
 
 - **Doubles:** one roll of a dice group shows **two identical bright faces** (the same symbols and the same counts). They **weld** into one face carrying both faces' symbols: two `force x2` become one `force x4`; two `force x1, hook x1` become `force x2, hook x2`.
-- **Jackpot:** one roll shows **three identical bright faces**. All three weld into one face, and that group's next cooldown is skipped. For a bag, this reset happens at most once per Bell.
+- **Jackpot:** one roll shows **three identical bright faces**. All three weld into one face, and that group's next cooldown is skipped: once its roll is used, it is ready at once. This happens at most once per Bell per group.
 - Faces that are not bright (one Motion, Ward, Spring or Force, or a Blank) never match. A 1-die bag cannot weld; a 2-die bag cannot roll a Jackpot.
 - A welded face is one face: it fills one socket with its whole count, and it is spent as one face.
 
@@ -188,7 +191,7 @@ A Lantern Ghost keeps its bags. They reload by the rules above at double cooldow
 ## 5. The Tray
 
 - Holds up to **6 faces** (Kitchen Witch 8). If a roll would overflow it, the oldest faces are discarded.
-- Each face lasts **8 s**, shown as a ring that drains.
+- Faces never expire. A face stays until it is used or pushed out by overflow.
 - Faces are spent by adding them to a card that fires, or by their basic use (section 1.1).
 - Faces never move between heroes unless a card says so (Gift).
 

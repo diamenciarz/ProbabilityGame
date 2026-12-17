@@ -42,7 +42,7 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 | Tap the Slag | Arts | 5.5 s | none | Rust | A line of molten slag, then he jumps back |
 | Bleed the Line | Arts | 3.5 s | Boiler 1+ | none | Turns Boiler into Ward for him or an ally |
 | Coal Hook | Arts | 4 s | none | Rust | Drags a unit to his side |
-| Riddle the Grate | Arts | 3 s | none | none | Shakes the ash out: his waiting Blanks reroll now |
+| Riddle the Grate | Arts | 3 s | none | none | Shakes the ash out: his Firebox Blanks reroll now |
 
 ### Shovel (keepsake)
 
@@ -121,10 +121,10 @@ The Stoker shovels coal into the pumping-station boilers that keep Lockhaven's l
 ### Riddle the Grate
 
 - **Arts, 3 s.** Cost: none.
-- Rattle the grate. Every Blank waiting on your Firebox rerolls at once, and the Firebox's cooldown is cut by 1 s (Hasten).
+- Rattle the grate. Every Blank of your Firebox's latest roll rerolls at once, and the Firebox's cooldown is cut by 1 s (Hasten).
 - [S]: the slot locks 2 s less per Spring (never below 1.5 s).
 - His Firebox lands a Blank on 63% of rolls; the Riddle gets the next Force out now instead of after the rest of the roll is spent.
-- In hand the card reads "Reroll N Blanks" while Blanks wait and a dim "No Blanks" when none do (then only the Hasten happens).
+- In hand the card reads "Reroll N Blanks" while the Firebox shows Blanks and a dim "No Blanks" when none do (then only the Hasten happens).
 - *"There's always more coal under the ash."*
 
 ## Rule G check
@@ -178,7 +178,7 @@ The deck averages 0.71 damage per second of cooldown, above the 0.45 to 0.65 ran
 - **Get hit on purpose.** Shift Whistle and Banked Coals put the hits on him, and Shovel a Clinker's Enrage makes the next one bigger. Every HP lost is a point of Boiler.
 - **Choose the release.** At Boiler 4 or more, Blow the Valve vents it as damage on everyone beside him; Bleed the Line spends it as Ward on a friend instead; at 10 he Overheats whether he likes it or not, on friends beside him too, so they keep a hex away when his Boiler runs high. Holding the Valve for a crowd is worth more than firing it at one monster.
 - **Bring them close.** Coal Hook drags a monster in, Steam Dash and Hot Coal in the Pocket take the burst to the pack, and Tap the Slag lays a line he then jumps back from.
-- **Fix his dice.** His Firebox is heavy and slow, with a Blank on most rolls; Riddle the Grate rerolls the waiting Blanks so the big Force arrives while the pack is still beside him.
+- **Fix his dice.** His Firebox is heavy and slow, with a Blank on most rolls; Riddle the Grate rerolls the Blanks, which never reroll by themselves, so the big Force arrives while the pack is still beside him.
 
 ## With the Kitchen Witch
 

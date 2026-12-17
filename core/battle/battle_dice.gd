@@ -22,10 +22,6 @@ func _advance_clocks(t: int) -> void:
 			if g.advance(speed, t):
 				battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
 			refund += battle._dice._speed_extra(before, g.remaining)
-		for gid: StringName in h.dice_group_ids():
-			var dg_state: GroupState = h.group(gid)
-			if dg_state.reroll_tick >= 0 and dg_state.reroll_tick <= t:
-				_reroll_blanks(u, gid)
 		for i: int in h.hand.clocks.size():
 			var clock: GroupState = h.hand.clocks[i]
 			var before_clock: int = clock.remaining
@@ -34,25 +30,9 @@ func _advance_clocks(t: int) -> void:
 				battle._cards._fill_slot(u, i)
 			refund += battle._dice._speed_extra(before_clock, clock.remaining)
 		battle._dice._log_speed_refund(u, refund)
-		for k: int in h.socketed.size():
-			var held: Face = h.socketed[k]
-			if held != null and held.expires_tick <= t:
-				h.socketed[k] = null
-				h.faces_expired += 1
-				_note_face_left(u, held)
-				battle._emit(battle.T.FACE_EXPIRED, u.id, -1, held.uid, StringName(held.label()))
 		if h.socket_slot >= 0 and (h.socket_slot >= h.hand.slots.size() or h.hand.slots[h.socket_slot] == null or not h.hand.clocks[h.socket_slot].is_ready()):
 			battle._cards._return_socketed(u)
-		var i: int = 0
-		while i < h.tray.size():
-			var f: Face = h.tray[i]
-			if f.expires_tick <= t:
-				h.tray.remove_at(i)
-				h.faces_expired += 1
-				_note_face_left(u, f)
-				battle._emit(battle.T.FACE_EXPIRED, u.id, -1, f.uid, StringName(f.label()))
-			else:
-				i += 1
+
 
 ## Hundredths of a tick removed beyond a normal (100%) tick.
 func _speed_extra(before: int, after: int) -> int:
@@ -98,14 +78,18 @@ func _start_cooldown(u: Unit, g: GroupState, seconds: float, percent: int = -1) 
 	battle._emit(battle.T.COOLDOWN_STARTED, u.id, -1, ticks, g.id)
 
 
-## The bag's last face has left, or the roll put nothing in the Tray.
-## A Jackpot flagged for this Bell skips the reload once.
-func _begin_bag_reload(u: Unit, g: GroupState) -> void:
+## Every die of the group's roll is used or Blank (dice rules 4.1): its
+## cooldown starts now. A bag waits its reload, the class group its own
+## cooldown. A Jackpot flagged for this Bell skips the cooldown once.
+func _begin_reload(u: Unit, g: GroupState) -> void:
 	var extra: int = g.remaining
 	var skip: bool = g.skip_reload
+	var bag: bool = u.hero.is_bag(g.id)
 	var dg: DiceGroupData = u.hero.dice_group_data(g.id)
-	var secs: float = dg.reload_seconds(battle.rules) if dg != null else BagPrice.reload_seconds(battle.rules, 1)
-	if u.hero.ghost:
+	var secs: float = BagPrice.reload_seconds(battle.rules, 1)
+	if dg != null:
+		secs = dg.reload_seconds(battle.rules) if bag else dg.cooldown_seconds
+	if bag and u.hero.ghost:
 		secs *= float(battle.rules.ghost_satchel_cooldown_percent) / 100.0
 	if skip:
 		g.skip_reload = false
@@ -121,8 +105,8 @@ func _begin_bag_reload(u: Unit, g: GroupState) -> void:
 		g.ready_since = -1
 
 
-## A face from a dice group's roll has left the Tray. Once the roll is spent,
-## its waiting Blanks reroll; once none wait, a bag starts its reload.
+## A face from a dice group's roll has left the Tray. Once none of the roll's
+## faces are left, the group starts its cooldown.
 func _note_face_left(u: Unit, f: Face) -> void:
 	if u.hero == null or f.source_group == &"" or not u.hero.groups.has(f.source_group):
 		return
@@ -135,19 +119,16 @@ func _note_face_left(u: Unit, f: Face) -> void:
 	_roll_spent(u, f.source_group)
 
 
-## Every face of the group's latest roll is spent: tumble the waiting Blanks,
-## or start a bag's reload.
+## Every die of the group's latest roll is used or showing a Blank. Blanks
+## never reroll by themselves: they count as used, so the group's cooldown
+## starts (once per roll; a group already cooling down is left alone).
 func _roll_spent(u: Unit, gid: StringName) -> void:
 	var g: GroupState = u.hero.group(gid)
-	if not g.waiting.is_empty():
-		if g.reroll_tick < 0:
-			g.reroll_tick = battle.tick + maxi(battle.rules.seconds_to_ticks(battle.rules.blank_reroll_seconds), 1)
-		return
-	if u.hero.is_bag(gid) and g.holding:
-		_begin_bag_reload(u, g)
+	if g.holding:
+		_begin_reload(u, g)
 
 ## Whether a ready dice group rolls by itself now (dice rules 4.1). A Ghost's
-## class group does not roll; a bag holding faces or Blanks is not ready.
+## class group does not roll; a group still holding faces is not ready.
 func _rolls_now(h: HeroState, gid: StringName) -> bool:
 	if h.ghost and not h.is_bag(gid):
 		return false
@@ -179,8 +160,8 @@ func _cmd_roll(u: Unit, cmd: BattleCommand) -> void:
 
 
 ## Auto-roll (dice.md section 4.1): every dice group that is ready rolls at
-## once (a bag is ready only after its last face has left and its reload
-## has run). Runs after the clocks and before player commands each tick, so
+## once (a group is ready only after every die of its last roll was used or
+## Blank and its cooldown has run). Runs after the clocks and before player commands each tick, so
 ## a card played on the same tick already sees the new faces. Rolling is
 ## not an action: it never interrupts a revive channel and ignores Taken Hold.
 func auto_roll() -> void:
@@ -206,12 +187,8 @@ func roll_group(u: Unit, gid: StringName) -> void:
 	g.extra_dice.clear()
 	var loaded: bool = g.load_next
 	g.load_next = false
-	# A class group's new roll replaces Blanks still waiting from the last one.
+	# The new roll replaces Blanks left from the last one.
 	g.waiting.clear()
-	g.reroll_tick = -1
-	var bag: bool = h.is_bag(gid)
-	if not bag:
-		_start_cooldown(u, g, dg.cooldown_seconds)
 	var rolled: Array[Face] = []
 	var script: PackedStringArray = g.scripted_faces
 	g.scripted_faces = PackedStringArray()
@@ -236,20 +213,15 @@ func roll_group(u: Unit, gid: StringName) -> void:
 	_land(u, gid, landed)
 	if best >= 3:
 		battle._emit(battle.T.JACKPOT, u.id, -1, best, gid)
-		# Once per Bell: a bag skips its next reload, a class group resets. The
-		# class group rolls by itself when ready, so without the cap a group of
-		# identical dice would roll again every tick.
+		# Once per Bell the group skips its next cooldown. Groups roll by
+		# themselves when ready, so without the cap a group of identical dice
+		# would roll again as soon as its faces were used.
 		if g.jackpot_bell != battle.bell_index:
 			g.jackpot_bell = battle.bell_index
-			if bag:
-				g.skip_reload = true
-			else:
-				g.reset(battle.tick)
-				battle._emit(battle.T.COOLDOWN_READY, u.id, -1, 0, gid)
+			g.skip_reload = true
 	elif best == 2:
 		battle._emit(battle.T.DOUBLES, u.id, -1, best, gid)
-	if bag:
-		g.begin_hold(battle.tick)
+	g.begin_hold(battle.tick)
 	if g.pending_faces == 0:
 		_roll_spent(u, gid)
 
@@ -282,8 +254,8 @@ func _weld(rolled: Array[Face]) -> int:
 	return best
 
 
-## Rolled faces go in: Blanks wait on their die, the rest join the Tray as
-## this roll's pending faces.
+## Rolled faces go in: Blanks stay on their die (used, until the next roll or
+## Riddle the Grate), the rest join the Tray as this roll's pending faces.
 func _land(u: Unit, gid: StringName, faces: Array[Face]) -> void:
 	var g: GroupState = u.hero.group(gid)
 	g.pending_faces = 0
@@ -298,17 +270,19 @@ func _land(u: Unit, gid: StringName, faces: Array[Face]) -> void:
 	for f: Face in u.hero.tray:
 		if f.source_group == gid:
 			pending += 1
+	for f: Face in u.hero.socketed:
+		if f != null and f.source_group == gid:
+			pending += 1
 	g.pending_faces = pending
 
 
-## The group's waiting Blanks have tumbled: each die rolls again. Blanks that
-## land again wait for this reroll to be spent (Interest: a face that lands
-## gains 1 of its first symbol).
-## Rerolls every Blank waiting on `gid` now. `source_card` names the card that
-## forced it (Riddle the Grate), so the roll is credited to that card.
+## Rerolls every Blank of `gid`'s latest roll now. Only a card does this
+## (Riddle the Grate); `source_card` names it, so the roll is credited to that
+## card. Interest: a face that lands gains 1 of its first symbol. The new
+## faces join the roll; a group already cooling down keeps its clock and
+## the faces count for no roll.
 func _reroll_blanks(u: Unit, gid: StringName, source_card: StringName = &"") -> void:
 	var g: GroupState = u.hero.group(gid)
-	g.reroll_tick = -1
 	var dice: Array[DiceData] = g.waiting.duplicate()
 	g.waiting.clear()
 	if dice.is_empty():
@@ -320,7 +294,14 @@ func _reroll_blanks(u: Unit, gid: StringName, source_card: StringName = &"") -> 
 			_add_interest(f)
 		rolled.append(f)
 	_emit_roll(u, gid, rolled).source_card = source_card
+	var holding: bool = g.holding
 	_land(u, gid, rolled)
+	if not holding:
+		# Already cooling down: the new faces belong to no roll.
+		for f: Face in rolled:
+			f.source_group = &""
+		g.pending_faces = 0
+		return
 	if g.pending_faces == 0:
 		_roll_spent(u, gid)
 
@@ -365,7 +346,6 @@ func _add_face(u: Unit, f: Face) -> void:
 	f.uid = battle._next_uid
 	battle._next_uid += 1
 	f.added_tick = battle.tick
-	f.expires_tick = battle.tick + battle.face_life_ticks
 	while h.tray.size() >= h.tray_size:
 		var old: Face = h.tray.pop_front()
 		h.faces_expired += 1
@@ -499,7 +479,7 @@ func _nearest_monster(u: Unit, reach: int, guarded: bool) -> Unit:
 # --- Collateral (the Underwriter) --------------------------------------------
 
 ## Holds up to `count` of `u`'s oldest Tray faces as Collateral: they leave
-## the Tray and stop draining until the next Bell. Returns how many were held.
+## the Tray until the next Bell. Returns how many were held.
 func hold_collateral(u: Unit, count: int) -> int:
 	if u.hero == null:
 		return 0
@@ -515,7 +495,7 @@ func hold_collateral(u: Unit, count: int) -> int:
 
 
 ## At the Bell, every held face returns to its Tray with 1 more of its first
-## symbol and a full lifetime. A full Tray drops its oldest face as usual.
+## symbol. A full Tray drops its oldest face as usual.
 func return_collateral() -> void:
 	for u: Unit in battle.heroes():
 		var h: HeroState = u.hero

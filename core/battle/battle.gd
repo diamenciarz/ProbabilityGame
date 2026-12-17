@@ -45,7 +45,6 @@ var modifier_speed_percent: int = 100
 ## Fight-wide numbers after Fathom and modifiers.
 var bell_ticks: int = 120
 var half_ticks: int = 60
-var face_life_ticks: int = 240
 var friendly_percent: int = 100
 var no_harmful_ally_status: bool = false
 var no_revive: bool = false

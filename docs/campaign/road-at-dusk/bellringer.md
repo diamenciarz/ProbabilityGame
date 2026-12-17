@@ -58,7 +58,7 @@
 - **Edge hint** (first Bloat burst): "A Proving monster bursts on death for its stacks. Kill it near its friends."
 - **Success:** one Milk Toll Lulls 2 or more live intents, and a Bloat burst hits another monster.
 - **Failure:** Downed, or Bell 22.
-- **Now or wait:** a Milk Toll before Bell 1 Lulls nothing, because nothing is declared yet and Lulled is spent at once. One Bell later it delays both Thrusts, as long as the Ward faces have not faded.
+- **Now or wait:** a Milk Toll before Bell 1 Lulls nothing, because nothing is declared yet and Lulled is spent at once. One Bell later it delays both Thrusts, as long as the Ward faces are still in the Tray.
 
 ## Beat 5: Evensong (final fight)
 

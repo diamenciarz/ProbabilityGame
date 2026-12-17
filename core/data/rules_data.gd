@@ -47,17 +47,14 @@ extends Resource
 ## Off only in tests that drive rolls by hand.
 @export var auto_roll_dice: bool = true
 @export var tray_size: int = 6
-@export var face_lifetime_seconds: float = 8.0
 @export var socket_ward: int = 2
 ## A count of this many of one common symbol makes a symbol face bright (dice rules 1.3).
 @export var bright_count_min: int = 2
 ## Every face symbol (data/symbols); per-symbol numbers live there.
 @export var symbols: Array[SymbolData] = []
-## How long a waiting Blank tumbles when it rerolls (dice rules 4.1).
-@export var blank_reroll_seconds: float = 0.5
-## A bag's Jackpot skips its next reload at most this many times per Bell.
+## A dice group's Jackpot skips its next cooldown at most this many times per Bell.
 @export var jackpot_resets_per_bell: int = 1
-## A bag reloads this long after its last face is spent, times the size multiplier.
+## A bag reloads this long once every die of its roll is used or Blank, times the size multiplier.
 @export var bag_reload_seconds: float = 4.0
 ## Index 0 is a 1-die bag, then 2 dice, then 3.
 @export var bag_reload_multipliers: PackedFloat32Array = PackedFloat32Array([1.0, 0.93, 0.85])

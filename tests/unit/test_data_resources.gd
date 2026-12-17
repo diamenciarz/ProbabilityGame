@@ -41,7 +41,6 @@ func test_rules_hold_section_16_numbers() -> void:
 	assert_eq(r.attention_live, 3)
 	assert_eq(r.close_hp_percent, 25)
 	assert_eq(r.tray_size, 6)
-	assert_eq(r.face_lifetime_seconds, 8.0)
 	assert_eq(r.elements.size(), 8)
 	assert_eq(r.base_threat, 23)
 	assert_eq(r.step_cooldown_seconds, 2.5)

@@ -20,7 +20,7 @@ const SHOW_SECONDS: float = 6.0
 const PENDING_BELLS: int = 1
 ## What HintData may name (hint_data.gd explains each). Tests check every
 ## resource in data/hints against these.
-const TRIGGERS: Array[StringName] = [&"intent_declared", &"intent_landed", &"aiming", &"status_stacks", &"move_ready", &"parried", &"shell_reflect", &"face_expired", &"recoil_hurt", &"heavy_declared"]
+const TRIGGERS: Array[StringName] = [&"intent_declared", &"intent_landed", &"aiming", &"status_stacks", &"move_ready", &"parried", &"shell_reflect", &"recoil_hurt", &"heavy_declared"]
 const CONDITIONS: Array[StringName] = [&"covers_you", &"first_of_fight", &"took_damage", &"hand_locked_at_declare", &"would_answer", &"beside_status", &"move_ready_no_answer", &"monster_in_intent", &"ally_outlined", &"self_outlined", &"enemy_lane", &"gauge_at_most", &"ready_socket_card", &"no_ward"]
 const RETIRES: Array[StringName] = [&"none", &"escaped_intent", &"with_hint", &"answers", &"bells_ready", &"burst_hits", &"moves_out", &"turnabout", &"clean_aims", &"safe_self_aims", &"skid", &"card_hits", &"heavy_soaked"]
 const POINTERS: Array[StringName] = [&"intent_badge", &"bell_dial", &"aim_half_mark", &"hand", &"unit", &"move_button", &"turnabout_arrow", &"ally", &"hero", &"lane_hex", &"gauge", &"order_badge", &"guard_icon", &"shell_number", &"faded_face", &"hp"]
@@ -157,9 +157,6 @@ func on_event(e: BattleEvent, b: Battle) -> void:
 		T.PARRIED:
 			if e.target == hero_id:
 				_fire(&"parried", b, {"unit": e.actor})
-		T.FACE_EXPIRED:
-			if e.actor == hero_id:
-				_fire(&"face_expired", b, {})
 		T.TELEGRAPH_ANSWERED:
 			if e.actor == hero_id:
 				_progress(&"answers", b)

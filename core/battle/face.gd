@@ -28,7 +28,6 @@ var symbols: Dictionary[StringName, int] = {}
 ## Die it came from (null for faces a card made). Used by Flip and Set.
 var die: DiceData
 var added_tick: int = 0
-var expires_tick: int = 0
 ## Dice group whose roll put this face in the Tray. Empty for faces a card made.
 var source_group: StringName = &""
 

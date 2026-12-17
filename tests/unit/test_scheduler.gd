@@ -67,13 +67,18 @@ func test_acting_early_leaves_the_dice_group_on_cooldown() -> void:
 	var hero: Unit = b.heroes()[0]
 	BF.advance_to(b, 9)
 	BF.act(b, BattleCommand.roll(b.tick, hero.id, &"class_dice"))
+	# The cooldown starts once the roll is used.
+	var used_at: int = b.tick
+	for f: Face in hero.hero.tray.duplicate():
+		if f.source_group == &"class_dice":
+			b._dice._spend_face(hero, f)
 	BF.advance_to(b, 150)
 	BF.act(b, BattleCommand.roll(b.tick, hero.id, &"class_dice"))
 	var rejected: BattleEvent = BF.last_of(b, BattleEvent.Type.COMMAND_REJECTED)
 	assert_not_null(rejected)
 	assert_eq(rejected.detail, "cooldown")
-	BF.advance_to(b, 160)
-	assert_eq(_ticks_of(b, BattleEvent.Type.COOLDOWN_READY, &"class_dice"), [159])
+	BF.advance_to(b, 170)
+	assert_eq(_ticks_of(b, BattleEvent.Type.COOLDOWN_READY, &"class_dice"), [used_at + 149], "a test spend lands before the tick's clock step")
 
 
 func test_unused_reload_is_wasted_and_no_charges_are_stored() -> void:

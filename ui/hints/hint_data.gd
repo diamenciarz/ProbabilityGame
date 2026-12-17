@@ -9,9 +9,8 @@ extends Resource
 ## hero), aiming (the aim preview changed), status_stacks (a monster's
 ## `status_id` reaches `status_stacks`), move_ready (your Move is ready, checked
 ## when it becomes ready and on every Bell and half-Bell), parried (your hit was
-## parried), shell_reflect (a Barnacle shell hurt you), face_expired (one of your
-## Tray faces faded), recoil_hurt (a Recoil cost you HP), heavy_declared (a Slow
-## telegraph was declared).
+## parried), shell_reflect (a Barnacle shell hurt you), recoil_hurt (a Recoil
+## cost you HP), heavy_declared (a Slow telegraph was declared).
 ##
 ## Conditions (all must hold): covers_you, first_of_fight, took_damage,
 ## hand_locked_at_declare, would_answer, beside_status (a hero stands next to

@@ -13,7 +13,7 @@ extends Resource
 @export var own_cooldown: bool = false
 
 
-## Seconds this group waits after its last face is spent, when it is a bag.
+## Seconds this group waits once every die of its roll is used or Blank, when it is a bag.
 func reload_seconds(rules: RulesData) -> float:
 	if own_cooldown:
 		return cooldown_seconds

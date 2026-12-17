@@ -17,6 +17,10 @@ const MODES: PackedStringArray = ["batch", "keep1", "asap"]
 ## A gauge this close to its max counts as hot (see _with_hot_gauges).
 const HOT_GAUGE_MARGIN: int = 4
 
+## A Force or Motion face that has held its dice group this long is tapped
+## for its basic use, so the group can cool down and roll again.
+const STALE_FACE_SECONDS: float = 8.0
+
 var mode: String = "batch"
 var batch_cards: int = 3
 var batch_ticks: int = 0
@@ -69,44 +73,65 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 		if u.hero.channel_target >= 0:
 			continue
 		_decide_hero(battle, u, _with_hot_gauges(battle, u, danger), out)
-		# A bag does not reload until its faces leave the tray. Tap a leftover
-		# Ward, Spring or rare face the planned cards did not take. Force is
-		# left for sockets, and Motion for a real step: walking just to free
-		# the bag pulls the hero out of position.
-		_free_held_bags(battle, u, out)
+		# A dice group does not cool down until its faces leave the Tray. Tap a
+		# leftover Ward, Spring or rare face the planned cards did not take.
+		# Force is left for sockets, and Motion for a real step, until it has
+		# waited STALE_FACE_SECONDS.
+		_free_held_groups(battle, u, _with_hot_gauges(battle, u, danger), out)
 	return out
 
 
-func _bag_holding(u: Unit) -> bool:
-	for gid: StringName in u.hero.bag_ids():
+func _group_holding(u: Unit) -> bool:
+	for gid: StringName in u.hero.dice_group_ids():
 		if u.hero.group(gid).holding:
 			return true
 	return false
 
 
-## Tap a face that is still holding a bag after this tick's cards for its
-## basic use, unless it carries Force (kept for a socket) or Motion (kept for
-## a real step: spending it only to free the bag walks the hero out of position).
-func _free_held_bags(b: Battle, u: Unit, out: Array[BattleCommand]) -> void:
-	if not _bag_holding(u):
+## Tap a face that still holds its dice group after this tick's cards for its
+## basic use. A Force or Motion face is kept (for a socket, or for a real step:
+## spending it only to free the group walks the hero out of position) until it
+## has waited STALE_FACE_SECONDS; then Force Charges and Motion steps towards
+## the hero's wanted distance, so no group waits forever.
+func _free_held_groups(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Array[BattleCommand]) -> void:
+	if not _group_holding(u):
 		return
 	var reserved: Dictionary[int, bool] = {}
+	var moving: bool = false
 	for c: BattleCommand in out:
 		if c.actor_id != u.id:
 			continue
+		if c.type == BattleCommand.Type.MOVE or c.type == BattleCommand.Type.STEP:
+			moving = true
+		elif c.type == BattleCommand.Type.TAP_FACE:
+			var tapped: Face = u.hero.find_face(c.face_uid)
+			moving = moving or (tapped != null and tapped.has(Face.MOTION))
 		if c.face_uid >= 0:
 			reserved[c.face_uid] = true
 		for uid: int in c.face_uids:
 			reserved[uid] = true
+	var stale_at: int = b.tick - b.rules.seconds_to_ticks(STALE_FACE_SECONDS)
 	for f: Face in u.hero.tray:
-		if not _held_bag_face(u, f, reserved) or f.has(Face.FORCE) or f.has(Face.MOTION):
+		if not _held_group_face(u, f, reserved):
 			continue
-		out.append(BattleCommand.tap(b.tick, u.id, f.uid))
+		var stale: bool = f.added_tick <= stale_at
+		if f.has(Face.MOTION):
+			if not stale or moving or u.hero.class_data.move == null:
+				continue
+			var dest: Vector2i = _move_dest(b, u, danger, false, f.uid)
+			if dest == u.hex:
+				continue
+			out.append(BattleCommand.tap(b.tick, u.id, f.uid, dest))
+			moving = true
+		elif f.has(Face.FORCE) and not stale:
+			continue
+		else:
+			out.append(BattleCommand.tap(b.tick, u.id, f.uid))
 		reserved[f.uid] = true
 
 
-func _held_bag_face(u: Unit, f: Face, reserved: Dictionary[int, bool]) -> bool:
-	if reserved.has(f.uid) or f.source_group == &"" or not u.hero.is_bag(f.source_group):
+func _held_group_face(u: Unit, f: Face, reserved: Dictionary[int, bool]) -> bool:
+	if reserved.has(f.uid) or f.source_group == &"" or not u.hero.groups.has(f.source_group):
 		return false
 	return u.hero.group(f.source_group).holding
 

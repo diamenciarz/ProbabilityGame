@@ -853,8 +853,9 @@ func _bag_for(group: StringName) -> DiceTray:
 	return trays[0] if not trays.is_empty() else null
 
 
-## Shows each bag's dice while they tumble or while the bag holds no faces,
-## else its faces, shrunk to fit when the bag holds more than it has room for.
+## Shows each bag's dice only while they tumble, else the faces it still
+## holds, shrunk to fit when the bag holds more than it has room for. A used
+## face leaves the bag; a bag with nothing left stays empty until it rolls.
 func _fit_pockets(per_bag: Dictionary[StringName, int]) -> void:
 	var face_px: float = _face_px()
 	for tray: DiceTray in trays:
@@ -863,12 +864,8 @@ func _fit_pockets(per_bag: Dictionary[StringName, int]) -> void:
 		for die: DieView in tray.dice:
 			if die.tumbling:
 				tumbling = true
-		var show_dice: bool = tumbling or count == 0
-		tray.dice_row.visible = show_dice
-		tray.face_row.visible = not show_dice
-		var rest: float = 1.0 if tumbling else 0.45
-		for die: DieView in tray.dice:
-			die.self_modulate.a = rest
+		tray.dice_row.visible = tumbling
+		tray.face_row.visible = not tumbling
 		if count <= 0:
 			continue
 		var room_w: float = face_px * float(tray.room) + 4.0 * float(tray.room - 1)

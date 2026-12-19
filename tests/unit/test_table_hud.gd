@@ -72,6 +72,26 @@ func test_tumble_does_not_change_rng_or_state() -> void:
 	assert_eq(hud.landed_tokens(&"satchel"), ev.detail.split(","))
 
 
+func test_used_dice_leave_the_bag_until_it_rolls_again() -> void:
+	var built: Array = _hud_for("stoker")
+	var hud: FightHud = built[0]
+	var tray: FightHud.DiceTray = hud._tray(&"class_dice")
+	var labels: PackedStringArray = PackedStringArray(["force", "ward"])
+	hud.start_roll(&"class_dice", labels)
+	hud.advance_presentation(hud._config.tumble_seconds * 0.5)
+	hud._fit_pockets({})
+	assert_true(tray.dice_row.visible, "dice show while they tumble")
+	hud.advance_presentation(hud._config.tumble_seconds)
+	hud._fit_pockets({&"class_dice": 2})
+	assert_false(tray.dice_row.visible, "landed dice give way to their faces")
+	assert_true(tray.face_row.visible)
+	hud._fit_pockets({})
+	assert_false(tray.dice_row.visible, "used dice do not come back before the next roll")
+	hud.start_roll(&"class_dice", labels)
+	hud._fit_pockets({})
+	assert_true(tray.dice_row.visible, "the next roll brings every die back")
+
+
 func test_docs_keys_are_bound_by_default() -> void:
 	UiInput.apply_bindings({})
 	assert_eq(_bound_key(UiInput.CLASS_DICE_ACTION), KEY_SPACE)

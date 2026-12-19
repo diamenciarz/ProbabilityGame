@@ -7,7 +7,8 @@ extends RefCounted
 ## otherwise mixes the batch bot's commands with random plays, Moves and
 ## face taps. Every command sent is recorded, so the first try that clears
 ## the beat is a RoadClearPlay that replays exactly. The beat's data is never
-## changed; only the player's inputs vary.
+## changed; only the player's inputs vary. In Gold mode the player also chases
+## the beat's Gold goals, and only a clear that earns Gold counts.
 
 const THINK_TICKS: int = 5
 ## Below this share of HP the player stops holding cards for goals.
@@ -38,12 +39,16 @@ var _fire_chance: float = 1.0
 ## (0 = none): lets statuses such as Knell build before the kill.
 var _damage_gap: int = 0
 var _last_damage_tick: int = -100000
+## Gold mode: chase the Gold goals too; a clear counts only with Gold.
+var _gold: bool = false
 
 
 ## Up to `tries` plays of `hero_id`'s Across Town beat `beat`, cycling the
-## monster seeds in `seeds`. The first play that clears it, or null.
-func search(hero_id: StringName, beat: int, tries: int, seeds: PackedInt32Array = PackedInt32Array([1, 2, 3]), rng_seed: int = 1) -> RoadClearPlay:
+## monster seeds in `seeds`. The first play that clears it (with Gold when
+## `gold`), or null.
+func search(hero_id: StringName, beat: int, tries: int, seeds: PackedInt32Array = PackedInt32Array([1, 2, 3]), rng_seed: int = 1, gold: bool = false) -> RoadClearPlay:
 	rng.seed = rng_seed
+	_gold = gold
 	tries_made = 0
 	best_progress = 0.0
 	best_aim = 0
@@ -75,6 +80,7 @@ func rollout(hero_id: StringName, beat: int, seed: int) -> RoadClearPlay:
 	play.road_id = hero_id
 	play.beat_index = beat
 	play.seed = seed
+	play.gold = _gold
 	var cap: int = RoadClearPlay.limit_ticks(r)
 	var offset: int = rng.randi_range(0, THINK_TICKS - 1)
 	var later: Array[BattleCommand] = []
@@ -100,26 +106,32 @@ func rollout(hero_id: StringName, beat: int, seed: int) -> RoadClearPlay:
 		b.step()
 		r.update()
 	last_runner = r
-	best_progress = maxf(best_progress, progress(r))
-	return play if r.outcome == RoadRunner.Outcome.SUCCESS else null
+	best_progress = maxf(best_progress, progress(r, _gold))
+	return play if r.outcome == RoadRunner.Outcome.SUCCESS and (not _gold or r.gold) else null
 
 
-## Share of the win goals met (each goal counts its own fraction).
-static func progress(r: RoadRunner) -> float:
-	if r.beat.win.is_empty():
+## The goals the player chases: the win goals, and the Gold goals in Gold mode.
+static func goals(r: RoadRunner, gold: bool) -> Array[RoadGoalData]:
+	return r.beat.win + r.beat.gold if gold else r.beat.win
+
+
+## Share of the goals met (each goal counts its own fraction).
+static func progress(r: RoadRunner, gold: bool = false) -> float:
+	var all: Array[RoadGoalData] = goals(r, gold)
+	if all.is_empty():
 		return 0.0
 	var sum: float = 0.0
-	for g: RoadGoalData in r.beat.win:
+	for g: RoadGoalData in all:
 		var n: int = r.count(g)
 		if g.at_most >= 0 and n > g.at_most:
 			continue
 		sum += clampf(float(n) / float(maxi(1, g.at_least)), 0.0, 1.0)
-	return sum / float(r.beat.win.size())
+	return sum / float(all.size())
 
 
 func _decide(r: RoadRunner, b: Battle, u: Unit, bot: BotPolicy) -> Array[BattleCommand]:
 	var held: Dictionary = _held_cards(r, u, bot)
-	for g: RoadGoalData in r.beat.win:
+	for g: RoadGoalData in goals(r, _gold):
 		if r.count(g) >= g.at_least:
 			continue
 		if g.counter in [&"card_plays", &"hits", &"kills"]:
@@ -172,7 +184,7 @@ func _decide(r: RoadRunner, b: Battle, u: Unit, bot: BotPolicy) -> Array[BattleC
 func _wants_crowd(r: RoadRunner, u: Unit) -> bool:
 	if u.hp * 100 < PANIC_HP_PERCENT * u.max_hp:
 		return false
-	for g: RoadGoalData in r.beat.win:
+	for g: RoadGoalData in goals(r, _gold):
 		if r.count(g) >= g.at_least:
 			continue
 		if g.counter == &"overheats" or (g.counter == &"card_plays" and g.min_hits > 1):
@@ -220,7 +232,7 @@ func _damage_play(u: Unit, c: BattleCommand, bot: BotPolicy) -> bool:
 ## monster (the Notary's Substitution puts it in the hero's place).
 func _swap_for_turnabout(r: RoadRunner, b: Battle, u: Unit) -> BattleCommand:
 	var open: bool = false
-	for g: RoadGoalData in r.beat.win:
+	for g: RoadGoalData in goals(r, _gold):
 		if g.counter == &"events" and g.event == &"TURNABOUT" and r.count(g) < g.at_least:
 			open = true
 	if not open or not _hostile(b).has(u.hex):
@@ -244,7 +256,7 @@ func _held_cards(r: RoadRunner, u: Unit, bot: BotPolicy) -> Dictionary:
 	var out: Dictionary = {}
 	if u.hp * 100 < PANIC_HP_PERCENT * u.max_hp:
 		return out
-	for g: RoadGoalData in r.beat.win:
+	for g: RoadGoalData in goals(r, _gold):
 		if r.count(g) >= g.at_least or not g.counter in [&"card_plays", &"hits", &"kills"]:
 			continue
 		if g.card != &"" and int(_unmet.get(g.card, 0)) < _release_after:
@@ -382,7 +394,7 @@ func _socket_all(b: Battle, u: Unit, slot: int) -> Array[BattleCommand]:
 # --- Moves -------------------------------------------------------------------
 
 func _move_goal(r: RoadRunner) -> RoadGoalData:
-	for g: RoadGoalData in r.beat.win:
+	for g: RoadGoalData in goals(r, _gold):
 		if g.counter == &"class_moves" and r.count(g) < g.at_least:
 			return g
 	return null

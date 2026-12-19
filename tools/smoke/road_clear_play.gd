@@ -14,6 +14,8 @@ extends RefCounted
 ##
 ## `status` is "clear" (the script must clear the beat) or "impossible" (no
 ## play found; `reason` and `fix` say why and what data change would do).
+## `"gold": true` marks a script that must also earn the beat's Gold; its file
+## is <hero>_<beat>_gold.json.
 
 const FIXTURE_DIR: String = "res://tests/fixtures/road_clear"
 
@@ -23,6 +25,8 @@ var seed: int = 1
 var status: String = "clear"
 var reason: String = ""
 var fix: String = ""
+## The script must earn Gold as well as clear the beat.
+var gold: bool = false
 ## Each command and the tick it is sent on: {"at": int, "cmd": BattleCommand}.
 var commands: Array[Dictionary] = []
 
@@ -85,8 +89,14 @@ static func copy_command(c: BattleCommand, tick: int, actor: int) -> BattleComma
 
 # --- JSON --------------------------------------------------------------------
 
-static func path_for(p_road: StringName, p_beat: int) -> String:
-	return "%s/%s_%d.json" % [FIXTURE_DIR, p_road, p_beat]
+static func path_for(p_road: StringName, p_beat: int, p_gold: bool = false) -> String:
+	return "%s/%s_%d%s.json" % [FIXTURE_DIR, p_road, p_beat, "_gold" if p_gold else ""]
+
+
+## Whether replay runner `r` met what this script promises: the beat cleared,
+## and Gold earned for a Gold script.
+func met(r: RoadRunner) -> bool:
+	return r.outcome == RoadRunner.Outcome.SUCCESS and (not gold or r.gold)
 
 
 static func load_fixture(path: String) -> RoadClearPlay:
@@ -120,6 +130,7 @@ static func from_dict(d: Dictionary) -> RoadClearPlay:
 	p.status = str(d.get("status", "clear"))
 	p.reason = str(d.get("reason", ""))
 	p.fix = str(d.get("fix", ""))
+	p.gold = bool(d.get("gold", false))
 	for row: Variant in d.get("commands", []) as Array:
 		var r: Dictionary = row as Dictionary
 		var c: BattleCommand = BattleCommand.new()
@@ -171,12 +182,14 @@ func to_dict() -> Dictionary:
 		d["reason"] = reason
 	if not fix.is_empty():
 		d["fix"] = fix
+	if gold:
+		d["gold"] = true
 	d["commands"] = rows
 	return d
 
 
 func save(path: String = "") -> void:
-	var f: FileAccess = FileAccess.open(path if not path.is_empty() else path_for(road_id, beat_index), FileAccess.WRITE)
+	var f: FileAccess = FileAccess.open(path if not path.is_empty() else path_for(road_id, beat_index, gold), FileAccess.WRITE)
 	f.store_string(_compact(to_dict()))
 	f.close()
 

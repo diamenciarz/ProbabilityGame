@@ -8,7 +8,8 @@ extends SceneTree
 ##       searches for a script that clears each named beat (RoadClearSearch)
 ##       and writes the fixture of each one found ("clear"). A beat with no
 ##       play found is reported with the best goal progress; its fixture is
-##       left as it was.
+##       left as it was. Name a beat as hero:beat:gold to search for a script
+##       that also earns the beat's Gold (fixture <hero>_<beat>_gold.json).
 
 var _search: Array[String] = []
 var _tries: int = 400
@@ -44,9 +45,10 @@ func _run_search() -> int:
 		var parts: PackedStringArray = item.split(":")
 		var hero: StringName = StringName(parts[0])
 		var beat: int = int(parts[1])
+		var gold: bool = parts.size() > 2 and parts[2] == "gold"
 		var s: RoadClearSearch = RoadClearSearch.new()
 		var t0: int = Time.get_ticks_msec()
-		var p: RoadClearPlay = s.search(hero, beat, _tries, _seeds)
+		var p: RoadClearPlay = s.search(hero, beat, _tries, _seeds, 1, gold)
 		var secs: float = float(Time.get_ticks_msec() - t0) / 1000.0
 		if p == null:
 			print("road_clear: %s %d: no play in %d tries, best progress %.2f, best goal aim %d monsters (%.0f s)" % [hero, beat, s.tries_made, s.best_progress, s.best_aim, secs])
@@ -76,12 +78,13 @@ static func table_header() -> String:
 ## Replays `p` and returns {"cleared": bool, "bell": int, "line": String}.
 static func check(p: RoadClearPlay) -> Dictionary:
 	var beat: RoadBeatData = RoadBook.load_default().across_town(p.road_id).beat(p.beat_index)
-	var goal: String = "; ".join(goal_texts(beat.win))
+	var goal: String = "; ".join(goal_texts(beat.win + beat.gold if p.gold else beat.win))
 	if p.status != "clear":
 		return {"cleared": false, "bell": -1, "line": "| %s | %d %s | %s | %d | no: %s | - |" % [p.road_id, p.beat_index, beat.title, goal, beat.fail_bell, p.reason]}
 	var r: RoadRunner = p.replay()
-	var ok: bool = r.outcome == RoadRunner.Outcome.SUCCESS
-	return {"cleared": ok, "bell": r.battle.bell_index, "line": "| %s | %d %s | %s | %d | %s | %d |" % [p.road_id, p.beat_index, beat.title, goal, beat.fail_bell, "script" if ok else "FAILED (%s)" % r.fail_reason, r.battle.bell_index]}
+	var ok: bool = p.met(r)
+	var by: String = ("script, Gold" if p.gold else "script") if ok else "FAILED (%s)" % (r.fail_reason if r.outcome != RoadRunner.Outcome.SUCCESS else "no Gold")
+	return {"cleared": ok, "bell": r.battle.bell_index, "line": "| %s | %d %s | %s | %d | %s | %d |" % [p.road_id, p.beat_index, beat.title, goal, beat.fail_bell, by, r.battle.bell_index]}
 
 
 ## Short text for each goal ("card_plays 1 three_course_supper, 2 hits").

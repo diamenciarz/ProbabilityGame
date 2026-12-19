@@ -217,9 +217,11 @@ hexes = Array[Vector2i]([Vector2i(8, 0)])
 [sub_resource type="Resource" id="S27"]
 script = ExtResource("e17")
 id = &"road_kw_combo"
-text = "Curdled and Lulled together: it cannot follow you, and its swing comes late. Statuses add up."
+text = "Curdled: it cannot follow you. Lob Milk once its swing shows, and the swing comes a Bell late."
 codex_key = "status/curdled"
-trigger = &"status_combo"
+trigger = &"status"
+status_id = &"curdled"
+status_stacks = 1
 points_at = &"unit"
 
 [sub_resource type="Resource" id="S28"]
@@ -312,8 +314,17 @@ min_hits = 3
 
 [sub_resource type="Resource" id="S40"]
 script = ExtResource("e8")
-counter = &"status_combo"
-statuses = Array[StringName]([&"curdled", &"lulled"])
+counter = &"hits"
+at_least = 2
+card = &"ladle_lob"
+statuses = Array[StringName]([&"curdled"])
+
+[sub_resource type="Resource" id="S40b"]
+script = ExtResource("e8")
+counter = &"events"
+at_least = 2
+event = &"TELEGRAPH_DELAYED"
+actor_role = &"hero"
 
 [sub_resource type="Resource" id="S41"]
 script = ExtResource("e15")
@@ -327,7 +338,7 @@ waves = Array[ExtResource("e5")]([SubResource("S32"), SubResource("S33"), SubRes
 street_line = "Cook, wait, serve."
 win = Array[ExtResource("e8")]([SubResource("S38")])
 fail_bell = 32
-gold = Array[ExtResource("e8")]([SubResource("S39"), SubResource("S40")])
+gold = Array[ExtResource("e8")]([SubResource("S39"), SubResource("S40"), SubResource("S40b")])
 bells = 18
 target_seconds = 90.0
 

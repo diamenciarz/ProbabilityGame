@@ -1366,3 +1366,16 @@ static func night2_music(track: String) -> AudioStream:
 	if not NIGHT2_MUSIC_STEMS.has(track) and not NIGHT2_MUSIC_STINGS.has(track):
 		return null
 	return find(NIGHT2_MUSIC % track) as AudioStream
+
+
+## Combat stems and stings under assets/music/night3/. Stems share Night 1's 100 s loop.
+const NIGHT3_MUSIC: String = "res://assets/music/night3/%s.ogg"
+const NIGHT3_MUSIC_STEMS: Array[String] = ["ambience", "night", "boss", "peal"]
+const NIGHT3_MUSIC_STINGS: Array[String] = ["phase_sting", "boss_defeated"]
+
+
+## A Night 3 combat stem or sting (NIGHT3_MUSIC_STEMS, NIGHT3_MUSIC_STINGS), or null.
+static func night3_music(track: String) -> AudioStream:
+	if not NIGHT3_MUSIC_STEMS.has(track) and not NIGHT3_MUSIC_STINGS.has(track):
+		return null
+	return find(NIGHT3_MUSIC % track) as AudioStream

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_tape"]
+script = ExtResource("1_int")
+id = &"witness_tape"
+pair_line = true
+offsets = Array[Vector2i]([])
+damage = 3
+
+[sub_resource type="Resource" id="I_poke"]
+script = ExtResource("1_int")
+id = &"witness_poke"
+offsets = Array[Vector2i]([Vector2i(1, 0)])
+damage = 2
+
+[sub_resource type="Resource" id="S_t1"]
+script = ExtResource("4_st")
+intent = SubResource("I_tape")
+
+[sub_resource type="Resource" id="S_t2"]
+script = ExtResource("4_st")
+intent = SubResource("I_tape")
+rooted = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_tape"]
+script = ExtResource("3_rt")
+id = &"witness_in_step"
+display_name = "In Step"
+tell_caption = "Two clerks match pace; red tape snaps taut"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("S_t1"), SubResource("S_t2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"witness"
+display_name = "Witness"
+max_hp = 8
+threat = 2
+intent = SubResource("I_tape")
+alternate_intent = SubResource("I_poke")
+routines = Array[ExtResource("3_rt")]([SubResource("R_tape")])
+pairs = true
+codex_text = "A junior clerk of the Chancery, still walking in step with a partner. Red tape stretched between them hits every unit on the line and Blots the monsters it catches, turning their next attack. Push one clerk off the line and the tape breaks. Brought home, they ask whether the ledger was filed."
+keywords = PackedStringArray("citizen", "pair", "tape")

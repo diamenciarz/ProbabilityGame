@@ -1,6 +1,6 @@
 # Nights 2 to 5
 
-The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. For Nights 3 and 4 it gives what each boss does and what its monsters are for; Night 2 is built, and its fights, boss and numbers are in section 2. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
+The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. For Night 4 it gives what the boss does and what its monsters are for; Nights 2 and 3 are built, and their fights, bosses and numbers are in sections 2 and 3. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
 
 **Rules basis.** These nights use a **5 s Bell** with a 2.5 s half-Bell, the attention cap of 2 new and 3 live telegraphs per hero (4 live from Fathom 3), monster routines (core rules 6.6), slow projectiles, and **symbol dice**: every die is a d6 of Force, Motion, Ward and Spring faces with the rare Hook, Fork, Poppet and Skeleton Key, and Blanks that count as used and wait for the next roll ([dice](../rules/dice.md)). Elements are printed on cards and give monsters plain statuses; monster attacks deal damage and pushes to heroes and give statuses only to monsters. Durations are given in Bells.
 
@@ -155,6 +155,27 @@ The Dredger and the Bell-Jar Abbess appear here too, as the night's heavy hitter
 | 4 | A young notary in ink-stained cuffs stepping out of the Exchange's shadow, her quill already moving | "'I wouldn't countersign for them,' says the notary. 'And I can read what those things mean to do before they do it.'" |
 
 Winning Night 3 unlocks the Notary of the Deep.
+
+### 3.5 The fights
+
+Night 3 is `data/campaign/night3.tres`: the district map `chancery_cut`, the tide list `night3_tides`, and the story sequences `night3_intro` (the four panels of 3.1), `night3_approach` (one panel before the boss) and `night3_outro` (the four panels of 3.4). It opens when Night 2 is cleared. There are no lesson mixes: each tide's mix is its only mix. The arenas share the district art set `chancery_cut` (ArenaData `district`). Missing Night 3 tiles, backdrop, story panels, music and monster frames fall back to the shared tiles, Night 1 music, the caption alone, or a shape draw.
+
+| Fight | Arena | Objective | Tides (monsters at 1 player) | Ground |
+|---|---|---|---|---|
+| 1. Counting Row | `counting_row`, radius 4 | Defend the Counting House | 1a: 2 Witness, 2 Spawnling, 1 Drowned Citizen (threat 8). 1b: 2 Witness, 1 Drowned Citizen, 1 Lamprey, 2 Spawnling (threat 11) | Counting-house desks as walls; canal at the south rim |
+| 2. Ledger Street | `ledger_street`, radius 5 | Hold the Ledger Hall | 2a: 1 Repossessor, 2 Witness, 2 Spawnling, 1 Drowned Citizen (threat 11). 2b: 2 Repossessor, 1 Galley Press, 1 Drowned Citizen, 2 Spawnling (threat 13) | A straight street to the hall; the Repossessors walk to the building |
+| 3. The Exchange Steps | `exchange_steps`, radius 5 | Defend the Exchange | 3a: 1 Galley Press, 1 Dredger, 2 Witness, 1 Spawnling (threat 12). 3b: 1 Bell-Jar Abbess, 1 Repossessor, 1 Galley Press, 2 Spawnling (threat 14) | Steps split into lanes; canal hexes on the north approach |
+| 4. The Trading Floor (boss) | `trading_floor`, radius 5 | Clear | The Auditor, with clerks | Canal at the north rail; the Auditor stands among the clerks |
+
+Each Defend or Hold arena lists a line of 3 building hexes on the north rim behind the hero spawns. A Hold fight is lost when fewer than half of those hexes still stand. Winning Night 3 unlocks the Notary of the Deep.
+
+### 3.6 The Auditor and Indemnity
+
+90 HP at 1 player (elite and boss scaling), move 1. Monster numbers and routines are in [the monster roster](../rules/monsters.md#the-auditor-night-3).
+
+- **Indemnity.** The Auditor co-signs with its two nearest clerks within 3 hexes. While those tapes stand, every hit on the Auditor is paid by the bound adds instead, split across them. A tape breaks when a bound add dies or is pushed farther than 3 hexes away. An area card that hits a bound add and the Auditor hits that add twice: once for its own hex, once for the Auditor's share.
+- **Rows.** Long rows that run wall to wall from the Auditor to the arena edge, 4 damage and push 1, hitting every unit on them. Phases 1 and 2 declare Slow rows; Closing Bell declares Standard rows.
+- **Phases:** Co-sign (from the start), Audit below 65% HP, Closing Bell below 30% HP. Co-sign's adds are Witnesses and Spawnlings (40% of the add budget), Audit's are Repossessors, Witnesses and Drowned Citizens (the rest), each spread over 6 Bells from the phase break. Closing Bell has no adds. After each Snap in Closing Bell the Auditor takes Riposte.
 
 ---
 
@@ -381,12 +402,10 @@ Everything above is data on the existing resources plus the items below. Night 5
 
 Fields: `IntentData.effects` (the list of effects an intent applies, using the kinds above and existing ones), `IntentData.support` and `interruptible`, `IntentData.push_turn`, `EnemyData.immovable`, `EnemyData.off_board`, `ArenaData.tuning_objects`. The HUD stave and the Slumber eye belong to [the HUD](../ui/hud.md).
 
-### 6.2 Likely needs for Nights 3 and 4
+### 6.2 Likely needs for Night 4
 
-Night 2's needs are in the engine: monster shots a hero can turn (`IntentData.projectile_range`, `reversible`, `return_damage`) and splitting (`EnemyData.split_into`, `split_on_hit`).
+Night 2's needs are in the engine: monster shots a hero can turn (`IntentData.projectile_range`, `reversible`, `return_damage`) and splitting (`EnemyData.split_into`, `split_on_hit`). Night 3's needs are in the engine: Witness pairs (`EnemyData.pairs`, `IntentData.pair_line`), Repossessors that walk to the building (`EnemyData.prefers_buildings`), the Galley Press (`EnemyData.immovable`), the Auditor's Indemnity (`EnemyData.indemnity`) and wall-to-wall rows (`IntentData.wall_to_wall`), and Hold (`EncounterData.objective`).
 
-- `INDEMNITY` (the Auditor's co-sign).
-- A line held between two partner monsters (Witness pairs).
 - `CHARGE` (Slag Hauler).
 - `GRANT_GUARD` (Riveter).
 - A guard broken by bodies rather than damage (the Mould).

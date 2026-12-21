@@ -54,3 +54,9 @@ enum Anchor { AIMED, MARKED }
 @export var return_damage: int = 0
 ## Shots of this intent one owner may have rolling at once.
 @export var projectile_max_live: int = 3
+## Witness tape: hexes strictly between the owner and its partner, when they
+## stand on a hex line at least 2 apart. Off the line, the tape hits nothing.
+@export var pair_line: bool = false
+## Aimed row that runs from the owner to the arena edge (the Auditor's rows).
+## A building still stops the ray.
+@export var wall_to_wall: bool = false

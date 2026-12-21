@@ -107,6 +107,10 @@ static func windup(frames_name: StringName, intent_id: StringName) -> SpriteFram
 		frames = AssetLookup.night2_windup(frames_name, intent_id)
 		if frames == null and String(frames_name).contains("_phase"):
 			frames = AssetLookup.night2_windup(StringName(String(frames_name).get_slice("_phase", 0)), intent_id)
+		if frames == null:
+			frames = AssetLookup.night3_windup(frames_name, intent_id)
+		if frames == null and String(frames_name).contains("_phase"):
+			frames = AssetLookup.night3_windup(StringName(String(frames_name).get_slice("_phase", 0)), intent_id)
 	if frames == null or not frames.has_animation(WINDUP_ANIM):
 		return null
 	return frames

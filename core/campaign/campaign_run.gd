@@ -234,6 +234,10 @@ func current_encounter() -> EncounterData:
 			continue
 		roster.append(resolved)
 		counts.append(written[i] if i < written.size() else 1)
+	if node != null:
+		enc.objective = node.objective
+		if node.building == "" and enc.objective == EncounterData.Objective.DEFEND:
+			enc.objective = EncounterData.Objective.CLEAR
 	if boss_enemy != null:
 		enc.boss = boss_enemy
 		enc.add_threat_percent = _boss_add_percent(boss_enemy)

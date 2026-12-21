@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+[ext_resource type="Script" path="res://core/data/boss_phase_data.gd" id="5_phase"]
+[ext_resource type="Script" path="res://core/data/boss_adds_data.gd" id="6_adds"]
+[ext_resource type="Script" path="res://core/data/guard_data.gd" id="7_gs"]
+[ext_resource type="Resource" path="res://data/guards/riposte_after_snap.tres" id="8_g"]
+[ext_resource type="Resource" path="res://data/enemies/witness.tres" id="9_wit"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="10_spawn"]
+[ext_resource type="Resource" path="res://data/enemies/repossessor.tres" id="11_repo"]
+[ext_resource type="Resource" path="res://data/enemies/drowned_citizen.tres" id="12_cit"]
+[ext_resource type="Resource" path="res://data/party/auditor_party.tres" id="13_party"]
+
+[sub_resource type="Resource" id="I_row_slow"]
+script = ExtResource("1_int")
+id = &"auditor_row"
+speed = 1
+wall_to_wall = true
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0)])
+damage = 4
+push = 1
+
+[sub_resource type="Resource" id="I_row_std"]
+script = ExtResource("1_int")
+id = &"auditor_closing_row"
+wall_to_wall = true
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0)])
+damage = 4
+push = 1
+
+[sub_resource type="Resource" id="I_snap"]
+script = ExtResource("1_int")
+id = &"auditor_pen_snap"
+speed = 2
+damage = 6
+
+[sub_resource type="Resource" id="S_c1"]
+script = ExtResource("4_st")
+intent = SubResource("I_row_slow")
+
+[sub_resource type="Resource" id="S_c2"]
+script = ExtResource("4_st")
+intent = SubResource("I_row_slow")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_a1"]
+script = ExtResource("4_st")
+intent = SubResource("I_row_slow")
+
+[sub_resource type="Resource" id="S_a2"]
+script = ExtResource("4_st")
+intent = SubResource("I_row_slow")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_b1"]
+script = ExtResource("4_st")
+intent = SubResource("I_row_std")
+
+[sub_resource type="Resource" id="S_b2"]
+script = ExtResource("4_st")
+intent = SubResource("I_snap")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_b3"]
+script = ExtResource("4_st")
+kind = 1
+
+[sub_resource type="Resource" id="R_cosign"]
+script = ExtResource("3_rt")
+id = &"auditor_co_sign"
+display_name = "Co-sign"
+tell_caption = "Two pens dip at once; red tape runs to the clerks"
+steps = Array[ExtResource("4_st")]([SubResource("S_c1"), SubResource("S_c2")])
+
+[sub_resource type="Resource" id="R_audit"]
+script = ExtResource("3_rt")
+id = &"auditor_audit"
+display_name = "Audit"
+tell_caption = "Eight arms turn a page together; paper tears"
+steps = Array[ExtResource("4_st")]([SubResource("S_a1"), SubResource("S_a2")])
+
+[sub_resource type="Resource" id="R_close"]
+script = ExtResource("3_rt")
+id = &"auditor_closing_bell"
+display_name = "Closing Bell"
+tell_caption = "The Closing Bell rings in its ribs; shutters fall"
+steps = Array[ExtResource("4_st")]([SubResource("S_b1"), SubResource("S_b2"), SubResource("S_b3")])
+
+[sub_resource type="Resource" id="A_1"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("2_en")]([ExtResource("9_wit"), ExtResource("10_spawn")])
+threat_percent = 40
+surface_bells = 6
+
+[sub_resource type="Resource" id="A_2"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("2_en")]([ExtResource("11_repo"), ExtResource("9_wit"), ExtResource("12_cit")])
+threat_percent = 60
+surface_bells = 6
+
+[sub_resource type="Resource" id="P_1"]
+script = ExtResource("5_phase")
+id = &"co_sign"
+display_name = "Co-sign"
+hp_below_percent = 100
+intent = SubResource("I_row_slow")
+routines = Array[ExtResource("3_rt")]([SubResource("R_cosign")])
+adds = SubResource("A_1")
+
+[sub_resource type="Resource" id="P_2"]
+script = ExtResource("5_phase")
+id = &"audit"
+display_name = "Audit"
+hp_below_percent = 65
+intent = SubResource("I_row_slow")
+routines = Array[ExtResource("3_rt")]([SubResource("R_audit")])
+adds = SubResource("A_2")
+
+[sub_resource type="Resource" id="P_3"]
+script = ExtResource("5_phase")
+id = &"closing_bell"
+display_name = "Closing Bell"
+hp_below_percent = 30
+intent = SubResource("I_row_std")
+snap_intent = SubResource("I_snap")
+guards = Array[ExtResource("7_gs")]([ExtResource("8_g")])
+routines = Array[ExtResource("3_rt")]([SubResource("R_close")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"auditor"
+display_name = "The Auditor"
+max_hp = 90
+threat = 0
+move = 1
+elite = true
+boss = true
+intent = SubResource("I_row_slow")
+phases = Array[ExtResource("5_phase")]([SubResource("P_1"), SubResource("P_2"), SubResource("P_3")])
+party_scale = ExtResource("13_party")
+indemnity = true
+codex_text = "The Exchange's Closing Bell hangs in the Auditor's ribcage. It has eight arms, each holding a pen, and it is checking every account in the city. It co-signs with its nearest clerks: red tapes run to two adds, and while the tapes stand every hit on the Auditor is paid by the bound adds instead. Break a tape by pushing a bound add far away or by killing it. Area cards on the bound adds hit twice. Its rows run wall to wall and hit every unit on them. In the last phase the rows come faster, and it takes Riposte after each Snap."
+keywords = PackedStringArray("boss", "bell", "indemnity", "phase")

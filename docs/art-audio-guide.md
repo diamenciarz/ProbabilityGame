@@ -1118,3 +1118,15 @@ The vat never moves. She bobs, is knocked back and swings her keg arm (attack: t
 **Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain dot or line for a keg, a plain backdrop colour, or stay silent.
 
 Tests: `tests/unit/test_night2_art.gd` covers every animation and canvas size, the three phases, the split half's size, the wind-ups and their sounds, the two kegs (the turned one brighter), the tiles, backdrop and Choir, the panels and cues, the combat stems and stings (length, Bell grid, `.ogg.import` loop flags), looping, and null for missing files. `tests/unit/test_projectile_art.gd` covers the keg with the other projectiles.
+
+## 39. Night 3: the Chancery Cut
+
+Night 3 art and audio follow the Night 2 accessors. Files live under `assets/sprites/enemies/{witness,repossessor,galley_press,auditor}/`, `assets/tiles/night3/`, `assets/art/night3/`, `assets/story/night3/` and `assets/music/night3/`. `data/art/night3_art.tres` names the telegraph rows. `AssetLookup.night3_tile`, `night3_backdrop`, `night3_windup`, `auditor_frames`, `night3_story_panel` and `night3_sound` return null when a file is missing.
+
+**Tiles** (`AssetLookup.night3_tile`): `ledger_stone` (floor), `ink_canal` (canal), `desk_wall` (wall). District `chancery_cut` maps the shared tile names onto those three.
+
+**Story panels.** `night3_story_art(outro, index)` gives `night3/intro_01` to `intro_04` and `night3/outro_01` to `outro_04`. Captions stay on screen when the picture is missing.
+
+**Fallback.** Every accessor returns null for a missing file. Then draw the shared tiles, a plain backdrop colour, the monster's shape, Night 1 music, or stay silent. Night 3 stays playable before its art and audio land.
+
+Tests: `tests/unit/test_night3.gd` covers the story art names, monster frame paths, district tile fallback and null when art is switched off.

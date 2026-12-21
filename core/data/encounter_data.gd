@@ -2,8 +2,13 @@ class_name EncounterData
 extends Resource
 ## A fight's monster mix at base budget (1 player, Fathom 0).
 
+enum Objective { CLEAR, DEFEND, HOLD, PROTECT_CITIZENS, DESTROY }
+
 @export var id: StringName = &""
 @export var display_name: String = ""
+## Fight objective (core rules 10.1). Defend is the default so a fixture
+## arena that lists buildings still gives them HP.
+@export var objective: Objective = Objective.DEFEND
 ## Parallel arrays: monster type and count in the base mix.
 @export var enemies: Array[EnemyData] = []
 @export var counts: PackedInt32Array = PackedInt32Array()

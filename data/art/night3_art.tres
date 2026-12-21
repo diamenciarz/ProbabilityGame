@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="NightArt" format=3]
+
+[ext_resource type="Script" path="res://ui/fight/night_art.gd" id="1_art"]
+
+[resource]
+script = ExtResource("1_art")
+night = 3
+intents = Dictionary[StringName, Dictionary]({
+&"witness_tape": {
+"hex_outline": "night3/witness_tape_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/witness_tape",
+"resolve_sfx": "enemies/witness_tape",
+"aim": "line"
+},
+&"witness_poke": {
+"hex_outline": "night3/witness_poke_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/witness_poke",
+"resolve_sfx": "enemies/witness_poke",
+"aim": "line"
+},
+&"repossessor_foreclose": {
+"hex_outline": "night3/repossessor_foreclose_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/repossessor_foreclose",
+"resolve_sfx": "enemies/repossessor_foreclose",
+"aim": "line"
+},
+&"repossessor_stamp": {
+"hex_outline": "night3/repossessor_stamp_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/repossessor_stamp",
+"resolve_sfx": "enemies/repossessor_stamp",
+"aim": "centre"
+},
+&"galley_wet_type": {
+"hex_outline": "night3/galley_wet_type_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/galley_wet_type",
+"resolve_sfx": "enemies/galley_wet_type",
+"aim": "line"
+},
+&"galley_reset": {
+"hex_outline": "aimed_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"aim": "centre"
+},
+&"auditor_row": {
+"hex_outline": "night3/auditor_row_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "bosses/auditor_row",
+"resolve_sfx": "bosses/auditor_row",
+"aim": "line"
+},
+&"auditor_closing_row": {
+"hex_outline": "night3/auditor_closing_row_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "bosses/auditor_closing_row",
+"resolve_sfx": "bosses/auditor_closing_row",
+"aim": "line"
+},
+&"auditor_pen_snap": {
+"hex_outline": "night3/auditor_pen_snap_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "bosses/auditor_pen_snap",
+"resolve_sfx": "bosses/auditor_pen_snap",
+"aim": "centre"
+}
+})
+phases = Dictionary[StringName, Dictionary]({
+&"co_sign": {
+"frames": "res://assets/sprites/enemies/auditor/auditor_frames.tres",
+"icon": "boss_phase_icon_1",
+"enter_vfx": "bosses/auditor_rise",
+"enter_sfx": "bosses/auditor_rise",
+"music": "boss"
+},
+&"audit": {
+"frames": "res://assets/sprites/enemies/auditor/auditor_phase2_frames.tres",
+"icon": "boss_phase_icon_2",
+"enter_vfx": "bosses/auditor_audit",
+"enter_sfx": "bosses/auditor_phase2",
+"sting": "res://assets/music/night3/phase_sting.ogg",
+"music": "boss"
+},
+&"closing_bell": {
+"frames": "res://assets/sprites/enemies/auditor/auditor_phase3_frames.tres",
+"icon": "boss_phase_icon_3",
+"enter_vfx": "bosses/auditor_closing_bell",
+"enter_sfx": "bosses/auditor_phase3",
+"sting": "res://assets/music/night3/phase_sting.ogg",
+"music": "peal"
+}
+})
+enemies = Dictionary[StringName, Dictionary]({
+&"witness": {
+"surface_sfx": "enemies/witness_surface"
+},
+&"repossessor": {
+"surface_sfx": "enemies/repossessor_surface"
+},
+&"galley_press": {
+"surface_sfx": "enemies/galley_press_surface"
+},
+&"auditor": {
+"death_vfx": "bosses/auditor_death",
+"death_sfx": "bosses/auditor_defeat",
+"death_sting": "res://assets/music/night3/boss_defeated.ogg"
+}
+})
+music = Dictionary[String, String]({
+"ambience": "res://assets/music/night3/ambience.ogg",
+"night": "res://assets/music/night3/night.ogg",
+"boss": "res://assets/music/night3/boss.ogg",
+"peal": "res://assets/music/night3/peal.ogg"
+})

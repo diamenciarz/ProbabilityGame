@@ -197,8 +197,12 @@ func build() -> void:
 	if road != null:
 		_build_road_view()
 		if app.net != null and app.net.role != NetSession.Role.OFFLINE and app.lobby != null:
+			var bubbles: HeckleLayer = HeckleLayer.new()
+			bubbles.setup(heckle_anchor, heckle_blocked, hex_screen_width)
+			add_child(bubbles)
 			var link: RoadPartyLink = RoadPartyLink.new()
 			link.setup(app, road)
+			link.bubbles = bubbles
 			add_child(link)
 	else:
 		_build_hints(run)
@@ -332,6 +336,36 @@ func _update_hint_view() -> void:
 	elif has_target:
 		target = target + _box.position
 	hint_view.present(s, target, has_target, blocked)
+
+
+## Where enemy `id` is drawn on this screen, or null when it is gone (heckle bubbles).
+func heckle_anchor(id: int) -> Variant:
+	var u: Unit = session.battle.unit(id)
+	if u == null or not u.alive or board.view_of(id) == null:
+		return null
+	return board.screen_of_unit(id) + _box.position
+
+
+## On-screen width of one hex.
+func hex_screen_width() -> float:
+	return board.screen_of_hex(Vector2i(1, 0)).distance_to(board.screen_of_hex(Vector2i.ZERO))
+
+
+## What a heckle bubble must not cover: every hostile telegraph hex and the
+## intent glyph over each attacker's head, in this screen's coordinates.
+func heckle_blocked() -> Array[Rect2]:
+	var b: Battle = session.battle
+	var w: float = hex_screen_width()
+	var out: Array[Rect2] = []
+	for it: Intent in b.intents:
+		if not b.hostile(it):
+			continue
+		for h: Vector2i in b.intent_hexes(it):
+			out.append(Rect2(board.screen_of_hex(h) + _box.position - Vector2(w, w) / 2.0, Vector2(w, w)))
+		var owner: Unit = b.unit(it.owner_id)
+		if owner != null and board.view_of(owner.id) != null:
+			out.append(Rect2(board.screen_of_head_glyph(owner.id) + _box.position - Vector2(w, w) * 0.3, Vector2(w, w) * 0.6))
+	return out
 
 
 func on_shown() -> void:

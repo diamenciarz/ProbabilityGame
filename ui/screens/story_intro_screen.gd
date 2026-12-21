@@ -45,6 +45,9 @@ var _together_done: bool = false
 func build() -> void:
 	_which = str(args.get("sequence", ""))
 	_sequence = _sequence_from_args()
+	var dusk: Variant = dusk_heroes()
+	if dusk != null:
+		app.push.call_deferred(&"dusk_vignette", {"night": night(), "heroes": dusk})
 	if _sequence == null or _sequence.panels.is_empty():
 		_build_placeholder()
 		return
@@ -164,6 +167,25 @@ func handle_back() -> bool:
 		_finish()
 		return true
 	return false
+
+
+## The night this story belongs to.
+func night() -> int:
+	return int(args.get("night", app.session.night))
+
+
+## The heroes who get a shot in the dusk vignette before this intro
+## (onboarding.md 5), or null when no vignette plays: only a night's intro
+## (or its placeholder) from Night 2 on, when the night has a DuskVignetteData.
+## The local hero walks their road instead when they have one to walk.
+func dusk_heroes() -> Variant:
+	if night() < 2 or not (_which == "intro" or _which == "") or DuskVignetteData.for_night(night()) == null:
+		return null
+	var ids: Array[StringName] = _party_ids()
+	var mine: ClassData = _local_class()
+	if mine != null and not _road_legs().is_empty():
+		ids.erase(mine.id)
+	return ids
 
 
 func _sequence_from_args() -> StorySequenceData:

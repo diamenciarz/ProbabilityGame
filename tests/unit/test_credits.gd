@@ -27,13 +27,15 @@ static func guide_rows() -> Array[PackedStringArray]:
 	var at: int = text.find("\n**Credits**\n")
 	if at < 0:
 		return rows
+	var in_table: bool = false
 	var link: RegEx = RegEx.create_from_string("\\[([^\\]]*)\\]\\([^)]*\\)")
 	for line: String in text.substr(at + 1).split("\n").slice(1):
 		line = line.strip_edges()
-		if line.is_empty() and rows.is_empty():
-			continue
 		if not line.begins_with("|"):
-			break
+			if in_table:
+				break
+			continue
+		in_table = true
 		var cells: PackedStringArray = PackedStringArray()
 		for c: String in line.trim_prefix("|").trim_suffix("|").split("|"):
 			cells.append(link.sub(c.strip_edges(), "$1", true))

@@ -100,7 +100,7 @@ An arrived player can replay any beat of their own hero's road while they wait. 
 
 ## 5. Every night opens at dusk
 
-Every later night opens the same way in the fiction: the heroes finish their work and meet at dusk. Before that night's story intro ([Nights 2 to 5](nights-2-5.md)) comes a short dusk vignette, about 20 s, not played: one painted shot per hero in the party, at work or on their way, then the party together at that night's meeting spot. The party turns past it by vote like any story page ([story pages](../ui/menus.md#story-pages)). A player whose hero has a road to walk (a newly unlocked hero) walks it instead of their shot, and the vignette waits at the meeting spot as in section 3.
+Every later night opens the same way in the fiction: the heroes finish their work and meet at dusk. Before that night's story intro ([Nights 2 to 5](nights-2-5.md)) comes a short dusk vignette, about 20 s, not played: one painted shot per hero in the party, at work or on their way, then the party together at that night's meeting spot. Each shot turns by itself; each player can turn it early with Continue or leave it with Skip. A player whose hero has a road to walk (a newly unlocked hero) walks it instead of their shot, and the vignette waits at the meeting spot as in section 3. Each night's vignette is a data file ([data formats](../data-formats.md#road-at-dusk)): a hero with no painting yet shows a plain card with their name and a default line.
 
 ## 6. Pausing
 

@@ -4,7 +4,16 @@ extends PanelContainer
 ## walker's road from the light spectate feed (read-only: the street, units,
 ## telegraphs, hand, Tray and edge lines), sends emotes, voices an enemy with
 ## preset or typed lines, or replays a beat of their own road. Shown while the
-## local player has arrived and anyone is still on a road.
+## local player has arrived and anyone is still on a road. The shoulder
+## buttons switch between walkers; Free look (hold the right mouse button on
+## the street, or push the right stick) pans away from the walker's street
+## and snaps back on release.
+
+## Free look: right-stick pan speed in pixels a second, and the dead zone.
+const LOOK_STICK_SPEED: float = 320.0
+const LOOK_DEAD_ZONE: float = 0.2
+## Furthest free look pans from the walker's street, in pixels.
+const LOOK_MAX: float = 400.0
 
 var app: MenuApp
 var board: Control
@@ -18,6 +27,9 @@ var stop_button: Button
 var feed: Dictionary = {}
 var _feed_from: int = 0
 var _drawn: String = ""
+## Free look: how far the street is panned from the walker's view.
+var look_offset: Vector2 = Vector2.ZERO
+var _look_dragging: bool = false
 
 
 func setup(p_app: MenuApp) -> void:
@@ -33,7 +45,9 @@ func setup(p_app: MenuApp) -> void:
 	board = Control.new()
 	board.name = "WatchBoard"
 	board.custom_minimum_size = Vector2(420, 260)
+	board.clip_contents = true
 	board.draw.connect(_draw_board)
+	board.gui_input.connect(_on_board_input)
 	v.add_child(board)
 	info = UiKit.dim("")
 	info.name = "WatchInfo"
@@ -73,13 +87,14 @@ func setup(p_app: MenuApp) -> void:
 	visible = false
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var mine: PartyRoad.Row = _mine()
 	var on: bool = mine != null and mine.state in [PartyRoad.State.ARRIVED, PartyRoad.State.WATCHING] and not app.lobby.party.waiting_for().is_empty() and not (app.top() is RoadScreen) and not (app.top() is FightScreen)
 	visible = on
 	if not on:
 		return
 	var watching: bool = mine.state == PartyRoad.State.WATCHING
+	_stick_look(delta, watching)
 	emotes.visible = watching
 	enemies.visible = watching
 	presets.visible = watching
@@ -96,6 +111,66 @@ func _process(_delta: float) -> void:
 		_drawn = key
 		_rebuild_voice()
 		board.queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	var jb: InputEventJoypadButton = event as InputEventJoypadButton
+	if jb != null and jb.pressed and jb.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		switch_walker(1 if jb.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1)
+		get_viewport().set_input_as_handled()
+
+
+## The shoulder buttons: watch the next (1) or previous (-1) player on a road.
+func switch_walker(step: int) -> void:
+	var mine: PartyRoad.Row = _mine()
+	if mine == null:
+		return
+	var next: int = app.lobby.party.next_walker(mine.peer_id, mine.watching, step)
+	if next != 0 and next != mine.watching:
+		look_offset = Vector2.ZERO
+		app.lobby.local_watch(next)
+
+
+## Free look with the mouse: hold the right button on the street and drag;
+## letting go snaps back to the walker's view.
+func _on_board_input(event: InputEvent) -> void:
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_RIGHT:
+		_look_dragging = mb.pressed
+		if not mb.pressed:
+			snap_back()
+		board.accept_event()
+		return
+	var mm: InputEventMouseMotion = event as InputEventMouseMotion
+	if mm != null and _look_dragging:
+		pan_look(mm.relative)
+		board.accept_event()
+
+
+## Moves the free-look view by `delta` pixels, up to LOOK_MAX from the walker's.
+func pan_look(delta: Vector2) -> void:
+	look_offset = (look_offset + delta).limit_length(LOOK_MAX)
+	board.queue_redraw()
+
+
+func snap_back() -> void:
+	_look_dragging = false
+	if look_offset != Vector2.ZERO:
+		look_offset = Vector2.ZERO
+		board.queue_redraw()
+
+
+## Free look with the right stick: pans while pushed, snaps back when let go.
+func _stick_look(delta: float, watching: bool) -> void:
+	if _look_dragging:
+		return
+	var stick: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	if watching and stick.length() > LOOK_DEAD_ZONE:
+		pan_look(-stick * LOOK_STICK_SPEED * delta)
+	else:
+		snap_back()
 
 
 func _mine() -> PartyRoad.Row:
@@ -149,7 +224,7 @@ func _draw_board() -> void:
 	if hexes.is_empty():
 		return
 	var size: float = 14.0
-	var centre: Vector2 = board.size / 2.0
+	var centre: Vector2 = board.size / 2.0 + look_offset
 	var danger: Dictionary = {}
 	for d: Variant in feed.get("danger", []):
 		danger[Vector2i(int(d[0]), int(d[1]))] = true

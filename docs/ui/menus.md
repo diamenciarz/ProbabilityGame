@@ -160,4 +160,4 @@ Only the host can pause; everyone sees the menu banner "Paused by <host name>" (
 
 ## Credits
 
-Scrolling list by role, with a skip prompt. Same font and frame as the title screen.
+Scrolling list by role, with a skip prompt. Same font and frame as the title screen. It lists the music, Bell and dice credits from the [art and audio guide's credits table](../art-audio-guide.md#37-menu-and-combat-music-recorded-bell-and-dice) with their licences, and the fonts; `tests/unit/test_credits.gd` fails when a row of that table is missing from the screen.

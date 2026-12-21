@@ -86,7 +86,7 @@ static func build(runs: Array, retry: Dictionary, give_up: Dictionary, night: in
 	for n: int in range(1, night):
 		want.append(UNLOCKED_BY_NIGHT[n - 1])
 	var gain: String = UNLOCKED_BY_NIGHT[clampi(night, 1, UNLOCKED_BY_NIGHT.size()) - 1]
-	var start: String = "a fresh save" if night <= 1 else "a save with Nights 1 to %d cleared" % (night - 1)
+	var start: String = "a fresh save" if night <= 1 else ("a save with Night 1 cleared" if night == 2 else "a save with Nights 1 to %d cleared" % (night - 1))
 	open_now.sort()
 	want.sort()
 	var which: String = "starter classes" if night <= 1 else "classes"

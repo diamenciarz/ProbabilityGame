@@ -50,6 +50,6 @@ func test_the_report_checks_the_night2_unlock() -> void:
 	for u: Dictionary in report["unlocks"]:
 		checks.append("%s=%s" % [u["check"], u["ok"]])
 	var text: String = "\n".join(checks)
-	assert_string_contains(text, "exactly the 7 classes open on a save with Nights 1 to 1 cleared=true")
+	assert_string_contains(text, "exactly the 7 classes open on a save with Night 1 cleared=true")
 	assert_string_contains(text, "a Night 2 win unlocks underwriter (stoker seed 1)=true")
 	assert_string_contains(text, "underwriter still locked after a lost Night (stoker seed 1)=true")

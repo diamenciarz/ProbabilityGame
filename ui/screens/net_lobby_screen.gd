@@ -19,9 +19,12 @@ var _classes: Array[ClassData] = []
 var _class_ids: Array[StringName] = []
 ## The road line under the player list (onboarding.md 3.2).
 var road_line: Label
+## Join, leave and held-connection status under the player list.
+var status_label: Label
 var _syncing: bool = false
 var _sent_default: bool = false
 var _left: bool = false
+var _roster_size: int = 0
 var _sfx: AudioStreamPlayer
 ## Sound files this screen played, for tests.
 var sounds_played: PackedStringArray = PackedStringArray()
@@ -29,6 +32,9 @@ var sounds_played: PackedStringArray = PackedStringArray()
 var art_rows: bool = false
 
 const SLOT_SCALE: float = 0.5
+## Halved lobby panel, built once. `get_image()` on the imported texture can
+## return an empty image later in a long headless run.
+static var _panel_half: ImageTexture
 
 
 func build() -> void:
@@ -71,6 +77,8 @@ func build() -> void:
 		app.lobby.kicked.connect(_on_kicked)
 	if not app.lobby.campaign_changed.is_connected(_refresh):
 		app.lobby.campaign_changed.connect(_refresh)
+	if not app.lobby.join_held.is_connected(_on_held):
+		app.lobby.join_held.connect(_on_held)
 	_refresh()
 
 
@@ -94,6 +102,8 @@ func _exit_tree() -> void:
 			app.lobby.kicked.disconnect(_on_kicked)
 		if app.lobby.campaign_changed.is_connected(_refresh):
 			app.lobby.campaign_changed.disconnect(_refresh)
+		if app.lobby.join_held.is_connected(_on_held):
+			app.lobby.join_held.disconnect(_on_held)
 	# The host screen still holds the server. A client leaving this screen drops it.
 	if app != null and is_instance_valid(app) and app.net != null and is_instance_valid(app.net) and app.net.role == NetSession.Role.CLIENT:
 		app.close_net()
@@ -139,6 +149,7 @@ func _refresh() -> void:
 	var hosting: bool = app.net.role == NetSession.Role.HOST
 	_refresh_skip(hosting)
 	_refresh_road(mine)
+	_refresh_status(rows.size(), mine)
 	start_button.disabled = not (hosting and app.lobby.state.can_start())
 	if start_button.disabled:
 		start_button.tooltip_text = "Everyone must be ready" if hosting else "The host starts the fight"
@@ -242,8 +253,12 @@ func _add_players_panel(c: VBoxContainer) -> void:
 	road_line.name = "RoadLine"
 	road_line.visible = false
 	road_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label = UiKit.dim("")
+	status_label.name = "LobbyStatus"
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_add_players_list(c)
 	c.add_child(road_line)
+	c.add_child(status_label)
 
 
 func _add_players_list(c: VBoxContainer) -> void:
@@ -252,10 +267,9 @@ func _add_players_list(c: VBoxContainer) -> void:
 		c.add_child(_players)
 		return
 	# The panel is 2x art: halve it so its 64 px margins draw at 32 px.
-	var img: Image = tex.get_image()
-	img.resize(img.get_width() / 2, img.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+	var half: Texture2D = _halved_panel(tex)
 	var style: StyleBoxTexture = StyleBoxTexture.new()
-	style.texture = ImageTexture.create_from_image(img)
+	style.texture = half
 	var margin: float = AssetLookup.LOBBY_PANEL_MARGIN * SLOT_SCALE
 	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		style.set_texture_margin(side, margin)
@@ -265,6 +279,19 @@ func _add_players_list(c: VBoxContainer) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	panel.add_child(_players)
 	c.add_child(panel)
+
+
+## Half-size copy of the lobby panel, or the original texture when the image
+## cannot be read.
+static func _halved_panel(tex: Texture2D) -> Texture2D:
+	if _panel_half != null:
+		return _panel_half
+	var img: Image = tex.get_image()
+	if img == null or img.get_width() < 2 or img.get_height() < 2:
+		return tex
+	img.resize(img.get_width() / 2, img.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+	_panel_half = ImageTexture.create_from_image(img)
+	return _panel_half
 
 
 func _add_background() -> void:
@@ -313,6 +340,28 @@ func _on_ready(on: bool) -> void:
 	if on:
 		_play(AssetLookup.LOBBY_READY)
 	app.lobby.set_local_ready(on)
+
+
+func _on_held(reason: String) -> void:
+	if status_label != null:
+		status_label.text = reason
+
+
+func _refresh_status(count: int, mine: LobbyState.Player) -> void:
+	if status_label == null:
+		return
+	if mine == null and app.net.role == NetSession.Role.CLIENT:
+		if status_label.text == "":
+			status_label.text = "Joining the lobby…"
+		_roster_size = count
+		return
+	if _roster_size > 0 and count < _roster_size:
+		status_label.text = "A player left the lobby."
+	elif _roster_size > 0 and count > _roster_size:
+		status_label.text = "A player joined the lobby."
+	elif mine != null and status_label.text == "Joining the lobby…":
+		status_label.text = ""
+	_roster_size = count
 
 
 func _on_kicked(reason: String) -> void:

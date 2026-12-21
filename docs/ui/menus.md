@@ -52,7 +52,7 @@ Every menu screen except the title screen shares one layout, built by containers
 - Game title **Bell & Brine**, a slow canal scene behind it. No Bell tolls here; the Bell is heard only in fights.
 - The menu music (`menu.ogg`) loops on every menu screen and crossfades into the combat music when a fight starts ([art guide section 37](../art-audio-guide.md#37-menu-and-combat-music-recorded-bell-and-dice)).
 - **Play**, **Codex**, **Settings**, **Credits**, **Quit**.
-- Corner: build version, and a note if a newer save format needs converting.
+- Corner: build version, a quiet "Update … available" line when a newer Windows release is waiting, and a note if a newer save format needs converting. The update check never blocks the title screen.
 
 ## Play
 
@@ -65,7 +65,7 @@ The modes are in four panels, two by two:
 | Endless | **Endless** | The Long Night: generated waves until the party falls. Shows best wave reached. The party plays from one campaign's bag pool: pick the save slot (a slot opens the mode once it has cleared Night 1), take bags on the bag pool screen before the run, and the run's Bell-wave bags go into that pool. |
 | Roads | **Roads** | The Road at Dusk for every unlocked hero, Out the Door included, with a lamp for each Gold; any beat can be replayed ([onboarding](../campaign/onboarding.md#2-who-walks-what)). |
 | Multiplayer | **Host** | Opens a lobby on this machine and shows its IP and port. The lobby lists players, class and ready on plaques with the lobby art. Start sends the setup to every player. |
-| Multiplayer | **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. A refused connection or a timeout explains why and returns to Play. |
+| Multiplayer | **Join by IP** | Field for IP and port, a Join button and the last 5 addresses used. A bad address stays on this screen. A refused connection, a full lobby or a host that never answers explains why and returns to Play. |
 
 Standard fight, Campaign and Endless stay offline. Campaign still opens the local lobby.
 
@@ -81,6 +81,7 @@ Standard fight, Campaign and Endless stay offline. Campaign still opens the loca
 - **Personal (each player sets their own):** one Burden or Boon, shown to everyone, so players of different skill can play together.
 - **Drop-in** (Campaign): a player can join the lobby of any unlocked Night, or join between two fights of a Night in progress; they pick any open class, take bags from the pool and arrive at full HP. Nobody has progress to catch up on.
 - **Chat** and a "Pause request" toggle (lets clients ask the host to pause).
+- **Status line:** under the player list, the lobby says when a player joins or leaves, and shows the held-join notice when someone connects during a fight.
 - **Road line** (Campaign): once every hero is confirmed, a line under the player list reads "Everyone walks their own road at dusk. You'll meet at the bridge." (or that night's meeting spot). Each row shows **Road, about 9 min**, **Across town, about 5 min** or **Known road**. On Start, players with a road to walk walk it in parallel ([onboarding](../campaign/onboarding.md#3-together-on-the-road)).
 - **Skip lessons** (Campaign, Night 1 only): shown to everyone when every player's profile has cleared Night 1 (each profile keeps its own record of the Nights it has won); only the host can set it. It plays the night with each tide's standard mix and no lesson hints ([the First Night 3.3](../campaign/first-night.md#33-fights-and-tides)), retries included. A player who has not cleared Night 1 joining the lobby hides it and turns it off.
 
@@ -156,7 +157,7 @@ Only the host can pause; everyone sees the menu banner "Paused by <host name>" (
 | **Accessibility** | **Telegraph colours:** presets for deuteranopia, protanopia and tritanopia plus a custom picker for aimed and marked intents; telegraph patterns (hatch fill and tether for aimed, rune sigils for marked, as in the [art and audio guide](../art-audio-guide.md#42-telegraph-and-danger-colours)) are always on; element icons on every status; text size; dyslexia-friendly font; high-contrast HUD; a link to **Steady Clock** (80% speed), which is an Easing the host sets in the lobby once Easings are unlocked; subtitles for story intros; reduced motion. |
 | **Gameplay** | Show Answer, drawback and skid-path previews, damage numbers, ally-hit warnings; Hints: All, New only or Off. Skid-path previews (on by default) draw each live monster telegraph's push or skid, and the card under the pointer: the hexes, the landing, a bump, or a canal landing. |
 | **Network** | Default port, player name. |
-| **Updates** | This build's version, check for updates on start on or off, a **Check for updates** button and its result. See [versioning](../versioning.md). |
+| **Updates** | This build's version, check for updates on start on or off, a **Check for updates** button and its result, release notes when a newer build exists, and **Install update and restart** on Windows. Offline, timeout and GitHub errors show a short status and never lock the menu. See [versioning](../versioning.md). |
 
 ## Credits
 

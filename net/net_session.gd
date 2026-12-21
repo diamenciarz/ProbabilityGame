@@ -27,6 +27,27 @@ const MAX_CLIENTS: int = 5
 const DEFAULT_PORT: int = 24600
 
 
+## Empty when `address` can be passed to ENet, else a reason for the join screen.
+## Accepts IPv4, IPv6 and a hostname. A dotted string that is not a valid IPv4
+## address is refused so a typo does not sit until the join timeout.
+static func address_problem(address: String) -> String:
+	var host: String = address.strip_edges()
+	if host == "":
+		return "Enter an IP address and a port from 1 to 65535."
+	if host.is_valid_ip_address():
+		return ""
+	if host.count(".") == 3 and host.replace(".", "").is_valid_int():
+		return "That is not a valid IP address."
+	for i: int in host.length():
+		var c: String = host[i]
+		var ok: bool = (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "." or c == "-"
+		if not ok:
+			return "That is not a valid IP address or host name."
+	if host.begins_with("-") or host.ends_with("-") or host.begins_with(".") or host.ends_with("."):
+		return "That is not a valid IP address or host name."
+	return ""
+
+
 ## LAN address shown on the host screen, or 127.0.0.1 when this machine has none.
 static func lan_address() -> String:
 	for a: String in IP.get_local_addresses():

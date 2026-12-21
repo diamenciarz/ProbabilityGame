@@ -94,6 +94,8 @@ func finish() -> void:
 	_done = true
 	if app.top() == self:
 		app.pop()
+	if app.net_flow != null:
+		app.net_flow.catch_up()
 
 
 func handle_back() -> bool:

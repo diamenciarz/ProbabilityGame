@@ -6,7 +6,19 @@ extends Resource
 
 const PATH: String = "res://data/art/heckle_bubble_style.tres"
 
-## The bubble's frame. Null draws the theme's PanelContainer panel.
+## The painted bubble, a nine-patch drawn at `frame_scale` with its pointer
+## in the lower-left margins (art-audio guide 27). Null uses
+## AssetLookup.heckle_bubble(); with no painting at all, `panel` is drawn.
+@export var frame: Texture2D
+@export var frame_scale: float = 0.5
+## Patch margins (left, top, right, bottom), in texture pixels.
+@export var frame_margin: Vector4i = AssetLookup.HECKLE_BUBBLE_MARGIN
+## Text padding inside the frame (left, top, right, bottom), in texture pixels.
+@export var frame_content_margin: Vector4i = AssetLookup.HECKLE_BUBBLE_CONTENT_MARGIN
+## The pointer's tip, in texture pixels from the frame's top left.
+@export var frame_tip: Vector2 = AssetLookup.HECKLE_BUBBLE_TIP
+## The fallback frame when there is no painting: a pale rounded panel with a
+## dark outline.
 @export var panel: StyleBox
 ## The frame of the small speech icon a bubble shrinks to when no side of its
 ## enemy is clear. Null uses `panel`.
@@ -30,6 +42,11 @@ const PATH: String = "res://data/art/heckle_bubble_style.tres"
 
 
 static var _cache: HeckleBubbleStyle
+
+
+## The painting to draw, or null when there is none.
+func frame_texture() -> Texture2D:
+	return frame if frame != null else AssetLookup.heckle_bubble()
 
 
 ## The shipped style, or the defaults above when the file is missing.

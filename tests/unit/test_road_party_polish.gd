@@ -218,3 +218,23 @@ func test_the_dusk_vignette_turns_by_itself_and_night_one_has_none() -> void:
 	app.push(&"story_intro", {"night": 1})
 	await wait_process_frames(2)
 	assert_eq(app.top().name, "story_intro")
+
+
+func test_the_painted_bubble_points_at_its_enemy_and_mirrors_on_the_left() -> void:
+	AssetLookup.enabled = true
+	var units: Dictionary = {7: Vector2(640, 400)}
+	var blocked: Array[Rect2] = []
+	var layer: HeckleLayer = _layer(units, blocked)
+	layer.add(2, 7, "Come down to the water.", Color.WHITE, 4.0)
+	var b: HeckleBubble = layer.bubbles[0]
+	assert_not_null(AssetLookup.heckle_bubble(), "the painted bubble ships")
+	assert_eq(b.spot, HeckleBubble.Spot.ABOVE)
+	assert_almost_eq(b.position.x + b.tip_x(), 640.0, 1.0, "the pointer is over the enemy")
+	assert_almost_eq(b.tip_x(), AssetLookup.HECKLE_BUBBLE_TIP.x * 0.5, 0.01)
+	# Telegraphs above and to the right: the bubble goes left, mirrored.
+	blocked.append(Rect2(0, 0, 1280, 380))
+	blocked.append(Rect2(660, 0, 620, 720))
+	layer.layout()
+	assert_eq(b.spot, HeckleBubble.Spot.LEFT)
+	assert_lt(b.get_rect().end.x, 640.0)
+	assert_eq(b._flip(), Vector2(-1, 1))

@@ -70,10 +70,10 @@ func layout() -> void:
 		if at == null:
 			_remove(b)
 			continue
-		var spot: Dictionary = HeckleBubble.place(at, radius, b.full_size(), style.icon_size, style.gap, blocked, Rect2(Vector2.ZERO, size))
+		var spot: Dictionary = HeckleBubble.place(at, radius, b.full_size(), style.icon_size, style.gap, blocked, Rect2(Vector2.ZERO, size), b.tip_x())
 		if bool(spot["shrunk"]) != b.shrunk:
 			b.set_shrunk(bool(spot["shrunk"]))
-		b.spot = spot["spot"]
+		b.set_spot(spot["spot"])
 		var r: Rect2 = spot["rect"]
 		b.position = r.position
 		b.size = r.size

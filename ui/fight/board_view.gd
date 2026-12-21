@@ -15,6 +15,9 @@ const PATH_STROKE: float = 4.5
 const PATH_INK: float = 8.0
 const PATH_DASH: float = 15.0
 const PATH_GAP: float = 8.0
+## How far above a unit's position its intent glyph sits (a boss stands taller).
+const HEAD_GLYPH_LIFT: float = 110.0
+const HEAD_GLYPH_BOSS_LIFT: float = 150.0
 
 var battle: Battle
 var hero_id: int = -1
@@ -171,6 +174,13 @@ func screen_of_hex(h: Vector2i) -> Vector2:
 ## Where unit `id` is drawn, in this viewport's screen coordinates.
 func screen_of_unit(id: int) -> Vector2:
 	return get_viewport().get_canvas_transform() * to_global(unit_position(id))
+
+
+## Where the intent glyph over unit `id`'s head is drawn, in this viewport's screen coordinates.
+func screen_of_head_glyph(id: int) -> Vector2:
+	var u: Unit = battle.unit(id)
+	var lift: float = HEAD_GLYPH_BOSS_LIFT if u != null and _is_boss(u) else HEAD_GLYPH_LIFT
+	return get_viewport().get_canvas_transform() * to_global(unit_position(id) + Vector2(0, -lift))
 
 
 func is_board_hex(h: Vector2i) -> bool:
@@ -356,7 +366,7 @@ func _draw_quiet_badge(it: Intent, owner: Unit) -> void:
 	var key: String = "quiet_winded" if it.data.self_status == &"exposed" else "quiet_windup"
 	var tex: Texture2D = RoutineTellArt.ui_texture(key)
 	if tex != null:
-		_draw_glyph(tex, unit_position(owner.id) + Vector2(0, -150 if _is_boss(owner) else -110), 0.0, 1.6)
+		_draw_glyph(tex, unit_position(owner.id) + Vector2(0, -(HEAD_GLYPH_BOSS_LIFT if _is_boss(owner) else HEAD_GLYPH_LIFT)), 0.0, 1.6)
 
 
 func _is_boss(u: Unit) -> bool:
@@ -627,7 +637,7 @@ func _draw_telegraphs() -> void:
 				_dashed(unit_position(owner.id) + Vector2(0, -40), anchor, col)
 			var head_glyph: Texture2D = IntentTelegraphArt.kind_glyph(IntentTelegraphArt.kind(it.data))
 			if head_glyph != null:
-				_draw_glyph(head_glyph, unit_position(owner.id) + Vector2(0, -150 if _is_boss(owner) else -110), 0.0, 0.8)
+				_draw_glyph(head_glyph, unit_position(owner.id) + Vector2(0, -(HEAD_GLYPH_BOSS_LIFT if _is_boss(owner) else HEAD_GLYPH_LIFT)), 0.0, 0.8)
 		# Damage in the first hex; order badge with a countdown ring, and the
 		# speed and time left beside it.
 		_telegraphs.draw_string_outline(font, anchor + Vector2(-50, 14), str(it.damage), HORIZONTAL_ALIGNMENT_CENTER, 100.0, 44, 8, FightPalette.INK)

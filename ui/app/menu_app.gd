@@ -26,6 +26,7 @@ const SCREENS: Dictionary = {
 	&"bag_pool": "res://ui/screens/bag_pool_screen.gd",
 	&"tallow_map": "res://ui/screens/tallow_map_screen.gd",
 	&"story_intro": "res://ui/screens/story_intro_screen.gd",
+	&"dusk_vignette": "res://ui/screens/dusk_vignette_screen.gd",
 	&"endless": "res://ui/screens/endless_screen.gd",
 	&"host": "res://ui/screens/host_screen.gd",
 	&"join": "res://ui/screens/join_screen.gd",

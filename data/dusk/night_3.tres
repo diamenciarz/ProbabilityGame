@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DuskVignetteData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/road/dusk_vignette_data.gd" id="1_dusk"]
+
+[resource]
+script = ExtResource("1_dusk")
+night = 3
+meeting_spot = "The Chancery Cut, under the clerks' lit windows. The others are waiting."

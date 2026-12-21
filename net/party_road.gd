@@ -319,6 +319,28 @@ func apply_snapshot(d: Dictionary) -> void:
 	together_at = 0.0 if bool(d.get("together", false)) else -1.0
 
 
+## The players `watcher` can watch, in table order.
+func watchable_for(watcher: int) -> Array[int]:
+	var out: Array[int] = []
+	for r: Row in rows:
+		if r.peer_id != watcher and _watchable(r):
+			out.append(r.peer_id)
+	return out
+
+
+## The shoulder buttons: the player after (`step` 1) or before (-1) `current`
+## among those `watcher` can watch, wrapping round. With `current` not among
+## them, the first (or last). 0 when there is nobody to watch.
+func next_walker(watcher: int, current: int, step: int) -> int:
+	var peers: Array[int] = watchable_for(watcher)
+	if peers.is_empty():
+		return 0
+	var i: int = peers.find(current)
+	if i < 0:
+		return peers[0] if step >= 0 else peers[-1]
+	return peers[posmod(i + step, peers.size())]
+
+
 func _walking(r: Row) -> bool:
 	return r.state == State.WALKING or r.state == State.PAUSED
 

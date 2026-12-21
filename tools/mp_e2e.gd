@@ -28,6 +28,15 @@ func _initialize() -> void:
 func _go() -> void:
 	var code: int = 0
 	var only: String = OS.get_environment("MP_E2E_ONLY")
+	if only != "net" and only != "flow":
+		var roads: MpRoadHarness = MpRoadHarness.new()
+		root.add_child(roads)
+		var walked: Dictionary = await roads.run(_clients, _port + 6)
+		roads.queue_free()
+		print("mp_e2e: parallel roads, %d clients, %s" % [_clients, "OK" if bool(walked["ok"]) else "FAILED"])
+		if not bool(walked["ok"]):
+			code = 1
+		await process_frame
 	if only != "net":
 		var flow: MpFlowHarness = MpFlowHarness.new()
 		root.add_child(flow)

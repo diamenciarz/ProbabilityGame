@@ -60,6 +60,11 @@ func play_night(p_table: NightArt) -> void:
 		return
 	for layer: String in LAYERS:
 		var stream: AudioStream = AssetLookup.find(table.music.get(layer, "")) as AudioStream if table.music.has(layer) else null
+		if stream == null and table.night > 1:
+			# A Night without its own stems yet plays the First Night's.
+			var first: NightArt = NightArt.for_night(1)
+			if first != null and first.music.has(layer):
+				stream = AssetLookup.find(first.music[layer]) as AudioStream
 		if stream == null:
 			continue
 		if stream is AudioStreamOggVorbis:

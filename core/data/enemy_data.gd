@@ -40,6 +40,13 @@ extends Resource
 @export_multiline var codex_text: String = ""
 @export var keywords: PackedStringArray = PackedStringArray()
 
+## Splits (Head of Froth): a single hit that takes at least `split_on_hit` HP
+## from it, killing it or not, removes it and places `split_count` of
+## `split_into` on the free hexes nearest it. Null: never splits.
+@export var split_into: EnemyData
+@export var split_count: int = 2
+@export var split_on_hit: int = 0
+
 
 func guard(kind: GuardData.Kind) -> GuardData:
 	for g: GuardData in guards:
@@ -81,3 +88,4 @@ func _list_routine(out: Array[IntentData], seen: Array[IntentData], routine: Rou
 		if step == null:
 			continue
 		_list_intent(out, seen, step.intent)
+

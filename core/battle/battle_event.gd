@@ -63,6 +63,12 @@ enum Type {
 	## STEPPED: it moved one hex. HIT: it hit `target` and is gone. GONE: it
 	## ended without hitting (detail: range, wall or clash).
 	PROJECTILE_LAUNCHED, PROJECTILE_STEPPED, PROJECTILE_HIT, PROJECTILE_GONE,
+	## A monster shot was turned round by a hero (projectiles 4.5). actor is the
+	## hero, amount the projectile id, key the intent, hex where it is.
+	PROJECTILE_TURNED,
+	## A monster split on a big hit (EnemyData.split_into). actor is who hit,
+	## target the monster that split (gone), amount how many halves came up.
+	UNIT_SPLIT,
 }
 
 var type: Type

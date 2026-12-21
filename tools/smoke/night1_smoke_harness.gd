@@ -1,9 +1,11 @@
 class_name Night1SmokeHarness
 extends Node
-## Headless Night 1 smoke run (docs/architecture.md, Night 1 smoke). Drives the real
+## Headless Night smoke run (docs/architecture.md, Night smoke). Drives the real
 ## menus from the title screen through class select, the bag pool, the intro,
-## the Tallow Reach map, every tide, the boss approach and Old Gloam, the
-## outro and the night summary, with the batch bot playing each fight. It
+## the district map, every tide, the boss approach and the boss, the outro and
+## the night summary, with the batch bot playing each fight. `night` picks
+## the Night: 1 (the Tallow Reach, Old Gloam) by default, or a later one, which
+## starts from a campaign save with every earlier Night cleared. It
 ## reports instead of asserting, so one run can list every problem:
 ##
 ## - errors: engine and script errors (push_error, SCRIPT ERROR) seen while it ran;
@@ -75,6 +77,9 @@ var _forced: StringName = &""
 ## Play every Night with Skip lessons (the profile counts as having cleared
 ## Night 1, and the lobby's Skip lessons is switched on): standard tide mixes.
 var skip_lessons: bool = false
+## The Night played. Above 1, the campaign slot starts with Nights 1 to
+## night - 1 cleared, so night select opens on this Night.
+var night: int = 1
 
 
 func _ready() -> void:
@@ -87,7 +92,7 @@ func _exit_tree() -> void:
 		OS.remove_logger(watch)
 
 
-## One solo Night 1 for `class_id`. With `lose_first`, the first fight is
+## One solo Night (`night`) for `class_id`. With `lose_first`, the first fight is
 ## lost on purpose, retried once, and the Night carried on (the retry path).
 ## On that retry the harness switches on every Easing the retry screen offers.
 ## With `give_up_first`, the first fight is lost and the Night abandoned (the
@@ -107,6 +112,7 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 	_open_app()
 	if skip_lessons:
 		app.unlocks.mark_cleared(1)
+	_clear_earlier_nights()
 	_report["locked_before"] = _locked_classes()
 	_report["class_forced_open"] = open_for_run(class_id)
 	if _press("PlayButton") and _press("Campaign") and _press("Slot1") and _press("PlayNight"):
@@ -404,7 +410,7 @@ func _open_app() -> void:
 	app.auto_start = false
 	app.size = Vector2(1920, 1080)
 	add_child(app)
-	# Night 1 is what this harness checks; tools/road_smoke.gd walks the roads.
+	# Nights are what this harness checks; tools/road_smoke.gd walks the roads.
 	RoadBook.load_default().mark_all_walked(app.unlocks)
 	app.push(&"title")
 
@@ -433,6 +439,22 @@ func _close_app() -> void:
 	if app != null:
 		app.free()
 		app = null
+
+
+## A later Night: the campaign slot has every earlier Night cleared (and the
+## profile has too), so night select opens on `night` and the classes those
+## Nights unlock are open.
+func _clear_earlier_nights() -> void:
+	if night <= 1:
+		return
+	var save: CampaignSave = CampaignSave.load_or_new(CampaignSave.slot_path(SLOT))
+	for n: int in range(1, night):
+		save.record_clear(n)
+		app.unlocks.mark_cleared(n)
+	save.save_to(CampaignSave.slot_path(SLOT))
+	# The Codex reads the session's save; Slot 1 loads this same file again.
+	app.session.save = save
+	app.refresh_codex_campaigns()
 
 
 ## Classes class select will not let a player pick (CodexIndex.class_open).

@@ -10,7 +10,7 @@ intents = Dictionary[StringName, Dictionary]({
 "hex_outline": "night4/hauler_charge_hex_outline",
 "hex_fill": "aimed_hex_fill",
 "resolve_vfx": "enemies/hauler_charge",
-"resolve_sfx": "enemies/hauler_charge",
+"resolve_sfx": "enemies/slag_hauler_charge",
 "aim": "line"
 },
 &"riveter_plate": {
@@ -31,21 +31,21 @@ intents = Dictionary[StringName, Dictionary]({
 "hex_outline": "night4/toad_fill_hex_outline",
 "hex_fill": "aimed_hex_fill",
 "resolve_vfx": "enemies/toad_fill",
-"resolve_sfx": "enemies/toad_fill",
+"resolve_sfx": "enemies/kiln_toad_slam",
 "aim": "centre"
 },
 &"toad_steam": {
 "hex_outline": "night4/toad_steam_hex_outline",
 "hex_fill": "aimed_hex_fill",
 "resolve_vfx": "enemies/toad_steam",
-"resolve_sfx": "enemies/toad_steam",
+"resolve_sfx": "enemies/kiln_toad_vent",
 "aim": "centre"
 },
 &"unrung_pour": {
 "hex_outline": "night4/unrung_pour_hex_outline",
 "hex_fill": "marked_hex_fill",
 "resolve_vfx": "bosses/unrung_pour",
-"resolve_sfx": "bosses/unrung_pour",
+"resolve_sfx": "bosses/unrung_slag_pour",
 "aim": "centre"
 },
 &"unrung_near_ring": {
@@ -65,14 +65,14 @@ intents = Dictionary[StringName, Dictionary]({
 })
 phases = Dictionary[StringName, Dictionary]({
 &"moulded": {
-"frames": "res://assets/sprites/enemies/the_unrung/the_unrung_frames.tres",
+"frames": "res://assets/sprites/enemies/unrung/unrung_frames.tres",
 "icon": "boss_phase_icon_1",
 "enter_vfx": "bosses/unrung_rise",
 "enter_sfx": "bosses/unrung_rise",
 "music": "boss"
 },
 &"quenched": {
-"frames": "res://assets/sprites/enemies/the_unrung/the_unrung_phase2_frames.tres",
+"frames": "res://assets/sprites/enemies/unrung/unrung_phase2_frames.tres",
 "icon": "boss_phase_icon_2",
 "enter_vfx": "bosses/unrung_quench",
 "enter_sfx": "bosses/unrung_phase2",
@@ -80,10 +80,10 @@ phases = Dictionary[StringName, Dictionary]({
 "music": "boss"
 },
 &"rung": {
-"frames": "res://assets/sprites/enemies/the_unrung/the_unrung_phase3_frames.tres",
+"frames": "res://assets/sprites/enemies/unrung/unrung_phase2_frames.tres",
 "icon": "boss_phase_icon_3",
 "enter_vfx": "bosses/unrung_rung",
-"enter_sfx": "bosses/unrung_phase3",
+"enter_sfx": "bosses/unrung_mould_shatter",
 "sting": "res://assets/music/night4/phase_sting.ogg",
 "music": "peal"
 }

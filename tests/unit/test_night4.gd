@@ -359,7 +359,7 @@ func test_story_panels_point_at_the_night4_folder_and_fall_back() -> void:
 
 
 func test_night4_monster_art_paths_and_fallbacks() -> void:
-	assert_eq(AssetLookup.ENEMY_FRAMES % [&"the_unrung", &"the_unrung"], "res://assets/sprites/enemies/the_unrung/the_unrung_frames.tres")
+	assert_eq(AssetLookup.ENEMY_FRAMES % [&"unrung", &"unrung"], "res://assets/sprites/enemies/unrung/unrung_frames.tres")
 	AssetLookup.enabled = false
 	for id: StringName in NEW_ENEMIES:
 		assert_null(AssetLookup.enemy_frames(id), "%s draws its shape without art" % id)
@@ -385,4 +385,12 @@ func test_night4_monster_art_paths_and_fallbacks() -> void:
 	assert_true(table.phases.has(&"moulded"))
 	assert_true(table.phases.has(&"quenched"))
 	assert_true(table.phases.has(&"rung"))
+	assert_eq(String(table.phases[&"moulded"]["frames"]), "res://assets/sprites/enemies/unrung/unrung_frames.tres")
+	assert_eq(String(table.phases[&"quenched"]["frames"]), "res://assets/sprites/enemies/unrung/unrung_phase2_frames.tres")
+	assert_eq(String(table.phases[&"rung"]["frames"]), "res://assets/sprites/enemies/unrung/unrung_phase2_frames.tres")
+	assert_eq(String(table.intents[&"hauler_charge"]["resolve_sfx"]), "enemies/slag_hauler_charge")
+	assert_eq(String(table.intents[&"toad_fill"]["resolve_sfx"]), "enemies/kiln_toad_slam")
+	assert_eq(String(table.intents[&"toad_steam"]["resolve_sfx"]), "enemies/kiln_toad_vent")
+	assert_eq(String(table.intents[&"unrung_pour"]["resolve_sfx"]), "bosses/unrung_slag_pour")
+	assert_eq(String(table.phases[&"rung"]["enter_sfx"]), "bosses/unrung_mould_shatter")
 	assert_true(NightArt.all().has(table), "Night 4's table loads even when Night 3's is missing")

@@ -79,6 +79,9 @@ static func hero_frames(class_id: StringName) -> SpriteFrames:
 
 
 static func enemy_frames(enemy_id: StringName) -> SpriteFrames:
+	# The Unrung's sprites live in unrung/, not the_unrung/.
+	if enemy_id == &"the_unrung":
+		return find(ENEMY_FRAMES % [&"unrung", &"unrung"]) as SpriteFrames
 	return find(ENEMY_FRAMES % [enemy_id, enemy_id]) as SpriteFrames
 
 
@@ -95,7 +98,7 @@ static func tile(file: String) -> Texture2D:
 ## the Night 4 tiles (night4_tile). Falls back to the shared tile.
 const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
 	&"brewery_wharves": {"tile_floor_cobble": &"wharf_planks", "tile_water_canal": &"wort_canal", "tile_wall": &"barrel_wall"},
-	&"foundry_locks": {"tile_floor_cobble": &"foundry_floor", "tile_water_canal": &"lock_canal", "tile_wall": &"slag_wall"},
+	&"foundry_locks": {"tile_floor_cobble": &"foundry_floor", "tile_water_canal": &"steaming_canal", "tile_wall": &"foundry_wall"},
 }
 
 
@@ -1390,7 +1393,7 @@ const NIGHT4_WINDUPS: Dictionary[StringName, Array] = {
 	&"the_unrung_phase3": [&"unrung_near_ring", &"unrung_far_ring"],
 }
 const NIGHT4_TILE: String = "res://assets/tiles/night4/%s.png"
-const NIGHT4_TILES: Array[StringName] = [&"foundry_floor", &"lock_canal", &"slag_wall", &"mould_rim", &"slag_spill"]
+const NIGHT4_TILES: Array[StringName] = [&"foundry_floor", &"steaming_canal", &"foundry_wall", &"slag_tile", &"lock_gate"]
 const NIGHT4_BACKDROP: String = "res://assets/art/night4/backdrop.png"
 const NIGHT4_STORY_ART: String = "night4/%s_%02d"
 const NIGHT4_INTRO_PANELS: int = 4

@@ -151,21 +151,41 @@ func test_a_face_no_socket_reads_gives_feedback_and_costs_nothing() -> void:
 	assert_eq(screen.mode, FightScreen.Mode.CARD, "still selected")
 
 
+## A ready card that can be aimed, with a class-dice face in the Tray that
+## fits one of its sockets. The face is put there by hand, so the test does
+## not depend on what the class dice roll for this seed.
+func _class_face_slot(screen: FightScreen) -> int:
+	var b: Battle = screen.session.battle
+	var u: Unit = screen.session.hero()
+	var group: StringName = ClassData.CLASS_DICE_GROUP
+	for tries: int in 40:
+		for slot: int in u.hero.hand.slots.size():
+			var t: CardTargeting = b.card_targeting(u, slot)
+			if t.card == null or not t.reason.is_empty() or t.pick == CardTargeting.Pick.NONE or t.card.sockets.is_empty():
+				continue
+			if b.socket_pick(u, slot, group).reason.is_empty():
+				return slot
+			for symbol: StringName in Face.ALL:
+				var f: Face = Face.of(symbol, 2 if Face.COMMONS.has(symbol) else 1)
+				f.source_group = group
+				f.uid = b._next_uid
+				b._next_uid += 1
+				f.added_tick = b.tick
+				u.hero.tray.append(f)
+				if b.socket_pick(u, slot, group).reason.is_empty():
+					return slot
+				u.hero.tray.erase(f)
+		screen.run_ticks(15)
+	return -1
+
+
 func test_keys_follow_the_rebinding() -> void:
 	var screen: FightScreen = _fight()
 	var u: Unit = screen.session.hero()
-	var found: Dictionary = _find(screen)
-	if found["group"] != ClassData.CLASS_DICE_GROUP:
-		var group: StringName = ClassData.CLASS_DICE_GROUP
-		for slot: int in u.hero.hand.slots.size():
-			if screen.session.battle.socket_pick(u, slot, group).reason.is_empty() and screen.session.battle.card_targeting(u, slot).pick != CardTargeting.Pick.NONE:
-				found = {"slot": slot, "group": group}
-				break
-	if found["group"] != ClassData.CLASS_DICE_GROUP:
-		pending("no class-dice face fits a card in this seed")
-		return
+	var slot: int = _class_face_slot(screen)
+	assert_gt(slot, -1, "a card with a class-dice face that fits")
 	UiInput.apply_bindings({"dice_class": ["key:%d:0" % KEY_X]})
-	screen.press_slot(int(found["slot"]))
+	screen.press_slot(slot)
 	_press(screen, KEY_SPACE)
 	screen.run_ticks(1)
 	assert_eq(u.hero.socketed_count(), 0, "Space is no longer the class dice")

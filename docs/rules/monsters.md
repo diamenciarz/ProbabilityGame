@@ -145,7 +145,7 @@ Canal-born. 10 HP, threat 2, move 1 (it creeps a pile at a time). Basic attack: 
 | Routine | Id | Weight | When | Tell | Steps | Outplay |
 |---|---|---|---|---|---|---|
 | Creep | `hop_bine_creep` | 3 | Any | The bine uncurls along the pile; leaves rustle | 1. Lash, line of 3, 1, pull 1. **2. Lash, rooted, same facing.** | Stand so the pull drags a monster into another's telegraph, or out of the line before step 2. |
-| Coil | `hop_bine_coil` | 2 | 2 or more units in its first step's area | Tendrils draw in tight; a wet creak | 1. Lash, rooted. **2. Coil, rooted: ring of 6, 2, pull 1.** | After the lash, everything beside it is pulled in and hit: leave its ring, or leave monsters in it. |
+| Coil | `hop_bine_pull` | 2 | 2 or more units in its first step's area | Tendrils draw in tight; a wet creak | 1. Lash, rooted. **2. Coil, rooted: ring of 6, 2, pull 1.** | After the lash, everything beside it is pulled in and hit: leave its ring, or leave monsters in it. |
 
 #### Head of Froth
 
@@ -162,7 +162,7 @@ Canal-born. 3 HP, threat 1, move 1. Half a Head of Froth; it never splits again.
 
 | Routine | Id | Weight | When | Tell | Steps | Outplay |
 |---|---|---|---|---|---|---|
-| Bob | `froth_dollop_bob` | 1 | Any | Wobbles up on its tip; a pop of bubbles | 1. Dab, adjacent hex, 1. **2. Dab, rooted, same facing.** | Any small hit pops it. |
+| Bob | `head_of_froth_split_bob` | 1 | Any | Wobbles up on its tip; a pop of bubbles | 1. Dab, adjacent hex, 1. **2. Dab, rooted, same facing.** | Any small hit pops it. |
 
 ## 5. Bosses
 

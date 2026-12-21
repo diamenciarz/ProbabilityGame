@@ -1063,7 +1063,7 @@ The vat never moves. She bobs, is knocked back and swings her keg arm (attack: t
 | `head_of_froth` | Canal-born | A heap of eldritch beer foam on a puddle of wort, bubbles, two small dark eyes and a gaping mouth |
 | `head_of_froth_split` | Canal-born | The half left when it splits: the same foam at a little over half the size, with a torn seam; its wind-up adds an Ink keyline and grows 15% like Night 1's small monsters |
 
-**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night2_windup(frames, intent)` returns them, and `NIGHT2_WINDUPS` lists them. The intent ids are art names for the Engineer to adopt or rename: the monsters have no intent data yet.
+**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night2_windup(frames, intent)` returns them, and `NIGHT2_WINDUPS` lists them. The intent ids are the monsters' own (`data/enemies/`). The Vat-Mother fights in two phases, Brewing and Boiling Over ([section 2.7](campaign/nights-2-5.md#27-the-vat-mother-and-her-kegs)): Boiling Over is drawn with `vat_mother_phase2` and takes the first phase's poses for its intents, and `vat_mother_phase3` and the `vat_keg_volley`, `vat_froth_surge` and `vat_last_orders` poses are not used yet. The split half is the monster `head_of_froth_split` (the Froth Dollop).
 
 | Frames | Intent | Kind | Accent |
 |---|---|---|---|

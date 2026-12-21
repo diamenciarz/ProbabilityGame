@@ -14,7 +14,7 @@
 
 [sub_resource type="Resource" id="I_keg"]
 script = ExtResource("1_int")
-id = &"vat_keg"
+id = &"vat_keg_roll"
 offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0)])
 damage = 5
 push = 1
@@ -26,7 +26,7 @@ projectile_max_live = 6
 
 [sub_resource type="Resource" id="I_slosh"]
 script = ExtResource("1_int")
-id = &"vat_slosh"
+id = &"vat_ladle_sweep"
 offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
 damage = 4
 push = 1

@@ -10,4 +10,4 @@ attention_bells_sooner = PackedInt32Array(0, 0, 1, 1, 2, 2)
 add_hp_percent = PackedInt32Array(0, 0, 150, 300, 350, 400)
 add_cap_base = 4
 add_cap_per_player = 4
-swing_intent_ids = PackedStringArray("vat_keg")
+swing_intent_ids = PackedStringArray("vat_keg_roll")

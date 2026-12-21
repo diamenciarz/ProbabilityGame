@@ -423,7 +423,7 @@ func _draw_tiles() -> void:
 	var district: StringName = board.arena.district if board.arena != null else &""
 	var backdrop: Texture2D = AssetLookup.district_backdrop(district)
 	if backdrop != null:
-		var bsize: Vector2 = backdrop.get_size() * AssetLookup.HEX_ART_SCALE
+		var bsize: Vector2 = backdrop.get_size()
 		_tiles.draw_texture_rect(backdrop, Rect2(FightPalette.hex_center(Vector2i.ZERO) - bsize / 2.0, bsize), false)
 	for h: Vector2i in board.hexes():
 		var cell: Board.Cell = board.cell(h)

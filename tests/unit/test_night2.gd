@@ -7,7 +7,7 @@ extends GutTest
 const BF := preload("res://tests/helpers/battle_fixture.gd")
 const T := BattleEvent.Type
 const NIGHT2_PATH: String = "res://data/campaign/night2.tres"
-const NEW_ENEMIES: Array[StringName] = [&"drayman", &"hop_bine", &"head_of_froth", &"froth_dollop", &"vat_mother"]
+const NEW_ENEMIES: Array[StringName] = [&"drayman", &"hop_bine", &"head_of_froth", &"head_of_froth_split", &"vat_mother"]
 
 
 func after_each() -> void:
@@ -161,7 +161,7 @@ func test_vat_mother_rolls_a_keg_that_hits_the_first_unit() -> void:
 	assert_lt(u.hp, hp_before, "the keg bursts on the hero in its lane")
 	var hit: BattleEvent = BF.last_of(b, T.PROJECTILE_HIT)
 	assert_eq(hit.target, u.id)
-	assert_eq(hit.key, &"vat_keg")
+	assert_eq(hit.key, &"vat_keg_roll")
 
 
 func test_a_keg_bursts_on_her_own_adds() -> void:
@@ -258,7 +258,7 @@ func test_head_of_froth_splits_on_a_big_hit_even_when_it_kills() -> void:
 	assert_false(froth.alive)
 	var halves: int = 0
 	for m: Unit in b.monsters():
-		if m.enemy.id == &"froth_dollop":
+		if m.enemy.id == &"head_of_froth_split":
 			halves += 1
 			assert_eq(HexCoord.distance_v(m.hex, Vector2i(0, 0)) <= 2, true, "halves land beside it")
 	assert_eq(halves, 2)
@@ -271,7 +271,7 @@ func test_froth_dollops_do_not_split_again() -> void:
 	var b: Battle = BF.make([BF.hero_class()], 1, BF.arena(5))
 	var u: Unit = b.heroes()[0]
 	b.board.place(u, Vector2i(-4, 0))
-	var dollop: Unit = b.spawn_monster(_enemy("froth_dollop"), Vector2i(0, 0))
+	var dollop: Unit = b.spawn_monster(_enemy("head_of_froth_split"), Vector2i(0, 0))
 	b.scripted_damage(u, dollop, 10)
 	assert_false(dollop.alive)
 	assert_eq(b.monsters().size(), 0)
@@ -302,7 +302,7 @@ func test_drayman_lobs_over_walls() -> void:
 	d.move = 0
 	_at(b, 0)
 	var it: Intent = b.live_intents_of(d)[0]
-	assert_eq(it.data.id, &"drayman_hand_cask")
+	assert_eq(it.data.id, &"drayman_cask_lob")
 	assert_true(b.intent_hexes(it).has(u.hex), "the cask is marked on the hero behind the wall")
 	var hp: int = u.hp
 	_at(b, 1)
@@ -329,11 +329,12 @@ func test_story_panels_point_at_the_night2_folder_and_fall_back() -> void:
 	var n: NightData = _night()
 	var paths: Array[String] = []
 	for seq: StorySequenceData in [n.intro, n.outro]:
-		assert_true(AssetLookup.STORY_SEQUENCES.has(seq.id), String(seq.id))
 		for i: int in seq.panels.size():
 			paths.append(AssetLookup.story_panel_path(seq.id, i, seq.panels[i].art))
 	for k: int in 9:
-		assert_eq(paths[k], "res://assets/story/night2/panel_%02d.png" % (k + 1))
+		var name: String = AssetLookup.night2_story_art(k >= 4, k + 1 if k < 4 else k - 3)
+		assert_eq(paths[k], AssetLookup.STORY_ART % name)
+		assert_true(ResourceLoader.exists(paths[k]), "%s is on main" % paths[k])
 	AssetLookup.enabled = false
 	assert_null(AssetLookup.story_panel(&"night2_intro", 0, n.intro.panels[0].art), "missing art: the screen shows the words")
 
@@ -345,10 +346,19 @@ func test_night2_monster_art_paths_and_fallbacks() -> void:
 		assert_null(AssetLookup.enemy_frames(id), "%s draws its shape without art" % id)
 	assert_null(AssetLookup.projectile_body(&"rolling_keg"))
 	assert_null(AssetLookup.projectile_body(&"rolling_keg", true))
-	assert_null(AssetLookup.projectile_sound(&"rolling_keg", &"turn"))
 	assert_null(AssetLookup.district_backdrop(&"brewery_wharves"))
+	assert_null(AssetLookup.district_tile(&"brewery_wharves", "tile_floor_cobble"), "no art: the board draws plain hexes")
 	AssetLookup.enabled = true
-	assert_eq(AssetLookup.district_tile(&"brewery_wharves", "tile_floor_cobble"), AssetLookup.tile("tile_floor_cobble"), "shared tile until the district has its own")
+	assert_eq(AssetLookup.district_tile(&"brewery_wharves", "tile_floor_cobble"), AssetLookup.night2_tile(&"wharf_planks"))
+	assert_eq(AssetLookup.district_tile(&"tallow_quay", "tile_floor_cobble"), AssetLookup.tile("tile_floor_cobble"))
+	assert_not_null(AssetLookup.district_backdrop(&"brewery_wharves"))
+	assert_not_null(AssetLookup.projectile_body(&"rolling_keg", true))
+	assert_ne(AssetLookup.projectile_body(&"rolling_keg", true), AssetLookup.projectile_body(&"rolling_keg"), "a turned keg has its own body")
+	for id: StringName in NEW_ENEMIES:
+		assert_not_null(AssetLookup.enemy_frames(id), "%s has its own frames on main" % id)
+		for data: IntentData in _enemy(String(id)).listed_intents():
+			assert_not_null(AssetLookup.monster_windup_sound(id, data.id), "%s wind-up sound" % data.id)
+	assert_not_null(IntentTelegraphArt.windup(&"drayman", &"drayman_cask_lob"), "Night 2 wind-up poses come from the art table")
 	var table: NightArt = NightArt.for_night(2)
 	assert_not_null(table)
 	for id: StringName in NEW_ENEMIES:

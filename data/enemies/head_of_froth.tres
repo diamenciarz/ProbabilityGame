@@ -4,17 +4,17 @@
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
 [ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
 [ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
-[ext_resource type="Resource" path="res://data/enemies/froth_dollop.tres" id="5_half"]
+[ext_resource type="Resource" path="res://data/enemies/head_of_froth_split.tres" id="5_half"]
 
 [sub_resource type="Resource" id="I_slap"]
 script = ExtResource("1_int")
-id = &"froth_slap"
+id = &"froth_slosh"
 offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0)])
 damage = 3
 
 [sub_resource type="Resource" id="I_spill"]
 script = ExtResource("1_int")
-id = &"froth_spill"
+id = &"froth_swell"
 offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
 damage = 2
 push = 1

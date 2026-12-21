@@ -6,18 +6,18 @@
 script = ExtResource("1_art")
 night = 2
 intents = Dictionary[StringName, Dictionary]({
-&"drayman_hand_cask": {
-"hex_outline": "night2/drayman_hand_cask_hex_outline",
+&"drayman_cask_lob": {
+"hex_outline": "night2/drayman_cask_lob_hex_outline",
 "hex_fill": "marked_hex_fill",
-"resolve_vfx": "enemies/drayman_hand_cask",
-"resolve_sfx": "enemies/drayman_hand_cask",
+"resolve_vfx": "enemies/drayman_cask_lob",
+"resolve_sfx": "enemies/drayman_cask_land",
 "aim": "centre"
 },
-&"drayman_shoulder": {
-"hex_outline": "night2/drayman_shoulder_hex_outline",
+&"drayman_shove": {
+"hex_outline": "night2/drayman_shove_hex_outline",
 "hex_fill": "aimed_hex_fill",
-"resolve_vfx": "enemies/drayman_shoulder",
-"resolve_sfx": "enemies/drayman_shoulder",
+"resolve_vfx": "enemies/drayman_shove",
+"resolve_sfx": "enemies/drayman_shove",
 "aim": "line"
 },
 &"hop_bine_lash": {
@@ -27,51 +27,49 @@ intents = Dictionary[StringName, Dictionary]({
 "resolve_sfx": "enemies/hop_bine_lash",
 "aim": "line"
 },
-&"hop_bine_coil": {
-"hex_outline": "night2/hop_bine_coil_hex_outline",
+&"hop_bine_pull": {
+"hex_outline": "night2/hop_bine_pull_hex_outline",
 "hex_fill": "aimed_hex_fill",
-"resolve_vfx": "enemies/hop_bine_coil",
-"resolve_sfx": "enemies/hop_bine_coil",
+"resolve_vfx": "enemies/hop_bine_pull",
+"resolve_sfx": "enemies/hop_bine_pull",
 "aim": "centre"
 },
-&"froth_slap": {
-"hex_outline": "night2/froth_slap_hex_outline",
+&"froth_slosh": {
+"hex_outline": "night2/froth_slosh_hex_outline",
 "hex_fill": "aimed_hex_fill",
-"resolve_vfx": "enemies/froth_slap",
-"resolve_sfx": "enemies/froth_slap",
+"resolve_vfx": "enemies/froth_slosh",
+"resolve_sfx": "enemies/head_of_froth_slosh",
 "aim": "line"
 },
-&"froth_spill": {
-"hex_outline": "night2/froth_spill_hex_outline",
+&"froth_swell": {
+"hex_outline": "night2/froth_swell_hex_outline",
 "hex_fill": "aimed_hex_fill",
-"resolve_vfx": "enemies/froth_spill",
-"resolve_sfx": "enemies/froth_spill",
+"resolve_vfx": "enemies/froth_swell",
+"resolve_sfx": "enemies/froth_swell",
 "aim": "centre"
 },
-&"froth_dollop_dab": {
-"hex_outline": "night2/froth_dollop_dab_hex_outline",
+&"froth_spatter": {
+"hex_outline": "night2/froth_spatter_hex_outline",
 "hex_fill": "aimed_hex_fill",
-"resolve_vfx": "enemies/froth_dollop_dab",
-"resolve_sfx": "enemies/froth_dollop_dab",
+"resolve_vfx": "enemies/froth_spatter",
+"resolve_sfx": "enemies/froth_spatter",
 "aim": "line"
 },
-&"vat_keg": {
-"hex_outline": "night2/vat_keg_hex_outline",
+&"vat_keg_roll": {
+"hex_outline": "night2/vat_keg_roll_hex_outline",
 "hex_fill": "aimed_hex_fill",
-"resolve_vfx": "bosses/vat_keg",
-"resolve_sfx": "bosses/vat_keg",
-"declare_sfx": "bosses/vat_mother_keg_declare",
+"resolve_vfx": "bosses/vat_keg_roll",
 "launch_sfx": "projectiles/rolling_keg_launch",
 "hit_sfx": "projectiles/rolling_keg_hit",
 "wall_sfx": "projectiles/rolling_keg_wall",
-"turn_sfx": "projectiles/rolling_keg_turn",
+"turn_sfx": "bosses/vat_mother_keg_reverse",
 "aim": "line"
 },
-&"vat_slosh": {
-"hex_outline": "night2/vat_slosh_hex_outline",
+&"vat_ladle_sweep": {
+"hex_outline": "night2/vat_ladle_sweep_hex_outline",
 "hex_fill": "aimed_hex_fill",
-"resolve_vfx": "bosses/vat_slosh",
-"resolve_sfx": "bosses/vat_slosh",
+"resolve_vfx": "bosses/vat_ladle_sweep",
+"resolve_sfx": "bosses/vat_ladle_sweep",
 "aim": "centre"
 }
 })
@@ -87,7 +85,7 @@ phases = Dictionary[StringName, Dictionary]({
 "frames": "res://assets/sprites/enemies/vat_mother/vat_mother_phase2_frames.tres",
 "icon": "boss_phase_icon_2",
 "enter_vfx": "bosses/vat_mother_boil_over",
-"enter_sfx": "bosses/vat_mother_boil_over",
+"enter_sfx": "bosses/vat_mother_phase2",
 "sting": "res://assets/music/night2/phase_sting.ogg",
 "music": "peal"
 }
@@ -108,7 +106,7 @@ enemies = Dictionary[StringName, Dictionary]({
 },
 &"vat_mother": {
 "death_vfx": "bosses/vat_mother_death",
-"death_sfx": "bosses/vat_mother_death",
+"death_sfx": "bosses/vat_mother_defeat",
 "death_sting": "res://assets/music/night2/boss_defeated.ogg"
 }
 })

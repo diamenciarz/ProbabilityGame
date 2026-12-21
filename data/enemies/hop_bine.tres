@@ -14,7 +14,7 @@ pull = 1
 
 [sub_resource type="Resource" id="I_coil"]
 script = ExtResource("1_int")
-id = &"hop_bine_coil"
+id = &"hop_bine_pull"
 offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
 damage = 2
 pull = 1
@@ -51,7 +51,7 @@ steps = Array[ExtResource("4_st")]([SubResource("S_l1"), SubResource("S_l2")])
 
 [sub_resource type="Resource" id="R_coil"]
 script = ExtResource("3_rt")
-id = &"hop_bine_coil"
+id = &"hop_bine_pull"
 display_name = "Coil"
 tell_caption = "Tendrils draw in tight; a wet creak"
 weight = 2

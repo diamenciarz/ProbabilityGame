@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "The casting pit. The great mould ticks, and a bell-shaped mass of glowing brass hums inside it, a crane hook hanging above."
+caption = "The Unrung was never rung, and it wants to be."
+seconds = 0.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night4_approach"
+display_name = "The Casting Pit"
+panels = Array[ExtResource("1_panel")]([SubResource("p1")])

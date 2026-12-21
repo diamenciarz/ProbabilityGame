@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "The Unrung cooled and cracked in the quench tank, steam drifting."
+caption = "It rang once. Once was enough."
+art = "night4/outro_01"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "Across the city, the Constant's tower: its bell swinging, and for the first time, missing a beat."
+caption = "For one stroke, the Constant was silent."
+art = "night4/outro_02"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "On the tower's steps, a choir in grey robes, and at their head a man with a conductor's baton and a ruined throat."
+caption = "The Precentor is climbing the tower. The whole Choir is with him."
+art = "night4/outro_03"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("1_panel")
+picture = "The hooded figure taking off their hood: the Half-Drowned, offering the party their hand."
+caption = "'He took my sister to the canal,' they say. 'I'm coming with you.'"
+art = "night4/outro_04"
+seconds = 10.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night4_outro"
+display_name = "Once was enough"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4")])

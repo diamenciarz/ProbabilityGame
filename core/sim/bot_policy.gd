@@ -167,6 +167,17 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 			return
 	if moved:
 		return
+	# A Mould opens when a body hits it. Stand on the far side of the moulded
+	# unit from a charger, so that charge runs into the Mould.
+	var bait: Vector2i = _mould_bait(b, u)
+	if bait != u.hex and h.group(&"move").is_ready():
+		var toward: Vector2i = _step_toward_hex(b, u, bait, danger)
+		if toward != u.hex:
+			if own_move != null:
+				out.append(BattleCommand.move(t, u.id, toward))
+			else:
+				out.append(BattleCommand.step_to(t, u.id, toward))
+			return
 	# Revive an adjacent downed ally when not under threat.
 	for v: Unit in b.heroes():
 		if v != u and v.alive and v.hero.downed and HexCoord.distance_v(u.hex, v.hex) == 1 and not danger.has(u.hex):
@@ -239,10 +250,59 @@ func _brace(b: Battle, u: Unit, out: Array[BattleCommand]) -> bool:
 var _shell_ok: bool = false
 
 
+## Hex the hero should stand on so a charge into a moulded unit hits the Mould.
+## The hero's own hex when no Mould is up, or when that bait hex is blocked.
+func _mould_bait(b: Battle, u: Unit) -> Vector2i:
+	var mould: Unit = null
+	for m: Unit in b.monsters():
+		if m.alive and m.shell > 0 and m.shell_guard != null and m.shell_guard.kind == GuardData.Kind.MOULD:
+			mould = m
+			break
+	if mould == null:
+		return u.hex
+	# The far side of the Mould from the well the charger comes out of, so a
+	# charge aimed at the hero crosses the Mould.
+	var bait: Vector2i = u.hex
+	if not b.board.arena.wellsprings.is_empty():
+		var well: Vector2i = b.board.arena.wellsprings[0]
+		var dir: int = HexCoord.direction_between(well, mould.hex)
+		bait = mould.hex + HexCoord.DIRECTIONS[dir]
+	if bait != u.hex and not b.board.is_free(u, bait):
+		return u.hex
+	return bait
+
+
+## A legal Move or step destination closer to `goal`, or the hero's hex.
+func _step_toward_hex(b: Battle, u: Unit, goal: Vector2i, danger: Dictionary[Vector2i, int]) -> Vector2i:
+	var opt: MoveOption = b.move_option(u)
+	var best: Vector2i = u.hex
+	var best_d: int = HexCoord.distance_v(u.hex, goal)
+	for h: Vector2i in opt.destinations:
+		if danger.has(h):
+			continue
+		var d: int = HexCoord.distance_v(h, goal)
+		if d < best_d:
+			best_d = d
+			best = h
+	if best != u.hex:
+		return best
+	for i: int in 6:
+		var n: Vector2i = u.hex + HexCoord.DIRECTIONS[i]
+		if danger.has(n) or not b.board.is_free(u, n):
+			continue
+		var d2: int = HexCoord.distance_v(n, goal)
+		if d2 < best_d:
+			best_d = d2
+			best = n
+	return best
+
+
 func _guard_ok(u: Unit, card: CardData, v: Unit, b: Battle = null) -> bool:
 	if mode == "asap" or v.team == u.team:
 		return true
 	if v.riposte != null:
+		return false
+	if v.shell_guard != null and v.shell_guard.kind == GuardData.Kind.MOULD:
 		return false
 	if _shell_ok:
 		return true
@@ -350,8 +410,11 @@ func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: b
 	if not opt.reason.is_empty() and opt.reason != "cooldown":
 		return u.hex
 	var want: int = prefer if prefer >= 0 else _want_distance(u.hero)
+	var bait: Vector2i = _mould_bait(b, u)
 	var best: Vector2i = u.hex
 	var best_score: int = 1000000 if escape else absi(_nearest_distance(u.hex, foes) - want)
+	if bait != u.hex:
+		best_score = HexCoord.distance_v(u.hex, bait)
 	var md: MoveData = u.hero.class_data.move
 	# A stalled hero dodging with a hand that needs its own objects, none in
 	# reach, dodges towards the nearest one rather than back and forth in a
@@ -363,6 +426,8 @@ func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: b
 		if md != null and md.verb == MoveData.Verb.DASH and md.path_damage > 0 and _path_hits_ally(b, u, opt.paths.get(h, [])):
 			continue
 		var score: int = HexCoord.distance_v(h, anchor.hex) if anchor != null else absi(_nearest_distance(h, foes) - want)
+		if bait != u.hex and anchor == null:
+			score = HexCoord.distance_v(h, bait)
 		if score < best_score:
 			best_score = score
 			best = h

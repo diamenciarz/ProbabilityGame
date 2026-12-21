@@ -12,6 +12,8 @@ extends Resource
 ## Own movement, pushes and pulls stay on canal and wellspring hexes. A stop
 ## at that edge deals no Bump (Old Gloam's basin).
 @export var canal_bound: bool = false
+## Pushes and pulls do nothing (the Unrung in the casting pit).
+@export var immovable: bool = false
 ## Elites and bosses get HP scaling and may use Snap intents.
 @export var elite: bool = false
 ## Bosses use `phases` and elite HP scaling. The Codex labels them Boss.

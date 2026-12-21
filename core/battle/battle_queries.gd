@@ -428,7 +428,11 @@ func _reflected(u: Unit, card: CardData, ctx: Battle.PlayContext, v: Unit) -> in
 	if v.shell <= 0 or v.team == u.team or v.shell_guard == null:
 		return 0
 	var dmg: int = battle._effects._card_damage(u, card, ctx, v)
-	if dmg <= 0 or dmg >= v.shell_guard.break_damage or dmg > v.shell:
+	if dmg <= 0:
+		return 0
+	if v.shell_guard.kind == GuardData.Kind.MOULD:
+		return v.shell_guard.reflect_damage
+	if dmg >= v.shell_guard.break_damage or dmg > v.shell:
 		return 0
 	return v.shell_guard.reflect_damage
 

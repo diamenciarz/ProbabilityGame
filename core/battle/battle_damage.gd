@@ -671,34 +671,85 @@ func _parry(hero_u: Unit, target: Unit, cause: StringName) -> void:
 		hero_u.hero.guard_damage_taken += lost
 
 
-## A monster in Riposte or with a Barnacle shell left.
+## A monster in Riposte, with a Barnacle shell left, or inside a Mould.
 func is_guarded(m: Unit) -> bool:
 	return m.riposte != null or m.shell > 0
 
 
-## Pick (the Skeleton Key): `m` drops its Riposte and its Barnacle shell.
+## True when `m` is inside a Mould that ordinary cards cannot crack.
+func is_moulded(m: Unit) -> bool:
+	return m != null and m.shell > 0 and m.shell_guard != null and m.shell_guard.kind == GuardData.Kind.MOULD
+
+
+## Pick (the Skeleton Key): `m` drops its Riposte, its Barnacle shell and its Mould.
 func pick_guards(m: Unit) -> void:
 	if m.riposte != null:
 		m.riposte = null
 		battle._emit(battle.T.RIPOSTE_ENDED, m.id, -1, 0, &"key")
+	var opened: bool = is_moulded(m)
 	_break_shell(m, &"key")
+	if opened:
+		expose_after_mould(m)
 
 
 ## A push, pull, Bump or skid collision breaks the whole Barnacle shell.
+## A Mould ignores those on the moulded unit itself: only a monster body
+## colliding with it, a charge into it, or a Pick shatters it.
 func _break_shell(u: Unit, cause: StringName) -> void:
 	if u == null or u.shell <= 0:
 		return
+	if is_moulded(u) and cause != &"key":
+		return
+	_shatter_guard(u, cause)
+
+
+## A monster body met the Mould (charge, push, skid or Bump). No-op otherwise.
+func shatter_mould_from_body(body: Unit, moulded: Unit, cause: StringName) -> void:
+	if body == null or moulded == null or body == moulded:
+		return
+	if body.team != Unit.Team.MONSTERS or not is_moulded(moulded):
+		return
+	_shatter_guard(moulded, cause)
+
+
+func _shatter_guard(u: Unit, cause: StringName) -> void:
 	var had: int = u.shell
+	var mould: bool = is_moulded(u)
 	u.shell = 0
+	u.shell_guard = null
 	battle._emit(battle.T.SHELL_BROKEN, -1, u.id, had, cause)
+	if not mould:
+		return
+	for it: Intent in battle.live_intents_of(u):
+		battle.intents.erase(it)
+		battle._emit(battle.T.TELEGRAPH_CANCELLED, u.id, -1, it.uid, &"mould")
+	battle._intents.runner.break_routine(u, "mould")
+	battle._spawning._advance_after_mould(u)
 
 
-## Barnacle shell on `target` against a hit of `dmg` from `source`. Returns
-## the damage left over for Ward and HP.
+## Exposed after the Mould opens. Applied once the breaking hit has landed,
+## so that hit does not spend the Exposed window.
+func expose_after_mould(u: Unit) -> void:
+	if u == null or not u.on_board() or is_moulded(u):
+		return
+	var exposed: StatusData = battle.rules.status(&"exposed")
+	if exposed != null:
+		battle._apply_status(u, exposed, 1, null)
+
+
+## Barnacle shell or Mould on `target` against a hit of `dmg` from `source`.
+## Returns the damage left over for Ward and HP.
 func _shell_hit(source: Unit, target: Unit, dmg: int, cause: StringName) -> int:
 	if target.shell <= 0 or dmg <= 0:
 		return dmg
 	var g: GuardData = target.shell_guard
+	if g != null and g.kind == GuardData.Kind.MOULD:
+		battle._emit(battle.T.SHELL_ABSORBED, source.id if source != null else -1, target.id, dmg, cause, "mould")
+		if source != null and source != target and source.on_board() and g.reflect_damage > 0 and cause != &"barnacle" and cause != &"riposte" and cause != &"mould":
+			var bounced: int = battle._deal_damage(target, source, g.reflect_damage, target.id, false, &"mould")
+			if source.hero != null:
+				source.hero.guard_damage_taken += bounced
+		return 0
 	if dmg >= g.break_damage:
 		battle._damage._break_shell(target, cause)
 		return dmg

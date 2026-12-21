@@ -91,17 +91,18 @@ static func tile(file: String) -> Texture2D:
 
 
 ## A district's own tiles (ArenaData.district) by shared tile name: the
-## Brewery Wharves use the Night 2 tiles (night2_tile). Falls back to the
-## shared tile.
+## Brewery Wharves use the Night 2 tiles (night2_tile), the Foundry Locks
+## the Night 4 tiles (night4_tile). Falls back to the shared tile.
 const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
 	&"brewery_wharves": {"tile_floor_cobble": &"wharf_planks", "tile_water_canal": &"wort_canal", "tile_wall": &"barrel_wall"},
+	&"foundry_locks": {"tile_floor_cobble": &"foundry_floor", "tile_water_canal": &"lock_canal", "tile_wall": &"slag_wall"},
 }
 
 
 static func district_tile(district: StringName, file: String) -> Texture2D:
 	var names: Dictionary = DISTRICT_TILES.get(district, {})
 	if names.has(file):
-		var own: Texture2D = night2_tile(names[file])
+		var own: Texture2D = night2_tile(names[file]) if district == &"brewery_wharves" else night4_tile(names[file])
 		if own != null:
 			return own
 	return tile(file)
@@ -109,7 +110,11 @@ static func district_tile(district: StringName, file: String) -> Texture2D:
 
 ## The 1920 x 1080 backdrop behind a district's arenas (1x), or null.
 static func district_backdrop(district: StringName) -> Texture2D:
-	return night2_backdrop() if district == &"brewery_wharves" else null
+	if district == &"brewery_wharves":
+		return night2_backdrop()
+	if district == &"foundry_locks":
+		return night4_backdrop()
+	return null
 
 
 static func hud(file: String) -> Texture2D:
@@ -1190,6 +1195,8 @@ const STORY_MUSIC: Dictionary[StringName, String] = {
 	&"night1_approach": "res://assets/music/night1/approach.ogg",
 	&"night2_intro": "res://assets/music/night2/intro.ogg",
 	&"night2_approach": "res://assets/music/night2/approach.ogg",
+	&"night4_intro": "res://assets/music/night4/intro.ogg",
+	&"night4_approach": "res://assets/music/night4/approach.ogg",
 }
 
 
@@ -1366,3 +1373,56 @@ static func night2_music(track: String) -> AudioStream:
 	if not NIGHT2_MUSIC_STEMS.has(track) and not NIGHT2_MUSIC_STINGS.has(track):
 		return null
 	return find(NIGHT2_MUSIC % track) as AudioStream
+
+
+# --- Night 4: the Foundry Locks ------------------------------------------------
+# Paths follow the Night 2 conventions. Every accessor is null when the file
+# is missing, so Night 4 stays playable before its art and audio land.
+
+const NIGHT4_ENEMIES: Array[StringName] = [&"slag_hauler", &"riveter", &"kiln_toad", &"the_unrung"]
+const NIGHT4_WINDUP: String = "res://assets/sprites/enemies/%s/windups/%s_%s.tres"
+const NIGHT4_WINDUPS: Dictionary[StringName, Array] = {
+	&"slag_hauler": [&"hauler_charge"],
+	&"riveter": [&"riveter_plate", &"riveter_hammer"],
+	&"kiln_toad": [&"toad_steam"],
+	&"the_unrung": [&"unrung_pour", &"unrung_near_ring"],
+	&"the_unrung_phase2": [&"unrung_near_ring", &"unrung_far_ring"],
+	&"the_unrung_phase3": [&"unrung_near_ring", &"unrung_far_ring"],
+}
+const NIGHT4_TILE: String = "res://assets/tiles/night4/%s.png"
+const NIGHT4_TILES: Array[StringName] = [&"foundry_floor", &"lock_canal", &"slag_wall", &"mould_rim", &"slag_spill"]
+const NIGHT4_BACKDROP: String = "res://assets/art/night4/backdrop.png"
+const NIGHT4_STORY_ART: String = "night4/%s_%02d"
+const NIGHT4_INTRO_PANELS: int = 4
+const NIGHT4_OUTRO_PANELS: int = 4
+
+
+static func night4_windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
+	if not NIGHT4_WINDUPS.has(frames_name) or not NIGHT4_WINDUPS[frames_name].has(intent_id):
+		return null
+	var folder: String = "the_unrung" if String(frames_name).begins_with("the_unrung") else String(frames_name)
+	return find(NIGHT4_WINDUP % [folder, frames_name, intent_id]) as SpriteFrames
+
+
+static func night4_tile(tile_name: StringName) -> Texture2D:
+	if not NIGHT4_TILES.has(tile_name):
+		return null
+	return find(NIGHT4_TILE % tile_name) as Texture2D
+
+
+static func night4_backdrop() -> Texture2D:
+	return find(NIGHT4_BACKDROP) as Texture2D
+
+
+static func night4_story_art(outro: bool, index: int) -> String:
+	var count: int = NIGHT4_OUTRO_PANELS if outro else NIGHT4_INTRO_PANELS
+	if index < 1 or index > count:
+		return ""
+	return NIGHT4_STORY_ART % ["outro" if outro else "intro", index]
+
+
+static func night4_story_panel(outro: bool, index: int) -> Texture2D:
+	var art: String = night4_story_art(outro, index)
+	if art == "":
+		return null
+	return find(STORY_ART % art) as Texture2D

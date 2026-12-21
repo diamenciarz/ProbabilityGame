@@ -28,6 +28,7 @@ var dead: bool = false
 ## Guards (core rules 6.5): Riposte held, Barnacle shell left.
 var riposte: bool = false
 var shell: int = 0
+var mould: bool = false
 var sprite: AnimatedSprite2D
 ## Old Gloam only. Hidden until a Gloam phase is supplied.
 var clapper: GloamClapperView
@@ -108,9 +109,11 @@ func apply_gloam(phase: GloamPhase) -> void:
 
 ## Copies what the view shows from the unit.
 func sync(u: Unit) -> void:
-	var changed: bool = hp != u.hp or max_hp != u.max_hp or ward != u.ward or riposte != (u.riposte != null) or shell != u.shell
+	var now_mould: bool = u.shell_guard != null and u.shell_guard.kind == GuardData.Kind.MOULD
+	var changed: bool = hp != u.hp or max_hp != u.max_hp or ward != u.ward or riposte != (u.riposte != null) or shell != u.shell or mould != now_mould
 	riposte = u.riposte != null
 	shell = u.shell
+	mould = now_mould
 	hp = maxi(u.hp, 0)
 	max_hp = u.max_hp
 	ward = u.ward
@@ -246,8 +249,9 @@ func _draw_guards(font: Font) -> void:
 				pts.append(at + Vector2(cos(a) * 20.0, sin(a) * 20.0 + 8.0))
 			draw_colored_polygon(pts, FightPalette.BRASS.darkened(0.3))
 			draw_polyline(pts, FightPalette.BONE, 2.0)
-		draw_string_outline(font, at + Vector2(-20, 14), str(shell), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 22, 5, FightPalette.INK)
-		draw_string(font, at + Vector2(-20, 14), str(shell), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 22, FightPalette.BONE)
+		var label: String = "M" if mould else str(shell)
+		draw_string_outline(font, at + Vector2(-20, 14), label, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 22, 5, FightPalette.INK)
+		draw_string(font, at + Vector2(-20, 14), label, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 22, FightPalette.BONE)
 
 
 ## Shape fallback: a cloaked triangle for heroes, a dome for monsters, a

@@ -353,8 +353,13 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	u.move = e.move
 	u.canal_born = e.canal_born
 	u.canal_bound = e.canal_bound
+	u.push_immune = e.immovable
+	var mould: GuardData = battle._spawning._active_guard(u, GuardData.Kind.MOULD)
 	var shell: GuardData = battle._spawning._active_guard(u, GuardData.Kind.BARNACLE)
-	if shell != null and shell.shell > 0:
+	if mould != null:
+		u.shell = maxi(mould.shell, 1)
+		u.shell_guard = mould
+	elif shell != null and shell.shell > 0:
 		u.shell = shell.shell
 		u.shell_guard = shell
 	battle._spawning._place_new(u, want)
@@ -689,6 +694,12 @@ func _build_boss_encounter(enc: EncounterData) -> void:
 		var adds: BossAddsData = boss.phases[i].adds
 		if adds != null and adds.every_bells > 0:
 			battle._spawning._queue_batched(adds, battle._add_shares[i])
+	# The opening phase's spread adds start with the fight, the same way a
+	# later phase queues them at its break.
+	if not boss.phases.is_empty():
+		var opening: BossAddsData = boss.phases[0].adds
+		if opening != null and opening.surface_bells > 0 and battle._add_shares.size() > 0:
+			battle._spawning._queue_spread(opening, battle._add_shares[0])
 
 
 ## Add threat at 1 player. Fathom scales it; party size does not.
@@ -858,11 +869,28 @@ func _check_boss_phase(m: Unit) -> void:
 	if m.enemy == null or m.enemy.phases.is_empty():
 		return
 	while m.phase_index + 1 < m.enemy.phases.size():
+		var cur: BossPhaseData = m.enemy.phases[m.phase_index]
+		if cur.hold_until_mould_break and battle._damage.is_moulded(m):
+			break
 		var nxt: BossPhaseData = m.enemy.phases[m.phase_index + 1]
 		if m.hp * 100 >= nxt.hp_below_percent * m.max_hp:
 			break
 		m.phase_index += 1
 		battle._spawning._enter_phase(m, nxt)
+
+
+## After the Mould shatters, enter the next phase even at full HP.
+func _advance_after_mould(m: Unit) -> void:
+	if m.enemy == null or m.enemy.phases.is_empty():
+		return
+	if m.phase_index + 1 >= m.enemy.phases.size():
+		return
+	var cur: BossPhaseData = m.enemy.phases[m.phase_index]
+	if not cur.hold_until_mould_break:
+		return
+	m.phase_index += 1
+	battle._spawning._enter_phase(m, m.enemy.phases[m.phase_index])
+	battle._spawning._check_boss_phase(m)
 
 
 func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
@@ -874,8 +902,12 @@ func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
 		m.riposte = null
 		battle._emit(battle.T.RIPOSTE_ENDED, m.id, -1, 0, &"phase")
 	m.riposte_due = false
+	var mould: GuardData = battle._spawning._guard_in(phase.guards, GuardData.Kind.MOULD)
 	var shell: GuardData = battle._spawning._guard_in(phase.guards, GuardData.Kind.BARNACLE)
-	if shell != null and shell.shell > 0:
+	if mould != null:
+		m.shell = maxi(mould.shell, 1)
+		m.shell_guard = mould
+	elif shell != null and shell.shell > 0:
 		m.shell = shell.shell
 		m.shell_guard = shell
 	else:

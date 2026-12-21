@@ -290,9 +290,44 @@ func test_missing_files_give_null() -> void:
 	assert_null(AssetLookup.spectator_frame())
 	assert_null(AssetLookup.spectator_banner())
 	assert_null(AssetLookup.emote_ring())
+	assert_null(AssetLookup.heckle_bubble())
 	for e: StringName in AssetLookup.EMOTE_IDS:
 		assert_null(AssetLookup.emote(e), String(e))
 		assert_null(AssetLookup.sfx(AssetLookup.emote_sound(e)), "%s sound" % e)
 	# the pure helpers still work with no files
 	assert_almost_eq(AssetLookup.emote_pop_scale(0.16), 1.25, 0.001)
 	assert_true(AssetLookup.emote_is_cheer(&"clap"))
+
+
+func test_heckle_bubble_is_a_nine_patch_with_a_pointer() -> void:
+	assert_eq(AssetLookup.HECKLE_BUBBLE, "res://assets/ui/trials/heckle_bubble.png")
+	var tex: Texture2D = AssetLookup.heckle_bubble()
+	assert_not_null(tex)
+	assert_eq(tex.get_size(), AssetLookup.HECKLE_BUBBLE_SIZE, "256 x 128 at 2x")
+	var m: Vector4i = AssetLookup.HECKLE_BUBBLE_MARGIN
+	var size: Vector2i = Vector2i(tex.get_size())
+	assert_lt(m.x + m.z, size.x, "side margins leave a middle")
+	assert_lt(m.y + m.w, size.y, "top and bottom margins leave a middle")
+	var img: Image = tex.get_image()
+	assert_eq(img.get_pixel(0, 0).a, 0.0, "corners are transparent")
+	assert_eq(img.get_pixel(size.x - 1, size.y - 1).a, 0.0)
+	var tip: Vector2i = Vector2i(AssetLookup.HECKLE_BUBBLE_TIP)
+	assert_gt(img.get_pixelv(tip + Vector2i(0, -4)).a, 0.9, "the pointer reaches down to the tip")
+	assert_lt(tip.x, m.x, "the pointer is inside the left margin, so it never stretches")
+	assert_gt(tip.y, size.y - m.w, "and inside the bottom margin")
+	assert_eq(img.get_pixel(size.x - 20, size.y - 4).a, 0.0, "no pointer on the right")
+	# the stretchable middle is one flat light fill, so stretching is clean and dark ink text reads on it
+	var mid: Rect2i = Rect2i(m.x, m.y, size.x - m.x - m.z, size.y - m.y - m.w)
+	var first: Color = img.get_pixelv(mid.position)
+	for p: Vector2i in [mid.position + Vector2i(mid.size.x - 1, 0), mid.position + Vector2i(mid.size.x / 2, 0)]:
+		var c: Color = img.get_pixelv(p)
+		assert_lt(absf(c.r - first.r) + absf(c.g - first.g) + absf(c.b - first.b), 0.02, "the middle is flat sideways")
+	var fill: Color = img.get_pixelv(mid.get_center())
+	assert_gt(fill.a, 0.99, "the fill is opaque")
+	# contrast of Ink (#0E1420) text on the fill, WCAG style on linear light
+	var fill_l: float = fill.srgb_to_linear().get_luminance()
+	var ink_l: float = Color("#0E1420").srgb_to_linear().get_luminance()
+	assert_gt((fill_l + 0.05) / (ink_l + 0.05), 7.0, "dark ink text has at least 7:1 contrast")
+	var pad: Vector4i = AssetLookup.HECKLE_BUBBLE_CONTENT_MARGIN
+	assert_gt(pad.x, 0)
+	assert_gt(pad.w, size.y - 92 - 1, "text stays above the pointer")

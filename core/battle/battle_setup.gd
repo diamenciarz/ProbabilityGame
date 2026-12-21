@@ -25,6 +25,9 @@ var speed_percent: int = 100
 ## so a clear board is not a win, there is no timeout and no rising tide.
 ## Every hero down still ends it as a loss.
 var scripted: bool = false
+## Night 5: Brass Weight makes the next Bell earlier. Copied from the night.
+var brass_early: bool = true
+var weight_signs_set: bool = false
 
 
 func add_hero(class_data: ClassData, player_id: int = -1) -> HeroSetup:

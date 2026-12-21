@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArenaData" format=3]
+
+[ext_resource type="Script" path="res://core/data/arena_data.gd" id="1_arena"]
+[ext_resource type="Script" path="res://core/data/tuning_object_data.gd" id="2_tune"]
+
+[sub_resource type="Resource" id="W0"]
+script = ExtResource("2_tune")
+id = &"brass_weight"
+display_name = "Brass Weight"
+hex = Vector2i(-4, 1)
+amount = 0.5
+settle_seconds = 1.0
+random_sign = true
+
+[sub_resource type="Resource" id="W1"]
+script = ExtResource("2_tune")
+id = &"iron_weight"
+display_name = "Iron Weight"
+hex = Vector2i(4, -1)
+amount = 0.5
+settle_seconds = 1.0
+random_sign = true
+
+[resource]
+script = ExtResource("1_arena")
+id = &"tower_square"
+district = &"the_constant"
+radius = 6
+canal = Array[Vector2i]([Vector2i(-6, 0), Vector2i(-6, 1), Vector2i(-6, 2), Vector2i(-6, 3), Vector2i(-6, 4), Vector2i(-6, 5), Vector2i(-6, 6), Vector2i(-5, -1), Vector2i(-5, 6), Vector2i(-4, -2), Vector2i(-4, 6), Vector2i(-3, -3), Vector2i(-3, 6), Vector2i(-2, -4), Vector2i(-2, 6), Vector2i(-1, -5), Vector2i(-1, 6), Vector2i(0, -6), Vector2i(0, 6), Vector2i(1, -6), Vector2i(1, 5), Vector2i(2, -6), Vector2i(2, 4), Vector2i(3, -6), Vector2i(3, 3), Vector2i(4, -6), Vector2i(4, 2), Vector2i(5, -6), Vector2i(5, 1), Vector2i(6, -6), Vector2i(6, -5), Vector2i(6, -4), Vector2i(6, -3), Vector2i(6, -2), Vector2i(6, -1), Vector2i(6, 0)])
+wellsprings = Array[Vector2i]([Vector2i(0, 6), Vector2i(-6, 3), Vector2i(6, -3)])
+buildings = Array[Vector2i]([Vector2i(0, -4), Vector2i(1, -4), Vector2i(2, -4)])
+hero_spawns = Array[Vector2i]([Vector2i(0, -3), Vector2i(1, -3), Vector2i(-1, -2), Vector2i(0, -2), Vector2i(1, -2), Vector2i(2, -3)])
+monster_spawns = Array[Vector2i]([Vector2i(0, 2), Vector2i(1, 2), Vector2i(-1, 2), Vector2i(2, 1), Vector2i(-2, 2), Vector2i(0, 3), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(3, -1), Vector2i(-3, 1), Vector2i(1, 3), Vector2i(-1, 3)])
+tuning_objects = Array[ExtResource("2_tune")]([SubResource("W0"), SubResource("W1")])

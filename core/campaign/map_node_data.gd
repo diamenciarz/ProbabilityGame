@@ -19,3 +19,9 @@ enum Kind { FIGHT, BOSS }
 ## Tide ids, in order, from the night's tide list.
 @export var tide_ids: PackedStringArray = PackedStringArray()
 @export_multiline var blurb: String = ""
+## Protect citizens: how many start on the board. 0 uses the encounter default.
+@export var citizen_count: int = 0
+## Destroy: target HP, Bells on the timer. 0 HP means the node is not Destroy.
+@export var destroy_hp: int = 0
+@export var destroy_bells: int = 0
+@export var destroy_elite: bool = false

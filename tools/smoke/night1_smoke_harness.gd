@@ -126,6 +126,9 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 				skip.button_pressed = true
 			_report["skip_lessons"] = app.session.campaign != null and app.session.campaign.skip_lessons
 			if _press("Start") and _press(String(class_id)) and _press("Confirm"):
+				# Lobby Start replaces the seed with the campaign save's. The
+				# smoke seed is the one the caller asked for.
+				app.session.fight_seed = seed
 				_drive(lose_first, give_up_first)
 	close_forced()
 	_report["locked_after"] = _locked_classes()

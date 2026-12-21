@@ -123,6 +123,7 @@ var _cards: BattleCards
 var _fuses: BattleFuses
 var _projectiles: BattleProjectiles
 var _night3: BattleNight3
+var _night5: BattleNight5
 
 ## Part of one hit credited to a hero and card other than the hit's own
 ## (an Exposed bonus, a gate's extra Bump damage).
@@ -270,6 +271,7 @@ func _init(p_setup: BattleSetup) -> void:
 	_fuses = BattleFuses.new(self)
 	_projectiles = BattleProjectiles.new(self)
 	_night3 = BattleNight3.new(self)
+	_night5 = BattleNight5.new(self)
 	setup = p_setup
 	rules = setup.rules
 	rng = SimRng.new(setup.rng_seed)
@@ -299,6 +301,7 @@ func _init(p_setup: BattleSetup) -> void:
 			party_at_start += 1
 	party_at_start = maxi(party_at_start, 1)
 	_spawning._build_encounter()
+	_night5.setup()
 	_night3.on_bell()
 	_emit(T.BATTLE_STARTED, -1, -1, n, setup.encounter.id)
 	for u: Unit in heroes():
@@ -375,9 +378,86 @@ func heroes() -> Array[Unit]:
 func monsters() -> Array[Unit]:
 	var out: Array[Unit] = []
 	for u: Unit in units:
-		if u.kind == Unit.Kind.MONSTER and u.alive:
+		if u.kind == Unit.Kind.MONSTER and u.alive and not u.off_board:
 			out.append(u)
 	return out
+
+
+## Foes the bot fights. Other nights match `monsters()`. Night 5 adds the
+## Tuning Fork and the Weights, and puts a Destroy target and a live Detune
+## singer first. A kneeling Precentor is left out so the bot tunes the Bell.
+func bot_foes() -> Array[Unit]:
+	var out: Array[Unit] = monsters()
+	if _night5 == null or not _night5.rhythm_on():
+		return out
+	var kept: Array[Unit] = []
+	for m: Unit in out:
+		if not m.kneeling:
+			kept.append(m)
+	out = kept
+	var extra: Array[Unit] = []
+	for u: Unit in units:
+		if not u.alive or not u.on_board():
+			continue
+		if u.destroy_target or u.tuning_shift != 0.0:
+			extra.append(u)
+	extra.sort_custom(func(a: Unit, b: Unit) -> bool:
+		if a.destroy_target != b.destroy_target:
+			return a.destroy_target
+		return a.id < b.id)
+	var threats: Array[Unit] = []
+	var singers: Array[Unit] = []
+	var rest: Array[Unit] = []
+	for m: Unit in out:
+		if _covers_citizen(m):
+			threats.append(m)
+			continue
+		var singing: bool = false
+		for it: Intent in live_intents_of(m):
+			if it.data != null and it.data.interruptible:
+				singing = true
+		if singing or (m.enemy != null and m.enemy.id == &"hush_acolyte"):
+			singers.append(m)
+		else:
+			rest.append(m)
+	var foes: Array[Unit] = []
+	for u: Unit in extra:
+		if u.destroy_target:
+			foes.append(u)
+	# The Tuning Fork is the fight. Twelve Bells is not enough if the bot
+	# stops to clear the walk first.
+	if not foes.is_empty():
+		return foes
+	# A chorister dies to one scaled hit. While a live intent covers one, that
+	# singer is the only fight until the mark is gone.
+	if not threats.is_empty():
+		foes.append_array(threats)
+		return foes
+	foes.append_array(singers)
+	foes.append_array(rest)
+	# Weights block and clang, but they are not the fight. The bot finishes
+	# the monsters first; once the board is clear it tunes the Bell.
+	if foes.is_empty():
+		for u: Unit in extra:
+			if not u.destroy_target:
+				foes.append(u)
+	return foes
+
+
+## True when a live intent of `m` covers a chorister still walking out.
+func _covers_citizen(m: Unit) -> bool:
+	var citizens: Array[Vector2i] = []
+	for u: Unit in units:
+		if u.citizen and u.alive and u.on_board():
+			citizens.append(u.hex)
+	if citizens.is_empty():
+		return false
+	for it: Intent in live_intents_of(m):
+		for h: Vector2i in intent_hexes(it):
+			if citizens.has(h):
+				return true
+	return false
+
 
 func live_intents_of(u: Unit) -> Array[Intent]:
 	var out: Array[Intent] = []
@@ -925,6 +1005,7 @@ func _ring_bell(t: int) -> void:
 	next_bell_tick = t + bell_ticks
 	half_bell_tick = t + half_ticks
 	_emit(T.BELL, -1, -1, bell_index)
+	_night5.before_resolve()
 	_tick_gauge_drains()
 	_dice.return_collateral()
 	# Resonance (core rules 3) lands with the ring, before due intents.
@@ -967,11 +1048,14 @@ func _ring_bell(t: int) -> void:
 	# 7. Monsters move and declare; summons declare.
 	_order_counter = 0
 	for m: Unit in monsters():
+		if m.kneeling:
+			continue
 		_intents._monster_act(m)
 	for v: Unit in units:
 		if v.kind == Unit.Kind.SUMMON and v.alive:
 			_intents._summon_act(v)
 	_intents._leviathan_surge()
+	_night5.on_bell()
 	_damage._declare_holds()
 	# A cleared wave starts its breather on this Bell, before the bubble.
 	_spawning._maybe_advance_wave()
@@ -1083,8 +1167,16 @@ func _check_end(t: int) -> void:
 		return
 	elif _night3.hold_failed():
 		_finish("loss")
-	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty() and not _spawning.waves_pending():
+	elif _night5.check_end() < 0:
+		_finish("loss")
+	elif _night5.check_end() > 0:
 		_finish("win")
+	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty() and not _spawning.waves_pending():
+		if _night5.blocks_clear_win():
+			if _night5.protect_won():
+				_finish("win")
+		else:
+			_finish("win")
 	elif t >= max_ticks:
 		_finish("timeout")
 

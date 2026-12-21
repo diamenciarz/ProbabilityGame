@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_sweep"]
+script = ExtResource("1_int")
+id = &"tendril_sweep"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, 1)])
+damage = 5
+push = 2
+push_turn = 1
+
+[sub_resource type="Resource" id="S_sweep1"]
+script = ExtResource("4_st")
+intent = SubResource("I_sweep")
+rooted = true
+
+[sub_resource type="Resource" id="S_sweep2"]
+script = ExtResource("4_st")
+intent = SubResource("I_sweep")
+rooted = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_sweep"]
+script = ExtResource("3_rt")
+id = &"leviathan_tendril_sweep"
+display_name = "Sweep"
+tell_caption = "The tentacle draws back along the moat"
+steps = Array[ExtResource("4_st")]([SubResource("S_sweep1"), SubResource("S_sweep2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"leviathan_tendril"
+display_name = "Leviathan Tendril"
+max_hp = 18
+threat = 4
+move = 0
+canal_born = true
+canal_bound = true
+immovable = true
+intent = SubResource("I_sweep")
+routines = Array[ExtResource("3_rt")]([SubResource("R_sweep")])
+codex_text = "One finger of something much bigger. A grey-green tentacle rising from the moat at a Wellspring; it never moves once risen. Sweep hits the three hexes in front for 5 and pushes 2 sideways, clockwise round the Tendril."
+keywords = PackedStringArray("canal", "tendril")

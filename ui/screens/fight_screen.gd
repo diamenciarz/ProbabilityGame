@@ -1024,6 +1024,9 @@ func _on_event(e: BattleEvent) -> void:
 				hud.say("You are downed!", 3.0)
 		T.BELL:
 			play_sfx("bell_toll")
+		T.BELL_MOVED:
+			if e.key == &"weight":
+				play_sfx("props/tuning_weight_clang")
 		T.FACE_SOCKETED:
 			if e.actor == hero:
 				hud.socket_filled(e.target)

@@ -11,3 +11,7 @@ extends Resource
 @export var intro: StorySequenceData
 @export var outro: StorySequenceData
 @export var approach: StorySequenceData
+## Night 5 fights before the finale run the Leviathan Surge.
+@export var leviathan_surge: bool = false
+## Night 5: every fight uses the Bell's rhythm and the Tuning Weights.
+@export var rhythm: bool = false

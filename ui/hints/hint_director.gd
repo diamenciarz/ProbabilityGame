@@ -21,8 +21,8 @@ const PENDING_BELLS: int = 1
 ## What HintData may name (hint_data.gd explains each). Tests check every
 ## resource in data/hints against these.
 const TRIGGERS: Array[StringName] = [&"intent_declared", &"intent_landed", &"aiming", &"status_stacks", &"move_ready", &"parried", &"shell_reflect", &"recoil_hurt", &"heavy_declared"]
-const CONDITIONS: Array[StringName] = [&"covers_you", &"first_of_fight", &"took_damage", &"hand_locked_at_declare", &"would_answer", &"beside_status", &"move_ready_no_answer", &"monster_in_intent", &"ally_outlined", &"self_outlined", &"enemy_lane", &"gauge_at_most", &"ready_socket_card", &"no_ward"]
-const RETIRES: Array[StringName] = [&"none", &"escaped_intent", &"with_hint", &"answers", &"bells_ready", &"burst_hits", &"moves_out", &"turnabout", &"clean_aims", &"safe_self_aims", &"skid", &"card_hits", &"heavy_soaked"]
+const CONDITIONS: Array[StringName] = [&"covers_you", &"first_of_fight", &"took_damage", &"hand_locked_at_declare", &"would_answer", &"beside_status", &"move_ready_no_answer", &"monster_in_intent", &"ally_outlined", &"self_outlined", &"enemy_lane", &"gauge_at_most", &"ready_socket_card", &"no_ward", &"call_the_deep", &"downbeat"]
+const RETIRES: Array[StringName] = [&"none", &"escaped_intent", &"with_hint", &"answers", &"bells_ready", &"burst_hits", &"moves_out", &"turnabout", &"clean_aims", &"safe_self_aims", &"skid", &"card_hits", &"heavy_soaked", &"spawn_denied", &"downbeat_hit"]
 const POINTERS: Array[StringName] = [&"intent_badge", &"bell_dial", &"aim_half_mark", &"hand", &"unit", &"move_button", &"turnabout_arrow", &"ally", &"hero", &"lane_hex", &"gauge", &"order_badge", &"guard_icon", &"shell_number", &"faded_face", &"hp"]
 ## "No hex" for the hex queries below.
 const NOWHERE: Vector2i = Vector2i(-9999, -9999)
@@ -230,6 +230,10 @@ func update(b: Battle) -> void:
 	if me == null:
 		return
 	_finish_resolved(b, me)
+	if b._night5 != null and b._night5.spawn_denied:
+		_progress(&"spawn_denied", b)
+	if b._night5 != null and b._night5.downbeat_hit_monster:
+		_progress(&"downbeat_hit", b)
 	_count_hits(b)
 	_check_moves(b, me)
 	var rate: int = b.clock.tick_rate if b.clock != null else 30
@@ -474,6 +478,14 @@ func _conditions(h: HintData, b: Battle, ctx: Dictionary) -> Shown:
 					return null
 			&"no_ward":
 				if bool(ctx.get("absorbed", false)):
+					return null
+			&"call_the_deep":
+				var called: Intent = ctx.get("intent", null)
+				if called == null or called.data == null or called.data.id != &"call_the_deep":
+					return null
+			&"downbeat":
+				var beat: Intent = ctx.get("intent", null)
+				if beat == null or beat.data == null or beat.data.id != &"precentor_downbeat":
 					return null
 			_:
 				push_warning("HintData %s: unknown condition %s" % [h.id, c])

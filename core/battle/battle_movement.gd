@@ -578,6 +578,8 @@ func _fall_back(u: Unit, dir: int, n: int) -> void:
 ## The pusher's credit and card take the Bump; an object's extra damage
 ## and status are credited to the object's owner and card.
 func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName) -> void:
+	if blocker != null and blocker.tuning_shift != 0.0:
+		battle._night5.on_weight_hit(blocker)
 	battle._damage._break_shell(mover, cause)
 	battle._damage._break_shell(blocker, cause)
 	var mould_hit: Unit = null
@@ -712,6 +714,9 @@ func _plan_push(target: Unit, from: Vector2i, dir: int, n: int, shift: PathForec
 
 ## Pushes and returns the hexes actually moved.
 func _push(target: Unit, dir: int, n: int, credit: int) -> int:
+	if target != null and target.tuning_shift != 0.0:
+		battle._night5.on_weight_hit(target)
+		return 0
 	var p: Battle.PushPlan = battle._movement._plan_push(target, target.hex, dir, n)
 	var start: Vector2i = target.hex
 	if not p.path.is_empty():
@@ -732,6 +737,8 @@ func _push(target: Unit, dir: int, n: int, credit: int) -> int:
 		battle._movement._terrain_enter(target)
 		battle._movement._enter_butter(target, posmod(dir, 6), credit, true)
 	battle._movement._reel_in(target)
+	if moved > 0 or p.bump > 0:
+		battle._night5.interrupt(target, credit)
 	return moved
 
 ## Where `u` stands once `shift` (earlier moves in this preview) is applied.
@@ -773,6 +780,7 @@ func _pull(target: Unit, toward: Unit, n: int) -> void:
 	var p: PullPlan = battle._movement._plan_pull(target, toward, n)
 	if p.path.is_empty():
 		return
+	battle._night5.interrupt(target, toward.id if toward != null else -1)
 	var start: Vector2i = target.hex
 	for h: Vector2i in p.path:
 		battle.board.place(target, h)

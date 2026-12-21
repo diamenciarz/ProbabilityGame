@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="5_spawn"]
+
+[sub_resource type="Resource" id="I_call"]
+script = ExtResource("1_int")
+id = &"call_the_deep"
+speed = 1
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0)])
+marked_range = 4
+spawn_enemy = ExtResource("5_spawn")
+spawn_damage = 2
+
+[sub_resource type="Resource" id="I_detune"]
+script = ExtResource("1_int")
+id = &"detune"
+anchor = 1
+offsets = Array[Vector2i]([])
+support = true
+interruptible = true
+shift_bell = 1.0
+target_note = 2
+shift_away = true
+
+[sub_resource type="Resource" id="S_call"]
+script = ExtResource("4_st")
+intent = SubResource("I_call")
+
+[sub_resource type="Resource" id="S_detune"]
+script = ExtResource("4_st")
+intent = SubResource("I_detune")
+is_payoff = true
+
+[sub_resource type="Resource" id="R_call"]
+script = ExtResource("3_rt")
+id = &"hush_acolyte_call"
+display_name = "Call the Deep"
+tell_caption = "The sewn smile opens; the canal answers"
+steps = Array[ExtResource("4_st")]([SubResource("S_call"), SubResource("S_detune")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"hush_acolyte"
+display_name = "Hush Acolyte"
+max_hp = 9
+threat = 2
+move = 1
+intent = SubResource("I_call")
+alternate_intent = SubResource("I_detune")
+routines = Array[ExtResource("3_rt")]([SubResource("R_call")])
+codex_text = "A member of the Quiet Choir in a grey robe, mouth sewn into a smile. It sings without sound, and the canal listens. Call the Deep marks two street hexes; a Spawnling surfaces on each free mark, and a unit standing there takes 2. Detune pulls the second note off the beat unless the singer is hit, moved or Lulled."
+keywords = PackedStringArray("choir", "detune", "summon")

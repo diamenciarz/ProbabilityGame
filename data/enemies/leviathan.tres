@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_moor"]
+script = ExtResource("1_int")
+id = &"leviathan_mooring_throw"
+damage = 6
+push = 1
+projectile_range = 12
+projectile_id = &"mooring_post"
+from_edge = true
+hits_all_sides = true
+
+[sub_resource type="Resource" id="I_palm"]
+script = ExtResource("1_int")
+id = &"leviathan_palm_slam"
+speed = 1
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+damage = 7
+hits_all_sides = true
+
+[sub_resource type="Resource" id="I_drag"]
+script = ExtResource("1_int")
+id = &"leviathan_tidal_drag"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+damage = 4
+hits_all_sides = true
+
+[sub_resource type="Resource" id="S_moor"]
+script = ExtResource("4_st")
+intent = SubResource("I_moor")
+rooted = true
+
+[sub_resource type="Resource" id="S_palm"]
+script = ExtResource("4_st")
+intent = SubResource("I_palm")
+rooted = true
+
+[sub_resource type="Resource" id="S_drag"]
+script = ExtResource("4_st")
+intent = SubResource("I_drag")
+rooted = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_wake"]
+script = ExtResource("3_rt")
+id = &"leviathan_wake"
+display_name = "The Leviathan wakes"
+tell_caption = "The moat heaves; something turns under the tower"
+steps = Array[ExtResource("4_st")]([SubResource("S_moor"), SubResource("S_palm"), SubResource("S_drag")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"leviathan"
+display_name = "The Leviathan"
+max_hp = 1
+threat = 0
+move = 0
+off_board = true
+intent = SubResource("I_moor")
+routines = Array[ExtResource("3_rt")]([SubResource("R_wake")])
+codex_text = "It sits in the moat off the board and cannot be hit or killed. Mooring Throw, Palm Slam and Tidal Drag strike into the arena and hit every side, Weights included."
+keywords = PackedStringArray("leviathan")

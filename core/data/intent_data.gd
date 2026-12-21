@@ -73,3 +73,28 @@ enum Anchor { AIMED, MARKED }
 ## Aimed row that runs from the owner to the arena edge (the Auditor's rows).
 ## A building still stops the ray.
 @export var wall_to_wall: bool = false
+## Support intent: no hexes, does not hit. Detune is a support intent.
+@export var support: bool = false
+## Cancelled if the owner takes hero damage, is moved or knocked down, is
+## Lulled or dies before it resolves. An interruption is an Answer.
+@export var interruptible: bool = false
+## Sideways push: 0 none, +1 clockwise round the owner, -1 counter-clockwise.
+@export var push_turn: int = 0
+## For each hex of the resolved area: if free, place this enemy; if occupied,
+## the occupant takes `spawn_damage` and nothing surfaces.
+@export var spawn_enemy: EnemyData
+@export var spawn_damage: int = 0
+## Adds `shift_bell` seconds to the offset of the note `target_note` places
+## ahead (1 = the next Bell). `shift_away` adds in the direction the note
+## already leans (either way if it is in tune).
+@export var shift_bell: float = 0.0
+@export var target_note: int = 1
+@export var shift_away: bool = false
+## The target monster's live intent deals × this damage and resolves first.
+## 0: no empower. Downbeat uses 2.
+@export var empower_intent: int = 0
+## Hits units of every side (the Leviathan). Default monster intents already
+## hit every unit in their hexes.
+@export var hits_all_sides: bool = false
+## Slow projectile whose origin is an arena-edge hex, not a unit (Mooring Throw).
+@export var from_edge: bool = false

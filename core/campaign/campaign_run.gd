@@ -26,6 +26,9 @@ var retries: int = 0
 ## tide fights its standard mix and no lesson hint shows. Only Night 1 has
 ## lessons; see `skip_lessons_available`.
 var skip_lessons: bool = false
+## Night 5: Brass Weight makes the next Bell earlier. Drawn at night start.
+var brass_early: bool = true
+var weight_signs_set: bool = false
 
 
 static func start(p_content: NightContent, p_rng: SimRng) -> CampaignRun:
@@ -33,6 +36,9 @@ static func start(p_content: NightContent, p_rng: SimRng) -> CampaignRun:
 	run.content = p_content
 	run.rng = p_rng if p_rng != null else SimRng.new(1)
 	run.phase = Phase.INTRO
+	if run.content != null and run.content.night != null and run.content.night.rhythm:
+		run.brass_early = run.rng.range_int(0, 1) == 0
+		run.weight_signs_set = true
 	return run
 
 
@@ -242,13 +248,37 @@ func current_encounter() -> EncounterData:
 		enc.boss = boss_enemy
 		enc.add_threat_percent = _boss_add_percent(boss_enemy)
 		enc.exact_mix = false
+		_copy_night5(enc, node)
 		return enc
 	enc.exact_mix = true
 	enc.enemies = roster
 	enc.counts = counts
 	enc.max_bells = tide.max_bells if tide != null else 0
 	enc.next_waves = _later_waves()
+	_copy_night5(enc, node)
 	return enc
+
+
+## Night 5 fight fields. Other nights leave them at their defaults.
+func _copy_night5(enc: EncounterData, node: MapNodeData) -> void:
+	var night: NightData = content.night if content != null else null
+	if night == null or not night.rhythm:
+		return
+	enc.rhythm = true
+	enc.leviathan_surge = night.leviathan_surge and enc.boss == null
+	enc.brass_early = brass_early
+	enc.weight_signs_set = weight_signs_set
+	if node != null:
+		enc.citizen_count = node.citizen_count
+		enc.destroy_hp = node.destroy_hp
+		enc.destroy_bells = node.destroy_bells
+		enc.destroy_elite = node.destroy_elite
+	if enc.boss != null:
+		enc.rhythm_goal = load("res://data/campaign/night5_rhythm.tres") as RhythmGoalData
+		enc.off_board = load("res://data/enemies/leviathan.tres") as EnemyData
+		enc.leviathan_surge = false
+	elif night.leviathan_surge:
+		enc.off_board = load("res://data/enemies/leviathan.tres") as EnemyData
 
 
 ## Tides after the opening one, as waves of this same fight.

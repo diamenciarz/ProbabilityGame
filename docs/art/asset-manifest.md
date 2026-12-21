@@ -1996,3 +1996,12 @@ The outro (`data/campaign/night1_outro.tres`) is `panel_07` to `panel_10`, 10 s 
 | `res://assets/music/combat_01.ogg` | OGG Vorbis stereo, 83.6 s | - | - | Ordinary fights, looped, alternating with `combat_02`: "Darkling" by Kevin MacLeod (CC BY 4.0) |
 | `res://assets/music/combat_02.ogg` | OGG Vorbis stereo, 115.7 s | - | - | Ordinary fights, looped, alternating with `combat_01`: "Constance" by Kevin MacLeod (CC BY 4.0) |
 | `res://assets/music/combat_03.ogg` | OGG Vorbis stereo, 112.9 s | - | - | Boss fights and a node's last tide, looped: "Ossuary 4 - Animate" by Kevin MacLeod (CC BY 4.0) |
+
+
+## Road at Dusk painted pass and heckle bubble
+
+`tools/art/gen_road_dusk_paint.py` paints every Road at Dusk picture listed above (same names, sizes and margins) and adds the heckle bubble; run it after `gen_class_trials.py`, which still makes the emote sounds. `AssetLookup.heckle_bubble()` returns null for a missing file. See the [art and audio guide](../art-audio-guide.md#27-the-road-at-dusk).
+
+| File | Type | Size | Pivot | Used for |
+|---|---|---|---|---|
+| `res://assets/ui/trials/heckle_bubble.png` | PNG | 256 × 128 | nine-patch, margins 88, 40, 40, 62 (left, top, right, bottom); pointer tip (50, 122) | Enemy heckle bubble (onboarding 4.3): bone fill for dark ink text, iron rim with a canal-green line, spikes at the corners |

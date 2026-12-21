@@ -561,6 +561,7 @@ def main() -> None:
     L += night1_intro_section()
     L += night1_outro_approach_section()
     L += menu_combat_music_section()
+    L += road_dusk_paint_section()
     text = "\n".join(L)
     path = ROOT / "docs/art/asset-manifest.md"
     if "--check" in sys.argv[1:]:
@@ -1205,6 +1206,18 @@ def menu_combat_music_section() -> list[str]:
         L.append(f"| `res://assets/music/{name}.ogg` | OGG Vorbis stereo, {ogg_len(ROOT / 'assets/music' / (name + '.ogg'))} | - | - | {ev} |")
     L.append("")
     return L
+
+def road_dusk_paint_section() -> list[str]:
+    p = ROOT / "assets/ui/trials/heckle_bubble.png"
+    data = p.read_bytes()
+    size = f"{int.from_bytes(data[16:20], 'big')} × {int.from_bytes(data[20:24], 'big')}"
+    return ["", "## Road at Dusk painted pass and heckle bubble", "",
+            "`tools/art/gen_road_dusk_paint.py` paints every Road at Dusk picture listed above (same names, sizes and margins) and adds the heckle bubble; "
+            "run it after `gen_class_trials.py`, which still makes the emote sounds. `AssetLookup.heckle_bubble()` returns null for a missing file. "
+            "See the [art and audio guide](../art-audio-guide.md#27-the-road-at-dusk).", "",
+            "| File | Type | Size | Pivot | Used for |", "|---|---|---|---|---|",
+            f"| `res://assets/ui/trials/heckle_bubble.png` | PNG | {size} | nine-patch, margins 88, 40, 40, 62 (left, top, right, bottom); pointer tip (50, 122) | "
+            "Enemy heckle bubble (onboarding 4.3): bone fill for dark ink text, iron rim with a canal-green line, spikes at the corners |", ""]
 
 if __name__ == "__main__":
     main()

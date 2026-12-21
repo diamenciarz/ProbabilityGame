@@ -2,7 +2,7 @@ extends GutTest
 ## Night 5 (the Constant) art and sound load headless through AssetLookup:
 ## the Precentor's phases, the Night 5 monsters, wind-ups, the tiles, backdrop,
 ## Tuning Weights, Leviathan eyes and Detune fork, the story panels, sounds and
-## cues (art guide section 40), and every accessor gives null for a missing file.
+## cues (art guide section 41), and every accessor gives null for a missing file.
 
 const ANIMATIONS: Array[StringName] = [&"idle", &"move", &"attack", &"hit", &"down"]
 const COUNTS: Dictionary[StringName, int] = {&"idle": 4, &"move": 4, &"attack": 4, &"hit": 2, &"down": 3}

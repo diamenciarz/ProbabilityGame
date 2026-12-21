@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "The Exchange floor, quiet, ledgers everywhere; the Closing Bell lies cracked among them."
+caption = "The Closing Bell is closed."
+art = "night3/outro_01"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "The party reading a ledger by lamplight: one line circled in red ink."
+caption = "The Quiet Choir sold the city's debts to the deep. In return, it bought the Bell Foundry."
+art = "night3/outro_02"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "The Foundry Locks at night: furnaces lit, and in the casting pit, something glowing and bell-shaped."
+caption = "Down at the Foundry, they are casting a new bell. In canal water."
+art = "night3/outro_03"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("1_panel")
+picture = "A young notary in ink-stained cuffs stepping out of the Exchange's shadow, her quill already moving."
+caption = "'I wouldn't countersign for them,' says the notary. 'And I can read what those things mean to do before they do it.'"
+art = "night3/outro_04"
+seconds = 10.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night3_outro"
+display_name = "The Closing Bell is closed"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4")])

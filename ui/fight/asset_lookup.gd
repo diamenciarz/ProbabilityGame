@@ -79,7 +79,8 @@ static func hero_frames(class_id: StringName) -> SpriteFrames:
 
 
 static func enemy_frames(enemy_id: StringName) -> SpriteFrames:
-	return find(ENEMY_FRAMES % [enemy_id, enemy_id]) as SpriteFrames
+	var sprite_id: StringName = night3_sprite_id(enemy_id)
+	return find(ENEMY_FRAMES % [sprite_id, sprite_id]) as SpriteFrames
 
 
 static func telegraph(file: String) -> Texture2D:
@@ -91,17 +92,22 @@ static func tile(file: String) -> Texture2D:
 
 
 ## A district's own tiles (ArenaData.district) by shared tile name: the
-## Brewery Wharves use the Night 2 tiles (night2_tile). Falls back to the
-## shared tile.
+## Brewery Wharves use the Night 2 tiles (night2_tile); the Chancery Cut
+## uses the Night 3 tiles (night3_tile). Falls back to the shared tile.
 const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
 	&"brewery_wharves": {"tile_floor_cobble": &"wharf_planks", "tile_water_canal": &"wort_canal", "tile_wall": &"barrel_wall"},
+	&"chancery_cut": {"tile_floor_cobble": &"exchange_floor", "tile_water_canal": &"chancery_canal", "tile_wall": &"ledger_wall"},
 }
 
 
 static func district_tile(district: StringName, file: String) -> Texture2D:
 	var names: Dictionary = DISTRICT_TILES.get(district, {})
 	if names.has(file):
-		var own: Texture2D = night2_tile(names[file])
+		var own: Texture2D = null
+		if district == &"brewery_wharves":
+			own = night2_tile(names[file])
+		elif district == &"chancery_cut":
+			own = night3_tile(names[file])
 		if own != null:
 			return own
 	return tile(file)
@@ -109,7 +115,11 @@ static func district_tile(district: StringName, file: String) -> Texture2D:
 
 ## The 1920 x 1080 backdrop behind a district's arenas (1x), or null.
 static func district_backdrop(district: StringName) -> Texture2D:
-	return night2_backdrop() if district == &"brewery_wharves" else null
+	if district == &"brewery_wharves":
+		return night2_backdrop()
+	if district == &"chancery_cut":
+		return night3_backdrop()
+	return null
 
 
 static func hud(file: String) -> Texture2D:
@@ -1172,7 +1182,9 @@ const CLASS_HIT_CONFIRM_SFX: String = "res://assets/sfx/hit_confirm/%s.wav"
 static func monster_windup_sound(monster_id: StringName, intent_id: StringName) -> AudioStream:
 	if monster_id == &"" or intent_id == &"":
 		return null
-	return find(MONSTER_WINDUP_SFX % [monster_id, intent_id]) as AudioStream
+	var sprite_id: StringName = night3_sprite_id(monster_id)
+	var art_intent: StringName = night3_windup_intent(intent_id)
+	return find(MONSTER_WINDUP_SFX % [sprite_id, art_intent]) as AudioStream
 
 
 ## A class's hit-confirm (under 0.3 s) for its card hits on monsters, or null.
@@ -1192,6 +1204,8 @@ const STORY_MUSIC: Dictionary[StringName, String] = {
 	&"night2_approach": "res://assets/music/night2/approach.ogg",
 	&"night3_intro": "res://assets/music/night3/intro.ogg",
 	&"night3_approach": "res://assets/music/night3/approach.ogg",
+	&"night4_intro": "res://assets/music/night4/intro.ogg",
+	&"night4_approach": "res://assets/music/night4/approach.ogg",
 	&"night5_intro": "res://assets/music/night5/intro.ogg",
 	&"night5_approach": "res://assets/music/night5/approach.ogg",
 }
@@ -1413,6 +1427,30 @@ const NIGHT3_SOUNDS: Array[String] = [
 	"enemies/repossessor_foreclose", "enemies/repossessor_swing", "enemies/repossessor_surface",
 	"enemies/galley_press_roll", "enemies/galley_press_type_line", "enemies/galley_press_surface",
 ]
+## Gameplay enemy id `witness` draws the shipped `witness_clerk` sprites.
+const NIGHT3_SPRITE_IDS: Dictionary[StringName, StringName] = {
+	&"witness": &"witness_clerk",
+}
+## Gameplay intent ids -> the art wind-up names shipped with Night 3.
+const NIGHT3_WINDUP_INTENTS: Dictionary[StringName, StringName] = {
+	&"witness_tape": &"witness_tape_line",
+	&"witness_poke": &"witness_blot",
+	&"repossessor_stamp": &"repossessor_swing",
+	&"galley_wet_type": &"galley_press_type_line",
+	&"auditor_row": &"auditor_ledger_row",
+	&"auditor_closing_row": &"auditor_closing_bell",
+	&"auditor_pen_snap": &"auditor_cosign",
+}
+
+
+## Sprite folder and frames name for a Night 3 gameplay enemy id.
+static func night3_sprite_id(enemy_id: StringName) -> StringName:
+	return NIGHT3_SPRITE_IDS.get(enemy_id, enemy_id)
+
+
+## Art wind-up name for a Night 3 gameplay intent id, or the id itself.
+static func night3_windup_intent(intent_id: StringName) -> StringName:
+	return NIGHT3_WINDUP_INTENTS.get(intent_id, intent_id)
 
 
 ## The Auditor's SpriteFrames for `phase` (1 or 2), or null.
@@ -1424,10 +1462,12 @@ static func auditor_frames(phase: int) -> SpriteFrames:
 
 ## A Night 3 wind-up pose (`windup` once, then `idle` holding it), or null.
 static func night3_windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
-	if not NIGHT3_WINDUPS.has(frames_name) or not NIGHT3_WINDUPS[frames_name].has(intent_id):
+	var frames_key: StringName = night3_sprite_id(frames_name)
+	var art_intent: StringName = night3_windup_intent(intent_id)
+	if not NIGHT3_WINDUPS.has(frames_key) or not NIGHT3_WINDUPS[frames_key].has(art_intent):
 		return null
-	var folder: String = "auditor" if String(frames_name).begins_with("auditor") else String(frames_name)
-	return find(NIGHT3_WINDUP % [folder, frames_name, intent_id]) as SpriteFrames
+	var folder: String = "auditor" if String(frames_key).begins_with("auditor") else String(frames_key)
+	return find(NIGHT3_WINDUP % [folder, frames_key, art_intent]) as SpriteFrames
 
 
 ## A Night 3 arena tile by name (NIGHT3_TILES), or null.
@@ -1472,7 +1512,110 @@ static func night3_sound(sound_name: String) -> AudioStream:
 	return find(NIGHT3_SFX % sound_name) as AudioStream
 
 
-# --- Night 5: the Constant (guide section 40) ------------------------------------
+# --- Night 4: the Foundry Locks (guide section 40) --------------------------------
+# Monster sprites load through enemy_frames(id), wind-up sounds through
+# monster_windup_sound(monster, intent). Everything here is null when missing.
+
+## Night 4 enemy ids with SpriteFrames at ENEMY_FRAMES (the Unrung's phase 2
+## is in its folder: unrung_frames(phase)).
+const NIGHT4_ENEMIES: Array[StringName] = [&"slag_hauler", &"riveter", &"kiln_toad", &"unrung"]
+const UNRUNG_FRAMES: String = "res://assets/sprites/enemies/unrung/%s_frames.tres"
+const UNRUNG_PHASES: int = 2
+const NIGHT4_WINDUP: String = "res://assets/sprites/enemies/%s/windups/%s_%s.tres"
+const NIGHT4_WINDUPS: Dictionary[StringName, Array] = {
+	&"slag_hauler": [&"slag_hauler_charge", &"slag_hauler_dump"],
+	&"riveter": [&"riveter_plate", &"riveter_hammer"],
+	&"kiln_toad": [&"kiln_toad_vent", &"kiln_toad_slam"],
+	&"unrung": [&"unrung_mould_pour"],
+	&"unrung_phase2": [&"unrung_near_ring", &"unrung_far_ring"],
+}
+const NIGHT4_TILE: String = "res://assets/tiles/night4/%s.png"
+const NIGHT4_TILES: Array[StringName] = [&"foundry_floor", &"steaming_canal", &"slag_tile", &"foundry_wall", &"lock_gate"]
+const NIGHT4_BACKDROP: String = "res://assets/art/night4/backdrop.png"
+const NIGHT4_ART: String = "res://assets/art/night4/%s.png"
+const NIGHT4_ART_NAMES: Array[StringName] = [&"barnacle_shell", &"mould_crack"]
+const NIGHT4_STORY_ART: String = "night4/%s_%02d"
+const NIGHT4_INTRO_PANELS: int = 4
+const NIGHT4_OUTRO_PANELS: int = 4
+const NIGHT4_SFX: String = "res://assets/sfx/%s.wav"
+const NIGHT4_SOUNDS: Array[String] = [
+	"bosses/unrung_rise", "bosses/unrung_mould_shatter", "bosses/unrung_phase2",
+	"bosses/unrung_near_ring", "bosses/unrung_far_ring", "bosses/unrung_slag_pour",
+	"bosses/unrung_defeat", "bosses/unrung_approach",
+	"enemies/slag_hauler_charge", "enemies/slag_hauler_dump", "enemies/slag_hauler_surface",
+	"enemies/riveter_plate", "enemies/riveter_hammer", "enemies/riveter_surface",
+	"enemies/kiln_toad_vent", "enemies/kiln_toad_slam", "enemies/kiln_toad_surface",
+]
+const NIGHT4_MUSIC: String = "res://assets/music/night4/%s.ogg"
+const NIGHT4_MUSIC_STEMS: Array[String] = ["ambience", "night", "boss", "peal"]
+const NIGHT4_MUSIC_STINGS: Array[String] = ["phase_sting", "boss_defeated"]
+
+
+## The Unrung's SpriteFrames for `phase` (1 or 2), or null.
+static func unrung_frames(phase: int) -> SpriteFrames:
+	if phase < 1 or phase > UNRUNG_PHASES:
+		return null
+	return find(UNRUNG_FRAMES % ("unrung" if phase == 1 else "unrung_phase2")) as SpriteFrames
+
+
+## A Night 4 wind-up pose (`windup` once, then `idle` holding it), or null.
+static func night4_windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
+	if not NIGHT4_WINDUPS.has(frames_name) or not NIGHT4_WINDUPS[frames_name].has(intent_id):
+		return null
+	var folder: String = "unrung" if String(frames_name).begins_with("unrung") else String(frames_name)
+	return find(NIGHT4_WINDUP % [folder, frames_name, intent_id]) as SpriteFrames
+
+
+## A Night 4 arena tile by name (NIGHT4_TILES), or null.
+static func night4_tile(tile_name: StringName) -> Texture2D:
+	if not NIGHT4_TILES.has(tile_name):
+		return null
+	return find(NIGHT4_TILE % tile_name) as Texture2D
+
+
+## The Foundry Locks backdrop, or null.
+static func night4_backdrop() -> Texture2D:
+	return find(NIGHT4_BACKDROP) as Texture2D
+
+
+## A Night 4 accent (barnacle_shell, mould_crack), or null.
+static func night4_art(art_name: StringName) -> Texture2D:
+	if not NIGHT4_ART_NAMES.has(art_name):
+		return null
+	return find(NIGHT4_ART % art_name) as Texture2D
+
+
+## The art name for StoryPanelData.art ("night4/intro_01"), or "" out of range.
+static func night4_story_art(outro: bool, index: int) -> String:
+	var count: int = NIGHT4_OUTRO_PANELS if outro else NIGHT4_INTRO_PANELS
+	if index < 1 or index > count:
+		return ""
+	return NIGHT4_STORY_ART % ["outro" if outro else "intro", index]
+
+
+## A Night 4 story panel (intro 1 to 4, outro 1 to 4), or null.
+static func night4_story_panel(outro: bool, index: int) -> Texture2D:
+	var art: String = night4_story_art(outro, index)
+	if art == "":
+		return null
+	return find(STORY_ART % art) as Texture2D
+
+
+## A Night 4 sound by name (NIGHT4_SOUNDS, such as "bosses/unrung_near_ring"), or null.
+static func night4_sound(sound_name: String) -> AudioStream:
+	if not NIGHT4_SOUNDS.has(sound_name):
+		return null
+	return find(NIGHT4_SFX % sound_name) as AudioStream
+
+
+## A Night 4 music stem or sting by file stem, or null.
+static func night4_music(track: String) -> AudioStream:
+	if track not in NIGHT4_MUSIC_STEMS and track not in NIGHT4_MUSIC_STINGS and track not in ["intro", "approach"]:
+		return null
+	return find(NIGHT4_MUSIC % track) as AudioStream
+
+
+# --- Night 5: the Constant (guide section 41) ------------------------------------
 # Monster sprites load through enemy_frames(id), wind-up sounds through
 # monster_windup_sound(monster, intent). Everything here is null when missing.
 
@@ -1588,3 +1731,4 @@ static func night5_music(cue: StringName) -> AudioStream:
 	if not NIGHT5_MUSIC_CUES.has(cue):
 		return null
 	return find(NIGHT5_MUSIC % cue) as AudioStream
+

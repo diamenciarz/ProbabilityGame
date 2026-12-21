@@ -130,6 +130,10 @@ static func _units(lines: PackedStringArray, battle: Battle) -> void:
 			u.routine_order, _esc(String(u.last_routine_id)), u.routine_intent_uid,
 			_yn(u.retreated_last_step),
 		]))
+		if u.partner_id >= 0:
+			lines.append("partner %d %d" % [u.id, u.partner_id])
+		if not u.indemnity_ids.is_empty():
+			lines.append("indemnity %d %s" % [u.id, _int_list(u.indemnity_ids)])
 		for key: String in _name_keys(u.statuses):
 			var inst: StatusInstance = _lookup(u.statuses, StringName(key)) as StatusInstance
 			lines.append("status %d %s %d %d %d %d %s %d %s %s" % [

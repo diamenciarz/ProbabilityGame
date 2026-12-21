@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_type"]
+script = ExtResource("1_int")
+id = &"galley_wet_type"
+speed = 1
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0)])
+damage = 5
+
+[sub_resource type="Resource" id="I_quiet"]
+script = ExtResource("1_int")
+id = &"galley_reset"
+offsets = Array[Vector2i]([])
+
+[sub_resource type="Resource" id="S_q"]
+script = ExtResource("4_st")
+kind = 2
+intent = SubResource("I_quiet")
+rooted = true
+
+[sub_resource type="Resource" id="S_t"]
+script = ExtResource("4_st")
+intent = SubResource("I_type")
+rooted = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_roll"]
+script = ExtResource("3_rt")
+id = &"galley_roll_out"
+display_name = "Roll Out"
+tell_caption = "The platen drops; wet type slaps the galley"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("S_q"), SubResource("S_t")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"galley_press"
+display_name = "Galley Press"
+max_hp = 14
+threat = 3
+move = 0
+intent = SubResource("I_type")
+routines = Array[ExtResource("3_rt")]([SubResource("R_roll")])
+immovable = true
+codex_text = "An Exchange printing press that never left its stand. Every other Bell it rolls out a long, slow line of wet type. The line hits every unit on it, so a party that turns the press onto a row of monsters spends the night's best attack for them."
+keywords = PackedStringArray("object", "slow", "immovable")

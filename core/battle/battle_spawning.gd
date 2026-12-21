@@ -353,6 +353,7 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	u.move = e.move
 	u.canal_born = e.canal_born
 	u.canal_bound = e.canal_bound
+	battle._night3.after_spawn(u)
 	var shell: GuardData = battle._spawning._active_guard(u, GuardData.Kind.BARNACLE)
 	if shell != null and shell.shell > 0:
 		u.shell = shell.shell

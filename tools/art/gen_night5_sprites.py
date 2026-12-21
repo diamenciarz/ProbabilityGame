@@ -1,5 +1,5 @@
 """Night 5 (the Constant) sprites: the Precentor's three phases, the Hush Acolyte, the Leviathan Tendril
-and their intent wind-ups (art guide section 40).
+and their intent wind-ups (art guide section 41).
 
 Run: python3 tools/art/gen_night5_sprites.py && node tools/art/render_batch.js /tmp/bb_night5_sprites/jobs.json
      python3 tools/art/gen_night5_sprites.py --tres    (SpriteFrames for the sprites and wind-ups)

@@ -84,6 +84,8 @@ func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, 
 func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Battle.Share] = [], dealt_bonus: Array[Battle.Share] = [], redirected_hit: bool = false) -> int:
 	if amount <= 0 or not target.on_board() or (target.hero != null and target.hero.downed):
 		return 0
+	if not redirected_hit and battle._night3.indemnifies(target):
+		return battle._night3.pay_indemnity(source, target, amount, credit, from_card, cause)
 	var main_card: StringName = battle._damage._resolve_card(credit, source, card)
 	var main_indirect: bool = battle._resolved_indirect
 	var parts: Array[Battle.Share] = []

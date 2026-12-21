@@ -46,6 +46,15 @@ extends Resource
 @export var split_into: EnemyData
 @export var split_count: int = 2
 @export var split_on_hit: int = 0
+## Cannot be pushed, pulled or moved by its own steps (Galley Press).
+@export var immovable: bool = false
+## Walks to the fight's building and attacks it (Repossessor, Hold fights).
+@export var prefers_buildings: bool = false
+## Pairs with another of the same id (Witness clerks). The tape is `pair_line`.
+@export var pairs: bool = false
+## Co-signs with its nearest adds: hits on this boss are paid by the bound
+## adds while the tapes stand (the Auditor's Indemnity).
+@export var indemnity: bool = false
 
 
 func guard(kind: GuardData.Kind) -> GuardData:

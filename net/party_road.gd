@@ -169,6 +169,26 @@ func set_mute(peer_id: int, mute: bool) -> void:
 		r.mute_heckles = mute
 
 
+## Host: a walker who dropped comes back under a new peer id. The chip keeps
+## its beats and state; watchers of the old id follow the new one.
+func rebind(old_id: int, new_id: int, now: float) -> bool:
+	var r: Row = row(old_id)
+	if r == null or new_id <= 0:
+		return false
+	if old_id != new_id and row(new_id) != null:
+		remove(new_id, now)
+		r = row(old_id)
+		if r == null:
+			return false
+	r.peer_id = new_id
+	for w: Row in rows:
+		if w.watching == old_id:
+			w.watching = new_id
+	rows.sort_custom(func(a: Row, b: Row) -> bool: return a.peer_id < b.peer_id)
+	set_connected(new_id, true, now)
+	return true
+
+
 ## Host: a peer dropped (`connected` false) or came back.
 func set_connected(peer_id: int, connected: bool, now: float) -> void:
 	var r: Row = row(peer_id)

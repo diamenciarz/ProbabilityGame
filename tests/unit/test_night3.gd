@@ -356,23 +356,57 @@ func test_story_panels_point_at_the_night3_folder_and_fall_back() -> void:
 
 func test_night3_monster_art_paths_and_fallbacks() -> void:
 	assert_eq(AssetLookup.ENEMY_FRAMES % [&"auditor", &"auditor"], "res://assets/sprites/enemies/auditor/auditor_frames.tres")
+	assert_eq(AssetLookup.night3_sprite_id(&"witness"), &"witness_clerk")
 	AssetLookup.enabled = false
 	for id: StringName in NEW_ENEMIES:
 		assert_null(AssetLookup.enemy_frames(id), "%s draws its shape without art" % id)
 	assert_null(AssetLookup.district_backdrop(&"chancery_cut"))
 	assert_null(AssetLookup.district_tile(&"chancery_cut", "tile_floor_cobble"), "no art: the board draws plain hexes")
-	assert_null(AssetLookup.night3_tile(&"ledger_stone"))
+	assert_null(AssetLookup.night3_tile(&"exchange_floor"))
 	assert_null(AssetLookup.auditor_frames(1))
 	AssetLookup.enabled = true
+	assert_eq(AssetLookup.district_tile(&"chancery_cut", "tile_floor_cobble"), AssetLookup.night3_tile(&"exchange_floor"))
+	assert_eq(AssetLookup.district_tile(&"chancery_cut", "tile_water_canal"), AssetLookup.night3_tile(&"chancery_canal"))
+	assert_eq(AssetLookup.district_tile(&"chancery_cut", "tile_wall"), AssetLookup.night3_tile(&"ledger_wall"))
+	assert_eq(AssetLookup.district_tile(&"tallow_quay", "tile_floor_cobble"), AssetLookup.tile("tile_floor_cobble"))
+	assert_not_null(AssetLookup.district_backdrop(&"chancery_cut"))
+	assert_not_null(AssetLookup.night3_tile(&"counting_house"))
+	assert_eq(AssetLookup.enemy_frames(&"witness"), AssetLookup.enemy_frames(&"witness_clerk"), "Witness draws the clerk sprites")
+	for id: StringName in NEW_ENEMIES:
+		assert_not_null(AssetLookup.enemy_frames(id), "%s has its own frames on main" % id)
+	var windups: Dictionary[StringName, Array] = {
+		&"witness": [&"witness_tape", &"witness_poke"],
+		&"repossessor": [&"repossessor_foreclose", &"repossessor_stamp"],
+		&"galley_press": [&"galley_wet_type"],
+		&"auditor": [&"auditor_row", &"auditor_pen_snap"],
+	}
+	for id: StringName in windups:
+		var frames_name: StringName = AssetLookup.night3_sprite_id(id)
+		for intent_id: StringName in windups[id]:
+			assert_not_null(AssetLookup.monster_windup_sound(id, intent_id), "%s %s wind-up sound" % [id, intent_id])
+			assert_not_null(IntentTelegraphArt.windup(frames_name, intent_id), "%s %s wind-up pose" % [id, intent_id])
+	assert_not_null(IntentTelegraphArt.windup(&"auditor_phase2", &"auditor_closing_row"))
+	assert_not_null(IntentTelegraphArt.windup(&"auditor_phase2", &"auditor_row"))
 	var table: NightArt = NightArt.for_night(3)
 	assert_not_null(table)
 	for id: StringName in NEW_ENEMIES:
 		for data: IntentData in _enemy(String(id)).listed_intents():
 			assert_true(table.intents.has(data.id), "%s has a row in night3_art" % data.id)
+	assert_eq(String(table.intents[&"witness_tape"]["resolve_sfx"]), "enemies/witness_tape_snap")
+	assert_eq(String(table.intents[&"witness_poke"]["resolve_sfx"]), "enemies/witness_blot")
+	assert_eq(String(table.intents[&"repossessor_stamp"]["resolve_sfx"]), "enemies/repossessor_swing")
+	assert_eq(String(table.intents[&"galley_wet_type"]["resolve_sfx"]), "enemies/galley_press_type_line")
+	assert_eq(String(table.intents[&"auditor_row"]["resolve_sfx"]), "bosses/auditor_ledger_row")
+	assert_eq(String(table.intents[&"auditor_closing_row"]["resolve_sfx"]), "bosses/auditor_closing_bell")
+	assert_eq(String(table.intents[&"auditor_pen_snap"]["resolve_sfx"]), "bosses/auditor_tape_snap")
 	assert_true(table.phases.has(&"co_sign"))
 	assert_true(table.phases.has(&"audit"))
 	assert_true(table.phases.has(&"closing_bell"))
-	# Missing Night 3 files fall back: shared tiles, Night 1 music, shape draws.
-	if AssetLookup.night3_tile(&"ledger_stone") == null:
-		assert_eq(AssetLookup.district_tile(&"chancery_cut", "tile_floor_cobble"), AssetLookup.tile("tile_floor_cobble"))
-	assert_eq(AssetLookup.district_tile(&"tallow_quay", "tile_floor_cobble"), AssetLookup.tile("tile_floor_cobble"))
+	assert_eq(String(table.phases[&"closing_bell"]["frames"]), "res://assets/sprites/enemies/auditor/auditor_phase2_frames.tres")
+	assert_eq(String(table.phases[&"closing_bell"]["enter_sfx"]), "bosses/auditor_closing_bell")
+	assert_eq(table.music["ambience"], "res://assets/music/night3/ambience.ogg")
+	assert_eq(table.music["night"], "res://assets/music/night3/night.ogg")
+	assert_eq(table.music["boss"], "res://assets/music/night3/boss.ogg")
+	assert_eq(table.music["peal"], "res://assets/music/night3/peal.ogg")
+	assert_eq(String(table.phases[&"audit"]["sting"]), "res://assets/music/night3/phase_sting.ogg")
+	assert_eq(String(table.enemies[&"auditor"]["death_sting"]), "res://assets/music/night3/boss_defeated.ogg")

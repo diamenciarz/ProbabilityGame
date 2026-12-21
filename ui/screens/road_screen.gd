@@ -229,6 +229,8 @@ func _close() -> void:
 		app.pop()
 	if done.is_valid():
 		done.call()
+	if _networked() and app.net_flow != null:
+		app.net_flow.catch_up()
 
 
 func _save() -> void:

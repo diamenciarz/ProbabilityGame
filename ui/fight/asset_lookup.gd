@@ -79,7 +79,8 @@ static func hero_frames(class_id: StringName) -> SpriteFrames:
 
 
 static func enemy_frames(enemy_id: StringName) -> SpriteFrames:
-	return find(ENEMY_FRAMES % [enemy_id, enemy_id]) as SpriteFrames
+	var sprite_id: StringName = night3_sprite_id(enemy_id)
+	return find(ENEMY_FRAMES % [sprite_id, sprite_id]) as SpriteFrames
 
 
 static func telegraph(file: String) -> Texture2D:
@@ -95,7 +96,7 @@ static func tile(file: String) -> Texture2D:
 ## uses the Night 3 tiles (night3_tile). Falls back to the shared tile.
 const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
 	&"brewery_wharves": {"tile_floor_cobble": &"wharf_planks", "tile_water_canal": &"wort_canal", "tile_wall": &"barrel_wall"},
-	&"chancery_cut": {"tile_floor_cobble": &"ledger_stone", "tile_water_canal": &"ink_canal", "tile_wall": &"desk_wall"},
+	&"chancery_cut": {"tile_floor_cobble": &"exchange_floor", "tile_water_canal": &"chancery_canal", "tile_wall": &"ledger_wall"},
 }
 
 
@@ -1181,7 +1182,9 @@ const CLASS_HIT_CONFIRM_SFX: String = "res://assets/sfx/hit_confirm/%s.wav"
 static func monster_windup_sound(monster_id: StringName, intent_id: StringName) -> AudioStream:
 	if monster_id == &"" or intent_id == &"":
 		return null
-	return find(MONSTER_WINDUP_SFX % [monster_id, intent_id]) as AudioStream
+	var sprite_id: StringName = night3_sprite_id(monster_id)
+	var art_intent: StringName = night3_windup_intent(intent_id)
+	return find(MONSTER_WINDUP_SFX % [sprite_id, art_intent]) as AudioStream
 
 
 ## A class's hit-confirm (under 0.3 s) for its card hits on monsters, or null.
@@ -1380,58 +1383,109 @@ static func night2_music(track: String) -> AudioStream:
 
 
 # --- Night 3: the Chancery Cut (guide section 39) --------------------------------
-# Monster sprites load through enemy_frames(id). Everything here is null when
-# the Night 3 art pass has not landed yet.
+# Monster sprites load through enemy_frames(id), wind-up sounds through
+# monster_windup_sound(monster, intent). Everything here is null when missing.
 
-const NIGHT3_ENEMIES: Array[StringName] = [&"witness", &"repossessor", &"galley_press", &"auditor"]
+## Night 3 enemy ids with SpriteFrames at ENEMY_FRAMES (the Auditor's phase 2
+## is in its folder: auditor_frames(phase)).
+const NIGHT3_ENEMIES: Array[StringName] = [&"witness_clerk", &"repossessor", &"galley_press", &"auditor"]
 const AUDITOR_FRAMES: String = "res://assets/sprites/enemies/auditor/%s_frames.tres"
-const AUDITOR_PHASES: int = 3
+const AUDITOR_PHASES: int = 2
+## Wind-up SpriteFrames (windup, then idle holding the pose): folder, frames name, intent.
 const NIGHT3_WINDUP: String = "res://assets/sprites/enemies/%s/windups/%s_%s.tres"
+## Sprite frames name -> its intents with a wind-up pose.
 const NIGHT3_WINDUPS: Dictionary[StringName, Array] = {
-	&"witness": [&"witness_tape", &"witness_poke"],
-	&"repossessor": [&"repossessor_foreclose", &"repossessor_stamp"],
-	&"galley_press": [&"galley_wet_type"],
-	&"auditor": [&"auditor_row", &"auditor_pen_snap"],
-	&"auditor_phase2": [&"auditor_row"],
-	&"auditor_phase3": [&"auditor_closing_row", &"auditor_pen_snap"],
+	&"witness_clerk": [&"witness_tape_line", &"witness_blot"],
+	&"repossessor": [&"repossessor_foreclose", &"repossessor_swing"],
+	&"galley_press": [&"galley_press_type_line"],
+	&"auditor": [&"auditor_ledger_row", &"auditor_cosign"],
+	&"auditor_phase2": [&"auditor_ledger_row", &"auditor_closing_bell"],
 }
+## Arena hex tiles, 256 x 296 PNG at 2x on the hex canvas (draw at 0.5).
 const NIGHT3_TILE: String = "res://assets/tiles/night3/%s.png"
-const NIGHT3_TILES: Array[StringName] = [&"ledger_stone", &"ink_canal", &"desk_wall"]
+const NIGHT3_TILES: Array[StringName] = [&"exchange_floor", &"chancery_canal", &"ledger_wall", &"counting_house"]
+## The arena backdrop, 1920 x 1080, behind the board.
 const NIGHT3_BACKDROP: String = "res://assets/art/night3/backdrop.png"
+## Visual props: indemnity_padlock (256 x 256) and red_tape_tether (512 x 64), 2x art.
+const NIGHT3_ART: String = "res://assets/art/night3/%s.png"
+const NIGHT3_ART_NAMES: Array[StringName] = [&"indemnity_padlock", &"red_tape_tether"]
+## Story panels: "intro" or "outro", 1-based index.
 const NIGHT3_STORY_ART: String = "night3/%s_%02d"
 const NIGHT3_INTRO_PANELS: int = 4
 const NIGHT3_OUTRO_PANELS: int = 4
+## Night 3 sounds under assets/sfx (bosses/ and enemies/).
 const NIGHT3_SFX: String = "res://assets/sfx/%s.wav"
 const NIGHT3_SOUNDS: Array[String] = [
-	"bosses/auditor_rise", "bosses/auditor_phase2", "bosses/auditor_phase3",
-	"bosses/auditor_row", "bosses/auditor_defeat", "enemies/witness_tape",
-	"enemies/repossessor_foreclose", "enemies/galley_wet_type",
+	"bosses/auditor_rise", "bosses/auditor_phase2", "bosses/auditor_closing_bell",
+	"bosses/auditor_cosign", "bosses/auditor_tape_snap", "bosses/auditor_ledger_row",
+	"bosses/auditor_defeat", "bosses/auditor_approach",
+	"enemies/witness_tape_snap", "enemies/witness_blot", "enemies/witness_surface",
+	"enemies/repossessor_foreclose", "enemies/repossessor_swing", "enemies/repossessor_surface",
+	"enemies/galley_press_roll", "enemies/galley_press_type_line", "enemies/galley_press_surface",
 ]
+## Gameplay enemy id `witness` draws the shipped `witness_clerk` sprites.
+const NIGHT3_SPRITE_IDS: Dictionary[StringName, StringName] = {
+	&"witness": &"witness_clerk",
+}
+## Gameplay intent ids -> the art wind-up names shipped with Night 3.
+const NIGHT3_WINDUP_INTENTS: Dictionary[StringName, StringName] = {
+	&"witness_tape": &"witness_tape_line",
+	&"witness_poke": &"witness_blot",
+	&"repossessor_stamp": &"repossessor_swing",
+	&"galley_wet_type": &"galley_press_type_line",
+	&"auditor_row": &"auditor_ledger_row",
+	&"auditor_closing_row": &"auditor_closing_bell",
+	&"auditor_pen_snap": &"auditor_cosign",
+}
 
 
+## Sprite folder and frames name for a Night 3 gameplay enemy id.
+static func night3_sprite_id(enemy_id: StringName) -> StringName:
+	return NIGHT3_SPRITE_IDS.get(enemy_id, enemy_id)
+
+
+## Art wind-up name for a Night 3 gameplay intent id, or the id itself.
+static func night3_windup_intent(intent_id: StringName) -> StringName:
+	return NIGHT3_WINDUP_INTENTS.get(intent_id, intent_id)
+
+
+## The Auditor's SpriteFrames for `phase` (1 or 2), or null.
 static func auditor_frames(phase: int) -> SpriteFrames:
 	if phase < 1 or phase > AUDITOR_PHASES:
 		return null
 	return find(AUDITOR_FRAMES % ("auditor" if phase == 1 else "auditor_phase%d" % phase)) as SpriteFrames
 
 
+## A Night 3 wind-up pose (`windup` once, then `idle` holding it), or null.
 static func night3_windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
-	if not NIGHT3_WINDUPS.has(frames_name) or not NIGHT3_WINDUPS[frames_name].has(intent_id):
+	var frames_key: StringName = night3_sprite_id(frames_name)
+	var art_intent: StringName = night3_windup_intent(intent_id)
+	if not NIGHT3_WINDUPS.has(frames_key) or not NIGHT3_WINDUPS[frames_key].has(art_intent):
 		return null
-	var folder: String = "auditor" if String(frames_name).begins_with("auditor") else String(frames_name)
-	return find(NIGHT3_WINDUP % [folder, frames_name, intent_id]) as SpriteFrames
+	var folder: String = "auditor" if String(frames_key).begins_with("auditor") else String(frames_key)
+	return find(NIGHT3_WINDUP % [folder, frames_key, art_intent]) as SpriteFrames
 
 
+## A Night 3 arena tile by name (NIGHT3_TILES), or null.
 static func night3_tile(tile_name: StringName) -> Texture2D:
 	if not NIGHT3_TILES.has(tile_name):
 		return null
 	return find(NIGHT3_TILE % tile_name) as Texture2D
 
 
+## The Chancery Cut backdrop, or null.
 static func night3_backdrop() -> Texture2D:
 	return find(NIGHT3_BACKDROP) as Texture2D
 
 
+## A Night 3 visual prop (`indemnity_padlock` or `red_tape_tether`), or null.
+static func night3_art(art_name: StringName) -> Texture2D:
+	if not NIGHT3_ART_NAMES.has(art_name):
+		return null
+	return find(NIGHT3_ART % art_name) as Texture2D
+
+
+## The art name for StoryPanelData.art ("night3/intro_01"), or "" out of range.
 static func night3_story_art(outro: bool, index: int) -> String:
 	var count: int = NIGHT3_OUTRO_PANELS if outro else NIGHT3_INTRO_PANELS
 	if index < 1 or index > count:
@@ -1439,6 +1493,7 @@ static func night3_story_art(outro: bool, index: int) -> String:
 	return NIGHT3_STORY_ART % ["outro" if outro else "intro", index]
 
 
+## A Night 3 story panel (intro 1 to 4, outro 1 to 4), or null.
 static func night3_story_panel(outro: bool, index: int) -> Texture2D:
 	var art: String = night3_story_art(outro, index)
 	if art == "":
@@ -1446,6 +1501,7 @@ static func night3_story_panel(outro: bool, index: int) -> Texture2D:
 	return find(STORY_ART % art) as Texture2D
 
 
+## A Night 3 sound by name (NIGHT3_SOUNDS, such as "bosses/auditor_cosign"), or null.
 static func night3_sound(sound_name: String) -> AudioStream:
 	if not NIGHT3_SOUNDS.has(sound_name):
 		return null

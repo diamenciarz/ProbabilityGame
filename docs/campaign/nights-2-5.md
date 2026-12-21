@@ -158,7 +158,7 @@ Winning Night 3 unlocks the Notary of the Deep.
 
 ### 3.5 The fights
 
-Night 3 is `data/campaign/night3.tres`: the district map `chancery_cut`, the tide list `night3_tides`, and the story sequences `night3_intro` (the four panels of 3.1), `night3_approach` (one panel before the boss) and `night3_outro` (the four panels of 3.4). It opens when Night 2 is cleared. There are no lesson mixes: each tide's mix is its only mix. The arenas share the district art set `chancery_cut` (ArenaData `district`). Missing Night 3 tiles, backdrop, story panels, music and monster frames fall back to the shared tiles, Night 1 music, the caption alone, or a shape draw.
+Night 3 is `data/campaign/night3.tres`: the district map `chancery_cut`, the tide list `night3_tides`, and the story sequences `night3_intro` (the four panels of 3.1), `night3_approach` (one panel before the boss) and `night3_outro` (the four panels of 3.4). It opens when Night 2 is cleared. There are no lesson mixes: each tide's mix is its only mix. The arenas share the district art set `chancery_cut` (ArenaData `district`): `exchange_floor`, `chancery_canal`, `ledger_wall` and the Chancery backdrop. Witness units load the `witness_clerk` sprites. Missing Night 3 combat stems, stings, telegraph outlines or VFX fall back to Night 1 music, silence, or the generic telegraph.
 
 | Fight | Arena | Objective | Tides (monsters at 1 player) | Ground |
 |---|---|---|---|---|

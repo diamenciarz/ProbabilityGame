@@ -114,14 +114,21 @@ func test_a_locked_night_cannot_be_started_and_an_open_one_launches() -> void:
 
 func test_an_unlocked_night_without_content_opens_its_story() -> void:
 	var save: CampaignSave = CampaignSave.new()
-	save.record_clear(1)
-	save.record_clear(2)
+	var list: NightList = NightList.load_default()
+	var night: int = 1
+	while night <= 5:
+		var entry: NightList.Entry = list.entry(night)
+		if entry != null and save.is_unlocked(night) and not entry.has_content():
+			break
+		save.record_clear(night)
+		night += 1
+	assert_true(night <= 5, "a Night without content is still listed")
 	save.save_to(PATH)
 	_open_slot()
-	app.top().call(&"_select", 3)
+	app.top().call(&"_select", night)
 	_press("PlayNight")
 	assert_eq(app.top().name, "story_intro")
-	assert_eq(app.session.night, 3)
+	assert_eq(app.session.night, night)
 
 
 func test_the_pool_screen_equips_up_to_four_bags_and_saves_on_ready() -> void:

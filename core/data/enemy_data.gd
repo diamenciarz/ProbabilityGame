@@ -12,7 +12,8 @@ extends Resource
 ## Own movement, pushes and pulls stay on canal and wellspring hexes. A stop
 ## at that edge deals no Bump (Old Gloam's basin).
 @export var canal_bound: bool = false
-## Pushes and pulls do nothing (the Unrung in the casting pit).
+## Cannot be pushed or pulled (the Unrung, the Galley Press). Night 3 also
+## clears its own steps.
 @export var immovable: bool = false
 ## Elites and bosses get HP scaling and may use Snap intents.
 @export var elite: bool = false
@@ -48,6 +49,13 @@ extends Resource
 @export var split_into: EnemyData
 @export var split_count: int = 2
 @export var split_on_hit: int = 0
+## Walks to the fight's building and attacks it (Repossessor, Hold fights).
+@export var prefers_buildings: bool = false
+## Pairs with another of the same id (Witness clerks). The tape is `pair_line`.
+@export var pairs: bool = false
+## Co-signs with its nearest adds: hits on this boss are paid by the bound
+## adds while the tapes stand (the Auditor's Indemnity).
+@export var indemnity: bool = false
 
 
 func guard(kind: GuardData.Kind) -> GuardData:

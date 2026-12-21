@@ -543,7 +543,7 @@ Every fight has one objective, set by its scenario (the encounter or the Night's
 |---|---|---|---|
 | **Clear** | every monster is down and none is left to surface | never otherwise | The default when a scenario names none. Buildings are solid terrain with no HP. |
 | **Defend** | as Clear | never otherwise | The scenario names building hexes, each with HP (section 16.5) and the rules of section 6.2. Buildings still standing when the fight is won are saved; a loss fells every one still standing; a timeout leaves them standing and saves none. |
-| **Hold** | as Clear | the named building falls below half its hexes | A Defend fight that names one building that monsters with `prefers_buildings` walk to. If fewer than half of its hexes stand at the end, the fight is lost. |
+| **Hold** | as Clear | the named building falls below half its hexes | A Defend fight that names one building that monsters with `prefers_buildings` walk to. The fight is lost as soon as fewer than half of its hexes still stand. |
 | **Protect citizens** | as Clear, with at least one citizen alive | every citizen has fallen | The scenario places 2 to 4 citizens: units with HP (6 at Fathom 0) and no Ward that never act, walk 1 hex towards the arena's exit at each Bell, and leave the board safe on reaching it. Monsters target citizens as they target heroes, and citizens count towards the attention cap like heroes. Each citizen brought home is shown on the result screen. |
 | **Destroy** | the target is destroyed | the timer runs out | The scenario names one target (an object or a monster that cannot move) with its HP and a timer in Bells, shown on the HUD. Monsters keep surfacing until the target falls; the fight ends at once when it does. |
 

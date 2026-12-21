@@ -355,6 +355,7 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	u.canal_bound = e.canal_bound
 	u.push_immune = e.immovable
 	var mould: GuardData = battle._spawning._active_guard(u, GuardData.Kind.MOULD)
+	battle._night3.after_spawn(u)
 	var shell: GuardData = battle._spawning._active_guard(u, GuardData.Kind.BARNACLE)
 	if mould != null:
 		u.shell = maxi(mould.shell, 1)

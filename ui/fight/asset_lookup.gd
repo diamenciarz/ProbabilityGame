@@ -80,9 +80,10 @@ static func hero_frames(class_id: StringName) -> SpriteFrames:
 
 static func enemy_frames(enemy_id: StringName) -> SpriteFrames:
 	# The Unrung's sprites live in unrung/, not the_unrung/.
-	if enemy_id == &"the_unrung":
-		return find(ENEMY_FRAMES % [&"unrung", &"unrung"]) as SpriteFrames
-	return find(ENEMY_FRAMES % [enemy_id, enemy_id]) as SpriteFrames
+	var sprite_id: StringName = night3_sprite_id(enemy_id)
+	if sprite_id == &"the_unrung":
+		sprite_id = &"unrung"
+	return find(ENEMY_FRAMES % [sprite_id, sprite_id]) as SpriteFrames
 
 
 static func telegraph(file: String) -> Texture2D:
@@ -94,10 +95,12 @@ static func tile(file: String) -> Texture2D:
 
 
 ## A district's own tiles (ArenaData.district) by shared tile name: the
-## Brewery Wharves use the Night 2 tiles (night2_tile), the Foundry Locks
-## the Night 4 tiles (night4_tile). Falls back to the shared tile.
+## Brewery Wharves use the Night 2 tiles (night2_tile), the Chancery Cut
+## the Night 3 tiles (night3_tile), and the Foundry Locks the Night 4 tiles
+## (night4_tile). Falls back to the shared tile.
 const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
 	&"brewery_wharves": {"tile_floor_cobble": &"wharf_planks", "tile_water_canal": &"wort_canal", "tile_wall": &"barrel_wall"},
+	&"chancery_cut": {"tile_floor_cobble": &"exchange_floor", "tile_water_canal": &"chancery_canal", "tile_wall": &"ledger_wall"},
 	&"foundry_locks": {"tile_floor_cobble": &"foundry_floor", "tile_water_canal": &"steaming_canal", "tile_wall": &"foundry_wall"},
 }
 
@@ -105,7 +108,13 @@ const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
 static func district_tile(district: StringName, file: String) -> Texture2D:
 	var names: Dictionary = DISTRICT_TILES.get(district, {})
 	if names.has(file):
-		var own: Texture2D = night2_tile(names[file]) if district == &"brewery_wharves" else night4_tile(names[file])
+		var own: Texture2D = null
+		if district == &"brewery_wharves":
+			own = night2_tile(names[file])
+		elif district == &"chancery_cut":
+			own = night3_tile(names[file])
+		elif district == &"foundry_locks":
+			own = night4_tile(names[file])
 		if own != null:
 			return own
 	return tile(file)
@@ -115,6 +124,8 @@ static func district_tile(district: StringName, file: String) -> Texture2D:
 static func district_backdrop(district: StringName) -> Texture2D:
 	if district == &"brewery_wharves":
 		return night2_backdrop()
+	if district == &"chancery_cut":
+		return night3_backdrop()
 	if district == &"foundry_locks":
 		return night4_backdrop()
 	return null
@@ -1180,10 +1191,12 @@ const CLASS_HIT_CONFIRM_SFX: String = "res://assets/sfx/hit_confirm/%s.wav"
 static func monster_windup_sound(monster_id: StringName, intent_id: StringName) -> AudioStream:
 	if monster_id == &"" or intent_id == &"":
 		return null
-	# Night 4 fight ids differ from the shipped wind-up file names.
-	var monster: StringName = &"unrung" if monster_id == &"the_unrung" else monster_id
-	var intent: StringName = night4_windup_intent(intent_id)
-	return find(MONSTER_WINDUP_SFX % [monster, intent]) as AudioStream
+	# Night 3 and Night 4 fight ids differ from the shipped wind-up file names.
+	var sprite_id: StringName = night3_sprite_id(monster_id)
+	if sprite_id == &"the_unrung":
+		sprite_id = &"unrung"
+	var art_intent: StringName = night4_windup_intent(night3_windup_intent(intent_id))
+	return find(MONSTER_WINDUP_SFX % [sprite_id, art_intent]) as AudioStream
 
 
 ## A class's hit-confirm (under 0.3 s) for its card hits on monsters, or null.
@@ -1424,6 +1437,30 @@ const NIGHT3_SOUNDS: Array[String] = [
 	"enemies/repossessor_foreclose", "enemies/repossessor_swing", "enemies/repossessor_surface",
 	"enemies/galley_press_roll", "enemies/galley_press_type_line", "enemies/galley_press_surface",
 ]
+## Gameplay enemy id `witness` draws the shipped `witness_clerk` sprites.
+const NIGHT3_SPRITE_IDS: Dictionary[StringName, StringName] = {
+	&"witness": &"witness_clerk",
+}
+## Gameplay intent ids -> the art wind-up names shipped with Night 3.
+const NIGHT3_WINDUP_INTENTS: Dictionary[StringName, StringName] = {
+	&"witness_tape": &"witness_tape_line",
+	&"witness_poke": &"witness_blot",
+	&"repossessor_stamp": &"repossessor_swing",
+	&"galley_wet_type": &"galley_press_type_line",
+	&"auditor_row": &"auditor_ledger_row",
+	&"auditor_closing_row": &"auditor_closing_bell",
+	&"auditor_pen_snap": &"auditor_cosign",
+}
+
+
+## Sprite folder and frames name for a Night 3 gameplay enemy id.
+static func night3_sprite_id(enemy_id: StringName) -> StringName:
+	return NIGHT3_SPRITE_IDS.get(enemy_id, enemy_id)
+
+
+## Art wind-up name for a Night 3 gameplay intent id, or the id itself.
+static func night3_windup_intent(intent_id: StringName) -> StringName:
+	return NIGHT3_WINDUP_INTENTS.get(intent_id, intent_id)
 
 
 ## The Auditor's SpriteFrames for `phase` (1 or 2), or null.
@@ -1435,10 +1472,12 @@ static func auditor_frames(phase: int) -> SpriteFrames:
 
 ## A Night 3 wind-up pose (`windup` once, then `idle` holding it), or null.
 static func night3_windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
-	if not NIGHT3_WINDUPS.has(frames_name) or not NIGHT3_WINDUPS[frames_name].has(intent_id):
+	var frames_key: StringName = night3_sprite_id(frames_name)
+	var art_intent: StringName = night3_windup_intent(intent_id)
+	if not NIGHT3_WINDUPS.has(frames_key) or not NIGHT3_WINDUPS[frames_key].has(art_intent):
 		return null
-	var folder: String = "auditor" if String(frames_name).begins_with("auditor") else String(frames_name)
-	return find(NIGHT3_WINDUP % [folder, frames_name, intent_id]) as SpriteFrames
+	var folder: String = "auditor" if String(frames_key).begins_with("auditor") else String(frames_key)
+	return find(NIGHT3_WINDUP % [folder, frames_key, art_intent]) as SpriteFrames
 
 
 ## A Night 3 arena tile by name (NIGHT3_TILES), or null.

@@ -241,6 +241,46 @@ Each phase plays its routines in the order listed. Her tells are not drawn yet; 
 | 2, Boiling Over | Boil Over | `vat_boil_over` | Froth pours from every stave; the bell rings itself | 1. Keg. 2. Slosh. **3. Keg.** | Two volleys around a Slosh: a returned keg cancels the rest of the routine. |
 | 2, Boiling Over | Roll Out the Barrel | `vat_roll_out` | As in Brewing | 1. Keg. **2. Keg.** | As in Brewing. |
 
+### Night 3 monsters
+
+The Chancery Cut's monsters ([nights 2 to 5, section 3](../campaign/nights-2-5.md#3-night-3-the-chancery-cut)). Their routine tells are not drawn yet, so their tables give each routine id in a column of its own and the ids are not in the tell table; until the art lands, the routine starts with its caption and no pose. The Dredger and the Bell-Jar Abbess also fight here.
+
+#### Witness
+
+Corrupted citizen (brought home, never killed). 8 HP, threat 2, move 1. Pairs with another Witness. Basic attack: Tape, the hexes strictly between the pair when they share a line at least 2 apart, 3; monsters hit are Blotted. Alternate: Poke, adjacent hex, 2, when the tape is broken.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| In Step | `witness_in_step` | 3 | Any | Two clerks match pace; red tape snaps taut | 1. Tape. **2. Tape, rooted.** | Push one clerk off the line and the tape breaks. Stand off the hexes between them. |
+
+#### Repossessor
+
+Corrupted citizen. 12 HP, threat 3, move 1. Walks to the fight's building. Basic attack: Foreclose, line of 3, 4, push 1. Alternate: Stamp, adjacent hex, 5.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Collect | `repossessor_collect` | 3 | Any | Hoists a door onto one shoulder; keys jangle | 1. Foreclose. **2. Stamp, same facing.** | Kill or stall him before he reaches the hall. A Hold fight is lost if fewer than half the building hexes still stand. |
+
+#### Galley Press
+
+Object. 14 HP, threat 3, move 0, immovable. Basic attack: Wet Type, Slow line of 7, 5.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Roll Out | `galley_roll_out` | 3 | Any | The platen drops; wet type slaps the galley | 1. Reset, quiet, rooted. **2. Wet Type, rooted, Slow.** | Every other Bell it rolls a long Slow line. Turn the press onto a row of monsters. |
+
+### The Auditor (Night 3)
+
+Boss. 90 HP at 1 player (elite and boss scaling), move 1. Indemnity, rows and adds are in [nights 2 to 5, section 3.6](../campaign/nights-2-5.md#36-the-auditor-and-indemnity).
+
+Each phase plays its routines in the order listed. Its tells are not drawn yet; ids are in their own column.
+
+| Phase | Routine | Id | Tell | Steps | Outplay |
+|---|---|---|---|---|---|
+| 1, Co-sign | Co-sign | `auditor_co_sign` | Two pens dip at once; red tape runs to the clerks | 1. Row, Slow, wall to wall, 4, push 1. **2. Row, Slow.** | Break a tape by killing a bound clerk or pushing it past 3 hexes, then hit the Auditor. |
+| 2, Audit | Audit | `auditor_audit` | Eight arms turn a page together; paper tears | 1. Row, Slow. **2. Row, Slow.** | Same as Co-sign; more clerks surface. |
+| 3, Closing Bell | Closing Bell | `auditor_closing_bell` | The Closing Bell rings in its ribs; shutters fall | 1. Closing Row, Standard, wall to wall, 4, push 1. **2. Pen Snap: Snap, 6.** 3. Riposte. | The rows come faster. Step off the row, then stop hitting it on the Riposte Bell. |
+
 ### The Unrung (Night 4)
 
 Boss. 90 HP at 1 player (elite and boss scaling), move 0, immovable: it stands in the casting pit for the whole fight. The Mould, slag and rings are in [nights 2 to 5, section 4.6](../campaign/nights-2-5.md#46-the-unrung-and-the-mould). Its attacks:

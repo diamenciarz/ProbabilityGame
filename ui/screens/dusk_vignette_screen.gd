@@ -1,9 +1,10 @@
 extends MenuScreen
 ## The dusk vignette before a later night's story intro (onboarding.md 5):
-## one shot per hero in the party, then the party together at the meeting
-## spot, from the night's DuskVignetteData. Not played: each shot turns by
-## itself, Continue turns it early and Skip or Back leaves. When it ends it
-## closes and the story intro underneath goes on.
+## one painted shot per hero in the party, then the party together at the
+## meeting spot, from the night's DuskVignetteData. A missing painting still
+## falls back to a plain title card. Not played: each shot turns by itself,
+## Continue turns it early and Skip or Back leaves. When it ends it closes
+## and the story intro underneath goes on.
 ##
 ## Args: "night" (int); "heroes" (class ids for a shot each, in party order).
 

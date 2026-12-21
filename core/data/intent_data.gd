@@ -67,3 +67,9 @@ enum Anchor { AIMED, MARKED }
 @export var lay_terrain: StringName = &""
 ## Bells the laid terrain lasts. 0: until the fight ends.
 @export var lay_terrain_bells: int = 0
+## Witness tape: hexes strictly between the owner and its partner, when they
+## stand on a hex line at least 2 apart. Off the line, the tape hits nothing.
+@export var pair_line: bool = false
+## Aimed row that runs from the owner to the arena edge (the Auditor's rows).
+## A building still stops the ray.
+@export var wall_to_wall: bool = false

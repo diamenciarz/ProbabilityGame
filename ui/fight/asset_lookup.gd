@@ -1524,6 +1524,19 @@ static func night3_sound(sound_name: String) -> AudioStream:
 	return find(NIGHT3_SFX % sound_name) as AudioStream
 
 
+## Combat stems and stings under assets/music/night3/. Stems share Night 1's 100 s loop.
+const NIGHT3_MUSIC: String = "res://assets/music/night3/%s.ogg"
+const NIGHT3_MUSIC_STEMS: Array[String] = ["ambience", "night", "boss", "peal"]
+const NIGHT3_MUSIC_STINGS: Array[String] = ["phase_sting", "boss_defeated"]
+
+
+## A Night 3 combat stem or sting (NIGHT3_MUSIC_STEMS, NIGHT3_MUSIC_STINGS), or null.
+static func night3_music(track: String) -> AudioStream:
+	if not NIGHT3_MUSIC_STEMS.has(track) and not NIGHT3_MUSIC_STINGS.has(track):
+		return null
+	return find(NIGHT3_MUSIC % track) as AudioStream
+
+
 # --- Night 4: the Foundry Locks (guide section 40) --------------------------------
 # Monster sprites load through enemy_frames(id), wind-up sounds through
 # monster_windup_sound(monster, intent). Everything here is null when missing.

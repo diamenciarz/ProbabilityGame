@@ -1121,7 +1121,7 @@ Tests: `tests/unit/test_night2_art.gd` covers every animation and canvas size, t
 
 ## 39. Night 3: the Chancery Cut
 
-The art and sound for Night 3 ([nights 2 to 5, section 3](campaign/nights-2-5.md#3-night-3-the-chancery-cut)). Three generators make it: `tools/art/gen_night3_sprites.py` (monsters, boss, wind-ups), `tools/art/gen_night3_scenes.py` (tiles, backdrop, Indemnity padlock, red-tape tether, story panels, mockup) and `tools/art/gen_night3_audio.py` (sounds, wind-up sounds, story cues). They follow Night 1 and Night 2 conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette adds the Chancery's own colours: slate and marble, ledger brown, brass, and red tape. `docs/art/mockups/night3_chancery_cut.png` shows the arena at fight zoom with the Auditor, a Witness pair with red tape, the Repossessor, the Galley Press, the Indemnity padlock, wind-ups and the eight story panels.
+The art and sound for Night 3 ([nights 2 to 5, section 3](campaign/nights-2-5.md#3-night-3-the-chancery-cut)). Four generators make it: `tools/art/gen_night3_sprites.py` (monsters, boss, wind-ups), `tools/art/gen_night3_scenes.py` (tiles, backdrop, Indemnity padlock, red-tape tether, story panels, mockup), `tools/art/gen_night3_audio.py` (sounds, wind-up sounds, story cues) and `tools/art/gen_night3_music.py` (combat stems and stings). They follow Night 1 and Night 2 conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette adds the Chancery's own colours: slate and marble, ledger brown, brass, and red tape. `docs/art/mockups/night3_chancery_cut.png` shows the arena at fight zoom with the Auditor, a Witness pair with red tape, the Repossessor, the Galley Press, the Indemnity padlock, wind-ups and the eight story panels.
 
 **The Auditor** (`assets/sprites/enemies/auditor/`, boss canvas 512 × 592, feet at (256, 380)). A tall grey figure in a frock coat on the Exchange trading floor. The Closing Bell hangs in its ribcage. Eight arms, each holding a pen. One SpriteFrames per phase:
 
@@ -1173,11 +1173,16 @@ The figure stands on the floor. It bobs, is knocked back and writes with its pen
 - `intro.ogg`, 30 s (6 Bells): the Constant on each Bell and the Closing Bell striking at the wrong hour. Under them are clerks' paper, the black canal and a string pad. The cue ends on A.
 - `approach.ogg`, 25 s (5 Bells): the Closing Bell heard from the trading floor, later each Bell, with the Constant far off. The last Bell lands on the beat, a low brass A swells and the boss toms play their pickup, as in Night 1's and Night 2's approach.
 
-**Fight wiring.** `data/art/night3_art.tres` names the telegraph rows and the shipped resolve sounds. District `chancery_cut` maps the shared tiles onto `exchange_floor`, `chancery_canal` and `ledger_wall`; `counting_house` stays available for Hold buildings. The Auditor's Closing Bell phase shares `auditor_phase2_frames.tres`. Combat stems and stings stay named `assets/music/night3/{ambience,night,boss,peal,phase_sting,boss_defeated}.ogg`; until those files land, NightMusic plays Night 1's stems and a missing sting stays silent.
+**Combat music** (`assets/music/night3/`, OGG Vorbis stereo, 96 BPM in D Dorian with a minor colour, through `AssetLookup.night3_music`; `NightMusic` starts the stems together like Night 1):
+
+- Four looping stems of 100 s (20 Bells), same length as Night 1: `ambience` (Chancery canal rain, distant counting-house clockwork, wet-ink stone hum), `night` (dry escapement ticks, bowed low strings and harmonium, sparse brass scale chimes), `boss` (the Auditor's march: press-thump percussion, dissonant brass ledger chords, mechanical ostinato) and `peal` (Closing Bell: bell-tower counter-rhythm, driving strings and percussion). One shared gain keeps the stacked mix under 0 dBFS. The stems import with `loop=true`.
+- Stings, `loop=false`: `phase_sting.ogg` (4.0 s, brass stamp and Closing Bell swell) and `boss_defeated.ogg` (6.5 s, ledger-seal crack and resolving brass/bell cadence).
+
+**Fight wiring.** `data/art/night3_art.tres` names the telegraph rows and the shipped resolve sounds. District `chancery_cut` maps the shared tiles onto `exchange_floor`, `chancery_canal` and `ledger_wall`; `counting_house` stays available for Hold buildings. The Auditor's Closing Bell phase shares `auditor_phase2_frames.tres`. Combat stems and stings are `assets/music/night3/{ambience,night,boss,peal,phase_sting,boss_defeated}.ogg`. NightMusic plays those stems; a missing stem falls back to Night 1, and a missing sting stays silent.
 
 **Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain backdrop colour, or stay silent.
 
-Tests: `tests/unit/test_night3_art.gd` covers every animation and canvas size, the two phases, the wind-ups and their sounds, the tiles, backdrop and props, the panels and cues, and null for missing files. `tests/unit/test_night3.gd` covers the gameplay id maps, district tiles and `night3_art.tres` keys.
+Tests: `tests/unit/test_night3_art.gd` covers every animation and canvas size, the two phases, the wind-ups and their sounds, the tiles, backdrop and props, the panels and cues, and null for missing files. `tests/unit/test_night3_music.gd` checks that the six combat tracks load through `AssetLookup.night3_music`, that the stems are 100 s and loop, and that the stings are one-shots. `tests/unit/test_night3.gd` covers the gameplay id maps, district tiles and `night3_art.tres` keys.
 
 ## 40. Night 4: the Foundry Locks
 
@@ -1309,3 +1314,4 @@ He bobs, is knocked back and swings the baton on attack. At 0 HP he kneels and f
 **Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain backdrop colour, or stay silent.
 
 Tests: `tests/unit/test_night5_art.gd` covers every animation and canvas size, the three phases, the kneel, the wind-ups and their sounds, the tiles, backdrop, Weights (same silhouette), eyes and fork, the panels and cues, music lengths and loops, and null for missing files.
+

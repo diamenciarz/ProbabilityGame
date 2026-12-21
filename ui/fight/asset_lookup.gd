@@ -638,6 +638,16 @@ const SPECTATOR_FRAME_MARGIN: int = 96
 const SPECTATOR_BANNER: String = "res://assets/ui/trials/spectator_banner.png"
 const SPECTATOR_BANNER_SIZE: Vector2 = Vector2(560, 96)
 const SPECTATOR_BANNER_TEXT_RECT: Rect2 = Rect2(120, 24, 404, 48)
+## Enemy heckle bubble (onboarding 4.3): a 256 x 128 nine-patch at 2x (draw at 0.5) with a short pointer at its
+## lower left. HECKLE_BUBBLE_MARGIN is the NinePatchRect patch margins (left, top, right, bottom) in texture pixels;
+## the pointer stays in the left and bottom margins, so stretching never widens it. Put HECKLE_BUBBLE_TIP just above
+## the enemy's head (flip the bubble sideways for a bubble on the enemy's left, upside down for one below it) and the
+## text inside HECKLE_BUBBLE_CONTENT_MARGIN (left, top, right, bottom padding), in dark ink.
+const HECKLE_BUBBLE: String = "res://assets/ui/trials/heckle_bubble.png"
+const HECKLE_BUBBLE_SIZE: Vector2 = Vector2(256, 128)
+const HECKLE_BUBBLE_MARGIN: Vector4i = Vector4i(88, 40, 40, 62)
+const HECKLE_BUBBLE_TIP: Vector2 = Vector2(50, 122)
+const HECKLE_BUBBLE_CONTENT_MARGIN: Vector4i = Vector4i(28, 22, 28, 44)
 ## Emotes (onboarding 2.2): four cheers and four heckles, 128 x 128 at 2x, in the order of the wheel.
 const EMOTE_IDS: Array[StringName] = [
 	&"bravo", &"lovely_answer", &"bells_on_your_side", &"clap",
@@ -674,7 +684,7 @@ const EMOTE_SHOW_SECONDS: float = 3.0
 const EMOTE_FADE_SECONDS: float = 0.3
 
 
-## The Class Trial intro card for a class (brass and parchment: portrait, name, tagline, the six beats),
+## The Road at Dusk intro card for a class (brass and parchment: portrait, name, tagline, the five beats),
 ## or null when there is no card for it: draw a plain brass panel with the class name.
 static func trial_intro_card(class_id: StringName) -> Texture2D:
 	if not LOBBY_CLASSES.has(class_id):
@@ -739,6 +749,11 @@ static func emote(emote_id: StringName) -> Texture2D:
 ## The white ring to tint with a watcher's ring colour, or null (draw a circle outline).
 static func emote_ring() -> Texture2D:
 	return find(EMOTE_RING) as Texture2D
+
+
+## The enemy heckle bubble (nine-patch, HECKLE_BUBBLE_MARGIN), or null: draw a pale rounded panel with a dark outline.
+static func heckle_bubble() -> Texture2D:
+	return find(HECKLE_BUBBLE) as Texture2D
 
 
 ## True for the four cheers, false for the four heckles and for unknown ids.

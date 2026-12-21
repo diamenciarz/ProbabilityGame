@@ -1251,7 +1251,14 @@ const NIGHT2_SOUNDS: Array[String] = [
 	"bosses/vat_mother_phase2", "bosses/vat_mother_phase3", "bosses/vat_mother_approach",
 	"bosses/vat_mother_defeat", "enemies/drayman_cask_lob", "enemies/drayman_cask_land",
 	"enemies/hop_bine_pull", "enemies/head_of_froth_split", "enemies/head_of_froth_slosh",
+	"enemies/drayman_shove", "enemies/drayman_surface", "enemies/hop_bine_lash",
+	"enemies/hop_bine_surface", "enemies/froth_swell", "enemies/froth_spatter",
+	"enemies/head_of_froth_surface", "bosses/vat_ladle_sweep",
 ]
+## Combat stems and stings under assets/music/night2/. Stems share Night 1's 100 s loop.
+const NIGHT2_MUSIC: String = "res://assets/music/night2/%s.ogg"
+const NIGHT2_MUSIC_STEMS: Array[String] = ["ambience", "night", "boss", "peal"]
+const NIGHT2_MUSIC_STINGS: Array[String] = ["phase_sting", "boss_defeated"]
 ## Sounds that loop seamlessly (import with loop on, or restart them on finished).
 const NIGHT2_LOOPING_SOUNDS: Array[String] = ["bosses/vat_mother_fork_hum", "bosses/vat_mother_keg_roll"]
 
@@ -1315,3 +1322,10 @@ static func night2_sound(sound_name: String) -> AudioStream:
 	if not NIGHT2_SOUNDS.has(sound_name):
 		return null
 	return find(NIGHT2_SFX % sound_name) as AudioStream
+
+
+## A Night 2 combat stem or sting (NIGHT2_MUSIC_STEMS, NIGHT2_MUSIC_STINGS), or null.
+static func night2_music(track: String) -> AudioStream:
+	if not NIGHT2_MUSIC_STEMS.has(track) and not NIGHT2_MUSIC_STINGS.has(track):
+		return null
+	return find(NIGHT2_MUSIC % track) as AudioStream

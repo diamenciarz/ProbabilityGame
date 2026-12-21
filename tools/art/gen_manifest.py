@@ -1238,6 +1238,24 @@ NIGHT2_SOUND_USE = {
     "enemies/hop_bine_pull": "Hop Bine tightens and snaps a unit one hex towards itself",
     "enemies/head_of_froth_split": "Head of Froth splits into two halves on a big hit",
     "enemies/head_of_froth_slosh": "Head of Froth or a split half sloshes on its target",
+    "enemies/drayman_shove": "Drayman shoulder-shoves: a heavy thud and a wood-and-leather scrape",
+    "enemies/drayman_surface": "A Drayman comes up onto the wharf: heavy boots and black canal water",
+    "enemies/hop_bine_lash": "Hop Bine lashes: a wet thorny vine whip-crack",
+    "enemies/hop_bine_surface": "A Hop Bine pulls up onto the wharf: wet roots and a canal splash",
+    "enemies/froth_swell": "Head of Froth swells: viscous foam rising and bubbling",
+    "enemies/froth_spatter": "A split half spatters: a wet frothy burst",
+    "enemies/head_of_froth_surface": "A Head of Froth bubbles up out of the wort",
+    "bosses/vat_ladle_sweep": "The Vat-Mother sweeps her brass-and-oak ladle through thick wort",
+}
+NIGHT2_MUSIC_USE = {
+    "intro": "Night 2 story intro cue: the Constant and the shift bell rubbing a little off the beat, the wharf at night, the fork's hum under panel 4",
+    "approach": "Night 2 boss-approach cue: the shift bell from inside the vat, later each Bell, over the fork; the last Bell lands on the beat on A",
+    "ambience": "Bed for Night 2: wort canal, vat bubbles, steam and a crane chain. Plays alone in a phase break and after the room clears",
+    "night": "Night 2 loop: wort drone, hop-pluck bass, barrel-hoop ticks, the shift bell on each Bell downbeat",
+    "boss": "On top of night while the Vat-Mother is up: barrel toms, brass stabs, a flatter shift bell, the fork beating",
+    "peal": "On top of boss in Boiling Over: fast froth, bright brass, the shift bell climbing",
+    "phase_sting": "Phase break into Boiling Over: a hoop springs, the shift bell goes flatter, wort surges",
+    "boss_defeated": "The Vat-Mother dies: the shift bell settles, the fork winds down, the Constant rings clean",
 }
 
 
@@ -1295,8 +1313,7 @@ def night2_section() -> list[str]:
     for monster, intent, kind, _v in na.WINDUPS:
         p = ROOT / f"assets/sfx/windups/{monster}/{intent}.wav"
         L.append(f"| `res://assets/sfx/windups/{monster}/{intent}.wav` | WAV, {wav_len(p)} | - | - | Wind-up of `{intent}` ({kind}): loops each beat, escalates in the last 0.75 s |")
-    for name, use in (("intro", "Night 2 story intro cue: the Constant and the shift bell rubbing a little off the beat, the wharf at night, the fork's hum under panel 4"),
-                      ("approach", "Night 2 boss-approach cue: the shift bell from inside the vat, later each Bell, over the fork; the last Bell lands on the beat on A")):
+    for name, use in NIGHT2_MUSIC_USE.items():
         p = ROOT / f"assets/music/night2/{name}.ogg"
         L.append(f"| `res://assets/music/night2/{name}.ogg` | OGG Vorbis stereo, {ogg_len(p)} | - | - | {use} |")
     L.append(f"| `{ns.MOCKUP}` | PNG | 1920 × 1400 | - | Mockup: the arena, every Night 2 unit, the kegs, the wind-ups and the story panels |")

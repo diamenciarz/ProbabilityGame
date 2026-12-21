@@ -13,7 +13,9 @@ extends Resource
 ## Phase keys: frames, icon, enter_vfx, enter_sfx, sting, music (the music
 ## layer for the phase: "boss" or "peal").
 ## Enemy keys: surface_vfx, surface_sfx, burst_vfx, burst_sfx, swell_vfx,
-## swell_sfx, death_vfx, death_sfx, death_sting, footprint.
+## swell_sfx, death_vfx, death_sfx, death_sting, footprint, split_vfx, split_sfx
+## (Head of Froth). Rolling-shot intents (the Vat-Mother's keg) add launch_sfx,
+## hit_sfx, wall_sfx and turn_sfx.
 ## Old Gloam's bell heart (art guide section 16.2): clapper, clapper_strike_l,
 ## clapper_strike_r (SpriteFrames, about 120 ms), clapper_strike_sfx and its
 ## _l / _r variants, clapper_fallback_sfx, gloam_icon, gloam_icon_clapper, plus
@@ -31,6 +33,8 @@ const KINDS: Dictionary[String, String] = {
 	"clapper": "path", "clapper_strike_l": "path", "clapper_strike_r": "path", "clapper_strike_sfx": "sfx",
 	"clapper_strike_sfx_l": "sfx", "clapper_strike_sfx_r": "sfx", "clapper_fallback_sfx": "sfx",
 	"gloam_icon": "hud", "gloam_icon_clapper": "hud",
+	"launch_sfx": "sfx", "hit_sfx": "sfx", "wall_sfx": "sfx", "turn_sfx": "sfx",
+	"split_vfx": "vfx", "split_sfx": "sfx",
 }
 ## If a key's file is missing, find_in() tries the key named here next.
 const FALLBACKS: Dictionary[String, String] = {

@@ -4,6 +4,9 @@ extends Resource
 
 @export var id: StringName = &""
 @export var radius: int = 5
+## District art set (AssetLookup.district_tile): tiles and a backdrop under
+## res://assets/tiles/<district>/. Empty: the shared tiles.
+@export var district: StringName = &""
 @export var streets: Array[Vector2i] = []
 @export var canal: Array[Vector2i] = []
 @export var walls: Array[Vector2i] = []

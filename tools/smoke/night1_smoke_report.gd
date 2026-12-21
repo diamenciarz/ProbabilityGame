@@ -4,13 +4,15 @@ extends RefCounted
 ## over all of a class's seeds, the unlock checks and a flat problem list.
 
 ## The campaign roster (docs/campaign/onboarding.md, Who walks what): open on a
-## fresh save, and the class each of Nights 1 to 4 unlocks (only Night 1 is
-## played here).
+## fresh save, and the class each of Nights 1 to 4 unlocks (Nights 1 and 2
+## have content and are played here).
 const OPEN_AT_START: Array[String] = ["affineur", "bellringer", "kitchen_witch", "lamplighter", "lockkeeper", "stoker"]
 const UNLOCKED_BY_NIGHT: Array[String] = ["scrap_shepherd", "underwriter", "notary_of_the_deep", "the_half_drowned"]
 
 
-static func build(runs: Array, retry: Dictionary, give_up: Dictionary) -> Dictionary:
+## `night` is the Night the runs played: the unlock checks look for the class
+## that Night opens, on a save with every earlier Night cleared.
+static func build(runs: Array, retry: Dictionary, give_up: Dictionary, night: int = 1) -> Dictionary:
 	var problems: Array = []
 	var rows: Array = []
 	var by_class: Dictionary = {}
@@ -81,22 +83,27 @@ static func build(runs: Array, retry: Dictionary, give_up: Dictionary) -> Dictio
 		if not fresh.has(id):
 			open_now.append(id)
 	var want: Array = OPEN_AT_START.duplicate()
+	for n: int in range(1, night):
+		want.append(UNLOCKED_BY_NIGHT[n - 1])
+	var gain: String = UNLOCKED_BY_NIGHT[clampi(night, 1, UNLOCKED_BY_NIGHT.size()) - 1]
+	var start: String = "a fresh save" if night <= 1 else ("a save with Night 1 cleared" if night == 2 else "a save with Nights 1 to %d cleared" % (night - 1))
 	open_now.sort()
 	want.sort()
-	unlocks.append({"check": "exactly the 6 starter classes open on a fresh save", "ok": open_now == want, "note": "open %s" % [open_now]})
-	unlocks.append({"check": "scrap_shepherd locked on a fresh save", "ok": fresh.has("scrap_shepherd")})
+	var which: String = "starter classes" if night <= 1 else "classes"
+	unlocks.append({"check": "exactly the %d %s open on %s" % [want.size(), which, start], "ok": open_now == want, "note": "open %s" % [open_now]})
+	unlocks.append({"check": "%s locked on %s" % [gain, start], "ok": fresh.has(gain)})
 	var winner: Dictionary = {}
 	for r: Dictionary in runs:
-		if r["result"] == "cleared" and r["class"] != "scrap_shepherd":
+		if r["result"] == "cleared" and r["class"] != gain:
 			winner = r
 			break
 	if winner.is_empty():
-		unlocks.append({"check": "a Night 1 win unlocks scrap_shepherd", "ok": false, "note": "no run cleared Night 1"})
+		unlocks.append({"check": "a Night %d win unlocks %s" % [night, gain], "ok": false, "note": "no run cleared Night %d" % night})
 	else:
 		var after: Array = winner["locked_after"]
-		unlocks.append({"check": "a Night 1 win unlocks scrap_shepherd (%s seed %d)" % [winner["class"], winner["seed"]], "ok": not after.has("scrap_shepherd"), "note": "gained %s" % [winner["unlocked_by_run"]]})
+		unlocks.append({"check": "a Night %d win unlocks %s (%s seed %d)" % [night, gain, winner["class"], winner["seed"]], "ok": not after.has(gain), "note": "gained %s" % [winner["unlocked_by_run"]]})
 	var lost_after: Array = give_up["locked_after"]
-	unlocks.append({"check": "scrap_shepherd still locked after a lost Night (%s seed %d)" % [give_up["class"], give_up["seed"]], "ok": give_up["result"] == "lost" and lost_after.has("scrap_shepherd") and (give_up["unlocked_by_run"] as Array).is_empty(), "note": "result %s, gained %s" % [give_up["result"], give_up["unlocked_by_run"]]})
+	unlocks.append({"check": "%s still locked after a lost Night (%s seed %d)" % [gain, give_up["class"], give_up["seed"]], "ok": give_up["result"] == "lost" and lost_after.has(gain) and (give_up["unlocked_by_run"] as Array).is_empty(), "note": "result %s, gained %s" % [give_up["result"], give_up["unlocked_by_run"]]})
 	for r: Dictionary in runs:
 		if r["result"] == "cleared" and String(r["citizens_shown"]).is_empty():
 			problems.append("summary: %s seed %d reached the night summary without a citizens line" % [r["class"], r["seed"]])

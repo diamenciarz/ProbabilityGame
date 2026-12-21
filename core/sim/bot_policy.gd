@@ -353,12 +353,16 @@ func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: b
 	var best: Vector2i = u.hex
 	var best_score: int = 1000000 if escape else absi(_nearest_distance(u.hex, foes) - want)
 	var md: MoveData = u.hero.class_data.move
+	# A stalled hero dodging with a hand that needs its own objects, none in
+	# reach, dodges towards the nearest one rather than back and forth in a
+	# corner (Affineur with both wheels across the board).
+	var anchor: Unit = _anchor_target(b, u) if escape and mode != "asap" and b.tick - _progress_tick > stall_ticks else null
 	for h: Vector2i in opt.destinations:
 		if danger.has(h):
 			continue
 		if md != null and md.verb == MoveData.Verb.DASH and md.path_damage > 0 and _path_hits_ally(b, u, opt.paths.get(h, [])):
 			continue
-		var score: int = absi(_nearest_distance(h, foes) - want)
+		var score: int = HexCoord.distance_v(h, anchor.hex) if anchor != null else absi(_nearest_distance(h, foes) - want)
 		if score < best_score:
 			best_score = score
 			best = h
@@ -484,15 +488,7 @@ func _is_damage(card: CardData) -> bool:
 ## needs within its anchor range when no card in hand can use one now, or
 ## the hero's hex when none is needed or none is closer.
 func _anchor_move(b: Battle, u: Unit) -> Vector2i:
-	var target: Unit = null
-	for card: CardData in u.hero.hand.slots:
-		if card == null or card.anchor_summon == &"" or card.anchor_range <= 0:
-			continue
-		if not b._movement._own_summons(u, card.anchor_summon, card.anchor_range).is_empty():
-			return u.hex
-		for v: Unit in b._movement._own_summons(u, card.anchor_summon, 1000):
-			if target == null or HexCoord.distance_v(u.hex, v.hex) < HexCoord.distance_v(u.hex, target.hex):
-				target = v
+	var target: Unit = _anchor_target(b, u)
 	if target == null:
 		return u.hex
 	var opt: MoveOption = b.move_option(u)
@@ -506,6 +502,21 @@ func _anchor_move(b: Battle, u: Unit) -> Vector2i:
 			best_d = d
 			best = h
 	return best
+
+
+## The hero's nearest own object that a hand card needs within its anchor
+## range, when no card in hand can use one now; null otherwise.
+func _anchor_target(b: Battle, u: Unit) -> Unit:
+	var target: Unit = null
+	for card: CardData in u.hero.hand.slots:
+		if card == null or card.anchor_summon == &"" or card.anchor_range <= 0:
+			continue
+		if not b._movement._own_summons(u, card.anchor_summon, card.anchor_range).is_empty():
+			return null
+		for v: Unit in b._movement._own_summons(u, card.anchor_summon, 1000):
+			if target == null or HexCoord.distance_v(u.hex, v.hex) < HexCoord.distance_v(u.hex, target.hex):
+				target = v
+	return target
 
 
 ## One play of a ready utility card, so its slot draws again: its own plan

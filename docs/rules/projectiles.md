@@ -96,6 +96,12 @@ A projectile can carry one **bend**: after `turn_after_steps` steps it turns 60Â
 - **Attention:** a monster projectile in flight counts as one live intent, for the attention cap, on the hero who is the first unit on its path. A declared Shoot counts like any intent.
 - **Encounter rule:** at most 1 + N shooters alive at once, and no shooter among a boss's adds.
 
+### 4.5 Kegs: shots a hero can turn
+
+The Vat-Mother (Night 2) rolls **kegs**: the monster shots in the engine today. Her Keg intent (`IntentData.projectile_range` 9) is telegraphed as its whole lane and, when it resolves, rolls one keg from the hex in front of her down each lane it was declared on. A keg steps on the same grid as any projectile and carries the intent's damage and push, fixed when it rolls, to the first unit it meets, hero or monster; a wall or the edge stops it. A keg that would hit one of her own adds bursts on that add.
+
+A keg is `reversible`: **a hero hit turns it round**, once. A hit is a card play whose line, area, triangle or target hex takes in the keg's hex, or whose Adjacent or Radius ring does, or a hero's own shot that meets it (that shot is spent; no clash removes the keg). From then on the keg is the turning hero's shot: it rolls back the way it came with its full lane again, and bursts on the first unit it meets. If that is the Vat-Mother it deals `return_damage` (15), credited to the hero, and cancels every intent she has declared and her routine. A monster cannot turn a keg, and a turned keg does not turn again.
+
 ## 5. Hero shots
 
 Some hero cards **launch** a projectile instead of hitting at once ([class overview](../classes/overview.md)): the Lamplighter's Will-o'-the-Wick, the Stoker's Shovel a Clinker and the Lockkeeper's Drift Log. They use the same rules, the same speed and the same steps as monster shots.
@@ -109,7 +115,7 @@ Some hero cards **launch** a projectile instead of hitting at once ([class overv
 
 ### 5.1 Shooting a shot down
 
-A hero shot that clashes with a monster shot removes both. If the monster shot's path had a hero as its first unit, the play is an **Answer** (core rules 5.3: an intent that would hit a hero no longer exists), and the board calls out "Shot down!".
+A hero shot that clashes with a monster shot removes both, except a keg, which it turns (section 4.5). If the monster shot's path had a hero as its first unit, the play is an **Answer** (core rules 5.3: an intent that would hit a hero no longer exists), and the board calls out "Shot down!".
 
 The sure way to shoot a shot down is head-on: launch along its own line, towards it, from anywhere ahead of it. Two projectiles flying at each other on one line always clash, one hex apart (they swap) or in the hex between them (they share it), because both step together. Crossing shots clash only if they reach the same hex on the same step; the clash star says when that will happen.
 

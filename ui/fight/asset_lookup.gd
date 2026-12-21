@@ -90,6 +90,28 @@ static func tile(file: String) -> Texture2D:
 	return find(TILES % file) as Texture2D
 
 
+## A district's own tiles (ArenaData.district) by shared tile name: the
+## Brewery Wharves use the Night 2 tiles (night2_tile). Falls back to the
+## shared tile.
+const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
+	&"brewery_wharves": {"tile_floor_cobble": &"wharf_planks", "tile_water_canal": &"wort_canal", "tile_wall": &"barrel_wall"},
+}
+
+
+static func district_tile(district: StringName, file: String) -> Texture2D:
+	var names: Dictionary = DISTRICT_TILES.get(district, {})
+	if names.has(file):
+		var own: Texture2D = night2_tile(names[file])
+		if own != null:
+			return own
+	return tile(file)
+
+
+## The 1920 x 1080 backdrop behind a district's arenas (1x), or null.
+static func district_backdrop(district: StringName) -> Texture2D:
+	return night2_backdrop() if district == &"brewery_wharves" else null
+
+
 static func hud(file: String) -> Texture2D:
 	return find(HUD % file) as Texture2D
 
@@ -1078,6 +1100,21 @@ const PROJECTILE_SOUND_KINDS: Array[StringName] = [&"launch", &"hit", &"wall", &
 
 static func _projectile_known(projectile_id: StringName) -> bool:
 	return PROJECTILE_IDS.has(projectile_id) or PROJECTILE_VARIANTS.has(projectile_id)
+
+
+## The body to draw for a shot: the first frame of its idle animation, or of
+## `<id>_reversed` (a keg a hero has turned) when `turned`. Null when there is
+## no art (draw a disc).
+static func projectile_body(projectile_id: StringName, turned: bool = false) -> Texture2D:
+	var frames: SpriteFrames = projectile_frames(StringName("%s_reversed" % projectile_id) if turned else projectile_id)
+	if frames == null and turned:
+		frames = projectile_frames(projectile_id)
+	if frames == null:
+		return null
+	var anim: StringName = &"idle" if frames.has_animation(&"idle") else &"default"
+	if not frames.has_animation(anim) or frames.get_frame_count(anim) == 0:
+		return null
+	return frames.get_frame_texture(anim, 0)
 
 
 ## A projectile's body (idle and lunge), or null.

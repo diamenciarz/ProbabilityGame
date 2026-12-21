@@ -362,6 +362,11 @@ func _resolve_intent(it: Intent) -> void:
 			battle._damage._release_hold(owner)
 	var e: BattleEvent = battle._emit(battle.T.TELEGRAPH_RESOLVED, owner.id if owner != null else -1, -1, it.uid, it.data.id, "")
 	e.hexes = hexes
+	if it.data.projectile_range > 0 and owner != null and owner.on_board():
+		# A rolling shot (projectiles 4.5): its hit comes when it meets a unit.
+		battle._projectiles.launch_monster(owner, it, it.damage + enrage)
+		battle._intents.runner.on_resolved(owner, it)
+		return
 	var victims: Array[Unit] = []
 	if it.self_hit_percent > 0 and owner != null and owner.on_board():
 		victims.append(owner)

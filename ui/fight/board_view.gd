@@ -48,6 +48,7 @@ var card_paths: Array[PathForecast] = []
 var _tiles: Node2D
 var _overlay: Node2D
 var _telegraphs: Node2D
+var _shots: Node2D
 var _units: Node2D
 var _fx: Node2D
 var _views: Dictionary[int, UnitView] = {}
@@ -62,6 +63,7 @@ func setup(p_battle: Battle, p_hero_id: int) -> void:
 	_tiles = _layer("Tiles", _draw_tiles)
 	_overlay = _layer("Overlay", _draw_overlay)
 	_telegraphs = _layer("Telegraphs", _draw_telegraphs)
+	_shots = _layer("Shots", _draw_shots)
 	_units = Node2D.new()
 	_units.name = "Units"
 	_units.y_sort_enabled = true
@@ -215,6 +217,7 @@ func refresh() -> void:
 	_tiles.queue_redraw()
 	_overlay.queue_redraw()
 	_telegraphs.queue_redraw()
+	_shots.queue_redraw()
 
 
 func set_hover(h: Vector2i, on: bool) -> void:
@@ -385,6 +388,41 @@ func _dashed(a: Vector2, b: Vector2, col: Color) -> void:
 		t += 20.0
 
 
+## Rolling shots (projectiles 5 and 9): the lane still ahead as a dashed line,
+## then the body. A monster shot uses its intent's art (a keg, and the turned
+## keg once a hero has sent it back); without art, a disc: brass for a hero
+## shot, rust for a monster shot, lamp gold once turned.
+func _draw_shots() -> void:
+	if battle == null or battle._projectiles == null:
+		return
+	for s: BattleProjectiles.Shot in battle._projectiles.live:
+		var col: Color = FightPalette.BRASS
+		var art_id: StringName = &""
+		if s.is_monster():
+			col = FightPalette.LAMP if s.turned else FightPalette.HOSTILE
+			art_id = s.intent.projectile_id
+		var lane: Array[Vector2i] = battle._projectiles.path(s)
+		for i: int in range(1, lane.size()):
+			var a: Vector2 = FightPalette.hex_center(lane[i - 1])
+			var b: Vector2 = FightPalette.hex_center(lane[i])
+			var length: float = a.distance_to(b)
+			var t: float = 0.0
+			while t < length:
+				var end: float = minf(t + 10.0, length)
+				_shots.draw_line(a.lerp(b, t / length), a.lerp(b, end / length), Color(col, 0.55), 3.0)
+				t += 18.0
+		var at: Vector2 = FightPalette.hex_center(s.hex)
+		var tex: Texture2D = AssetLookup.projectile_body(art_id, s.turned) if art_id != &"" else null
+		if tex != null:
+			var size: Vector2 = tex.get_size() * AssetLookup.PROJECTILE_ART_SCALE
+			_shots.draw_set_transform(at, float(s.direction) * -PI / 3.0, Vector2.ONE)
+			_shots.draw_texture_rect(tex, Rect2(-size / 2.0, size), false)
+			_shots.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			_shots.draw_circle(at, 20.0 if s.is_monster() else 12.0, col)
+			_shots.draw_arc(at, 20.0 if s.is_monster() else 12.0, 0.0, TAU, 24, FightPalette.INK, 3.0)
+
+
 func _draw_hex_art(layer: Node2D, tex: Texture2D, h: Vector2i, scale_by: float = 1.0, modulate_by: Color = Color.WHITE) -> void:
 	var size: Vector2 = tex.get_size() * AssetLookup.HEX_ART_SCALE * scale_by
 	layer.draw_texture_rect(tex, Rect2(FightPalette.hex_center(h) - size / 2.0, size), false, modulate_by)
@@ -392,6 +430,11 @@ func _draw_hex_art(layer: Node2D, tex: Texture2D, h: Vector2i, scale_by: float =
 
 func _draw_tiles() -> void:
 	var board: Board = battle.board
+	var district: StringName = board.arena.district if board.arena != null else &""
+	var backdrop: Texture2D = AssetLookup.district_backdrop(district)
+	if backdrop != null:
+		var bsize: Vector2 = backdrop.get_size()
+		_tiles.draw_texture_rect(backdrop, Rect2(FightPalette.hex_center(Vector2i.ZERO) - bsize / 2.0, bsize), false)
 	for h: Vector2i in board.hexes():
 		var cell: Board.Cell = board.cell(h)
 		var file: String = "tile_floor_cobble"
@@ -405,7 +448,7 @@ func _draw_tiles() -> void:
 		elif cell == Board.Cell.BUILDING:
 			_draw_building(h)
 			continue
-		var tex: Texture2D = AssetLookup.tile(file)
+		var tex: Texture2D = AssetLookup.district_tile(district, file)
 		var c: Vector2 = FightPalette.hex_center(h)
 		if tex != null:
 			_draw_hex_art(_tiles, tex, h)

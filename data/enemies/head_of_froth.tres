@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+[ext_resource type="Resource" path="res://data/enemies/head_of_froth_split.tres" id="5_half"]
+
+[sub_resource type="Resource" id="I_slap"]
+script = ExtResource("1_int")
+id = &"froth_slosh"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0)])
+damage = 3
+
+[sub_resource type="Resource" id="I_spill"]
+script = ExtResource("1_int")
+id = &"froth_swell"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+damage = 2
+push = 1
+
+[sub_resource type="Resource" id="S_f1"]
+script = ExtResource("4_st")
+intent = SubResource("I_slap")
+
+[sub_resource type="Resource" id="S_f2"]
+script = ExtResource("4_st")
+intent = SubResource("I_slap")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="S_p1"]
+script = ExtResource("4_st")
+intent = SubResource("I_slap")
+
+[sub_resource type="Resource" id="S_p2"]
+script = ExtResource("4_st")
+intent = SubResource("I_spill")
+rooted = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_wobble"]
+script = ExtResource("3_rt")
+id = &"froth_wobble"
+display_name = "Wobble"
+tell_caption = "Slops from side to side; a fizz"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("S_f1"), SubResource("S_f2")])
+
+[sub_resource type="Resource" id="R_spill"]
+script = ExtResource("3_rt")
+id = &"froth_spill_over"
+display_name = "Spill Over"
+tell_caption = "Swells over its rim; a long hiss"
+weight = 2
+units_in_area_at_least = 2
+steps = Array[ExtResource("4_st")]([SubResource("S_p1"), SubResource("S_p2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"head_of_froth"
+display_name = "Head of Froth"
+max_hp = 10
+threat = 2
+canal_born = true
+intent = SubResource("I_slap")
+routines = Array[ExtResource("3_rt")]([SubResource("R_wobble"), SubResource("R_spill")])
+codex_text = "A blob of brewery foam that crawled out of the canal and kept rising. One hit of 4 or more splits it into two Froth Dollops on the nearest free street hexes, even if the hit would have finished it. Finish it with small hits, or split it where the halves land in harm's way."
+keywords = PackedStringArray("canal", "split")
+split_into = ExtResource("5_half")
+split_count = 2
+split_on_hit = 4

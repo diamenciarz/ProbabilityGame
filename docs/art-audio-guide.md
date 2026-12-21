@@ -1112,3 +1112,61 @@ The vat never moves. She bobs, is knocked back and swings her keg arm (attack: t
 **Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain dot or line for a keg, a plain backdrop colour, or stay silent.
 
 Tests: `tests/unit/test_night2_art.gd` covers every animation and canvas size, the three phases, the split half's size, the wind-ups and their sounds, the two kegs (the turned one brighter), the tiles, backdrop and Choir, the panels and cues, looping, and null for missing files. `tests/unit/test_projectile_art.gd` covers the keg with the other projectiles.
+
+## 39. Night 3: the Chancery Cut
+
+The art and sound for Night 3 ([nights 2 to 5, section 3](campaign/nights-2-5.md#3-night-3-the-chancery-cut)). Three generators make it: `tools/art/gen_night3_sprites.py` (monsters, boss, wind-ups), `tools/art/gen_night3_scenes.py` (tiles, backdrop, Indemnity padlock, red-tape tether, story panels, mockup) and `tools/art/gen_night3_audio.py` (sounds, wind-up sounds, story cues). They follow Night 1 and Night 2 conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette adds the Chancery's own colours: slate and marble, ledger brown, brass, and red tape. `docs/art/mockups/night3_chancery_cut.png` shows the arena at fight zoom with the Auditor, a Witness pair with red tape, the Repossessor, the Galley Press, the Indemnity padlock, wind-ups and the eight story panels.
+
+**The Auditor** (`assets/sprites/enemies/auditor/`, boss canvas 512 × 592, feet at (256, 380)). A tall grey figure in a frock coat on the Exchange trading floor. The Closing Bell hangs in its ribcage. Eight arms, each holding a pen. One SpriteFrames per phase:
+
+- `auditor`: Indemnity / co-signing; whole coat, lamp-amber eyes, the bell still.
+- `auditor_phase2`: the Closing Bell ringing inside the ribcage, shutters fallen, harsher bell-glow, Riposte stance.
+
+The figure stands on the floor. It bobs, is knocked back and writes with its pens (attack). Dying, it sinks (`down`) as the bell goes dark.
+
+**Monsters** (256 × 296, feet at (128, 232), five animations each):
+
+| Id | Kind | Look |
+|---|---|---|
+| `witness_clerk` | Corrupted citizen | A junior clerk in a dark ledger coat and ink-stained cuffs, holding a spool of red tape; two walk in step with the tape between them |
+| `repossessor` | Corrupted citizen | A bailiff in a heavy brass-buttoned coat hauling a confiscated lamp-post, an iron seal in the other hand |
+| `galley_press` | Object, immovable | A cast-iron printing press with ink rollers and a wet lead type bed; `move` is a mechanical shudder and ink roll, `down` is a jammed, cracked press |
+
+**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night3_windup(frames, intent)` returns them, and `NIGHT3_WINDUPS` lists them. The intent ids are art names for the Engineer to adopt or rename: the monsters have no intent data yet.
+
+| Frames | Intent | Kind | Accent |
+|---|---|---|---|
+| `auditor` | `auditor_ledger_row` | strike | Bone row lines wall to wall |
+| `auditor` | `auditor_cosign` | pull | Red tape line |
+| `auditor_phase2` | `auditor_ledger_row` | strike | Longer row lines |
+| `auditor_phase2` | `auditor_closing_bell` | heavy | Rings round the bell |
+| `witness_clerk` | `witness_tape_line` | strike | Red tape line |
+| `witness_clerk` | `witness_blot` | burst | Swoosh |
+| `repossessor` | `repossessor_foreclose` | heavy | Rings at the feet |
+| `repossessor` | `repossessor_swing` | strike | Swoosh on the lamp-post |
+| `galley_press` | `galley_press_type_line` | push | Row lines in front of the type bed |
+
+**Tiles** (`assets/tiles/night3/<name>.png`, 256 × 296 hex canvas at 2×, draw at 0.5; `AssetLookup.night3_tile(name)`): `exchange_floor` (slate and marble), `chancery_canal` (straight black canal), `ledger_wall` (ledger stacks and a brass railing, an obstacle) and `counting_house` (counting-house / Exchange building, for Hold fights).
+
+**Backdrop and props** (`assets/art/night3/`):
+
+- `backdrop.png`, 1920 × 1080: counting-houses leaning over the straight black canal, late-lit clerks' windows, the Exchange clock and brass Closing Bell silhouette. The lower part is a dark quay that the board covers.
+- `indemnity_padlock.png`, 256 × 256 at 2×: a brass padlock badge for the Auditor's health bar while co-signed (`AssetLookup.night3_art(&"indemnity_padlock")`).
+- `red_tape_tether.png`, 512 × 64 at 2×: a tileable, stretchable red-tape ribbon connecting bound units (`AssetLookup.night3_art(&"red_tape_tether")`).
+
+**Story panels** (`assets/story/night3/intro_01` to `intro_04` and `outro_01` to `outro_04`, 1920 × 1080, 256 colours, no text). `AssetLookup.night3_story_art(outro, index)` gives the name for `StoryPanelData.art` ("night3/intro_01"), and `night3_story_panel(outro, index)` the texture. The pictures follow the campaign doc's tables: counting-houses over the black canal; the Exchange floor with the Closing Bell over the clock; two clerks walking in step with red tape; a bailiff carrying off a lamp-post and a front door; the quiet Exchange with the cracked Closing Bell; the ledger with one line circled in red; the Foundry Locks casting a glowing bell; the Notary of the Deep stepping out with her quill.
+
+**Sounds** (44.1 kHz 16-bit mono WAV, peak -3 dBFS; `AssetLookup.night3_sound(name)` for the names in `NIGHT3_SOUNDS`):
+
+- **Boss.** `auditor_rise`, `auditor_phase2`, `auditor_closing_bell`, `auditor_cosign`, `auditor_tape_snap`, `auditor_ledger_row`, `auditor_approach` and `auditor_defeat` (the Closing Bell cracks, then the Constant rings clean).
+- **Monsters.** `witness_tape_snap`, `witness_blot`, `witness_surface`, `repossessor_foreclose`, `repossessor_swing`, `repossessor_surface`, `galley_press_roll`, `galley_press_type_line` and `galley_press_surface`.
+- **Wind-ups.** `assets/sfx/windups/<monster>/<intent>.wav`, one per intent above. They follow the section 36 rules: 2.5 s, the body loops every beat, the last 0.75 s escalates, peak -12 dBFS. Each monster has its own voice: the clerk a thin paper rustle, the repossessor a low brass-button grunt, the press a mechanical rumble, and the Auditor the Closing Bell's civic hum.
+
+**Story cues** (`assets/music/night3/`, OGG Vorbis stereo, 96 BPM in D minor on the 5 s Bell grid, through `AssetLookup.story_music(&"night3_intro")` and `&"night3_approach"`):
+
+- `intro.ogg`, 30 s (6 Bells): the Constant on each Bell and the Closing Bell striking at the wrong hour. Under them are clerks' paper, the black canal and a string pad. The cue ends on A.
+- `approach.ogg`, 25 s (5 Bells): the Closing Bell heard from the trading floor, later each Bell, with the Constant far off. The last Bell lands on the beat, a low brass A swells and the boss toms play their pickup, as in Night 1's and Night 2's approach.
+
+**Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain backdrop colour, or stay silent.
+
+Tests: `tests/unit/test_night3_art.gd` covers every animation and canvas size, the two phases, the wind-ups and their sounds, the tiles, backdrop and props, the panels and cues, and null for missing files.

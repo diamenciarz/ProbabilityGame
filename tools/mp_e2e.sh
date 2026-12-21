@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # End-to-end multiplayer check on 127.0.0.1: a host and N clients join through the
-# lobby, auto-play a whole Night, compare state hashes at every fight end, save,
-# reload and rejoin. Usage: tools/mp_e2e.sh [path/to/godot] [client counts...]
+# lobby, walk their Roads at Dusk in parallel, auto-play a whole Night, compare
+# state hashes at every fight end, save, reload and rejoin.
+# Usage: tools/mp_e2e.sh [path/to/godot] [client counts...]
 # Default counts: 2 3 4. CI runs "tools/mp_e2e.sh godot 2".
 set -uo pipefail
 cd "$(dirname "$0")/.."

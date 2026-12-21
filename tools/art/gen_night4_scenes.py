@@ -1,5 +1,5 @@
 """Night 4 (the Foundry Locks) scenes: arena tiles, the backdrop, barnacle and mould accents, the story panels
-and the mockup (art guide section 39, docs/campaign/nights-2-5.md section 4).
+and the mockup (art guide section 40, docs/campaign/nights-2-5.md section 4).
 
 Run: python3 tools/art/gen_night4_scenes.py && node tools/art/render_batch.js /tmp/bb_night4_scenes/jobs.json
      python3 tools/art/gen_night4_scenes.py --finish   (quantises the story panels and backdrop; after rendering)

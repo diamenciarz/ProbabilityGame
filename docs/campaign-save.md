@@ -43,7 +43,7 @@ A seat is one entry of `slots`. Its `key` is a string the player's machine keeps
 
 - A seat holds a class and, through it, a loadout. `CampaignSave.set_slot_class` frees the bags of the class the seat leaves and gives the new class its loadout, or the starter bag. It refuses a class another seat holds, so a seat that left keeps its class.
 - A player who leaves, or whose connection drops, keeps the seat: `present` goes false, and the class, loadout and the bags in it stay held. A seat that never picked a class is dropped.
-- A player who joins with a key that has a seat takes it back: the roster row gets the class with no pick, and the loadout is as they left it.
+- A player who joins with a key that has a seat takes it back: the roster row gets the class with no pick, and the loadout is as they left it. If they dropped mid-road, the party chip is rebound to the new peer id and keeps the beats already done.
 - Six seats exist at most. A player with no seat of their own is refused when all six belong to other keys.
 - A peer that connects and sends no key has no seat. Its bags return to the pool when it leaves.
 

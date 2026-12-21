@@ -2,9 +2,9 @@ extends MenuScreen
 ## Title screen (menus.md, Title screen). Instances the art-dressed scene at
 ## MenuApp.TITLE_SCENE_PATH when it exists and wires its buttons by unique
 ## name (%PlayButton, %CodexButton, %SettingsButton, %CreditsButton,
-## %QuitButton, %VersionLabel, %NoticeLabel). Without it, builds a plain
-## placeholder with the same names. All navigation lives here, not in the
-## art scene.
+## %QuitButton, %VersionLabel, %NoticeLabel, %UpdateLabel). Without it, builds
+## a plain placeholder with the same names. All navigation lives here, not in
+## the art scene.
 
 const BUTTONS: PackedStringArray = ["PlayButton", "CodexButton", "SettingsButton", "CreditsButton", "QuitButton"]
 
@@ -39,6 +39,7 @@ func build() -> void:
 	var notice: Label = root.find_child("NoticeLabel", true, false) as Label
 	if notice != null:
 		notice.text = notice_text()
+	_bind_update_label(root)
 
 
 func button(button_name: String) -> Button:
@@ -54,7 +55,7 @@ func _wire(root: Node, button_name: String, action: Callable) -> void:
 
 
 static func version_text() -> String:
-	var v: String = BuildVersion.current()
+	var v: String = BuildVersion.display(BuildVersion.current())
 	return "Build %s" % (v if v != "" else "dev") + " · Godot %s" % str(Engine.get_version_info().get("string", "?"))
 
 
@@ -89,7 +90,7 @@ func _placeholder() -> Control:
 	corner.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	corner.offset_right = -24
 	corner.offset_bottom = -48
-	for n: String in ["VersionLabel", "NoticeLabel"]:
+	for n: String in ["UpdateLabel", "VersionLabel", "NoticeLabel"]:
 		var l: Label = UiKit.dim("")
 		l.name = n
 		l.unique_name_in_owner = true
@@ -98,6 +99,30 @@ func _placeholder() -> Control:
 		corner.add_child(l)
 	root.add_child(corner)
 	return root
+
+
+func _bind_update_label(root: Control) -> void:
+	var update: Label = root.find_child("UpdateLabel", true, false) as Label
+	if update == null:
+		update = UiKit.dim("")
+		update.name = "UpdateLabel"
+		update.unique_name_in_owner = true
+		update.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var version: Label = root.find_child("VersionLabel", true, false) as Label
+		if version != null and version.get_parent() != null:
+			version.get_parent().add_child(update)
+			version.get_parent().move_child(update, 0)
+		else:
+			root.add_child(update)
+	_refresh_update_label(update)
+	if app.updates != null:
+		app.updates.status_changed.connect(func(_t: String) -> void:
+			if is_instance_valid(update):
+				_refresh_update_label(update))
+
+
+func _refresh_update_label(update: Label) -> void:
+	update.text = app.updates.title_status if app.updates != null else ""
 
 
 func on_shown() -> void:

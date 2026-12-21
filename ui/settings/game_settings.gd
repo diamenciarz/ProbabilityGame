@@ -50,7 +50,7 @@ const DEFAULTS: Dictionary = {
 	"network": {
 		"default_port": 24600, "player_name": "Player", "player_key": "", "recent_addresses": [],
 	},
-	## release_url "" means the public releases repo (docs/versioning.md).
+	## release_url "" means diamenciarz/ProbabilityGame releases (docs/versioning.md).
 	"updates": {
 		"check_on_launch": true, "release_url": "",
 	},

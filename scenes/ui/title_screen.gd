@@ -2,7 +2,8 @@ extends Control
 ## Title screen art: layered night-canal background with subtle parallax, the
 ## logo and the menu buttons. This script only animates the background. The
 ## screen router wires the buttons (%PlayButton, %CodexButton, %SettingsButton,
-## %CreditsButton, %QuitButton) and fills %VersionLabel and %NoticeLabel.
+## %CreditsButton, %QuitButton) and fills %VersionLabel, %NoticeLabel and
+## %UpdateLabel.
 
 ## Maximum shift in pixels per background layer, back to front.
 const PARALLAX_PX: Array[float] = [4.0, 10.0, 18.0, 24.0, 30.0, 48.0]

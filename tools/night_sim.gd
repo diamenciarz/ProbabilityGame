@@ -4,10 +4,10 @@ extends SceneTree
 ## Usage:
 ##   godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json
 ##     [--players P] [--classes stoker,stoker] [--fathom F]
-##     [--bot batch|keep1|asap]
+##     [--bot batch|keep1|asap] [--night 2]
 ##
-## Plays N Night 1 runs through the deterministic core sim (NightRunner): the
-## three fights then Old Gloam, in order, with hero HP carried between fights,
+## Plays N runs of a Night (Night 1 unless --night names another) through the
+## deterministic core sim (NightRunner): its fights then its boss, in order, with hero HP carried between fights,
 ## and the fight heal from RulesData. Writes one JSON row per Night (win,
 ## fights_won, lost_at, timeouts, per-fight HP).
 ## Exit code 0 on success, 1 on bad arguments or a write failure, 2 when
@@ -69,13 +69,18 @@ func _run(args: PackedStringArray) -> int:
 			"--classes":
 				options["classes"] = Array(value.split(",", false))
 				i += 2
+			"--night":
+				if not value.is_valid_int() or NightList.load_default().entry(value.to_int()) == null or not NightList.load_default().entry(value.to_int()).has_content():
+					return _fail("--night needs a Night with content")
+				options["night_path"] = NightList.load_default().entry(value.to_int()).resource_path
+				i += 2
 			"--bot":
 				if not BotPolicy.MODES.has(value):
 					return _fail("--bot needs one of %s" % ", ".join(BotPolicy.MODES))
 				options["bot"] = value
 				i += 2
 			"-h", "--help":
-				print("Usage: godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--bot batch|keep1|asap]")
+				print("Usage: godot --headless -s tools/night_sim.gd -- --nights N --seed S --out path.json [--players P] [--classes a,b] [--fathom F] [--bot batch|keep1|asap] [--night N]")
 				return 0
 			_:
 				return _fail("unknown argument: %s" % arg)

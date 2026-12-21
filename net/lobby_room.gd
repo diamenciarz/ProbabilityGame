@@ -332,10 +332,7 @@ func _admit(peer_id: int, display_name: String, key: String = "") -> void:
 			why = "The party's %d seats belong to players who may return." % CampaignSave.PLAYER_SLOTS
 		else:
 			_keys[peer_id] = key
-			if _road_keys.has(key):
-				# A walker who dropped and came back joins between fights.
-				party.remove(_road_keys[key], now())
-				_road_keys.erase(key)
+			_restore_road(key, peer_id)
 			if slot.class_id != &"":
 				state.set_class(peer_id, slot.class_id)
 	if why != "":
@@ -747,8 +744,31 @@ func _rebind(peer_id: int, display_name: String, key: String) -> void:
 	_keys[peer_id] = key
 	state.set_name(peer_id, display_name)
 	state.set_class(peer_id, slot.class_id)
+	_restore_road(key, peer_id)
 	_publish()
 	persist()
+	peer_admitted.emit(peer_id)
+
+
+## Host: a walker who dropped mid-road and came back under `key` takes their
+## chip again (onboarding.md 3.3). A player the host started without stays
+## left behind and joins between fights.
+func _restore_road(key: String, peer_id: int) -> void:
+	if key == "" or not _road_keys.has(key):
+		return
+	var old_id: int = int(_road_keys[key])
+	_road_keys.erase(key)
+	var old: PartyRoad.Row = party.row(old_id)
+	if old == null:
+		return
+	if old.state == PartyRoad.State.LEFT:
+		party.remove(old_id, now())
+		return
+	party.rebind(old_id, peer_id, now())
+	var r: PartyRoad.Row = party.row(peer_id)
+	if r != null:
+		var walking: bool = r.state == PartyRoad.State.WALKING or r.state == PartyRoad.State.PAUSED or r.state == PartyRoad.State.DISCONNECTED
+		state.set_on_road(peer_id, walking)
 
 
 ## Client to host: whether this player's profile has cleared Night 1.

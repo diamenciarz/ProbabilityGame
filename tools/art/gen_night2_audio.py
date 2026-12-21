@@ -1,10 +1,11 @@
 """Night 2 (the Brewery Wharves) audio: the Vat-Mother's and the monsters' sounds, the Rolling Keg's projectile
-sounds, the intent wind-ups and the story cues (art guide section 38).
+sounds, the intent wind-ups, the story cues and the combat stems (art guide section 38).
 
 Run: python3 tools/art/gen_night2_audio.py [--only sfx,windups,music]   (needs numpy, and ffmpeg with libvorbis for music)
 
 Synthesised from fixed seeds, so reruns give identical files. 44.1 kHz 16-bit mono WAV:
-- assets/sfx/bosses/vat_mother_*.wav and assets/sfx/enemies/<monster>_*.wav, peak -3 dBFS.
+- assets/sfx/bosses/vat_mother_*.wav, assets/sfx/bosses/vat_ladle_sweep.wav and
+  assets/sfx/enemies/<monster>_*.wav, peak -3 dBFS.
 - assets/sfx/projectiles/rolling_keg_{launch,hit,wall,fizzle}.wav, each under 0.4 s, peak -3 dBFS
   (gen_projectiles conventions, so AssetLookup.projectile_sound works for the keg).
 - assets/sfx/windups/<monster>/<intent>.wav, 2.5 s, from gen_night1_audio.windup with a voice per Night 2
@@ -14,6 +15,10 @@ Stereo OGG Vorbis in assets/music/night2/, built from gen_music.py's instruments
   beat and a little flat, the two rubbing against each other; vat bubbling, a crane creak, the Choir's hum.
 - approach.ogg, 25 s (5 Bells): the shift bell from inside the vat, later each Bell, over the fork's
   humming fifth; the last Bell lands on the beat and ends on A on the Bell grid, like Night 1's approach.
+- ambience, night, boss, peal: four looping combat stems of 100 s (20 Bells), same length and tempo as
+  Night 1, so NightMusic can fade layers on a Bell downbeat. One shared gain keeps the stacked mix
+  under 0 dBFS.
+- phase_sting.ogg (4 s): Vat-Mother Boiling Over. boss_defeated.ogg (5.5 s): the shift bell settling.
 """
 from __future__ import annotations
 
@@ -191,9 +196,47 @@ def sounds() -> dict[str, np.ndarray]:
                                                      (slosh(0.3), 0.04, 0.7)])
     out["projectiles/rolling_keg_fizzle"] = mix(0.38, [(wood_knock(160, 0.18), 0, 0.7), (wood_knock(160, 0.18), 0.14, 0.45), (wood_knock(160, 0.18), 0.24, 0.3),
                                                        (band(noise(0.3), 0.004, 0.04) * env(0.3, 0.01, 8), 0, 0.6)])
+    # Resolve and surface one-shots named by data/art/night2_art.tres. Appended after the
+    # earlier Night 2 sounds so those files stay byte-identical on a rerun.
+    scrape = band(noise(0.42), 0.06, 0.4) * (0.45 + 0.55 * np.abs(np.sin(2 * np.pi * 22 * t_(0.42)))) * env(0.42, 0.02, 6)
+    leather = band(noise(0.34), 0.12, 0.55) * env(0.34, 0.01, 8)
+    out["enemies/drayman_shove"] = mix(0.70, [(thud(78, 0.38, 9), 0, 1.0), (thud(52, 0.34, 8), 0.02, 0.7),
+                                              (scrape, 0.04, 0.55), (leather, 0.06, 0.4),
+                                              (band(noise(0.05), 0.08, 0.5) * env(0.05, 0.0005, 90), 0, 0.45)])
+    boot = mix(0.22, [(thud(68, 0.18, 16), 0, 1.0), (wood_knock(145, 0.12), 0.01, 0.4),
+                      (band(noise(0.08), 0.04, 0.22) * env(0.08, 0.001, 40), 0, 0.45)])
+    canal = slosh(0.7, 0.7)
+    out["enemies/drayman_surface"] = mix(1.05, [(canal, 0, 0.85), (boot, 0.18, 0.9), (boot, 0.48, 0.75),
+                                                (band(noise(0.5), 0.01, 0.08) * env(0.5, 0.04, 4), 0.12, 0.4)])
+    whip = mix(0.38, [(band(noise(0.04), 0.15, 0.85) * env(0.04, 0.0003, 140), 0, 1.0),
+                      (sweep(1800, 420, 0.16) * env(0.16, 0.001, 14), 0.01, 0.55),
+                      (band(noise(0.28), 0.08, 0.5) * env(0.28, 0.002, 12), 0.03, 0.45)])
+    out["enemies/hop_bine_lash"] = mix(0.60, [(whip, 0, 1.0), (slosh(0.48, 1.2), 0.02, 0.45),
+                                              (band(noise(0.28), 0.2, 0.7) * env(0.28, 0.001, 18), 0.04, 0.25)])  # thorns
+    roots = mix(0.7, [(band(noise(0.7), 0.02, 0.18) * env(0.7, 0.08, 3), 0, 0.8),
+                      (sweep(90, 160, 0.55) * env(0.55, 0.06, 4) * (1 + 0.4 * np.sin(2 * np.pi * 14 * t_(0.55))), 0.05, 0.5)])
+    out["enemies/hop_bine_surface"] = mix(1.15, [(slosh(0.9, 0.85), 0, 1.0), (roots, 0.08, 0.7),
+                                                 (band(noise(0.25), 0.04, 0.3) * env(0.25, 0.02, 10), 0.55, 0.55),  # splash onto planks
+                                                 (wood_knock(170, 0.16), 0.62, 0.35)])
+    swell_env = np.sin(np.pi * t_(0.95) / 0.95) ** 0.7
+    out["enemies/froth_swell"] = mix(1.05, [(bubbles(0.95, 55) * swell_env, 0, 0.7), (slosh(0.95, 1.6) * swell_env, 0, 0.85),
+                                            (sweep(140, 280, 0.8) * env(0.8, 0.25, 2.2), 0.05, 0.35)])
+    out["enemies/froth_spatter"] = mix(0.55, [(band(noise(0.08), 0.04, 0.45) * env(0.08, 0.0008, 55), 0, 0.9),
+                                              (slosh(0.5, 1.7), 0.02, 1.0), (bubbles(0.5, 80), 0.03, 0.55),
+                                              (thud(130, 0.18, 16), 0, 0.35)])
+    out["enemies/head_of_froth_surface"] = mix(1.05, [(bubbles(1.0, 48), 0, 0.7), (slosh(0.95, 1.5), 0.02, 0.9),
+                                                      (sweep(90, 180, 0.7) * env(0.7, 0.12, 2.5), 0.05, 0.4),
+                                                      (thud(100, 0.22, 12), 0.55, 0.3)])
+    ladle_whoosh = band(noise(0.55), 0.03, 0.22) * np.sin(np.pi * t_(0.55) / 0.55) ** 1.4
+    brass = partials(420, 0.7, ((1, 1), (2.4, .55), (3.8, .3), (5.4, .15)), 7)
+    out["bosses/vat_ladle_sweep"] = mix(1.05, [(ladle_whoosh, 0, 0.7), (slosh(0.8, 1.35), 0.04, 0.95),
+                                               (brass, 0.18, 0.4), (wood_knock(190, 0.2), 0.22, 0.35),
+                                               (thud(85, 0.28, 10), 0.2, 0.45)])
     for k, v in out.items():
         if k.startswith("projectiles/"):
             assert len(v) < int(SR * 0.4), k
+        peak = float(np.max(np.abs(v))) if len(v) else 0.0
+        assert peak > 1e-4, k
     return out
 
 
@@ -355,11 +398,196 @@ def render_approach() -> np.ndarray:
     return c.buf
 
 
+# Combat stems share Night 1's 100 s / 20-Bell loop so NightMusic can keep layers in sync.
+COMBAT_RNG = np.random.default_rng(2803)
+COMBAT_BELLS = M.BELLS
+COMBAT_LOOP = M.LOOP
+COMBAT_STEMS = ("ambience", "night", "boss", "peal")
+COMBAT_STINGS = ("phase_sting", "boss_defeated")
+
+
+def _cnoise(d: float) -> np.ndarray:
+    return COMBAT_RNG.uniform(-1, 1, int(d * SR))
+
+
+def _cband(d: float, lo: float, hi: float) -> np.ndarray:
+    return band(_cnoise(d), lo, hi)
+
+
+def _cwood(f0: float, d: float = 0.18) -> np.ndarray:
+    return mix(d, [(partials(f0, d, ((1, 1), (2.3, .5), (3.9, .2)), 22), 0, 1.0),
+                   (_cband(0.02, 0.08, 0.5) * env(0.02, 0.0005, 160), 0, 0.6)])
+
+
+def _cslosh(d: float, wet: float = 1.0) -> np.ndarray:
+    t = t_(d)
+    gurgle = 0.6 + 0.4 * np.sin(2 * np.pi * (6 + 5 * t / d) * t + 3 * np.sin(2 * np.pi * 2.3 * t))
+    return _cband(d, 0.01, 0.12 * wet) * gurgle * np.sin(np.pi * t / d) ** 0.6
+
+
+def _cbubbles(d: float, rate: float) -> np.ndarray:
+    out = np.zeros(int(d * SR))
+    for _ in range(int(rate * d)):
+        i = int(COMBAT_RNG.uniform(0, max(1, len(out) - 3000)))
+        f0 = COMBAT_RNG.uniform(500, 1400)
+        n = int(COMBAT_RNG.uniform(0.015, 0.04) * SR)
+        tt = np.arange(n) / SR
+        end = min(len(out), i + n)
+        out[i:end] += (np.sin(2 * np.pi * np.cumsum(f0 * (1 + 3 * tt / (n / SR))) / SR) * np.exp(-tt * 90)
+                       * COMBAT_RNG.uniform(0.3, 1))[:end - i]
+    return out
+
+
+def stem_ambience() -> np.ndarray:
+    """The brewery wharf at night: wort canal, vat bubbles, steam, a crane chain."""
+    m = M.Mix()
+    n = int((COMBAT_LOOP + M.TAIL) * SR)
+    t = np.arange(n) / SR
+    for ch, pan in ((0, -0.6), (1, 0.6)):
+        w = np.cumsum(_cnoise(n / SR))
+        w -= M.smooth(w, 2001)
+        w /= np.max(np.abs(w)) or 1
+        swell = 0.6 + 0.4 * np.sin(2 * np.pi * t / (BELL * (2 + ch)) + ch)
+        m.add(0, muffle(w, 28) * swell, 0.55, pan)
+    steam = M.smooth(_cnoise(n / SR), 50)
+    steam *= 0.45 + 0.55 * np.sin(2 * np.pi * t / 22.0) ** 2
+    m.add(0, steam / (np.max(np.abs(steam)) or 1), 0.22, 0.15)
+    pops = np.zeros(n)
+    for _ in range(int(COMBAT_LOOP * 7)):
+        i = int(COMBAT_RNG.uniform(0, n - 4000))
+        f0 = COMBAT_RNG.uniform(160, 400)
+        k = int(0.05 * SR)
+        tt = np.arange(k) / SR
+        pops[i:i + k] += np.sin(2 * np.pi * np.cumsum(f0 * (1 + 2 * tt / 0.05)) / SR) * np.exp(-tt * 50) * COMBAT_RNG.uniform(0.2, 1)
+    m.add(0, muffle(pops, 6), 0.28, 0.25)
+    for _ in range(16):
+        at = float(COMBAT_RNG.uniform(0, COMBAT_LOOP))
+        d = float(COMBAT_RNG.uniform(0.5, 1.1))
+        tt = M.t_(d)
+        creak = np.sign(np.sin(2 * np.pi * (34 + 7 * np.sin(2 * np.pi * 0.6 * tt)) * tt)) * M.smooth(M.noise(d), 18) * 3
+        m.add(at, muffle(creak, 8) * np.sin(np.pi * tt / d), 0.035, float(COMBAT_RNG.uniform(-0.8, 0.8)))
+    return m.looped()
+
+
+def stem_night() -> np.ndarray:
+    """Night 2 combat loop: wort drone, barrel ticks, the shift bell on each Bell, hop-pluck bass."""
+    m = M.Mix()
+    for b in range(COMBAT_BELLS + 1):
+        t0 = b * BELL
+        root, tones = M.chord(b)
+        for k, iv in enumerate(tones):
+            f = M.hz(root + iv + (12 if iv else 0))
+            m.add(t0, M.tone(f, BELL + 1.0, ((1, 1), (2, .28), (3, .1)), a=1.2, r=1.2, vib=0.002, vib_hz=0.28 + k * 0.1),
+                  0.065, (-0.4, 0.0, 0.4)[k])
+        m.add(t0, M.tone(M.hz(root - 12 if root > 4 else root), BELL + 1.0, ((1, 1), (2, .45)), a=0.8, r=1.0), 0.09)
+        m.add(t0, muffle(shift_bell(4.2), 4), 0.16, 0.2)                       # the dented shift bell, not the Constant
+        m.add(t0, M.thud(M.hz(-12), 0.7, 6), 0.12)
+        for bar in range(2):
+            for beat, interval in ((0, 0), (1.5, 7), (2, 0), (3, 12 if bar else 10)):
+                m.add(t0 + (bar * 4 + beat) * BEAT, M.pluck(M.hz(root + interval), 0.55), 0.14, -0.25)
+        for e in range(16):                                                   # barrel-hoop ticks, duller than Night 1's clockwork
+            click = _cwood(210 if e % 2 else 170, 0.05)
+            m.add(t0 + e * BEAT / 2, click, 0.028 if e % 2 else 0.042, 0.45)
+        if b % 2 == 1:
+            for k, iv in enumerate(tones[1:]):
+                m.add(t0 + 2 * BEAT, M.tone(M.hz(root + iv + 12), 5 * BEAT, M.BRASS, a=0.55, r=0.8, vib=0.003, vib_hz=4.2),
+                      0.045, (-0.3, 0.3)[k])
+        if b % 8 in (2, 3, 6, 7):
+            m.add(t0 + BEAT, muffle(fork_hum(3.2), 3), 0.04, -0.35)
+        gurgle = _cslosh(BELL, 1.1)
+        m.add(t0, muffle(gurgle, 10), 0.05, 0.3)
+    return m.looped()
+
+
+def stem_boss() -> np.ndarray:
+    """The Vat-Mother's layer: barrel toms, brass stabs, a flatter shift bell, the fork beating."""
+    m = M.Mix()
+    for b in range(COMBAT_BELLS + 1):
+        t0 = b * BELL
+        root, tones = M.chord(b)
+        m.add(t0, shift_bell(3.8, SHIFT_BELL_HZ * 0.97), 0.18)
+        m.add(t0, muffle(fork_hum(BELL + 0.4), 2), 0.05, -0.2)
+        for bar in range(2):
+            tb = t0 + bar * 4 * BEAT
+            for beat, f in ((0, 62), (2, 62), (3.5, 88)) + (((3.75, 104),) if bar else ()):
+                m.add(tb + beat * BEAT, M.thud(f, 0.5, 9), 0.26, -0.1)
+                m.add(tb + beat * BEAT, _cwood(150, 0.12), 0.08, 0.15)
+            for beat in (0.5, 2.5) if bar == 0 else (0.5, 1.5, 3):
+                m.add(tb + beat * BEAT, M.tone(M.hz(root + 12), 0.28, M.BRASS, a=0.01, r=0.12), 0.13, 0.25)
+                m.add(tb + beat * BEAT, M.tone(M.hz(root + tones[2] + 12), 0.28, M.BRASS, a=0.01, r=0.12), 0.085, -0.25)
+            for s in range(16):
+                sh = np.diff(_cnoise(0.05), prepend=0) * np.exp(-t_(0.05) * 70)
+                m.add(tb + s * BEAT / 4, sh, 0.028 if s % 4 else 0.045, 0.55)
+        m.add(t0, M.tone(M.hz(root), BELL + 0.6, M.BRASS, a=0.5, r=0.6), 0.05)
+        m.add(t0, _cslosh(BELL, 1.25), 0.06, 0.2)
+    return m.looped()
+
+
+def stem_peal() -> np.ndarray:
+    """Boiling Over: faster froth, bright brass, the shift bell climbing."""
+    m = M.Mix()
+    for b in range(COMBAT_BELLS + 1):
+        t0 = b * BELL
+        root, tones = M.chord(b)
+        notes = [root + iv + 24 + 12 * o for o in (0, 1) for iv in tones]
+        for s in range(32):
+            f = M.hz(notes[(s * 2 + (s // 8)) % len(notes)])
+            m.add(t0 + s * BEAT / 4, M.bell(f, 0.55, 7, ((1, 1), (2.0, .28), (2.76, .22), (5.4, .07))),
+                  0.06 if s % 4 else 0.1, (s % 5) / 2.5 - 0.8)
+        for k, iv in enumerate(tones):
+            sig = M.tone(M.hz(root + iv + 12), BELL + 0.3, M.STRINGS, a=0.15, r=0.3, vib=0.004, vib_hz=6)
+            sig *= 0.6 + 0.4 * np.sin(2 * np.pi * (M.BPM / 60 * 4) * t_(len(sig) / SR)) ** 2
+            m.add(t0, sig, 0.048, (-0.5, 0.0, 0.5)[k])
+        m.add(t0, shift_bell(2.8, SHIFT_BELL_HZ * 1.01), 0.14, -0.1)
+        boil = _cbubbles(BELL, 36)
+        m.add(t0, muffle(boil, 4), 0.08, 0.25)
+    return m.looped()
+
+
+def sting_phase() -> np.ndarray:
+    """Boiling Over: a hoop springs, the shift bell goes flatter, wort surges."""
+    m = M.Mix()
+    m.add(0, shift_bell(3.6, SHIFT_BELL_HZ * 0.96), 0.55)
+    m.add(0, _cband(0.12, 0.05, 0.55) * env(0.12, 0.0006, 40), 0.28)
+    m.add(0.04, _cwood(175, 0.28), 0.35)
+    m.add(0.08, partials(420, 0.9, ((1, 1), (1.5, .55)), 6), 0.22, 0.2)
+    m.add(0.12, _cslosh(2.4, 1.4), 0.4)
+    m.add(0.2, _cbubbles(2.2, 40), 0.18)
+    for k, iv in enumerate((0, 1, 6)):
+        m.add(0.06, M.tone(M.hz(12 + iv), 2.0, M.BRASS, a=0.02, r=0.9), 0.1, (-0.4, 0, 0.4)[k])
+    return m.buf[:int(4.0 * SR)]
+
+
+def sting_defeated() -> np.ndarray:
+    """The Vat-Mother is down: the shift bell settles, the fork winds down, the Constant rings clean."""
+    m = M.Mix()
+    m.add(0, shift_bell(4.4), 0.42)
+    m.add(0.08, M.tone(FORK_HZ, 1.6, ((1, 1), (2, .12)), a=0.02, r=1.2), 0.12, -0.2)
+    m.add(0.15, _cslosh(2.8), 0.35)
+    m.add(0.25, _cbubbles(2.6, 22), 0.14)
+    m.add(0.1, M.thud(58, 1.8, 2.2), 0.28)
+    m.add(1.15, M.bell(M.hz(12), 3.4, 0.7), 0.38)                              # the Constant, in tune
+    for k, iv in enumerate((12, 16, 19, 24)):
+        m.add(1.3 + k * 0.15, M.tone(M.hz(iv + 12), 3.4, M.BRASS, a=0.28, r=1.5), 0.08, (k - 1.5) / 2)
+    return m.buf[:int(5.5 * SR)]
+
+
 def write_music() -> list[str]:
     M.OUT = ROOT / "assets/music/night2"
+    written = []
     for name, buf, peak in (("intro", render_intro(), 0.48), ("approach", render_approach(), 0.78)):
         M.write_ogg(name, buf, peak / max(np.max(np.abs(buf)), 1e-9), fade_ms=150)
-    return ["assets/music/night2/intro.ogg", "assets/music/night2/approach.ogg"]
+        written.append(f"assets/music/night2/{name}.ogg")
+    stems = {"ambience": stem_ambience(), "night": stem_night(), "boss": stem_boss(), "peal": stem_peal()}
+    stacked = stems["night"] + stems["boss"] + stems["peal"] + stems["ambience"]
+    scale = 0.89 / max(np.max(np.abs(stacked)), 1e-9)
+    for name in COMBAT_STEMS:
+        M.write_ogg(name, stems[name], scale)
+        written.append(f"assets/music/night2/{name}.ogg")
+    for name, buf in (("phase_sting", sting_phase()), ("boss_defeated", sting_defeated())):
+        M.write_ogg(name, buf, 0.8 / max(np.max(np.abs(buf)), 1e-9), fade_ms=300)
+        written.append(f"assets/music/night2/{name}.ogg")
+    return written
 
 
 if __name__ == "__main__":

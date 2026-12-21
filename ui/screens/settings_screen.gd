@@ -236,17 +236,44 @@ func _network(box: VBoxContainer) -> void:
 
 
 func _updates(box: VBoxContainer) -> void:
-	var version: Label = UiKit.label("This build: %s" % (BuildVersion.current() if BuildVersion.current() != "" else "dev (not a CI build)"))
+	var current: String = BuildVersion.display(BuildVersion.current())
+	var version: Label = UiKit.label("This build: %s" % (current if current != "" else "dev (not a CI build)"))
 	version.name = "UpdateVersionLabel"
 	box.add_child(version)
 	_check(box, "Check for updates when the game starts", "updates", "check_on_launch")
 	var status: Label = UiKit.dim(app.updates.status if app.updates != null else "")
 	status.name = "UpdateStatusLabel"
+	var notes: Label = UiKit.dim("")
+	notes.name = "UpdateNotesLabel"
+	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var b: Button = UiKit.button("Check for updates", func() -> void:
 		if app.updates != null:
 			app.updates.check(true))
 	b.name = "CheckUpdatesButton"
+	var install: Button = UiKit.button("Install update and restart", func() -> void:
+		if app.updates != null:
+			app.updates.apply_pending())
+	install.name = "InstallUpdateButton"
+	install.visible = app.updates != null and app.updates.pending != null
 	box.add_child(b)
+	box.add_child(install)
 	box.add_child(status)
+	box.add_child(notes)
+	_refresh_update_notes(notes, install)
 	if app.updates != null:
-		app.updates.status_changed.connect(func(t: String) -> void: status.text = t)
+		app.updates.status_changed.connect(func(t: String) -> void:
+			status.text = t
+			_refresh_update_notes(notes, install))
+
+
+func _refresh_update_notes(notes: Label, install: Button) -> void:
+	if app.updates == null or app.updates.pending == null:
+		notes.text = ""
+		install.visible = false
+		return
+	var info: ReleaseInfo = app.updates.pending
+	install.visible = true
+	var text: String = "%s (%s)" % [info.title, BuildVersion.display(info.version)]
+	if info.notes != "":
+		text += "\n" + info.notes
+	notes.text = text

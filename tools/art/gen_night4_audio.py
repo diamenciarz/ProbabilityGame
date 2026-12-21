@@ -1,5 +1,5 @@
 """Night 4 (the Foundry Locks) audio: the Unrung's and the monsters' sounds, the intent wind-ups, the story cues
-and the combat stems (art guide section 39).
+and the combat stems (art guide section 40).
 
 Run: python3 tools/art/gen_night4_audio.py [--only sfx,windups,music]   (needs numpy, and ffmpeg with libvorbis for music)
 

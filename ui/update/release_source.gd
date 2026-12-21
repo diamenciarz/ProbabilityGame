@@ -4,6 +4,11 @@ extends RefCounted
 ## tests use a fake. Every method is a coroutine: call it with await.
 ## Failures return empty values, never errors.
 
+## Why the last call failed, for the UI. "" after a success.
+var last_error: String = ""
+## HTTP status of the last call, or 0 when none was made.
+var last_code: int = 0
+
 
 ## The latest release JSON, or {} on any failure.
 func fetch_latest() -> Dictionary:

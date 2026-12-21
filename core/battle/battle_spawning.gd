@@ -32,6 +32,26 @@ func spawn_monster(e: EnemyData, h: Vector2i) -> Unit:
 	return battle._spawning._spawn_monster(e, h)
 
 
+## `u` splits (EnemyData.split_into): it is removed as a kill credited to
+## `credit`, and `split_count` halves come up on the free street hexes nearest
+## where it stood, in the same wave. The monster cap does not stop them.
+func split(u: Unit, credit: int) -> void:
+	var at: Vector2i = u.hex
+	var data: EnemyData = u.enemy
+	u.hp = 0
+	battle._damage._kill(u, credit)
+	var made: int = 0
+	for i: int in data.split_count:
+		var h: Vector2i = battle.board.nearest_free(null, at, true)
+		if battle.board.cell(h) != Board.Cell.STREET or battle.board.unit_at(h) != null:
+			break
+		var half: Unit = _spawn_monster(data.split_into, h)
+		half.wave = u.wave
+		made += 1
+	var e: BattleEvent = battle._emit(battle.T.UNIT_SPLIT, credit, u.id, made, data.id)
+	e.hex = at
+
+
 ## Places `owner`'s summon or object `s` on `h` as a Calls card would
 ## (scripted fights and tests).
 func spawn_summon(owner: Unit, s: SummonData, h: Vector2i) -> Unit:

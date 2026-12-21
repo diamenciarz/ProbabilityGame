@@ -1,5 +1,5 @@
 """Night 4 (the Foundry Locks) sprites: the Unrung's two phases, the Slag Hauler, the Riveter, the Kiln Toad
-and their intent wind-ups (art guide section 39).
+and their intent wind-ups (art guide section 40).
 
 Run: python3 tools/art/gen_night4_sprites.py && node tools/art/render_batch.js /tmp/bb_night4_sprites/jobs.json
      python3 tools/art/gen_night4_sprites.py --tres    (SpriteFrames for the sprites and wind-ups)

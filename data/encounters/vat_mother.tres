@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/arena_data.gd" id="1_arena"]
+[ext_resource type="Resource" path="res://data/arenas/great_vat.tres" id="2_vat"]
+[ext_resource type="Resource" path="res://data/enemies/vat_mother.tres" id="3_boss"]
+[ext_resource type="Script" path="res://core/data/encounter_data.gd" id="4_enc"]
+
+[resource]
+script = ExtResource("4_enc")
+id = &"vat_mother"
+display_name = "The Vat-Mother"
+arenas = Array[ExtResource("1_arena")]([ExtResource("2_vat")])
+boss = ExtResource("3_boss")
+add_threat_percent = 50

@@ -1,7 +1,7 @@
 extends GutTest
 ## Night 4 (the Foundry Locks) art and sound load headless through AssetLookup:
 ## the Unrung's two phases, the Night 4 monsters, wind-ups, tiles, backdrop and
-## accents, the story panels, sounds and cues (art guide section 39), and every
+## accents, the story panels, sounds and cues (art guide section 40), and every
 ## accessor gives null for a missing file.
 
 const ANIMATIONS: Array[StringName] = [&"idle", &"move", &"attack", &"hit", &"down"]

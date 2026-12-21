@@ -100,6 +100,18 @@ func test_emotes_one_per_3_s_and_heckles_one_per_2_s() -> void:
 	assert_true(p.try_emote(3, "bravo", 20.0), "cheers still show")
 
 
+func test_rebind_keeps_progress_and_marks_the_walker_connected() -> void:
+	p.report_progress(2, 2, 3, false, 10.0)
+	p.set_connected(2, false, 20.0)
+	assert_eq(p.row(2).state, PartyRoad.State.DISCONNECTED)
+	assert_true(p.rebind(2, 9, 21.0))
+	assert_null(p.row(2))
+	assert_eq(p.row(9).done, 2)
+	assert_eq(p.row(9).current, 3)
+	assert_eq(p.row(9).state, PartyRoad.State.WALKING)
+	assert_eq(p.waiting_for(), [1, 9] as Array[int])
+
+
 func test_snapshot_round_trip() -> void:
 	p.set_watch(3, 1)
 	var q: PartyRoad = PartyRoad.new()

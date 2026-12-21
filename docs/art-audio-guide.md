@@ -1176,3 +1176,63 @@ The figure stands on the floor. It bobs, is knocked back and writes with its pen
 **Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain backdrop colour, or stay silent.
 
 Tests: `tests/unit/test_night3_art.gd` covers every animation and canvas size, the two phases, the wind-ups and their sounds, the tiles, backdrop and props, the panels and cues, and null for missing files.
+
+## 40. Night 5: the Constant
+
+The art and sound for Night 5 ([nights 2 to 5, section 5](campaign/nights-2-5.md#5-night-5-the-constant)). Three generators make it: `tools/art/gen_night5_sprites.py` (the Precentor, the monsters and the wind-ups), `tools/art/gen_night5_scenes.py` (tiles, backdrop, Tuning Weights, Leviathan eyes, Detune fork, story panels, mockup) and `tools/art/gen_night5_audio.py` (sounds, wind-up sounds, story cues and combat stems). They follow Night 1's and Night 2's conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette is the tower's: grey cassocks, worn stone, boiling moat water, brass and iron. `docs/art/mockups/night5_the_constant.png` shows the tower square at fight zoom with every unit, both Weights, the three eye states, the wind-ups and the eight story panels.
+
+**The Precentor** (`assets/sprites/enemies/precentor/`, boss canvas 512 × 592, feet at (256, 380)). A gaunt man in a grey cassock with a black-water stain spreading from a ruined throat, holding a baton made from a bell clapper. One SpriteFrames per phase:
+
+- `precentor`: conducting with the baton.
+- `precentor_phase2`: the Choir's song audible, a rising dark-teal and brass chord aura, boiling moat glow at his feet.
+- `precentor_phase3`: the baton cast aside on the stones, singing with his own ruined voice, a wide resonant glow.
+
+He bobs, is knocked back and swings the baton on attack. At 0 HP he kneels and falls silent (`down`): he is brought home, not killed.
+
+**Monsters** (256 × 296, feet at (128, 232), five animations each):
+
+| Id | Kind | Look |
+|---|---|---|
+| `hush_acolyte` | Corrupted citizen | A Quiet Choir singer in a grey robe, mouth stitched into a smile, a verdigris tuning fork in one hand |
+| `leviathan_tendril` | Canal-born, canal-bound | One grey-green finger of the Leviathan rising from the moat; `move` is a surge, `down` sinks it back under the water |
+
+**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night5_windup(frames, intent)` returns them, and `NIGHT5_WINDUPS` lists them. The intent ids are art names for the Engineer to adopt or rename.
+
+| Frames | Intent | Kind | Accent |
+|---|---|---|---|
+| `hush_acolyte` | `detune` | expose | Tuning-fork mark |
+| `hush_acolyte` | `call_the_deep` | summon | Rings and two summon marks |
+| `leviathan_tendril` | `tendril_slam` | heavy | Rings round its base |
+| `leviathan_tendril` | `tendril_sweep` | strike | Swoosh |
+| `precentor` / phase 2 / phase 3 | `precentor_downbeat` | heavy | Downward baton mark |
+| `precentor` / phase 2 / phase 3 | `precentor_detune` | expose | Tuning-fork mark |
+| `precentor` / phase 2 / phase 3 | `precentor_choir_chord` | burst | Chord arcs; phase 3 adds rings |
+
+**Tiles** (`assets/tiles/night5/<name>.png`, 256 × 296 hex canvas at 2×, draw at 0.5; `AssetLookup.night5_tile(name)`): `tower_stone` (the floor), `moat_canal` (boiling canal water), `bell_pillar` (a bell-tower pillar, an obstacle) and `tower_parapet` (the tower's parapet, an obstacle).
+
+**Backdrop, Weights, eyes and fork** (`assets/art/night5/`):
+
+- `backdrop.png`, 1920 × 1080: Lockhaven's great Constant bell tower at midnight, glowing canals converging on the moat, Quiet Choir silhouettes on the stairs.
+- `brass_weight.png` and `iron_weight.png`: identical silhouette, differing only in metal, hanging still with no swing or glow. A hit on either plays the same clang.
+- `leviathan_eye_closed.png`, `leviathan_eye_half.png`, `leviathan_eye_wide.png`: the Slumber meter.
+- `detune_fork_icon.png`: the tuning-fork icon for a Detune over the singer and the stave note.
+
+**Story panels** (`assets/story/night5/intro_01` to `intro_04` and `outro_01` to `outro_04`, 1920 × 1080, 256 colours, no text). `AssetLookup.night5_story_art(outro, index)` gives the name for `StoryPanelData.art` ("night5/intro_01"), and `night5_story_panel(outro, index)` the texture. The pictures follow the campaign doc's tables: the city from above with every canal leading to the tower; the great Bell, the keeper slumped at the winding gear, the grey choir on the stairs; the moat heaving with one vast eye half open; the party on the bridge to the tower square; dawn with the Constant swinging and the keeper winding; citizens coming out, the Precentor among them wrapped in a blanket; the moat flat at sunrise with the eye closing; the party on the tower walk as the lamps go out.
+
+**Sounds** (44.1 kHz 16-bit mono WAV, peak -3 dBFS; `AssetLookup.night5_sound(name)` for the names in `NIGHT5_SOUNDS`):
+
+- **Boss.** `precentor_rise`, `precentor_phase2`, `precentor_phase3`, `precentor_downbeat`, `precentor_detune`, `precentor_choir_chord`, `precentor_approach` and `precentor_defeat`. `leviathan_surge` and `leviathan_eye_close`.
+- **Monsters.** `hush_acolyte_detune`, `hush_acolyte_call_deep`, `hush_acolyte_surface`, `leviathan_tendril_slam`, `leviathan_tendril_sweep`, `leviathan_tendril_surface`.
+- **Weights.** `props/tuning_weight_clang`: the same deep bronze clang for either Weight.
+- **Wind-ups.** `assets/sfx/windups/<monster>/<intent>.wav`, one per intent above. They follow the section 36 rules: 2.5 s, the body loops every beat, the last 0.75 s escalates, peak -12 dBFS.
+
+**Music** (`assets/music/night5/`, OGG Vorbis stereo, 96 BPM in D minor on the 5 s Bell grid; `AssetLookup.story_music(&"night5_intro")` and `&"night5_approach"`, and `night5_music(cue)` for the stems):
+
+- `intro.ogg`, 30 s (6 Bells), `loop=false`.
+- `approach.ogg`, 25 s (5 Bells), `loop=false`.
+- Looping combat stems (`loop=true`): `ambience.ogg`, `night.ogg`, `boss.ogg`, `peal.ogg` (the rising wrong Choir chord under the toll).
+- One-shot stings (`loop=false`): `phase_sting.ogg`, `boss_defeated.ogg` (the Constant ringing in time and true, the fullest, warmest bell chord in the game).
+
+**Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain backdrop colour, or stay silent.
+
+Tests: `tests/unit/test_night5_art.gd` covers every animation and canvas size, the three phases, the kneel, the wind-ups and their sounds, the tiles, backdrop, Weights (same silhouette), eyes and fork, the panels and cues, music lengths and loops, and null for missing files.

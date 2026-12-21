@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="TideListData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/tide_data.gd" id="1_tide"]
+[ext_resource type="Script" path="res://core/campaign/tide_list_data.gd" id="2_list"]
+
+[sub_resource type="Resource" id="t1a"]
+script = ExtResource("1_tide")
+id = &"w1a"
+display_name = "Tide 1a"
+lesson = "Stop at the first thing"
+enemy_ids = PackedStringArray("slag_hauler", "spawnling", "toll_taker")
+counts = PackedInt32Array(2, 2, 1)
+threat = 10
+max_bells = 8
+
+[sub_resource type="Resource" id="t1b"]
+script = ExtResource("1_tide")
+id = &"w1b"
+display_name = "Tide 1b"
+lesson = "The night pour"
+enemy_ids = PackedStringArray("slag_hauler", "riveter", "spawnling")
+counts = PackedInt32Array(2, 1, 2)
+threat = 10
+max_bells = 8
+
+[sub_resource type="Resource" id="t2a"]
+script = ExtResource("1_tide")
+id = &"w2a"
+display_name = "Tide 2a"
+lesson = "Plate and shove"
+enemy_ids = PackedStringArray("riveter", "lamprey", "spawnling")
+counts = PackedInt32Array(2, 1, 2)
+threat = 9
+max_bells = 8
+
+[sub_resource type="Resource" id="t2b"]
+script = ExtResource("1_tide")
+id = &"w2b"
+display_name = "Tide 2b"
+lesson = "Steam outward"
+enemy_ids = PackedStringArray("kiln_toad", "riveter", "spawnling")
+counts = PackedInt32Array(2, 1, 2)
+threat = 8
+max_bells = 8
+
+[sub_resource type="Resource" id="t3a"]
+script = ExtResource("1_tide")
+id = &"w3a"
+display_name = "Tide 3a"
+lesson = "Bodies in the lanes"
+enemy_ids = PackedStringArray("slag_hauler", "kiln_toad", "riveter", "lamprey")
+counts = PackedInt32Array(1, 1, 1, 1)
+threat = 10
+max_bells = 8
+
+[sub_resource type="Resource" id="t3b"]
+script = ExtResource("1_tide")
+id = &"w3b"
+display_name = "Tide 3b"
+lesson = "All hands"
+enemy_ids = PackedStringArray("slag_hauler", "dredger", "kiln_toad", "toll_taker", "spawnling")
+counts = PackedInt32Array(1, 1, 1, 1, 2)
+threat = 13
+max_bells = 10
+
+[sub_resource type="Resource" id="tboss"]
+script = ExtResource("1_tide")
+id = &"boss"
+display_name = "The Unrung"
+lesson = "Break the mould with a body"
+enemy_ids = PackedStringArray("the_unrung", "slag_hauler")
+counts = PackedInt32Array(1, 1)
+threat = 3
+max_bells = 0
+
+[resource]
+script = ExtResource("2_list")
+id = &"night4_tides"
+tides = Array[ExtResource("1_tide")]([SubResource("t1a"), SubResource("t1b"), SubResource("t2a"), SubResource("t2b"), SubResource("t3a"), SubResource("t3b"), SubResource("tboss")])
+fallback_from = PackedStringArray("the_unrung")
+fallback_to = PackedStringArray("old_gloam")

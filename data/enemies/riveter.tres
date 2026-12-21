@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+[ext_resource type="Resource" path="res://data/guards/riveter_plate.tres" id="5_g"]
+
+[sub_resource type="Resource" id="I_plate"]
+script = ExtResource("1_int")
+id = &"riveter_plate"
+offsets = Array[Vector2i]([])
+grant_guard = ExtResource("5_g")
+
+[sub_resource type="Resource" id="I_hammer"]
+script = ExtResource("1_int")
+id = &"riveter_hammer"
+damage = 3
+
+[sub_resource type="Resource" id="S_p1"]
+script = ExtResource("4_st")
+kind = 2
+intent = SubResource("I_plate")
+
+[sub_resource type="Resource" id="S_p2"]
+script = ExtResource("4_st")
+intent = SubResource("I_hammer")
+is_payoff = true
+
+[sub_resource type="Resource" id="R_plate"]
+script = ExtResource("3_rt")
+id = &"riveter_plate_and_hammer"
+display_name = "Plate and Hammer"
+tell_caption = "Barnacles click; the hammer lifts"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("S_p1"), SubResource("S_p2")])
+
+[sub_resource type="Resource" id="S_h1"]
+script = ExtResource("4_st")
+intent = SubResource("I_hammer")
+
+[sub_resource type="Resource" id="S_h2"]
+script = ExtResource("4_st")
+intent = SubResource("I_hammer")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_hammer"]
+script = ExtResource("3_rt")
+id = &"riveter_double_hammer"
+display_name = "Double Hammer"
+tell_caption = "Two quick taps on the lock gate; iron rings"
+weight = 2
+hero_within = 1
+steps = Array[ExtResource("4_st")]([SubResource("S_h1"), SubResource("S_h2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"riveter"
+display_name = "Riveter"
+max_hp = 8
+threat = 2
+canal_born = true
+intent = SubResource("I_hammer")
+routines = Array[ExtResource("3_rt")]([SubResource("R_plate"), SubResource("R_hammer")])
+codex_text = "A barnacled thing from the lock gates with a riveting hammer. It plates its biggest neighbour with a Barnacle shell, then hammers whoever is close. The shell breaks on any push or Bump, so a plated monster is an invitation to shove it."
+keywords = PackedStringArray("canal-born", "barnacle")

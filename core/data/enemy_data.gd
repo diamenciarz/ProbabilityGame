@@ -12,6 +12,9 @@ extends Resource
 ## Own movement, pushes and pulls stay on canal and wellspring hexes. A stop
 ## at that edge deals no Bump (Old Gloam's basin).
 @export var canal_bound: bool = false
+## Cannot be pushed or pulled (the Unrung, the Galley Press). Night 3 also
+## clears its own steps.
+@export var immovable: bool = false
 ## Elites and bosses get HP scaling and may use Snap intents.
 @export var elite: bool = false
 ## Bosses use `phases` and elite HP scaling. The Codex labels them Boss.
@@ -46,8 +49,6 @@ extends Resource
 @export var split_into: EnemyData
 @export var split_count: int = 2
 @export var split_on_hit: int = 0
-## Cannot be pushed, pulled or moved by its own steps (Galley Press).
-@export var immovable: bool = false
 ## Walks to the fight's building and attacks it (Repossessor, Hold fights).
 @export var prefers_buildings: bool = false
 ## Pairs with another of the same id (Witness clerks). The tape is `pair_line`.

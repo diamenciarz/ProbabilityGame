@@ -54,6 +54,19 @@ enum Anchor { AIMED, MARKED }
 @export var return_damage: int = 0
 ## Shots of this intent one owner may have rolling at once.
 @export var projectile_max_live: int = 3
+## Charge (the Slag Hauler): on resolve the owner walks this many hexes down
+## its facing and stops at the first unit, wall or edge. The unit it meets
+## takes `damage` and `push`. 0: an ordinary intent. `offsets` stay as the
+## lane the telegraph shows.
+@export var charge_range: int = 0
+## On resolve, plates the neighbouring monster with the most HP with this
+## Barnacle guard (the Riveter). Null: no plate.
+@export var grant_guard: GuardData
+## On resolve, lays this terrain status on every hex of the intent
+## (the Unrung's slag pours). Empty: no terrain.
+@export var lay_terrain: StringName = &""
+## Bells the laid terrain lasts. 0: until the fight ends.
+@export var lay_terrain_bells: int = 0
 ## Witness tape: hexes strictly between the owner and its partner, when they
 ## stand on a hex line at least 2 apart. Off the line, the tape hits nothing.
 @export var pair_line: bool = false

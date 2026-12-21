@@ -60,6 +60,29 @@ func test_collateral_holds_a_face_and_returns_it_bigger_at_the_bell() -> void:
 	assert_true(_labels(u).has("ward_2"), "back at the Bell with 1 more of its first symbol")
 
 
+func test_collateral_holds_its_only_face_instead_of_socketing_it() -> void:
+	var b: Battle = _battle(["collateral"])
+	var u: Unit = _hero(b)
+	BF.face(b, u, "spring_1")
+	_play(b, &"collateral", u.id)
+	assert_true(_played(b, &"collateral"), "the only face is held, not spent on [S]")
+	assert_eq(u.hero.escrow.size(), 1)
+	assert_eq(u.hero.escrow[0].label(), "spring_1")
+	assert_eq(u.hero.tray.size(), 0)
+	var held: bool = false
+	for e: BattleEvent in BF.events_of(b, BattleEvent.Type.FACE_SPENT):
+		if e.source_card == &"collateral":
+			held = true
+	assert_true(held, "the hold names Collateral")
+	BF.advance_to(b, b.next_bell_tick + 1)
+	var returned: bool = false
+	for e: BattleEvent in BF.events_of(b, BattleEvent.Type.FACE_ADDED):
+		if e.source_card == &"collateral":
+			returned = true
+	assert_true(returned, "the Bell return names Collateral")
+	assert_true(_labels(u).has("spring_2"))
+
+
 func test_collateral_needs_a_face_in_the_target_tray() -> void:
 	var b: Battle = _battle(["collateral"])
 	var u: Unit = _hero(b)

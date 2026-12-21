@@ -167,6 +167,47 @@ func test_night5_art_table_and_district_tiles_resolve() -> void:
 	assert_not_null(AssetLookup.monster_windup_sound(&"hush_acolyte", &"detune"))
 
 
+## Gameplay intents that have no pose of their own use the shipped wind-up.
+const PRECENTOR_WINDUP: Dictionary[StringName, StringName] = {
+	&"precentor_hush": &"precentor_choir_chord",
+	&"precentor_off_beat_toll": &"precentor_choir_chord",
+	&"precentor_baton_jab": &"precentor_downbeat",
+	&"precentor_double_detune": &"precentor_detune",
+}
+
+
+func test_precentor_fight_intents_use_the_shipped_windup() -> void:
+	var frames_names: Array[StringName] = [&"precentor", &"precentor_phase2", &"precentor_phase3"]
+	for intent_id: StringName in PRECENTOR_WINDUP:
+		var art: StringName = PRECENTOR_WINDUP[intent_id]
+		assert_eq(String(NightArt.for_night(5).intents[intent_id].get("windup", "")), String(art), "%s aliases in night5_art" % intent_id)
+		assert_eq(AssetLookup.night5_windup_intent(intent_id), art)
+		for frames_name: StringName in frames_names:
+			var posed: SpriteFrames = IntentTelegraphArt.windup(frames_name, intent_id)
+			var shipped: SpriteFrames = AssetLookup.night5_windup(frames_name, art)
+			assert_not_null(posed, "%s %s wind-up" % [frames_name, intent_id])
+			assert_eq(posed, shipped, "%s %s uses %s" % [frames_name, intent_id, art])
+		var sound: AudioStream = AssetLookup.monster_windup_sound(&"precentor", intent_id)
+		assert_not_null(sound, "%s wind-up sound" % intent_id)
+		assert_eq(sound, AssetLookup.monster_windup_sound(&"precentor", art))
+
+
+func test_detune_badge_and_slumber_eye_close_are_wired() -> void:
+	var hud: FightHud = FightHud.new()
+	var fork: Texture2D = hud.detune_badge()
+	assert_eq(FightHud.DETUNE_BADGE, &"detune_fork_icon")
+	assert_not_null(fork, "detune_fork_icon.png on the badge")
+	assert_eq(fork, AssetLookup.night5_art(&"detune_fork_icon"))
+	var singer: UnitView = UnitView.new()
+	assert_eq(singer.detune_icon(), fork, "the singer wears the same fork")
+	var close: AudioStream = hud.eye_close_sound()
+	assert_eq(FightHud.EYE_CLOSE_SFX, "bosses/leviathan_eye_close")
+	assert_not_null(close, "leviathan_eye_close.wav")
+	assert_eq(close, AssetLookup.night5_sound("bosses/leviathan_eye_close"))
+	hud.free()
+	singer.free()
+
+
 func test_missing_files_give_null() -> void:
 	AssetLookup.enabled = false
 	assert_null(AssetLookup.enemy_frames(&"hush_acolyte"))

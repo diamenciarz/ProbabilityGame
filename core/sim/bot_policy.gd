@@ -141,7 +141,11 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 	var t: int = b.tick
 	var moved: bool = false
 	var own_move: MoveData = h.class_data.move
-	if danger.has(u.hex) and own_move != null:
+	# A stall is no monster HP lost for 4 Bells. Dodging every tick then
+	# spends the Move and never closes, so the same gap lasts past the
+	# smoke's 30 s mark. Stand in and play.
+	var stalled_now: bool = mode != "asap" and t - _progress_tick > stall_ticks
+	if danger.has(u.hex) and own_move != null and not stalled_now:
 		var motion_face: Face = _face_of(h, Face.MOTION)
 		if motion_face != null or h.group(&"move").is_ready():
 			var dest: Vector2i = _move_dest(b, u, danger, true, motion_face.uid if motion_face != null else -1)
@@ -153,7 +157,7 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 				moved = true
 		if not moved and _brace(b, u, out):
 			return
-	elif danger.has(u.hex):
+	elif danger.has(u.hex) and not stalled_now:
 		var safe: Vector2i = _safe_neighbor(b, u, danger)
 		if safe != u.hex:
 			var motion: Face = _face_of(h, Face.MOTION)
@@ -188,8 +192,12 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 			out.append(BattleCommand.roll(t, u.id, gid))
 	var cards: Array[BattleCommand] = _best_cards(b, u)
 	var played: bool = not cards.is_empty()
+	# Cycling a card that cannot reach is how a stalled hand draws again.
+	# It must not spend the tick: the hero still has to walk into range.
+	var cycling: bool = played and stalled_now and not _damage_has_target(b, u)
+	var closing: bool = not played or cycling
 	out.append_array(cards)
-	if not played and mode != "asap" and t - _progress_tick > stall_ticks and h.group(&"move").is_ready():
+	if closing and mode != "asap" and t - _progress_tick > stall_ticks and h.group(&"move").is_ready():
 		# Stalled with a hand that works through the hero's own objects, none
 		# of them in reach (Grater with both wheels far away): walk towards
 		# the nearest one so those cards can be played and the deck cycles.
@@ -199,7 +207,7 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 			return
 	# A chorister dies to one hit. Close on the monster covering one, even
 	# through a telegraph, when the usual wanted range cannot reach it.
-	if not played and _citizen_threatened(b) and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1):
+	if closing and _citizen_threatened(b) and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1):
 		if own_move != null:
 			var calm: Dictionary[Vector2i, int] = {}
 			var glide: Vector2i = _move_dest(b, u, calm, false, -1, 1, true)
@@ -213,7 +221,7 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 			if step != u.hex:
 				out.append(BattleCommand.step_to(t, u.id, step))
 				return
-	if not played and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
+	if closing and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
 		if own_move != null:
 			var stalled: bool = mode != "asap" and t - _progress_tick > stall_ticks
 			# Hold the wanted range while cards are landing. After 4 Bells
@@ -441,9 +449,10 @@ func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: b
 			continue
 		if md != null and md.verb == MoveData.Verb.DASH and md.path_damage > 0 and _path_hits_ally(b, u, opt.paths.get(h, [])):
 			continue
-		var score: int = HexCoord.distance_v(h, anchor.hex) if anchor != null else absi(_nearest_distance(h, foes) - want)
+		var gap: int = _standing_gap(b, u, h, foes)
+		var score: int = HexCoord.distance_v(h, anchor.hex) if anchor != null else absi(gap - want)
 		if urgent and anchor == null:
-			score = _nearest_distance(h, foes)
+			score = gap
 		if bait != u.hex and anchor == null:
 			score = HexCoord.distance_v(h, bait)
 		if score < best_score:
@@ -493,6 +502,21 @@ func _nearest_distance(h: Vector2i, foes: Array[Unit]) -> int:
 	for f: Unit in foes:
 		best = mini(best, HexCoord.distance_v(h, f.hex))
 	return best
+
+
+## Gap to the nearest foe after landing on `dest`. A swap with the unit
+## standing there leaves that foe on the hero's old hex, so the destination
+## itself is not "distance 0".
+func _standing_gap(b: Battle, u: Unit, dest: Vector2i, foes: Array[Unit]) -> int:
+	var md: MoveData = u.hero.class_data.move if u.hero != null else null
+	var occ: Unit = b.board.unit_at(dest)
+	if md != null and md.verb == MoveData.Verb.SWAP and occ != null and occ.team != u.team:
+		var best: int = HexCoord.distance_v(u.hex, occ.hex)
+		for f: Unit in foes:
+			if f != occ:
+				best = mini(best, HexCoord.distance_v(dest, f.hex))
+		return best
+	return _nearest_distance(dest, foes)
 
 
 ## The first Tray face carrying `symbol`, preferring one with nothing else on it.

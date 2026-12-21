@@ -33,6 +33,7 @@ intents = Dictionary[StringName, Dictionary]({
 "hex_fill": "marked_hex_fill",
 "resolve_vfx": "bosses/precentor_downbeat",
 "resolve_sfx": "bosses/precentor_downbeat",
+"windup": "precentor_downbeat",
 "aim": "centre"
 },
 &"precentor_hush": {
@@ -40,6 +41,7 @@ intents = Dictionary[StringName, Dictionary]({
 "hex_fill": "marked_hex_fill",
 "resolve_vfx": "bosses/precentor_choir_chord",
 "resolve_sfx": "bosses/precentor_choir_chord",
+"windup": "precentor_choir_chord",
 "aim": "centre"
 },
 &"precentor_detune": {
@@ -48,6 +50,7 @@ intents = Dictionary[StringName, Dictionary]({
 "resolve_vfx": "bosses/precentor_detune",
 "resolve_sfx": "bosses/precentor_detune",
 "declare_sfx": "bosses/precentor_detune",
+"windup": "precentor_detune",
 "aim": "centre"
 },
 &"precentor_baton_jab": {
@@ -55,6 +58,7 @@ intents = Dictionary[StringName, Dictionary]({
 "hex_fill": "aimed_hex_fill",
 "resolve_vfx": "bosses/precentor_downbeat",
 "resolve_sfx": "bosses/precentor_downbeat",
+"windup": "precentor_downbeat",
 "aim": "line"
 },
 &"precentor_off_beat_toll": {
@@ -62,6 +66,7 @@ intents = Dictionary[StringName, Dictionary]({
 "hex_fill": "marked_hex_fill",
 "resolve_vfx": "bosses/precentor_choir_chord",
 "resolve_sfx": "bosses/precentor_choir_chord",
+"windup": "precentor_choir_chord",
 "aim": "centre"
 },
 &"precentor_double_detune": {
@@ -70,6 +75,7 @@ intents = Dictionary[StringName, Dictionary]({
 "resolve_vfx": "bosses/precentor_detune",
 "resolve_sfx": "bosses/precentor_detune",
 "declare_sfx": "bosses/precentor_detune",
+"windup": "precentor_detune",
 "aim": "centre"
 },
 &"leviathan_mooring_throw": {

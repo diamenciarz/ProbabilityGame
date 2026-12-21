@@ -341,7 +341,7 @@ func _land_face(u: Unit, die: DiceData) -> Face:
 	return die.make_face(i)
 
 
-func _add_face(u: Unit, f: Face) -> void:
+func _add_face(u: Unit, f: Face, source_card: StringName = &"") -> void:
 	var h: HeroState = u.hero
 	f.uid = battle._next_uid
 	battle._next_uid += 1
@@ -352,7 +352,9 @@ func _add_face(u: Unit, f: Face) -> void:
 		_note_face_left(u, old)
 		battle._emit(battle.T.FACE_DISCARDED, u.id, -1, old.uid, &"overflow")
 	h.tray.append(f)
-	battle._emit(battle.T.FACE_ADDED, u.id, -1, f.uid, StringName(f.label()))
+	var added: BattleEvent = battle._emit(battle.T.FACE_ADDED, u.id, -1, f.uid, StringName(f.label()))
+	if source_card != &"":
+		added.source_card = source_card
 
 
 ## Puts `count` new faces carrying `force` Force in the hero's Tray (Turnabout).
@@ -488,9 +490,11 @@ func hold_collateral(u: Unit, count: int) -> int:
 		var f: Face = u.hero.tray.pop_front()
 		_note_face_left(u, f)
 		f.source_group = &""
+		f.held_card = battle._card_in_play
 		u.hero.escrow.append(f)
 		held += 1
-		battle._emit(battle.T.FACE_SPENT, u.id, -1, f.uid, StringName(f.label()))
+		var spent: BattleEvent = battle._emit(battle.T.FACE_SPENT, u.id, -1, f.uid, StringName(f.label()))
+		spent.source_card = battle._card_in_play
 	return held
 
 
@@ -506,5 +510,7 @@ func return_collateral() -> void:
 		if h.ghost:
 			continue
 		for f: Face in back:
+			var card: StringName = f.held_card
+			f.held_card = &""
 			_add_interest(f)
-			_add_face(u, f)
+			_add_face(u, f, card)

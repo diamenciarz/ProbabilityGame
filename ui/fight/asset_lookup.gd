@@ -1200,7 +1200,7 @@ static func monster_windup_sound(monster_id: StringName, intent_id: StringName) 
 	var sprite_id: StringName = night3_sprite_id(monster_id)
 	if sprite_id == &"the_unrung":
 		sprite_id = &"unrung"
-	var art_intent: StringName = night4_windup_intent(night3_windup_intent(intent_id))
+	var art_intent: StringName = night5_windup_intent(night4_windup_intent(night3_windup_intent(intent_id)))
 	return find(MONSTER_WINDUP_SFX % [sprite_id, art_intent]) as AudioStream
 
 
@@ -1722,12 +1722,23 @@ static func precentor_frames(phase: int) -> SpriteFrames:
 	return find(PRECENTOR_FRAMES % ("precentor" if phase == 1 else "precentor_phase%d" % phase)) as SpriteFrames
 
 
+## Art wind-up name for a Night 5 gameplay intent. night5_art.tres "windup"
+## points precentor_hush at precentor_choir_chord and the other fight ids at
+## the pose that was drawn for them. An id with no alias is itself.
+static func night5_windup_intent(intent_id: StringName) -> StringName:
+	var named: String = String(NightArt.intent_art(intent_id).get("windup", ""))
+	if named != "":
+		return StringName(named)
+	return intent_id
+
+
 ## A Night 5 wind-up pose (`windup` once, then `idle` holding it), or null.
 static func night5_windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
-	if not NIGHT5_WINDUPS.has(frames_name) or not NIGHT5_WINDUPS[frames_name].has(intent_id):
+	var art_intent: StringName = night5_windup_intent(intent_id)
+	if not NIGHT5_WINDUPS.has(frames_name) or not NIGHT5_WINDUPS[frames_name].has(art_intent):
 		return null
 	var folder: String = "precentor" if String(frames_name).begins_with("precentor") else String(frames_name)
-	return find(NIGHT5_WINDUP % [folder, frames_name, intent_id]) as SpriteFrames
+	return find(NIGHT5_WINDUP % [folder, frames_name, art_intent]) as SpriteFrames
 
 
 ## A Night 5 arena tile by name (NIGHT5_TILES), or null.

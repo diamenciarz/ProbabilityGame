@@ -4,7 +4,7 @@ Current visual and audio direction for Bell & Brine. Items marked **(proposal)**
 
 ## 1. Project status
 
-- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21), and the hero Fuse telegraph is in place (section 22). Every class has a card frame, and every card in `data/cards/` has painted art (section 23). The dice bag groups are in place (section 24), and so is the Answer feedback (section 25), and so is the lobby look (section 26), and so is the Road at Dusk look (section 27), and so are the Fall Back effect and the fight objective art, with mockups of Night select and the bag pool (section 29). Projectiles have their bodies, path pieces and sounds (section 28), cards have element badges (section 33) and layered statuses have their pop (section 34). Every Night 1 intent has a wind-up pose, an attack-kind glyph and the final-0.75 s escalation (section 35). Every Night 1 intent also has a wind-up sound, and every class a hit-confirm (section 36). The Night 1 story intro has eight panels and its own 60 s music cue, the outro ends on the Scrap Shepherd, and the boss approach has its wrong-toll cue (section 19). Menus and fights have recorded music, and the Bell and dice rolls play recorded variants (section 37). There is no hand-painted or commissioned art yet.
+- The repository holds a Godot 4.8 project with typed GDScript, GUT tests and CI (see [architecture.md](architecture.md) and [data-formats.md](data-formats.md)). UI art (logo, title screen, theme, HUD textures, icons) and the UI fonts are in place (section 13). Placeholder sprites, telegraphs, tiles, VFX and SFX for the first playable slice are in place (section 14), and so are placeholder sprites for all ten classes, Move effects, guard effects and drawback markers (section 15). The game-feel layer and the Night 1 monsters and boss are in place (section 16), wired to their intents and phases with the Night 1 music (section 17). Push and skid path overlays are in place (section 18), and so are the Night 1 story panels and a showcase pose for each class (section 19), and so are the routine tells (section 20). The tabletop HUD has its table, dice-group spots, dice sprites, face icons and dice sounds (section 21), and the hero Fuse telegraph is in place (section 22). Every class has a card frame, and every card in `data/cards/` has painted art (section 23). The dice bag groups are in place (section 24), and so is the Answer feedback (section 25), and so is the lobby look (section 26), and so is the Road at Dusk look (section 27), and so are the Fall Back effect and the fight objective art, with mockups of Night select and the bag pool (section 29). Projectiles have their bodies, path pieces and sounds (section 28), cards have element badges (section 33) and layered statuses have their pop (section 34). Every Night 1 intent has a wind-up pose, an attack-kind glyph and the final-0.75 s escalation (section 35). Every Night 1 intent also has a wind-up sound, and every class a hit-confirm (section 36). The Night 1 story intro has eight panels and its own 60 s music cue, the outro ends on the Scrap Shepherd, and the boss approach has its wrong-toll cue (section 19). Menus and fights have recorded music, and the Bell and dice rolls play recorded variants (section 37). Night 2 (the Brewery Wharves) has its art and sound (section 38). Night 3 (the Chancery Cut) has its art and sound (section 39). Night 4 (the Foundry Locks) has its art and sound (section 40). There is no hand-painted or commissioned art yet.
 - Rendering settings in `project.godot`: GL Compatibility renderer, base viewport 1920 × 1080, stretch mode `canvas_items`, aspect `expand`.
 - Combat rules live in a pure simulation in `res://core/` with no nodes, run by the host at 30 ticks per second with a seeded RNG. Scenes and UI only send commands and render the events that come out.
 - The design is written down: [vision.md](vision.md), [rules/core-rules.md](rules/core-rules.md), [rules/elements.md](rules/elements.md) (8 elements) and [classes/overview.md](classes/overview.md) (10 classes). The city is Lockhaven.
@@ -1118,3 +1118,121 @@ The vat never moves. She bobs, is knocked back and swings her keg arm (attack: t
 **Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain dot or line for a keg, a plain backdrop colour, or stay silent.
 
 Tests: `tests/unit/test_night2_art.gd` covers every animation and canvas size, the three phases, the split half's size, the wind-ups and their sounds, the two kegs (the turned one brighter), the tiles, backdrop and Choir, the panels and cues, the combat stems and stings (length, Bell grid, `.ogg.import` loop flags), looping, and null for missing files. `tests/unit/test_projectile_art.gd` covers the keg with the other projectiles.
+
+## 39. Night 3: the Chancery Cut
+
+The art and sound for Night 3 ([nights 2 to 5, section 3](campaign/nights-2-5.md#3-night-3-the-chancery-cut)). Three generators make it: `tools/art/gen_night3_sprites.py` (monsters, boss, wind-ups), `tools/art/gen_night3_scenes.py` (tiles, backdrop, Indemnity padlock, red-tape tether, story panels, mockup) and `tools/art/gen_night3_audio.py` (sounds, wind-up sounds, story cues). They follow Night 1 and Night 2 conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette adds the Chancery's own colours: slate and marble, ledger brown, brass, and red tape. `docs/art/mockups/night3_chancery_cut.png` shows the arena at fight zoom with the Auditor, a Witness pair with red tape, the Repossessor, the Galley Press, the Indemnity padlock, wind-ups and the eight story panels.
+
+**The Auditor** (`assets/sprites/enemies/auditor/`, boss canvas 512 × 592, feet at (256, 380)). A tall grey figure in a frock coat on the Exchange trading floor. The Closing Bell hangs in its ribcage. Eight arms, each holding a pen. One SpriteFrames per phase:
+
+- `auditor`: Indemnity / co-signing; whole coat, lamp-amber eyes, the bell still.
+- `auditor_phase2`: the Closing Bell ringing inside the ribcage, shutters fallen, harsher bell-glow, Riposte stance.
+
+The figure stands on the floor. It bobs, is knocked back and writes with its pens (attack). Dying, it sinks (`down`) as the bell goes dark.
+
+**Monsters** (256 × 296, feet at (128, 232), five animations each):
+
+| Id | Kind | Look |
+|---|---|---|
+| `witness_clerk` | Corrupted citizen | A junior clerk in a dark ledger coat and ink-stained cuffs, holding a spool of red tape; two walk in step with the tape between them |
+| `repossessor` | Corrupted citizen | A bailiff in a heavy brass-buttoned coat hauling a confiscated lamp-post, an iron seal in the other hand |
+| `galley_press` | Object, immovable | A cast-iron printing press with ink rollers and a wet lead type bed; `move` is a mechanical shudder and ink roll, `down` is a jammed, cracked press |
+
+**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night3_windup(frames, intent)` returns them, and `NIGHT3_WINDUPS` lists them. The intent ids are art names for the Engineer to adopt or rename: the monsters have no intent data yet.
+
+| Frames | Intent | Kind | Accent |
+|---|---|---|---|
+| `auditor` | `auditor_ledger_row` | strike | Bone row lines wall to wall |
+| `auditor` | `auditor_cosign` | pull | Red tape line |
+| `auditor_phase2` | `auditor_ledger_row` | strike | Longer row lines |
+| `auditor_phase2` | `auditor_closing_bell` | heavy | Rings round the bell |
+| `witness_clerk` | `witness_tape_line` | strike | Red tape line |
+| `witness_clerk` | `witness_blot` | burst | Swoosh |
+| `repossessor` | `repossessor_foreclose` | heavy | Rings at the feet |
+| `repossessor` | `repossessor_swing` | strike | Swoosh on the lamp-post |
+| `galley_press` | `galley_press_type_line` | push | Row lines in front of the type bed |
+
+**Tiles** (`assets/tiles/night3/<name>.png`, 256 × 296 hex canvas at 2×, draw at 0.5; `AssetLookup.night3_tile(name)`): `exchange_floor` (slate and marble), `chancery_canal` (straight black canal), `ledger_wall` (ledger stacks and a brass railing, an obstacle) and `counting_house` (counting-house / Exchange building, for Hold fights).
+
+**Backdrop and props** (`assets/art/night3/`):
+
+- `backdrop.png`, 1920 × 1080: counting-houses leaning over the straight black canal, late-lit clerks' windows, the Exchange clock and brass Closing Bell silhouette. The lower part is a dark quay that the board covers.
+- `indemnity_padlock.png`, 256 × 256 at 2×: a brass padlock badge for the Auditor's health bar while co-signed (`AssetLookup.night3_art(&"indemnity_padlock")`).
+- `red_tape_tether.png`, 512 × 64 at 2×: a tileable, stretchable red-tape ribbon connecting bound units (`AssetLookup.night3_art(&"red_tape_tether")`).
+
+**Story panels** (`assets/story/night3/intro_01` to `intro_04` and `outro_01` to `outro_04`, 1920 × 1080, 256 colours, no text). `AssetLookup.night3_story_art(outro, index)` gives the name for `StoryPanelData.art` ("night3/intro_01"), and `night3_story_panel(outro, index)` the texture. The pictures follow the campaign doc's tables: counting-houses over the black canal; the Exchange floor with the Closing Bell over the clock; two clerks walking in step with red tape; a bailiff carrying off a lamp-post and a front door; the quiet Exchange with the cracked Closing Bell; the ledger with one line circled in red; the Foundry Locks casting a glowing bell; the Notary of the Deep stepping out with her quill.
+
+**Sounds** (44.1 kHz 16-bit mono WAV, peak -3 dBFS; `AssetLookup.night3_sound(name)` for the names in `NIGHT3_SOUNDS`):
+
+- **Boss.** `auditor_rise`, `auditor_phase2`, `auditor_closing_bell`, `auditor_cosign`, `auditor_tape_snap`, `auditor_ledger_row`, `auditor_approach` and `auditor_defeat` (the Closing Bell cracks, then the Constant rings clean).
+- **Monsters.** `witness_tape_snap`, `witness_blot`, `witness_surface`, `repossessor_foreclose`, `repossessor_swing`, `repossessor_surface`, `galley_press_roll`, `galley_press_type_line` and `galley_press_surface`.
+- **Wind-ups.** `assets/sfx/windups/<monster>/<intent>.wav`, one per intent above. They follow the section 36 rules: 2.5 s, the body loops every beat, the last 0.75 s escalates, peak -12 dBFS. Each monster has its own voice: the clerk a thin paper rustle, the repossessor a low brass-button grunt, the press a mechanical rumble, and the Auditor the Closing Bell's civic hum.
+
+**Story cues** (`assets/music/night3/`, OGG Vorbis stereo, 96 BPM in D minor on the 5 s Bell grid, through `AssetLookup.story_music(&"night3_intro")` and `&"night3_approach"`):
+
+- `intro.ogg`, 30 s (6 Bells): the Constant on each Bell and the Closing Bell striking at the wrong hour. Under them are clerks' paper, the black canal and a string pad. The cue ends on A.
+- `approach.ogg`, 25 s (5 Bells): the Closing Bell heard from the trading floor, later each Bell, with the Constant far off. The last Bell lands on the beat, a low brass A swells and the boss toms play their pickup, as in Night 1's and Night 2's approach.
+
+**Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain backdrop colour, or stay silent.
+
+Tests: `tests/unit/test_night3_art.gd` covers every animation and canvas size, the two phases, the wind-ups and their sounds, the tiles, backdrop and props, the panels and cues, and null for missing files.
+
+## 40. Night 4: the Foundry Locks
+
+The art and sound for Night 4 ([nights 2 to 5, section 4](campaign/nights-2-5.md#4-night-4-the-foundry-locks)). Three generators make it: `tools/art/gen_night4_sprites.py` (monsters, boss, wind-ups), `tools/art/gen_night4_scenes.py` (tiles, backdrop, accents, story panels, mockup) and `tools/art/gen_night4_audio.py` (sounds, wind-up sounds, story cues, combat stems and stings). They follow Night 1 and Night 2's conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette adds the foundry's own colours: glowing brass, cracked clay, molten slag, iron and steam. `docs/art/mockups/night4_foundry_locks.png` shows the arena at fight zoom with every unit, both Unrung phases, five wind-ups and the eight story panels.
+
+**The Unrung** (`assets/sprites/enemies/unrung/`, boss canvas 512 × 592, feet at (256, 380), the casting pit). A bell-shaped mass of glowing brass wrapped in a cracked clay mould, with a crane hook above it. It cannot be moved. One SpriteFrames per phase:
+
+- `unrung`: inside the cracked clay Mould, glowing seams, crane hook overhead.
+- `unrung_phase2`: mould shattered, quenched and rung brass bell radiating near and far sonic rings, clay shards on the pit rim.
+
+Dying, it cools and cracks in the quench tank (`down`), steam rising off the brass.
+
+**Monsters** (256 × 296, feet at (128, 232), five animations each):
+
+| Id | Kind | Look |
+|---|---|---|
+| `slag_hauler` | Corrupted citizen | A foundryman hauling a glowing crucible barrow, black eyes, steam rising off him |
+| `riveter` | Canal-born | A barnacled creature with a heavy riveting hammer; plates neighbours with a Barnacle shell |
+| `kiln_toad` | Canal-born | A steam-swollen toad that blasts every unit around it outward at once |
+
+**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night4_windup(frames, intent)` returns them, and `NIGHT4_WINDUPS` lists them. The intent ids are art names for the Engineer to adopt or rename: the monsters have no intent data yet.
+
+| Frames | Intent | Kind | Accent |
+|---|---|---|---|
+| `slag_hauler` | `slag_hauler_charge` | push | Roll lines in front of the barrow |
+| `slag_hauler` | `slag_hauler_dump` | burst | Pour arc of slag |
+| `riveter` | `riveter_plate` | expose | Swoosh on the hammer |
+| `riveter` | `riveter_hammer` | strike | Swoosh |
+| `kiln_toad` | `kiln_toad_vent` | burst | Rings round its base |
+| `kiln_toad` | `kiln_toad_slam` | heavy | Rings round its base |
+| `unrung` | `unrung_mould_pour` | burst | Pour arc and rings round the pit |
+| `unrung_phase2` | `unrung_near_ring` | burst | Near sonic rings |
+| `unrung_phase2` | `unrung_far_ring` | heavy | Far sonic rings |
+
+**Tiles** (`assets/tiles/night4/<name>.png`, 256 × 296 hex canvas at 2×, draw at 0.5; `AssetLookup.night4_tile(name)`): `foundry_floor` (iron and stone), `steaming_canal` (foundry water with steam), `slag_tile` (glowing molten slag, a hazard), `foundry_wall` (wall and crucible stack, an obstacle) and `lock_gate` (the lock gate, an obstacle).
+
+**Backdrop and accents** (`assets/art/night4/`):
+
+- `backdrop.png`, 1920 × 1080: foundries along a canal of locks, chimneys glowing orange, steam rising from slag-dumped water, and the giant casting pit silhouette. The lower part is a dark foundry floor that the board covers.
+- `barnacle_shell.png` and `mould_crack.png`, 128 × 128: the plated-shell overlay and the shattered clay mould accent (`AssetLookup.night4_art(name)`).
+
+**Story panels** (`assets/story/night4/intro_01` to `intro_04` and `outro_01` to `outro_04`, 1920 × 1080, 256 colours, no text). `AssetLookup.night4_story_art(outro, index)` gives the name for `StoryPanelData.art` ("night4/intro_01"), and `night4_story_panel(outro, index)` the texture. The pictures follow the campaign doc's tables: foundries along the locks at dusk; foundrymen hauling crucible barrows with black eyes and steam; barnacled Riveters plating a Lamprey on the lock gates; the house-high mould humming in the casting pit; the Unrung cooled and cracked in the quench tank; the Constant missing a beat; the Precentor and the grey Choir on the tower steps; the Half-Drowned with the hood pulled back, offering the party their hand.
+
+**Sounds** (44.1 kHz 16-bit mono WAV, peak -3 dBFS; `AssetLookup.night4_sound(name)` for the names in `NIGHT4_SOUNDS`):
+
+- **Boss.** `unrung_rise`, `unrung_mould_shatter`, `unrung_phase2`, `unrung_near_ring`, `unrung_far_ring`, `unrung_slag_pour`, `unrung_approach` and `unrung_defeat`.
+- **Monsters.** `enemies/slag_hauler_charge`, `slag_hauler_dump`, `slag_hauler_surface`, `riveter_plate`, `riveter_hammer`, `riveter_surface`, `kiln_toad_vent`, `kiln_toad_slam` and `kiln_toad_surface`.
+- **Wind-ups.** `assets/sfx/windups/<monster>/<intent>.wav`, one per intent above. They follow the section 36 rules: 2.5 s, the body loops every beat, the last 0.75 s escalates, peak -12 dBFS. Each monster has its own voice: the hauler a foundryman's heave over steam, the riveter a barnacle scrape and iron tick, the toad a steam-swollen croak, and the Unrung a dull D hum inside clay.
+- **Loops.** Every Night 4 sound is a one-shot.
+
+**Story cues and combat music** (`assets/music/night4/`, OGG Vorbis stereo, 96 BPM in D minor on the 5 s Bell grid, through `AssetLookup.story_music(&"night4_intro")`, `&"night4_approach"` and `AssetLookup.night4_music(track)`):
+
+- `intro.ogg`, 30 s (6 Bells): foundry night, slag hiss, and the unrung hum under panel 4.
+- `approach.ogg`, 25 s (5 Bells): the unrung bell later each Bell, then the pickup.
+- Looping combat stems (`loop=true` on import): `ambience.ogg`, `night.ogg`, `boss.ogg`, `peal.ogg`, each 100 s (20 Bells).
+- One-shot stings (`loop=false`): `phase_sting.ogg` (4 s) and `boss_defeated.ogg` (5.5 s).
+
+**Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain backdrop colour, or stay silent.
+
+Tests: `tests/unit/test_night4_art.gd` covers every animation and canvas size, the two phases, the wind-ups and their sounds, the tiles, backdrop and accents, the panels and cues, combat stems and stings, and null for missing files.

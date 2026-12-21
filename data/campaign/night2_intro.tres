@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "Upriver at dusk: brewery chimneys, barges stacked with barrels, a long timber wharf with cranes, the drowned bell-ringer from Night 1 in a blanket at the party's side, pointing."
+caption = "The old ringer pointed upriver, to the Brewery Wharves. Half the beer in Lockhaven, and all of the smell."
+art = "night2/panel_01"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "The brewery's shift bell on its gantry above the Great Vat, the bell-rope hanging down into the wort."
+caption = "The shift bell has rung all day. Nobody is pulling the rope. It's pulling itself."
+art = "night2/panel_02"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "A drayman at a loading bay rolling a barrel at nobody, black water at his collar; behind him the night shift, still working, eyes dark."
+caption = "The night shift never clocked off. They just stopped hearing the whistle."
+art = "night2/panel_03"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("1_panel")
+picture = "On a malt-house roof, three figures in grey robes standing perfectly still, mouths stitched into smiles, heads tilted towards the vat."
+caption = "And on the rooftops, somebody is listening to it very carefully."
+art = "night2/panel_04"
+seconds = 8.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night2_intro"
+display_name = "The Brewery Wharves"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4")])

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "The vat drained; the party hauls the dented shift bell out of the dregs, the tuning fork still clamped to its lip."
+caption = "The shift bell is just a bell again. It smells terrible."
+art = "night2/panel_05"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "The party on the wharf at night, heads turned towards the distant tower; a single ring of sound drawn across the sky, slightly askew."
+caption = "Then, across the city, the Constant rang. Half a beat late."
+art = "night2/panel_06"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "Inside the fork's case, a sheet of wet manuscript: a musical score with five staves, each named for a bell."
+caption = "Counter-Peal for Five Bells. Signed only with a P."
+art = "night2/panel_07"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("1_panel")
+picture = "The hooded figure from Night 1 on the wharf, their tentacle arm in a sling, handing the party a ledger page."
+caption = "'They're called the Quiet Choir,' says the stranger. 'They pay for everything at the Chancery. Follow the money.'"
+art = "night2/panel_08"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("1_panel")
+picture = "A thin man in a waxed coat on the wharf steps, a policy for every cask under his arm, snapping his ledger shut."
+caption = "'Somebody paid for that choir,' says the brewery's underwriter. 'I'd like a word with them. I'm coming with you.'"
+art = "night2/panel_09"
+seconds = 10.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night2_outro"
+display_name = "Half a beat late"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5")])

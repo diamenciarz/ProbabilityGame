@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="NightArt" format=3]
+
+[ext_resource type="Script" path="res://ui/fight/night_art.gd" id="1_art"]
+
+[resource]
+script = ExtResource("1_art")
+night = 2
+intents = Dictionary[StringName, Dictionary]({
+&"drayman_hand_cask": {
+"hex_outline": "night2/drayman_hand_cask_hex_outline",
+"hex_fill": "marked_hex_fill",
+"resolve_vfx": "enemies/drayman_hand_cask",
+"resolve_sfx": "enemies/drayman_hand_cask",
+"aim": "centre"
+},
+&"drayman_shoulder": {
+"hex_outline": "night2/drayman_shoulder_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/drayman_shoulder",
+"resolve_sfx": "enemies/drayman_shoulder",
+"aim": "line"
+},
+&"hop_bine_lash": {
+"hex_outline": "night2/hop_bine_lash_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/hop_bine_lash",
+"resolve_sfx": "enemies/hop_bine_lash",
+"aim": "line"
+},
+&"hop_bine_coil": {
+"hex_outline": "night2/hop_bine_coil_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/hop_bine_coil",
+"resolve_sfx": "enemies/hop_bine_coil",
+"aim": "centre"
+},
+&"froth_slap": {
+"hex_outline": "night2/froth_slap_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/froth_slap",
+"resolve_sfx": "enemies/froth_slap",
+"aim": "line"
+},
+&"froth_spill": {
+"hex_outline": "night2/froth_spill_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/froth_spill",
+"resolve_sfx": "enemies/froth_spill",
+"aim": "centre"
+},
+&"froth_dollop_dab": {
+"hex_outline": "night2/froth_dollop_dab_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/froth_dollop_dab",
+"resolve_sfx": "enemies/froth_dollop_dab",
+"aim": "line"
+},
+&"vat_keg": {
+"hex_outline": "night2/vat_keg_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "bosses/vat_keg",
+"resolve_sfx": "bosses/vat_keg",
+"declare_sfx": "bosses/vat_mother_keg_declare",
+"launch_sfx": "projectiles/rolling_keg_launch",
+"hit_sfx": "projectiles/rolling_keg_hit",
+"wall_sfx": "projectiles/rolling_keg_wall",
+"turn_sfx": "projectiles/rolling_keg_turn",
+"aim": "line"
+},
+&"vat_slosh": {
+"hex_outline": "night2/vat_slosh_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "bosses/vat_slosh",
+"resolve_sfx": "bosses/vat_slosh",
+"aim": "centre"
+}
+})
+phases = Dictionary[StringName, Dictionary]({
+&"brewing": {
+"frames": "res://assets/sprites/enemies/vat_mother/vat_mother_frames.tres",
+"icon": "boss_phase_icon_1",
+"enter_vfx": "bosses/vat_mother_rise",
+"enter_sfx": "bosses/vat_mother_rise",
+"music": "boss"
+},
+&"boiling_over": {
+"frames": "res://assets/sprites/enemies/vat_mother/vat_mother_phase2_frames.tres",
+"icon": "boss_phase_icon_2",
+"enter_vfx": "bosses/vat_mother_boil_over",
+"enter_sfx": "bosses/vat_mother_boil_over",
+"sting": "res://assets/music/night2/phase_sting.ogg",
+"music": "peal"
+}
+})
+enemies = Dictionary[StringName, Dictionary]({
+&"drayman": {
+"surface_sfx": "enemies/drayman_surface"
+},
+&"hop_bine": {
+"surface_vfx": "enemies/hop_bine_surface",
+"surface_sfx": "enemies/hop_bine_surface"
+},
+&"head_of_froth": {
+"surface_vfx": "enemies/head_of_froth_surface",
+"surface_sfx": "enemies/head_of_froth_surface",
+"split_vfx": "enemies/head_of_froth_split",
+"split_sfx": "enemies/head_of_froth_split"
+},
+&"vat_mother": {
+"death_vfx": "bosses/vat_mother_death",
+"death_sfx": "bosses/vat_mother_death",
+"death_sting": "res://assets/music/night2/boss_defeated.ogg"
+}
+})
+music = Dictionary[String, String]({
+"ambience": "res://assets/music/night2/ambience.ogg",
+"night": "res://assets/music/night2/night.ogg",
+"boss": "res://assets/music/night2/boss.ogg",
+"peal": "res://assets/music/night2/peal.ogg"
+})

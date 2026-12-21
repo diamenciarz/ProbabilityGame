@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArenaData" format=3]
+
+[ext_resource type="Script" path="res://core/data/arena_data.gd" id="1_arena"]
+
+[resource]
+script = ExtResource("1_arena")
+id = &"great_vat"
+district = &"brewery_wharves"
+radius = 5
+canal = Array[Vector2i]([Vector2i(0, -4), Vector2i(1, -4), Vector2i(-1, -3), Vector2i(1, -3)])
+wellsprings = Array[Vector2i]([Vector2i(-4, 1), Vector2i(4, -1)])
+walls = Array[Vector2i]([Vector2i(-2, 0), Vector2i(2, -1)])
+hero_spawns = Array[Vector2i]([Vector2i(0, 2), Vector2i(1, 2), Vector2i(-1, 3), Vector2i(0, 3), Vector2i(-1, 2), Vector2i(1, 1)])
+monster_spawns = Array[Vector2i]([Vector2i(0, -3), Vector2i(-2, -1), Vector2i(2, -2), Vector2i(-3, 1), Vector2i(3, -1), Vector2i(-3, 2), Vector2i(3, 0), Vector2i(-2, 1), Vector2i(2, 0), Vector2i(-4, 3), Vector2i(4, -2), Vector2i(-1, 0)])

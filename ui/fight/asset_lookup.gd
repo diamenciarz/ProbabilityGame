@@ -36,6 +36,8 @@ const STORY_SEQUENCES: Dictionary[StringName, Array] = {
 	&"night1_intro": ["night1", 1],
 	&"night1_approach": ["night1", 6],
 	&"night1_outro": ["night1", 7],
+	&"night2_intro": ["night2", 1],
+	&"night2_outro": ["night2", 5],
 }
 ## Class poses are 512 x 592 with the feet here (the sprite anchor, doubled).
 const POSE_FEET: Vector2 = Vector2(256, 464)
@@ -78,8 +80,18 @@ static func hero_frames(class_id: StringName) -> SpriteFrames:
 	return find(HERO_FRAMES % [class_id, class_id]) as SpriteFrames
 
 
+## Monsters drawn with another monster's frames until they have their own.
+const ENEMY_FRAMES_FALLBACK: Dictionary[StringName, StringName] = {
+	&"froth_dollop": &"head_of_froth",
+}
+
+
 static func enemy_frames(enemy_id: StringName) -> SpriteFrames:
-	return find(ENEMY_FRAMES % [enemy_id, enemy_id]) as SpriteFrames
+	var own: SpriteFrames = find(ENEMY_FRAMES % [enemy_id, enemy_id]) as SpriteFrames
+	if own == null and ENEMY_FRAMES_FALLBACK.has(enemy_id):
+		var other: StringName = ENEMY_FRAMES_FALLBACK[enemy_id]
+		return find(ENEMY_FRAMES % [other, other]) as SpriteFrames
+	return own
 
 
 static func telegraph(file: String) -> Texture2D:
@@ -88,6 +100,28 @@ static func telegraph(file: String) -> Texture2D:
 
 static func tile(file: String) -> Texture2D:
 	return find(TILES % file) as Texture2D
+
+
+## A district's own tiles (ArenaData.district): res://assets/tiles/<district>/
+## <file>.svg or .png, using the shared tile names (tile_floor_cobble,
+## tile_water_canal, tile_wall). Falls back to the shared tile.
+const DISTRICT_TILES: String = "res://assets/tiles/%s/%s.%s"
+
+
+static func district_tile(district: StringName, file: String) -> Texture2D:
+	if district != &"":
+		for ext: String in ["svg", "png"]:
+			var own: Texture2D = find(DISTRICT_TILES % [district, file, ext]) as Texture2D
+			if own != null:
+				return own
+	return tile(file)
+
+
+## The painted ground under a district's arenas (backdrop.png, 2x), or null.
+static func district_backdrop(district: StringName) -> Texture2D:
+	if district == &"":
+		return null
+	return find(DISTRICT_TILES % [district, "backdrop", "png"]) as Texture2D
 
 
 static func hud(file: String) -> Texture2D:
@@ -1061,7 +1095,33 @@ const PROJECTILE_SOUND_KINDS: Array[StringName] = [&"launch", &"hit", &"wall", &
 
 
 static func _projectile_known(projectile_id: StringName) -> bool:
-	return PROJECTILE_IDS.has(projectile_id) or PROJECTILE_VARIANTS.has(projectile_id)
+	return PROJECTILE_IDS.has(projectile_id) or PROJECTILE_VARIANTS.has(projectile_id) or MONSTER_PROJECTILE_IDS.has(projectile_id)
+
+
+## Monster shots of the campaign Nights (projectiles 4.5), outside the section
+## 28 table: the Vat-Mother's keg. Its turned state is `<id>_reversed`: an
+## animation "reversed" in the keg's own frames, or SpriteFrames of its own at
+## projectiles/<id>/<id>_reversed_frames.tres. Sounds add the kind "turn".
+const MONSTER_PROJECTILE_IDS: Array[StringName] = [&"rolling_keg"]
+const PROJECTILE_REVERSED_FRAMES: String = "res://assets/sprites/projectiles/%s/%s_reversed_frames.tres"
+
+
+## The body to draw for a shot: the first frame of its idle animation, or of
+## its turned state when `turned`. Null when there is no art (draw a disc).
+static func projectile_body(projectile_id: StringName, turned: bool = false) -> Texture2D:
+	var frames: SpriteFrames = projectile_frames(projectile_id)
+	if turned and MONSTER_PROJECTILE_IDS.has(projectile_id):
+		if frames != null and frames.has_animation(&"reversed") and frames.get_frame_count(&"reversed") > 0:
+			return frames.get_frame_texture(&"reversed", 0)
+		var own: SpriteFrames = find(PROJECTILE_REVERSED_FRAMES % [projectile_id, projectile_id]) as SpriteFrames
+		if own != null:
+			frames = own
+	if frames == null:
+		return null
+	var anim: StringName = &"idle" if frames.has_animation(&"idle") else &"default"
+	if not frames.has_animation(anim) or frames.get_frame_count(anim) == 0:
+		return null
+	return frames.get_frame_texture(anim, 0)
 
 
 ## A projectile's body (idle and lunge), or null.
@@ -1088,6 +1148,8 @@ static func projectile_path(hero: bool, piece: String) -> Texture2D:
 
 ## A projectile's launch, hit, wall or fizzle sound, or null.
 static func projectile_sound(projectile_id: StringName, kind: StringName) -> AudioStream:
+	if MONSTER_PROJECTILE_IDS.has(projectile_id) and (PROJECTILE_SOUND_KINDS.has(kind) or kind == &"turn"):
+		return find(PROJECTILE_SFX % ("%s_%s" % [projectile_id, kind])) as AudioStream
 	if not PROJECTILE_IDS.has(projectile_id) or not PROJECTILE_SOUND_KINDS.has(kind):
 		return null
 	return find(PROJECTILE_SFX % ("%s_%s" % [projectile_id, kind])) as AudioStream
@@ -1135,6 +1197,8 @@ static func class_hit_confirm(class_id: StringName) -> AudioStream:
 const STORY_MUSIC: Dictionary[StringName, String] = {
 	&"night1_intro": "res://assets/music/night1/intro.ogg",
 	&"night1_approach": "res://assets/music/night1/approach.ogg",
+	&"night2_intro": "res://assets/music/night2/intro.ogg",
+	&"night2_approach": "res://assets/music/night2/approach.ogg",
 }
 
 

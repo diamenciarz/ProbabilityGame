@@ -230,7 +230,9 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 	if lost > 0 and target.hero != null:
 		_pay_policies(target)
 	var bond: StatusInstance = battle._damage._bond_of(target)
-	if target.hp <= 0 and target.alive and not (target.hero != null and target.hero.downed):
+	if _splits(target, lost):
+		battle._spawning.split(target, credit)
+	elif target.hp <= 0 and target.alive and not (target.hero != null and target.hero.downed):
 		battle._damage._on_zero_hp(target, credit)
 	elif target.alive and target.hp > 0:
 		battle._spawning._check_boss_phase(target)
@@ -244,6 +246,13 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		var guard_credit: int = source.id if source != null else -1
 		_deal_damage(source, guard_unit, redirected, guard_credit, false, cause, true, AUTO_CARD, [], [], true)
 	return lost
+
+
+## A monster with `split_into` splits on one hit that took `split_on_hit` HP or
+## more, whether or not the hit killed it (Head of Froth).
+func _splits(target: Unit, lost: int) -> bool:
+	var e: EnemyData = target.enemy
+	return e != null and target.alive and e.split_into != null and e.split_on_hit > 0 and lost >= e.split_on_hit
 
 
 ## Overheat, Backlash and Recoil are the holder's own hits.

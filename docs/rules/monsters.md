@@ -125,6 +125,45 @@ Not Canal-born. 24 HP (elite scaling), threat 6, move 1. Guard: Riposte at the B
 | Compline (`abbess_compline`) | 2 | A hero adjacent; her Snap is available | Cups the jar to her chest; a muffled hum | 1. Wind-up. **2. Glass Snap: Snap, adjacent hex, 5.** 3. Riposte. | Step away during the wind-up, then stop hitting her with cards for the Riposte Bell: push her or hit something else. |
 | Procession (`abbess_procession`) | 2 | HP below 60%; 2 or more heroes within 4; her Snap is available; no repeat | Lowers the jar over her face; footsteps on glass | 1. Wind-up. **2. Glide, leap: marked 3-hex cluster within 3 placed to cover the most heroes, 4.** 3. Glass Snap: Snap, adjacent hex, 5. 4. Riposte. | She lands in the middle of the party, and area cards aimed at her now hit allies, then her Riposte parries them. Spread out before the glide, and move her rather than hit her. |
 
+### Night 2 monsters
+
+The Brewery Wharves' monsters ([nights 2 to 5, section 2](../campaign/nights-2-5.md#2-night-2-the-brewery-wharves)). Their routine tells are not drawn yet, so their tables give each routine id in a column of its own and the ids are not in the tell table; until the art lands, the routine starts with its caption and no pose.
+
+#### Drayman
+
+Corrupted citizen (brought home, never killed). 9 HP, threat 2, move 1. Basic attack: Hand-cask, marked single hex centred on a hero within 4, 3. A marked hit ignores walls, casks and monsters between him and his target.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Hand-casks | `drayman_hand_casks` | 3 | Any | Hefts a cask onto one shoulder; a grunt | 1. Hand-cask on a hero within 4, 3. **2. Hand-cask, same target, 3.** | Cover does not help: step off the marked hex. The second cask follows the same hero. |
+| Shoulder and Lob | `drayman_shoulder_and_lob` | 2 | A hero within 1 | Drops his head like a bull; boots scrape | 1. Shoulder: adjacent hex, 2, push 1. **2. Hand-cask on a hero within 4, 3.** | The shove opens the distance he lobs into; stand so the push lands you behind another monster. |
+
+#### Hop Bine
+
+Canal-born. 10 HP, threat 2, move 1 (it creeps a pile at a time). Basic attack: Lash, line of 3, 1, pull 1. The lash pulls every unit it hits, monster or hero, a hex towards the bine.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Creep | `hop_bine_creep` | 3 | Any | The bine uncurls along the pile; leaves rustle | 1. Lash, line of 3, 1, pull 1. **2. Lash, rooted, same facing.** | Stand so the pull drags a monster into another's telegraph, or out of the line before step 2. |
+| Coil | `hop_bine_coil` | 2 | 2 or more units in its first step's area | Tendrils draw in tight; a wet creak | 1. Lash, rooted. **2. Coil, rooted: ring of 6, 2, pull 1.** | After the lash, everything beside it is pulled in and hit: leave its ring, or leave monsters in it. |
+
+#### Head of Froth
+
+Canal-born. 10 HP, threat 2, move 1. Basic attack: Slap, line of 2, 3. **Splits:** one hit that takes 4 HP or more from it, even a hit that would kill it, removes it and puts 2 Froth Dollops on the nearest free street hexes.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Wobble | `froth_wobble` | 3 | Any | Slops from side to side; a fizz | 1. Slap, line of 2, 3. **2. Slap, rooted, same facing.** | Finish it with hits of 3 or less, or split it where the halves land in a telegraph. |
+| Spill Over | `froth_spill_over` | 2 | 2 or more units in its first step's area | Swells over its rim; a long hiss | 1. Slap. **2. Spill, rooted: ring of 6, 2, push 1.** | Leave its ring after the slap. |
+
+#### Froth Dollop
+
+Canal-born. 3 HP, threat 1, move 1. Half a Head of Froth; it never splits again. Basic attack: Dab, adjacent hex, 1.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Bob | `froth_dollop_bob` | 1 | Any | Wobbles up on its tip; a pop of bubbles | 1. Dab, adjacent hex, 1. **2. Dab, rooted, same facing.** | Any small hit pops it. |
+
 ## 5. Bosses
 
 ### Old Gloam, the Sunken Bell (Night 1)
@@ -154,6 +193,22 @@ Each phase plays its routines in the order listed, starting with the first at th
 | 3, Last Peal | Knell (`gloam_knell`) | The bell tolls twice, in tune | 1. Clapper Swing. **2. Backswing, rooted, same facing.** 3. Toll Ring (5). | The Clapper Drill from the first phase, harder. A party that learnt it then knows it now. |
 
 Old Gloam's phases are each about 6 to 9 Bells, so each routine of a phase plays at least once, and the opening routine plays every attempt.
+
+### The Vat-Mother (Night 2)
+
+Boss. 90 HP at 1 player (elite and boss scaling), move 0: she stands in the Great Vat for the whole fight. Kegs, turning them and her adds are in [nights 2 to 5, section 2.7](../campaign/nights-2-5.md#27-the-vat-mother-and-her-kegs). Her attacks:
+
+- **Keg:** a rolling keg down a lane of 8 ([projectiles 4.5](projectiles.md#45-kegs-shots-a-hero-can-turn)), 5, push 1, to the first unit it meets. One Keg rolls a keg for each of 1, 2, 2, 3, 3 or 4 heroes for 1 to 6 heroes alive at the start of the fight. A keg a hero turned deals her 15 and cancels her declared intents and her routine.
+- **Slosh:** ring of 6 around her, 4, push 1.
+
+Each phase plays its routines in the order listed. Her tells are not drawn yet; ids are in their own column.
+
+| Phase | Routine | Id | Tell | Steps | Outplay |
+|---|---|---|---|---|---|
+| 1, Brewing | Roll Out the Barrel | `vat_roll_out` | The shift bell clangs in her chest; hoops creak | 1. Keg. **2. Keg.** | Meet a keg in its lane with a line, area or adjacent card and send it home. |
+| 1, Brewing | Slosh and Roll | `vat_slosh_and_roll` | Wort heaves over the vat lip; a deep gurgle | 1. Slosh. **2. Keg.** | Step back from her ring for the Slosh, then into a lane to meet the keg. |
+| 2, Boiling Over | Boil Over | `vat_boil_over` | Froth pours from every stave; the bell rings itself | 1. Keg. 2. Slosh. **3. Keg.** | Two volleys around a Slosh: a returned keg cancels the rest of the routine. |
+| 2, Boiling Over | Roll Out the Barrel | `vat_roll_out` | As in Brewing | 1. Keg. **2. Keg.** | As in Brewing. |
 
 ## 6. Shooters
 

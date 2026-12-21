@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_lob"]
+script = ExtResource("1_int")
+id = &"drayman_hand_cask"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0)])
+marked_range = 4
+damage = 3
+centre_on_hero = true
+
+[sub_resource type="Resource" id="I_shove"]
+script = ExtResource("1_int")
+id = &"drayman_shoulder"
+offsets = Array[Vector2i]([Vector2i(1, 0)])
+damage = 2
+push = 1
+
+[sub_resource type="Resource" id="S_c1"]
+script = ExtResource("4_st")
+intent = SubResource("I_lob")
+
+[sub_resource type="Resource" id="S_c2"]
+script = ExtResource("4_st")
+intent = SubResource("I_lob")
+same_target = true
+is_payoff = true
+
+[sub_resource type="Resource" id="S_s1"]
+script = ExtResource("4_st")
+intent = SubResource("I_shove")
+
+[sub_resource type="Resource" id="S_s2"]
+script = ExtResource("4_st")
+intent = SubResource("I_lob")
+is_payoff = true
+
+[sub_resource type="Resource" id="R_cask"]
+script = ExtResource("3_rt")
+id = &"drayman_hand_casks"
+display_name = "Hand-casks"
+tell_caption = "Hefts a cask onto one shoulder; a grunt"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("S_c1"), SubResource("S_c2")])
+
+[sub_resource type="Resource" id="R_shove"]
+script = ExtResource("3_rt")
+id = &"drayman_shoulder_and_lob"
+display_name = "Shoulder and Lob"
+tell_caption = "Drops his head like a bull; boots scrape"
+weight = 2
+hero_within = 1
+steps = Array[ExtResource("4_st")]([SubResource("S_s1"), SubResource("S_s2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"drayman"
+display_name = "Drayman"
+max_hp = 9
+threat = 2
+intent = SubResource("I_lob")
+routines = Array[ExtResource("3_rt")]([SubResource("R_cask"), SubResource("R_shove")])
+codex_text = "A brewery carter who never clocked off. Black water at his collar, he still loads casks, only now he throws them: high, over barrels, walls and other monsters, onto whoever he is looking at. Cover does not stop a lobbed cask; moving off the marked hex does. Brought home, he asks if the cart is still outside."
+keywords = PackedStringArray("citizen", "lob")

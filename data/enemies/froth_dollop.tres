@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_dab"]
+script = ExtResource("1_int")
+id = &"froth_dollop_dab"
+offsets = Array[Vector2i]([Vector2i(1, 0)])
+damage = 1
+
+[sub_resource type="Resource" id="S_d1"]
+script = ExtResource("4_st")
+intent = SubResource("I_dab")
+
+[sub_resource type="Resource" id="S_d2"]
+script = ExtResource("4_st")
+intent = SubResource("I_dab")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_bob"]
+script = ExtResource("3_rt")
+id = &"froth_dollop_bob"
+display_name = "Bob"
+tell_caption = "Wobbles up on its tip; a pop of bubbles"
+weight = 1
+steps = Array[ExtResource("4_st")]([SubResource("S_d1"), SubResource("S_d2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"froth_dollop"
+display_name = "Froth Dollop"
+max_hp = 3
+threat = 1
+canal_born = true
+intent = SubResource("I_dab")
+routines = Array[ExtResource("3_rt")]([SubResource("R_bob")])
+codex_text = "Half of a Head of Froth that took too big a hit. Small, quick to pop, and still sticky."
+keywords = PackedStringArray("canal", "split")

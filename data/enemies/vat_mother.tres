@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+[ext_resource type="Script" path="res://core/data/boss_phase_data.gd" id="5_phase"]
+[ext_resource type="Script" path="res://core/data/boss_adds_data.gd" id="6_adds"]
+[ext_resource type="Resource" path="res://data/enemies/drayman.tres" id="7_dray"]
+[ext_resource type="Resource" path="res://data/enemies/head_of_froth.tres" id="8_froth"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="9_spawn"]
+[ext_resource type="Resource" path="res://data/enemies/hop_bine.tres" id="10_bine"]
+[ext_resource type="Resource" path="res://data/party/vat_mother_party.tres" id="11_party"]
+
+[sub_resource type="Resource" id="I_keg"]
+script = ExtResource("1_int")
+id = &"vat_keg"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0)])
+damage = 5
+push = 1
+projectile_range = 9
+projectile_id = &"rolling_keg"
+reversible = true
+return_damage = 15
+projectile_max_live = 6
+
+[sub_resource type="Resource" id="I_slosh"]
+script = ExtResource("1_int")
+id = &"vat_slosh"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+damage = 4
+push = 1
+
+[sub_resource type="Resource" id="S_r1"]
+script = ExtResource("4_st")
+intent = SubResource("I_keg")
+
+[sub_resource type="Resource" id="S_r2"]
+script = ExtResource("4_st")
+intent = SubResource("I_keg")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_w1"]
+script = ExtResource("4_st")
+intent = SubResource("I_slosh")
+
+[sub_resource type="Resource" id="S_w2"]
+script = ExtResource("4_st")
+intent = SubResource("I_keg")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_b1"]
+script = ExtResource("4_st")
+intent = SubResource("I_keg")
+
+[sub_resource type="Resource" id="S_b2"]
+script = ExtResource("4_st")
+intent = SubResource("I_slosh")
+
+[sub_resource type="Resource" id="S_b3"]
+script = ExtResource("4_st")
+intent = SubResource("I_keg")
+is_payoff = true
+
+[sub_resource type="Resource" id="R_roll"]
+script = ExtResource("3_rt")
+id = &"vat_roll_out"
+display_name = "Roll Out the Barrel"
+tell_caption = "The shift bell clangs in her chest; hoops creak"
+steps = Array[ExtResource("4_st")]([SubResource("S_r1"), SubResource("S_r2")])
+
+[sub_resource type="Resource" id="R_slosh"]
+script = ExtResource("3_rt")
+id = &"vat_slosh_and_roll"
+display_name = "Slosh and Roll"
+tell_caption = "Wort heaves over the vat lip; a deep gurgle"
+steps = Array[ExtResource("4_st")]([SubResource("S_w1"), SubResource("S_w2")])
+
+[sub_resource type="Resource" id="R_boil"]
+script = ExtResource("3_rt")
+id = &"vat_boil_over"
+display_name = "Boil Over"
+tell_caption = "Froth pours from every stave; the bell rings itself"
+steps = Array[ExtResource("4_st")]([SubResource("S_b1"), SubResource("S_b2"), SubResource("S_b3")])
+
+[sub_resource type="Resource" id="A_1"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("2_en")]([ExtResource("7_dray"), ExtResource("9_spawn")])
+threat_percent = 40
+surface_bells = 6
+
+[sub_resource type="Resource" id="A_2"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("2_en")]([ExtResource("8_froth"), ExtResource("10_bine")])
+threat_percent = 60
+surface_bells = 6
+
+[sub_resource type="Resource" id="P_1"]
+script = ExtResource("5_phase")
+id = &"brewing"
+display_name = "Brewing"
+hp_below_percent = 100
+intent = SubResource("I_keg")
+alternate_intent = SubResource("I_slosh")
+routines = Array[ExtResource("3_rt")]([SubResource("R_roll"), SubResource("R_slosh")])
+adds = SubResource("A_1")
+
+[sub_resource type="Resource" id="P_2"]
+script = ExtResource("5_phase")
+id = &"boiling_over"
+display_name = "Boiling Over"
+hp_below_percent = 50
+intent = SubResource("I_keg")
+alternate_intent = SubResource("I_slosh")
+routines = Array[ExtResource("3_rt")]([SubResource("R_boil"), SubResource("R_roll")])
+adds = SubResource("A_2")
+
+[resource]
+script = ExtResource("2_en")
+id = &"vat_mother"
+display_name = "The Vat-Mother"
+max_hp = 90
+threat = 0
+move = 0
+elite = true
+boss = true
+intent = SubResource("I_keg")
+alternate_intent = SubResource("I_slosh")
+phases = Array[ExtResource("5_phase")]([SubResource("P_1"), SubResource("P_2")])
+party_scale = ExtResource("11_party")
+codex_text = "The Great Vat grew a brewster around the shift bell that fell into it. She still runs the wharf, and she rolls out a keg for everyone: big, slow barrels down the wharf lanes, bursting on the first unit or wall they meet, her own night shift included. Hit a rolling keg and it turns round. A keg rolled back into the Vat-Mother hurts her far more than any card and cancels what she was about to do. Below half HP she boils over and the froth comes up with the kegs."
+keywords = PackedStringArray("boss", "bell", "keg", "phase")

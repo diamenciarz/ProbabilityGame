@@ -1058,9 +1058,10 @@ static func layer_sting() -> AudioStream:
 # board then draws a plain dot, a plain line or stays silent.
 
 ## The projectile ids of art guide section 28.
-const PROJECTILE_IDS: Array[StringName] = [&"bilge_gob", &"corpse_light", &"round_shot", &"ember", &"clinker", &"drift_log"]
-## Bodies that are not ids of their own: the Hermit Carronade's Chain Shot.
-const PROJECTILE_VARIANTS: Array[StringName] = [&"round_shot_chain"]
+const PROJECTILE_IDS: Array[StringName] = [&"bilge_gob", &"corpse_light", &"round_shot", &"ember", &"clinker", &"drift_log", &"rolling_keg"]
+## Bodies that are not ids of their own: the Hermit Carronade's Chain Shot and
+## the Vat-Mother's keg once a hero has turned it round.
+const PROJECTILE_VARIANTS: Array[StringName] = [&"round_shot_chain", &"rolling_keg_reversed"]
 ## SpriteFrames with idle (looping wobble) and lunge (0.15 s, once, on each step).
 const PROJECTILE_FRAMES: String = "res://assets/sprites/projectiles/%s/%s_frames.tres"
 ## The ember's white rim layer, tinted with the player colour.
@@ -1150,6 +1151,8 @@ static func class_hit_confirm(class_id: StringName) -> AudioStream:
 const STORY_MUSIC: Dictionary[StringName, String] = {
 	&"night1_intro": "res://assets/music/night1/intro.ogg",
 	&"night1_approach": "res://assets/music/night1/approach.ogg",
+	&"night2_intro": "res://assets/music/night2/intro.ogg",
+	&"night2_approach": "res://assets/music/night2/approach.ogg",
 }
 
 
@@ -1199,3 +1202,116 @@ static func combat_music(track: int) -> AudioStream:
 	if track < 1 or track > COMBAT_MUSIC_TRACKS:
 		return null
 	return find(COMBAT_MUSIC % track) as AudioStream
+
+
+# --- Night 2: the Brewery Wharves (guide section 38) ------------------------------
+# Monster sprites load through enemy_frames(id), wind-up sounds through
+# monster_windup_sound(monster, intent) and the kegs through projectile_frames
+# and projectile_sound, like Night 1's. Everything here is null when missing.
+
+## Night 2 enemy ids with SpriteFrames at ENEMY_FRAMES (the Vat-Mother's phases
+## 2 and 3 are in her folder: vat_mother_frames(phase)).
+const NIGHT2_ENEMIES: Array[StringName] = [&"drayman", &"hop_bine", &"head_of_froth", &"head_of_froth_split", &"vat_mother"]
+const VAT_MOTHER_FRAMES: String = "res://assets/sprites/enemies/vat_mother/%s_frames.tres"
+const VAT_MOTHER_PHASES: int = 3
+## Wind-up SpriteFrames (windup, then idle holding the pose): folder, frames name, intent.
+const NIGHT2_WINDUP: String = "res://assets/sprites/enemies/%s/windups/%s_%s.tres"
+## Sprite frames name -> its intents with a wind-up pose.
+const NIGHT2_WINDUPS: Dictionary[StringName, Array] = {
+	&"drayman": [&"drayman_cask_lob", &"drayman_shove"],
+	&"hop_bine": [&"hop_bine_pull", &"hop_bine_lash"],
+	&"head_of_froth": [&"froth_slosh", &"froth_swell"],
+	&"head_of_froth_split": [&"froth_spatter"],
+	&"vat_mother": [&"vat_keg_roll", &"vat_ladle_sweep"],
+	&"vat_mother_phase2": [&"vat_keg_volley", &"vat_froth_surge"],
+	&"vat_mother_phase3": [&"vat_keg_roll", &"vat_last_orders"],
+}
+## Arena hex tiles, 256 x 296 PNG at 2x on the hex canvas (draw at 0.5).
+const NIGHT2_TILE: String = "res://assets/tiles/night2/%s.png"
+const NIGHT2_TILES: Array[StringName] = [&"wharf_planks", &"wort_canal", &"barrel_wall", &"vat_edge", &"wort_spill"]
+## The arena backdrop, 1920 x 1080, behind the board.
+const NIGHT2_BACKDROP: String = "res://assets/art/night2/backdrop.png"
+## The Quiet Choir watchers (480 x 320 at 2x): "watching" or "turned".
+const QUIET_CHOIR: String = "res://assets/art/night2/quiet_choir_%s.png"
+## The middle watcher's feet in the Quiet Choir PNGs ...
+const QUIET_CHOIR_ANCHOR: Vector2 = Vector2(240, 320)
+## ... and where that point sits on the backdrop (on the malt-house ridge).
+const QUIET_CHOIR_FEET: Vector2 = Vector2(1500, 352)
+## The watchers are 2x art: draw them at half size over the 1x backdrop.
+const QUIET_CHOIR_SCALE: float = 0.5
+## Story panels: "intro" or "outro", 1-based index.
+const NIGHT2_STORY_ART: String = "night2/%s_%02d"
+const NIGHT2_INTRO_PANELS: int = 4
+const NIGHT2_OUTRO_PANELS: int = 5
+## Night 2 sounds under assets/sfx (bosses/ and enemies/).
+const NIGHT2_SFX: String = "res://assets/sfx/%s.wav"
+const NIGHT2_SOUNDS: Array[String] = [
+	"bosses/vat_mother_shift_bell", "bosses/vat_mother_fork_hum", "bosses/vat_mother_keg_roll",
+	"bosses/vat_mother_keg_reverse", "bosses/vat_mother_keg_burst", "bosses/vat_mother_rise",
+	"bosses/vat_mother_phase2", "bosses/vat_mother_phase3", "bosses/vat_mother_approach",
+	"bosses/vat_mother_defeat", "enemies/drayman_cask_lob", "enemies/drayman_cask_land",
+	"enemies/hop_bine_pull", "enemies/head_of_froth_split", "enemies/head_of_froth_slosh",
+]
+## Sounds that loop seamlessly (import with loop on, or restart them on finished).
+const NIGHT2_LOOPING_SOUNDS: Array[String] = ["bosses/vat_mother_fork_hum", "bosses/vat_mother_keg_roll"]
+
+
+## The Vat-Mother's SpriteFrames for `phase` (1 to 3), or null.
+static func vat_mother_frames(phase: int) -> SpriteFrames:
+	if phase < 1 or phase > VAT_MOTHER_PHASES:
+		return null
+	return find(VAT_MOTHER_FRAMES % ("vat_mother" if phase == 1 else "vat_mother_phase%d" % phase)) as SpriteFrames
+
+
+## A Night 2 wind-up pose (`windup` once, then `idle` holding it), or null.
+static func night2_windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
+	if not NIGHT2_WINDUPS.has(frames_name) or not NIGHT2_WINDUPS[frames_name].has(intent_id):
+		return null
+	var folder: String = "vat_mother" if String(frames_name).begins_with("vat_mother") else String(frames_name)
+	return find(NIGHT2_WINDUP % [folder, frames_name, intent_id]) as SpriteFrames
+
+
+## The rolling keg's body: the monster's keg, or the keg a hero has turned round.
+static func rolling_keg_frames(reversed: bool) -> SpriteFrames:
+	return projectile_frames(&"rolling_keg_reversed" if reversed else &"rolling_keg")
+
+
+## A Night 2 arena tile by name (NIGHT2_TILES), or null.
+static func night2_tile(tile_name: StringName) -> Texture2D:
+	if not NIGHT2_TILES.has(tile_name):
+		return null
+	return find(NIGHT2_TILE % tile_name) as Texture2D
+
+
+## The Brewery Wharves backdrop, or null.
+static func night2_backdrop() -> Texture2D:
+	return find(NIGHT2_BACKDROP) as Texture2D
+
+
+## The Quiet Choir on their roof, watching or turned away, or null. Draw at
+## QUIET_CHOIR_SCALE with QUIET_CHOIR_ANCHOR on QUIET_CHOIR_FEET in backdrop pixels.
+static func quiet_choir(turned: bool) -> Texture2D:
+	return find(QUIET_CHOIR % ("turned" if turned else "watching")) as Texture2D
+
+
+## The art name for StoryPanelData.art ("night2/intro_01"), or "" out of range.
+static func night2_story_art(outro: bool, index: int) -> String:
+	var count: int = NIGHT2_OUTRO_PANELS if outro else NIGHT2_INTRO_PANELS
+	if index < 1 or index > count:
+		return ""
+	return NIGHT2_STORY_ART % ["outro" if outro else "intro", index]
+
+
+## A Night 2 story panel (intro 1 to 4, outro 1 to 5), or null.
+static func night2_story_panel(outro: bool, index: int) -> Texture2D:
+	var art: String = night2_story_art(outro, index)
+	if art == "":
+		return null
+	return find(STORY_ART % art) as Texture2D
+
+
+## A Night 2 sound by name (NIGHT2_SOUNDS, such as "bosses/vat_mother_keg_reverse"), or null.
+static func night2_sound(sound_name: String) -> AudioStream:
+	if not NIGHT2_SOUNDS.has(sound_name):
+		return null
+	return find(NIGHT2_SFX % sound_name) as AudioStream

@@ -134,6 +134,62 @@ func test_every_sound_loads_and_loops_where_it_should() -> void:
 			var loops: bool = AssetLookup.NIGHT2_LOOPING_SOUNDS.has(sound_name)
 			assert_eq(wav.loop_mode != AudioStreamWAV.LOOP_DISABLED, loops, "%s loop" % sound_name)
 	assert_null(AssetLookup.night2_sound("bosses/old_gloam_rise"), "only Night 2 names")
+	for sound_name: String in [
+		"enemies/drayman_shove", "enemies/drayman_surface", "enemies/hop_bine_lash",
+		"enemies/hop_bine_surface", "enemies/froth_swell", "enemies/froth_spatter",
+		"enemies/head_of_froth_surface", "bosses/vat_ladle_sweep",
+	]:
+		assert_true(AssetLookup.NIGHT2_SOUNDS.has(sound_name), "%s listed" % sound_name)
+		var s: AudioStream = AssetLookup.night2_sound(sound_name)
+		assert_not_null(s, sound_name)
+		if s != null:
+			assert_lt(s.get_length(), 5.0, "%s is a one-shot length" % sound_name)
+
+
+func _ogg_loop_flag(path: String) -> String:
+	var text: String = FileAccess.get_file_as_string(path + ".import")
+	for line: String in text.split("\n"):
+		if line.begins_with("loop="):
+			return line.strip_edges()
+	return ""
+
+
+func test_combat_stems_and_stings_load_and_match_night1_loops() -> void:
+	assert_almost_eq(NightMusic.BELL_SECONDS, 5.0, 0.0001, "96 BPM, 8 beats a Bell")
+	var lengths: Array[float] = []
+	for layer: String in AssetLookup.NIGHT2_MUSIC_STEMS:
+		var stream: AudioStreamOggVorbis = AssetLookup.night2_music(layer) as AudioStreamOggVorbis
+		assert_not_null(stream, layer)
+		if stream == null:
+			continue
+		lengths.append(stream.get_length())
+		assert_true(stream.loop, "%s imports looped" % layer)
+		assert_eq(_ogg_loop_flag("res://assets/music/night2/%s.ogg" % layer), "loop=true", "%s import loop" % layer)
+		var night1: AudioStreamOggVorbis = load("res://assets/music/night1/%s.ogg" % layer) as AudioStreamOggVorbis
+		assert_not_null(night1, "night1 %s" % layer)
+		if night1 != null:
+			assert_almost_eq(stream.get_length(), night1.get_length(), 0.05, "%s matches Night 1 length" % layer)
+	assert_eq(lengths.size(), 4)
+	for len_s: float in lengths:
+		assert_almost_eq(len_s, 100.0, 0.05, "100 s loop")
+		var bells: float = len_s / NightMusic.BELL_SECONDS
+		assert_almost_eq(bells, roundf(bells), 0.01, "a whole number of Bells")
+	var sting_pairs: Array[Array] = [
+		["phase_sting", "sting_cracked", 4.0],
+		["boss_defeated", "sting_defeated", 5.5],
+	]
+	for pair: Array in sting_pairs:
+		var night2_name: String = str(pair[0])
+		var night1_name: String = str(pair[1])
+		var expect_s: float = float(pair[2])
+		var sting: AudioStreamOggVorbis = AssetLookup.night2_music(night2_name) as AudioStreamOggVorbis
+		assert_not_null(sting, night2_name)
+		if sting != null:
+			assert_almost_eq(sting.get_length(), expect_s, 0.05, "%s length" % night2_name)
+			assert_false(sting.loop, "%s is a one-shot" % night2_name)
+		assert_eq(_ogg_loop_flag("res://assets/music/night2/%s.ogg" % night2_name), "loop=false", "%s import" % night2_name)
+		assert_eq(_ogg_loop_flag("res://assets/music/night1/%s.ogg" % night1_name), "loop=false", "Night 1 %s import" % night1_name)
+	assert_null(AssetLookup.night2_music("intro"), "story cues are not combat tracks")
 
 
 func test_missing_files_give_null() -> void:
@@ -147,6 +203,8 @@ func test_missing_files_give_null() -> void:
 	assert_null(AssetLookup.quiet_choir(false))
 	assert_null(AssetLookup.night2_story_panel(false, 1))
 	assert_null(AssetLookup.night2_sound("bosses/vat_mother_keg_reverse"))
+	assert_null(AssetLookup.night2_sound("enemies/drayman_shove"))
+	assert_null(AssetLookup.night2_music("night"))
 	assert_null(AssetLookup.story_music(&"night2_approach"))
 	assert_null(AssetLookup.monster_windup_sound(&"vat_mother", &"vat_keg_roll"))
 

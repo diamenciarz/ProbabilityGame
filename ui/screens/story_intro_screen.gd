@@ -47,7 +47,7 @@ func build() -> void:
 	_sequence = _sequence_from_args()
 	var dusk: Variant = dusk_heroes()
 	if dusk != null:
-		app.push.call_deferred(&"dusk_vignette", {"night": night(), "heroes": dusk})
+		_open_dusk.call_deferred(dusk)
 	if _sequence == null or _sequence.panels.is_empty():
 		_build_placeholder()
 		return
@@ -186,6 +186,13 @@ func dusk_heroes() -> Variant:
 	if mine != null and not _road_legs().is_empty():
 		ids.erase(mine.id)
 	return ids
+
+
+## Opens the dusk vignette over this intro, once it is on top (a frame after
+## it was pushed); not when the intro has already closed.
+func _open_dusk(heroes: Array[StringName]) -> void:
+	if is_inside_tree() and app.top() == self:
+		app.push(&"dusk_vignette", {"night": night(), "heroes": heroes})
 
 
 func _sequence_from_args() -> StorySequenceData:

@@ -327,6 +327,14 @@ func _apply_status(target: Unit, data: StatusData, stacks: int, source: Unit, be
 	var sid: int = source.id if source != null else -1
 	var scard: StringName = battle._damage._resolve_card(sid, source, card)
 	if data.delays_intents_bells > 0:
+		var interrupted: bool = false
+		for live: Intent in battle.live_intents_of(target):
+			if live.data != null and live.data.interruptible:
+				interrupted = true
+		if interrupted:
+			battle._night5.interrupt(target, sid)
+			battle._emit(battle.T.STATUS_APPLIED, sid, target.id, 1, data.id)
+			return
 		for it: Intent in battle.live_intents_of(target):
 			if not it.lulled or (it.lulled_tick == battle.tick and it.lulled_by == sid):
 				it.lulled = true

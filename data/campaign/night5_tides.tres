@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TideListData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/tide_data.gd" id="1_tide"]
+[ext_resource type="Script" path="res://core/campaign/tide_list_data.gd" id="2_list"]
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("1_tide")
+id = &"tower_steps"
+display_name = "The Tower Steps"
+enemy_ids = PackedStringArray("hush_acolyte", "choir_singer", "drowned_citizen", "lamprey", "spawnling")
+counts = PackedInt32Array(2, 2, 2, 2, 4)
+threat = 24
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("1_tide")
+id = &"choir_loft"
+display_name = "The Choir Loft"
+enemy_ids = PackedStringArray("bell_jar_abbess", "hush_acolyte", "choir_singer", "brinebloat", "spawnling")
+counts = PackedInt32Array(1, 3, 2, 2, 4)
+threat = 24
+
+[sub_resource type="Resource" id="t3"]
+script = ExtResource("1_tide")
+id = &"ringers_gallery"
+display_name = "The Ringers' Gallery"
+enemy_ids = PackedStringArray("leviathan_tendril", "hush_acolyte", "toll_taker", "dredger", "spawnling")
+counts = PackedInt32Array(2, 2, 2, 1, 5)
+threat = 25
+
+[sub_resource type="Resource" id="t4"]
+script = ExtResource("1_tide")
+id = &"keepers_walk"
+display_name = "The Keepers' Walk"
+enemy_ids = PackedStringArray("bell_jar_abbess", "hush_acolyte", "toll_taker", "lamprey", "leviathan_tendril", "spawnling")
+counts = PackedInt32Array(1, 2, 2, 2, 1, 4)
+threat = 28
+
+[sub_resource type="Resource" id="tb"]
+script = ExtResource("1_tide")
+id = &"tower_square"
+display_name = "The Tower Square"
+enemy_ids = PackedStringArray("precentor")
+counts = PackedInt32Array(1)
+threat = 0
+
+[resource]
+script = ExtResource("2_list")
+tides = Array[ExtResource("1_tide")]([SubResource("t1"), SubResource("t2"), SubResource("t3"), SubResource("t4"), SubResource("tb")])

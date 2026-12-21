@@ -102,6 +102,7 @@ const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
 	&"brewery_wharves": {"tile_floor_cobble": &"wharf_planks", "tile_water_canal": &"wort_canal", "tile_wall": &"barrel_wall"},
 	&"chancery_cut": {"tile_floor_cobble": &"exchange_floor", "tile_water_canal": &"chancery_canal", "tile_wall": &"ledger_wall"},
 	&"foundry_locks": {"tile_floor_cobble": &"foundry_floor", "tile_water_canal": &"steaming_canal", "tile_wall": &"foundry_wall"},
+	&"the_constant": {"tile_floor_cobble": &"tower_stone", "tile_water_canal": &"moat_canal", "tile_wall": &"bell_pillar"},
 }
 
 
@@ -115,6 +116,8 @@ static func district_tile(district: StringName, file: String) -> Texture2D:
 			own = night3_tile(names[file])
 		elif district == &"foundry_locks":
 			own = night4_tile(names[file])
+		elif district == &"the_constant":
+			own = night5_tile(names[file])
 		if own != null:
 			return own
 	return tile(file)
@@ -128,6 +131,8 @@ static func district_backdrop(district: StringName) -> Texture2D:
 		return night3_backdrop()
 	if district == &"foundry_locks":
 		return night4_backdrop()
+	if district == &"the_constant":
+		return night5_backdrop()
 	return null
 
 

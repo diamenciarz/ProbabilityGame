@@ -52,6 +52,8 @@ Projectiles ([projectiles](../rules/projectiles.md)) are drawn on the board, not
 
 ## Bell bar
 
+On Night 5 the Bell bar becomes a stave of the next 4 Bells: a note on its bar line is in tune, an early note sits left with its stem up, a late note sits right with its stem down. The finale adds the Slumber eye above the stave. A Destroy fight shows the Bells left.
+
 The Bell bar is the ring at the top centre. It is full the moment the Bell rings and drains to empty as the next Bell approaches, then fills again on the ring. The fill is the time remaining divided by the Bell's period. That period is the fight's Bell length: `RulesData.bell_seconds`, turned into ticks by the simulation clock. A modifier that replaces the Bell length replaces the period the bar uses. The bar shows no Bell count and no time.
 
 ## Gloam clapper

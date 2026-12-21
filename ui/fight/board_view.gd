@@ -196,12 +196,14 @@ func refresh() -> void:
 	for u: Unit in battle.units:
 		var v: UnitView = _views.get(u.id, null)
 		if v == null:
-			if not u.alive:
+			if not u.alive or u.off_board:
 				continue
 			v = UnitView.new()
 			var frames: SpriteFrames = null
 			if u.is_hero():
 				frames = AssetLookup.hero_frames(u.hero.class_data.id)
+			elif u.enemy != null and u.enemy.id == &"precentor":
+				frames = AssetLookup.precentor_frames(u.phase_index + 1)
 			elif u.enemy != null:
 				frames = AssetLookup.enemy_frames(u.enemy.id)
 			v.setup(u, frames)
@@ -210,6 +212,10 @@ func refresh() -> void:
 		if v.dead:
 			continue
 		v.sync(u)
+		if u.enemy != null and u.enemy.id == &"precentor" and v.sprite != null:
+			var phase_frames: SpriteFrames = AssetLookup.precentor_frames(u.phase_index + 1)
+			if phase_frames != null and v.sprite.sprite_frames != phase_frames:
+				v.sprite.sprite_frames = phase_frames
 		if u.on_board() and FightPalette.hex_center(u.hex) != v.position:
 			v.move_to(u.hex)
 		if not u.alive and not v.dead:

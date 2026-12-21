@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "The Choir in the tower square, the Precentor with the clapper baton, the moat heaving."
+caption = "The Precentor lifts the clapper. Under the square, the moat heaves."
+seconds = 0.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night5_approach"
+display_name = "The Tower Square"
+panels = Array[ExtResource("1_panel")]([SubResource("p1")])

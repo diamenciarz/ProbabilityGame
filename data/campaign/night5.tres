@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NightData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/night_data.gd" id="1_night"]
+[ext_resource type="Resource" path="res://data/campaign/the_constant.tres" id="2_map"]
+[ext_resource type="Resource" path="res://data/campaign/night5_tides.tres" id="3_tides"]
+[ext_resource type="Resource" path="res://data/campaign/night5_intro.tres" id="5_intro"]
+[ext_resource type="Resource" path="res://data/campaign/night5_outro.tres" id="6_outro"]
+[ext_resource type="Resource" path="res://data/campaign/night5_approach.tres" id="7_approach"]
+
+[resource]
+script = ExtResource("1_night")
+id = &"night5"
+display_name = "Night 5"
+map = ExtResource("2_map")
+tides = ExtResource("3_tides")
+intro = ExtResource("5_intro")
+outro = ExtResource("6_outro")
+approach = ExtResource("7_approach")
+leviathan_surge = true
+rhythm = true

@@ -82,6 +82,12 @@ func _credit_damage(credit: int, card: StringName, amount: int, indirect: bool, 
 ## sources. Statuses on the target that add damage (Exposed, Corroded,
 ## Salted) credit their own source for what they add.
 func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_card: bool, cause: StringName, gauge_gain: bool = true, card: StringName = AUTO_CARD, extra: Array[Battle.Share] = [], dealt_bonus: Array[Battle.Share] = [], redirected_hit: bool = false) -> int:
+	if target != null and target.kneeling:
+		return 0
+	if target != null and target.tuning_shift != 0.0:
+		if amount > 0:
+			battle._night5.on_weight_hit(target)
+		return 0
 	if amount <= 0 or not target.on_board() or (target.hero != null and target.hero.downed):
 		return 0
 	if not redirected_hit and battle._night3.indemnifies(target):
@@ -165,6 +171,8 @@ func _deal_damage(source: Unit, target: Unit, amount: int, credit: int, from_car
 		if partner != null and partner.alive:
 			partner.hp = target.hp
 	target.damaged_since_bell = true
+	if lost > 0 and source != null and source != target and (source.is_hero() or source.kind == Unit.Kind.MONSTER):
+		battle._night5.interrupt(target, source.id)
 	var ev: BattleEvent = battle._emit(battle.T.DAMAGE, source.id if source != null else -1, target.id, lost, cause)
 	if absorbed > 0:
 		ev.detail = "absorbed=%d" % absorbed
@@ -380,6 +388,9 @@ func _make_ghost(u: Unit) -> void:
 
 
 func _kill(u: Unit, credit: int, from_link: bool = false) -> void:
+	if battle._night5.try_kneel(u):
+		return
+	battle._night5.note_death(u)
 	u.alive = false
 	battle.board.remove(u)
 	if u.link_id >= 0:

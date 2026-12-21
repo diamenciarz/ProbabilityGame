@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "Dawn over Lockhaven; the Constant swinging, the keeper winding the gear again."
+caption = "The Constant rang until dawn, on the beat. It always has."
+art = "night5/outro_01"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "Citizens coming out of their houses along the canals, the Precentor among them, wrapped in a blanket, silent."
+caption = "We brought them home. Even him."
+art = "night5/outro_02"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "The moat at sunrise, flat and calm; far below, the faint outline of an eye, closing."
+caption = "The Leviathan isn't dead. It's asleep again. It will wake whenever the Bell falters."
+art = "night5/outro_03"
+seconds = 10.0
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("1_panel")
+picture = "The party on the tower walk, lamps going out one by one as the sun comes up."
+caption = "Somebody has to keep the Bell. Every night."
+art = "night5/outro_04"
+seconds = 10.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night5_outro"
+display_name = "Dawn"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4")])

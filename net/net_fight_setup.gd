@@ -29,6 +29,10 @@ static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSav
 	setup.encounter = _encounter(save, node, rng_seed, night)
 	setup.rng_seed = rng_seed
 	setup.fathom = fathom
+	if setup.encounter != null and setup.encounter.rhythm:
+		setup.max_seconds = 480.0
+		setup.brass_early = setup.encounter.brass_early
+		setup.weight_signs_set = setup.encounter.weight_signs_set
 	for id: Variant in modifier_ids:
 		var m: ModifierData = modifier(StringName(str(id)))
 		if m != null:

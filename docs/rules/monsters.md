@@ -297,7 +297,24 @@ Each phase plays its routines in the order listed. Its tells are not drawn yet; 
 | 3, Rung | Full Peal | `unrung_full_peal` | The bell wants to be rung; the pit shakes | 1. Near ring. 2. Far ring. **3. Near ring.** | The same step-out, step-in, with a second near ring. Wellsprings are sealed. |
 | 3, Rung | Step Out, Step In | `unrung_step_out_step_in` | As in Quenched | 1. Near ring. **2. Far ring.** | As in Quenched. |
 
+### Night 5 monsters
+
+The Constant's monsters ([nights 2 to 5, section 5](../campaign/nights-2-5.md#5-night-5-the-constant)).
+
+#### Hush Acolyte
+
+Corrupted citizen. 9 HP, threat 2, move 1. **Call the Deep**: Slow, marks 2 street hexes within 4; a Spawnling surfaces on each free mark, and a unit standing there takes 2. **Detune**: support, no hexes, interrupted by a hit, a push, a pull, a Lull or death. It alternates the two.
+
+#### Leviathan Tendril
+
+Canal-born, canal-bound. 18 HP, threat 4, move 0, immovable. **Sweep**: Standard, aimed arc of 3 hexes, 5 damage, push 2 clockwise.
+
+#### The Precentor
+
+Boss. 150 HP at 1 player, move 1. Phases Overture, Counter-Peal and Last Verse at 100%, 65% and 30%. Downbeat doubles a live monster intent. Hush is a marked flower, 4. Detune and Double Detune shift notes. Off-Beat Toll is a Slow flower, 10. Baton Jab is an aimed adjacent hit, 6, and a Snap in the last phase. At 0 HP he kneels; the fight ends when the Slumber meter is full.
+
 ## 6. Shooters
+
 
 Shooters fight with slow projectiles ([projectiles](projectiles.md)): a **Shoot** step is declared and telegraphed like any intent, fires on the Bell, and the shot then crosses the board one hex every 2.5 s, hitting the first unit in its way. Their shots hit monsters as readily as heroes, so every shooter is also a Turnabout waiting to happen. Each shooter has at most 3 shots on the board. Their routine tells are not drawn yet ([art guide section 28](../art-audio-guide.md#28-projectiles)), so their tables give each routine id in a column of its own and the ids are not in the tell table. Shooters are not in any Night's tides, the standard simulation encounter or a boss's adds yet; they enter the campaign when the nights after Night 1 are designed.
 

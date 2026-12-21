@@ -110,6 +110,13 @@ func launch(u: Unit, card: CardData, slot: int, ctx: Battle.PlayContext) -> void
 ## `owner`'s intent `it` resolves as one rolling shot down its facing and one
 ## down each further facing (a party-scaled swing: a keg for each hero). A
 ## full set of this intent's shots already rolling: no more are launched.
+## Mooring Throw: the shot starts on the edge hex the Leviathan borrowed.
+func launch_from_edge(owner: Unit, it: Intent, damage: int) -> void:
+	if owner == null:
+		return
+	_launch_one(owner, it, damage, it.facing)
+
+
 func launch_monster(owner: Unit, it: Intent, damage: int) -> void:
 	var facings: Array[int] = [it.facing]
 	for f: int in it.strike_facings:

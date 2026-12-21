@@ -52,6 +52,10 @@ var hero_hp: ProgressBar
 var hero_hp_text: Label
 var hero_extra: Label
 var bell_dial: BellDial
+## Night 5 stave. The Bell bar is hidden while this is shown.
+var stave: Label
+var slumber_eye: TextureRect
+var destroy_label: Label
 var gloam_icon: GloamClapperIcon
 var hint: Label
 ## A road beat's street line, under the Bell bar. Hidden when empty.
@@ -166,6 +170,22 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	bell_dial = BellDial.new()
 	bell_dial.name = "BellDial"
 	bell_row.add_child(bell_dial)
+	stave = UiKit.label("")
+	stave.name = "Stave"
+	stave.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stave.visible = false
+	bell_row.add_child(stave)
+	slumber_eye = TextureRect.new()
+	slumber_eye.name = "SlumberEye"
+	slumber_eye.visible = false
+	slumber_eye.custom_minimum_size = Vector2(48, 48)
+	slumber_eye.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	slumber_eye.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bell_row.add_child(slumber_eye)
+	destroy_label = UiKit.label("")
+	destroy_label.name = "DestroyTimer"
+	destroy_label.visible = false
+	bell_row.add_child(destroy_label)
 	gloam_icon = GloamClapperIcon.new()
 	gloam_icon.name = "GloamClapper"
 	gloam_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -476,7 +496,9 @@ func update_from(session: FightSession, selected_slot: int, move_mode: bool, mov
 		extra.append("Downed")
 	hero_extra.text = "   ".join(extra)
 	# Bell bar: remaining time over the Bell period.
-	bell_dial.show_state(BellDial.fraction_for(b))
+	_show_rhythm(b)
+	if not stave.visible:
+		bell_dial.show_state(BellDial.fraction_for(b))
 	_advance_tumble(delta)
 	# Dice groups, in tray order. Key 1 is the first tray.
 	for i: int in trays.size():
@@ -977,6 +999,40 @@ func mark_loaded(group: StringName, group_name: String) -> TextureRect:
 		tw.tween_property(ring, "modulate:a", 0.0, 0.5).set_delay(0.15)
 		tw.chain().tween_callback(ring.queue_free)
 	return ring
+
+
+## Night 5: the Bell bar becomes the stave, and the finale shows the Slumber eye.
+func _show_rhythm(b: Battle) -> void:
+	var on: bool = b._night5 != null and b._night5.rhythm_on()
+	stave.visible = on
+	bell_dial.visible = not on
+	slumber_eye.visible = on and b._night5.goal() != null
+	var enc: EncounterData = b.setup.encounter
+	destroy_label.visible = enc != null and enc.objective == EncounterData.Objective.DESTROY
+	if destroy_label.visible:
+		var left: int = maxi(enc.destroy_bells - b.bell_index, 0)
+		destroy_label.text = "%d" % left
+	if not on:
+		return
+	var notes: PackedStringArray = PackedStringArray()
+	for o: float in b._night5.offsets:
+		if absf(o) < 0.01:
+			notes.append("●")
+		elif o < 0.0:
+			notes.append("↑%.1f" % absf(o))
+		else:
+			notes.append("↓%.1f" % o)
+	stave.text = "  ".join(notes)
+	var big: bool = b.board.arena != null and b.board.arena.id == &"tower_steps" and b.bell_index < 2
+	stave.add_theme_font_size_override(&"font_size", 28 if big else 16)
+	if slumber_eye.visible:
+		var g: RhythmGoalData = b._night5.goal()
+		var art: StringName = &"leviathan_eye_half"
+		if b._night5.slumber >= g.meter_size:
+			art = &"leviathan_eye_closed"
+		elif b._night5.slumber < 5:
+			art = &"leviathan_eye_wide"
+		slumber_eye.texture = AssetLookup.night5_art(art)
 
 
 ## The draw pop on slot `i`.

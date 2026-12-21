@@ -69,6 +69,8 @@ func mark_answered(hexes: Array[Vector2i], hero_id: int) -> void:
 func intent_due_tick(it: Intent) -> int:
 	if it.due_tick >= 0:
 		return it.due_tick
+	if battle._night5.rhythm_on():
+		return battle._night5.due_tick_for_bell(it.due_bell, it.snap)
 	var bell_tick: int = battle.next_bell_tick + (it.due_bell - battle.bell_index - 1) * battle.bell_ticks
 	if it.snap:
 		return bell_tick - battle.bell_ticks + battle.half_ticks
@@ -415,6 +417,8 @@ func _resolve_due(team: Unit.Team, half: bool) -> void:
 		if ready:
 			due.append(it)
 	due.sort_custom(func(a: Intent, b: Intent) -> bool:
+		if battle._night5.rhythm_on():
+			return battle._night5.empower_first(a, b)
 		return a.order < b.order if a.declared_tick == b.declared_tick else a.declared_tick < b.declared_tick)
 	for it: Intent in due:
 		if battle.intents.has(it):
@@ -438,9 +442,12 @@ func _resolve_intent(it: Intent) -> void:
 			battle._damage._release_hold(owner)
 	var e: BattleEvent = battle._emit(battle.T.TELEGRAPH_RESOLVED, owner.id if owner != null else -1, -1, it.uid, it.data.id, "")
 	e.hexes = hexes
-	if it.data.projectile_range > 0 and owner != null and owner.on_board():
+	if it.data.projectile_range > 0 and owner != null and (owner.on_board() or it.data.from_edge):
 		# A rolling shot (projectiles 4.5): its hit comes when it meets a unit.
-		battle._projectiles.launch_monster(owner, it, it.damage + enrage)
+		if it.data.from_edge:
+			battle._projectiles.launch_from_edge(owner, it, it.damage + enrage)
+		else:
+			battle._projectiles.launch_monster(owner, it, it.damage + enrage)
 		battle._intents.runner.on_resolved(owner, it)
 		return
 	if it.data.charge_range > 0 and owner != null and owner.on_board():
@@ -498,7 +505,7 @@ func _resolve_intent(it: Intent) -> void:
 			if owner != null:
 				st = maxi(st, owner.nibble_stacks)
 			battle._apply_status(v, battle.rules.status(it.data.status), st, battle.unit(credit) if credit >= 0 else owner)
-		if it.push > 0 and v.on_board() and owner != null and v != owner:
+		if it.push > 0 and it.data.push_turn == 0 and v.on_board() and owner != null and v != owner:
 			var dir: int = battle._intents._strike_dir(it, owner, v) if it.data.anchor == IntentData.Anchor.AIMED else HexCoord.direction_between(owner.hex, v.hex)
 			battle._push(v, dir, it.push, credit)
 		if it.data.pull > 0 and v.on_board() and owner != null and owner.on_board():
@@ -530,6 +537,7 @@ func _resolve_intent(it: Intent) -> void:
 	if owner != null and owner.alive:
 		battle._intents.runner.on_resolved(owner, it)
 	battle._night3.after_intent(it, victims)
+	battle._night5.after_resolve(it, owner, victims)
 
 
 # --- Monster and summon behaviour (core rules 16.6) -------------------------
@@ -616,12 +624,13 @@ func _execute_act(m: Unit, act: Battle.ActPlan) -> void:
 ## The move and declaration `m` would make on Bell `act_bell`. `blocked`
 ## means a live intent already stops it. Returns null when it would do nothing.
 func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Battle.ActPlan:
-	if blocked or m.enemy == null:
+	if blocked or m.enemy == null or m.kneeling or m.off_board:
 		return null
 	var targets: Array[Unit] = []
 	for u: Unit in battle.heroes():
 		if u.active():
 			targets.append(u)
+	battle._night5.add_targets(targets)
 	if targets.is_empty():
 		return null
 	# Pungent Rind: a taunting hero nearby takes the aimed or single-target
@@ -630,13 +639,16 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 	if taunter != null and targets.has(taunter):
 		var only: Array[Unit] = [taunter]
 		if battle._intents.runner.has_routines(m):
-			return battle._night3.adjust_plan(m, battle._intents.runner.plan(m, act_bell, only, riposte_due))
+			return battle._intents._night5_plan(m, battle._night3.adjust_plan(m, battle._intents.runner.plan(m, act_bell, only, riposte_due)))
 		var pulled: Battle.ActPlan = _plan_act_for(m, act_bell, riposte_due, only)
 		if pulled != null and _plan_covers(m, pulled, taunter):
-			return battle._night3.adjust_plan(m, pulled)
+			return battle._intents._night5_plan(m, battle._night3.adjust_plan(m, pulled))
+	var planned: Battle.ActPlan = null
 	if battle._intents.runner.has_routines(m):
-		return battle._night3.adjust_plan(m, battle._intents.runner.plan(m, act_bell, targets, riposte_due))
-	return battle._night3.adjust_plan(m, _plan_act_for(m, act_bell, riposte_due, targets))
+		planned = battle._night3.adjust_plan(m, battle._intents.runner.plan(m, act_bell, targets, riposte_due))
+	else:
+		planned = battle._night3.adjust_plan(m, _plan_act_for(m, act_bell, riposte_due, targets))
+	return battle._intents._night5_plan(m, planned)
 
 
 ## Whether `act` declares an aimed or single-target intent that covers `h`.
@@ -922,6 +934,7 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 	it.damage = battle.monster_intent_damage(data.damage, owner)
 	it.push = data.push
 	battle.intents.append(it)
+	battle._night5.after_declare(owner, data)
 	var detail: String = it.speed_name()
 	if data.leap:
 		detail += ",leap"
@@ -935,7 +948,10 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 ## declares its Surge intent centred on each hero.
 func _leviathan_surge() -> void:
 	var data: IntentData = battle.rules.surge_intent
-	if data == null or battle.setup.fathom < battle.rules.surge_from_fathom or battle.rules.surge_every_bells <= 0:
+	var enc: EncounterData = battle.setup.encounter
+	if enc == null or not enc.leviathan_surge:
+		return
+	if data == null or battle.rules.surge_every_bells <= 0:
 		return
 	if battle.bell_index <= 0 or battle.bell_index % battle.rules.surge_every_bells != 0:
 		return
@@ -949,6 +965,8 @@ func _leviathan_surge() -> void:
 
 
 func _summon_act(v: Unit) -> void:
+	if v.citizen or v.destroy_target or v.tuning_shift != 0.0:
+		return
 	var foes: Array[Unit] = battle.monsters()
 	if foes.is_empty():
 		return
@@ -956,6 +974,28 @@ func _summon_act(v: Unit) -> void:
 		var lead: Array[Unit] = _flock_leader(v)
 		battle._intents._monster_move(v, battle._intents._toward(battle.board.reachable(v, v.move), foes if lead.is_empty() else lead))
 	battle._intents._summon_declare(v)
+
+
+## Night 5: support intents declare with no target, Call the Deep marks two
+## street hexes, and a singer over the Detune cap waits.
+func _night5_plan(m: Unit, act: Battle.ActPlan) -> Battle.ActPlan:
+	if act == null or not battle._night5.rhythm_on():
+		return act
+	var data: IntentData = act.data
+	if data == null:
+		var main: IntentData = battle._spawning._active_intent(m)
+		var alt: IntentData = battle._spawning._active_alternate(m)
+		data = alt if alt != null and m.alternate_next else main
+	if data != null and data.support and not act.declare and battle.live_intents_of(m).is_empty():
+		act.declare = true
+		act.data = data
+	if act.declare and act.data != null and not battle._night5.may_declare(m, act.data):
+		act.declare = false
+	if act.declare and act.data != null and act.data.spawn_enemy != null:
+		act.marked = battle._night5.call_marks(m)
+		if act.marked.is_empty():
+			act.declare = false
+	return act
 
 
 ## Bellwether: another summon of the same owner and kind carrying a status

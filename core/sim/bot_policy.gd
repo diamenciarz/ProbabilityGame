@@ -57,7 +57,7 @@ func decide(battle: Battle) -> Array[BattleCommand]:
 	var out: Array[BattleCommand] = []
 	var danger: Dictionary[Vector2i, int] = _danger(battle)
 	var foe_hp: int = 0
-	for m: Unit in battle.monsters():
+	for m: Unit in battle.bot_foes():
 		foe_hp += m.hp
 	if foe_hp != _foe_hp:
 		_foe_hp = foe_hp
@@ -197,6 +197,22 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 		if to != u.hex:
 			out.append(BattleCommand.move(t, u.id, to))
 			return
+	# A chorister dies to one hit. Close on the monster covering one, even
+	# through a telegraph, when the usual wanted range cannot reach it.
+	if not played and _citizen_threatened(b) and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1):
+		if own_move != null:
+			var calm: Dictionary[Vector2i, int] = {}
+			var glide: Vector2i = _move_dest(b, u, calm, false, -1, 1, true)
+			if glide == u.hex:
+				glide = _detour_dest(b, u, calm)
+			if glide != u.hex:
+				out.append(BattleCommand.move(t, u.id, glide))
+				return
+		else:
+			var step: Vector2i = _step_toward_monsters(b, u, danger)
+			if step != u.hex:
+				out.append(BattleCommand.step_to(t, u.id, step))
+				return
 	if not played and h.group(&"move").is_ready() and not _any_in_reach(b, u, 1 if mode == "batch" else 2):
 		if own_move != null:
 			var stalled: bool = mode != "asap" and t - _progress_tick > stall_ticks
@@ -208,7 +224,7 @@ func _decide_hero(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], out: Ar
 				var no_danger: Dictionary[Vector2i, int] = {}
 				var prefer: int = 1 if stalled else -1
 				var glide: Vector2i = _move_dest(b, u, no_danger if stalled else danger, false, -1, prefer)
-				if glide == u.hex and stalled and _nearest_distance(u.hex, b.monsters()) > 1:
+				if glide == u.hex and stalled and _nearest_distance(u.hex, b.bot_foes()) > 1:
 					glide = _move_dest(b, u, no_danger, true, -1, prefer)
 				if glide != u.hex:
 					out.append(BattleCommand.move(t, u.id, glide))
@@ -254,7 +270,7 @@ var _shell_ok: bool = false
 ## The hero's own hex when no Mould is up, or when that bait hex is blocked.
 func _mould_bait(b: Battle, u: Unit) -> Vector2i:
 	var mould: Unit = null
-	for m: Unit in b.monsters():
+	for m: Unit in b.bot_foes():
 		if m.alive and m.shell > 0 and m.shell_guard != null and m.shell_guard.kind == GuardData.Kind.MOULD:
 			mould = m
 			break
@@ -322,7 +338,7 @@ func _taken_bonus(v: Unit) -> int:
 
 
 func _unguarded_near(b: Battle, u: Unit) -> bool:
-	for f: Unit in b.monsters():
+	for f: Unit in b.bot_foes():
 		if HexCoord.distance_v(u.hex, f.hex) <= 3 and f.riposte == null and f.shell <= 0:
 			return true
 	return false
@@ -386,7 +402,7 @@ func _hot_gauge(u: Unit) -> bool:
 func _safe_neighbor(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Vector2i:
 	var best: Vector2i = u.hex
 	var best_d: int = 1000000
-	var foes: Array[Unit] = b.monsters()
+	var foes: Array[Unit] = b.bot_foes()
 	for i: int in 6:
 		var n: Vector2i = u.hex + HexCoord.DIRECTIONS[i]
 		if danger.has(n) or not b.board.is_free(u, n):
@@ -402,8 +418,8 @@ func _safe_neighbor(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Ve
 ## danger, as close as possible to the class's wanted distance from the
 ## nearest monster. `escape` accepts any safe hex; otherwise the hex must
 ## bring the hero closer. `face_uid` is a Motion face paying for it.
-func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: bool, face_uid: int = -1, prefer: int = -1) -> Vector2i:
-	var foes: Array[Unit] = b.monsters()
+func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: bool, face_uid: int = -1, prefer: int = -1, urgent: bool = false) -> Vector2i:
+	var foes: Array[Unit] = b.bot_foes()
 	if foes.is_empty():
 		return u.hex
 	var opt: MoveOption = b.move_option(u, face_uid)
@@ -426,6 +442,8 @@ func _move_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int], escape: b
 		if md != null and md.verb == MoveData.Verb.DASH and md.path_damage > 0 and _path_hits_ally(b, u, opt.paths.get(h, [])):
 			continue
 		var score: int = HexCoord.distance_v(h, anchor.hex) if anchor != null else absi(_nearest_distance(h, foes) - want)
+		if urgent and anchor == null:
+			score = _nearest_distance(h, foes)
 		if bait != u.hex and anchor == null:
 			score = HexCoord.distance_v(h, bait)
 		if score < best_score:
@@ -454,7 +472,7 @@ func _want_distance(h: HeroState) -> int:
 
 
 func _step_toward_monsters(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Vector2i:
-	var foes: Array[Unit] = b.monsters()
+	var foes: Array[Unit] = b.bot_foes()
 	if foes.is_empty():
 		return u.hex
 	var best: Vector2i = u.hex
@@ -491,7 +509,7 @@ func _face_of(h: HeroState, symbol: StringName) -> Face:
 
 
 func _any_in_reach(b: Battle, u: Unit, reach: int = 2) -> bool:
-	for f: Unit in b.monsters():
+	for f: Unit in b.bot_foes():
 		if HexCoord.distance_v(u.hex, f.hex) <= reach:
 			return true
 	return false
@@ -617,7 +635,7 @@ func _cycle_targets(b: Battle, u: Unit, card: CardData) -> Array[BattleCommand]:
 			# A direction, for a card that takes one (Turn the Wheels): towards
 			# the nearest monster.
 			var dir: int = 0
-			var foes_near: Array[Unit] = b.monsters()
+			var foes_near: Array[Unit] = b.bot_foes()
 			if not foes_near.is_empty():
 				var near: Unit = foes_near[0]
 				for f: Unit in foes_near:
@@ -627,7 +645,7 @@ func _cycle_targets(b: Battle, u: Unit, card: CardData) -> Array[BattleCommand]:
 					dir = HexCoord.direction_between(u.hex, near.hex)
 			out.append(BattleCommand.play(t, u.id, card.id, u.id, u.hex, dir))
 		CardData.Target.UNIT:
-			var foes: Array[Unit] = b.monsters()
+			var foes: Array[Unit] = b.bot_foes()
 			foes.sort_custom(func(x: Unit, y: Unit) -> bool: return HexCoord.distance_v(u.hex, x.hex) < HexCoord.distance_v(u.hex, y.hex))
 			for f: Unit in foes:
 				out.append(BattleCommand.play(t, u.id, card.id, f.id, f.hex))
@@ -662,6 +680,13 @@ func _chosen_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	var cmds: Array[BattleCommand] = _pick_cards(b, u)
 	if mode != "batch":
 		return cmds
+	# Night 5: a chorister dies to one hit, so a ready damage card is not held
+	# for the batch while a telegraph covers one.
+	if _citizen_threatened(b):
+		var rescue: Array[BattleCommand] = _held_damage(b, u, cmds)
+		if not rescue.is_empty():
+			cmds.append_array(rescue)
+			return cmds
 	# Answer (core rules 5.3): while the bot holds for the batch and a seen
 	# telegraph is about to land, the held cards go into it together: the
 	# others on the answered monster, the Answer cards last. A lone damage Answer waits for company.
@@ -745,6 +770,90 @@ func _answer_plays(b: Battle, u: Unit, landing_only: bool = false) -> Array[Batt
 	return out
 
 
+## A summon beside the choristers seals the Choir Loft. Hold those cards
+## until the citizens have walked out or fallen.
+func _blocks_citizens(b: Battle, card: CardData) -> bool:
+	if card == null or card.summon == null or b.setup == null or b.setup.encounter == null:
+		return false
+	if b.setup.encounter.objective != EncounterData.Objective.PROTECT_CITIZENS:
+		return false
+	for u: Unit in b.units:
+		if u.citizen and u.alive:
+			return true
+	return false
+
+
+## True on a Night 5 fight. Other nights leave the bot unchanged.
+func _rhythm(b: Battle) -> bool:
+	return b.setup != null and b.setup.encounter != null and b.setup.encounter.rhythm
+
+
+## A living chorister stands in a live hostile telegraph.
+func _citizen_threatened(b: Battle) -> bool:
+	if not _rhythm(b):
+		return false
+	for citizen: Unit in b.units:
+		if not citizen.citizen or not citizen.alive or not citizen.on_board():
+			continue
+		for it: Intent in b.intents:
+			if b.hostile(it) and b.intent_hexes(it).has(citizen.hex):
+				return true
+	return false
+
+
+## A glide that does not shorten the straight line, chosen by the walking
+## distance around choristers and walls to a hex beside the nearest foe.
+func _detour_dest(b: Battle, u: Unit, danger: Dictionary[Vector2i, int]) -> Vector2i:
+	var foes: Array[Unit] = b.bot_foes()
+	if foes.is_empty():
+		return u.hex
+	var goal_from: int = _walk_distance(b, u, u.hex, foes)
+	var opt: MoveOption = b.move_option(u)
+	var best: Vector2i = u.hex
+	var best_d: int = goal_from
+	for h: Vector2i in opt.destinations:
+		if danger.has(h):
+			continue
+		var d: int = _walk_distance(b, u, h, foes)
+		if d < best_d:
+			best_d = d
+			best = h
+	return best
+
+
+## Steps from `start` to a hex beside the nearest foe. Occupied hexes block,
+## except the foe itself. -1 when no path exists.
+func _walk_distance(b: Battle, u: Unit, start: Vector2i, foes: Array[Unit]) -> int:
+	var goals: Dictionary[Vector2i, bool] = {}
+	for f: Unit in foes:
+		for dir: Vector2i in HexCoord.DIRECTIONS:
+			goals[f.hex + dir] = true
+		goals[f.hex] = true
+	if goals.has(start):
+		return 0
+	var seen: Dictionary[Vector2i, bool] = {start: true}
+	var queue: Array[Vector2i] = [start]
+	var dist: Dictionary[Vector2i, int] = {start: 0}
+	var head: int = 0
+	while head < queue.size():
+		var cur: Vector2i = queue[head]
+		head += 1
+		for dir: Vector2i in HexCoord.DIRECTIONS:
+			var nxt: Vector2i = cur + dir
+			if seen.has(nxt):
+				continue
+			if not b.board.is_free(u, nxt) and not goals.has(nxt):
+				continue
+			if b.board.cell(nxt) == Board.Cell.NONE:
+				continue
+			seen[nxt] = true
+			dist[nxt] = dist[cur] + 1
+			if goals.has(nxt):
+				return dist[nxt]
+			queue.append(nxt)
+	return 999
+
+
 ## Hexes of live enemy telegraphs declared at least aim time ago; with
 ## landing_only, just those landing within the batch time.
 func _seen_telegraph_hexes(b: Battle, landing_only: bool = false) -> Dictionary[Vector2i, bool]:
@@ -771,7 +880,7 @@ func _answer_plan(b: Battle, u: Unit, card: CardData, covered: Dictionary[Vector
 	match target_kind:
 		CardData.Target.UNIT:
 			var best: Unit = null
-			for f: Unit in b.monsters():
+			for f: Unit in b.bot_foes():
 				if not covered.has(f.hex) or HexCoord.distance_v(u.hex, f.hex) > card.range_hexes or not _guard_ok(u, card, f, b):
 					continue
 				if card.second_monster and b.second_monster(u, card, f) == null:
@@ -868,7 +977,7 @@ func _held_damage(b: Battle, u: Unit, already: Array[BattleCommand]) -> Array[Ba
 	var was: bool = _shell_ok
 	_shell_ok = true
 	for card: CardData in u.hero.hand.playable():
-		if card.group == CardData.Group.RITES or not b.can_play(u, card) or _damage_of(u, card) <= 0:
+		if card.group == CardData.Group.RITES or not b.can_play(u, card) or _damage_of(u, card) <= 0 or _blocks_citizens(b, card):
 			continue
 		if used.get(card.id, 0) > 0:
 			used[card.id] -= 1
@@ -893,7 +1002,7 @@ func _pick_cards(b: Battle, u: Unit) -> Array[BattleCommand]:
 	## Drawback cards held back by rule 5; they still join a batch.
 	var held: Array[CardData] = []
 	for card: CardData in hand.playable():
-		if not b.can_play(u, card):
+		if not b.can_play(u, card) or _blocks_citizens(b, card):
 			continue
 		if card.group == CardData.Group.RITES:
 			if _rite_running(u, card):
@@ -1072,6 +1181,10 @@ func _telegraph_landing(b: Battle, u: Unit) -> bool:
 			continue
 		if b.intent_hexes(it).has(u.hex):
 			return true
+		if _rhythm(b):
+			for citizen: Unit in b.units:
+				if citizen.citizen and citizen.alive and citizen.on_board() and b.intent_hexes(it).has(citizen.hex):
+					return true
 	return false
 
 
@@ -1115,7 +1228,7 @@ func _plans_by_target(b: Battle, u: Unit, card: CardData) -> Array:
 	var by_target: Dictionary = {}
 	var t: int = b.tick
 	if card.target == CardData.Target.UNIT and _free_aim(card):
-		for f: Unit in b.monsters():
+		for f: Unit in b.bot_foes():
 			if HexCoord.distance_v(u.hex, f.hex) <= card.range_hexes and _guard_ok(u, card, f, b) and BotDeckPlansE.unit_ok(b, u, card, f) and not BotDeckPlansE.handles(card):
 				by_target[f.id] = BattleCommand.play(t, u.id, card.id, f.id, f.hex)
 	var plan: Array = _plan(b, u, card)
@@ -1138,7 +1251,7 @@ func _threatening_monsters(b: Battle) -> Dictionary[int, bool]:
 			continue
 		for h: Vector2i in b.intent_hexes(it):
 			var v: Unit = b.board.unit_at(h)
-			if v != null and v.is_hero() and v.active():
+			if v != null and ((v.is_hero() and v.active()) or (v.citizen and v.alive)):
 				out[owner.id] = true
 	return out
 
@@ -1164,7 +1277,7 @@ func _plan(b: Battle, u: Unit, card: CardData) -> Array:
 	var dmg: int = maxi(card.base_damage(), 1)
 	if card.effects.size() > 0 and card.effects[0].kind == EffectData.Kind.DAMAGE_FROM_GAUGE:
 		dmg = u.hero.gauge
-	var foes: Array[Unit] = b.monsters()
+	var foes: Array[Unit] = b.bot_foes()
 	if card.target == CardData.Target.HEX and card.fuse_seconds > 0.0:
 		return _patch_plan(b, u, card)
 	if card.fuse_clung_summon != &"":
@@ -1325,7 +1438,7 @@ func _special_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	if BotDeckPlans.handles(card):
 		return BotDeckPlans.plan(self, b, u, card)
 	var t: int = b.tick
-	var foes: Array[Unit] = b.monsters()
+	var foes: Array[Unit] = b.bot_foes()
 	if foes.is_empty():
 		return []
 	var none: Array[Unit] = []
@@ -1476,9 +1589,21 @@ func _patch_plan(b: Battle, u: Unit, card: CardData) -> Array:
 			if not _guard_ok(u, card, v, b):
 				continue
 			hits.append(v)
-		if ally or hits.size() <= best_n:
+		if ally:
 			continue
-		best_n = hits.size()
+		var score: int = hits.size()
+		if _citizen_threatened(b):
+			var threats: Dictionary[int, bool] = _threatening_monsters(b)
+			var covered: int = 0
+			for v: Unit in hits:
+				if threats.has(v.id):
+					covered += 1
+			if covered == 0:
+				continue
+			score = covered * 10 + hits.size()
+		if score <= best_n:
+			continue
+		best_n = score
 		best_hex = hx
 		best_hits = hits
 	if best_n == 0:
@@ -1559,9 +1684,21 @@ func _triangle_plan(b: Battle, u: Unit, card: CardData) -> Array:
 				break
 			if _guard_ok(u, card, v, b):
 				hits.append(v)
-		if ally or hits.size() <= best_n:
+		if ally:
 			continue
-		best_n = hits.size()
+		var score: int = hits.size()
+		if _citizen_threatened(b):
+			var threats: Dictionary[int, bool] = _threatening_monsters(b)
+			var covered: int = 0
+			for v: Unit in hits:
+				if threats.has(v.id):
+					covered += 1
+			if covered == 0:
+				continue
+			score = covered * 10 + hits.size()
+		if score <= best_n:
+			continue
+		best_n = score
 		best_hits = hits
 		best_cmd = BattleCommand.play(b.tick, u.id, card.id, -1, hx)
 	if best_cmd == null:
@@ -1594,7 +1731,7 @@ func _deck_f(card: CardData) -> bool:
 func _deck_f_plan(b: Battle, u: Unit, card: CardData) -> Array:
 	var t: int = b.tick
 	var none: Array[Unit] = []
-	var foes: Array[Unit] = b.monsters()
+	var foes: Array[Unit] = b.bot_foes()
 	if card.triangle:
 		return _cloud_plan(b, u, card)
 	if card.needs_intent_on_hero:

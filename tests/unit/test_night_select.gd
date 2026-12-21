@@ -112,23 +112,23 @@ func test_a_locked_night_cannot_be_started_and_an_open_one_launches() -> void:
 	assert_not_null(app.session.campaign, "the host owns the Night's run")
 
 
-func test_an_unlocked_night_without_content_opens_its_story() -> void:
-	var save: CampaignSave = CampaignSave.new()
+func test_every_listed_night_has_content() -> void:
 	var list: NightList = NightList.load_default()
-	var night: int = 1
-	while night <= 5:
+	for night: int in range(1, 6):
 		var entry: NightList.Entry = list.entry(night)
-		if entry != null and save.is_unlocked(night) and not entry.has_content():
-			break
+		assert_not_null(entry, "night %d" % night)
+		assert_true(entry.has_content(), "night %d has a resource" % night)
+	var save: CampaignSave = CampaignSave.new()
+	for night: int in range(1, 5):
 		save.record_clear(night)
-		night += 1
-	assert_true(night <= 5, "a Night without content is still listed")
+	assert_true(save.is_unlocked(5))
 	save.save_to(PATH)
 	_open_slot()
-	app.top().call(&"_select", night)
+	app.top().call(&"_select", 5)
 	_press("PlayNight")
-	assert_eq(app.top().name, "story_intro")
-	assert_eq(app.session.night, night)
+	assert_eq(app.session.night, 5)
+	assert_eq(app.top().name, "lobby", "Night 5 launches through the lobby")
+	assert_not_null(app.session.campaign, "the host owns the Night's run")
 
 
 func test_the_pool_screen_equips_up_to_four_bags_and_saves_on_ready() -> void:

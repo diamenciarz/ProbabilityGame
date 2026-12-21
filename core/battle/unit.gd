@@ -83,6 +83,19 @@ var routine_intent_uid: int = -1
 ## The previous routine step increased the distance to the nearest hero.
 var retreated_last_step: bool = false
 
+## Night 5 Tuning Weight: seconds this Weight adds to the next Bell.
+var tuning_shift: float = 0.0
+## Tick until which this Weight cannot move the Bell again.
+var tuning_settle_until: int = 0
+## Protect citizens: walks to the exit and never acts.
+var citizen: bool = false
+## Destroy objective target.
+var destroy_target: bool = false
+## Off-board actor (the Leviathan): no hex, cannot be targeted or killed.
+var off_board: bool = false
+## Precentor at 0 HP: brought home, fight continues until the meter is full.
+var kneeling: bool = false
+
 # Heroes
 var hero: HeroState
 
@@ -91,9 +104,9 @@ func is_hero() -> bool:
 	return kind == Kind.HERO
 
 
-## On the board and targetable (not dead, not a Lantern Ghost).
+## On the board and targetable (not dead, not a Lantern Ghost, not off-board).
 func on_board() -> bool:
-	return alive and (hero == null or not hero.ghost)
+	return alive and not off_board and (hero == null or not hero.ghost)
 
 
 ## Can act and be targeted by monster AI.

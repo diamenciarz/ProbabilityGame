@@ -115,9 +115,15 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 	_clear_earlier_nights()
 	_report["locked_before"] = _locked_classes()
 	_report["class_forced_open"] = open_for_run(class_id)
+	# Play Night starts the CampaignRun, which draws Night 5's Weight signs
+	# from the session RNG. Pin both before that press so the smoke seed
+	# replays the same Night.
+	app.session.fight_seed = seed
+	app.session.rng = SimRng.new(seed)
 	if _press("PlayButton") and _press("Campaign") and _press("Slot1") and _press("PlayNight"):
 		if _expect("lobby"):
 			app.session.fight_seed = seed
+			app.session.rng = SimRng.new(seed)
 			var toggle: CheckButton = app.top().get(&"ready_toggle") as CheckButton
 			if toggle != null:
 				toggle.button_pressed = true
@@ -126,6 +132,9 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 				skip.button_pressed = true
 			_report["skip_lessons"] = app.session.campaign != null and app.session.campaign.skip_lessons
 			if _press("Start") and _press(String(class_id)) and _press("Confirm"):
+				# Lobby Start replaces the seed with the campaign save's. The
+				# smoke seed is the one the caller asked for.
+				app.session.fight_seed = seed
 				_drive(lose_first, give_up_first)
 	close_forced()
 	_report["locked_after"] = _locked_classes()

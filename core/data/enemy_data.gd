@@ -56,6 +56,10 @@ extends Resource
 ## Co-signs with its nearest adds: hits on this boss are paid by the bound
 ## adds while the tapes stand (the Auditor's Indemnity).
 @export var indemnity: bool = false
+## A unit with no hex that cannot be targeted, damaged or killed, declares
+## intents with origins on the arena's edge, hits units of every side and
+## counts towards the attention cap (the Leviathan).
+@export var off_board: bool = false
 
 
 func guard(kind: GuardData.Kind) -> GuardData:

@@ -1,0 +1,200 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+[ext_resource type="Script" path="res://core/data/boss_phase_data.gd" id="5_phase"]
+[ext_resource type="Script" path="res://core/data/boss_adds_data.gd" id="6_adds"]
+[ext_resource type="Resource" path="res://data/enemies/choir_singer.tres" id="7_choir"]
+[ext_resource type="Resource" path="res://data/enemies/hush_acolyte.tres" id="8_hush"]
+
+[sub_resource type="Resource" id="I_down"]
+script = ExtResource("1_int")
+id = &"precentor_downbeat"
+anchor = 1
+offsets = Array[Vector2i]([])
+support = true
+empower_intent = 2
+
+[sub_resource type="Resource" id="I_hush"]
+script = ExtResource("1_int")
+id = &"precentor_hush"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+marked_range = 4
+damage = 4
+centre_on_hero = true
+
+[sub_resource type="Resource" id="I_detune"]
+script = ExtResource("1_int")
+id = &"precentor_detune"
+anchor = 1
+offsets = Array[Vector2i]([])
+support = true
+interruptible = true
+shift_bell = 1.0
+target_note = 2
+shift_away = true
+
+[sub_resource type="Resource" id="I_jab"]
+script = ExtResource("1_int")
+id = &"precentor_baton_jab"
+offsets = Array[Vector2i]([Vector2i(1, 0)])
+damage = 6
+
+[sub_resource type="Resource" id="I_toll"]
+script = ExtResource("1_int")
+id = &"precentor_off_beat_toll"
+speed = 1
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+marked_range = 4
+damage = 10
+
+[sub_resource type="Resource" id="I_double"]
+script = ExtResource("1_int")
+id = &"precentor_double_detune"
+anchor = 1
+offsets = Array[Vector2i]([])
+support = true
+interruptible = true
+shift_bell = 1.0
+target_note = 2
+shift_away = true
+
+[sub_resource type="Resource" id="I_snap"]
+script = ExtResource("1_int")
+id = &"precentor_baton_jab"
+speed = 2
+offsets = Array[Vector2i]([Vector2i(1, 0)])
+damage = 6
+
+[sub_resource type="Resource" id="S_down"]
+script = ExtResource("4_st")
+intent = SubResource("I_down")
+
+[sub_resource type="Resource" id="S_hush"]
+script = ExtResource("4_st")
+intent = SubResource("I_hush")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_det"]
+script = ExtResource("4_st")
+intent = SubResource("I_detune")
+
+[sub_resource type="Resource" id="S_jab"]
+script = ExtResource("4_st")
+intent = SubResource("I_jab")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_toll"]
+script = ExtResource("4_st")
+intent = SubResource("I_toll")
+
+[sub_resource type="Resource" id="S_det2"]
+script = ExtResource("4_st")
+intent = SubResource("I_detune")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_down2"]
+script = ExtResource("4_st")
+intent = SubResource("I_down")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_dbl"]
+script = ExtResource("4_st")
+intent = SubResource("I_double")
+
+[sub_resource type="Resource" id="S_toll2"]
+script = ExtResource("4_st")
+intent = SubResource("I_toll")
+
+[sub_resource type="Resource" id="S_jab2"]
+script = ExtResource("4_st")
+intent = SubResource("I_jab")
+is_payoff = true
+
+[sub_resource type="Resource" id="R_open"]
+script = ExtResource("3_rt")
+id = &"precentor_downbeat_hush"
+display_name = "Downbeat"
+tell_caption = "The baton drops; the choir leans in"
+steps = Array[ExtResource("4_st")]([SubResource("S_down"), SubResource("S_hush")])
+
+[sub_resource type="Resource" id="R_song"]
+script = ExtResource("3_rt")
+id = &"precentor_detune_jab"
+display_name = "Detune"
+tell_caption = "He lifts the clapper and the Bell leans"
+steps = Array[ExtResource("4_st")]([SubResource("S_det"), SubResource("S_jab")])
+
+[sub_resource type="Resource" id="R_peal"]
+script = ExtResource("3_rt")
+id = &"precentor_counter_peal"
+display_name = "Counter-Peal"
+tell_caption = "The silent song becomes a wrong chord"
+steps = Array[ExtResource("4_st")]([SubResource("S_toll"), SubResource("S_det2"), SubResource("S_down2")])
+
+[sub_resource type="Resource" id="R_last"]
+script = ExtResource("3_rt")
+id = &"precentor_last_verse"
+display_name = "Last Verse"
+tell_caption = "He throws the baton away and sings"
+steps = Array[ExtResource("4_st")]([SubResource("S_dbl"), SubResource("S_toll2"), SubResource("S_jab2")])
+
+[sub_resource type="Resource" id="A_1"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("2_en")]([ExtResource("7_choir"), ExtResource("8_hush")])
+threat_percent = 39
+every_bells = 2
+first_bell = 2
+batch = 1
+
+[sub_resource type="Resource" id="A_2"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("2_en")]([ExtResource("8_hush")])
+threat_percent = 61
+surface_bells = 4
+
+[sub_resource type="Resource" id="P_1"]
+script = ExtResource("5_phase")
+id = &"overture"
+display_name = "Overture"
+hp_below_percent = 100
+intent = SubResource("I_down")
+routines = Array[ExtResource("3_rt")]([SubResource("R_open"), SubResource("R_song")])
+adds = SubResource("A_1")
+
+[sub_resource type="Resource" id="P_2"]
+script = ExtResource("5_phase")
+id = &"counter_peal"
+display_name = "Counter-Peal"
+hp_below_percent = 65
+intent = SubResource("I_toll")
+routines = Array[ExtResource("3_rt")]([SubResource("R_peal")])
+adds = SubResource("A_2")
+
+[sub_resource type="Resource" id="P_3"]
+script = ExtResource("5_phase")
+id = &"last_verse"
+display_name = "Last Verse"
+hp_below_percent = 30
+intent = SubResource("I_double")
+snap_intent = SubResource("I_snap")
+routines = Array[ExtResource("3_rt")]([SubResource("R_last")])
+seal_wellsprings = true
+
+[resource]
+script = ExtResource("2_en")
+id = &"precentor"
+display_name = "The Precentor"
+max_hp = 150
+threat = 0
+move = 1
+elite = true
+boss = true
+intent = SubResource("I_down")
+phases = Array[ExtResource("5_phase")]([SubResource("P_1"), SubResource("P_2"), SubResource("P_3")])
+codex_text = "The Precentor conducted the cathedral choir for forty years, until the night the canal took his voice. Now he conducts for the thing that took it. Downbeat doubles a monster's live attack. Detune pulls a note off the beat. At 0 HP he kneels and is brought home; the fight ends only when the Slumber meter is full as well."
+keywords = PackedStringArray("boss", "choir", "bell")

@@ -1,6 +1,6 @@
 # Nights 2 to 5
 
-The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. Nights 2, 3 and 4 are built, and their fights, bosses and numbers are in sections 2, 3 and 4. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
+The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. Nights 2, 3, 4 and 5 are built, and their fights, bosses and numbers are in sections 2, 3, 4 and 5. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
 
 **Rules basis.** These nights use a **5 s Bell** with a 2.5 s half-Bell, the attention cap of 2 new and 3 live telegraphs per hero (4 live from Fathom 3), monster routines (core rules 6.6), slow projectiles, and **symbol dice**: every die is a d6 of Force, Motion, Ward and Spring faces with the rare Hook, Fork, Poppet and Skeleton Key, and Blanks that count as used and wait for the next roll ([dice](../rules/dice.md)). Elements are printed on cards and give monsters plain statuses; monster attacks deal damage and pushes to heroes and give statuses only to monsters. Durations are given in Bells.
 
@@ -244,6 +244,8 @@ Winning the Night unlocks the Half-Drowned.
 
 **Teaches:** the Bell's rhythm, from scratch, then priorities under pressure: deny summons, stop the singers, keep the Bell on the beat while the Leviathan wakes. Night 5 stands on its own: its first fight teaches everything its finale asks. **New enemies:** Hush Acolyte, Leviathan Tendril. **Finale:** the Precentor, with the Leviathan waking.
 
+Night 5 is `data/campaign/night5.tres`: the district map `the_constant`, the tide list `night5_tides`, and the story sequences `night5_intro`, `night5_approach` and `night5_outro`. It opens when Night 4 is cleared, and clearing it opens no class. Every fight uses the Bell's rhythm and the Tuning Weights. The arenas share the district art set `the_constant`.
+
 ### 5.1 Story intro
 
 | Panel | Picture | Caption |
@@ -422,7 +424,7 @@ Everything above is data on the existing resources plus the items below. Night 5
 | Fight objectives | `EncounterData.objective` (core rules 10.1): Clear, Defend, Hold, Protect citizens (citizen units that walk to an exit) or Destroy (a target object and a timer in Bells, shown on the HUD) | Choir Loft, Keepers' Walk, every Defend and Hold fight |
 | Leviathan Surge | An ownerless canal intent every 6 Bells on Night 5's fights before the finale (core rules 6.4) | Night 5 |
 
-Fields: `IntentData.effects` (the list of effects an intent applies, using the kinds above and existing ones), `IntentData.support` and `interruptible`, `IntentData.push_turn`, `EnemyData.immovable`, `EnemyData.off_board`, `ArenaData.tuning_objects`. The HUD stave and the Slumber eye belong to [the HUD](../ui/hud.md).
+Fields: `IntentData.support`, `interruptible`, `push_turn`, `spawn_enemy`, `spawn_damage`, `shift_bell`, `target_note`, `shift_away`, `empower_intent`, `hits_all_sides` and `from_edge`; `EnemyData.off_board`; `ArenaData.tuning_objects`, `citizen_spawns`, `citizen_exit` and `destroy_hex`; `EncounterData.rhythm`, `leviathan_surge` and `rhythm_goal`. The HUD stave and the Slumber eye belong to [the HUD](../ui/hud.md).
 
 ### 6.2 Needs already in the engine
 

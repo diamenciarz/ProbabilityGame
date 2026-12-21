@@ -30,6 +30,8 @@ var riposte: bool = false
 var shell: int = 0
 var mould: bool = false
 var sprite: AnimatedSprite2D
+## Night 5 Tuning Weight painting. Null for every other unit.
+var prop: Texture2D
 ## Old Gloam only. Hidden until a Gloam phase is supplied.
 var clapper: GloamClapperView
 var _shape_colour: Color = FightPalette.BONE
@@ -54,6 +56,8 @@ func setup(u: Unit, frames: SpriteFrames) -> void:
 	else:
 		title = u.summon.display_name if u.summon != null else String(u.name)
 		_shape_colour = FightPalette.SIGNAL
+	if u.name == &"brass_weight" or u.name == &"iron_weight":
+		prop = AssetLookup.night5_art(u.name)
 	if frames != null:
 		sprite = AnimatedSprite2D.new()
 		sprite.name = "Sprite"
@@ -194,13 +198,18 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
 		draw_arc(Vector2.ZERO, 40.0, 0.0, TAU, 40, ring, 5.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if sprite == null:
+	if sprite == null and prop != null:
+		var size: Vector2 = prop.get_size() * 0.45
+		draw_texture_rect(prop, Rect2(Vector2(-size.x * 0.5, -size.y), size), false)
+	elif sprite == null:
 		_draw_shape()
 	elif _flash > 0.0:
 		sprite.modulate = Color(1, 1, 1).lerp(Color(2, 2, 2), _flash)
 	elif sprite != null:
 		sprite.modulate = Color(0.6, 0.6, 0.6) if downed else Color.WHITE
-	# HP bar.
+	# HP bar. A Tuning Weight is an object and has none.
+	if prop != null:
+		return
 	var frac: float = float(hp) / float(maxi(max_hp, 1))
 	var bar: Rect2 = Rect2(-BAR_WIDTH / 2.0, BAR_Y, BAR_WIDTH, 12.0)
 	draw_rect(bar.grow(3.0), FightPalette.INK)

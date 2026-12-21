@@ -86,6 +86,10 @@ static func run_night(content: NightContent, rules: RulesData, rng: SimRng, opti
 		setup.encounter = run.current_encounter()
 		setup.fathom = fathom
 		setup.max_seconds = max_seconds
+		if setup.encounter != null and setup.encounter.rhythm:
+			setup.max_seconds = maxf(max_seconds, 480.0)
+			setup.brass_early = setup.encounter.brass_early
+			setup.weight_signs_set = setup.encounter.weight_signs_set
 		setup.rng_seed = rng.fork().get_seed()
 		var start_hp: Array = []
 		for p: int in players:

@@ -71,6 +71,13 @@ static func _counters(lines: PackedStringArray, battle: Battle) -> void:
 	lines.append("fled %d" % battle.monsters_fled)
 	lines.append("wave %d %d %d" % [battle.wave_index, battle.wave_start_bell, battle.wave_roster])
 	lines.append("sealed %s" % _yn(battle.wellsprings_sealed))
+	if battle._night5 != null and battle._night5.rhythm_on():
+		var n5: BattleNight5 = battle._night5
+		var offs: PackedStringArray = PackedStringArray()
+		for o: float in n5.offsets:
+			offs.append("%.1f" % o)
+		lines.append("rhythm %s %d %.1f %s" % [_yn(n5.badly_out_just), n5.slumber, n5.pending_offset, ",".join(offs)])
+		lines.append("citizens %d %d" % [n5.citizens_saved, n5.citizens_fallen])
 	lines.append("skids %d %d" % [battle.skids, battle.skid_collisions])
 
 
@@ -130,6 +137,11 @@ static func _units(lines: PackedStringArray, battle: Battle) -> void:
 			u.routine_order, _esc(String(u.last_routine_id)), u.routine_intent_uid,
 			_yn(u.retreated_last_step),
 		]))
+		if u.tuning_shift != 0.0 or u.citizen or u.destroy_target or u.off_board or u.kneeling:
+			lines.append("night5 %d %.1f %d %s %s %s %s" % [
+				u.id, u.tuning_shift, u.tuning_settle_until,
+				_yn(u.citizen), _yn(u.destroy_target), _yn(u.off_board), _yn(u.kneeling),
+			])
 		if u.partner_id >= 0:
 			lines.append("partner %d %d" % [u.id, u.partner_id])
 		if not u.indemnity_ids.is_empty():

@@ -143,6 +143,30 @@ func test_every_sound_loads() -> void:
 	assert_null(AssetLookup.night5_sound("bosses/old_gloam_rise"), "only Night 5 names")
 
 
+func test_night5_art_table_and_district_tiles_resolve() -> void:
+	var table: NightArt = NightArt.for_night(5)
+	assert_not_null(table)
+	var ids: Array[StringName] = [
+		&"call_the_deep", &"detune", &"tendril_sweep",
+		&"precentor_downbeat", &"precentor_hush", &"precentor_detune", &"precentor_baton_jab",
+		&"precentor_off_beat_toll", &"precentor_double_detune",
+		&"leviathan_mooring_throw", &"leviathan_palm_slam", &"leviathan_tidal_drag",
+	]
+	for id: StringName in ids:
+		assert_true(table.intents.has(id), "%s has a row in night5_art" % id)
+		var fill: String = String(table.intents[id]["hex_fill"])
+		assert_true(fill == "aimed_hex_fill" or fill == "marked_hex_fill", "%s uses a shared telegraph fill" % id)
+	assert_true(table.phases.has(&"overture"))
+	assert_true(table.phases.has(&"counter_peal"))
+	assert_true(table.phases.has(&"last_verse"))
+	assert_eq(AssetLookup.district_tile(&"the_constant", "tile_floor_cobble"), AssetLookup.night5_tile(&"tower_stone"))
+	assert_eq(AssetLookup.district_tile(&"the_constant", "tile_water_canal"), AssetLookup.night5_tile(&"moat_canal"))
+	assert_eq(AssetLookup.district_tile(&"the_constant", "tile_wall"), AssetLookup.night5_tile(&"bell_pillar"))
+	assert_eq(AssetLookup.district_backdrop(&"the_constant"), AssetLookup.night5_backdrop())
+	assert_not_null(AssetLookup.monster_windup_sound(&"precentor", &"precentor_downbeat"))
+	assert_not_null(AssetLookup.monster_windup_sound(&"hush_acolyte", &"detune"))
+
+
 func test_missing_files_give_null() -> void:
 	AssetLookup.enabled = false
 	assert_null(AssetLookup.enemy_frames(&"hush_acolyte"))

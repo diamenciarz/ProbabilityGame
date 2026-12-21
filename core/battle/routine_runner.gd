@@ -792,6 +792,7 @@ func _active_heroes() -> Array[Unit]:
 	for u: Unit in battle.heroes():
 		if u.active():
 			out.append(u)
+	battle._night5.add_targets(out)
 	return out
 
 

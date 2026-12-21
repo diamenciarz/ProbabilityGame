@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="DistrictMapData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/map_node_data.gd" id="1_node"]
+[ext_resource type="Resource" path="res://data/arenas/tower_steps.tres" id="2_steps"]
+[ext_resource type="Resource" path="res://data/arenas/choir_loft.tres" id="3_loft"]
+[ext_resource type="Resource" path="res://data/arenas/ringers_gallery.tres" id="4_gallery"]
+[ext_resource type="Resource" path="res://data/arenas/keepers_walk.tres" id="5_walk"]
+[ext_resource type="Resource" path="res://data/arenas/tower_square.tres" id="6_square"]
+[ext_resource type="Script" path="res://core/campaign/district_map_data.gd" id="7_map"]
+
+[sub_resource type="Resource" id="steps"]
+script = ExtResource("1_node")
+id = &"tower_steps"
+display_name = "The Tower Steps"
+building = "the Lower Belfry"
+threat_percent = 105
+arena = ExtResource("2_steps")
+tide_ids = PackedStringArray("tower_steps")
+blurb = "Broad stairs, canal on both sides, and the Lower Belfry at the top."
+
+[sub_resource type="Resource" id="loft"]
+script = ExtResource("1_node")
+id = &"choir_loft"
+display_name = "The Choir Loft"
+objective = 3
+threat_percent = 115
+arena = ExtResource("3_loft")
+tide_ids = PackedStringArray("choir_loft")
+citizen_count = 3
+blurb = "Pews as low walls. Three choristers walk out past them."
+
+[sub_resource type="Resource" id="gallery"]
+script = ExtResource("1_node")
+id = &"ringers_gallery"
+display_name = "The Ringers' Gallery"
+objective = 2
+building = "the Rope Room"
+threat_percent = 120
+arena = ExtResource("4_gallery")
+tide_ids = PackedStringArray("ringers_gallery")
+blurb = "A ring gallery around an open drop to the moat. Hold the Rope Room."
+
+[sub_resource type="Resource" id="walk"]
+script = ExtResource("1_node")
+id = &"keepers_walk"
+display_name = "The Keepers' Walk"
+objective = 4
+threat_percent = 125
+arena = ExtResource("5_walk")
+tide_ids = PackedStringArray("keepers_walk")
+destroy_hp = 30
+destroy_bells = 12
+destroy_elite = true
+blurb = "The tower's outer walk. Break the Choir's Tuning Fork within 12 Bells."
+
+[sub_resource type="Resource" id="square"]
+script = ExtResource("1_node")
+id = &"tower_square"
+display_name = "The Tower Square"
+kind = 1
+building = "the Keeper's Stair"
+threat_percent = 60
+arena = ExtResource("6_square")
+tide_ids = PackedStringArray("tower_square")
+blurb = "The tower's foot, a moat ring, and the Keeper's Stair."
+
+[resource]
+script = ExtResource("7_map")
+id = &"the_constant"
+display_name = "The Constant"
+summary = "The city's great Bell. The route is fixed: the Tower Steps, the Choir Loft, the Ringers' Gallery, the Keepers' Walk, the Tower Square."
+nodes = Array[ExtResource("1_node")]([SubResource("steps"), SubResource("loft"), SubResource("gallery"), SubResource("walk"), SubResource("square")])

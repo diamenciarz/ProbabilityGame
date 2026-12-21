@@ -363,7 +363,10 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 	elif shell != null and shell.shell > 0:
 		u.shell = shell.shell
 		u.shell_guard = shell
-	battle._spawning._place_new(u, want)
+	if e.off_board:
+		u.off_board = true
+	else:
+		battle._spawning._place_new(u, want)
 	for i: int in e.start_statuses.size():
 		var stacks: int = e.start_status_stacks[i] if i < e.start_status_stacks.size() else 1
 		battle._apply_status(u, e.start_statuses[i], stacks, null)
@@ -688,6 +691,10 @@ func _build_boss_encounter(enc: EncounterData) -> void:
 	var spawns: Array[Vector2i] = battle.board.arena.monster_spawns
 	var want: Vector2i = spawns[0] if not spawns.is_empty() else Vector2i.ZERO
 	battle._spawning._spawn_monster(boss, want)
+	# Night 5 queues the authored add lists itself (mixed threats do not
+	# survive the equal split). Other bosses keep the threat budget.
+	if enc.rhythm_goal != null:
+		return
 	# 1-player add budget. The party threat curve is not applied; each phase's
 	# list is repeated once per player in `_scaled_roster`.
 	battle._add_shares = battle._spawning._add_shares_for(boss, battle._spawning._solo_add_threat(enc))
@@ -914,7 +921,9 @@ func _enter_phase(m: Unit, phase: BossPhaseData) -> void:
 	else:
 		m.shell = 0
 		m.shell_guard = null
-	if phase.adds != null and phase.adds.surface_bells > 0 and m.phase_index < battle._add_shares.size():
+	if battle.setup.encounter != null and battle.setup.encounter.rhythm_goal != null:
+		battle._night5.on_phase(m.phase_index)
+	elif phase.adds != null and phase.adds.surface_bells > 0 and m.phase_index < battle._add_shares.size():
 		battle._spawning._queue_spread(phase.adds, battle._add_shares[m.phase_index])
 	if phase.seal_wellsprings:
 		battle._spawning._seal_wellsprings()
@@ -991,6 +1000,8 @@ func _seal_wellsprings() -> void:
 ## kills, and a Brinebloat does not burst). Adds still queued or bubbling
 ## never surface. Hero summons stay.
 func _flee_adds(boss: Unit) -> void:
+	if boss.kneeling:
+		return
 	battle._spawn_queue.clear()
 	battle._bubbling.clear()
 	for m: Unit in battle.monsters():

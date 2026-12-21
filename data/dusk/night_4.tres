@@ -1,8 +1,44 @@
-[gd_resource type="Resource" script_class="DuskVignetteData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DuskVignetteData" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://core/road/dusk_vignette_data.gd" id="1_dusk"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_affineur.png" id="2_affineur"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_bellringer.png" id="3_bellringer"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_kitchen_witch.png" id="4_kitchen_witch"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_lamplighter.png" id="5_lamplighter"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_lockkeeper.png" id="6_lockkeeper"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_notary_of_the_deep.png" id="7_notary_of_the_deep"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_scrap_shepherd.png" id="8_scrap_shepherd"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_stoker.png" id="9_stoker"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_the_half_drowned.png" id="10_the_half_drowned"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/hero_underwriter.png" id="11_underwriter"]
+[ext_resource type="Texture2D" path="res://assets/art/dusk/night4_together.png" id="12_together"]
 
 [resource]
 script = ExtResource("1_dusk")
 night = 4
 meeting_spot = "The Foundry Locks, under the glowing chimneys. The others are waiting."
+captions = {
+&"affineur": "The Affineur turns the last wheels as the brine lantern is lit.",
+&"bellringer": "The Bellringer holds the belfry rope while the brass bell stills.",
+&"kitchen_witch": "The Kitchen Witch ladles the night stew by the canal window.",
+&"lamplighter": "The Lamplighter lights the street gaslamp as dusk comes on.",
+&"lockkeeper": "The Lockkeeper turns the iron lock wheel by the canal.",
+&"notary_of_the_deep": "The Notary of the Deep seals a damp ledger by lamplight.",
+&"scrap_shepherd": "The Scrap Shepherd winds the clockwork flock in the yard.",
+&"stoker": "The Stoker banks the furnace firebox as the embers glow.",
+&"the_half_drowned": "The Half-Drowned steps up from the dark canal stairs.",
+&"underwriter": "The Underwriter stamps the day's ledger under the green lamp."
+}
+shots = {
+&"affineur": ExtResource("2_affineur"),
+&"bellringer": ExtResource("3_bellringer"),
+&"kitchen_witch": ExtResource("4_kitchen_witch"),
+&"lamplighter": ExtResource("5_lamplighter"),
+&"lockkeeper": ExtResource("6_lockkeeper"),
+&"notary_of_the_deep": ExtResource("7_notary_of_the_deep"),
+&"scrap_shepherd": ExtResource("8_scrap_shepherd"),
+&"stoker": ExtResource("9_stoker"),
+&"the_half_drowned": ExtResource("10_the_half_drowned"),
+&"underwriter": ExtResource("11_underwriter")
+}
+together_shot = ExtResource("12_together")

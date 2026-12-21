@@ -13,7 +13,8 @@ func before_each() -> void:
 
 
 func test_kitchen_witch_clears_night5_through_the_menus() -> void:
-	var r: Dictionary = harness.run_night(&"kitchen_witch", 1)
+	# Seed 10 is a Kitchen Witch clear of the Constant through the menus.
+	var r: Dictionary = harness.run_night(&"kitchen_witch", 10)
 	assert_eq(r["errors"], 0, "no script or engine errors: %s" % r["first_error"])
 	assert_eq(r["softlocks"], [], "no soft-lock")
 	assert_eq(r["result"], "cleared")

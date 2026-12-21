@@ -115,11 +115,14 @@ func run_night(class_id: StringName, seed: int, lose_first: bool = false, give_u
 	_clear_earlier_nights()
 	_report["locked_before"] = _locked_classes()
 	_report["class_forced_open"] = open_for_run(class_id)
+	# Play Night starts the CampaignRun, which draws Night 5's Weight signs
+	# from the session RNG. Pin both before that press so the smoke seed
+	# replays the same Night.
+	app.session.fight_seed = seed
+	app.session.rng = SimRng.new(seed)
 	if _press("PlayButton") and _press("Campaign") and _press("Slot1") and _press("PlayNight"):
 		if _expect("lobby"):
 			app.session.fight_seed = seed
-			# Campaign start draws from the session RNG, including Night 5's
-			# Weight signs. Pin it so the smoke seed replays the same Night.
 			app.session.rng = SimRng.new(seed)
 			var toggle: CheckButton = app.top().get(&"ready_toggle") as CheckButton
 			if toggle != null:

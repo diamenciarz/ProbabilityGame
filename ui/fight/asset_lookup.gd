@@ -1218,6 +1218,8 @@ const STORY_MUSIC: Dictionary[StringName, String] = {
 	&"night3_approach": "res://assets/music/night3/approach.ogg",
 	&"night4_intro": "res://assets/music/night4/intro.ogg",
 	&"night4_approach": "res://assets/music/night4/approach.ogg",
+	&"night5_intro": "res://assets/music/night5/intro.ogg",
+	&"night5_approach": "res://assets/music/night5/approach.ogg",
 }
 
 
@@ -1639,4 +1641,122 @@ static func night4_music(track: String) -> AudioStream:
 	if track not in NIGHT4_MUSIC_STEMS and track not in NIGHT4_MUSIC_STINGS and track not in ["intro", "approach"]:
 		return null
 	return find(NIGHT4_MUSIC % track) as AudioStream
+
+
+# --- Night 5: the Constant (guide section 42) ------------------------------------
+# Monster sprites load through enemy_frames(id), wind-up sounds through
+# monster_windup_sound(monster, intent). Everything here is null when missing.
+
+## Night 5 enemy ids with SpriteFrames at ENEMY_FRAMES (the Precentor's phases
+## 2 and 3 are in his folder: precentor_frames(phase)).
+const NIGHT5_ENEMIES: Array[StringName] = [&"hush_acolyte", &"leviathan_tendril", &"precentor"]
+const PRECENTOR_FRAMES: String = "res://assets/sprites/enemies/precentor/%s_frames.tres"
+const PRECENTOR_PHASES: int = 3
+## Wind-up SpriteFrames (windup, then idle holding the pose): folder, frames name, intent.
+const NIGHT5_WINDUP: String = "res://assets/sprites/enemies/%s/windups/%s_%s.tres"
+## Sprite frames name -> its intents with a wind-up pose.
+const NIGHT5_WINDUPS: Dictionary[StringName, Array] = {
+	&"hush_acolyte": [&"detune", &"call_the_deep"],
+	&"leviathan_tendril": [&"tendril_slam", &"tendril_sweep"],
+	&"precentor": [&"precentor_downbeat", &"precentor_detune", &"precentor_choir_chord"],
+	&"precentor_phase2": [&"precentor_downbeat", &"precentor_detune", &"precentor_choir_chord"],
+	&"precentor_phase3": [&"precentor_downbeat", &"precentor_detune", &"precentor_choir_chord"],
+}
+## Arena hex tiles, 256 x 296 PNG at 2x on the hex canvas (draw at 0.5).
+const NIGHT5_TILE: String = "res://assets/tiles/night5/%s.png"
+const NIGHT5_TILES: Array[StringName] = [&"tower_stone", &"moat_canal", &"bell_pillar", &"tower_parapet"]
+## The arena backdrop, 1920 x 1080, behind the board.
+const NIGHT5_BACKDROP: String = "res://assets/art/night5/backdrop.png"
+## Tuning Weights, Leviathan eyes and the Detune fork, under assets/art/night5.
+const NIGHT5_ART: String = "res://assets/art/night5/%s.png"
+const NIGHT5_ARTS: Array[StringName] = [
+	&"brass_weight", &"iron_weight",
+	&"leviathan_eye_closed", &"leviathan_eye_half", &"leviathan_eye_wide",
+	&"detune_fork_icon",
+]
+## Story panels: "intro" or "outro", 1-based index.
+const NIGHT5_STORY_ART: String = "night5/%s_%02d"
+const NIGHT5_INTRO_PANELS: int = 4
+const NIGHT5_OUTRO_PANELS: int = 4
+## Night 5 sounds under assets/sfx (bosses/, enemies/ and props/).
+const NIGHT5_SFX: String = "res://assets/sfx/%s.wav"
+const NIGHT5_SOUNDS: Array[String] = [
+	"bosses/precentor_rise", "bosses/precentor_phase2", "bosses/precentor_phase3",
+	"bosses/precentor_downbeat", "bosses/precentor_detune", "bosses/precentor_choir_chord",
+	"bosses/precentor_defeat", "bosses/precentor_approach",
+	"bosses/leviathan_surge", "bosses/leviathan_eye_close",
+	"enemies/hush_acolyte_detune", "enemies/hush_acolyte_call_deep", "enemies/hush_acolyte_surface",
+	"enemies/leviathan_tendril_slam", "enemies/leviathan_tendril_sweep", "enemies/leviathan_tendril_surface",
+	"props/tuning_weight_clang",
+]
+## Combat stems and one-shot stings under assets/music/night5.
+const NIGHT5_MUSIC: String = "res://assets/music/night5/%s.ogg"
+const NIGHT5_MUSIC_CUES: Array[StringName] = [
+	&"intro", &"approach", &"ambience", &"night", &"boss", &"peal", &"phase_sting", &"boss_defeated",
+]
+const NIGHT5_LOOPING_MUSIC: Array[StringName] = [&"ambience", &"night", &"boss", &"peal"]
+
+
+## The Precentor's SpriteFrames for `phase` (1 to 3), or null.
+static func precentor_frames(phase: int) -> SpriteFrames:
+	if phase < 1 or phase > PRECENTOR_PHASES:
+		return null
+	return find(PRECENTOR_FRAMES % ("precentor" if phase == 1 else "precentor_phase%d" % phase)) as SpriteFrames
+
+
+## A Night 5 wind-up pose (`windup` once, then `idle` holding it), or null.
+static func night5_windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
+	if not NIGHT5_WINDUPS.has(frames_name) or not NIGHT5_WINDUPS[frames_name].has(intent_id):
+		return null
+	var folder: String = "precentor" if String(frames_name).begins_with("precentor") else String(frames_name)
+	return find(NIGHT5_WINDUP % [folder, frames_name, intent_id]) as SpriteFrames
+
+
+## A Night 5 arena tile by name (NIGHT5_TILES), or null.
+static func night5_tile(tile_name: StringName) -> Texture2D:
+	if not NIGHT5_TILES.has(tile_name):
+		return null
+	return find(NIGHT5_TILE % tile_name) as Texture2D
+
+
+## The Constant tower backdrop, or null.
+static func night5_backdrop() -> Texture2D:
+	return find(NIGHT5_BACKDROP) as Texture2D
+
+
+## A Night 5 painting by name (NIGHT5_ARTS: Weights, eyes, Detune fork), or null.
+static func night5_art(art_name: StringName) -> Texture2D:
+	if not NIGHT5_ARTS.has(art_name):
+		return null
+	return find(NIGHT5_ART % art_name) as Texture2D
+
+
+## The art name for StoryPanelData.art ("night5/intro_01"), or "" out of range.
+static func night5_story_art(outro: bool, index: int) -> String:
+	var count: int = NIGHT5_OUTRO_PANELS if outro else NIGHT5_INTRO_PANELS
+	if index < 1 or index > count:
+		return ""
+	return NIGHT5_STORY_ART % ["outro" if outro else "intro", index]
+
+
+## A Night 5 story panel (intro 1 to 4, outro 1 to 4), or null.
+static func night5_story_panel(outro: bool, index: int) -> Texture2D:
+	var art: String = night5_story_art(outro, index)
+	if art == "":
+		return null
+	return find(STORY_ART % art) as Texture2D
+
+
+## A Night 5 sound by name (NIGHT5_SOUNDS, such as "props/tuning_weight_clang"), or null.
+static func night5_sound(sound_name: String) -> AudioStream:
+	if not NIGHT5_SOUNDS.has(sound_name):
+		return null
+	return find(NIGHT5_SFX % sound_name) as AudioStream
+
+
+## A Night 5 music cue (NIGHT5_MUSIC_CUES), or null. Combat stems loop.
+static func night5_music(cue: StringName) -> AudioStream:
+	if not NIGHT5_MUSIC_CUES.has(cue):
+		return null
+	return find(NIGHT5_MUSIC % cue) as AudioStream
 

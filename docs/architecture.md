@@ -199,7 +199,11 @@ The solo onboarding roads ([onboarding](campaign/onboarding.md), scripts in [the
 
 ## Export
 
-`export_presets.cfg` has one preset, **Windows Desktop** (x86_64, release, PCK embedded in the .exe, no console wrapper, `tests/`, `tools/`, `docs/` and `.claude/` left out). CI exports it with the 4.8-stable export templates, stamps the build version and uploads `BellAndBrine.exe` as an artifact; pushes to `main` also publish it as a release that the game updates itself from (see [versioning.md](versioning.md)).
+`export_presets.cfg` has one preset, **Windows Desktop** (x86_64, release, PCK embedded in the .exe, no console wrapper, `tests/`, `tools/`, `docs/` and `.claude/` left out). CI exports it with the 4.8-stable export templates, stamps the build version and uploads `BellAndBrine.exe` as an artifact; pushes to `main` also publish it as a GitHub Release on `diamenciarz/ProbabilityGame` that the game updates itself from (see [versioning.md](versioning.md)).
+
+## Windows updater
+
+`ui/update/` checks GitHub Releases for a newer Windows build and, on an exported Windows player, downloads it into `update_staging/` beside the exe. A helper script swaps the files after the game exits and relaunches. The title screen and **Settings > Updates** show status; the check is asynchronous. Editor, headless, non-Windows, offline and HTTP failures leave play alone. No token is stored in the game. Details: [versioning.md](versioning.md).
 
 ## Multiplayer: host-authoritative ENet
 

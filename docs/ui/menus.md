@@ -52,7 +52,7 @@ Every menu screen except the title screen shares one layout, built by containers
 - Game title **Bell & Brine**, a slow canal scene behind it. No Bell tolls here; the Bell is heard only in fights.
 - The menu music (`menu.ogg`) loops on every menu screen and crossfades into the combat music when a fight starts ([art guide section 37](../art-audio-guide.md#37-menu-and-combat-music-recorded-bell-and-dice)).
 - **Play**, **Codex**, **Settings**, **Credits**, **Quit**.
-- Corner: build version, and a note if a newer save format needs converting.
+- Corner: build version, a quiet "Update … available" line when a newer Windows release is waiting, and a note if a newer save format needs converting. The update check never blocks the title screen.
 
 ## Play
 
@@ -156,7 +156,7 @@ Only the host can pause; everyone sees the menu banner "Paused by <host name>" (
 | **Accessibility** | **Telegraph colours:** presets for deuteranopia, protanopia and tritanopia plus a custom picker for aimed and marked intents; telegraph patterns (hatch fill and tether for aimed, rune sigils for marked, as in the [art and audio guide](../art-audio-guide.md#42-telegraph-and-danger-colours)) are always on; element icons on every status; text size; dyslexia-friendly font; high-contrast HUD; a link to **Steady Clock** (80% speed), which is an Easing the host sets in the lobby once Easings are unlocked; subtitles for story intros; reduced motion. |
 | **Gameplay** | Show Answer, drawback and skid-path previews, damage numbers, ally-hit warnings; Hints: All, New only or Off. Skid-path previews (on by default) draw each live monster telegraph's push or skid, and the card under the pointer: the hexes, the landing, a bump, or a canal landing. |
 | **Network** | Default port, player name. |
-| **Updates** | This build's version, check for updates on start on or off, a **Check for updates** button and its result. See [versioning](../versioning.md). |
+| **Updates** | This build's version, check for updates on start on or off, a **Check for updates** button and its result, release notes when a newer build exists, and **Install update and restart** on Windows. Offline, timeout and GitHub errors show a short status and never lock the menu. See [versioning](../versioning.md). |
 
 ## Credits
 

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "Counting-houses leaning over a straight, black canal; clerks' windows lit late."
+caption = "The Chancery Cut is where Lockhaven keeps its money and its promises."
+art = "night3/intro_01"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "Inside the Exchange: a trading floor, a brass bell over the clock, ledgers stacked to the ceiling."
+caption = "Tonight the Closing Bell rang at noon, and the Exchange never opened again."
+art = "night3/intro_02"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "Two clerks walking in step, a ribbon of red tape stretched between them, through a crowd."
+caption = "The clerks work in pairs now. Nothing passes between them."
+art = "night3/intro_03"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("1_panel")
+picture = "A bailiff carrying off a lamp-post, a house's front door under his other arm."
+caption = "And the bailiffs are collecting. Everything."
+art = "night3/intro_04"
+seconds = 8.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night3_intro"
+display_name = "The Chancery Cut"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4")])

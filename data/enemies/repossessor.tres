@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_fore"]
+script = ExtResource("1_int")
+id = &"repossessor_foreclose"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+damage = 4
+push = 1
+
+[sub_resource type="Resource" id="I_stamp"]
+script = ExtResource("1_int")
+id = &"repossessor_stamp"
+offsets = Array[Vector2i]([Vector2i(1, 0)])
+damage = 5
+
+[sub_resource type="Resource" id="S_f1"]
+script = ExtResource("4_st")
+intent = SubResource("I_fore")
+
+[sub_resource type="Resource" id="S_f2"]
+script = ExtResource("4_st")
+intent = SubResource("I_stamp")
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_fore"]
+script = ExtResource("3_rt")
+id = &"repossessor_collect"
+display_name = "Collect"
+tell_caption = "Hoists a door onto one shoulder; keys jangle"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("S_f1"), SubResource("S_f2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"repossessor"
+display_name = "Repossessor"
+max_hp = 12
+threat = 3
+intent = SubResource("I_fore")
+alternate_intent = SubResource("I_stamp")
+routines = Array[ExtResource("3_rt")]([SubResource("R_fore")])
+prefers_buildings = true
+codex_text = "A Chancery bailiff who walks to the fight's building and forecloses on it, hitting whoever stands in his way. A Hold fight is lost if fewer than half the building's hexes still stand. Brought home, he asks who signed the warrant."
+keywords = PackedStringArray("citizen", "building", "hold")

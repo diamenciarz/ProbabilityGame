@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="TideListData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/tide_data.gd" id="1_tide"]
+[ext_resource type="Script" path="res://core/campaign/tide_list_data.gd" id="2_list"]
+
+[sub_resource type="Resource" id="t1a"]
+script = ExtResource("1_tide")
+id = &"c1a"
+display_name = "Tide 1a"
+lesson = "Nothing passes between them"
+enemy_ids = PackedStringArray("witness", "spawnling", "drowned_citizen")
+counts = PackedInt32Array(2, 2, 1)
+threat = 8
+max_bells = 8
+
+[sub_resource type="Resource" id="t1b"]
+script = ExtResource("1_tide")
+id = &"c1b"
+display_name = "Tide 1b"
+lesson = "The clerks keep walking"
+enemy_ids = PackedStringArray("witness", "drowned_citizen", "lamprey", "spawnling")
+counts = PackedInt32Array(2, 1, 1, 2)
+threat = 11
+max_bells = 8
+
+[sub_resource type="Resource" id="t2a"]
+script = ExtResource("1_tide")
+id = &"c2a"
+display_name = "Tide 2a"
+lesson = "The bailiffs are collecting"
+enemy_ids = PackedStringArray("repossessor", "witness", "spawnling", "drowned_citizen")
+counts = PackedInt32Array(1, 2, 2, 1)
+threat = 11
+max_bells = 8
+
+[sub_resource type="Resource" id="t2b"]
+script = ExtResource("1_tide")
+id = &"c2b"
+display_name = "Tide 2b"
+lesson = "Hold the hall"
+enemy_ids = PackedStringArray("repossessor", "galley_press", "drowned_citizen", "spawnling")
+counts = PackedInt32Array(2, 1, 1, 2)
+threat = 13
+max_bells = 8
+
+[sub_resource type="Resource" id="t3a"]
+script = ExtResource("1_tide")
+id = &"c3a"
+display_name = "Tide 3a"
+lesson = "One push, three attacks"
+enemy_ids = PackedStringArray("galley_press", "dredger", "witness", "spawnling")
+counts = PackedInt32Array(1, 1, 2, 1)
+threat = 12
+max_bells = 8
+
+[sub_resource type="Resource" id="t3b"]
+script = ExtResource("1_tide")
+id = &"c3b"
+display_name = "Tide 3b"
+lesson = "Order numbers"
+enemy_ids = PackedStringArray("bell_jar_abbess", "repossessor", "galley_press", "spawnling")
+counts = PackedInt32Array(1, 1, 1, 2)
+threat = 14
+max_bells = 10
+
+[sub_resource type="Resource" id="tboss"]
+script = ExtResource("1_tide")
+id = &"boss"
+display_name = "The Auditor"
+lesson = "The clerks pay its debts"
+enemy_ids = PackedStringArray("auditor", "witness")
+counts = PackedInt32Array(1, 2)
+threat = 4
+max_bells = 0
+
+[resource]
+script = ExtResource("2_list")
+id = &"night3_tides"
+tides = Array[ExtResource("1_tide")]([SubResource("t1a"), SubResource("t1b"), SubResource("t2a"), SubResource("t2b"), SubResource("t3a"), SubResource("t3b"), SubResource("tboss")])
+fallback_from = PackedStringArray("auditor")
+fallback_to = PackedStringArray("bell_jar_abbess")

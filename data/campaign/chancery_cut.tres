@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="DistrictMapData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/map_node_data.gd" id="1_node"]
+[ext_resource type="Resource" path="res://data/arenas/counting_row.tres" id="2_row"]
+[ext_resource type="Resource" path="res://data/arenas/ledger_street.tres" id="3_street"]
+[ext_resource type="Resource" path="res://data/arenas/exchange_steps.tres" id="4_steps"]
+[ext_resource type="Resource" path="res://data/arenas/trading_floor.tres" id="5_floor"]
+[ext_resource type="Script" path="res://core/campaign/district_map_data.gd" id="7_map"]
+
+[sub_resource type="Resource" id="row"]
+script = ExtResource("1_node")
+id = &"counting_row"
+display_name = "Counting Row"
+building = "the Counting House"
+threat_percent = 75
+arena = ExtResource("2_row")
+tide_ids = PackedStringArray("c1a", "c1b")
+blurb = "Counting-house desks for cover and a canal at the far end. The clerks walk in pairs."
+
+[sub_resource type="Resource" id="street"]
+script = ExtResource("1_node")
+id = &"ledger_street"
+display_name = "Ledger Street"
+objective = 2
+building = "the Ledger Hall"
+threat_percent = 100
+arena = ExtResource("3_street")
+tide_ids = PackedStringArray("c2a", "c2b")
+blurb = "A straight street to the Ledger Hall. The bailiffs are collecting everything."
+
+[sub_resource type="Resource" id="steps"]
+script = ExtResource("1_node")
+id = &"exchange_steps"
+display_name = "The Exchange Steps"
+building = "the Exchange"
+threat_percent = 100
+arena = ExtResource("4_steps")
+tide_ids = PackedStringArray("c3a", "c3b")
+blurb = "Steps up to the Exchange, split into lanes. A press, a dredger, and the Abbess."
+
+[sub_resource type="Resource" id="floor"]
+script = ExtResource("1_node")
+id = &"trading_floor"
+display_name = "The Trading Floor"
+kind = 1
+threat_percent = 50
+arena = ExtResource("5_floor")
+tide_ids = PackedStringArray("boss")
+blurb = "The trading floor under the Closing Bell. The Auditor stands at the north rail with clerks around it."
+
+[resource]
+script = ExtResource("7_map")
+id = &"chancery_cut"
+display_name = "The Chancery Cut"
+summary = "Where Lockhaven keeps its money. The route is fixed: Counting Row, Ledger Street, the Exchange Steps, the Trading Floor."
+nodes = Array[ExtResource("1_node")]([SubResource("row"), SubResource("street"), SubResource("steps"), SubResource("floor")])

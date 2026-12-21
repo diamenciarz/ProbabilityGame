@@ -580,6 +580,13 @@ func _fall_back(u: Unit, dir: int, n: int) -> void:
 func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName) -> void:
 	battle._damage._break_shell(mover, cause)
 	battle._damage._break_shell(blocker, cause)
+	var mould_hit: Unit = null
+	if battle._damage.is_moulded(blocker) and mover != null and mover.team == Unit.Team.MONSTERS:
+		mould_hit = blocker
+	elif battle._damage.is_moulded(mover) and blocker != null and blocker.team == Unit.Team.MONSTERS:
+		mould_hit = mover
+	battle._damage.shatter_mould_from_body(mover, blocker, cause)
+	battle._damage.shatter_mould_from_body(blocker, mover, cause)
 	var mover_dmg: int = dmg
 	var extra: Array[Battle.Share] = []
 	if blocker != null and blocker.summon != null and blocker.summon.bump_extra_damage > 0:
@@ -597,6 +604,8 @@ func _bump(mover: Unit, blocker: Unit, dmg: int, credit: int, cause: StringName)
 		battle._movement._log_bump_avoided(blocker, dmg, blocker_flock, cause)
 	if blocker != null and blocker.summon != null and blocker.summon.bump_status != &"" and mover.on_board():
 		battle._apply_status(mover, battle.rules.status(blocker.summon.bump_status), maxi(blocker.bump_stacks, 1), battle.unit(blocker.owner_id), -1, blocker.summon_card)
+	if mould_hit != null:
+		battle._damage.expose_after_mould(mould_hit)
 
 ## Damage `mover` takes from a bump of `dmg`, including an object's extra
 ## and a flock that shrugs the hit off. The same number the preview shows.

@@ -1,6 +1,6 @@
 # Nights 2 to 5
 
-The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. For Night 4 it gives what the boss does and what its monsters are for; Nights 2 and 3 are built, and their fights, bosses and numbers are in sections 2 and 3. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
+The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. Nights 2, 3 and 4 are built, and their fights, bosses and numbers are in sections 2, 3 and 4. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
 
 **Rules basis.** These nights use a **5 s Bell** with a 2.5 s half-Bell, the attention cap of 2 new and 3 live telegraphs per hero (4 live from Fathom 3), monster routines (core rules 6.6), slow projectiles, and **symbol dice**: every die is a d6 of Force, Motion, Ward and Spring faces with the rare Hook, Fork, Poppet and Skeleton Key, and Blanks that count as used and wait for the next roll ([dice](../rules/dice.md)). Elements are printed on cards and give monsters plain statuses; monster attacks deal damage and pushes to heroes and give statuses only to monsters. Durations are given in Bells.
 
@@ -216,6 +216,28 @@ A bell-shaped mass of glowing brass in the casting pit, wrapped in a cracked cla
 
 Winning Night 4 unlocks the Half-Drowned, who is playable on Night 5.
 
+### 4.5 The fights
+
+Night 4 is `data/campaign/night4.tres`: the district map `foundry_locks`, the tide list `night4_tides`, and the story sequences `night4_intro` (the four panels of 4.1), `night4_approach` (one panel before the boss) and `night4_outro` (the four panels of 4.4). It opens when Night 3 is cleared. There are no lesson mixes: each tide's mix is its only mix. The arenas share the district art set `foundry_locks` (ArenaData `district`). Missing Night 4 art and audio fall back to shapes, shared tiles and silence.
+
+| Fight | Arena | Defend | Tides (monsters at 1 player) | Ground |
+|---|---|---|---|---|
+| 1. The Pouring Yard | `pouring_yard`, radius 4 | the Crucible Shed | 1a: 2 Slag Hauler, 2 Spawnling, 1 Toll-Taker. 1b: 2 Slag Hauler, 1 Riveter, 2 Spawnling | Slag-heap walls split the yard into lanes; a canal along the south rim |
+| 2. The Lock Gates | `lock_gates`, radius 5 | the Lock House | 2a: 2 Riveter, 1 Lamprey, 2 Spawnling. 2b: 2 Kiln Toad, 1 Riveter, 2 Spawnling | Lock gates with one gap; Riveters cling to the piles on both banks |
+| 3. The Kiln Floor | `kiln_floor`, radius 5 | the Bell Kiln | 3a: 1 Slag Hauler, 1 Kiln Toad, 1 Riveter, 1 Lamprey. 3b: 1 Slag Hauler, 1 Dredger, 1 Kiln Toad, 1 Toll-Taker, 2 Spawnling | Kiln walls and slag troughs break the floor into lanes; two drains to the canal |
+| 4. The Casting Pit (boss) | `casting_pit`, radius 5 | none | The Unrung, with its adds | It stands at (0, −2) with canal on three sides; three Wellsprings sit north of it so a Hauler can charge south into the Mould. Two slag walls at (−2, 0) and (2, −1) break the lanes |
+
+Winning the Night unlocks the Half-Drowned.
+
+### 4.6 The Unrung and the Mould
+
+90 HP at 1 player (elite and boss scaling), move 0, immovable: it never leaves the casting pit. Monster numbers and routines are in [the monster roster](../rules/monsters.md#the-unrung-night-4).
+
+- **Mould:** a guard ordinary cards cannot crack. Every hit it absorbs reflects 1. A monster charged, pushed, skidded or Bumped into the Mould shatters it, cancels the Unrung's live attack and leaves it Exposed. A hero Bump does not. A Skeleton Key's Pick opens it as it opens any shell. The Moulded phase holds until the Mould breaks, even if HP has already dropped.
+- **Slag Pour:** marked 7-hex flower centred on a hero within 4, 3, and slag laid on those hexes for 4 Bells. Crossing slag deals 1.
+- **Near ring:** the marked ring of 6 around it, 4, push 1 outward. **Far ring:** the marked ring of 12, 3, push 1 outward. After the Mould breaks the Unrung plays near ring, then far ring, so the party steps out and then steps in.
+- **Phases:** Moulded (from the start, held until the Mould breaks), then Quenched, then Rung below 50% HP. The encounter's add budget is the full 1-player threat (`add_threat_percent` 100), so the Moulded share can buy Slag Haulers. Moulded's adds are Slag Haulers and Spawnlings (40% of the add budget), Quenched's are Riveters and Kiln Toads (the rest), each spread over 6 Bells from the fight start or the phase break, with the party-size add tables of Old Gloam (at most 4 + 4p alive). Rung seals the Wellsprings.
+
 ---
 
 ## 5. Night 5: the Constant
@@ -402,13 +424,9 @@ Everything above is data on the existing resources plus the items below. Night 5
 
 Fields: `IntentData.effects` (the list of effects an intent applies, using the kinds above and existing ones), `IntentData.support` and `interruptible`, `IntentData.push_turn`, `EnemyData.immovable`, `EnemyData.off_board`, `ArenaData.tuning_objects`. The HUD stave and the Slumber eye belong to [the HUD](../ui/hud.md).
 
-### 6.2 Likely needs for Night 4
+### 6.2 Needs already in the engine
 
-Night 2's needs are in the engine: monster shots a hero can turn (`IntentData.projectile_range`, `reversible`, `return_damage`) and splitting (`EnemyData.split_into`, `split_on_hit`). Night 3's needs are in the engine: Witness pairs (`EnemyData.pairs`, `IntentData.pair_line`), Repossessors that walk to the building (`EnemyData.prefers_buildings`), the Galley Press (`EnemyData.immovable`), the Auditor's Indemnity (`EnemyData.indemnity`) and wall-to-wall rows (`IntentData.wall_to_wall`), and Hold (`EncounterData.objective`).
-
-- `CHARGE` (Slag Hauler).
-- `GRANT_GUARD` (Riveter).
-- A guard broken by bodies rather than damage (the Mould).
+Night 2's needs are in the engine: monster shots a hero can turn (`IntentData.projectile_range`, `reversible`, `return_damage`) and splitting (`EnemyData.split_into`, `split_on_hit`). Night 3's needs are in the engine: Witness pairs (`EnemyData.pairs`, `IntentData.pair_line`), Repossessors that walk to the building (`EnemyData.prefers_buildings`), the Galley Press (`EnemyData.immovable`), the Auditor's Indemnity (`EnemyData.indemnity`) and wall-to-wall rows (`IntentData.wall_to_wall`), and Hold (`EncounterData.objective`). Night 4's needs are in the engine too: `IntentData.charge_range` (the Slag Hauler), `IntentData.grant_guard` (the Riveter), `GuardData.Kind.MOULD` with `IntentData.lay_terrain` / `lay_terrain_bells` (the Unrung's Mould and slag), `EnemyData.immovable` and `BossPhaseData.hold_until_mould_break`. Night 5's needs are in 6.1.
 
 ### 6.3 Content files
 

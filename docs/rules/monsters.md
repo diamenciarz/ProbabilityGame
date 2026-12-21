@@ -164,6 +164,37 @@ Canal-born. 3 HP, threat 1, move 1. Half a Head of Froth; it never splits again.
 |---|---|---|---|---|---|---|
 | Bob | `head_of_froth_split_bob` | 1 | Any | Wobbles up on its tip; a pop of bubbles | 1. Dab, adjacent hex, 1. **2. Dab, rooted, same facing.** | Any small hit pops it. |
 
+### Night 4 monsters
+
+The Foundry Locks' monsters ([nights 2 to 5, section 4](../campaign/nights-2-5.md#4-night-4-the-foundry-locks)). Their routine tells are not drawn yet, so their tables give each routine id in a column of its own and the ids are not in the tell table; until the art lands, the routine starts with its caption and no pose.
+
+#### Slag Hauler
+
+Corrupted citizen (brought home, never killed). 12 HP, threat 3, move 1. Basic attack: Charge, a lane of 4, 4, push 1. On resolve he walks that lane and stops at the first unit, wall, canal or edge; the unit he meets takes the hit. A Hauler turned before the Bell charges into his own side, or into the Unrung's Mould.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Barrow Run | `hauler_barrow_run` | 3 | Any | The barrow tips; slag sloshes | 1. Charge, lane of 4, 4, push 1. **2. Charge, same.** | Step off the lane, or stand so the charge meets another monster or the Mould. |
+| Return Trip | `hauler_return_trip` | 2 | A hero within 2 | He plants his feet and leans into the handles | 1. Charge, rooted. **2. Charge, same facing.** | The second charge follows the first facing: turn him after step 1 and the return trip runs the new way. |
+
+#### Riveter
+
+Canal-born. 8 HP, threat 2, move 1. Basic attack: Hammer, adjacent hex, 3. **Plate:** a quiet step that puts Barnacle 3 on the neighbouring monster with the most HP. The shell breaks on any push or Bump, so a plated monster is an invitation to shove it.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Plate and Hammer | `riveter_plate_and_hammer` | 3 | Any | Barnacles click; the hammer lifts | 1. Plate, wind-up: Barnacle 3 on the biggest neighbour. **2. Hammer, adjacent hex, 3.** | Push the plated monster: the shell breaks, and the Riveter's hammer is wasted if you have stepped away. |
+| Double Hammer | `riveter_double_hammer` | 2 | A hero within 1 | Two quick taps on the lock gate; iron rings | 1. Hammer. **2. Hammer, rooted, same facing.** | Step out of reach after the first hammer. |
+
+#### Kiln Toad
+
+Canal-born. 10 HP, threat 2, move 1. Basic attack: Steam, ring of 6, 2, push 1 outward. Every unit around it, hero or monster, is blown a hex away.
+
+| Routine | Id | Weight | When | Tell | Steps | Outplay |
+|---|---|---|---|---|---|---|
+| Steam Burst | `toad_steam_burst` | 3 | Any | The throat swells; a kettle hiss | 1. Fill, wind-up. **2. Steam, rooted: ring of 6, 2, push 1.** | Leave the ring, or crowd monsters beside it so the blast shoves them into walls, the canal or the Mould. |
+| Double Blow | `toad_double_blow` | 2 | 2 or more units in its first step's area | It gulps the kiln air twice | 1. Steam. **2. Steam, rooted, same facing.** | After the first blast, everything that stayed in the ring is hit again. |
+
 ## 5. Bosses
 
 ### Old Gloam, the Sunken Bell (Night 1)
@@ -249,6 +280,22 @@ Each phase plays its routines in the order listed. Its tells are not drawn yet; 
 | 1, Co-sign | Co-sign | `auditor_co_sign` | Two pens dip at once; red tape runs to the clerks | 1. Row, Slow, wall to wall, 4, push 1. **2. Row, Slow.** | Break a tape by killing a bound clerk or pushing it past 3 hexes, then hit the Auditor. |
 | 2, Audit | Audit | `auditor_audit` | Eight arms turn a page together; paper tears | 1. Row, Slow. **2. Row, Slow.** | Same as Co-sign; more clerks surface. |
 | 3, Closing Bell | Closing Bell | `auditor_closing_bell` | The Closing Bell rings in its ribs; shutters fall | 1. Closing Row, Standard, wall to wall, 4, push 1. **2. Pen Snap: Snap, 6.** 3. Riposte. | The rows come faster. Step off the row, then stop hitting it on the Riposte Bell. |
+
+### The Unrung (Night 4)
+
+Boss. 90 HP at 1 player (elite and boss scaling), move 0, immovable: it stands in the casting pit for the whole fight. The Mould, slag and rings are in [nights 2 to 5, section 4.6](../campaign/nights-2-5.md#46-the-unrung-and-the-mould). Its attacks:
+
+- **Slag Pour:** marked 7-hex flower centred on a hero within 4, 3, and slag on those hexes for 4 Bells.
+- **Near ring:** marked ring of 6 around it, 4, push 1 outward. **Far ring:** marked ring of 12, 3, push 1 outward.
+
+Each phase plays its routines in the order listed. Its tells are not drawn yet; ids are in their own column.
+
+| Phase | Routine | Id | Tell | Steps | Outplay |
+|---|---|---|---|---|---|
+| 1, Moulded | Slag Pour | `unrung_slag_pour` | The mould ticks; slag runs from a crack | 1. Slag Pour. **2. Slag Pour.** | Cards cannot crack the Mould. Drive a Hauler, a Toad blast or a pushed monster into it. |
+| 2, Quenched | Step Out, Step In | `unrung_step_out_step_in` | The brass hums; a ring of sound leaves it | 1. Near ring. **2. Far ring.** | Step out of the near ring, then step in before the far ring. |
+| 3, Rung | Full Peal | `unrung_full_peal` | The bell wants to be rung; the pit shakes | 1. Near ring. 2. Far ring. **3. Near ring.** | The same step-out, step-in, with a second near ring. Wellsprings are sealed. |
+| 3, Rung | Step Out, Step In | `unrung_step_out_step_in` | As in Quenched | 1. Near ring. **2. Far ring.** | As in Quenched. |
 
 ## 6. Shooters
 

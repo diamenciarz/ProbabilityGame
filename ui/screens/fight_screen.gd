@@ -889,7 +889,10 @@ func _describe(v: Unit) -> String:
 	if v.riposte != null:
 		text += ", Riposte (card hits are parried, you take %d)" % v.riposte.parry_damage
 	if v.shell > 0:
-		text += ", Barnacle shell %d" % v.shell
+		if v.shell_guard != null and v.shell_guard.kind == GuardData.Kind.MOULD:
+			text += ", Mould (cards cannot crack it; a body or a Pick opens it)"
+		else:
+			text += ", Barnacle shell %d" % v.shell
 	for it: Intent in session.battle.live_intents_of(v):
 		text += ", intent %d damage" % it.damage
 	return text

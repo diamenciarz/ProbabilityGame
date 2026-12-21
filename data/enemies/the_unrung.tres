@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+[ext_resource type="Script" path="res://core/data/boss_phase_data.gd" id="5_phase"]
+[ext_resource type="Script" path="res://core/data/boss_adds_data.gd" id="6_adds"]
+[ext_resource type="Script" path="res://core/data/guard_data.gd" id="7_gs"]
+[ext_resource type="Resource" path="res://data/guards/mould.tres" id="7_mould"]
+[ext_resource type="Resource" path="res://data/enemies/slag_hauler.tres" id="8_hauler"]
+[ext_resource type="Resource" path="res://data/enemies/spawnling.tres" id="9_spawn"]
+[ext_resource type="Resource" path="res://data/enemies/riveter.tres" id="10_rivet"]
+[ext_resource type="Resource" path="res://data/enemies/kiln_toad.tres" id="11_toad"]
+[ext_resource type="Resource" path="res://data/party/unrung_party.tres" id="12_party"]
+
+[sub_resource type="Resource" id="I_pour"]
+script = ExtResource("1_int")
+id = &"unrung_pour"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+marked_range = 4
+damage = 3
+centre_on_hero = true
+lay_terrain = &"slag"
+lay_terrain_bells = 4
+
+[sub_resource type="Resource" id="I_near"]
+script = ExtResource("1_int")
+id = &"unrung_near_ring"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+damage = 4
+push = 1
+
+[sub_resource type="Resource" id="I_far"]
+script = ExtResource("1_int")
+id = &"unrung_far_ring"
+anchor = 1
+offsets = Array[Vector2i]([Vector2i(2, 0), Vector2i(2, -1), Vector2i(2, -2), Vector2i(1, -2), Vector2i(0, -2), Vector2i(-1, -1), Vector2i(-2, 0), Vector2i(-2, 1), Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 1)])
+damage = 3
+push = 1
+
+[sub_resource type="Resource" id="S_p1"]
+script = ExtResource("4_st")
+intent = SubResource("I_pour")
+
+[sub_resource type="Resource" id="S_p2"]
+script = ExtResource("4_st")
+intent = SubResource("I_pour")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_n1"]
+script = ExtResource("4_st")
+intent = SubResource("I_near")
+
+[sub_resource type="Resource" id="S_n2"]
+script = ExtResource("4_st")
+intent = SubResource("I_far")
+is_payoff = true
+
+[sub_resource type="Resource" id="S_r1"]
+script = ExtResource("4_st")
+intent = SubResource("I_near")
+
+[sub_resource type="Resource" id="S_r2"]
+script = ExtResource("4_st")
+intent = SubResource("I_far")
+
+[sub_resource type="Resource" id="S_r3"]
+script = ExtResource("4_st")
+intent = SubResource("I_near")
+is_payoff = true
+
+[sub_resource type="Resource" id="R_pour"]
+script = ExtResource("3_rt")
+id = &"unrung_slag_pour"
+display_name = "Slag Pour"
+tell_caption = "The mould ticks; slag runs from a crack"
+steps = Array[ExtResource("4_st")]([SubResource("S_p1"), SubResource("S_p2")])
+
+[sub_resource type="Resource" id="R_rings"]
+script = ExtResource("3_rt")
+id = &"unrung_step_out_step_in"
+display_name = "Step Out, Step In"
+tell_caption = "The brass hums; a ring of sound leaves it"
+steps = Array[ExtResource("4_st")]([SubResource("S_n1"), SubResource("S_n2")])
+
+[sub_resource type="Resource" id="R_rung"]
+script = ExtResource("3_rt")
+id = &"unrung_full_peal"
+display_name = "Full Peal"
+tell_caption = "The bell wants to be rung; the pit shakes"
+steps = Array[ExtResource("4_st")]([SubResource("S_r1"), SubResource("S_r2"), SubResource("S_r3")])
+
+[sub_resource type="Resource" id="A_1"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("2_en")]([ExtResource("8_hauler"), ExtResource("9_spawn")])
+threat_percent = 40
+surface_bells = 6
+
+[sub_resource type="Resource" id="A_2"]
+script = ExtResource("6_adds")
+enemies = Array[ExtResource("2_en")]([ExtResource("10_rivet"), ExtResource("11_toad")])
+threat_percent = 60
+surface_bells = 6
+
+[sub_resource type="Resource" id="P_1"]
+script = ExtResource("5_phase")
+id = &"moulded"
+display_name = "Moulded"
+hp_below_percent = 100
+intent = SubResource("I_pour")
+guards = Array[ExtResource("7_gs")]([ExtResource("7_mould")])
+routines = Array[ExtResource("3_rt")]([SubResource("R_pour")])
+adds = SubResource("A_1")
+hold_until_mould_break = true
+
+[sub_resource type="Resource" id="P_2"]
+script = ExtResource("5_phase")
+id = &"quenched"
+display_name = "Quenched"
+hp_below_percent = 100
+intent = SubResource("I_near")
+alternate_intent = SubResource("I_far")
+routines = Array[ExtResource("3_rt")]([SubResource("R_rings")])
+adds = SubResource("A_2")
+
+[sub_resource type="Resource" id="P_3"]
+script = ExtResource("5_phase")
+id = &"rung"
+display_name = "Rung"
+hp_below_percent = 50
+intent = SubResource("I_near")
+alternate_intent = SubResource("I_far")
+routines = Array[ExtResource("3_rt")]([SubResource("R_rung"), SubResource("R_rings")])
+seal_wellsprings = true
+
+[resource]
+script = ExtResource("2_en")
+id = &"the_unrung"
+display_name = "The Unrung"
+max_hp = 90
+threat = 0
+move = 0
+immovable = true
+elite = true
+boss = true
+intent = SubResource("I_pour")
+phases = Array[ExtResource("5_phase")]([SubResource("P_1"), SubResource("P_2"), SubResource("P_3")])
+party_scale = ExtResource("12_party")
+codex_text = "A bell cast in canal water, still inside its clay mould, humming because it has never been rung. Ordinary cards cannot crack the mould, and every hit it swallows reflects a little. A monster charged, pushed, skidded or Bumped into the mould shatters it, cancels the Unrung's live attack and leaves it Exposed; a Skeleton Key's Pick opens it too. After the mould breaks it is quenched, then rung, and its attacks become rings of sound: a near ring, then a far ring, so the party steps out and then steps in."
+keywords = PackedStringArray("boss", "bell", "mould", "phase")

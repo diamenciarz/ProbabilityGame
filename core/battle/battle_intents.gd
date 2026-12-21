@@ -299,6 +299,80 @@ func _mark_line(stand: Vector2i, data: IntentData, face: int, targets: Array[Uni
 			hit[v.id] = true
 
 
+## Walks `owner` down the charge facing and hits the first unit it meets.
+func _resolve_charge(owner: Unit, it: Intent, dmg: int) -> void:
+	var dir: int = it.facing
+	var at: Vector2i = owner.hex
+	var met: Unit = null
+	for _k: int in it.data.charge_range:
+		var nxt: Vector2i = at + HexCoord.DIRECTIONS[dir]
+		if battle.board.cell(nxt) == Board.Cell.NONE or battle.board.is_solid(nxt) or battle.board.is_water(nxt):
+			break
+		var occ: Unit = battle.board.unit_at(nxt)
+		if occ != null and occ.on_board():
+			met = occ
+			break
+		at = nxt
+	if at != owner.hex:
+		var from: Vector2i = owner.hex
+		battle.board.place(owner, at)
+		var moved: BattleEvent = battle._emit(battle.T.MOVED, owner.id, -1, HexCoord.distance_v(from, at))
+		moved.hex = at
+		battle._movement._terrain_enter(owner)
+	if met == null or not met.on_board():
+		return
+	var opened: bool = battle._damage.is_moulded(met)
+	battle._damage.shatter_mould_from_body(owner, met, &"charge")
+	var lost: int = battle._deal_damage(owner, met, dmg, owner.id, false, it.data.id)
+	if opened:
+		battle._damage.expose_after_mould(met)
+	if owner.team == Unit.Team.MONSTERS and met.team == Unit.Team.MONSTERS and lost >= 0 and it.damage > 0:
+		battle._damage._turnabout()
+	if it.data.status != &"" and met.on_board():
+		battle._apply_status(met, battle.rules.status(it.data.status), it.data.status_stacks, owner)
+	if it.push > 0 and met.on_board():
+		battle._push(met, dir, it.push, owner.id)
+
+
+## Plates the neighbouring monster with the most HP. Ties keep the lowest id.
+func _grant_guard(owner: Unit, it: Intent) -> void:
+	var guard: GuardData = it.data.grant_guard
+	if guard == null or guard.shell <= 0:
+		return
+	var best: Unit = null
+	for d: Vector2i in HexCoord.DIRECTIONS:
+		var v: Unit = battle.board.unit_at(owner.hex + d)
+		if v == null or v == owner or not v.on_board() or v.team != Unit.Team.MONSTERS:
+			continue
+		if best == null or v.hp > best.hp or (v.hp == best.hp and v.id < best.id):
+			best = v
+	if best == null:
+		return
+	best.shell = guard.shell
+	best.shell_guard = guard
+	battle._emit(battle.T.SHELL_ABSORBED, owner.id, best.id, 0, guard.id, str(best.shell))
+
+
+## Lays `lay_terrain` on every open hex of the intent.
+func _lay_intent_terrain(owner: Unit, it: Intent, hexes: Array[Vector2i]) -> void:
+	var td: StatusData = battle.rules.status(it.data.lay_terrain)
+	if td == null:
+		return
+	var set_hexes: Array[Vector2i] = []
+	var credit: int = owner.id if owner != null else -1
+	for h: Vector2i in hexes:
+		if battle.board.is_solid(h) or battle.board.cell(h) == Board.Cell.NONE:
+			continue
+		battle.board.terrain[h] = td
+		battle.board.terrain_bells[h] = it.data.lay_terrain_bells
+		battle.board.terrain_source[h] = [credit, it.data.id]
+		set_hexes.append(h)
+	if set_hexes.is_empty():
+		return
+	var te: BattleEvent = battle._emit(battle.T.TERRAIN_SET, credit, owner.id if owner != null else -1, it.data.lay_terrain_bells, it.data.lay_terrain)
+	te.hexes = set_hexes
+
+
 func _strike_dir(it: Intent, owner: Unit, victim: Unit) -> int:
 	var faces: Array[int] = [it.facing]
 	for f: int in it.strike_facings:
@@ -369,6 +443,17 @@ func _resolve_intent(it: Intent) -> void:
 		battle._projectiles.launch_monster(owner, it, it.damage + enrage)
 		battle._intents.runner.on_resolved(owner, it)
 		return
+	if it.data.charge_range > 0 and owner != null and owner.on_board():
+		battle._intents._resolve_charge(owner, it, it.damage + enrage)
+		if it.data.lay_terrain != &"":
+			battle._intents._lay_intent_terrain(owner, it, hexes)
+		battle._intents.runner.on_resolved(owner, it)
+		return
+	if it.data.grant_guard != null and owner != null and owner.on_board():
+		battle._intents._grant_guard(owner, it)
+		if it.data.offsets.is_empty():
+			battle._intents.runner.on_resolved(owner, it)
+			return
 	var victims: Array[Unit] = []
 	if it.self_hit_percent > 0 and owner != null and owner.on_board():
 		victims.append(owner)
@@ -432,6 +517,8 @@ func _resolve_intent(it: Intent) -> void:
 		for h: Vector2i in hexes:
 			if battle.board.is_building(h):
 				battle._spawning._damage_building(h, it.damage + enrage, actor, it.data.id)
+	if it.data.lay_terrain != &"":
+		battle._intents._lay_intent_terrain(owner, it, hexes)
 	if owner != null and owner.alive and owner.on_board():
 		battle._spawning.clump_on_hit(owner, it, victims)
 	if it.snap and owner != null and owner.alive and owner.enemy != null:

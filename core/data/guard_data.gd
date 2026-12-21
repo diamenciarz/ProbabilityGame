@@ -11,6 +11,10 @@ enum Kind {
 	RIPOSTE,
 	## A shell of `shell` points that absorbs damage before Ward and HP.
 	BARNACLE,
+	## The Unrung's mould: ordinary cards cannot crack it, and every hit it
+	## absorbs reflects `reflect_damage`. A monster charged, pushed, skidded
+	## or Bumped into it, or a Skeleton Key's Pick, shatters it.
+	MOULD,
 }
 
 ## When a monster takes Riposte.
@@ -38,4 +42,6 @@ enum When {
 
 
 func icon_label() -> String:
+	if kind == Kind.MOULD:
+		return "M"
 	return str(shell) if kind == Kind.BARNACLE else ""

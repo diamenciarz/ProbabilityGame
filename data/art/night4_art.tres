@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="NightArt" format=3]
+
+[ext_resource type="Script" path="res://ui/fight/night_art.gd" id="1_art"]
+
+[resource]
+script = ExtResource("1_art")
+night = 4
+intents = Dictionary[StringName, Dictionary]({
+&"hauler_charge": {
+"hex_outline": "night4/hauler_charge_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/hauler_charge",
+"resolve_sfx": "enemies/slag_hauler_charge",
+"aim": "line"
+},
+&"riveter_plate": {
+"hex_outline": "night4/riveter_plate_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/riveter_plate",
+"resolve_sfx": "enemies/riveter_plate",
+"aim": "centre"
+},
+&"riveter_hammer": {
+"hex_outline": "night4/riveter_hammer_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/riveter_hammer",
+"resolve_sfx": "enemies/riveter_hammer",
+"aim": "line"
+},
+&"toad_fill": {
+"hex_outline": "night4/toad_fill_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/toad_fill",
+"resolve_sfx": "enemies/kiln_toad_slam",
+"aim": "centre"
+},
+&"toad_steam": {
+"hex_outline": "night4/toad_steam_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "enemies/toad_steam",
+"resolve_sfx": "enemies/kiln_toad_vent",
+"aim": "centre"
+},
+&"unrung_pour": {
+"hex_outline": "night4/unrung_pour_hex_outline",
+"hex_fill": "marked_hex_fill",
+"resolve_vfx": "bosses/unrung_pour",
+"resolve_sfx": "bosses/unrung_slag_pour",
+"aim": "centre"
+},
+&"unrung_near_ring": {
+"hex_outline": "night4/unrung_near_ring_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "bosses/unrung_near_ring",
+"resolve_sfx": "bosses/unrung_near_ring",
+"aim": "centre"
+},
+&"unrung_far_ring": {
+"hex_outline": "night4/unrung_far_ring_hex_outline",
+"hex_fill": "aimed_hex_fill",
+"resolve_vfx": "bosses/unrung_far_ring",
+"resolve_sfx": "bosses/unrung_far_ring",
+"aim": "centre"
+}
+})
+phases = Dictionary[StringName, Dictionary]({
+&"moulded": {
+"frames": "res://assets/sprites/enemies/unrung/unrung_frames.tres",
+"icon": "boss_phase_icon_1",
+"enter_vfx": "bosses/unrung_rise",
+"enter_sfx": "bosses/unrung_rise",
+"music": "boss"
+},
+&"quenched": {
+"frames": "res://assets/sprites/enemies/unrung/unrung_phase2_frames.tres",
+"icon": "boss_phase_icon_2",
+"enter_vfx": "bosses/unrung_quench",
+"enter_sfx": "bosses/unrung_phase2",
+"sting": "res://assets/music/night4/phase_sting.ogg",
+"music": "boss"
+},
+&"rung": {
+"frames": "res://assets/sprites/enemies/unrung/unrung_phase2_frames.tres",
+"icon": "boss_phase_icon_3",
+"enter_vfx": "bosses/unrung_rung",
+"enter_sfx": "bosses/unrung_mould_shatter",
+"sting": "res://assets/music/night4/phase_sting.ogg",
+"music": "peal"
+}
+})
+enemies = Dictionary[StringName, Dictionary]({
+&"slag_hauler": {
+"surface_sfx": "enemies/slag_hauler_surface"
+},
+&"riveter": {
+"surface_vfx": "enemies/riveter_surface",
+"surface_sfx": "enemies/riveter_surface"
+},
+&"kiln_toad": {
+"surface_vfx": "enemies/kiln_toad_surface",
+"surface_sfx": "enemies/kiln_toad_surface"
+},
+&"the_unrung": {
+"death_vfx": "bosses/unrung_death",
+"death_sfx": "bosses/unrung_defeat",
+"death_sting": "res://assets/music/night4/boss_defeated.ogg"
+}
+})
+music = Dictionary[String, String]({
+"ambience": "res://assets/music/night4/ambience.ogg",
+"night": "res://assets/music/night4/night.ogg",
+"boss": "res://assets/music/night4/boss.ogg",
+"peal": "res://assets/music/night4/peal.ogg"
+})

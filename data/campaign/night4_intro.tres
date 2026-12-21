@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StorySequenceData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/story_panel_data.gd" id="1_panel"]
+[ext_resource type="Script" path="res://core/campaign/story_sequence_data.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("1_panel")
+picture = "Foundries along a canal of locks, chimneys glowing orange, water steaming where slag is dumped."
+caption = "The Foundry Locks cast every bell in Lockhaven, and most of the pans."
+art = "night4/intro_01"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("1_panel")
+picture = "Foundrymen hauling a crucible barrow, eyes black, steam rising off them."
+caption = "The foundrymen are still pouring. They're pouring into the canal now."
+art = "night4/intro_02"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("1_panel")
+picture = "Barnacled things clinging to the lock gates, hammering plates onto a Lamprey's back."
+caption = "Things in the locks are learning to rivet."
+art = "night4/intro_03"
+seconds = 8.0
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("1_panel")
+picture = "The casting pit: a mould the height of a house, and from inside it, a low hum."
+caption = "Something in the great mould is humming. It hasn't been rung yet."
+art = "night4/intro_04"
+seconds = 8.0
+
+[resource]
+script = ExtResource("2_seq")
+id = &"night4_intro"
+display_name = "The Foundry Locks"
+panels = Array[ExtResource("1_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4")])

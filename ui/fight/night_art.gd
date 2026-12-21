@@ -60,13 +60,14 @@ static func for_night(n: int) -> NightArt:
 	return _loaded[n]
 
 
-## Every table that exists (night 1 upwards until one is missing).
+## Every table that exists for nights 1 to 5. A missing night is skipped, so
+## Night 4 art still loads when Night 3's table is not on disk yet.
 static func all() -> Array[NightArt]:
 	var out: Array[NightArt] = []
-	var n: int = 1
-	while for_night(n) != null:
-		out.append(for_night(n))
-		n += 1
+	for n: int in range(1, 6):
+		var table: NightArt = for_night(n)
+		if table != null:
+			out.append(table)
 	return out
 
 

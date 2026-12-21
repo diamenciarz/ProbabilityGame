@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="DistrictMapData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/map_node_data.gd" id="1_node"]
+[ext_resource type="Resource" path="res://data/arenas/pouring_yard.tres" id="2_yard"]
+[ext_resource type="Resource" path="res://data/arenas/lock_gates.tres" id="3_gates"]
+[ext_resource type="Resource" path="res://data/arenas/kiln_floor.tres" id="4_kiln"]
+[ext_resource type="Resource" path="res://data/arenas/casting_pit.tres" id="5_pit"]
+[ext_resource type="Script" path="res://core/campaign/district_map_data.gd" id="7_map"]
+
+[sub_resource type="Resource" id="yard"]
+script = ExtResource("1_node")
+id = &"pouring_yard"
+display_name = "The Pouring Yard"
+building = "the Crucible Shed"
+threat_percent = 75
+arena = ExtResource("2_yard")
+tide_ids = PackedStringArray("w1a", "w1b")
+blurb = "Slag heaps split the yard into lanes. The foundrymen are still pouring."
+
+[sub_resource type="Resource" id="gates"]
+script = ExtResource("1_node")
+id = &"lock_gates"
+display_name = "The Lock Gates"
+building = "the Lock House"
+threat_percent = 100
+arena = ExtResource("3_gates")
+tide_ids = PackedStringArray("w2a", "w2b")
+blurb = "Lock gates with one gap. Riveters cling to the piles on both banks."
+
+[sub_resource type="Resource" id="kiln"]
+script = ExtResource("1_node")
+id = &"kiln_floor"
+display_name = "The Kiln Floor"
+building = "the Bell Kiln"
+threat_percent = 100
+arena = ExtResource("4_kiln")
+tide_ids = PackedStringArray("w3a", "w3b")
+blurb = "Kiln walls and slag troughs break the floor into lanes. Two drains to the canal."
+
+[sub_resource type="Resource" id="pit"]
+script = ExtResource("1_node")
+id = &"casting_pit"
+display_name = "The Casting Pit"
+kind = 1
+threat_percent = 50
+arena = ExtResource("5_pit")
+tide_ids = PackedStringArray("boss")
+blurb = "The great mould at the bottom of the pit, canal on three sides, and straight lanes down to the street."
+
+[resource]
+script = ExtResource("7_map")
+id = &"foundry_locks"
+display_name = "The Foundry Locks"
+summary = "Where Lockhaven casts its bells. The route is fixed: the Pouring Yard, the Lock Gates, the Kiln Floor, the Casting Pit."
+nodes = Array[ExtResource("1_node")]([SubResource("yard"), SubResource("gates"), SubResource("kiln"), SubResource("pit")])

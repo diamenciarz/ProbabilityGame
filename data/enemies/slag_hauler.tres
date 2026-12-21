@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_charge"]
+script = ExtResource("1_int")
+id = &"hauler_charge"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)])
+damage = 4
+push = 1
+charge_range = 4
+
+[sub_resource type="Resource" id="S_c1"]
+script = ExtResource("4_st")
+intent = SubResource("I_charge")
+
+[sub_resource type="Resource" id="S_c2"]
+script = ExtResource("4_st")
+intent = SubResource("I_charge")
+is_payoff = true
+
+[sub_resource type="Resource" id="R_haul"]
+script = ExtResource("3_rt")
+id = &"hauler_barrow_run"
+display_name = "Barrow Run"
+tell_caption = "The barrow tips; slag sloshes"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("S_c1"), SubResource("S_c2")])
+
+[sub_resource type="Resource" id="S_r1"]
+script = ExtResource("4_st")
+intent = SubResource("I_charge")
+rooted = true
+
+[sub_resource type="Resource" id="S_r2"]
+script = ExtResource("4_st")
+intent = SubResource("I_charge")
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_return"]
+script = ExtResource("3_rt")
+id = &"hauler_return_trip"
+display_name = "Return Trip"
+tell_caption = "He plants his feet and leans into the handles"
+weight = 2
+hero_within = 2
+steps = Array[ExtResource("4_st")]([SubResource("S_r1"), SubResource("S_r2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"slag_hauler"
+display_name = "Slag Hauler"
+max_hp = 12
+threat = 3
+intent = SubResource("I_charge")
+routines = Array[ExtResource("3_rt")]([SubResource("R_haul"), SubResource("R_return")])
+codex_text = "A foundryman still hauling a barrow of slag, eyes black, steam coming off him. He charges down his lane and stops at the first thing he meets, hero or monster or the great mould. Turn him before the Bell and the same charge runs into his own side, or into the Unrung."
+keywords = PackedStringArray("citizen", "charge")

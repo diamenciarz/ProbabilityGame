@@ -19,3 +19,6 @@ extends Resource
 @export var adds: BossAddsData
 ## Stops further surfacing and drops adds that have not come up yet.
 @export var seal_wellsprings: bool = false
+## The next phase waits until this phase's Mould shatters, even if HP has
+## already dropped (the Unrung stays Moulded until a body breaks the mould).
+@export var hold_until_mould_break: bool = false

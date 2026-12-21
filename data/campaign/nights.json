@@ -3,7 +3,7 @@
     {"number": 1, "name": "The Tallow Reach", "boss": "Old Gloam, the Sunken Bell", "resource": "res://data/campaign/night1.tres", "unlock_classes": ["scrap_shepherd"], "codex_seen": ["class/the_half_drowned"]},
     {"number": 2, "name": "The Brewery Wharves", "boss": "The Vat-Mother", "resource": "res://data/campaign/night2.tres", "unlock_classes": ["underwriter"], "codex_seen": ["lore/quiet_choir"]},
     {"number": 3, "name": "The Chancery Cut", "boss": "The Auditor", "resource": "res://data/campaign/night3.tres", "unlock_classes": ["notary_of_the_deep"]},
-    {"number": 4, "name": "The Foundry Locks", "boss": "The Unrung", "resource": "", "unlock_classes": ["the_half_drowned"]},
+    {"number": 4, "name": "The Foundry Locks", "boss": "The Unrung", "resource": "res://data/campaign/night4.tres", "unlock_classes": ["the_half_drowned"]},
     {"number": 5, "name": "The Constant", "boss": "The Precentor", "resource": ""}
   ]
 }

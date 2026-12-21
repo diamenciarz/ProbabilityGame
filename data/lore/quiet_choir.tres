@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreData" format=3]
+
+[ext_resource type="Script" path="res://core/data/lore_data.gd" id="1_lore"]
+
+[resource]
+script = ExtResource("1_lore")
+id = &"quiet_choir"
+display_name = "The Quiet Choir"
+codex_text = "Grey robes, mouths sewn shut into smiles. A month before the Brewery Wharves went wrong, they came \"to bless the casks\", sang without making a sound, and lowered a brass tuning fork into the Great Vat on a chain. The fork hummed the canal's note into the shift bell until the bell rang on the canal's beat. They watch from the rooftops and never fight. Their sign is stamped on the fork; their score, the Counter-Peal for Five Bells, is signed only with a P."
+place = "The Brewery Wharves"
+night = 2
+unlock_hint = "Seen on Night 2 in the campaign"

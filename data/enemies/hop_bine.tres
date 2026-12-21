@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/data/intent_data.gd" id="1_int"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="2_en"]
+[ext_resource type="Script" path="res://core/data/routine_data.gd" id="3_rt"]
+[ext_resource type="Script" path="res://core/data/routine_step_data.gd" id="4_st"]
+
+[sub_resource type="Resource" id="I_lash"]
+script = ExtResource("1_int")
+id = &"hop_bine_lash"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+damage = 1
+pull = 1
+
+[sub_resource type="Resource" id="I_coil"]
+script = ExtResource("1_int")
+id = &"hop_bine_pull"
+offsets = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
+damage = 2
+pull = 1
+
+[sub_resource type="Resource" id="S_l1"]
+script = ExtResource("4_st")
+intent = SubResource("I_lash")
+
+[sub_resource type="Resource" id="S_l2"]
+script = ExtResource("4_st")
+intent = SubResource("I_lash")
+rooted = true
+same_facing = true
+is_payoff = true
+
+[sub_resource type="Resource" id="S_k1"]
+script = ExtResource("4_st")
+intent = SubResource("I_lash")
+rooted = true
+
+[sub_resource type="Resource" id="S_k2"]
+script = ExtResource("4_st")
+intent = SubResource("I_coil")
+rooted = true
+is_payoff = true
+
+[sub_resource type="Resource" id="R_creep"]
+script = ExtResource("3_rt")
+id = &"hop_bine_creep"
+display_name = "Creep"
+tell_caption = "The bine uncurls along the pile; leaves rustle"
+weight = 3
+steps = Array[ExtResource("4_st")]([SubResource("S_l1"), SubResource("S_l2")])
+
+[sub_resource type="Resource" id="R_coil"]
+script = ExtResource("3_rt")
+id = &"hop_bine_pull"
+display_name = "Coil"
+tell_caption = "Tendrils draw in tight; a wet creak"
+weight = 2
+units_in_area_at_least = 2
+steps = Array[ExtResource("4_st")]([SubResource("S_k1"), SubResource("S_k2")])
+
+[resource]
+script = ExtResource("2_en")
+id = &"hop_bine"
+display_name = "Hop Bine"
+max_hp = 10
+threat = 2
+canal_born = true
+intent = SubResource("I_lash")
+routines = Array[ExtResource("3_rt")]([SubResource("R_creep"), SubResource("R_coil")])
+codex_text = "A hop vine gone feral on the wharf piles, rooted in canal water and creeping a pile at a time. It lashes down a line and drags whatever it catches one hex towards itself, friend or foe. It pulls monsters into each other's attacks as readily as heroes, so a party can stand where the drag lands a monster in harm's way."
+keywords = PackedStringArray("canal", "pull", "rooted")

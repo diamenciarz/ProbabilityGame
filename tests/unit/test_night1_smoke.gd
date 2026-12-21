@@ -1,5 +1,5 @@
 extends GutTest
-## Night 1 smoke in CI (docs/architecture.md, Night 1 smoke): the Kitchen Witch
+## Night 1 smoke in CI (docs/architecture.md, Night smoke): the Kitchen Witch
 ## plays a solo Night 1 through the real menus with the batch bot. The full
 ## class and seed matrix is tools/night1_smoke.gd.
 

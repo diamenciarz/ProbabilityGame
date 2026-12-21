@@ -90,6 +90,28 @@ static func tile(file: String) -> Texture2D:
 	return find(TILES % file) as Texture2D
 
 
+## A district's own tiles (ArenaData.district) by shared tile name: the
+## Brewery Wharves use the Night 2 tiles (night2_tile). Falls back to the
+## shared tile.
+const DISTRICT_TILES: Dictionary[StringName, Dictionary] = {
+	&"brewery_wharves": {"tile_floor_cobble": &"wharf_planks", "tile_water_canal": &"wort_canal", "tile_wall": &"barrel_wall"},
+}
+
+
+static func district_tile(district: StringName, file: String) -> Texture2D:
+	var names: Dictionary = DISTRICT_TILES.get(district, {})
+	if names.has(file):
+		var own: Texture2D = night2_tile(names[file])
+		if own != null:
+			return own
+	return tile(file)
+
+
+## The 1920 x 1080 backdrop behind a district's arenas (1x), or null.
+static func district_backdrop(district: StringName) -> Texture2D:
+	return night2_backdrop() if district == &"brewery_wharves" else null
+
+
 static func hud(file: String) -> Texture2D:
 	return find(HUD % file) as Texture2D
 
@@ -1080,6 +1102,21 @@ static func _projectile_known(projectile_id: StringName) -> bool:
 	return PROJECTILE_IDS.has(projectile_id) or PROJECTILE_VARIANTS.has(projectile_id)
 
 
+## The body to draw for a shot: the first frame of its idle animation, or of
+## `<id>_reversed` (a keg a hero has turned) when `turned`. Null when there is
+## no art (draw a disc).
+static func projectile_body(projectile_id: StringName, turned: bool = false) -> Texture2D:
+	var frames: SpriteFrames = projectile_frames(StringName("%s_reversed" % projectile_id) if turned else projectile_id)
+	if frames == null and turned:
+		frames = projectile_frames(projectile_id)
+	if frames == null:
+		return null
+	var anim: StringName = &"idle" if frames.has_animation(&"idle") else &"default"
+	if not frames.has_animation(anim) or frames.get_frame_count(anim) == 0:
+		return null
+	return frames.get_frame_texture(anim, 0)
+
+
 ## A projectile's body (idle and lunge), or null.
 static func projectile_frames(projectile_id: StringName) -> SpriteFrames:
 	if not _projectile_known(projectile_id):
@@ -1253,7 +1290,14 @@ const NIGHT2_SOUNDS: Array[String] = [
 	"bosses/vat_mother_phase2", "bosses/vat_mother_phase3", "bosses/vat_mother_approach",
 	"bosses/vat_mother_defeat", "enemies/drayman_cask_lob", "enemies/drayman_cask_land",
 	"enemies/hop_bine_pull", "enemies/head_of_froth_split", "enemies/head_of_froth_slosh",
+	"enemies/drayman_shove", "enemies/drayman_surface", "enemies/hop_bine_lash",
+	"enemies/hop_bine_surface", "enemies/froth_swell", "enemies/froth_spatter",
+	"enemies/head_of_froth_surface", "bosses/vat_ladle_sweep",
 ]
+## Combat stems and stings under assets/music/night2/. Stems share Night 1's 100 s loop.
+const NIGHT2_MUSIC: String = "res://assets/music/night2/%s.ogg"
+const NIGHT2_MUSIC_STEMS: Array[String] = ["ambience", "night", "boss", "peal"]
+const NIGHT2_MUSIC_STINGS: Array[String] = ["phase_sting", "boss_defeated"]
 ## Sounds that loop seamlessly (import with loop on, or restart them on finished).
 const NIGHT2_LOOPING_SOUNDS: Array[String] = ["bosses/vat_mother_fork_hum", "bosses/vat_mother_keg_roll"]
 
@@ -1317,6 +1361,13 @@ static func night2_sound(sound_name: String) -> AudioStream:
 	if not NIGHT2_SOUNDS.has(sound_name):
 		return null
 	return find(NIGHT2_SFX % sound_name) as AudioStream
+
+
+## A Night 2 combat stem or sting (NIGHT2_MUSIC_STEMS, NIGHT2_MUSIC_STINGS), or null.
+static func night2_music(track: String) -> AudioStream:
+	if not NIGHT2_MUSIC_STEMS.has(track) and not NIGHT2_MUSIC_STINGS.has(track):
+		return null
+	return find(NIGHT2_MUSIC % track) as AudioStream
 
 
 # --- Night 3: the Chancery Cut (guide section 39) --------------------------------

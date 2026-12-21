@@ -1,6 +1,6 @@
 # Nights 2 to 5
 
-The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. For Nights 2 to 4 it gives what each boss does and what its monsters are for. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
+The campaign after [the First Night](first-night.md): four more canal districts, one a night, ending at the Constant, the city's great Bell. This document has the story, each night's boss idea and monster concepts, and the full design of Night 5 and its finale. For Nights 3 and 4 it gives what each boss does and what its monsters are for; Night 2 is built, and its fights, boss and numbers are in section 2. Night 5 stands on its own: it teaches its one new system, the Bell's rhythm, inside its own first fight. Game feel, hints and the reward screen work as in the First Night; rules and numbers are in [core rules](../rules/core-rules.md), [dice](../rules/dice.md), [elements](../rules/elements.md) and [monsters](../rules/monsters.md). The endless mode that reuses this content is [the Long Night](long-night.md).
 
 **Rules basis.** These nights use a **5 s Bell** with a 2.5 s half-Bell, the attention cap of 2 new and 3 live telegraphs per hero (4 live from Fathom 3), monster routines (core rules 6.6), slow projectiles, and **symbol dice**: every die is a d6 of Force, Motion, Ward and Spring faces with the rare Hook, Fork, Poppet and Skeleton Key, and Blanks that count as used and wait for the next roll ([dice](../rules/dice.md)). Elements are printed on cards and give monsters plain statuses; monster attacks deal damage and pushes to heroes and give statuses only to monsters. Durations are given in Bells.
 
@@ -93,6 +93,28 @@ A towering figure of froth and barrel hoops rising out of the Great Vat, the shi
 | 5 | A thin man in a waxed coat on the wharf steps, a policy for every cask under his arm, snapping his ledger shut | "'Somebody paid for that choir,' says the brewery's underwriter. 'I'd like a word with them. I'm coming with you.'" |
 
 The score names the five bells the Choir means to turn: the sunken bell, the shift bell, the Closing Bell, a bell "yet to be cast", and the Constant. It hangs in the Codex as a page the party fills in, one bell crossed out a night. Winning Night 2 unlocks the Underwriter. The hooded figure is the Half-Drowned (Codex: Seen), who does not give their name yet.
+
+### 2.6 The fights
+
+Night 2 is `data/campaign/night2.tres`: the district map `brewery_wharves`, the tide list `night2_tides`, and the story sequences `night2_intro` (the four panels of 2.1), `night2_approach` (one panel before the boss) and `night2_outro` (the five panels of 2.5). It opens when Night 1 is cleared. There are no lesson mixes: each tide's mix is its only mix. The arenas share the district art set `brewery_wharves` (ArenaData `district`).
+
+| Fight | Arena | Defend | Tides (monsters at 1 player) | Ground |
+|---|---|---|---|---|
+| 1. The Loading Bay | `loading_bay`, radius 4 | the Cooperage | 1a: 2 Drayman, 1 Drowned Citizen, 2 Spawnling. 1b: 2 Drayman, 2 Drowned Citizen, 1 Brinebloat | Four stacked-cask walls between the heroes and the canal: cover that a lobbed cask ignores |
+| 2. The Hop Yard | `hop_yard`, radius 5 | the Hop Kiln | 2a: 2 Hop Bine, 1 Drowned Citizen, 3 Spawnling. 2b: 2 Head of Froth, 1 Hop Bine, 2 Spawnling | A canal across the middle with one bridge at (0, 1) and two Wellsprings beside it |
+| 3. The Malt-house Wharf | `malthouse_wharf`, radius 5 | the Malt-house | 3a: 2 Drayman, 1 Head of Froth, 1 Hop Bine, 1 Lamprey. 3b: 1 Drayman, 2 Head of Froth, 1 Hop Bine, 1 Toll-Taker, 2 Spawnling | Malt sacks and crane bases split the wharf into lanes |
+| 4. The Great Vat (boss) | `great_vat`, radius 5 | none | The Vat-Mother, with her adds | She stands at (0, −3) with wort on three sides; two street hexes touch her, and straight lanes run from her down to the heroes. Two casks at (−2, 0) and (2, −1) stop kegs |
+
+Grey Quiet Choir figures watching from the rooftops are art only. Winning the Night unlocks the Underwriter and makes the Codex lore entry "the Quiet Choir" (`lore/quiet_choir`) Seen.
+
+### 2.7 The Vat-Mother and her kegs
+
+90 HP at 1 player (elite and boss scaling), move 0: she never leaves the vat. Monster numbers and routines are in [the monster roster](../rules/monsters.md#the-vat-mother-night-2).
+
+- **Keg:** a rolling keg down one of her six lanes, 5 damage and push 1 to the first unit it meets, hero or monster ([projectiles 4.5](../rules/projectiles.md#45-kegs-shots-a-hero-can-turn)). Its whole lane is telegraphed while it is declared. One Keg rolls a keg for each of 1, 2, 2, 3, 3 or 4 heroes (1 to 6 heroes at the start of the fight), each down its own lane, as one telegraph. At most 6 of her kegs roll at once.
+- **Turning a keg:** a hero's card play whose line, area or target hex takes in a rolling keg's hex, or a hero's own shot that meets it, turns the keg round once. A turned keg is that hero's shot: it bursts on the first unit it meets, and on the Vat-Mother it deals 15 and cancels every intent she has declared and the routine she is in.
+- **Slosh:** the ring of 6 around her, 4, push 1.
+- **Phases:** Brewing (from the start), then Boiling Over below 50% HP. Brewing's adds are Draymen and Spawnlings (40% of the add budget), Boiling Over's are Heads of Froth and Hop Bines (the rest), each spread over 6 Bells from the phase break, with the party-size add tables of Old Gloam (at most 4 + 4p alive).
 
 ---
 
@@ -359,11 +381,10 @@ Everything above is data on the existing resources plus the items below. Night 5
 
 Fields: `IntentData.effects` (the list of effects an intent applies, using the kinds above and existing ones), `IntentData.support` and `interruptible`, `IntentData.push_turn`, `EnemyData.immovable`, `EnemyData.off_board`, `ArenaData.tuning_objects`. The HUD stave and the Slumber eye belong to [the HUD](../ui/hud.md).
 
-### 6.2 Likely needs for Nights 2 to 4
+### 6.2 Likely needs for Nights 3 and 4
 
-- A projectile that **reverses** when a hero hits it (the Vat-Mother's kegs).
-- A unit that splits on a big hit (Head of Froth).
-- A pull towards the owner (Hop Bine).
+Night 2's needs are in the engine: monster shots a hero can turn (`IntentData.projectile_range`, `reversible`, `return_damage`) and splitting (`EnemyData.split_into`, `split_on_hit`).
+
 - `INDEMNITY` (the Auditor's co-sign).
 - A line held between two partner monsters (Witness pairs).
 - `CHARGE` (Slag Hauler).

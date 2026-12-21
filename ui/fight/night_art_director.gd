@@ -82,6 +82,18 @@ func on_event(e: BattleEvent) -> void:
 		T.BATTLE_ENDED:
 			if e.key == &"win":
 				music.room_clear()
+		T.PROJECTILE_LAUNCHED:
+			_sfx(NightArt.intent_art(e.key), "launch_sfx")
+		T.PROJECTILE_HIT:
+			_sfx(NightArt.intent_art(e.key), "hit_sfx")
+		T.PROJECTILE_GONE:
+			_sfx(NightArt.intent_art(e.key), "wall_sfx")
+		T.PROJECTILE_TURNED:
+			_sfx(NightArt.intent_art(e.key), "turn_sfx")
+		T.UNIT_SPLIT:
+			var art: Dictionary = NightArt.enemy_art(e.key)
+			_vfx(art, "split_vfx", FightPalette.hex_center(e.hex))
+			_sfx(art, "split_sfx")
 
 
 ## A monster on the board: surfacing effects, and for a boss its phase art and the boss layer.

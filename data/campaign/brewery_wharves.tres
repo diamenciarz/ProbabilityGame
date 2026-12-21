@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="DistrictMapData" format=3]
+
+[ext_resource type="Script" path="res://core/campaign/map_node_data.gd" id="1_node"]
+[ext_resource type="Resource" path="res://data/arenas/loading_bay.tres" id="2_bay"]
+[ext_resource type="Resource" path="res://data/arenas/hop_yard.tres" id="3_yard"]
+[ext_resource type="Resource" path="res://data/arenas/malthouse_wharf.tres" id="4_malt"]
+[ext_resource type="Resource" path="res://data/arenas/great_vat.tres" id="5_vat"]
+[ext_resource type="Script" path="res://core/campaign/district_map_data.gd" id="7_map"]
+
+[sub_resource type="Resource" id="bay"]
+script = ExtResource("1_node")
+id = &"loading_bay"
+display_name = "The Loading Bay"
+building = "the Cooperage"
+threat_percent = 75
+arena = ExtResource("2_bay")
+tide_ids = PackedStringArray("w1a", "w1b")
+blurb = "Stacked casks for cover and a canal at the far end. The night shift is still loading."
+
+[sub_resource type="Resource" id="yard"]
+script = ExtResource("1_node")
+id = &"hop_yard"
+display_name = "The Hop Yard"
+building = "the Hop Kiln"
+threat_percent = 100
+arena = ExtResource("3_yard")
+tide_ids = PackedStringArray("w2a", "w2b")
+blurb = "A canal across the middle with one bridge. Hop bines climb the piles on both banks."
+
+[sub_resource type="Resource" id="malt"]
+script = ExtResource("1_node")
+id = &"malthouse_wharf"
+display_name = "The Malt-house Wharf"
+building = "the Malt-house"
+threat_percent = 100
+arena = ExtResource("4_malt")
+tide_ids = PackedStringArray("w3a", "w3b")
+blurb = "Malt sacks and crane bases break the wharf into lanes. Two drains to the canal."
+
+[sub_resource type="Resource" id="vat"]
+script = ExtResource("1_node")
+id = &"great_vat"
+display_name = "The Great Vat"
+kind = 1
+threat_percent = 50
+arena = ExtResource("5_vat")
+tide_ids = PackedStringArray("boss")
+blurb = "The vat at the top of the wharf, wort on three sides of it, and straight lanes down to the street."
+
+[resource]
+script = ExtResource("7_map")
+id = &"brewery_wharves"
+display_name = "The Brewery Wharves"
+summary = "Upriver, where Lockhaven brews. The route is fixed: the Loading Bay, the Hop Yard, the Malt-house Wharf, the Great Vat."
+nodes = Array[ExtResource("1_node")]([SubResource("bay"), SubResource("yard"), SubResource("malt"), SubResource("vat")])

@@ -11,7 +11,7 @@ extends RefCounted
 ## them names how long the fight took.
 
 ## Corrupted citizens (section 1.9): beating one brings the person home.
-const CITIZENS: Array[StringName] = [&"drowned_citizen", &"toll_taker"]
+const CITIZENS: Array[StringName] = [&"drowned_citizen", &"toll_taker", &"drayman"]
 ## Chain window when the feel tuning cannot be read (section 1.5).
 const DEFAULT_CHAIN_MS: int = 1500
 

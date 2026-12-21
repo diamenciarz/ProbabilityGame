@@ -41,3 +41,16 @@ enum Anchor { AIMED, MARKED }
 ## On declare, the monster applies this status to itself.
 @export var self_status: StringName = &""
 @export var self_status_stacks: int = 1
+## Slow projectile (docs/rules/projectiles.md, section 4.5): on resolve the owner
+## rolls a shot down its facing instead of hitting its hexes at once. The shot
+## takes `damage` and `push` to the first unit it meets, of any side; the
+## telegraph shows the lane. 0: an ordinary intent.
+@export var projectile_range: int = 0
+## Art id of the shot (AssetLookup.projectile_frames), such as rolling_keg.
+@export var projectile_id: StringName = &""
+## A hero hit on the shot turns it round (the Vat-Mother's kegs). A turned shot
+## that reaches its owner deals `return_damage` to it and cancels its live intent.
+@export var reversible: bool = false
+@export var return_damage: int = 0
+## Shots of this intent one owner may have rolling at once.
+@export var projectile_max_live: int = 3

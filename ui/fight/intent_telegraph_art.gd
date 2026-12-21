@@ -98,9 +98,15 @@ static func final_ticks() -> AudioStream:
 ## (the enemy id, or old_gloam_phase2 / old_gloam_phase3 for the boss's later phases), or null.
 static func windup(frames_name: StringName, intent_id: StringName) -> SpriteFrames:
 	var w: Variant = entry(intent_id).get("windups", {})
-	if not (w is Dictionary) or not (w as Dictionary).has(String(frames_name)):
-		return null
-	var frames: SpriteFrames = AssetLookup.find(str((w as Dictionary)[String(frames_name)])) as SpriteFrames
+	var frames: SpriteFrames = null
+	if w is Dictionary and (w as Dictionary).has(String(frames_name)):
+		frames = AssetLookup.find(str((w as Dictionary)[String(frames_name)])) as SpriteFrames
+	else:
+		# Night 2's poses live in the art guide's own table (section 38); a
+		# later phase with no pose for this intent uses the first phase's.
+		frames = AssetLookup.night2_windup(frames_name, intent_id)
+		if frames == null and String(frames_name).contains("_phase"):
+			frames = AssetLookup.night2_windup(StringName(String(frames_name).get_slice("_phase", 0)), intent_id)
 	if frames == null or not frames.has_animation(WINDUP_ANIM):
 		return null
 	return frames

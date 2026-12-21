@@ -1047,7 +1047,7 @@ Tests: `tests/unit/test_music_and_variants.gd` (files and loops, variant picks w
 
 ## 38. Night 2: the Brewery Wharves
 
-The art and sound for Night 2 ([nights 2 to 5, section 2](campaign/nights-2-5.md#2-night-2-the-brewery-wharves)). Three generators make it: `tools/art/gen_night2_sprites.py` (monsters, boss, wind-ups, the keg), `tools/art/gen_night2_scenes.py` (tiles, backdrop, Quiet Choir, story panels, mockup) and `tools/art/gen_night2_audio.py` (sounds, wind-up sounds, story cues). They follow Night 1's conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette adds the brewery's own colours: cream froth, amber wort, oak and iron hoops, and the Choir's grey. `docs/art/mockups/night2_brewery_wharves.png` shows the arena at fight zoom with every unit, both kegs, four wind-ups and the nine story panels.
+The art and sound for Night 2 ([nights 2 to 5, section 2](campaign/nights-2-5.md#2-night-2-the-brewery-wharves)). Three generators make it: `tools/art/gen_night2_sprites.py` (monsters, boss, wind-ups, the keg), `tools/art/gen_night2_scenes.py` (tiles, backdrop, Quiet Choir, story panels, mockup) and `tools/art/gen_night2_audio.py` (sounds, wind-up sounds, story cues, combat stems and stings). They follow Night 1's conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette adds the brewery's own colours: cream froth, amber wort, oak and iron hoops, and the Choir's grey. `docs/art/mockups/night2_brewery_wharves.png` shows the arena at fight zoom with every unit, both kegs, four wind-ups and the nine story panels.
 
 **The Vat-Mother** (`assets/sprites/enemies/vat_mother/`, boss canvas 512 × 592, feet at (256, 380), the base of the Great Vat). A towering figure of cream froth rising out of an iron-hooped oak vat. Barrel hoops ring her torso as ribs. The dented brass shift bell hangs in a dark hollow in her chest, with the Choir's verdigris tuning fork clamped to its lip. She has lamp-amber eyes under a cap of foam, a froth arm holding a ladle, and a keg cradled in the other arm. One SpriteFrames per phase:
 
@@ -1066,7 +1066,7 @@ The vat never moves. She bobs, is knocked back and swings her keg arm (attack: t
 | `head_of_froth` | Canal-born | A heap of eldritch beer foam on a puddle of wort, bubbles, two small dark eyes and a gaping mouth |
 | `head_of_froth_split` | Canal-born | The half left when it splits: the same foam at a little over half the size, with a torn seam; its wind-up adds an Ink keyline and grows 15% like Night 1's small monsters |
 
-**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night2_windup(frames, intent)` returns them, and `NIGHT2_WINDUPS` lists them. The intent ids are art names for the Engineer to adopt or rename: the monsters have no intent data yet.
+**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night2_windup(frames, intent)` returns them, and `NIGHT2_WINDUPS` lists them. The intent ids are the monsters' own (`data/enemies/`). The Vat-Mother fights in two phases, Brewing and Boiling Over ([section 2.7](campaign/nights-2-5.md#27-the-vat-mother-and-her-kegs)): Boiling Over is drawn with `vat_mother_phase2` and takes the first phase's poses for its intents, and `vat_mother_phase3` and the `vat_keg_volley`, `vat_froth_surge` and `vat_last_orders` poses are not used yet. The split half is the monster `head_of_froth_split` (the Froth Dollop).
 
 | Frames | Intent | Kind | Accent |
 |---|---|---|---|
@@ -1100,7 +1100,8 @@ The vat never moves. She bobs, is knocked back and swings her keg arm (attack: t
 - **Shift bell and fork.** The shift bell is a dented, flat E-flat with split partials; it rubs against the Constant's D. The Choir's fork hums a hair flat of D4. `bosses/vat_mother_shift_bell` (3.2 s) plays when the bell rings on its own off the beat. `bosses/vat_mother_fork_hum` (2.5 s, four beats) loops under the fight.
 - **Kegs.** `bosses/vat_mother_keg_roll` (1.25 s, two beats, loops) plays while a keg is in flight, with eight stave knocks a loop. `bosses/vat_mother_keg_reverse` is the juicy wood-and-brass clank of a hero turning a keg. `bosses/vat_mother_keg_burst` plays when a keg bursts. The short projectile sounds are `rolling_keg_launch`, `_hit`, `_wall` and `_fizzle`.
 - **Boss.** `vat_mother_rise` (her entrance), `vat_mother_phase2`, `vat_mother_phase3`, `vat_mother_approach` (sting) and `vat_mother_defeat` (the fork winds down, then the Constant rings clean).
-- **Monsters.** `enemies/drayman_cask_lob`, `drayman_cask_land`, `hop_bine_pull`, `head_of_froth_split` and `head_of_froth_slosh`.
+- **Monsters.** `enemies/drayman_cask_lob`, `drayman_cask_land`, `drayman_shove` (shoulder thud and wood/leather scrape), `drayman_surface` (boots and black canal water), `hop_bine_pull`, `hop_bine_lash` (wet thorny whip-crack), `hop_bine_surface` (wet roots onto the wharf), `head_of_froth_split`, `head_of_froth_slosh`, `froth_swell` (viscous foam rising), `froth_spatter` and `head_of_froth_surface` (fermenting foam out of the wort).
+- **Ladle.** `bosses/vat_ladle_sweep`: a brass-and-oak ladle through thick wort, with a metallic ring.
 - **Wind-ups.** `assets/sfx/windups/<monster>/<intent>.wav`, one per intent above. They follow the section 36 rules: 2.5 s, the body loops every beat, the last 0.75 s escalates, peak -12 dBFS. Each monster has its own voice: the drayman a buzzy grunt, the bine a rustling creak, the froth a fizzing gurgle (an octave up for the split half), and the Vat-Mother the shift bell's deep flat hum.
 - **Loops.** `vat_mother_fork_hum` and `vat_mother_keg_roll` import with forward looping (`NIGHT2_LOOPING_SOUNDS`). Every other sound is a one-shot.
 
@@ -1109,9 +1110,14 @@ The vat never moves. She bobs, is knocked back and swings her keg arm (attack: t
 - `intro.ogg`, 30 s (6 Bells): the Constant on each Bell and the shift bell striking a little late and flat beside it. Under them are the wharf at night (water on the piles, the vat bubbling, a crane chain creaking) and a string pad. From panel 4 the fork's flat hum joins. The cue ends on A.
 - `approach.ogg`, 25 s (5 Bells): the shift bell heard from inside the vat, later each Bell, over the fork's rising hum, with the Constant far off. The last Bell lands on the beat, a low brass A swells and the boss toms play their pickup, as in Night 1's approach.
 
+**Combat music** (`assets/music/night2/`, OGG Vorbis stereo, 96 BPM, through `AssetLookup.night2_music`; `NightMusic` starts the stems together like Night 1):
+
+- Four looping stems of 100 s (20 Bells), same length as Night 1: `ambience` (wort canal, vat bubbles, steam, a crane chain), `night` (wort drone, hop-pluck bass, barrel-hoop ticks, the shift bell on each Bell), `boss` (barrel toms, brass stabs, a flatter shift bell, the fork) and `peal` (Boiling Over: faster froth and bright brass). One shared gain keeps the stacked mix under 0 dBFS. The stems import with `loop=true`.
+- Stings, `loop=false`: `phase_sting.ogg` (4 s, Boiling Over) and `boss_defeated.ogg` (5.5 s, the shift bell settling, then the Constant).
+
 **Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain dot or line for a keg, a plain backdrop colour, or stay silent.
 
-Tests: `tests/unit/test_night2_art.gd` covers every animation and canvas size, the three phases, the split half's size, the wind-ups and their sounds, the two kegs (the turned one brighter), the tiles, backdrop and Choir, the panels and cues, looping, and null for missing files. `tests/unit/test_projectile_art.gd` covers the keg with the other projectiles.
+Tests: `tests/unit/test_night2_art.gd` covers every animation and canvas size, the three phases, the split half's size, the wind-ups and their sounds, the two kegs (the turned one brighter), the tiles, backdrop and Choir, the panels and cues, the combat stems and stings (length, Bell grid, `.ogg.import` loop flags), looping, and null for missing files. `tests/unit/test_projectile_art.gd` covers the keg with the other projectiles.
 
 ## 39. Night 3: the Chancery Cut
 

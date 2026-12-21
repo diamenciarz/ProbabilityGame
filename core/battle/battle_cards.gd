@@ -106,6 +106,8 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	var played: BattleEvent = battle._emit(battle.T.CARD_PLAYED, u.id, cmd.target_id, slot, card.id, battle.category_name(card))
 	played.hex = ctx.hex
 	played.hexes = ctx.hexes
+	if not battle._projectiles.live.is_empty() and card.projectile_range <= 0:
+		battle._projectiles.turn_at(_hit_hexes(u, card, ctx, targets), u)
 	if ctx.answer_bonus > 0:
 		h.answer_triggers += 1
 		var triggered: BattleEvent = battle._emit(battle.T.ANSWER_TRIGGERED, u.id, -1, ctx.answer_bonus, card.id)
@@ -170,6 +172,28 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 		if not g.is_ready():
 			g.remaining = maxi(ticks, 0) * GroupState.SCALE
 		battle._emit(battle.T.ANSWER, u.id, -1, ticks, card.id)
+
+## Hexes a play hits, for turning a rolling keg (projectiles 4.5): its line,
+## area or marked hexes, its target's hex, the hexes of the units it hits,
+## and for Adjacent and Radius cards every hex in that ring around the player.
+func _hit_hexes(u: Unit, card: CardData, ctx: Battle.PlayContext, targets: Array[Unit]) -> Array[Vector2i]:
+	var out: Array[Vector2i] = ctx.hexes.duplicate()
+	if card.target in [CardData.Target.UNIT, CardData.Target.HEX, CardData.Target.EMPTY_HEX, CardData.Target.TRIANGLE]:
+		out.append(ctx.hex)
+	for t: Unit in targets:
+		out.append(t.hex)
+	var ring: int = 0
+	if card.target == CardData.Target.ADJACENT:
+		ring = 1
+	elif card.target == CardData.Target.RADIUS:
+		ring = card.area + ctx.area_bonus
+	if ring > 0:
+		var centre: Vector2i = ctx.hex if ctx.anchor_id >= 0 else u.hex
+		for h: Vector2i in battle.board.hexes():
+			if HexCoord.distance_v(h, centre) <= ring:
+				out.append(h)
+	return out
+
 
 ## Fall Back N (core rules 5.8): directly away from the target, straight
 ## back from a line card's direction.

@@ -103,6 +103,11 @@ func apply_flow(screen: String, screen_args: Dictionary, state: Dictionary) -> v
 
 
 func _follow(screen: StringName, screen_args: Dictionary) -> void:
+	# Each player walks their own Road at Dusk (and a later night's dusk
+	# vignette) on this machine. A host screen change must not yank them off
+	# it; `catch_up` opens the host's screen when the local walk ends.
+	if screen != &"net_lobby" and local_road_active():
+		return
 	var top: MenuScreen = app.top()
 	if top != null and top.name == String(screen):
 		top.on_shown()
@@ -113,6 +118,25 @@ func _follow(screen: StringName, screen_args: Dictionary) -> void:
 	app.return_to(&"net_lobby")
 	if screen != &"net_lobby":
 		app.push(screen, screen_args)
+
+
+## True while this client is on a local road, a road beat, the pause menu over
+## one, or a dusk vignette.
+func local_road_active() -> bool:
+	if app == null:
+		return false
+	var ids: PackedStringArray = app.stack_ids()
+	if ids.has("road") or ids.has("dusk_vignette"):
+		return true
+	var top: MenuScreen = app.top()
+	return top is FightScreen and (top as FightScreen).road != null
+
+
+## Client: after a local road or dusk vignette, open the host's last screen.
+func catch_up() -> void:
+	if not follows_host() or last.is_empty() or local_road_active():
+		return
+	_follow(StringName(str(last[0])), last[1] if last[1] is Dictionary else {})
 
 
 ## Screen args that can cross the wire: plain values only.

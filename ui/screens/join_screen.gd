@@ -4,10 +4,11 @@ extends MenuScreen
 
 ## Shown when the host refuses the connection, including a full lobby.
 const REFUSED_MESSAGE: String = "Could not join: the host refused the connection. A lobby holds at most 6 players."
-## Shown when the host does not answer in time.
-const TIMEOUT_MESSAGE: String = "Could not join: timed out. Check the address and port. A lobby holds at most 6 players."
 ## Shown when the address or port is missing. Stays on this screen.
 const ADDRESS_MESSAGE: String = "Enter an IP address and a port from 1 to 65535."
+## Shown when the host never answers. UDP has no refused packet, so an
+## unreachable host and a closed port both land here.
+const UNREACHABLE_MESSAGE: String = "Could not join: the host did not answer. Check the address and port, and that the host is still in the lobby."
 
 var ip_field: LineEdit
 var port_field: SpinBox
@@ -75,7 +76,7 @@ func _process(_delta: float) -> void:
 	if not _waiting:
 		return
 	if Time.get_ticks_msec() >= _deadline_msec:
-		_fail(TIMEOUT_MESSAGE)
+		_fail(UNREACHABLE_MESSAGE)
 
 
 func _fill_recent() -> void:
@@ -102,6 +103,10 @@ func attempt_join() -> void:
 	if ip == "" or port < 1 or port > 65535:
 		error_label.text = ADDRESS_MESSAGE
 		return
+	var address_why: String = NetSession.address_problem(ip)
+	if address_why != "":
+		error_label.text = address_why
+		return
 	app.settings.remember_address("%s:%d" % [ip, port])
 	app.save_settings()
 	_fill_recent()
@@ -118,7 +123,10 @@ func attempt_join() -> void:
 	_listen()
 	var err: Error = app.net.join(ip, port)
 	if err != OK:
-		_fail("Could not join: %s." % error_string(err))
+		error_label.text = "Could not join: %s." % error_string(err)
+		if join_button != null:
+			join_button.disabled = false
+		_stop_wait()
 		return
 	_waiting = true
 	_deadline_msec = Time.get_ticks_msec() + int(timeout_seconds * 1000.0)

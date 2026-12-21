@@ -122,6 +122,7 @@ var _dice: BattleDice
 var _cards: BattleCards
 var _fuses: BattleFuses
 var _projectiles: BattleProjectiles
+var _night3: BattleNight3
 
 ## Part of one hit credited to a hero and card other than the hit's own
 ## (an Exposed bonus, a gate's extra Bump damage).
@@ -268,6 +269,7 @@ func _init(p_setup: BattleSetup) -> void:
 	_cards = BattleCards.new(self)
 	_fuses = BattleFuses.new(self)
 	_projectiles = BattleProjectiles.new(self)
+	_night3 = BattleNight3.new(self)
 	setup = p_setup
 	rules = setup.rules
 	rng = SimRng.new(setup.rng_seed)
@@ -285,7 +287,9 @@ func _init(p_setup: BattleSetup) -> void:
 	var n: int = setup.heroes.size()
 	var arenas: Array[ArenaData] = setup.encounter.arenas
 	board = Board.new(arenas[mini(n, arenas.size()) - 1])
-	board.arm_buildings(rules.building_hp)
+	var objective: EncounterData.Objective = setup.encounter.objective if setup.encounter != null else EncounterData.Objective.DEFEND
+	if objective == EncounterData.Objective.DEFEND or objective == EncounterData.Objective.HOLD:
+		board.arm_buildings(rules.building_hp)
 	buildings_at_start = board.building_hexes().size()
 	for i: int in n:
 		_spawning._spawn_hero(setup.heroes[i], i)
@@ -295,6 +299,7 @@ func _init(p_setup: BattleSetup) -> void:
 			party_at_start += 1
 	party_at_start = maxi(party_at_start, 1)
 	_spawning._build_encounter()
+	_night3.on_bell()
 	_emit(T.BATTLE_STARTED, -1, -1, n, setup.encounter.id)
 	for u: Unit in heroes():
 		_cards._refill_hands(u)
@@ -958,6 +963,7 @@ func _ring_bell(t: int) -> void:
 	_movement._tick_flood()
 	# 6. Surfacing.
 	_spawning._surface()
+	_night3.on_bell()
 	# 7. Monsters move and declare; summons declare.
 	_order_counter = 0
 	for m: Unit in monsters():
@@ -1075,6 +1081,8 @@ func _check_end(t: int) -> void:
 		_finish("loss")
 	elif setup.scripted:
 		return
+	elif _night3.hold_failed():
+		_finish("loss")
 	elif monsters().is_empty() and _spawn_queue.is_empty() and _bubbling.is_empty() and not _spawning.waves_pending():
 		_finish("win")
 	elif t >= max_ticks:

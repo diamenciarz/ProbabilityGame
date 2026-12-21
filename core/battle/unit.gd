@@ -36,6 +36,10 @@ var summon_card: StringName = &""
 var bells_left: int = 0
 ## Objects spanning 2 hexes: the other segment's id (one HP pool).
 var link_id: int = -1
+## Witness pair: the other clerk's id. -1 when unpaired.
+var partner_id: int = -1
+## Auditor Indemnity: add ids this boss is co-signed with.
+var indemnity_ids: Array[int] = []
 ## Bump status stacks set when placed (Rusted Lock Gate).
 var bump_stacks: int = 0
 ## Summons: nibbles apply at least this many stacks (Lamb in a Crate's [M]).

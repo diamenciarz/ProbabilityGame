@@ -1138,7 +1138,7 @@ The figure stands on the floor. It bobs, is knocked back and writes with its pen
 | `repossessor` | Corrupted citizen | A bailiff in a heavy brass-buttoned coat hauling a confiscated lamp-post, an iron seal in the other hand |
 | `galley_press` | Object, immovable | A cast-iron printing press with ink rollers and a wet lead type bed; `move` is a mechanical shudder and ink roll, `down` is a jammed, cracked press |
 
-**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night3_windup(frames, intent)` returns them, and `NIGHT3_WINDUPS` lists them. The intent ids are art names for the Engineer to adopt or rename: the monsters have no intent data yet.
+**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night3_windup(frames, intent)` returns them, and `NIGHT3_WINDUPS` lists them. Gameplay intent ids map onto these art names: `witness_tape` → `witness_tape_line`, `witness_poke` → `witness_blot`, `repossessor_stamp` → `repossessor_swing`, `galley_wet_type` → `galley_press_type_line`, `auditor_row` → `auditor_ledger_row`, `auditor_closing_row` → `auditor_closing_bell`, `auditor_pen_snap` → `auditor_cosign`. The Witness enemy id `witness` loads `witness_clerk` frames.
 
 | Frames | Intent | Kind | Accent |
 |---|---|---|---|
@@ -1173,9 +1173,11 @@ The figure stands on the floor. It bobs, is knocked back and writes with its pen
 - `intro.ogg`, 30 s (6 Bells): the Constant on each Bell and the Closing Bell striking at the wrong hour. Under them are clerks' paper, the black canal and a string pad. The cue ends on A.
 - `approach.ogg`, 25 s (5 Bells): the Closing Bell heard from the trading floor, later each Bell, with the Constant far off. The last Bell lands on the beat, a low brass A swells and the boss toms play their pickup, as in Night 1's and Night 2's approach.
 
+**Fight wiring.** `data/art/night3_art.tres` names the telegraph rows and the shipped resolve sounds. District `chancery_cut` maps the shared tiles onto `exchange_floor`, `chancery_canal` and `ledger_wall`; `counting_house` stays available for Hold buildings. The Auditor's Closing Bell phase shares `auditor_phase2_frames.tres`. Combat stems and stings stay named `assets/music/night3/{ambience,night,boss,peal,phase_sting,boss_defeated}.ogg`; until those files land, NightMusic plays Night 1's stems and a missing sting stays silent.
+
 **Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain backdrop colour, or stay silent.
 
-Tests: `tests/unit/test_night3_art.gd` covers every animation and canvas size, the two phases, the wind-ups and their sounds, the tiles, backdrop and props, the panels and cues, and null for missing files.
+Tests: `tests/unit/test_night3_art.gd` covers every animation and canvas size, the two phases, the wind-ups and their sounds, the tiles, backdrop and props, the panels and cues, and null for missing files. `tests/unit/test_night3.gd` covers the gameplay id maps, district tiles and `night3_art.tres` keys.
 
 ## 40. Night 4: the Foundry Locks
 

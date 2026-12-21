@@ -81,6 +81,8 @@ func intent_hexes(it: Intent) -> Array[Vector2i]:
 		return it.marked_hexes.duplicate()
 	var owner: Unit = battle.unit(it.owner_id)
 	var from: Vector2i = owner.hex if owner != null else Vector2i.ZERO
+	if battle._night3.uses_special_hexes(it):
+		return battle._night3.intent_hexes(it, owner)
 	var hexes: Array[Vector2i] = it.hexes(from)
 	if it.data.anchor != IntentData.Anchor.AIMED:
 		return hexes
@@ -440,6 +442,7 @@ func _resolve_intent(it: Intent) -> void:
 		battle._intents.runner.land(owner, it)
 	if owner != null and owner.alive:
 		battle._intents.runner.on_resolved(owner, it)
+	battle._night3.after_intent(it, victims)
 
 
 # --- Monster and summon behaviour (core rules 16.6) -------------------------
@@ -540,13 +543,13 @@ func _plan_act(m: Unit, act_bell: int, blocked: bool, riposte_due: bool) -> Batt
 	if taunter != null and targets.has(taunter):
 		var only: Array[Unit] = [taunter]
 		if battle._intents.runner.has_routines(m):
-			return battle._intents.runner.plan(m, act_bell, only, riposte_due)
+			return battle._night3.adjust_plan(m, battle._intents.runner.plan(m, act_bell, only, riposte_due))
 		var pulled: Battle.ActPlan = _plan_act_for(m, act_bell, riposte_due, only)
 		if pulled != null and _plan_covers(m, pulled, taunter):
-			return pulled
+			return battle._night3.adjust_plan(m, pulled)
 	if battle._intents.runner.has_routines(m):
-		return battle._intents.runner.plan(m, act_bell, targets, riposte_due)
-	return _plan_act_for(m, act_bell, riposte_due, targets)
+		return battle._night3.adjust_plan(m, battle._intents.runner.plan(m, act_bell, targets, riposte_due))
+	return battle._night3.adjust_plan(m, _plan_act_for(m, act_bell, riposte_due, targets))
 
 
 ## Whether `act` declares an aimed or single-target intent that covers `h`.

@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/head_of_froth_split/windups/head_of_froth_split_froth_spatter_0.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/head_of_froth_split/windups/head_of_froth_split_froth_spatter_1.png" id="2"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": false,
+"name": &"windup",
+"speed": 6.6667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 1.0
+}]

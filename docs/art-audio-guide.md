@@ -695,6 +695,7 @@ Projectiles ([core rules 6.7](rules/core-rules.md#67-projectiles), [projectiles]
 | `ember` | Lamplighter | A bright gaslight ember with sparks, in a white core that takes the player tint at its rim |
 | `clinker` | Stoker | A white-hot clinker of slag, rolling, with a heat shimmer |
 | `drift_log` | Lockkeeper | A short waterlogged log with a rope end, rolling end over end |
+| `rolling_keg` | Vat-Mother (Night 2) | An iron-hooped oak keg rolling end-on with an Aimed orange and canal-sludge wake; once a hero turns it round it is `rolling_keg_reversed`, with a lamp-lit brass rim, brass hoops and a bright wake of sparks (section 38) |
 
 **Path line.** Chevrons on each hex from the projectile to the end of its range or the first blocker, pointing along its facing, with the bend drawn as a turned chevron. Monster shots use Aimed orange with its diagonal hatch on the chevrons; hero shots are white art tinted to the player colour with their shape mark at the far end, like the Fuse telegraph (section 22). The line is thinner than an intent's tether and fades over its last two hexes, so a crowded board still shows which hexes are areas and which are paths.
 
@@ -1038,3 +1039,71 @@ Recorded music for the menus and fights, four recorded church bells for the Bell
 | Music | "Oppressive Gloom", "Darkling", "Constance" and "Ossuary 4 - Animate" by Kevin MacLeod (incompetech.com) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
 Tests: `tests/unit/test_music_and_variants.gd` (files and loops, variant picks with no back-to-back repeats, the Bell bus, menu music, crossfades into and out of fights, track choice, yielding to the night stems and story cues, teardown) and `tests/unit/test_menu_smoke.gd` (no Bell on the title screen).
+
+## 38. Night 2: the Brewery Wharves
+
+The art and sound for Night 2 ([nights 2 to 5, section 2](campaign/nights-2-5.md#2-night-2-the-brewery-wharves)). Three generators make it: `tools/art/gen_night2_sprites.py` (monsters, boss, wind-ups, the keg), `tools/art/gen_night2_scenes.py` (tiles, backdrop, Quiet Choir, story panels, mockup) and `tools/art/gen_night2_audio.py` (sounds, wind-up sounds, story cues). They follow Night 1's conventions: 2× painted PNG with the sprite paint filter, Lamp rim upper left and teal shadow lower right, Ink keylines. The palette adds the brewery's own colours: cream froth, amber wort, oak and iron hoops, and the Choir's grey. `docs/art/mockups/night2_brewery_wharves.png` shows the arena at fight zoom with every unit, both kegs, four wind-ups and the nine story panels.
+
+**The Vat-Mother** (`assets/sprites/enemies/vat_mother/`, boss canvas 512 × 592, feet at (256, 380), the base of the Great Vat). A towering figure of cream froth rising out of an iron-hooped oak vat. Barrel hoops ring her torso as ribs. The dented brass shift bell hangs in a dark hollow in her chest, with the Choir's verdigris tuning fork clamped to its lip. She has lamp-amber eyes under a cap of foam, a froth arm holding a ladle, and a keg cradled in the other arm. One SpriteFrames per phase:
+
+- `vat_mother`: whole hoops, cream froth.
+- `vat_mother_phase2`: one hoop bent outwards, darker froth, wort running from her chest, a sprung stave leaking.
+- `vat_mother_phase3`: snapped hoops, sloughing froth, the bell cracked with a bile-green glow, green eyes.
+
+The vat never moves. She bobs, is knocked back and swings her keg arm (attack: the keg rolls out forward). Dying, she sinks into her own vat (`down`) under a lid of froth, clipped at the rim.
+
+**Monsters** (256 × 296, feet at (128, 232), five animations each):
+
+| Id | Kind | Look |
+|---|---|---|
+| `drayman` | Corrupted citizen | A broad brewery worker in a leather apron and flat cap, black canal water welling at his collar, dark eyes, a hand-cask held over his head; a warm rim on his front so his dark clothes read on the planks |
+| `hop_bine` | Canal-born, rooted | A tarred wharf pile in black water with a dark-green vine coiled round it, thorns, hop cones, a crown of tendrils and one hooked tendril that lashes out east to pull; `move` is a sway, `down` uproots it |
+| `head_of_froth` | Canal-born | A heap of eldritch beer foam on a puddle of wort, bubbles, two small dark eyes and a gaping mouth |
+| `head_of_froth_split` | Canal-born | The half left when it splits: the same foam at a little over half the size, with a torn seam; its wind-up adds an Ink keyline and grows 15% like Night 1's small monsters |
+
+**Wind-ups** (`windups/<frames>_<intent>_{0,1}.png` and `.tres`, as in section 35): frame 0 anticipation, frame 1 held with a Bone accent; `idle` holds frame 1. `AssetLookup.night2_windup(frames, intent)` returns them, and `NIGHT2_WINDUPS` lists them. The intent ids are art names for the Engineer to adopt or rename: the monsters have no intent data yet.
+
+| Frames | Intent | Kind | Accent |
+|---|---|---|---|
+| `drayman` | `drayman_cask_lob` | leap | Dashed lobbed arc over cover |
+| `drayman` | `drayman_shove` | push | Swoosh |
+| `hop_bine` | `hop_bine_pull` | pull | Hook and an arrow back towards the bine |
+| `hop_bine` | `hop_bine_lash` | strike | Swoosh |
+| `head_of_froth` | `froth_slosh` | strike | Swoosh |
+| `head_of_froth` | `froth_swell` | burst | Rings round its base |
+| `head_of_froth_split` | `froth_spatter` | strike | Small swoosh |
+| `vat_mother` | `vat_keg_roll` | push | Roll lines in front of the raised keg |
+| `vat_mother` | `vat_ladle_sweep` | strike | Swoosh on the ladle side |
+| `vat_mother_phase2` | `vat_keg_volley` | push | Two sets of roll lines |
+| `vat_mother_phase2` | `vat_froth_surge` | burst | Rings round the vat |
+| `vat_mother_phase3` | `vat_keg_roll` | push | Roll lines |
+| `vat_mother_phase3` | `vat_last_orders` | heavy | Rings round the vat and an arc over her head |
+
+**The Rolling Keg** is the projectile id `rolling_keg` (section 28), with the body `rolling_keg_reversed` for a keg a hero has turned round (`AssetLookup.rolling_keg_frames(reversed)`). Both are 192 × 192, centred and facing east: rotate to the keg's facing. The monster keg is dark oak with iron hoops and an Aimed orange and canal-sludge wake. The reversed keg has a lamp-lit brass rim, brass hoops and a bright wake of sparks, and is clearly brighter in greyscale. Its idle wobble turns the staves, so the keg reads as rolling. The keg's launch, hit, wall and fizzle sounds are the usual projectile sounds.
+
+**Tiles** (`assets/tiles/night2/<name>.png`, 256 × 296 hex canvas at 2×, draw at 0.5; `AssetLookup.night2_tile(name)`): `wharf_planks` (the floor), `wort_canal` (canal water with an amber sheen and froth flecks), `barrel_wall` (stacked barrels, an obstacle), `vat_edge` (the Great Vat's oak rim with wort and froth beyond, for the boss's row) and `wort_spill` (spilt hot wort, a hazard with a bright edge).
+
+**Backdrop and the Quiet Choir** (`assets/art/night2/`):
+
+- `backdrop.png`, 1920 × 1080: night sky, malt houses with kiln roofs, chimneys and steam, cranes, and the Great Vat at the centre back under its gantry and shift bell, with the bell rope down into the wort. The lower part is a dark wharf edge that the board covers.
+- `quiet_choir_watching.png` and `quiet_choir_turned.png`, 480 × 320 at 2×: three grey-robed figures standing still, mouths stitched into smiles, heads tilted towards the vat; turned, only their backs and hoods show. Draw them at `QUIET_CHOIR_SCALE` (0.5) with `QUIET_CHOIR_ANCHOR` on `QUIET_CHOIR_FEET`, the malt-house ridge on the right. Swap to the turned picture after each room clear (section 2.2 of the campaign doc). They never fight.
+
+**Story panels** (`assets/story/night2/intro_01` to `intro_04` and `outro_01` to `outro_05`, 1920 × 1080, 256 colours, no text). `AssetLookup.night2_story_art(outro, index)` gives the name for `StoryPanelData.art` ("night2/intro_01"), and `night2_story_panel(outro, index)` the texture. The pictures follow the campaign doc's tables: the ringer pointing upriver at dusk; the shift bell over the Great Vat with its rope pulled taut into the wort; the drayman rolling a barrel at nobody, the night shift behind; the Choir on the malt-house roof; the bell hauled from the drained vat with the fork on its lip; the Constant's ring across the sky, askew; the five-stave score signed P; the Half-Drowned with their arm in a sling handing over a ledger page; the underwriter in a waxed coat snapping his ledger shut.
+
+**Sounds** (44.1 kHz 16-bit mono WAV, peak -3 dBFS; `AssetLookup.night2_sound(name)` for the names in `NIGHT2_SOUNDS`):
+
+- **Shift bell and fork.** The shift bell is a dented, flat E-flat with split partials; it rubs against the Constant's D. The Choir's fork hums a hair flat of D4. `bosses/vat_mother_shift_bell` (3.2 s) plays when the bell rings on its own off the beat. `bosses/vat_mother_fork_hum` (2.5 s, four beats) loops under the fight.
+- **Kegs.** `bosses/vat_mother_keg_roll` (1.25 s, two beats, loops) plays while a keg is in flight, with eight stave knocks a loop. `bosses/vat_mother_keg_reverse` is the juicy wood-and-brass clank of a hero turning a keg. `bosses/vat_mother_keg_burst` plays when a keg bursts. The short projectile sounds are `rolling_keg_launch`, `_hit`, `_wall` and `_fizzle`.
+- **Boss.** `vat_mother_rise` (her entrance), `vat_mother_phase2`, `vat_mother_phase3`, `vat_mother_approach` (sting) and `vat_mother_defeat` (the fork winds down, then the Constant rings clean).
+- **Monsters.** `enemies/drayman_cask_lob`, `drayman_cask_land`, `hop_bine_pull`, `head_of_froth_split` and `head_of_froth_slosh`.
+- **Wind-ups.** `assets/sfx/windups/<monster>/<intent>.wav`, one per intent above. They follow the section 36 rules: 2.5 s, the body loops every beat, the last 0.75 s escalates, peak -12 dBFS. Each monster has its own voice: the drayman a buzzy grunt, the bine a rustling creak, the froth a fizzing gurgle (an octave up for the split half), and the Vat-Mother the shift bell's deep flat hum.
+- **Loops.** `vat_mother_fork_hum` and `vat_mother_keg_roll` import with forward looping (`NIGHT2_LOOPING_SOUNDS`). Every other sound is a one-shot.
+
+**Story cues** (`assets/music/night2/`, OGG Vorbis stereo, 96 BPM in D minor on the 5 s Bell grid, through `AssetLookup.story_music(&"night2_intro")` and `&"night2_approach"`):
+
+- `intro.ogg`, 30 s (6 Bells): the Constant on each Bell and the shift bell striking a little late and flat beside it. Under them are the wharf at night (water on the piles, the vat bubbling, a crane chain creaking) and a string pad. From panel 4 the fork's flat hum joins. The cue ends on A.
+- `approach.ogg`, 25 s (5 Bells): the shift bell heard from inside the vat, later each Bell, over the fork's rising hum, with the Constant far off. The last Bell lands on the beat, a low brass A swells and the boss toms play their pickup, as in Night 1's approach.
+
+**Fallback.** Every accessor returns null for a missing file. Then draw Night 1's tiles, a plain dot or line for a keg, a plain backdrop colour, or stay silent.
+
+Tests: `tests/unit/test_night2_art.gd` covers every animation and canvas size, the three phases, the split half's size, the wind-ups and their sounds, the two kegs (the turned one brighter), the tiles, backdrop and Choir, the panels and cues, looping, and null for missing files. `tests/unit/test_projectile_art.gd` covers the keg with the other projectiles.

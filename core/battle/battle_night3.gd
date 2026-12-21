@@ -254,6 +254,13 @@ func _plan_witness(m: Unit, act: Battle.ActPlan) -> Battle.ActPlan:
 	if partner != null:
 		act.move_to = _step_keeping_tape(m, partner)
 		act.moves = act.move_to != m.hex
+	else:
+		# The tape is gone. A lone clerk pokes, and has to walk into range
+		# to do it. Standing still leaves a hero who can only swap out of reach.
+		var hero: Unit = _nearest_hero(m)
+		if hero != null and m.move > 0:
+			act.move_to = _step_toward(m, hero.hex, m.move)
+			act.moves = act.move_to != m.hex
 	if partner != null and tape_intact_after(m, partner, act.move_to):
 		if m.id > partner.id:
 			act.declare = false
@@ -331,6 +338,19 @@ func _pair_intent(m: Unit) -> IntentData:
 		if data.pair_line:
 			return data
 	return null
+
+
+func _nearest_hero(m: Unit) -> Unit:
+	var best: Unit = null
+	var best_d: int = 1000000
+	for h: Unit in battle.heroes():
+		if h.hero == null or h.hero.downed or not h.alive or not h.on_board():
+			continue
+		var d: int = HexCoord.distance_v(m.hex, h.hex)
+		if d < best_d or (d == best_d and (best == null or h.id < best.id)):
+			best_d = d
+			best = h
+	return best
 
 
 func _nearest_building(from: Vector2i) -> Vector2i:

@@ -29,6 +29,8 @@ var dead: bool = false
 var riposte: bool = false
 var shell: int = 0
 var mould: bool = false
+## A live Detune (shift_bell) on this unit: the tuning-fork badge.
+var detune: bool = false
 var sprite: AnimatedSprite2D
 ## Night 5 Tuning Weight painting. Null for every other unit.
 var prop: Texture2D
@@ -227,6 +229,10 @@ func _draw() -> void:
 	if not status_text.is_empty():
 		draw_string_outline(font, Vector2(-BAR_WIDTH * 1.2, 34.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.4, 22, 6, FightPalette.INK)
 		draw_string(font, Vector2(-BAR_WIDTH * 1.2, 34.0), status_text, HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.4, 22, FightPalette.LAMP)
+	if detune:
+		var fork: Texture2D = detune_icon()
+		if fork != null:
+			draw_texture_rect(fork, Rect2(-22.0, -96.0, 44.0, 44.0), false)
 	_draw_guards(font)
 	if downed:
 		draw_string(font, Vector2(-BAR_WIDTH, -60.0), "DOWNED", HORIZONTAL_ALIGNMENT_CENTER, BAR_WIDTH * 2.0, 22, FightPalette.HOSTILE)
@@ -234,6 +240,11 @@ func _draw() -> void:
 
 ## Guard icons beside the HP bar, so the danger shows before a card is aimed:
 ## crossed blades for Riposte, a shell with its number for Barnacle.
+## The Detune tuning fork, shared with the stave badge.
+func detune_icon() -> Texture2D:
+	return AssetLookup.night5_art(FightHud.DETUNE_BADGE)
+
+
 func _draw_guards(font: Font) -> void:
 	var at: Vector2 = Vector2(BAR_WIDTH / 2.0 + 26.0, BAR_Y + 6.0)
 	if riposte:

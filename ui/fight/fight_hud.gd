@@ -28,6 +28,10 @@ const SIDE_W: float = 340.0
 const MIN_BOARD_H: float = 220.0
 ## Largest table scale, so big screens give the board the room.
 const MAX_SCALE: float = 1.2
+## Leviathan Slumber: the eye shuts. Wired to bosses/leviathan_eye_close.wav.
+const EYE_CLOSE_SFX: String = "bosses/leviathan_eye_close"
+## Detune badge, over the singer and beside the stave note.
+const DETUNE_BADGE: StringName = &"detune_fork_icon"
 
 ## One dice group on the table: a bag with its tag (name, state, key), its
 ## reload bar, and a pocket that holds its dice while they tumble and its
@@ -55,6 +59,10 @@ var bell_dial: BellDial
 ## Night 5 stave. The Bell bar is hidden while this is shown.
 var stave: Label
 var slumber_eye: TextureRect
+## Tuning-fork icon beside the stave while a Detune is live.
+var detune_fork: TextureRect
+## True once the Slumber eye has played its close.
+var _eye_closed: bool = false
 var destroy_label: Label
 var gloam_icon: GloamClapperIcon
 var hint: Label
@@ -170,6 +178,14 @@ func build(battle: Battle, hero: Unit, codex: CodexIndex) -> void:
 	bell_dial = BellDial.new()
 	bell_dial.name = "BellDial"
 	bell_row.add_child(bell_dial)
+	detune_fork = TextureRect.new()
+	detune_fork.name = "DetuneFork"
+	detune_fork.visible = false
+	detune_fork.custom_minimum_size = Vector2(28, 28)
+	detune_fork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	detune_fork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	detune_fork.texture = detune_badge()
+	bell_row.add_child(detune_fork)
 	stave = UiKit.label("")
 	stave.name = "Stave"
 	stave.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1012,7 +1028,11 @@ func _show_rhythm(b: Battle) -> void:
 	if destroy_label.visible:
 		var left: int = maxi(enc.destroy_bells - b.bell_index, 0)
 		destroy_label.text = "%d" % left
+	detune_fork.visible = on and _any_detune(b)
+	if detune_fork.visible and detune_fork.texture == null:
+		detune_fork.texture = detune_badge()
 	if not on:
+		_eye_closed = false
 		return
 	var notes: PackedStringArray = PackedStringArray()
 	for o: float in b._night5.offsets:
@@ -1025,14 +1045,36 @@ func _show_rhythm(b: Battle) -> void:
 	stave.text = "  ".join(notes)
 	var big: bool = b.board.arena != null and b.board.arena.id == &"tower_steps" and b.bell_index < 2
 	stave.add_theme_font_size_override(&"font_size", 28 if big else 16)
+	var closed: bool = false
 	if slumber_eye.visible:
 		var g: RhythmGoalData = b._night5.goal()
 		var art: StringName = &"leviathan_eye_half"
 		if b._night5.slumber >= g.meter_size:
 			art = &"leviathan_eye_closed"
+			closed = true
 		elif b._night5.slumber < 5:
 			art = &"leviathan_eye_wide"
 		slumber_eye.texture = AssetLookup.night5_art(art)
+	if closed and not _eye_closed:
+		presentation_sfx.emit(EYE_CLOSE_SFX)
+	_eye_closed = closed
+
+
+## The tuning-fork painting for a live Detune, or null when the file is missing.
+func detune_badge() -> Texture2D:
+	return AssetLookup.night5_art(DETUNE_BADGE)
+
+
+## The eye-shut one-shot, or null when the file is missing.
+func eye_close_sound() -> AudioStream:
+	return AssetLookup.night5_sound(EYE_CLOSE_SFX)
+
+
+func _any_detune(b: Battle) -> bool:
+	for it: Intent in b.intents:
+		if it.data != null and it.data.shift_bell != 0.0:
+			return true
+	return false
 
 
 ## The draw pop on slot `i`.

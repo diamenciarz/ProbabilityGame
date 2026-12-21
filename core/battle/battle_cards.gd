@@ -68,6 +68,9 @@ func _cmd_play(u: Unit, cmd: BattleCommand) -> void:
 	if not ctx.error.is_empty():
 		battle._reject(cmd, ctx.error)
 		return
+	if not _collateral_has_face(u, card, fills, targets):
+		battle._reject(cmd, "no face")
+		return
 	if card.projectile_range > 0:
 		var shot_why: String = battle._projectiles.refuse(u, ctx)
 		if not shot_why.is_empty():
@@ -391,11 +394,44 @@ func _return_socketed(u: Unit) -> void:
 
 
 func _fill_sockets(u: Unit, card: CardData, explicit: PackedInt32Array) -> Array[Face]:
-	return _fill_socket_list(u, card.sockets, explicit, null, true)
+	return _fill_socket_list(u, card.sockets, explicit, _reserve_for_hold(u, card), true)
+
+
+## The oldest Tray face a Collateral hold will take. An optional socket must
+## not spend it: with only that face, the hold would find an empty Tray.
+func _reserve_for_hold(u: Unit, card: CardData) -> Face:
+	if u.hero.tray.is_empty() or not _holds_collateral(card):
+		return null
+	return u.hero.tray[0]
+
+
+func _holds_collateral(card: CardData) -> bool:
+	for e: EffectData in card.effects:
+		if e.kind == EffectData.Kind.COLLATERAL:
+			return true
+	return false
+
+
+## Collateral holds a face that is still in the target's Tray after this
+## play's sockets are paid. The caster's own payment does not count.
+func _collateral_has_face(u: Unit, card: CardData, fills: Array[Face], targets: Array[Unit]) -> bool:
+	if not _holds_collateral(card):
+		return true
+	for t: Unit in targets:
+		if t.hero == null:
+			return false
+		var left: int = 0
+		for f: Face in t.hero.tray:
+			if t == u and fills.has(f):
+				continue
+			left += 1
+		if left < 1:
+			return false
+	return true
 
 
 ## Faces for `sockets`: the explicit uids, or auto-filled. `reserved` is never
-## used. With `rare_slot` the result has one more entry, the card's rare slot
+## spent. With `rare_slot` the result has one more entry, the card's rare slot
 ## (explicit uid index sockets.size()), which takes a face with a rare symbol.
 func _fill_socket_list(u: Unit, sockets: Array[SocketData], explicit: PackedInt32Array, reserved: Face, rare_slot: bool) -> Array[Face]:
 	var slots: Array[SocketData] = sockets.duplicate()

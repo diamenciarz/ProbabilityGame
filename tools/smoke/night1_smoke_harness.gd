@@ -374,6 +374,11 @@ func _scan_events(b: Battle) -> bool:
 		if e.type == BattleEvent.Type.CLASS_MOVE:
 			_current_card = &""
 			continue
+		# Collateral's hold is a FACE_SPENT. The Bell that returns the face is
+		# a later FACE_ADDED carrying the same source card.
+		if e.type == BattleEvent.Type.FACE_SPENT and e.source_card != &"" and (_report["cards"] as Dictionary).has(String(e.source_card)):
+			_card(e.source_card)["effect"] = true
+			continue
 		if not EFFECT_EVENTS.has(e.type):
 			continue
 		if e.type == BattleEvent.Type.DAMAGE and (e.amount <= 0 or e.target == e.actor):

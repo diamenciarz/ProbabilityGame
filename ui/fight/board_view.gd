@@ -211,6 +211,10 @@ func refresh() -> void:
 			_views[u.id] = v
 		if v.dead:
 			continue
+		var singing: bool = _detune_on(u.id)
+		if v.detune != singing:
+			v.detune = singing
+			v.queue_redraw()
 		v.sync(u)
 		if u.enemy != null and u.enemy.id == &"precentor" and v.sprite != null:
 			var phase_frames: SpriteFrames = AssetLookup.precentor_frames(u.phase_index + 1)
@@ -224,6 +228,14 @@ func refresh() -> void:
 	_overlay.queue_redraw()
 	_telegraphs.queue_redraw()
 	_shots.queue_redraw()
+
+
+## True while `id` has a live Detune (an intent that shifts the Bell).
+func _detune_on(id: int) -> bool:
+	for it: Intent in battle.intents:
+		if it.owner_id == id and it.data != null and it.data.shift_bell != 0.0:
+			return true
+	return false
 
 
 func set_hover(h: Vector2i, on: bool) -> void:

@@ -30,6 +30,9 @@ var die: DiceData
 var added_tick: int = 0
 ## Dice group whose roll put this face in the Tray. Empty for faces a card made.
 var source_group: StringName = &""
+## Card that held this face as Collateral, so the Bell that returns it is
+## still that card's effect. Empty for every other face.
+var held_card: StringName = &""
 
 
 ## Builds a face from a data entry such as {"force": 2} or {"blank": 1}.

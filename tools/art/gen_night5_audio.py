@@ -1,5 +1,5 @@
 """Night 5 (the Constant) audio: the Precentor's and the monsters' sounds, the Tuning Weight clang,
-the intent wind-ups, the story cues and the combat stems (art guide section 41).
+the intent wind-ups, the story cues and the combat stems (art guide section 42).
 
 Run: python3 tools/art/gen_night5_audio.py [--only sfx,windups,music]   (needs numpy, and ffmpeg with libvorbis for music)
 

@@ -1,5 +1,5 @@
 """Night 5 (the Constant) scenes: arena tiles, the backdrop, Tuning Weights, Leviathan eye and Detune
-fork, the story panels and the mockup (art guide section 41, docs/campaign/nights-2-5.md section 5).
+fork, the story panels and the mockup (art guide section 42, docs/campaign/nights-2-5.md section 5).
 
 Run: python3 tools/art/gen_night5_scenes.py && node tools/art/render_batch.js /tmp/bb_night5_scenes/jobs.json
      python3 tools/art/gen_night5_scenes.py --finish   (quantises the story panels and backdrop; after rendering)

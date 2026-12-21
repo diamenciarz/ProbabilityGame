@@ -1615,7 +1615,7 @@ static func night4_music(track: String) -> AudioStream:
 	return find(NIGHT4_MUSIC % track) as AudioStream
 
 
-# --- Night 5: the Constant (guide section 41) ------------------------------------
+# --- Night 5: the Constant (guide section 42) ------------------------------------
 # Monster sprites load through enemy_frames(id), wind-up sounds through
 # monster_windup_sound(monster, intent). Everything here is null when missing.
 

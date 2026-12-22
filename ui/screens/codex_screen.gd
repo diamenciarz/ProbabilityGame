@@ -272,15 +272,26 @@ func _show(key: String) -> void:
 		entry_box.add_child(UiKit.para(line))
 	if e.kind == &"class":
 		_road_notes(e.id)
+	if e.kind == &"district" or e.kind == &"arena":
+		if e.icon != null:
+			var art: TextureRect = TextureRect.new()
+			art.name = "DistrictArt"
+			art.texture = e.icon
+			art.custom_minimum_size = Vector2(480, 270)
+			art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			entry_box.add_child(art)
 	if e.resource is EnemyData:
 		var en: EnemyData = e.resource as EnemyData
 		var diagrams: HBoxContainer = UiKit.hbox()
+		diagrams.name = "IntentDiagrams"
 		for intent: IntentData in en.listed_intents():
 			if intent != null:
 				var d: IntentDiagram = IntentDiagram.new()
 				d.setup(intent, app.settings)
 				diagrams.add_child(d)
-		entry_box.add_child(diagrams)
+		if diagrams.get_child_count() > 0:
+			entry_box.add_child(diagrams)
 	if e.page == &"telegraphs":
 		entry_box.add_child(UiKit.button("Colour-blind presets in Settings", func() -> void: app.push(&"settings")))
 	if e.lore != "":

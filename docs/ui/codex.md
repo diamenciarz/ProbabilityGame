@@ -11,7 +11,7 @@ The Codex is the in-game wiki of **Bell & Brine**. It explains every class, card
 
 ## Generated from content data
 
-The Codex has no hand-written list of entries. At start-up it reads the content Resources under `data/` (classes, cards, dice, dice groups, elements, statuses, enemies, encounters) and builds one entry per id.
+The Codex has no hand-written list of entries. At start-up it reads the content Resources under `data/` (classes, cards, dice, dice groups, elements, statuses, enemies, encounters, district maps, arenas, nights) and builds one entry per id. Night 2–5 fight mechanics (Hold, Indemnity, the Mould, Detune, Leviathan Slumber, Tuning Weights, Leviathan Surge) are pages built from those same fields.
 
 - **Rules text and numbers** come from the same fields the simulation uses (damage, cooldown, sockets, range, HP, intent shapes). When data changes, the Codex changes with it.
 - **Flavour and lore** come from an optional `codex_text` field and from lore Resources in `data/lore/`.
@@ -33,6 +33,7 @@ Entries are filtered by the player's **local** unlocks (each player's own sighti
 - Bags are not Codex entries; dice types are.
 - Enemies, telegraphs and statuses become Seen the first time they appear and Known after the player has fought or triggered them 3 times.
 - Lore entries unlock from campaign nights, Long Night wave milestones and enemy kills.
+- A district and its arenas are Known once that Night is open (Night 1 from the start; Night N when Night N-1 is cleared). Night 2–5 mechanics are Known once the Night that introduces them is open.
 - New entries carry a small **New** badge until opened. A counter on each category shows Known out of total (for example 5 / 8 statuses).
 
 ## Layout
@@ -48,7 +49,7 @@ Entries are filtered by the player's **local** unlocks (each player's own sighti
 - **Filters** depend on the category:
   - Cards: class, category (Arts, Rites, Calls), element, socket type, drawback, keepsake, Known only.
   - Dice: die type, face type, group.
-  - Enemies: tier (minion, standard, elite, boss), Canal-born, intent speed (Standard, Slow, Snap), anchor (Aimed, Marked), heavy attack, guard.
+  - Enemies: tier (minion, standard, elite, boss), Canal-born, intent speed (Standard, Slow, Snap), anchor (Aimed, Marked), heavy attack, guard, night, role (Boss, Corrupted citizen, Canal-born, Object, Off-board).
   - Lore: place, night.
 - Sort by name, cooldown, class or newest unlock.
 
@@ -75,6 +76,7 @@ The die as a 2 × 3 grid of its six face pictures, then average Force per face l
 
 - One page per element: icon, colour and pattern, its status and duration, and the classes that use it.
 - A **statuses page**: the 8 monster statuses side by side, each with its icon, the one thing it does, its stack limit and decay, so a party can plan which to layer. Statuses never interact, so there is no grid of pairs.
+- Night 2–5 mechanics sit in this tab: Hold, Indemnity, the Mould, Detune, Leviathan Slumber (including the Choir's song), Tuning Weights and Leviathan Surge. Each page reads its numbers from the same Resources the fight uses.
 
 ### Enemies and telegraphs
 
@@ -93,6 +95,8 @@ One entry per Omen, Easing, Burden and Boon: its kind, how it unlocks and every 
 ### Lore
 
 Short entries, at most about 150 words each, about Lockhaven, its districts, guilds and the things in the water. Each class has three lore entries, unlocked by clearing Nights with that class in the party. Enemies have one each.
+
+Each campaign district and each of its arenas is a Lore entry: the district note, the fixed route, and each arena's objective, building and ground. Night 2–5 districts are the Brewery Wharves, the Chancery Cut, the Foundry Locks and the Constant.
 
 ## Accessibility
 

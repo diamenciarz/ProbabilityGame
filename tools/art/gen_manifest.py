@@ -567,6 +567,7 @@ def main() -> None:
     L += night4_section()
     L += dusk_vignette_section()
     L += night5_section()
+    L += screen_art_section()
     text = "\n".join(L)
     path = ROOT / "docs/art/asset-manifest.md"
     if "--check" in sys.argv[1:]:
@@ -1603,6 +1604,30 @@ def night5_section() -> list[str]:
     return L
 
 
+def screen_art_section() -> list[str]:
+    L = ["", "## Combat juice and screen art", "",
+         "Painted 1920 × 1080 PNG backdrops and transparent ornamental banners in `assets/art/screens/`. "
+         "Every accessor returns null when the file is missing or `AssetLookup.enabled` is false. "
+         "See the [art and audio guide](../art-audio-guide.md#43-combat-juice-and-screen-art); "
+         "`docs/art/mockups/combat_juice_and_screens.png` is the contact sheet.", "",
+         "| File | Type | Size | Pivot | Used for |", "|---|---|---|---|---|"]
+    rows = [
+        ("title_backdrop", "1920 × 1080", "Title: Lockhaven canals at night, the great Bell tower, gaslamps and rising mist (`AssetLookup.title_backdrop`)"),
+        ("long_night_rest_backdrop", "1920 × 1080", "Long Night Rest sanctuary between Endless Watches (`AssetLookup.long_night_rest_backdrop`)"),
+        ("long_night_rest_banner", "see file", "Long Night Rest ornamental header (`AssetLookup.long_night_rest_banner`)"),
+        ("victory_backdrop", "1920 × 1080", "Dawn over calm canals after a win (`AssetLookup.victory_backdrop`)"),
+        ("victory_banner", "see file", "Victory ornamental header (`AssetLookup.victory_banner`)"),
+        ("defeat_backdrop", "1920 × 1080", "Rain, extinguished lamps and a rising tide after a loss (`AssetLookup.defeat_backdrop`)"),
+        ("defeat_banner", "see file", "Defeat ornamental header (`AssetLookup.defeat_banner`)"),
+    ]
+    for name, size, use in rows:
+        L.append(f"| `res://assets/art/screens/{name}.png` | PNG | {size} | top left | {use} |")
+    L.append("| `docs/art/mockups/combat_juice_and_screens.png` | PNG | 1920 × 1480 | - | Mockup: the four screen backdrops, three banners and a combat juice / telegraph preview |")
+    L.append("")
+    return L
+
+
 if __name__ == "__main__":
     main()
+
 

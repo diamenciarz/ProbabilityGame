@@ -39,6 +39,9 @@ var clapper: GloamClapperView
 var _shape_colour: Color = FightPalette.BONE
 var _flash: float = 0.0
 var _tween: Tween
+## Live status families drawn as painterly washes under the sprite.
+var status_cues: Array[Dictionary] = []
+var _knock: Tween
 
 
 ## Builds the view for `u`. `frames` may be null (shape fallback).
@@ -135,9 +138,19 @@ func sync(u: Unit) -> void:
 		parts.append(n + (" %d" % inst.stacks if inst.stacks > 1 else ""))
 	var st: String = ", ".join(parts)
 	var now_downed: bool = u.hero != null and u.hero.downed
+	var cues: Array[Dictionary] = []
+	for id: StringName in u.statuses:
+		var inst: StatusInstance = u.statuses[id]
+		var el: StringName = inst.data.element if inst.data != null else &""
+		cues.append(CombatJuice.status_cue(id, el))
+	if detune:
+		cues.append(CombatJuice.status_cue(&"detune"))
+	status_cues = cues
 	if changed or st != status_text or now_downed != downed:
 		status_text = st
 		downed = now_downed
+		queue_redraw()
+	elif not cues.is_empty():
 		queue_redraw()
 	_place_clapper(u)
 
@@ -175,6 +188,39 @@ func move_to(hex: Vector2i, seconds: float = 0.15) -> void:
 	_tween.tween_callback(func() -> void: play(&"idle"))
 
 
+## Directional knock-bump and squash-and-stretch. Reduced motion skips it.
+func knock_bump(dir: Vector2, weight: StringName, reduced_motion: bool = false) -> void:
+	var profile: Dictionary = CombatJuice.knock_profile(weight, reduced_motion)
+	var bump: float = float(profile["bump_px"])
+	if bump <= 0.0 or not is_inside_tree():
+		return
+	if _knock != null:
+		_knock.kill()
+	var squash: Vector2 = profile["squash"] as Vector2
+	var stretch: Vector2 = profile["stretch"] as Vector2
+	var away: Vector2 = dir.normalized() * bump if dir != Vector2.ZERO else Vector2(bump, 0.0)
+	var home: Vector2 = position
+	_knock = create_tween()
+	_knock.tween_property(self, "scale", squash, 0.05)
+	_knock.parallel().tween_property(self, "position", home + away, 0.05)
+	_knock.tween_property(self, "scale", stretch, 0.06)
+	_knock.tween_property(self, "scale", Vector2.ONE, 0.08)
+	_knock.parallel().tween_property(self, "position", home, 0.08)
+
+
+## Brief pop when a boss swaps phase frames.
+func phase_pop(reduced_motion: bool = false) -> void:
+	if reduced_motion or not is_inside_tree():
+		queue_redraw()
+		return
+	if _knock != null:
+		_knock.kill()
+	scale = Vector2.ONE * 0.86
+	_knock = create_tween()
+	_knock.tween_property(self, "scale", Vector2.ONE * 1.12, 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_knock.tween_property(self, "scale", Vector2.ONE, 0.1)
+
+
 func die() -> void:
 	dead = true
 	play(&"down")
@@ -200,6 +246,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
 		draw_arc(Vector2.ZERO, 40.0, 0.0, TAU, 40, ring, 5.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_status_cues()
 	if sprite == null and prop != null:
 		var size: Vector2 = prop.get_size() * 0.45
 		draw_texture_rect(prop, Rect2(Vector2(-size.x * 0.5, -size.y), size), false)
@@ -272,6 +319,62 @@ func _draw_guards(font: Font) -> void:
 		var label: String = "M" if mould else str(shell)
 		draw_string_outline(font, at + Vector2(-20, 14), label, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 22, 5, FightPalette.INK)
 		draw_string(font, at + Vector2(-20, 14), label, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 22, FightPalette.BONE)
+
+
+## Painterly status washes and family marks under the unit. Headless and
+## missing-art runs still draw the wash; they never load extra textures.
+func _draw_status_cues() -> void:
+	if status_cues.is_empty():
+		return
+	var i: int = 0
+	for cue: Dictionary in status_cues:
+		var col: Color = cue.get("colour", FightPalette.BONE) as Color
+		var shape: StringName = StringName(str(cue.get("shape", "ring")))
+		var y: float = -18.0 - float(i) * 6.0
+		draw_set_transform(Vector2(0, 8), 0.0, Vector2(1.0, 0.42))
+		draw_circle(Vector2.ZERO, 46.0 + float(i) * 3.0, Color(col, 0.22))
+		draw_arc(Vector2.ZERO, 50.0 + float(i) * 3.0, 0.0, TAU, 28, Color(col, 0.7), 3.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_draw_cue_mark(shape, Vector2(-36.0 + float(i) * 14.0, y), col)
+		i += 1
+		if i >= 4:
+			break
+
+
+func _draw_cue_mark(shape: StringName, at: Vector2, col: Color) -> void:
+	match shape:
+		&"crystal":
+			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -8), at + Vector2(6, 0), at + Vector2(0, 8), at + Vector2(-6, 0)]), col)
+		&"wedge":
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-7, 6), at + Vector2(7, 6), at + Vector2(0, -8)]), col)
+		&"droplet":
+			draw_circle(at + Vector2(0, 2), 5.0, col)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -8), at + Vector2(4, 1), at + Vector2(-4, 1)]), col)
+		&"puff":
+			draw_circle(at, 5.0, Color(col, 0.85))
+			draw_circle(at + Vector2(5, -2), 3.5, Color(col, 0.6))
+		&"blot":
+			draw_circle(at, 6.0, col)
+			draw_circle(at + Vector2(4, 3), 3.0, col.darkened(0.2))
+		&"bubble":
+			draw_arc(at, 6.0, 0.0, TAU, 16, col, 2.0)
+			draw_circle(at + Vector2(-2, -2), 1.5, FightPalette.BONE)
+		&"drip":
+			draw_circle(at, 4.0, col)
+			draw_line(at, at + Vector2(0, 8), col, 2.0)
+		&"pennant":
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-2, -8), at + Vector2(8, -4), at + Vector2(-2, 0)]), col)
+			draw_line(at + Vector2(-2, -8), at + Vector2(-2, 8), FightPalette.BRASS, 2.0)
+		&"seal":
+			draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 12)), col)
+			draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 12)), FightPalette.BONE, false, 1.5)
+		&"fork":
+			draw_line(at + Vector2(0, 8), at + Vector2(0, -2), col, 2.0)
+			draw_line(at + Vector2(-4, -8), at + Vector2(-4, -1), col, 2.0)
+			draw_line(at + Vector2(4, -8), at + Vector2(4, -1), col, 2.0)
+			draw_line(at + Vector2(-4, -1), at + Vector2(4, -1), col, 2.0)
+		_:
+			draw_arc(at, 6.0, 0.0, TAU, 16, col, 2.0)
 
 
 ## Shape fallback: a cloaked triangle for heroes, a dome for monsters, a

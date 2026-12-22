@@ -1789,3 +1789,74 @@ static func night5_music(cue: StringName) -> AudioStream:
 		return null
 	return find(NIGHT5_MUSIC % cue) as AudioStream
 
+
+# --- Screen backdrops and banners (art guide section 43) -------------------------
+# Painted 1920 x 1080 PNG backdrops and transparent ornamental banners.
+# Every accessor returns null when AssetLookup.enabled is false or the file
+# is missing; the caller keeps its plain panel or layered SVG fallback.
+
+const SCREEN_ART: String = "res://assets/art/screens/%s.png"
+const SCREEN_BACKDROPS: Array[StringName] = [
+	&"title_backdrop", &"long_night_rest_backdrop", &"victory_backdrop", &"defeat_backdrop",
+]
+const SCREEN_BANNERS: Array[StringName] = [
+	&"long_night_rest_banner", &"victory_banner", &"defeat_banner",
+]
+const SCREEN_BACKDROP_SIZE: Vector2 = Vector2(1920, 1080)
+
+
+## A screen painting by file stem (SCREEN_BACKDROPS or SCREEN_BANNERS), or null.
+static func screen_art(stem: StringName) -> Texture2D:
+	if stem == &"":
+		return null
+	if not SCREEN_BACKDROPS.has(stem) and not SCREEN_BANNERS.has(stem):
+		return null
+	return find(SCREEN_ART % stem) as Texture2D
+
+
+## Title screen: Lockhaven canals at night, 1920 x 1080, or null.
+static func title_backdrop() -> Texture2D:
+	return screen_art(&"title_backdrop")
+
+
+## Long Night Rest sanctuary between Endless Watches, or null.
+## The Long Night Rest screen reads this; it is not wired here.
+static func long_night_rest_backdrop() -> Texture2D:
+	return screen_art(&"long_night_rest_backdrop")
+
+
+## Ornamental header for the Long Night Rest screen, or null.
+static func long_night_rest_banner() -> Texture2D:
+	return screen_art(&"long_night_rest_banner")
+
+
+## Dawn over calm Lockhaven canals after a win, or null.
+static func victory_backdrop() -> Texture2D:
+	return screen_art(&"victory_backdrop")
+
+
+## Ornamental victory header, or null.
+static func victory_banner() -> Texture2D:
+	return screen_art(&"victory_banner")
+
+
+## Rain, extinguished lamps and a rising tide after a loss, or null.
+static func defeat_backdrop() -> Texture2D:
+	return screen_art(&"defeat_backdrop")
+
+
+## Ornamental defeat header, or null.
+static func defeat_banner() -> Texture2D:
+	return screen_art(&"defeat_banner")
+
+
+## Victory or defeat backdrop for a fight or night outcome, or null.
+static func outcome_backdrop(won: bool) -> Texture2D:
+	return victory_backdrop() if won else defeat_backdrop()
+
+
+## Victory or defeat banner for a fight or night outcome, or null.
+static func outcome_banner(won: bool) -> Texture2D:
+	return victory_banner() if won else defeat_banner()
+
+

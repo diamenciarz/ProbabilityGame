@@ -47,4 +47,4 @@ alternate_intent = SubResource("I_stamp")
 routines = Array[ExtResource("3_rt")]([SubResource("R_fore")])
 prefers_buildings = true
 codex_text = "A Chancery bailiff who walks to the fight's building and forecloses on it, hitting whoever stands in his way. A Hold fight is lost if fewer than half the building's hexes still stand. Brought home, he asks who signed the warrant."
-keywords = PackedStringArray("citizen", "building", "hold")
+keywords = PackedStringArray("citizen", "building", "hold", "raider")

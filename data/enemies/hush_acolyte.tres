@@ -54,4 +54,4 @@ intent = SubResource("I_call")
 alternate_intent = SubResource("I_detune")
 routines = Array[ExtResource("3_rt")]([SubResource("R_call")])
 codex_text = "A member of the Quiet Choir in a grey robe, mouth sewn into a smile. It sings without sound, and the canal listens. Call the Deep marks two street hexes; a Spawnling surfaces on each free mark, and a unit standing there takes 2. Detune pulls the second note off the beat unless the singer is hit, moved or Lulled."
-keywords = PackedStringArray("choir", "detune", "summon")
+keywords = PackedStringArray("choir", "detune", "summon", "support")

@@ -67,4 +67,4 @@ canal_born = true
 intent = SubResource("I_steam")
 routines = Array[ExtResource("3_rt")]([SubResource("R_steam"), SubResource("R_blow")])
 codex_text = "A kiln-hot toad from the casting floor. It fills with steam and blows every unit around it outward at once. Crowd monsters beside it and the blast shoves them into walls, the canal, or the great mould."
-keywords = PackedStringArray("canal-born", "push")
+keywords = PackedStringArray("canal-born", "push", "mover")

@@ -85,6 +85,10 @@ var codex_seen: PackedStringArray = PackedStringArray()
 var easings_unlocked: bool = false
 ## Nights failed, in total.
 var nights_failed: int = 0
+## In-progress Long Night, or empty. Optional so older saves stay the same.
+var long_night: Dictionary = {}
+## Party size -> {score, wave} best Long Night records.
+var long_night_best: Dictionary = {}
 
 
 static func slot_path(slot: int) -> String:
@@ -134,6 +138,7 @@ static func from_dict(data: Variant, p_catalog: BagCatalog = null, p_nights: Nig
 	save._read_counts(d.get("clears", {}), save.clears)
 	save._read_counts(d.get("best_fathom", {}), save.best_fathom)
 	save._read_unlocks(d.get("unlocks", {}))
+	save._read_long_night(d)
 	var bags_in: Variant = d.get("bags", {})
 	if bags_in is Dictionary:
 		for k: Variant in (bags_in as Dictionary):
@@ -181,7 +186,7 @@ func to_dict() -> Dictionary:
 	var out_slots: Array = []
 	for slot: PlayerSlot in slots:
 		out_slots.append(slot.to_dict())
-	return {
+	var out: Dictionary = {
 		"format_version": FORMAT_VERSION,
 		"progress": {
 			"night_index": night_index,
@@ -203,6 +208,13 @@ func to_dict() -> Dictionary:
 			"nights_failed": nights_failed,
 		},
 	}
+	if not long_night.is_empty():
+		out["long_night"] = long_night.duplicate(true)
+	if not long_night_best.is_empty():
+		out["long_night_best"] = long_night_best.duplicate(true)
+	return out
+
+
 
 
 ## Writes the campaign to `path` through a temporary file, so a crash while
@@ -686,6 +698,27 @@ func _read_unlocks(source: Variant) -> void:
 	nights_failed = maxi(_whole(d.get("nights_failed", 0)), 0)
 	if nights_failed > 0:
 		easings_unlocked = true
+
+
+func _read_long_night(d: Dictionary) -> void:
+	var run: Variant = d.get("long_night", {})
+	if run is Dictionary:
+		long_night = (run as Dictionary).duplicate(true)
+	var best: Variant = d.get("long_night_best", {})
+	if best is Dictionary:
+		long_night_best = (best as Dictionary).duplicate(true)
+
+
+## Banks a finished Long Night: best score and furthest wave for this party size.
+func bank_long_night(party_size: int, run_score: int, furthest_wave: int) -> void:
+	var key: String = str(clampi(party_size, 1, 6))
+	var row: Dictionary = long_night_best.get(key, {})
+	if not (row is Dictionary):
+		row = {}
+	row["score"] = maxi(int(row.get("score", 0)), run_score)
+	row["wave"] = maxi(int(row.get("wave", 0)), furthest_wave)
+	long_night_best[key] = row
+	long_night = {}
 
 
 func _read_slots(source: Variant) -> void:

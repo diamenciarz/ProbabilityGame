@@ -23,6 +23,8 @@ enum When {
 	NO_HERO_IN_REACH,
 	## At the first Bell after its Snap intent resolves.
 	AFTER_SNAP,
+	## At the Bell after an intent that hits nothing (Long Night Riposting).
+	AFTER_MISS,
 }
 
 @export var id: StringName = &""

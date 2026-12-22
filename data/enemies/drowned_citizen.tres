@@ -80,3 +80,4 @@ threat = 2
 intent = SubResource("Resource_n0r6i")
 guards = Array[ExtResource("3_gs")]([ExtResource("3_g")])
 routines = Array[ExtResource("5_rt")]([SubResource("Routine_habits"), SubResource("Routine_embrace")])
+keywords = PackedStringArray("line")

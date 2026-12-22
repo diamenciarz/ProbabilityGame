@@ -47,4 +47,4 @@ alternate_intent = SubResource("I_poke")
 routines = Array[ExtResource("3_rt")]([SubResource("R_tape")])
 pairs = true
 codex_text = "A junior clerk of the Chancery, still walking in step with a partner. Red tape stretched between them hits every unit on the line and Blots the monsters it catches, turning their next attack. Push one clerk off the line and the tape breaks. Brought home, they ask whether the ledger was filed."
-keywords = PackedStringArray("citizen", "pair", "tape")
+keywords = PackedStringArray("citizen", "pair", "tape", "line")

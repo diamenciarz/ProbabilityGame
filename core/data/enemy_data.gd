@@ -42,6 +42,11 @@ extends Resource
 @export var party_scale: PartyScaleData
 @export_multiline var codex_text: String = ""
 @export var keywords: PackedStringArray = PackedStringArray()
+## Long Night Inked affix: an aimed intent that would cover no hero rotates
+## once, as it is declared, to cover one.
+@export var ink_aim: bool = false
+## Long Night elite affix id, or empty. Shown as an icon over the monster.
+@export var elite_affix: StringName = &""
 
 ## Splits (Head of Froth): a single hit that takes at least `split_on_hit` HP
 ## from it, killing it or not, removes it and places `split_count` of

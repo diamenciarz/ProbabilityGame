@@ -67,6 +67,19 @@ func build() -> void:
 	start_button = UiKit.button("Start", _start_fight)
 	start_button.name = "Start"
 	footer.add_child(start_button)
+	if app.session.mode == MenuSession.Mode.ENDLESS:
+		var fathom_row: HBoxContainer = UiKit.hbox()
+		fathom_row.add_child(UiKit.label("Fathom"))
+		var spin := SpinBox.new()
+		spin.name = "Fathom"
+		spin.min_value = 0
+		spin.max_value = app.rules.fathom_max
+		spin.value = app.session.fathom
+		spin.editable = app.net.role == NetSession.Role.HOST
+		spin.value_changed.connect(func(v: float) -> void: app.session.fathom = int(v))
+		fathom_row.add_child(spin)
+		c.add_child(fathom_row)
+		c.add_child(UiKit.dim("Fathom is the party's choice. The Long Night uses no Omens."))
 	if app.lobby.campaign != null:
 		var bags: Button = UiKit.button("Bag pool", func() -> void: app.push(&"bag_pool", {"next": "view"}))
 		bags.name = "BagPool"
@@ -397,6 +410,12 @@ func _start_fight() -> void:
 	s.fight_seed = save.fight_seed() if save != null and save.rng_seed != 0 else randi()
 	var entry: NightList.Entry = save.nights.entry(s.night) if save != null else null
 	app.net_flow.begin()
+	if s.mode == MenuSession.Mode.ENDLESS:
+		s.quick_fight = false
+		s.campaign = null
+		s.long_night = null
+		app.push(&"bag_pool", {"next": "long_night"})
+		return
 	if entry != null and entry.has_content() and s.mode == MenuSession.Mode.CAMPAIGN:
 		s.quick_fight = false
 		s.campaign = CampaignRun.start(NightContent.load_night(entry.resource_path), s.rng)

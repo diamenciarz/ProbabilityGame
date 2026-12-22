@@ -122,7 +122,10 @@ func _confirmed(hero: ClassData) -> void:
 	if s.save != null and not s.quick_fight:
 		# Before each Night, and before a Long Night run, the hero takes bags
 		# from the campaign's pool.
-		app.push(&"bag_pool", {"next": "intro" if in_intro else "deck_view"})
+		var nxt: String = "intro" if in_intro else "deck_view"
+		if s.mode == MenuSession.Mode.ENDLESS:
+			nxt = "long_night"
+		app.push(&"bag_pool", {"next": nxt})
 	elif in_intro:
 		app.push(&"story_intro", {"sequence": "intro"})
 	elif s.quick_fight:

@@ -56,3 +56,15 @@ enum Objective { CLEAR, DEFEND, HOLD, PROTECT_CITIZENS, DESTROY }
 ## Set by the night, or drawn from the fight seed when unset.
 @export var brass_early: bool = true
 @export var weight_signs_set: bool = false
+## Long Night: `counts` are the mix already scaled for this party. Battle
+## does not multiply them by the party threat curve or Fathom.
+@export var skip_party_scale: bool = false
+## Long Night threat budget. 0 keeps the standard budget.
+@export var threat_budget_override: int = 0
+## Long Night surfacing Bells. 0 keeps `RulesData.surfacing_bells`.
+@export var surfacing_bells_override: int = 0
+## Long Night Deepening: extra intent damage on top of Fathom's steps.
+@export var deepening: int = 0
+## Long Night Deeper boss HP, as a percent of the campaign boss HP. 100 is
+## the campaign fight.
+@export var boss_hp_percent: int = 100

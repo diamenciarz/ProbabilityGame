@@ -549,7 +549,7 @@ func _fixed(m: Unit) -> bool:
 
 func _after_snap(m: Unit) -> bool:
 	var g: GuardData = battle._spawning._active_guard(m, GuardData.Kind.RIPOSTE)
-	return g != null and g.when == GuardData.When.AFTER_SNAP
+	return g != null and (g.when == GuardData.When.AFTER_SNAP or g.when == GuardData.When.AFTER_MISS)
 
 
 func _unreached(m: Unit, step: RoutineStepData) -> bool:

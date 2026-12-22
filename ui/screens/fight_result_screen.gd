@@ -94,6 +94,10 @@ func _bookkeeping(stats: Dictionary) -> void:
 	var rows: Array = r.get("heroes", [])
 	if won:
 		s.run_hp.after_fight(rows, app.rules)
+	if s.long_night != null:
+		s.fight_number = s.long_night.wave
+		if won:
+			s.fights_won = s.long_night.wave
 	if not rows.is_empty():
 		s.stats["Answers"] = int(s.stats.get("Answers", 0)) + int((rows[0] as Dictionary).get("answers", 0))
 	if won:
@@ -105,12 +109,42 @@ func _bookkeeping(stats: Dictionary) -> void:
 	# updates those totals when the tide that ends the node is won.
 	if s.campaign != null:
 		return
+	if s.long_night != null:
+		return
 	if won:
 		s.fight_number += 1
 		s.fights_won += 1
 
 
+func _continue_long_night(night: LongNightRun, stats: Dictionary) -> void:
+	var s: MenuSession = app.session
+	var result: Dictionary = stats.get("result", {})
+	var events: Array = stats.get("events", [])
+	if won:
+		night.phase = LongNightRun.Phase.FIGHT
+		night.on_wave_won(result, events, stats, s.save)
+		s.fights_won = night.waves_cleared
+		if s.save != null and s.hosting:
+			s.save.long_night = night.to_dict()
+			if s.campaign_slot >= 0:
+				s.save.save_to(CampaignSave.slot_path(s.campaign_slot))
+		app.pop()
+		if night.phase == LongNightRun.Phase.REST:
+			app.push(&"rest")
+		else:
+			app.push(&"wave_preview")
+		return
+	night.phase = LongNightRun.Phase.FIGHT
+	night.on_wave_lost()
+	app.pop()
+	app.push(&"story_intro", {"sequence": "long_night_end"})
+
+
 func _continue() -> void:
+	var night: LongNightRun = app.session.long_night
+	if night != null:
+		_continue_long_night(night, args.get("stats", {}))
+		return
 	var run: CampaignRun = app.session.campaign
 	if run != null:
 		if won:

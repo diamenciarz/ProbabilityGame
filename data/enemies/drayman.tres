@@ -66,4 +66,4 @@ threat = 2
 intent = SubResource("I_lob")
 routines = Array[ExtResource("3_rt")]([SubResource("R_cask"), SubResource("R_shove")])
 codex_text = "A brewery carter who never clocked off. Black water at his collar, he still loads casks, only now he throws them: high, over barrels, walls and other monsters, onto whoever he is looking at. Cover does not stop a lobbed cask; moving off the marked hex does. Brought home, he asks if the cart is still outside."
-keywords = PackedStringArray("citizen", "lob")
+keywords = PackedStringArray("citizen", "lob", "artillery")

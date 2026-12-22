@@ -5,7 +5,8 @@ const DATA_DIRS: Array[String] = [
 	"res://data/dice", "res://data/symbols", "res://data/dice_groups", "res://data/cards", "res://data/classes",
 	"res://data/enemies", "res://data/encounters", "res://data/elements", "res://data/statuses",
 	"res://data/summons", "res://data/modifiers", "res://data/arenas", "res://data/rules",
-	"res://data/campaign", "res://data/party",
+	"res://data/campaign", "res://data/party", "res://data/long_night", "res://data/long_night/affixes",
+	"res://data/guards",
 ]
 
 

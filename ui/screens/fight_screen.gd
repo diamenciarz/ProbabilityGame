@@ -122,7 +122,13 @@ func build() -> void:
 	var rules: RulesData = null
 	var run: CampaignRun = app.session.campaign
 	var hero_seed: int = -1
-	if road == null and run != null and run.phase == CampaignRun.Phase.TIDE:
+	if road == null and app.session.long_night != null:
+		encounter = app.session.long_night.current_encounter()
+		if encounter == null and not app.session.long_night_encounter.is_empty():
+			encounter = LongNightEncounter.unpack(app.session.long_night_encounter)
+		if not args.has("seed"):
+			rng_seed = app.session.long_night.fight_seed()
+	elif road == null and run != null and run.phase == CampaignRun.Phase.TIDE:
 		encounter = run.current_encounter()
 		var save: CampaignSave = app.session.save
 		if not args.has("seed") and app.session.fight_seed < 0 and save != null and save.rng_seed != 0:
@@ -219,8 +225,12 @@ func _build_hints(run: CampaignRun) -> void:
 	if hints != null:
 		return
 	var hint_mode: String = app.settings.get_string("gameplay", "hints") if app.settings != null else HintDirector.MODE_NEW
+	if app.session.long_night != null:
+		hint_mode = HintDirector.MODE_OFF
 	var profile: UnlockState = app.unlocks if app.unlocks != null else UnlockState.new()
 	hints = HintDirector.new(HintDirector.load_all(), profile, hint_mode, session.hero_id)
+	if app.session.long_night != null:
+		_show_unmet_monster_hint()
 	if run != null and run.phase == CampaignRun.Phase.TIDE and run.content != null and run.content.night != null and run.content.night.tides != null and app.session.night == 1 and run.lessons_on():
 		hints.lessons = true
 		for t: TideData in run.content.night.tides.tides:
@@ -231,6 +241,29 @@ func _build_hints(run: CampaignRun) -> void:
 	add_child(hint_view)
 	hint_view.dismissed.connect(hints.dismiss)
 	hint_view.codex_requested.connect(func(key: String) -> void: app.open_codex(key))
+
+
+## Long Night: one line naming a monster this profile has never met.
+func _show_unmet_monster_hint() -> void:
+	if session == null or session.battle == null or app.unlocks == null:
+		return
+	var names: PackedStringArray = PackedStringArray()
+	var seen: Dictionary = {}
+	for u: Unit in session.battle.monsters():
+		if u.enemy == null:
+			continue
+		var id: String = String(u.enemy.id)
+		if seen.has(id):
+			continue
+		seen[id] = true
+		if app.unlocks.sightings_of("enemy/" + id) <= 0:
+			names.append(u.enemy.display_name if u.enemy.display_name != "" else id.replace("_", " "))
+	if names.is_empty() or hint_view == null:
+		return
+	var line := Label.new()
+	line.name = "UnmetMonsterHint"
+	line.text = "New here: %s" % ", ".join(names)
+	hint_view.add_child(line)
 
 
 ## A road beat: its street line along the top edge, its edge hint through the
@@ -396,7 +429,12 @@ func _shared_session(rng_seed: int, mods: Array[ModifierData]) -> FightSession:
 		var mod_ids: Array = []
 		for m: ModifierData in mods:
 			mod_ids.append(m.id)
-		net.send_setup(ids, classes, net_seed, node, start_hp, app.session.night if run != null else -1, app.session.fathom, mod_ids)
+		var pack: Dictionary = app.session.long_night_encounter
+		if app.session.long_night != null and app.session.long_night.current_encounter() != null:
+			pack = LongNightEncounter.pack(app.session.long_night.current_encounter())
+			app.session.long_night_encounter = pack
+			net_seed = app.session.long_night.fight_seed()
+		net.send_setup(ids, classes, net_seed, node, start_hp, app.session.night if run != null else -1, app.session.fathom, mod_ids, pack)
 	return FightSession.over_net(net)
 
 
@@ -1248,6 +1286,7 @@ func finish() -> void:
 	_record_sightings(won)
 	if hints != null and hints.take_dirty() and app.unlocks_path != "":
 		app.save_unlocks()
+	stats["events"] = session.battle.events
 	var result_args: Dictionary = {"stats": stats, "quick": app.session.quick_fight, "class_name": session.hero().hero.class_data.display_name}
 	app.pop()
 	app.push(&"fight_result", result_args)
@@ -1263,6 +1302,12 @@ func _record_sightings(won: bool) -> void:
 	if enc != null:
 		keys.append(enc.key)
 		keys.append_array(enc.links.get("Enemies", PackedStringArray()))
+	if app.session.long_night != null:
+		for u: Unit in session.battle.units:
+			if u.enemy != null:
+				var key: String = "enemy/" + String(u.enemy.id)
+				if not keys.has(key):
+					keys.append(key)
 	for k: String in keys:
 		var before: UnlockState.State = app.codex.state_of(k)
 		app.unlocks.record_sighting(k)

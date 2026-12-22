@@ -251,5 +251,7 @@ func _done() -> void:
 		save.save_to(CampaignSave.slot_path(app.session.campaign_slot))
 	if _next == "intro":
 		app.push(&"story_intro", {"sequence": "intro"})
+	elif _next == "long_night":
+		app.push(&"story_intro", {"sequence": "long_night"})
 	else:
 		app.push(&"deck_view", {"before_fight": true})

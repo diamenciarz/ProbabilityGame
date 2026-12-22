@@ -59,4 +59,4 @@ threat = 3
 intent = SubResource("I_charge")
 routines = Array[ExtResource("3_rt")]([SubResource("R_haul"), SubResource("R_return")])
 codex_text = "A foundryman still hauling a barrow of slag, eyes black, steam coming off him. He charges down his lane and stops at the first thing he meets, hero or monster or the great mould. Turn him before the Bell and the same charge runs into his own side, or into the Unrung."
-keywords = PackedStringArray("citizen", "charge")
+keywords = PackedStringArray("citizen", "charge", "mover")

@@ -56,6 +56,10 @@ var rng: SimRng = SimRng.new(Time.get_ticks_usec())
 ## Host-owned Night 1 run. Null for a standard fight, Endless, and nights
 ## that do not have a campaign resource yet. Solo play is the host.
 var campaign: CampaignRun
+## Host-owned Long Night run. Null outside Endless.
+var long_night: LongNightRun
+## Packed Long Night encounter for the current wave, sent with the fight setup.
+var long_night_encounter: Dictionary = {}
 
 
 func start_lobby(local_name: String) -> void:

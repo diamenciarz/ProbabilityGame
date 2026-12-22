@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="LongNightData" format=3]
+
+[ext_resource type="Script" path="res://core/long_night/long_night_data.gd" id="1_ln"]
+
+[resource]
+script = ExtResource("1_ln")
+watch_length = 5
+elite_wave_index = 4
+deepening_start = 11
+deepening_step = 5
+surfacing_bells_early = 8
+surfacing_bells_late = 12
+start_threat_percent = 35
+fodder_floor_min_percent = 20
+fodder_floor_max_percent = 30
+mover_max_percent = 30
+artillery_max_percent = 25
+attention_reroll_percent = 60
+guest_max_percent = 25
+distinct_types_max = 5
+unfamiliar_types_max = 2
+unfamiliar_sightings = 3
+mix_rerolls = 24
+deeper_boss_hp_percent = 15
+deeper_add_threat_percent = 10
+boss_score_threat = 30
+score_per_threat = 10
+feat_turnabout = 20
+feat_detune = 5
+feat_answer = 3
+feat_building = 15
+feat_citizen = 10
+nobody_down_percent = 10
+curve = PackedFloat32Array(0, 0.7, 0.78, 0.86, 0.94, 0, 1.1, 1.18, 1.26, 1.34, 1.4)
+curve_hold = 1.4
+boss_ids = PackedStringArray("old_gloam", "vat_mother", "auditor", "the_unrung", "precentor")
+district_ids = PackedStringArray("tallow_reach", "brewery_wharves", "chancery_cut", "foundry_locks", "the_constant")
+district_nights = PackedInt32Array(1, 2, 3, 4, 5)

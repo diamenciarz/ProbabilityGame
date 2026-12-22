@@ -16,12 +16,25 @@ var _next_reveal: int = 0
 func build() -> void:
 	var won: bool = bool(args.get("won", false))
 	var s: MenuSession = app.session
+	# Cache Long Night labels before _save_progress nulls the run.
+	var reached: int = s.long_night.waves_cleared if s.long_night != null else s.fights_won
+	var long_night_score: int = s.long_night.score if s.long_night != null else 0
+	var long_night_fathom: int = s.long_night.fathom if s.long_night != null else s.fathom
+	var long_night_party: int = s.long_night.party_size if s.long_night != null else maxi(s.players.size(), 1)
+	var show_long_night: bool = s.mode == MenuSession.Mode.ENDLESS and s.long_night != null
 	_save_progress(won)
-	var title: String = "The Long Night: wave %d" % s.fights_won if s.mode == MenuSession.Mode.ENDLESS else "Night %s" % ("won" if won else "lost")
+	var title: String = "The Long Night: wave %d" % reached if s.mode == MenuSession.Mode.ENDLESS else "Night %s" % ("won" if won else "lost")
 	layout(title, false)
 	dress_screen_art(AssetLookup.outcome_backdrop(won), AssetLookup.outcome_banner(won))
 	var c: VBoxContainer = scroll_body()
 	c.add_child(UiKit.label("Fights won: %d" % s.fights_won))
+	if show_long_night:
+		var score_line: Label = UiKit.label("Score: %d" % long_night_score)
+		score_line.name = "LongNightScore"
+		c.add_child(score_line)
+		var party_line: Label = UiKit.label("Fathom %d · party %d" % [long_night_fathom, long_night_party])
+		party_line.name = "LongNightParty"
+		c.add_child(party_line)
 	c.add_child(UiKit.label("Buildings saved: %d" % s.buildings_saved))
 	if s.mode == MenuSession.Mode.CAMPAIGN:
 		var home: Label = UiKit.label("Citizens brought home: %d" % s.citizens_home)
@@ -115,16 +128,24 @@ func _unhandled_input(event: InputEvent) -> void:
 func _save_progress(won: bool) -> void:
 	var s: MenuSession = app.session
 	if s.mode == MenuSession.Mode.ENDLESS:
-		app.unlocks.best_wave = maxi(app.unlocks.best_wave, s.fights_won)
+		var reached: int = s.long_night.waves_cleared if s.long_night != null else s.fights_won
+		app.unlocks.best_wave = maxi(app.unlocks.best_wave, reached)
 		if s.save != null and s.campaign_slot >= 0:
 			# The Long Night draws on the campaign's pool: every Bell wave
 			# cleared awards one bag per hero, and every bag goes back.
 			var party: int = maxi(s.players.size(), 1)
-			s.bags_awarded = LongNightBags.award_run(BagGenData.load_default(), s.save, s.fights_won, party, s.fathom, s.rng)
+			if s.long_night != null:
+				s.bags_awarded = s.long_night.bags_won.duplicate()
+				if s.bags_awarded.is_empty():
+					s.bags_awarded = s.long_night.bags_awarded.duplicate()
+				s.save.bank_long_night(party, s.long_night.score, reached)
+			else:
+				s.bags_awarded = LongNightBags.award_run(BagGenData.load_default(), s.save, s.fights_won, party, s.fathom, s.rng)
 			LongNightBags.finish_run(s.save)
 			s.save.save_to(CampaignSave.slot_path(s.campaign_slot))
 			if app.lobby.campaign != null:
 				app.lobby.publish_campaign()
+		s.long_night = null
 	elif s.save != null and s.campaign_slot >= 0:
 		s.bags_awarded.clear()
 		var classes_before: PackedStringArray = s.save.classes_unlocked.duplicate()

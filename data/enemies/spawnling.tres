@@ -74,3 +74,4 @@ move = 2
 canal_born = true
 intent = SubResource("Resource_ur5gp")
 routines = Array[ExtResource("3_rt")]([SubResource("Routine_gnaw"), SubResource("Routine_pounce")])
+keywords = PackedStringArray("fodder")

@@ -7,6 +7,9 @@ extends MenuScreen
 var _slot_buttons: Array[Button] = []
 var _chosen: Label
 var _open: Button
+var _host: Button
+var _join: Button
+var _resume: Button
 
 
 func build() -> void:
@@ -30,13 +33,24 @@ func build() -> void:
 	_chosen = UiKit.dim("Choose a campaign slot.")
 	_chosen.name = "Chosen"
 	c.add_child(_chosen)
-	_open = UiKit.button("Open lobby", func() -> void:
-		app.session.mode = MenuSession.Mode.ENDLESS
-		app.session.start_lobby(app.settings.get_string("network", "player_name"))
-		app.push(&"lobby"))
+	_open = UiKit.button("Open lobby", _open_solo)
 	_open.name = "OpenLobby"
 	_open.disabled = true
 	c.add_child(_open)
+	_host = UiKit.button("Host", _open_host)
+	_host.name = "HostLongNight"
+	_host.disabled = true
+	c.add_child(_host)
+	_join = UiKit.button("Join by IP", func() -> void:
+		app.session.mode = MenuSession.Mode.ENDLESS
+		app.push(&"join"))
+	_join.name = "JoinLongNight"
+	c.add_child(_join)
+	_resume = UiKit.button("Resume saved run", _resume_run)
+	_resume.name = "ResumeRun"
+	_resume.disabled = true
+	_resume.visible = false
+	c.add_child(_resume)
 
 
 func _pick(slot: int, save: CampaignSave) -> void:
@@ -44,5 +58,44 @@ func _pick(slot: int, save: CampaignSave) -> void:
 	app.session.campaign_slot = slot
 	app.session.save = save
 	app.session.campaign = null
+	app.session.long_night = null
 	_chosen.text = "Playing from slot %d." % (slot + 1)
 	_open.disabled = false
+	_host.disabled = false
+	var can_resume: bool = not save.long_night.is_empty()
+	_resume.visible = can_resume
+	_resume.disabled = not can_resume
+	if save.long_night_best.has("1"):
+		var row: Dictionary = save.long_night_best["1"]
+		_chosen.text += " Best solo score %d, wave %d." % [int(row.get("score", 0)), int(row.get("wave", 0))]
+
+
+func _open_solo() -> void:
+	app.session.mode = MenuSession.Mode.ENDLESS
+	app.session.hosting = true
+	app.session.start_lobby(app.settings.get_string("network", "player_name"))
+	app.push(&"lobby")
+
+
+func _open_host() -> void:
+	app.session.mode = MenuSession.Mode.ENDLESS
+	app.session.hosting = true
+	app.push(&"host")
+
+
+func _resume_run() -> void:
+	var save: CampaignSave = app.session.save
+	if save == null or save.long_night.is_empty():
+		return
+	app.session.long_night = LongNightRun.from_dict(save.long_night)
+	app.session.fathom = app.session.long_night.fathom
+	app.session.mode = MenuSession.Mode.ENDLESS
+	app.session.quick_fight = false
+	app.session.hosting = true
+	var phase: LongNightRun.Phase = app.session.long_night.phase
+	if phase == LongNightRun.Phase.REST:
+		app.push(&"rest")
+	else:
+		if phase == LongNightRun.Phase.FIGHT:
+			app.session.long_night.phase = LongNightRun.Phase.PREVIEW
+		app.push(&"wave_preview")

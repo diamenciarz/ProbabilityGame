@@ -194,6 +194,7 @@ func test_full_night_flow() -> void:
 	assert_eq(app.top().name, "bag_pool", "the Long Night draws its bags from the campaign's pool first")
 	_press("Done")
 	assert_eq(app.top().name, "story_intro")
+	app.session.fight_seed = 7
 	_press("Skip")
 	assert_eq(app.top().name, "wave_preview")
 	assert_not_null(app.session.long_night)

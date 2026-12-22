@@ -178,3 +178,40 @@ func set_title(title: String) -> void:
 	screen_title = title
 	if title_label != null:
 		title_label.text = title
+
+
+## Paints a full-screen backdrop and an optional header banner behind the
+## menu layout. Missing art (or AssetLookup.enabled == false) leaves the
+## plain Background panel. Call after layout().
+func dress_screen_art(backdrop: Texture2D, banner: Texture2D = null) -> void:
+	if backdrop != null:
+		var painted: TextureRect = TextureRect.new()
+		painted.name = "PaintedBackdrop"
+		painted.texture = backdrop
+		painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		painted.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		painted.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		painted.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(painted)
+		move_child(painted, 0)
+		var shade: ColorRect = ColorRect.new()
+		shade.name = "PaintedShade"
+		shade.color = Color(FightPalette.INK, 0.42)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(shade)
+		move_child(shade, 1)
+		var bg: Panel = get_node_or_null("Background") as Panel
+		if bg != null:
+			bg.modulate.a = 0.18
+	if banner != null and header != null:
+		var plate: TextureRect = TextureRect.new()
+		plate.name = "PaintedBanner"
+		plate.texture = banner
+		plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		plate.custom_minimum_size = Vector2(720, 96)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		header.add_child(plate)
+		header.move_child(plate, 0)
+

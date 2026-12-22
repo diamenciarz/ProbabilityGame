@@ -17,7 +17,7 @@ const CINZEL: String = "res://assets/fonts/cinzel/Cinzel-Variable.ttf"
 const HIT_SOUNDS: Array[String] = ["hit_light", "hit_heavy", "hero_hurt"]
 ## Corrupted citizens are brought home, not killed (section 1.9).
 const CITIZENS: Array[StringName] = [&"drowned_citizen", &"toll_taker"]
-const BOSSES: Array[StringName] = [&"old_gloam"]
+const BOSSES: Array[StringName] = [&"old_gloam", &"vat_mother", &"auditor", &"the_unrung", &"unrung", &"precentor"]
 ## Transient length kept when too many hits play at once (section 1.10).
 const TRANSIENT_S: float = 0.03
 ## Answer's +1 pop: how long it lives, and where it sits against the hex centre.
@@ -78,6 +78,12 @@ var _world_layer: Node2D
 var _last_kill_at: Vector2 = Vector2.ZERO
 var _boss_died: bool = false
 var _flashes: Array[int] = []
+## Hero combo: consecutive damaging hits inside CombatJuice.COMBO_WINDOW_MS.
+var _combo_count: int = 0
+var _combo_last: int = -1000000
+var _phase_banner: Control
+## Last boss phase banner payload, for tests and the fight HUD.
+var last_phase_banner: Dictionary = {}
 
 
 func _init(p_tuning: GameFeelTuning = null) -> void:
@@ -422,11 +428,11 @@ func _make_pop(kind: StringName, text: String, at: Vector2, size_scale: float, s
 	l.size = Vector2(520, 80)
 	l.pivot_offset = l.size / 2.0
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var y: float = -200.0 - stack * ls.font_size * 1.2
+	var y: float = CombatJuice.pop_stagger_y(stack, ls.font_size)
 	l.position = _clear_of_telegraphs(at + Vector2(-260, y))
 	_world_layer.add_child(l)
 	var peak: float = 1.0 if reduced_motion else tuning.pop_peak_scale
-	l.scale = Vector2.ONE * 0.6
+	l.scale = Vector2.ONE * CombatJuice.pop_scale_at(0.0, reduced_motion, peak)
 	var tw: Tween = l.create_tween()
 	tw.tween_property(l, "scale", Vector2.ONE * peak, 0.12)
 	tw.tween_property(l, "scale", Vector2.ONE, 0.12)
@@ -595,6 +601,7 @@ func on_event(e: BattleEvent) -> void:
 				var sd: StatusData = battle.rules.status(e.key)
 				if sd != null and sd.element != &"":
 					upgrade_number(e.target, &"element", FightPalette.element(sd.element))
+				_status_juice(e)
 		T.TURNABOUT:
 			_pop(&"turnabout", "TURNABOUT", e.target, true)
 			_play_own("feel/turnabout", true)
@@ -624,6 +631,7 @@ func on_event(e: BattleEvent) -> void:
 				hitstop(&"hit_heavy", e.actor, e.target)
 			if e.actor == hero_id or e.target == hero_id:
 				request_shake(1)
+			_collision_juice(e)
 		T.ANSWER:
 			if e.actor == hero_id:
 				_answer_stamp(e.key)
@@ -652,14 +660,19 @@ func on_event(e: BattleEvent) -> void:
 			if e.key == &"win":
 				_room_clear()
 		T.PHASE_CHANGED:
-			boss_phase_break(e.actor)
+			boss_phase_break(e.actor, e.key, e.amount)
+		T.SHELL_ABSORBED:
+			_pop(&"guard", CombatJuice.pop_label(&"guard", e.amount), e.target, e.target == hero_id, FightPalette.BRASS)
 
 
 ## Phase break of a boss: 80 ms hit-stop on it and a tier 3 shake on every screen.
-func boss_phase_break(boss_id: int) -> void:
+## Also the painted banner, vignette pulse and frame-swap pop (section 43).
+func boss_phase_break(boss_id: int, phase_id: StringName = &"", phase_index: int = 0) -> void:
 	hitstop(&"boss_phase", boss_id)
+	request_hitstop(boss_id, CombatJuice.hitstop_ms_for_weight(&"boss_phase"))
 	request_shake(3)
 	punch()
+	_boss_phase_flair(boss_id, phase_id, phase_index)
 
 
 func _on_damage(e: BattleEvent) -> void:
@@ -671,6 +684,7 @@ func _on_damage(e: BattleEvent) -> void:
 	elif e.amount >= 4:
 		kind = &"hit_medium"
 	hitstop(kind, e.target, e.actor)
+	_hit_juice(e, target, source)
 	if e.target == hero_id and target != null and target.alive and target.hp * 4 < target.max_hp:
 		play_sound("feel/heartbeat")
 	if e.target == hero_id:
@@ -990,3 +1004,137 @@ func _play_own(file: String, mine: bool) -> void:
 func _vfx(file: String, at: Vector2) -> void:
 	if board != null:
 		board.vfx(file, at)
+
+
+# --- Combat juice (art guide section 43) ---------------------------------------
+
+## Extra hit-stop, knock, burst and readable pops for a DAMAGE event.
+func _hit_juice(e: BattleEvent, target: Unit, source: Unit) -> void:
+	var friendly: bool = source != null and target != null and source != target and source.team == target.team and target.team == Unit.Team.HEROES
+	var collision: bool = e.key == &"bump" or e.key == &"skid" or (source != null and target != null and source != target and source.team == target.team and target.team == Unit.Team.MONSTERS)
+	var boosted: bool = not e.dealt_bonus.is_empty()
+	var weight: StringName = CombatJuice.hit_weight(e.amount, friendly, collision, boosted)
+	request_hitstop(e.target, CombatJuice.hitstop_ms_for_weight(weight))
+	if e.actor >= 0 and e.actor != e.target:
+		request_hitstop(e.actor, CombatJuice.hitstop_ms_for_weight(weight))
+	var dir: Vector2 = _dir(e.actor, e.target)
+	if board != null:
+		var view: UnitView = board.view_of(e.target)
+		if view != null:
+			view.knock_bump(dir, weight, reduced_motion)
+		var colour: Color = FightPalette.HOSTILE if friendly else (FightPalette.LAMP if collision else FightPalette.BONE)
+		board.impact_burst(_pos(e.target), colour, weight, reduced_motion)
+	var absorbed: int = e.detail.trim_prefix("absorbed=").to_int() if e.detail.begins_with("absorbed=") else 0
+	if absorbed > 0:
+		_pop(&"guard", CombatJuice.pop_label(&"guard", absorbed), e.target, e.target == hero_id, FightPalette.WARD)
+	if friendly:
+		_pop(&"misfire", CombatJuice.pop_label(&"misfire"), e.target, true, FightPalette.HOSTILE)
+	elif collision:
+		_pop(&"collision", CombatJuice.pop_label(&"collision"), e.target, false, FightPalette.LAMP)
+	if boosted:
+		_pop(&"dice", CombatJuice.pop_label(&"dice"), e.target, e.source_hero == hero_id or e.actor == hero_id, FightPalette.LAMP)
+	if source != null and source.is_hero() and e.amount > 0 and not friendly:
+		var now: int = now_ms()
+		_combo_count = CombatJuice.next_combo(_combo_count, now - _combo_last)
+		_combo_last = now
+		if CombatJuice.combo_ready(_combo_count):
+			_pop(&"combo", CombatJuice.pop_label(&"combo", _combo_count), source.id, source.id == hero_id, FightPalette.BRASS)
+
+
+## Status application pop and a short burst in the family colour.
+func _status_juice(e: BattleEvent) -> void:
+	var sd: StatusData = battle.rules.status(e.key) if battle != null else null
+	var el: StringName = sd.element if sd != null else &""
+	var cue: Dictionary = CombatJuice.status_cue(e.key, el)
+	var label: String = CombatJuice.pop_label(&"status", 0, str(cue.get("label", "")))
+	var col: Color = cue.get("colour", FightPalette.LAMP) as Color
+	_pop(&"status", label, e.target, e.actor == hero_id or e.target == hero_id, col)
+	if board != null:
+		board.impact_burst(_pos(e.target), col, &"standard", reduced_motion)
+
+
+## Knock and burst when a bump or skid connects. The COLLISION pop rides the DAMAGE.
+func _collision_juice(e: BattleEvent) -> void:
+	if board == null:
+		return
+	var dir: Vector2 = _dir(e.actor, e.target) if e.target >= 0 else Vector2.ZERO
+	var view: UnitView = board.view_of(e.actor)
+	if view != null:
+		view.knock_bump(dir, &"collision", reduced_motion)
+	board.impact_burst(_pos(e.actor), FightPalette.LAMP, &"collision", reduced_motion)
+
+
+## Banner, vignette pulse and frame-swap pop for a boss phase shift.
+func _boss_phase_flair(boss_id: int, phase_id: StringName, phase_index: int) -> Dictionary:
+	var u: Unit = battle.unit(boss_id) if battle != null else null
+	var enemy_id: StringName = u.enemy.id if u != null and u.enemy != null else &""
+	var boss_name: String = u.enemy.display_name if u != null and u.enemy != null else ""
+	var phase_name: String = ""
+	if u != null and u.enemy != null and phase_index >= 0 and phase_index < u.enemy.phases.size():
+		phase_name = u.enemy.phases[phase_index].display_name
+	var banner: Dictionary = CombatJuice.boss_phase_banner(enemy_id, phase_id, phase_name, boss_name)
+	last_phase_banner = banner
+	if board != null:
+		var view: UnitView = board.view_of(boss_id)
+		if view != null:
+			view.phase_pop(reduced_motion)
+		board.impact_burst(_pos(boss_id), FightPalette.LAMP, &"boss_phase", reduced_motion)
+	_show_phase_banner(banner)
+	return banner
+
+
+## Painted phase callout on the HUD layer. Headless runs with no HUD skip the nodes.
+func _show_phase_banner(banner: Dictionary) -> void:
+	if _hud_layer == null:
+		return
+	if is_instance_valid(_phase_banner):
+		_phase_banner.queue_free()
+	var plate: PanelContainer = PanelContainer.new()
+	plate.name = "PhaseBanner"
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	plate.offset_left = -280.0
+	plate.offset_right = 280.0
+	plate.offset_top = 72.0
+	plate.offset_bottom = 168.0
+	var box: VBoxContainer = VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	plate.add_child(box)
+	var title: Label = Label.new()
+	title.text = str(banner.get("title", "PHASE"))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var title_ls: LabelSettings = LabelSettings.new()
+	title_ls.font = load(CINZEL) as Font
+	title_ls.font_size = 36
+	title_ls.font_color = FightPalette.LAMP
+	title_ls.outline_size = 8
+	title_ls.outline_color = FightPalette.INK
+	title.label_settings = title_ls
+	box.add_child(title)
+	var sub: Label = Label.new()
+	sub.text = str(banner.get("subtitle", ""))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var sub_ls: LabelSettings = LabelSettings.new()
+	sub_ls.font = load(ATKINSON) as Font
+	sub_ls.font_size = 22
+	sub_ls.font_color = FightPalette.BONE
+	sub_ls.outline_size = 6
+	sub_ls.outline_color = FightPalette.INK
+	sub.label_settings = sub_ls
+	box.add_child(sub)
+	_hud_layer.add_child(plate)
+	_phase_banner = plate
+	if not flash_reduction and not reduced_motion:
+		var veil: ColorRect = ColorRect.new()
+		veil.name = "PhaseVignette"
+		veil.color = Color(FightPalette.LAMP, 0.18)
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_hud_layer.add_child(veil)
+		var tw: Tween = veil.create_tween()
+		tw.tween_property(veil, "modulate:a", 0.0, 0.45)
+		tw.tween_callback(veil.queue_free)
+	var life: Tween = plate.create_tween()
+	life.tween_interval(1.4)
+	life.tween_property(plate, "modulate:a", 0.0, 0.25)
+	life.tween_callback(plate.queue_free)

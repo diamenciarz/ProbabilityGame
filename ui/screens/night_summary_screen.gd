@@ -19,6 +19,7 @@ func build() -> void:
 	_save_progress(won)
 	var title: String = "The Long Night: wave %d" % s.fights_won if s.mode == MenuSession.Mode.ENDLESS else "Night %s" % ("won" if won else "lost")
 	layout(title, false)
+	dress_screen_art(AssetLookup.outcome_backdrop(won), AssetLookup.outcome_banner(won))
 	var c: VBoxContainer = scroll_body()
 	c.add_child(UiKit.label("Fights won: %d" % s.fights_won))
 	c.add_child(UiKit.label("Buildings saved: %d" % s.buildings_saved))

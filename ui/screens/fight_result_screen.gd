@@ -26,6 +26,7 @@ func build() -> void:
 	won = outcome == "win"
 	var title: String = "Victory" if won else ("Out of time" if outcome == "timeout" else "Defeat")
 	var c: VBoxContainer = layout(title, false)
+	dress_screen_art(AssetLookup.outcome_backdrop(won), AssetLookup.outcome_banner(won))
 	var who: String = str(args.get("class_name", ""))
 	c.add_child(UiKit.dim(("%s, standard fight" % who) if not who.is_empty() else "Standard fight"))
 	var grid: GridContainer = GridContainer.new()

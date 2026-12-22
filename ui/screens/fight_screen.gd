@@ -930,7 +930,7 @@ func _on_event(e: BattleEvent) -> void:
 			if e.detail.begins_with("absorbed="):
 				text += " (%s blocked)" % e.detail.trim_prefix("absorbed=")
 			if friendly:
-				text = "FRIENDLY FIRE " + text
+				text = CombatJuice.pop_label(&"misfire") + " " + text
 			var col: Color = FightPalette.HOSTILE if target != null and target.team == Unit.Team.HEROES else FightPalette.BONE
 			if show_damage_numbers and (friendly or feel == null or not feel.show_damage(e)):
 				board.float_text(e.target, text, col, "damage_number_boosted" if friendly else "damage_number_plain", friendly)
@@ -978,8 +978,11 @@ func _on_event(e: BattleEvent) -> void:
 			board.vfx("enemy_skid", FightPalette.hex_center(e.hex))
 		T.BUMPED:
 			board.vfx("skid_collision", board.unit_position(e.actor))
+			if feel == null:
+				board.float_text(e.actor, CombatJuice.pop_label(&"collision"), FightPalette.LAMP)
 		T.PHASE_CHANGED:
-			board.float_text(e.actor, "Phase", FightPalette.BONE)
+			if feel == null:
+				board.float_text(e.actor, "Phase", FightPalette.BONE)
 		T.FLED:
 			board.float_text(e.target, "Fled", FightPalette.BONE)
 		T.TELEGRAPH_RESOLVED:

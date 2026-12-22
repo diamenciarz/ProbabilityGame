@@ -298,6 +298,52 @@ func impact(hexes: Array[Vector2i]) -> void:
 		_impacts.append({"hex": h, "t": IMPACT_SECONDS})
 
 
+## Radial impact burst and ring at a world point. Reduced motion draws a
+## short ring only. Missing particle art still draws the ring.
+func impact_burst(at: Vector2, colour: Color, weight: StringName, reduced_motion: bool = false) -> void:
+	if _fx == null:
+		return
+	var ring: Node2D = Node2D.new()
+	ring.name = "ImpactBurst"
+	ring.position = at
+	ring.set_meta(&"colour", colour)
+	ring.set_meta(&"weight", weight)
+	ring.set_meta(&"t", 0.0)
+	ring.set_meta(&"life", 0.18 if reduced_motion else 0.32)
+	ring.draw.connect(func() -> void: _draw_burst_ring(ring))
+	_fx.add_child(ring)
+	if not reduced_motion:
+		vfx("hit_spark", at, colour)
+	var tw: Tween = ring.create_tween()
+	tw.tween_method(func(v: float) -> void:
+		if is_instance_valid(ring):
+			ring.set_meta(&"t", v)
+			ring.queue_redraw()
+	, 0.0, 1.0, float(ring.get_meta(&"life")))
+	tw.tween_callback(ring.queue_free)
+
+
+func _draw_burst_ring(ring: Node2D) -> void:
+	var t: float = float(ring.get_meta(&"t", 0.0))
+	var col: Color = ring.get_meta(&"colour", FightPalette.LAMP)
+	var weight: StringName = ring.get_meta(&"weight", &"standard")
+	var reach: float = 28.0
+	match weight:
+		&"heavy":
+			reach = 38.0
+		&"crit", &"boss_phase":
+			reach = 52.0
+		&"collision", &"friendly_fire":
+			reach = 42.0
+	var r: float = lerpf(10.0, reach, t)
+	ring.draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, Color(col, 1.0 - t), 3.0)
+	ring.draw_arc(Vector2.ZERO, r * 0.62, 0.0, TAU, 24, Color(FightPalette.BONE, 0.55 * (1.0 - t)), 2.0)
+	for i: int in 8:
+		var a: float = TAU * float(i) / 8.0
+		var p: Vector2 = Vector2.from_angle(a) * r
+		ring.draw_circle(p, lerpf(4.0, 1.0, t), Color(col, 0.8 * (1.0 - t)))
+
+
 ## A floating number (damage, heal, Ward) over unit `id`.
 func float_text(id: int, text: String, colour: Color, style: String = "damage_number_plain", big: bool = false) -> Label:
 	var v: UnitView = _views.get(id, null)
@@ -515,6 +561,8 @@ func _draw_overlay() -> void:
 			_draw_hex_art(_overlay, tex, h)
 		else:
 			_overlay.draw_colored_polygon(FightPalette.hex_points(FightPalette.hex_center(h), 48.0), Color(FightPalette.element(&"cheese"), 0.35 if melting else 0.6))
+	_draw_status_hexes()
+	_draw_hold_hexes()
 	for h: Vector2i in area_hexes:
 		_outline(h, Color(FightPalette.LAMP, 0.9), 4.0, Color(FightPalette.LAMP, 0.18))
 	for h: Vector2i in valid_hexes:
@@ -643,30 +691,37 @@ func _draw_telegraphs() -> void:
 		# attack-kind glyph sits on every hex, and the last 0.75 s pulse a Bone rim and brighten.
 		var secs_left: float = maxf(float(due - battle.tick) / float(battle.rules.tick_rate), 0.0)
 		var esc: float = IntentTelegraphArt.escalation(secs_left)
+		var urgency: float = IntentTelegraphArt.urgency(secs_left)
 		var pulse: float = IntentTelegraphArt.pulse(secs_left, reduced_motion)
-		var rim: Texture2D = IntentTelegraphArt.escalate_rim() if esc > 0.0 else null
+		var urgent_pulse: float = IntentTelegraphArt.urgency_pulse(secs_left, reduced_motion)
+		var rim: Texture2D = IntentTelegraphArt.escalate_rim() if esc > 0.0 or urgency > 0.0 else null
 		var glyph: Texture2D = IntentTelegraphArt.kind_glyph(IntentTelegraphArt.kind(it.data))
 		var turn: float = _glyph_turn(it, owner, hexes)
+		var heat: float = maxf(esc, urgency)
 		for h: Vector2i in hexes:
 			if not is_board_hex(h):
 				continue
 			var c: Vector2 = FightPalette.hex_center(h)
+			var fill_a: float = lerpf(0.58, 0.92, heat)
+			if urgency > 0.0:
+				fill_a = lerpf(fill_a, 0.98, urgent_pulse * 0.35)
 			if fill != null:
-				_draw_hex_art(_telegraphs, fill, h, 1.0, Color(col if summon else Color.WHITE, lerpf(0.5, 0.85, esc)))
-				_draw_hex_art(_telegraphs, fill, h, maxf(progress, 0.05), Color(col if summon else Color.WHITE, 0.85))
+				_draw_hex_art(_telegraphs, fill, h, 1.0, Color(col if summon else Color.WHITE, fill_a))
+				_draw_hex_art(_telegraphs, fill, h, maxf(progress, 0.05), Color(col if summon else Color.WHITE, lerpf(0.85, 1.0, heat)))
 			else:
-				_telegraphs.draw_colored_polygon(FightPalette.hex_points(c, HexCoord.HEX_SIZE - 6.0), Color(col, lerpf(0.2, 0.4, esc)))
-				_telegraphs.draw_colored_polygon(FightPalette.hex_points(c, (HexCoord.HEX_SIZE - 6.0) * maxf(progress, 0.05)), Color(col, 0.45))
+				_telegraphs.draw_colored_polygon(FightPalette.hex_points(c, HexCoord.HEX_SIZE - 6.0), Color(col, lerpf(0.28, 0.5, heat)))
+				_telegraphs.draw_colored_polygon(FightPalette.hex_points(c, (HexCoord.HEX_SIZE - 6.0) * maxf(progress, 0.05)), Color(col, lerpf(0.5, 0.72, heat)))
 			if outline != null:
-				_draw_hex_art(_telegraphs, outline, h)
+				_draw_hex_art(_telegraphs, outline, h, 1.0, Color(1, 1, 1, lerpf(0.9, 1.0, heat)))
 			else:
 				var pts: PackedVector2Array = FightPalette.hex_points(c, HexCoord.HEX_SIZE - 6.0)
 				pts.append(pts[0])
-				_telegraphs.draw_polyline(pts, col, 4.0)
+				_telegraphs.draw_polyline(pts, col, lerpf(4.0, 6.0, heat))
 			if rim != null:
-				_draw_hex_art(_telegraphs, rim, h, lerpf(1.0, 1.06, esc), Color(1, 1, 1, pulse))
+				_draw_hex_art(_telegraphs, rim, h, lerpf(1.0, 1.08, heat), Color(1, 1, 1, maxf(pulse, urgent_pulse)))
 			if glyph != null:
 				_draw_glyph(glyph, c, turn, 1.0)
+			_draw_telegraph_overlap(h, it, owner, col)
 		if art.has("centre"):
 			_draw_ring_centre(art, hexes)
 	if show_skid_paths:
@@ -690,7 +745,16 @@ func _draw_telegraphs() -> void:
 		var art: Dictionary = {} if summon else NightArt.intent_art(it.data.id)
 		var anchor: Vector2 = FightPalette.hex_center(hexes[0])
 		if aimed and not summon and owner != null:
-			_telegraphs.draw_line(unit_position(owner.id) + Vector2(0, -40), anchor, col, 3.0)
+			var from: Vector2 = unit_position(owner.id) + Vector2(0, -40)
+			var aim_w: float = lerpf(3.5, 6.0, IntentTelegraphArt.urgency(maxf(float(due - battle.tick) / float(battle.rules.tick_rate), 0.0)))
+			_telegraphs.draw_line(from, anchor, Color(FightPalette.INK, 0.7), aim_w + 3.0)
+			_telegraphs.draw_line(from, anchor, col, aim_w)
+			var far: Vector2 = FightPalette.hex_center(hexes[hexes.size() - 1])
+			var aim_dir: Vector2 = far - from
+			if aim_dir.length() > 1.0:
+				_draw_arrowhead(far, aim_dir.angle(), col)
+			if hexes.size() >= 3:
+				_draw_cone_guides(owner, hexes, col)
 		if not summon and owner != null:
 			# Who: a Marked area gets a dashed link to its attacker, and every attacker carries its
 			# intent's kind glyph over its head, so the glyph on the hexes leads back to one monster.
@@ -710,9 +774,10 @@ func _draw_telegraphs() -> void:
 		if ring != null:
 			var rs: Vector2 = ring.get_size() * 0.9
 			_telegraphs.draw_texture_rect(ring, Rect2(badge - rs / 2.0, rs), false)
-		_telegraphs.draw_arc(badge, 26.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - progress), 24, Color(col, 0.9), 4.0)
-		_telegraphs.draw_string(font, badge + Vector2(-20, 9), str(it.order), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 24, FightPalette.BONE)
 		var secs: float = maxf(float(due - battle.tick) / float(battle.rules.tick_rate), 0.0)
+		var count_w: float = lerpf(4.0, 7.0, IntentTelegraphArt.urgency(secs))
+		_telegraphs.draw_arc(badge, 26.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - progress), 24, Color(col, lerpf(0.9, 1.0, IntentTelegraphArt.urgency(secs))), count_w)
+		_telegraphs.draw_string(font, badge + Vector2(-20, 9), str(it.order), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 24, FightPalette.BONE)
 		var label: String = "%s %.1f s" % [it.speed_name().capitalize(), secs]
 		if it.push > 0:
 			label += ", push %d" % it.push
@@ -847,3 +912,114 @@ func _draw_bump_label(h: Vector2i, n: int) -> void:
 	var at: Vector2 = slot + Vector2(-18, 5)
 	_telegraphs.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 36.0, BUMP_LABEL_SIZE, 4, PathStyle.color(&"outline"))
 	_telegraphs.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 36.0, BUMP_LABEL_SIZE, PathStyle.color(&"splash_ring"))
+
+
+## Status washes on occupied hexes: element families plus Night 1-5 signatures.
+func _draw_status_hexes() -> void:
+	if battle == null:
+		return
+	for u: Unit in battle.units:
+		if u == null or not u.alive or not u.on_board():
+			continue
+		var cues: Array[Dictionary] = []
+		for id: StringName in u.statuses:
+			var inst: StatusInstance = u.statuses[id]
+			var el: StringName = inst.data.element if inst.data != null else &""
+			cues.append(CombatJuice.status_cue(id, el))
+		if _detune_on(u.id):
+			cues.append(CombatJuice.status_cue(&"detune"))
+		if cues.is_empty():
+			continue
+		var cue: Dictionary = cues[0]
+		var col: Color = cue.get("colour", FightPalette.BONE) as Color
+		var c: Vector2 = FightPalette.hex_center(u.hex)
+		_overlay.draw_colored_polygon(FightPalette.hex_points(c, HexCoord.HEX_SIZE - 10.0), Color(col, 0.16))
+		var edge: PackedVector2Array = FightPalette.hex_points(c, HexCoord.HEX_SIZE - 8.0)
+		edge.append(edge[0])
+		_overlay.draw_polyline(edge, Color(col, 0.7), 2.5)
+		_draw_hex_cue_mark(StringName(str(cue.get("shape", "ring"))), c + Vector2(0, 28), col)
+
+
+func _draw_hex_cue_mark(shape: StringName, at: Vector2, col: Color) -> void:
+	match shape:
+		&"crystal":
+			_overlay.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -7), at + Vector2(5, 0), at + Vector2(0, 7), at + Vector2(-5, 0)]), col)
+		&"wedge":
+			_overlay.draw_colored_polygon(PackedVector2Array([at + Vector2(-6, 5), at + Vector2(6, 5), at + Vector2(0, -7)]), col)
+		&"fork":
+			_overlay.draw_line(at + Vector2(0, 7), at + Vector2(0, -2), col, 2.0)
+			_overlay.draw_line(at + Vector2(-4, -7), at + Vector2(4, -7), col, 2.0)
+		&"pennant":
+			_overlay.draw_colored_polygon(PackedVector2Array([at + Vector2(-2, -8), at + Vector2(8, -4), at + Vector2(-2, 0)]), col)
+			_overlay.draw_line(at + Vector2(-2, -8), at + Vector2(-2, 8), FightPalette.BRASS, 2.0)
+		&"droplet":
+			_overlay.draw_circle(at + Vector2(0, 2), 5.0, col)
+			_overlay.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -8), at + Vector2(4, 1), at + Vector2(-4, 1)]), col)
+		&"puff":
+			_overlay.draw_circle(at, 5.0, Color(col, 0.85))
+			_overlay.draw_circle(at + Vector2(5, -2), 3.5, Color(col, 0.6))
+		&"blot":
+			_overlay.draw_circle(at, 6.0, col)
+			_overlay.draw_circle(at + Vector2(4, 3), 3.0, col.darkened(0.2))
+		&"bubble":
+			_overlay.draw_arc(at, 6.0, 0.0, TAU, 16, col, 2.0)
+		&"drip":
+			_overlay.draw_circle(at, 4.0, col)
+			_overlay.draw_line(at, at + Vector2(0, 8), col, 2.0)
+		&"seal":
+			_overlay.draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 12)), col)
+		_:
+			_overlay.draw_arc(at, 6.0, 0.0, TAU, 14, col, 2.0)
+
+
+## Hold fights mark standing building hexes with a canal-teal pennant wash.
+func _draw_hold_hexes() -> void:
+	if battle == null or battle.setup == null or battle.setup.encounter == null:
+		return
+	if battle.setup.encounter.objective != EncounterData.Objective.HOLD:
+		return
+	var cue: Dictionary = CombatJuice.status_cue(&"brace")
+	var col: Color = cue.get("colour", FightPalette.SIGNAL) as Color
+	for h: Vector2i in battle.board.hexes():
+		if battle.board.cell(h) != Board.Cell.BUILDING:
+			continue
+		if battle.board.building_hp_of(h) <= 0:
+			continue
+		var c: Vector2 = FightPalette.hex_center(h)
+		_overlay.draw_colored_polygon(FightPalette.hex_points(c, HexCoord.HEX_SIZE - 12.0), Color(col, 0.14))
+		_draw_hex_cue_mark(&"pennant", c + Vector2(0, -8), col)
+
+
+## Distinct warning outline when a telegraph hex holds a hero or another enemy.
+func _draw_telegraph_overlap(h: Vector2i, it: Intent, owner: Unit, fallback: Color) -> void:
+	if battle == null or battle.board == null:
+		return
+	var occupants: Array[Dictionary] = []
+	var sitting: Unit = battle.board.unit_at(h)
+	if sitting != null and sitting.alive:
+		occupants.append({
+			"hero": sitting.is_hero(),
+			"enemy": sitting.kind == Unit.Kind.MONSTER,
+			"owner": owner != null and sitting.id == owner.id,
+		})
+	var kind: StringName = CombatJuice.telegraph_overlap_kind(occupants)
+	if kind == &"none":
+		return
+	var col: Color = CombatJuice.overlap_outline(kind, fallback)
+	var pts: PackedVector2Array = FightPalette.hex_points(FightPalette.hex_center(h), HexCoord.HEX_SIZE - 3.0)
+	pts.append(pts[0])
+	_telegraphs.draw_polyline(pts, FightPalette.INK, 7.0)
+	_telegraphs.draw_polyline(pts, col, 4.0)
+	if kind == &"enemy":
+		_telegraphs.draw_arc(FightPalette.hex_center(h), 18.0, 0.0, TAU, 16, Color(col, 0.85), 2.0)
+
+
+## Cone intents get two side aim lines so the spread reads without colour alone.
+func _draw_cone_guides(owner: Unit, hexes: Array[Vector2i], col: Color) -> void:
+	if owner == null or hexes.size() < 3:
+		return
+	var from: Vector2 = unit_position(owner.id) + Vector2(0, -40)
+	var left: Vector2 = FightPalette.hex_center(hexes[1])
+	var right: Vector2 = FightPalette.hex_center(hexes[hexes.size() - 1])
+	_telegraphs.draw_line(from, left, Color(col, 0.7), 2.5)
+	_telegraphs.draw_line(from, right, Color(col, 0.7), 2.5)

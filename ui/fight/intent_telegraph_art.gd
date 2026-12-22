@@ -143,6 +143,16 @@ static func escalation(seconds_left: float) -> float:
 	return clampf(1.0 - seconds_left / w, 0.0, 1.0)
 
 
+## Last-second urgency (art guide section 43): 0 before 1.0 s left, 1 at impact.
+static func urgency(seconds_left: float) -> float:
+	return CombatJuice.telegraph_urgency(seconds_left)
+
+
+## Fill pulse in the last second. Steady with reduced motion.
+static func urgency_pulse(seconds_left: float, reduced_motion: bool = false) -> float:
+	return CombatJuice.telegraph_urgency_pulse(seconds_left, reduced_motion)
+
+
 ## The pulse of the escalation rim at `seconds_left`: three pulses over the
 ## window, each from 0.55 to 1.0 alpha. Steady at 1.0 with reduced motion.
 static func pulse(seconds_left: float, reduced_motion: bool = false) -> float:

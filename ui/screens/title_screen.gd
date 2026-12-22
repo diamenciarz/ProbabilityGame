@@ -27,6 +27,7 @@ func build() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if "motion_enabled" in root:
 		root.set(&"motion_enabled", not app.settings.get_bool("accessibility", "reduced_motion"))
+	_dress_title_backdrop(root)
 	add_child(root)
 	_wire(root, "PlayButton", func() -> void: app.push(&"play"))
 	_wire(root, "CodexButton", func() -> void: app.open_codex())
@@ -44,6 +45,33 @@ func build() -> void:
 
 func button(button_name: String) -> Button:
 	return find_child(button_name, true, false) as Button
+
+
+## Painted night-canal backdrop when AssetLookup has it; otherwise the
+## layered SVG title art or the placeholder panel stays.
+func _dress_title_backdrop(root: Control) -> void:
+	var tex: Texture2D = AssetLookup.title_backdrop()
+	if tex == null:
+		return
+	var painted: TextureRect = TextureRect.new()
+	painted.name = "PaintedBackdrop"
+	painted.texture = tex
+	painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	painted.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	painted.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	painted.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(painted)
+	root.move_child(painted, 0)
+	var layers: Node = root.get_node_or_null("Background")
+	if layers != null:
+		layers.visible = false
+	var shade: ColorRect = ColorRect.new()
+	shade.name = "PaintedShade"
+	shade.color = Color(0.0549, 0.0784, 0.1255, 0.28)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(shade)
+	root.move_child(shade, 1)
 
 
 func _wire(root: Node, button_name: String, action: Callable) -> void:

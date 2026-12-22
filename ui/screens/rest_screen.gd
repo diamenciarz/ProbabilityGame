@@ -5,6 +5,7 @@ extends MenuScreen
 func build() -> void:
 	var run: LongNightRun = app.session.long_night
 	var c: VBoxContainer = layout("Rest")
+	dress_screen_art(AssetLookup.long_night_rest_backdrop(), AssetLookup.long_night_rest_banner())
 	c.add_child(UiKit.para("The party rests at a lamplit stop. Every hero heals to full HP."))
 	if run != null:
 		var next_watch: int = run.watch + 1

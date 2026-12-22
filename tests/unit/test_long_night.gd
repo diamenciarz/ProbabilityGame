@@ -2,7 +2,12 @@ extends GutTest
 ## The Long Night generator, run, elites, bags and score
 ## (docs/campaign/long-night.md).
 
+const Fixture: GDScript = preload("res://tests/helpers/menu_fixture.gd")
 const ROLES: Array[String] = ["fodder", "line", "mover", "artillery", "heavy", "support", "raider"]
+
+
+func after_each() -> void:
+	Fixture.clean()
 
 
 func test_budget_curve_matches_the_table() -> void:
@@ -222,3 +227,38 @@ func test_every_roster_monster_has_a_role() -> void:
 			var e: EnemyData = load("res://data/enemies/%s.tres" % id) as EnemyData
 			assert_ne(e, null, id)
 			assert_true(ROLES.has(LongNightGenerator.role_of(e)), "%s has a role" % id)
+
+
+func test_long_night_summary_shows_score_after_the_run_is_cleared() -> void:
+	var app: MenuApp = Fixture.make_app()
+	add_child_autofree(app)
+	app.push(&"title")
+	var s: MenuSession = app.session
+	s.mode = MenuSession.Mode.ENDLESS
+	s.fathom = 2
+	s.fights_won = 3
+	s.players = [{"name": "Ada", "class_id": &"stoker", "ready": true, "ping": 0, "local": true}]
+	var run: LongNightRun = LongNightRun.start(2, 2, 7, PackedInt32Array([1]))
+	run.score = 184
+	run.waves_cleared = 5
+	s.long_night = run
+	var screen: MenuScreen = app.push(&"night_summary", {"won": false})
+	assert_null(s.long_night, "the summary clears the run after banking")
+	assert_eq((screen.find_child("Title", true, false) as Label).text, "The Long Night: wave 5")
+	var score: Label = screen.find_child("LongNightScore", true, false) as Label
+	assert_not_null(score, "LongNightScore renders on the Long Night summary")
+	assert_eq(score.text, "Score: 184")
+	var party: Label = screen.find_child("LongNightParty", true, false) as Label
+	assert_not_null(party, "the Fathom and party line renders")
+	assert_eq(party.text, "Fathom 2 · party 2")
+
+
+func test_rest_screen_paints_the_long_night_art() -> void:
+	var app: MenuApp = Fixture.make_app()
+	add_child_autofree(app)
+	app.push(&"title")
+	app.session.mode = MenuSession.Mode.ENDLESS
+	app.session.long_night = LongNightRun.start(1, 0, 7, PackedInt32Array([1]))
+	var screen: MenuScreen = app.push(&"rest")
+	assert_not_null(screen.find_child("PaintedBackdrop", true, false), "Rest paints the Long Night backdrop")
+	assert_not_null(screen.find_child("PaintedBanner", true, false), "Rest paints the Long Night banner")

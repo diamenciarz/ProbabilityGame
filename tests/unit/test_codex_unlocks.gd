@@ -93,3 +93,21 @@ func test_known_entry_renders_in_full() -> void:
 	var i: int = _list_index(screen, "enemy/lamprey")
 	assert_true(list.get_item_text(i).begins_with("Lamprey"))
 	assert_eq(list.get_item_icon_modulate(i), Color.WHITE)
+
+
+func test_night_2_district_locks_until_night_1_is_cleared() -> void:
+	var unlocks: UnlockState = UnlockState.new()
+	var index: CodexIndex = CodexIndex.build(unlocks)
+	assert_eq(index.state_of("district/brewery_wharves"), UnlockState.State.LOCKED)
+	assert_eq(index.get_entry("district/brewery_wharves").unlock_hint, "Clear Night 1")
+	unlocks.mark_cleared(1)
+	assert_eq(index.state_of("district/brewery_wharves"), UnlockState.State.KNOWN)
+	assert_eq(index.title_of("arena/great_vat"), "The Great Vat")
+
+
+func test_night_5_mechanics_stay_locked_on_a_fresh_profile() -> void:
+	var screen: Node = _codex_with(func(_u: UnlockState) -> void: pass)
+	screen.call("open_key", "page/tuning_weights")
+	assert_eq((screen.get(&"entry_title") as Label).text, "???")
+	assert_not_null(screen.find_child("UnlockHint", true, false))
+

@@ -29,7 +29,12 @@ func test_every_content_resource_has_an_entry() -> void:
 			assert_not_null(index.get_entry(key), key)
 			total += 1
 	assert_eq(index.elements.size(), 8)
-	assert_eq(index.order.size(), total + 2, "every resource plus the telegraph and fight lessons pages")
+	var extra: int = 0
+	for e: CodexEntry in index.order:
+		if e.page != &"" or e.kind == &"district" or e.kind == &"arena":
+			extra += 1
+	assert_eq(index.order.size(), total + extra, "every listed resource plus pages, districts and arenas")
+	assert_gte(extra, 2, "telegraph and fight lessons pages")
 	assert_not_null(index.rules)
 	assert_eq(index.classes.size(), 10, "all ten classes from data/classes")
 	for c: ClassData in index.classes:

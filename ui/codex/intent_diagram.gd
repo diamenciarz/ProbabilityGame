@@ -33,6 +33,21 @@ func _draw() -> void:
 	if intent == null:
 		return
 	var origin: Vector2 = size * 0.5
+	if intent.support:
+		draw_circle(origin, 28.0, Color(marked_colour, 0.25))
+		draw_arc(origin, 28.0, 0.0, TAU, 24, marked_colour, 2.0)
+		draw_line(origin + Vector2(-10, 8), origin + Vector2(10, -8), marked_colour, 2.0)
+		return
+	if intent.pair_line:
+		var left: Vector2 = origin + Vector2(-48, 0)
+		var right: Vector2 = origin + Vector2(48, 0)
+		var centres: Array[Vector2] = [left, origin, right]
+		for centre: Vector2 in centres:
+			var pts: PackedVector2Array = _hex_points(centre)
+			draw_colored_polygon(pts, Color(aimed_colour, 0.35 if centre == origin else 0.15))
+			draw_polyline(pts + PackedVector2Array([pts[0]]), aimed_colour, 2.0)
+		draw_line(left, right, aimed_colour, 3.0)
+		return
 	var aimed: bool = intent.anchor == IntentData.Anchor.AIMED
 	var colour: Color = aimed_colour if aimed else marked_colour
 	if aimed:

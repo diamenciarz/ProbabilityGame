@@ -196,10 +196,30 @@ func _open_dusk(heroes: Array[StringName]) -> void:
 
 
 func _sequence_from_args() -> StorySequenceData:
+	if _which == "long_night" or _which == "long_night_end":
+		return _long_night_sequence(_which == "long_night_end")
 	var run: CampaignRun = app.session.campaign
 	if run == null or _which == "":
 		return null
 	return run.sequence_named(_which)
+
+
+func _long_night_sequence(ending: bool) -> StorySequenceData:
+	var seq := StorySequenceData.new()
+	seq.id = &"long_night_end" if ending else &"long_night"
+	seq.display_name = "The Long Night"
+	var panel := StoryPanelData.new()
+	if ending:
+		var run: LongNightRun = app.session.long_night
+		var wave: int = run.waves_cleared if run != null else app.session.fights_won
+		var district: String = run.ended_district if run != null and run.ended_district != "" else "the quay"
+		panel.caption = "The night ended on wave %d in %s." % [maxi(wave, 1), district]
+		panel.picture = "The Bell falters and the tide takes the quay."
+	else:
+		panel.caption = "Keep the Bell ringing until dawn."
+		panel.picture = "The party stands the Long Night on the quay."
+	seq.panels = [panel]
+	return seq
 
 
 func _build_placeholder() -> void:
@@ -215,6 +235,30 @@ func _build_placeholder() -> void:
 func _placeholder_continue() -> void:
 	app.session.start_lobby(app.settings.get_string("network", "player_name"))
 	app.push(&"lobby")
+
+
+func _start_long_night() -> void:
+	var s: MenuSession = app.session
+	if s.long_night == null:
+		var unlocked: PackedInt32Array = LongNightGenerator.unlocked_nights(s.save)
+		var seed: int = s.fight_seed if s.fight_seed >= 0 else (s.save.rng_seed if s.save != null and s.save.rng_seed != 0 else randi())
+		if s.save != null and s.save.rng_seed == 0:
+			s.save.rng_seed = seed if seed != 0 else 1
+		var sights: Dictionary = {}
+		for key: Variant in app.unlocks.sightings:
+			var k: String = str(key)
+			sights[k.trim_prefix("enemy/")] = int(app.unlocks.sightings[key])
+		s.long_night = LongNightRun.start(maxi(s.players.size(), 1), s.fathom, seed, unlocked, sights)
+	s.long_night.finish_intro()
+	s.quick_fight = false
+	s.campaign = null
+	if s.save != null and s.hosting:
+		s.save.long_night = s.long_night.to_dict()
+		s.save.fathom = s.fathom
+		if s.campaign_slot >= 0:
+			s.save.save_to(CampaignSave.slot_path(s.campaign_slot))
+	app.pop()
+	app.push(&"wave_preview")
 
 
 func _show_panel() -> void:
@@ -345,6 +389,13 @@ func _finish() -> void:
 		return
 	_done = true
 	_stop_music()
+	if _which == "long_night":
+		_start_long_night()
+		return
+	if _which == "long_night_end":
+		app.pop()
+		app.push(&"night_summary", {"won": false})
+		return
 	var run: CampaignRun = app.session.campaign
 	if run == null:
 		_placeholder_continue()

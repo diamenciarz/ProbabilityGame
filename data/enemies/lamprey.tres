@@ -124,3 +124,4 @@ canal_born = true
 intent = SubResource("Resource_elotp")
 guards = Array[ExtResource("3_gs")]([ExtResource("3_g")])
 routines = Array[ExtResource("5_rt")]([SubResource("Routine_thrash"), SubResource("Routine_leap"), SubResource("Routine_hurl")])
+keywords = PackedStringArray("line")

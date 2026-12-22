@@ -14,7 +14,7 @@ extends Node
 ## ends the game. The node path must match on every peer.
 
 ## Screens a client follows. Others (pause menu, Codex, settings) stay local.
-const SCREENS: Array[StringName] = [&"story_intro", &"tallow_map", &"deck_view", &"fight", &"fight_result", &"night_summary", &"net_lobby"]
+const SCREENS: Array[StringName] = [&"story_intro", &"tallow_map", &"deck_view", &"fight", &"fight_result", &"night_summary", &"net_lobby", &"wave_preview", &"rest", &"bag_pool"]
 
 ## A client opened the host's screen.
 signal followed(screen_id: StringName)
@@ -164,6 +164,9 @@ static func run_state(s: MenuSession) -> Dictionary:
 		"buildings_saved": s.buildings_saved,
 		"citizens_home": s.citizens_home,
 		"moments": s.fight_moments.duplicate(true),
+		"mode": int(s.mode),
+		"long_night": s.long_night.to_dict() if s.long_night != null else {},
+		"long_night_encounter": s.long_night_encounter.duplicate(true),
 	}
 	var run: CampaignRun = s.campaign
 	if run != null:
@@ -187,6 +190,15 @@ static func apply_run_state(s: MenuSession, state: Dictionary, p_app: MenuApp = 
 	s.night = int(state.get("night", s.night))
 	s.fathom = int(state.get("fathom", s.fathom))
 	s.quick_fight = bool(state.get("quick", s.quick_fight))
+	s.mode = int(state.get("mode", int(s.mode))) as MenuSession.Mode
+	var ln: Variant = state.get("long_night", {})
+	if ln is Dictionary and not (ln as Dictionary).is_empty():
+		s.long_night = LongNightRun.from_dict(ln)
+	elif int(state.get("mode", int(s.mode))) != int(MenuSession.Mode.ENDLESS):
+		s.long_night = null
+	var pack: Variant = state.get("long_night_encounter", {})
+	if pack is Dictionary:
+		s.long_night_encounter = (pack as Dictionary).duplicate(true)
 	s.run_hp.from_dict(state.get("hp", {}))
 	var stats: Variant = state.get("stats", {})
 	if stats is Dictionary:

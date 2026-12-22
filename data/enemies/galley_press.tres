@@ -48,4 +48,4 @@ intent = SubResource("I_type")
 routines = Array[ExtResource("3_rt")]([SubResource("R_roll")])
 immovable = true
 codex_text = "An Exchange printing press that never left its stand. Every other Bell it rolls out a long, slow line of wet type. The line hits every unit on it, so a party that turns the press onto a row of monsters spends the night's best attack for them."
-keywords = PackedStringArray("object", "slow", "immovable")
+keywords = PackedStringArray("object", "slow", "immovable", "artillery")

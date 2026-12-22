@@ -44,4 +44,4 @@ immovable = true
 intent = SubResource("I_sweep")
 routines = Array[ExtResource("3_rt")]([SubResource("R_sweep")])
 codex_text = "One finger of something much bigger. A grey-green tentacle rising from the moat at a Wellspring; it never moves once risen. Sweep hits the three hexes in front for 5 and pushes 2 sideways, clockwise round the Tendril."
-keywords = PackedStringArray("canal", "tendril")
+keywords = PackedStringArray("canal", "tendril", "mover")

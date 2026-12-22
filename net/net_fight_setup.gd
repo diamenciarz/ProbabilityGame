@@ -18,7 +18,7 @@ extends RefCounted
 ## so a replayed Night builds its own fights. `fathom` is the difficulty and
 ## `modifier_ids` the fight's modifiers (the host's Easings), by id from
 ## `data/modifiers/`; an unknown id is skipped.
-static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0, modifier_ids: Array = []) -> Battle:
+static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSave = null, node: int = -1, start_hp: Array = [], night: int = -1, fathom: int = 0, modifier_ids: Array = [], encounter_pack: Dictionary = {}) -> Battle:
 	if class_ids.is_empty() or class_ids.size() > NetSession.MAX_PEERS:
 		return null
 	var registry: Array[ClassData] = FightRunner.class_registry()
@@ -26,7 +26,7 @@ static func build(class_ids: Array[StringName], rng_seed: int, save: CampaignSav
 		return null
 	var setup: BattleSetup = BattleSetup.new()
 	setup.rules = load(FightRunner.RULES_PATH) as RulesData
-	setup.encounter = _encounter(save, node, rng_seed, night)
+	setup.encounter = LongNightEncounter.unpack(encounter_pack) if not encounter_pack.is_empty() else _encounter(save, node, rng_seed, night)
 	setup.rng_seed = rng_seed
 	setup.fathom = fathom
 	if setup.encounter != null and setup.encounter.rhythm:

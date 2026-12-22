@@ -28,6 +28,8 @@ const SCREENS: Dictionary = {
 	&"story_intro": "res://ui/screens/story_intro_screen.gd",
 	&"dusk_vignette": "res://ui/screens/dusk_vignette_screen.gd",
 	&"endless": "res://ui/screens/endless_screen.gd",
+	&"wave_preview": "res://ui/screens/wave_preview_screen.gd",
+	&"rest": "res://ui/screens/rest_screen.gd",
 	&"host": "res://ui/screens/host_screen.gd",
 	&"join": "res://ui/screens/join_screen.gd",
 	&"net_lobby": "res://ui/screens/net_lobby_screen.gd",

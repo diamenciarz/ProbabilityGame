@@ -65,7 +65,11 @@ func build() -> void:
 	reward_label = UiKit.label("")
 	reward_label.name = "Reward"
 	right.add_child(reward_label)
-	_modifier_toggles(right, ModifierData.Kind.OMEN, "Omens (harder)", s.omens)
+	if s.mode != MenuSession.Mode.ENDLESS:
+		_modifier_toggles(right, ModifierData.Kind.OMEN, "Omens (harder)", s.omens)
+	else:
+		s.omens.clear()
+		right.add_child(UiKit.dim("Fathom is the party's choice. The Long Night uses no Omens."))
 	_easing_box = UiKit.vbox()
 	right.add_child(_easing_box)
 	_fill_easings()

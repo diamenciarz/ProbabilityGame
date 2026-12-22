@@ -65,4 +65,4 @@ canal_born = true
 intent = SubResource("I_hammer")
 routines = Array[ExtResource("3_rt")]([SubResource("R_plate"), SubResource("R_hammer")])
 codex_text = "A barnacled thing from the lock gates with a riveting hammer. It plates its biggest neighbour with a Barnacle shell, then hammers whoever is close. The shell breaks on any push or Bump, so a plated monster is an invitation to shove it."
-keywords = PackedStringArray("canal-born", "barnacle")
+keywords = PackedStringArray("canal-born", "barnacle", "support")

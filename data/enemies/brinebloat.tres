@@ -81,4 +81,4 @@ start_statuses = Array[ExtResource("2_st")]([ExtResource("3_proving")])
 start_status_stacks = PackedInt32Array(2)
 routines = Array[ExtResource("5_rt")]([SubResource("Routine_nibble"), SubResource("Routine_belch")])
 codex_text = "A drowned thing swollen with canal gas and something that is still fermenting. It wobbles towards warmth. Killed at once it bursts for a little; left alone it swells, and a push can steer the burst into its friends. Small enough that the canal drowns it and wastes the burst."
-keywords = PackedStringArray("proving", "ferment", "burst", "canal")
+keywords = PackedStringArray("proving", "ferment", "burst", "canal", "fodder")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EliteAffixData" format=3]
+
+[ext_resource type="Script" path="res://core/long_night/elite_affix_data.gd" id="1_af"]
+[ext_resource type="Resource" path="res://data/statuses/proving.tres" id="2_st"]
+
+[resource]
+script = ExtResource("1_af")
+id = &"swollen"
+display_name = "Swollen"
+kind = 3
+status = ExtResource("2_st")
+status_stacks = 4

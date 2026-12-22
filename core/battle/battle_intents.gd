@@ -532,6 +532,10 @@ func _resolve_intent(it: Intent) -> void:
 		var g: GuardData = battle._spawning._active_guard(owner, GuardData.Kind.RIPOSTE)
 		if g != null and g.when == GuardData.When.AFTER_SNAP:
 			owner.riposte_due = true
+	if owner != null and owner.alive and owner.enemy != null and victims.is_empty():
+		var miss: GuardData = battle._spawning._active_guard(owner, GuardData.Kind.RIPOSTE)
+		if miss != null and miss.when == GuardData.When.AFTER_MISS:
+			owner.riposte_due = true
 	if owner != null and owner.alive and owner.on_board() and it.data.leap:
 		battle._intents.runner.land(owner, it)
 	if owner != null and owner.alive:
@@ -922,6 +926,8 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 		it.due_bell = battle.bell_index + battle.rules.standard_delay_bells
 	it.facing = posmod(facing + (owner.status_sum(&"rotates_declared_steps") if owner != null else 0), 6)
 	it.marked_hexes = marked
+	if owner != null and owner.enemy != null and owner.enemy.ink_aim and data.anchor == IntentData.Anchor.AIMED:
+		it.facing = _ink_facing(owner, it)
 	if owner != null and data.anchor == IntentData.Anchor.AIMED:
 		var pool: Array[Unit] = []
 		var foes: Array[Unit] = battle.monsters()
@@ -944,7 +950,28 @@ func _declare(owner: Unit, data: IntentData, facing: int, marked: Array[Vector2i
 	e.hexes = it.hexes(owner.hex if owner != null else Vector2i.ZERO)
 
 
-## Core rules 12.1: from the surge Fathom, every few Bells the canal
+## Inked: if the aimed intent covers no hero, rotate it once to a facing that does.
+func _ink_facing(owner: Unit, it: Intent) -> int:
+	if _covers_hero(owner, it):
+		return it.facing
+	var start: int = it.facing
+	for step: int in range(1, 6):
+		it.facing = posmod(start + step, 6)
+		if _covers_hero(owner, it):
+			return it.facing
+	it.facing = start
+	return start
+
+
+func _covers_hero(_owner: Unit, it: Intent) -> bool:
+	var hexes: Array[Vector2i] = intent_hexes(it)
+	for h: Unit in battle.heroes():
+		if h.active() and h.on_board() and hexes.has(h.hex):
+			return true
+	return false
+
+
+
 ## declares its Surge intent centred on each hero.
 func _leviathan_surge() -> void:
 	var data: IntentData = battle.rules.surge_intent

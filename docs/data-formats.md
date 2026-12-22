@@ -29,6 +29,7 @@ Every rule number lives in data. The simulation in `core/battle/` reads numbers 
 | `data/roads/` | `RoadData` | Road at Dusk roads, one per file. |
 | `data/dusk/` | `DuskVignetteData` | The dusk vignette before Nights 2 to 5, `night_<n>.tres`. |
 | `data/campaign/` | `NightData` and the resources it points at, and `nights.json` | A campaign night: its fight sequence, tide list and story sequences. `nights.json` lists the campaign's Nights. |
+| `data/long_night/` | `LongNightData` and `EliteAffixData` | `long_night.tres`: the wave curve, Watch length, Deepening, surfacing, mixing limits, boss rotation and score values. `affixes/`: the five elite affixes. |
 | `data/modifiers/` | `ModifierData` | Omens, Easings, Burdens and Boons. |
 | `data/lore/` | `LoreData` | Codex lore entries. |
 | `data/progression/` | `StarterUnlocks` | `starter_unlocks.tres`: the six classes open from the start (Kitchen Witch, Stoker, Lockkeeper, Affineur, Lamplighter, Bellringer) and the base dice every player has. |
@@ -415,7 +416,9 @@ Loading never fails. A missing file is a new campaign, and a file that is not JS
 
 A bag can be equipped as many times as the pool holds it, summed over every hero; the starter bag has no limit. `equip_problem()` says why a bag cannot go into a slot, `drop_in()` gives a hero the starter bag when they have no loadout, `release()` returns a hero's bags, and `return_bags()` returns every hero's at the end of a Night.
 
-`BagAwards` (`core/campaign/bag_awards.gd`) asks `BagGenerator` for the bags an award gives: `for_night(cfg, night, party_size, fathom, rng)` for a cleared Night and `for_long_night(cfg, wave, party_size, fathom, rng)` for a Long Night Bell wave, one bag per hero, and `put_in_pool(save, bags)` stores them (`CampaignSave.award_bag`). `LongNightBags` (`core/campaign/long_night_bags.gd`) is the Long Night's side: `is_open(save)` (Night 1 cleared), `take()` a bag for a hero, `award_bell_wave()` and `award_run()` (every 5th wave cleared), `finish_run()` (every hero's bags back to the pool).
+`BagAwards` (`core/campaign/bag_awards.gd`) asks `BagGenerator` for the bags an award gives: `for_night(cfg, night, party_size, fathom, rng)` for a cleared Night and `for_long_night(cfg, wave, party_size, fathom, rng)` for a Long Night Bell wave, one bag per hero, and `put_in_pool(save, bags)` stores them (`CampaignSave.award_bag`). `LongNightBags` (`core/campaign/long_night_bags.gd`) is the Long Night's side: `is_open(save)` (Night 1 cleared), `take()` a bag for a hero, `award_bell_wave()` and `award_run()` (every 5th wave cleared), `finish_run()` (every hero's bags back to the pool). An in-progress run is stored on the campaign save as optional `long_night`; best score and furthest wave per party size are optional `long_night_best`. Both keys are omitted when empty, so an older save's `to_dict()` is unchanged.
+
+`LongNightData` (`data/long_night/long_night.tres`) holds the wave curve and the mixing, Deepening, surfacing and score numbers. `EnemyData.keywords` includes one role (`fodder`, `line`, `mover`, `artillery`, `heavy`, `support`, `raider`). `EliteAffixData` (`data/long_night/affixes/`) is Barnacled, Riposting, Snapping, Swollen or Inked. A generated fight sets `EncounterData.skip_party_scale`, `threat_budget_override`, `surfacing_bells_override`, `deepening` and, on a Deeper boss, `boss_hp_percent`.
 
 
 ## Road at Dusk

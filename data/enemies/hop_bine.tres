@@ -68,4 +68,4 @@ canal_born = true
 intent = SubResource("I_lash")
 routines = Array[ExtResource("3_rt")]([SubResource("R_creep"), SubResource("R_coil")])
 codex_text = "A hop vine gone feral on the wharf piles, rooted in canal water and creeping a pile at a time. It lashes down a line and drags whatever it catches one hex towards itself, friend or foe. It pulls monsters into each other's attacks as readily as heroes, so a party can stand where the drag lands a monster in harm's way."
-keywords = PackedStringArray("canal", "pull", "rooted")
+keywords = PackedStringArray("canal", "pull", "rooted", "mover")

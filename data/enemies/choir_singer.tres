@@ -122,3 +122,4 @@ threat = 3
 canal_born = true
 intent = SubResource("Resource_lnuyp")
 routines = Array[ExtResource("3_rt")]([SubResource("Routine_dirge"), SubResource("Routine_call"), SubResource("Routine_harmony")])
+keywords = PackedStringArray("artillery")

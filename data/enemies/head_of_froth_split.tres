@@ -40,4 +40,4 @@ canal_born = true
 intent = SubResource("I_dab")
 routines = Array[ExtResource("3_rt")]([SubResource("R_bob")])
 codex_text = "Half of a Head of Froth that took too big a hit. Small, quick to pop, and still sticky."
-keywords = PackedStringArray("canal", "split")
+keywords = PackedStringArray("canal", "split", "fodder")

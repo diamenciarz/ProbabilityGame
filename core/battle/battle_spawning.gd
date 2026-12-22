@@ -141,6 +141,10 @@ func _build_encounter() -> void:
 	var mult: float = battle.rules.threat_base + battle.rules.threat_per_player * float(n)
 	var fathom_mult: float = 1.0 + float(battle.setup.fathom * battle.rules.fathom_threat_percent) / 100.0
 	battle.threat_budget = floori(float(battle.rules.base_threat) * mult * fathom_mult + 1e-6)
+	if enc.threat_budget_override > 0:
+		battle.threat_budget = enc.threat_budget_override
+	if enc.deepening > 0:
+		battle.intent_damage_bonus += enc.deepening
 	if enc.boss != null:
 		battle._spawning._build_boss_encounter(enc)
 		return
@@ -187,6 +191,7 @@ func _build_encounter() -> void:
 	var idx: int = 0
 	var spawns: Array[Vector2i] = battle.board.arena.monster_spawns
 	var cap: int = battle.monster_cap()
+	var surface_bells: int = enc.surfacing_bells_override if enc.surfacing_bells_override > 0 else battle.rules.surfacing_bells
 	while idx < roster.size() and present < start_threat and idx < cap:
 		var want: Vector2i = spawns[idx] if idx < spawns.size() else Vector2i.ZERO
 		battle._spawning._spawn_monster(roster[idx], want)
@@ -196,7 +201,7 @@ func _build_encounter() -> void:
 	for k: int in rest:
 		var s: Battle.Spawn = Battle.Spawn.new()
 		s.enemy = roster[idx + k]
-		s.bell = 1 + (k * battle.rules.surfacing_bells) / maxi(rest, 1)
+		s.bell = 1 + (k * surface_bells) / maxi(rest, 1)
 		battle._spawn_queue.append(s)
 	battle._spawning._arm_waves(enc)
 
@@ -208,6 +213,8 @@ func _exact_roster(enemies: Array[EnemyData], counts: PackedInt32Array) -> Array
 	var mult: float = battle.rules.threat_base + battle.rules.threat_per_player * float(n)
 	var fathom_mult: float = 1.0 + float(battle.setup.fathom * battle.rules.fathom_threat_percent) / 100.0
 	var party_scale: float = mult * fathom_mult
+	if battle.setup.encounter != null and battle.setup.encounter.skip_party_scale:
+		party_scale = 1.0
 	for i: int in enemies.size():
 		var written: int = counts[i] if i < counts.size() else 0
 		var count: int = maxi(0, floori(float(written) * party_scale + 1e-6))
@@ -348,6 +355,8 @@ func _spawn_monster(e: EnemyData, want: Vector2i) -> Unit:
 		hp *= float(battle.monster_hp_percent) / 100.0
 	if e.elite:
 		hp *= battle.rules.elite_hp_base + battle.rules.elite_hp_per_player * float(battle.setup.heroes.size())
+	if e.boss and battle.setup.encounter != null and battle.setup.encounter.boss_hp_percent != 100:
+		hp *= float(battle.setup.encounter.boss_hp_percent) / 100.0
 	u.max_hp = maxi(1, roundi(hp))
 	u.hp = u.max_hp
 	u.move = e.move
